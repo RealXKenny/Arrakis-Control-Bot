@@ -2,6 +2,16 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.7] - 2026-11-28
+
+### Added
+
+- Snooze buttons on reminders. A reminder posted in a channel now has **Snooze 10 min** and **Snooze 1 h** buttons, so you can push it back without typing it again. Only the member the reminder is for can use them, and the buttons are removed once it's snoozed.
+
+### Changed
+
+- `/remind cancel` now lists your waiting reminders as you type, with each one's time and text, so you no longer need `/remind list` first to find its number.
+
 ## [2.0.6] - 2026-11-28
 
 ### Added

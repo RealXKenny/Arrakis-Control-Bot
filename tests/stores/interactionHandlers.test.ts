@@ -128,8 +128,9 @@ describe("Sapphire interaction-handler store", () => {
         "suggestion-tool-button",
         "suggestion-feature-menu",
         "storm-alert-button",
+        "reminder-snooze-button",
       ]),
     );
-    expect(handlers).toHaveLength(40);
+    expect(handlers).toHaveLength(41);
   });
 });

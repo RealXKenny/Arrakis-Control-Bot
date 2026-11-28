@@ -1,10 +1,34 @@
-import type { Client } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, type Client } from "discord.js";
 import type { NewReminder, Reminder, ReminderStorage } from "../../../infrastructure/database/reminders/ReminderRepository";
 
 const POLL_INTERVAL_MS = 30_000;
 const CLAIM_BATCH = 25;
 const LATE_AFTER_MS = 2 * 60_000;
 const MAX_PENDING_PER_MEMBER = 25;
+
+const SNOOZE_PREFIX = "reminder-snooze:";
+const SNOOZE_MINUTES = [10, 60] as const;
+
+/** Snooze buttons for a reminder posted in a channel. Only the member it belongs to can use them. */
+function snoozeButtons(userId: string): ActionRowBuilder<ButtonBuilder> {
+  return new ActionRowBuilder<ButtonBuilder>().addComponents(SNOOZE_MINUTES.map((minutes) => new ButtonBuilder()
+    .setCustomId(`${SNOOZE_PREFIX}${minutes}:${userId}`)
+    .setLabel(minutes < 60 ? `Snooze ${minutes} min` : `Snooze ${minutes / 60} h`)
+    .setEmoji("💤")
+    .setStyle(ButtonStyle.Secondary)));
+}
+
+function parseSnoozeId(customId: string): { minutes: number; userId: string } | null {
+  const match = /^reminder-snooze:(\d{1,4}):(\d{17,20})$/.exec(customId);
+  if (!match) return null;
+  const minutes = Number(match[1]);
+  return (SNOOZE_MINUTES as readonly number[]).includes(minutes) ? { minutes, userId: match[2] } : null;
+}
+
+/** The reminder text from a delivered reminder message (its quoted lines). */
+function reminderTextFrom(content: string): string {
+  return content.split("\n").filter((line) => line.startsWith("> ")).map((line) => line.slice(2)).join("\n").trim();
+}
 
 interface ReminderLog { error(message: string, error?: unknown): void }
 
@@ -83,7 +107,7 @@ class ReminderService {
       try {
         const channel = await this.client.channels.fetch(reminder.channelId);
         if (channel?.isSendable()) {
-          await channel.send({ content, allowedMentions: { parse: [], users: [reminder.userId] } });
+          await channel.send({ content, components: [snoozeButtons(reminder.userId)], allowedMentions: { parse: [], users: [reminder.userId] } });
           return true;
         }
       } catch {
@@ -101,4 +125,4 @@ class ReminderService {
   }
 }
 
-export { MAX_PENDING_PER_MEMBER, ReminderLimitError, ReminderService, formatReminder };
+export { MAX_PENDING_PER_MEMBER, ReminderLimitError, ReminderService, SNOOZE_PREFIX, formatReminder, parseSnoozeId, reminderTextFrom, snoozeButtons };
