@@ -289,6 +289,26 @@
       "field_type": "text"
     },
     {
+      "name": "Storm Alert Role ID",
+      "description": "Optional role to ping before each Coriolis storm; adds a Storm alerts button to the storm panel. Empty turns alerts off.",
+      "env_variable": "STORM_ALERT_ROLE_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Storm Alert Minutes",
+      "description": "Minutes before a storm to ping STORM_ALERT_ROLE_ID (5-720). Empty uses 60.",
+      "env_variable": "STORM_ALERT_MINUTES",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Welcome Channel ID",
       "description": "Optional bot setting (WELCOME_CHANNEL_ID). See .env.example in the repository.",
       "env_variable": "WELCOME_CHANNEL_ID",

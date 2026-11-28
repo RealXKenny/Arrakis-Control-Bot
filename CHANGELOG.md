@@ -2,6 +2,13 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.6] - 2026-11-28
+
+### Added
+
+- Storm alerts. Set `STORM_ALERT_ROLE_ID` to a role and the bot pings it once in the storm channel before each Coriolis storm starts, 60 minutes ahead by default (`STORM_ALERT_MINUTES`, 5 to 720). The storm panel and `/storm` get a **Storm alerts** button that gives or removes the role, so members choose whether they're pinged. Each storm is pinged only once, even after a restart, and the previous alert is removed when the next one goes out. The bot needs Manage Roles with its role above the alert role. A wrong value in either setting only turns the alerts off, with a warning in the console; the storm panel keeps working.
+- `/remind`: personal reminders. `/remind me in:2h30m what:Refuel the ornithopter` pings you in the same channel when it's time, or sends a direct message with `private:true`. Times can be written as `10m`, `2h30m`, `1d 4h`, `1 week` or a number of minutes, from 1 minute to 365 days. `/remind list` shows your waiting reminders and `/remind cancel` removes one. Reminders are kept in PostgreSQL, so they survive restarts; one that came due while the bot was offline is sent when it's back, marked as late. Each member can have 25 waiting, and a reminder only ever pings the member who set it.
+
 ## [2.0.5] - 2026-11-27
 
 ### Added

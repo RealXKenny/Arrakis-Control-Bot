@@ -2,7 +2,7 @@ import { Command, container } from "@sapphire/framework";
 import { ContainerBuilder, MessageFlags, SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
 import { scopedLogger } from "../../../client/logger";
 import { createV2Response } from "../../../shared/discord/componentFactory";
-import { buildStormPanel, parseCoriolisEnd, stormWindowFromEnd } from "../../../modules/world/storms/stormAnnouncement";
+import { buildStormPanel, parseCoriolisEnd, safeStormAlertConfig, stormWindowFromEnd } from "../../../modules/world/storms/stormAnnouncement";
 import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
 
@@ -14,7 +14,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
     const response = await container.client.duneApi.call("GET", "/api/map/markers", { query: { static: 0 }, cacheTtlMs: 15_000 });
     const window = stormWindowFromEnd(parseCoriolisEnd(response));
     if (window.end <= Date.now()) throw new Error("The Console API has not published the next Coriolis cycle yet.");
-    const panel = buildStormPanel(window.start, window.end);
+    const panel = buildStormPanel(window.start, window.end, Date.now(), safeStormAlertConfig()?.roleId);
     await interaction.editReply({
       components: panel.components,
       files: panel.files,

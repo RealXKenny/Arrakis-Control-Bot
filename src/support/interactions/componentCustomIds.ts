@@ -21,6 +21,7 @@ const BUTTON_IDS = [
   "bot-control:restart", "bot-control:restart-confirm", "bot-control:cancel",
   "staff-application:open",
   "suggestion-summary", "suggestion-similar",
+  "storm:alerts",
 ] as const;
 const BUTTON_PREFIXES = ["voice-kick-page:", "voice-reset:", "voice-close:", "voice-cancel:", "help-page:", "market-page:", "leaderboard-page:", "ticket-claim:", "ticket-review:", "ticket-unclaim:", "staff-application:accept:", "staff-application:deny:", "suggestion-status:"] as const;
 const MENU_IDS = ["self-assignable-roles", "ticket-category"] as const;
