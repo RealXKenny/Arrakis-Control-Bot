@@ -7,7 +7,7 @@ import type { MusicEvents } from "../../../src/infrastructure/audio/LavalinkConn
 import { MusicService } from "../../../src/modules/music/MusicService";
 import type { MusicState } from "../../../src/infrastructure/database/music/MusicRepository";
 
-const mocked = vi.hoisted(() => ({ events: undefined as MusicEvents | undefined, connected: false, available: true,
+const mocked = vi.hoisted(() => ({ events: undefined as MusicEvents | undefined, connected: false, available: true, me: { voice: { channelId: null as string | null } },
   resolve: vi.fn(), join: vi.fn(), leave: vi.fn(), close: vi.fn(), freezePosition: vi.fn(),
   player: { track: null as string | null, position: 0, playTrack: vi.fn(), stopTrack: vi.fn(), setPaused: vi.fn(), setGlobalVolume: vi.fn() },
 }));
@@ -29,8 +29,10 @@ function track(title = "Song"): Track {
 }
 function setup(saved?: MusicState, configOverrides: Partial<MusicConfig> = {}) {
   const user = { voice: { channelId: "voice" }, roles: { cache: new Collection([["owner-role", {}]]) } };
-  const me = { voice: { channelId: "voice" } };
-  const guild = { id: "guild", available: true, shardId: 0, members: { fetch: vi.fn().mockResolvedValue(user), fetchMe: vi.fn().mockResolvedValue(me) },
+  const me = { voice: { channelId: null as string | null } };
+  mocked.me = me;
+  const shardSend = vi.fn().mockImplementation(() => { me.voice.channelId = null; });
+  const guild = { id: "guild", available: true, shardId: 0, shard: { send: shardSend }, members: { fetch: vi.fn().mockResolvedValue(user), fetchMe: vi.fn().mockResolvedValue(me) },
     channels: { fetch: vi.fn().mockResolvedValue({ id: "voice", type: ChannelType.GuildVoice, permissionsFor: () => ({ has: () => true }) }) } };
   const edit = vi.fn().mockResolvedValue(undefined);
   const messages = new Collection<string, { id: string; author: { id: string }; embeds: unknown; components: unknown; edit: typeof edit }>();
@@ -42,11 +44,11 @@ function setup(saved?: MusicState, configOverrides: Partial<MusicConfig> = {}) {
   });
   const dm = vi.fn().mockResolvedValue(undefined);
   const client = { panelStorage: createPanelStorage(), user: { id: "bot" }, users: { fetch: vi.fn().mockResolvedValue({ send: dm }) }, channels: { fetch: vi.fn().mockResolvedValue({ id: "requests", isSendable: () => true, isDMBased: () => false, guildId: "guild", messages: { fetch: vi.fn().mockImplementation((options: { message?: string }) => options.message ? Promise.resolve(messages.get(options.message)) : Promise.resolve(messages)) }, send }) },
-    guilds: { cache: new Collection([["guild", guild]]) }, logger: { warn: vi.fn() }, interactionRateLimiter: { allow: () => true } };
+    guilds: { cache: new Collection([["guild", guild]]) }, logger: { warn: vi.fn(), info: vi.fn() }, interactionRateLimiter: { allow: () => true } };
   const storage = { initialize: vi.fn().mockResolvedValue(undefined), load: vi.fn().mockResolvedValue(saved), save: vi.fn().mockResolvedValue(undefined) };
   const service = new MusicService(client as unknown as Client, { ...config, ...configOverrides }, storage);
   services.push(service);
-  return { service, guild: guild as unknown as Guild, user, me, client, storage, send, edit, dm };
+  return { service, guild: guild as unknown as Guild, user, me, client, storage, send, edit, dm, shardSend };
 }
 function requestId(index: number): string { return mocked.player.playTrack.mock.calls[index][0].track.userData.requestId; }
 function voiceState(guild: Guild, id: string, channelId: string | null): VoiceState {
@@ -58,8 +60,8 @@ beforeEach(() => {
   vi.clearAllMocks(); mocked.connected = false; mocked.available = true;
   mocked.freezePosition.mockResolvedValue(undefined);
   mocked.resolve.mockResolvedValue({ loadType: LoadType.SEARCH, data: [track()] });
-  mocked.join.mockImplementation(() => { mocked.connected = true; return Promise.resolve(mocked.player); });
-  mocked.leave.mockImplementation(() => { mocked.connected = false; return Promise.resolve(); });
+  mocked.join.mockImplementation(() => { mocked.connected = true; mocked.me.voice.channelId = "voice"; return Promise.resolve(mocked.player); });
+  mocked.leave.mockImplementation(() => { mocked.connected = false; mocked.me.voice.channelId = null; return Promise.resolve(); });
   mocked.player.track = null; mocked.player.position = 0;
   mocked.player.playTrack.mockImplementation((options) => { mocked.player.track = options.track.encoded; mocked.player.position = options.position ?? 0; return Promise.resolve(); });
 });
@@ -705,4 +707,44 @@ it("allows authorized saved-queue controls during a Lavalink outage", async () =
   await service.action(guild, "requests", "user", "clear");
   await service.action(guild, "requests", "user", "stop");
   expect(storage.save.mock.lastCall![1]).toMatchObject({ current: undefined, queue: [] });
+});
+
+it("leaves a stale voice channel left over from a restart before joining again", async () => {
+  const { service, me, shardSend } = setup();
+  me.voice.channelId = "voice";
+  await service.waitUntilReady();
+  expect(shardSend).toHaveBeenCalledWith({ op: 4, d: { guild_id: "guild", channel_id: null, self_mute: false, self_deaf: false } });
+  expect(mocked.join).toHaveBeenCalledOnce();
+  expect(shardSend.mock.invocationCallOrder[0]).toBeLessThan(mocked.join.mock.invocationCallOrder[0]);
+});
+
+it("keeps retrying the startup join, logs why it failed once, and logs when it gets in", async () => {
+  vi.useFakeTimers();
+  try {
+    const { service, client } = setup();
+    mocked.join.mockRejectedValueOnce(new Error("The voice connection is not established in 15 seconds")).mockRejectedValueOnce(new Error("The voice connection is not established in 15 seconds"));
+    service.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(client.logger.warn).toHaveBeenCalledWith(expect.stringContaining("not established in 15 seconds"));
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(client.logger.warn.mock.calls.map((call: unknown[]) => String(call[0])).filter((message) => message.includes("could not join"))).toEqual([expect.stringContaining("attempt 1")]);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(mocked.join).toHaveBeenCalledTimes(3);
+    expect(client.logger.info).toHaveBeenCalledWith(expect.stringContaining("after 2 failed attempts"));
+  } finally { vi.useRealTimers(); }
+});
+
+it("checks again when the music guild isn't loaded yet at startup", async () => {
+  vi.useFakeTimers();
+  try {
+    const { service, client } = setup();
+    const guild = client.guilds.cache.get("guild")!;
+    client.guilds.cache.delete("guild");
+    service.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(mocked.join).not.toHaveBeenCalled();
+    client.guilds.cache.set("guild", guild);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(mocked.join).toHaveBeenCalledOnce();
+  } finally { vi.useRealTimers(); }
 });

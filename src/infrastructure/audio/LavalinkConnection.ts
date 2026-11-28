@@ -43,6 +43,9 @@ export class LavalinkConnection {
   }
 
   public async join(guildId: string, channelId: string, shardId: number): Promise<Player> {
+    // A connection left behind without a player (a join that failed half way) makes Shoukaku refuse every later join
+    // with "already have an existing connection"; clear it so the retry can work.
+    if (this.manager.connections.has(guildId) && !this.manager.players.has(guildId)) await this.manager.leaveVoiceChannel(guildId);
     // Dev note: The DJ keeps its ears open; sandworms are terrible at taking requests twice.
     const player = await this.manager.joinVoiceChannel({ guildId, channelId, shardId, deaf: false });
     if (!this.watched.has(player)) {
