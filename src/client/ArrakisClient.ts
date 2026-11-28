@@ -16,6 +16,7 @@ import type { StaffApplicationService } from "../modules/community/applications/
 import type { SuggestionService } from "../modules/community/suggestions/SuggestionService";
 import type { MessageArchiveService } from "../modules/audit/MessageArchiveService";
 import type { ChatbotService } from "../modules/community/chatbot/ChatbotService";
+import type { ReminderService } from "../modules/community/reminders/ReminderService";
 
 import type { ConvoyClient } from "../infrastructure/http/convoy/ConvoyClient";
 import type { DiscordAdapterClient } from "../infrastructure/http/discord-adapter/DiscordAdapterClient";
@@ -38,6 +39,7 @@ class ArrakisClient extends SapphireClient {
   public staffApplications?: StaffApplicationService;
   public suggestions?: SuggestionService;
   public chatbot?: ChatbotService;
+  public reminders?: ReminderService;
   public messageArchive?: MessageArchiveService;
   public voiceRooms?: VoiceService;
   public chatBridge?: DiscordGameChatBridge;

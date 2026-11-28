@@ -33,6 +33,8 @@ import { MessageArchiveRepository } from "../infrastructure/database/messages/Me
 import { MessageArchiveService } from "../modules/audit/MessageArchiveService";
 import { HoneypotService } from "../modules/moderation/honeypot/HoneypotService";
 import { HoneypotRepository } from "../infrastructure/database/honeypot/HoneypotRepository";
+import { ReminderRepository } from "../infrastructure/database/reminders/ReminderRepository";
+import { ReminderService } from "../modules/community/reminders/ReminderService";
 import { RuntimeMonitor } from "../modules/system/RuntimeMonitor";
 import { retryWithBackoff } from "../shared/async/retryWithBackoff";
 import { runMigrations, SchemaTooNewError } from "../infrastructure/database/migrations/MigrationRunner";
@@ -160,6 +162,7 @@ function createBotApplication(config: BotConfig) {
       await client.staffApplications?.initialize();
       await client.suggestions?.initialize();
       await client.chatbot?.initialize();
+      await client.reminders?.initialize();
       await client.messageArchive?.initialize();
     }, {
       shouldStop: () => isShuttingDown,
@@ -200,6 +203,7 @@ function createBotApplication(config: BotConfig) {
     client.leveling?.stop();
     client.suggestions?.stop();
     client.chatbot?.stop();
+    client.reminders?.stop();
     await cleanupResources(
       [
         { name: "RabbitMQ chat bridge", run: () => client.chatBridge?.stop() },
@@ -298,6 +302,8 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.releaseAnnouncements = client.tickets ? new ReleaseAnnouncementRepository(client.tickets.pool) : undefined;
   client.honeypot = config.honeypot ? new HoneypotService(client, config.honeypot, client.tickets ? new HoneypotRepository(client.tickets.pool) : undefined) : undefined;
   client.voiceRooms = client.tickets ? new VoiceService(client, new VoiceRepository(client.tickets.pool), config.voicePanelPublic ?? true, config.voiceSetup) : undefined;
+  const reminderLogger = createLogger("REMINDERS", config.logLevel);
+  client.reminders = client.tickets ? new ReminderService(client, new ReminderRepository(client.tickets.pool), { error: (message, error) => reminderLogger.error(message, error) }) : undefined;
   const levelingLogger = createLogger("LEVELING", config.logLevel);
   client.leveling = config.levelingEnabled && client.tickets ? new LevelingService(client, new LevelRepository(client.tickets.backgroundPool), config.levelRoles, (message, error) => levelingLogger.error(message, error)) : undefined;
   client.staffApplications = config.staffApplications && client.tickets ? new StaffApplicationService(client, new StaffApplicationRepository(client.tickets.pool), config.staffApplications) : undefined;

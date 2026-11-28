@@ -58,7 +58,11 @@ The Console API key needs read access to the `map` namespace. The bot accepts an
 
 Users can also run `/storm` at any time to retrieve the current API-backed storm panel. This command works independently of `STORM_CHANNEL_ID`.
 
-Configure `DATABASE_URL` and grant View Channel, Read Message History, Send Messages, Attach Files, and Embed Links in the destination. The first publication imports the oldest recognized bot storm panel and removes duplicate bot storm announcements; subsequent checks fetch its saved PostgreSQL message ID directly. Other messages are preserved. Initial discovery is limited to 10,000 messages and pauses publication if that limit is exceeded. Failed database access, reads, edits, or sends retry on the next minute. Only shard 0 publishes, and a database lock prevents concurrent panel publication across deployments sharing the same database. No role or everyone mentions are sent. Restart after changing configuration. Leaving `STORM_CHANNEL_ID` unset disables the feature.
+### Storm alerts
+
+Set `STORM_ALERT_ROLE_ID` to a role and the bot pings it once in the storm channel `STORM_ALERT_MINUTES` before each storm starts (default 60, from 5 to 720). The storm panel and `/storm` then show a **Storm alerts** button that gives or removes the role, so members choose for themselves. Each storm is pinged once, even across restarts, and the previous alert message is removed when a new one is posted. The bot needs Manage Roles with its own role above the alert role. A wrong value in either setting turns only the alerts off, with a warning in the console; the panel keeps working. This is the only mention the storm feature ever sends.
+
+Configure `DATABASE_URL` and grant View Channel, Read Message History, Send Messages, Attach Files, and Embed Links in the destination. The first publication imports the oldest recognized bot storm panel and removes duplicate bot storm announcements; subsequent checks fetch its saved PostgreSQL message ID directly. Other messages are preserved. Initial discovery is limited to 10,000 messages and pauses publication if that limit is exceeded. Failed database access, reads, edits, or sends retry on the next minute. Only shard 0 publishes, and a database lock prevents concurrent panel publication across deployments sharing the same database. No everyone mentions are sent, and the only role mention is the optional storm alert below. Restart after changing configuration. Leaving `STORM_CHANNEL_ID` unset disables the feature.
 
 ## Leaderboard command
 

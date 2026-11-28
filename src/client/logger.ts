@@ -98,6 +98,7 @@ const SCOPE_COLORS: Record<string, string> = Object.freeze({
   LAVALINK: COLORS.magenta,
   VOICE: COLORS.brightCyan,
   LEVELING: COLORS.brightGreen,
+  REMINDERS: COLORS.brightYellow,
   SUGGESTIONS: COLORS.brightMagenta,
   TICKETS: COLORS.green,
   "TICKET PANEL": COLORS.brightGreen,

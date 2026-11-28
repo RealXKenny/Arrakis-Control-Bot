@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, escapeMarkdown, PermissionFlagsBits, type Client, type Guild, type Message, type VoiceState } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, escapeMarkdown, GatewayOpcodes, PermissionFlagsBits, type Client, type Guild, type Message, type VoiceState } from "discord.js";
 import type { MusicVoiceMute } from "./MusicVoiceMute";
 import type { Player, Track } from "shoukaku";
 import type { MusicQueueEntry as QueueEntry, MusicState, MusicStorage } from "../../infrastructure/database/music/MusicRepository";
@@ -70,6 +70,9 @@ export class MusicService {
   private announcements: Promise<void> = Promise.resolve();
   private readonly nowPlayingPanel: MusicNowPlayingPanel;
   private readonly logger: Logger;
+  private joinFailures = 0;
+  private lastJoinWarning = 0;
+  private joinedOnce = false;
 
   public constructor(private readonly client: Client, public readonly config: MusicConfig, private readonly storage: MusicStorage, private readonly voiceMute?: MusicVoiceMute) {
     this.logger = scopedLogger(client.logger, "MUSIC");
@@ -481,6 +484,9 @@ export class MusicService {
       player = undefined;
     }
     if (!player) {
+      // Discord can still list the bot in a voice channel after a restart or a timed-out join. Joining on top of that
+      // stale state sometimes never gets a voice server update, so the join times out; leave cleanly first.
+      if (member.voice.channelId) await this.releaseStaleVoice(guild);
       player = await this.backend.join(guild.id, channel.id, guild.shardId);
       try {
         await player.setGlobalVolume(this.volume);
@@ -490,6 +496,32 @@ export class MusicService {
     if (interruptionVersion !== this.interruptionVersion) throw new MusicUserError("Playback was interrupted during recovery; the same song will be retried.");
     this.resetConnection = false;
     return player;
+  }
+
+  private async releaseStaleVoice(guild: Guild): Promise<void> {
+    this.logger.info("The bot is still shown in a voice channel without a music player (left over from a restart or a failed join). Leaving it first so the join completes.");
+    guild.shard.send({ op: GatewayOpcodes.VoiceStateUpdate, d: { guild_id: guild.id, channel_id: null, self_mute: false, self_deaf: false } });
+    const deadline = Date.now() + 3_000;
+    while (Date.now() < deadline) {
+      await new Promise<void>((resolve) => setTimeout(resolve, 250));
+      if (!(await guild.members.fetchMe()).voice.channelId) return;
+    }
+  }
+
+  /** Startup and recovery checker: says when the music player can't get into its voice channel, and when it does. */
+  private reportJoin(error?: unknown): void {
+    if (!error) {
+      if (this.joinFailures > 0) this.logger.info(`Music joined its voice channel after ${this.joinFailures} failed ${this.joinFailures === 1 ? "attempt" : "attempts"}.`);
+      else if (!this.joinedOnce) this.logger.info("Music joined its voice channel.");
+      this.joinedOnce = true;
+      this.joinFailures = 0;
+      return;
+    }
+    this.joinFailures++;
+    if (this.joinFailures > 1 && Date.now() - this.lastJoinWarning < 300_000) return;
+    this.lastJoinWarning = Date.now();
+    const reason = error instanceof Error ? error.message : String(error);
+    this.logger.warn(`Music could not join its voice channel (attempt ${this.joinFailures}), retrying automatically: ${reason}`);
   }
 
   private activePosition(entry: QueueEntry): number {
@@ -596,7 +628,9 @@ export class MusicService {
   }
 
   private recover(): void {
-    if (!this.started || this.stopped || this.recovering || !this.client.guilds.cache.has(this.config.guildId)) return;
+    if (!this.started || this.stopped || this.recovering) return;
+    // The guild can arrive after the ready event on a cold start; check again instead of waiting for the next Lavalink event.
+    if (!this.client.guilds.cache.has(this.config.guildId)) { this.scheduleRecovery(); return; }
     if (!this.panel.ready) void this.panel.publish().then(() => this.refreshSongCard()).catch(() => {
       if (Date.now() - this.lastPanelWarning < 60_000) return;
       this.lastPanelWarning = Date.now();
@@ -608,7 +642,8 @@ export class MusicService {
     this.recovering = true;
     let failed = false;
     void this.serial(async () => {
-      const player = await this.ensurePlayer();
+      let player: Player;
+      try { player = await this.ensurePlayer(); this.reportJoin(); } catch (error) { this.reportJoin(error); throw error; }
       if (this.pendingEnd?.id === this.current?.id && this.pendingEnd) {
         await this.advance(player);
         this.pendingEnd = undefined;

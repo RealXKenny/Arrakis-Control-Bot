@@ -14,6 +14,7 @@ vi.mock("shoukaku", () => ({
   },
   Shoukaku: class ShoukakuManager {
     public readonly players = new Map();
+    public readonly connections = new Map();
     public readonly nodes = new Map();
     public readonly joinVoiceChannel = mocks.joinVoiceChannel;
     public readonly on = mocks.managerOn;
