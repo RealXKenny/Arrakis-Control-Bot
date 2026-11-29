@@ -7,6 +7,7 @@ All notable changes to Arrakis Control Bot are documented here.
 ### Added
 
 - Snooze buttons on reminders. A reminder posted in a channel now has **Snooze 10 min** and **Snooze 1 h** buttons, so you can push it back without typing it again. Only the member the reminder is for can use them, and the buttons are removed once it's snoozed.
+- Storm alerts can warn more than once. Set `STORM_ALERT_MINUTES` to up to three times separated by commas, such as `60,10`, and the role is pinged an hour before the storm and again 10 minutes before. Each warning goes out once, even after a restart; a bot that starts late only sends the latest warning that is due, and each new warning replaces the previous one in the channel. A single number works as before.
 
 ### Changed
 

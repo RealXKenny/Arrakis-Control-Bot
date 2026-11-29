@@ -210,7 +210,7 @@ const variables = [...template.matchAll(/^([A-Z][A-Z0-9_]*)=(.*)$/gm)].map(([, k
     CHAT_BRIDGE_PROXIMITY: "on to relay proximity (nearby) game chat to Discord with a Proximity label. Off by default; receive-only.",
     CHAT_BRIDGE_PROXIMITY_ROUTES: "Optional JSON array of {guildId, channelId, map?} for proximity chat. Empty posts it in each map's bridge channel.",
     STORM_ALERT_ROLE_ID: "Optional role to ping before each Coriolis storm; adds a Storm alerts button to the storm panel. Empty turns alerts off.",
-    STORM_ALERT_MINUTES: "Minutes before a storm to ping STORM_ALERT_ROLE_ID (5-720). Empty uses 60.",
+    STORM_ALERT_MINUTES: "Minutes before a storm to ping STORM_ALERT_ROLE_ID (5-720), or up to 3 separated by commas such as 60,10. Empty uses 60.",
     CHAT_BRIDGE_PROXIMITY_INTERCEPT: "On by default with proximity: picks up chat.proximity copies from chat.intercept through a private filter. Set off to stop it.",
     VOICE_GUILD_ID: "Optional Discord server ID override for voice rooms; otherwise GUILD_ID is used.",
     MUSIC_GUILD_ID: "Optional Discord server ID override for music; otherwise GUILD_ID is used.",

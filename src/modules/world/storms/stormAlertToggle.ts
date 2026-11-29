@@ -29,7 +29,7 @@ async function handleStormAlertToggle(interaction: ButtonInteraction): Promise<v
     const result = await toggleStormAlertRole(interaction.member, config.roleId);
     await interaction.editReply({
       content: result === "added"
-        ? `🔔 Storm alerts are **on**. You'll be pinged about ${config.minutes} minutes before each Coriolis storm. Press the button again to turn them off.`
+        ? `🔔 Storm alerts are **on**. You'll be pinged ${config.leads.map((lead) => `${lead}`).join(" and ")} minutes before each Coriolis storm. Press the button again to turn them off.`
         : "🔕 Storm alerts are **off**. Press the button again any time to turn them back on.",
       allowedMentions: { parse: [] },
     });

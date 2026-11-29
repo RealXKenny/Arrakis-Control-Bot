@@ -10,7 +10,9 @@ const DEFAULT_ALERT_MINUTES = 60;
 const ALERT_HISTORY_LIMIT = 25;
 export const STORM_ALERT_TOGGLE_ID = "storm:alerts";
 
-interface StormAlertConfig { roleId: string; minutes: number }
+/** `leads` are the warning times in minutes, largest first; `minutes` is the earliest (largest) one. */
+interface StormAlertConfig { roleId: string; minutes: number; leads: number[] }
+const MAX_ALERT_LEADS = 3;
 const logger = createLogger("CORIOLIS STORM");
 
 export function readStormChannelId(env: NodeJS.ProcessEnv = process.env): string | null {
@@ -20,15 +22,21 @@ export function readStormChannelId(env: NodeJS.ProcessEnv = process.env): string
   return channelId;
 }
 
-/** Optional storm warning ping: `STORM_ALERT_ROLE_ID` (role to ping) and `STORM_ALERT_MINUTES` (lead time, default 60). */
+/**
+ * Optional storm warning pings: `STORM_ALERT_ROLE_ID` (role to ping) and `STORM_ALERT_MINUTES`, the lead time
+ * (default 60) or up to three comma-separated lead times such as `60,10` for a first and a last warning.
+ */
 export function readStormAlertConfig(env: NodeJS.ProcessEnv = process.env): StormAlertConfig | null {
   const roleId = env.STORM_ALERT_ROLE_ID?.trim();
   if (!roleId) return null;
   if (!/^\d{17,20}$/.test(roleId)) throw new Error("STORM_ALERT_ROLE_ID must be a valid Discord role ID.");
   const rawMinutes = env.STORM_ALERT_MINUTES?.trim();
-  const minutes = rawMinutes ? Number(rawMinutes) : DEFAULT_ALERT_MINUTES;
-  if (!Number.isInteger(minutes) || minutes < 5 || minutes > 720) throw new Error("STORM_ALERT_MINUTES must be a whole number from 5 to 720.");
-  return { roleId, minutes };
+  const values = rawMinutes ? rawMinutes.split(",").map((value) => value.trim()) : [String(DEFAULT_ALERT_MINUTES)];
+  const leads = [...new Set(values.map(Number))].sort((a, b) => b - a);
+  if (!values.every((value) => /^\d+$/.test(value)) || leads.length > MAX_ALERT_LEADS || leads.some((minutes) => minutes < 5 || minutes > 720)) {
+    throw new Error(`STORM_ALERT_MINUTES must be a whole number from 5 to 720, or up to ${MAX_ALERT_LEADS} of them separated by commas (such as 60,10).`);
+  }
+  return { roleId, minutes: leads[0], leads };
 }
 
 /** The alert config, or null with a logged warning when the settings are invalid, so a typo never stops the storm panel. */
@@ -41,9 +49,15 @@ export function safeStormAlertConfig(env: NodeJS.ProcessEnv = process.env): Stor
   }
 }
 
-export function buildStormAlertContent(roleId: string, start: number): string {
+export function buildStormAlertContent(roleId: string, start: number, lead: number): string {
   const starts = Math.floor(start / 1000);
-  return `🌪️ <@&${roleId}> **The Coriolis storm arrives <t:${starts}:R>** (<t:${starts}:t>). Head for shelter and secure your vehicles.`;
+  return `🌪️ <@&${roleId}> **The Coriolis storm arrives <t:${starts}:R>** (<t:${starts}:t>). Head for shelter and secure your vehicles.\n-# ${lead}-minute storm warning`;
+}
+
+/** Which warning an earlier alert was; alerts from 2.0.6 have no tag and count as the first warning. */
+function alertLead(content: string, firstLead: number): number {
+  const match = /-# (\d+)-minute storm warning/.exec(content);
+  return match ? Number(match[1]) : firstLead;
 }
 
 function isStormAlert(content: unknown, roleId: string): content is string {
@@ -51,17 +65,20 @@ function isStormAlert(content: unknown, roleId: string): content is string {
 }
 
 /**
- * Posts one role ping per storm window, `minutes` before it starts. The channel history is the
- * record of what was sent, so a restart never pings twice; older alerts are removed to keep the channel tidy.
+ * Posts one role ping per warning time before each storm. The channel history is the record of what was sent,
+ * so a restart never pings twice and a bot that starts late only sends the latest warning that is due; the
+ * previous alert is removed when the next one is posted, to keep the channel tidy.
  */
 export async function sendStormAlertIfDue(client: Client, channel: SendableChannels, config: StormAlertConfig, window: { start: number; end: number }, now: number): Promise<boolean> {
-  if (now < window.start - config.minutes * 60_000 || now >= window.start) return false;
+  const due = config.leads.filter((lead) => now >= window.start - lead * 60_000);
+  if (!due.length || now >= window.start) return false;
+  const lead = due[due.length - 1];
   if (!("messages" in channel)) return false;
   const history = await channel.messages.fetch({ limit: ALERT_HISTORY_LIMIT });
   const marker = `<t:${Math.floor(window.start / 1000)}:R>`;
   const ownAlerts = [...history.values()].filter((message) => message.author.id === client.user?.id && isStormAlert(message.content, config.roleId));
-  if (ownAlerts.some((message) => message.content.includes(marker))) return false;
-  await channel.send({ content: buildStormAlertContent(config.roleId, window.start), allowedMentions: { parse: [], roles: [config.roleId] } });
+  if (ownAlerts.some((message) => message.content.includes(marker) && alertLead(message.content, config.minutes) <= lead)) return false;
+  await channel.send({ content: buildStormAlertContent(config.roleId, window.start, lead), allowedMentions: { parse: [], roles: [config.roleId] } });
   for (const stale of ownAlerts) await stale.delete().catch(() => undefined);
   return true;
 }
