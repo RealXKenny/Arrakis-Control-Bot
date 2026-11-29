@@ -9,6 +9,7 @@ All notable changes to Arrakis Control Bot are documented here.
 - Snooze buttons on reminders. A reminder posted in a channel now has **Snooze 10 min** and **Snooze 1 h** buttons, so you can push it back without typing it again. Only the member the reminder is for can use them, and the buttons are removed once it's snoozed.
 - `/remind clear` cancels all of your waiting reminders at once.
 - Reminders sent by direct message now have the snooze buttons too, and a snoozed one comes back as a direct message.
+- Ask the chatbot for a reminder. Ping the bot (or use `/chat ask`) with "remind me in 10m to check the harvester" or "remind me to refuel in 2 hours", and it sets a real reminder, the same as `/remind me`, and tells you its number.
 - Storm alerts can warn more than once. Set `STORM_ALERT_MINUTES` to up to three times separated by commas, such as `60,10`, and the role is pinged an hour before the storm and again 10 minutes before. Each warning goes out once, even after a restart; a bot that starts late only sends the latest warning that is due, and each new warning replaces the previous one in the channel. A single number works as before.
 
 ### Changed
