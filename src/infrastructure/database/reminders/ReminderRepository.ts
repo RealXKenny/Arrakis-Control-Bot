@@ -19,6 +19,7 @@ interface ReminderStorage {
   countPending(guildId: string, userId: string): Promise<number>;
   listPending(guildId: string, userId: string, limit: number): Promise<Reminder[]>;
   cancel(guildId: string, userId: string, id: number): Promise<boolean>;
+  cancelAll(guildId: string, userId: string): Promise<number>;
   /** Removes and returns due reminders, so each one is delivered at most once even with several shards. */
   claimDue(guildIds: readonly string[], now: Date, limit: number): Promise<Reminder[]>;
 }
@@ -76,6 +77,11 @@ class ReminderRepository implements ReminderStorage {
   public async cancel(guildId: string, userId: string, id: number): Promise<boolean> {
     const result = await this.pool.query("DELETE FROM bot_reminders WHERE guild_id=$1 AND user_id=$2 AND id=$3", [guildId, userId, id]);
     return (result.rowCount ?? 0) > 0;
+  }
+
+  public async cancelAll(guildId: string, userId: string): Promise<number> {
+    const result = await this.pool.query("DELETE FROM bot_reminders WHERE guild_id=$1 AND user_id=$2", [guildId, userId]);
+    return result.rowCount ?? 0;
   }
 
   public async claimDue(guildIds: readonly string[], now: Date, limit: number): Promise<Reminder[]> {

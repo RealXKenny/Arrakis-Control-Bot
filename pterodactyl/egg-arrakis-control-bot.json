@@ -300,7 +300,7 @@
     },
     {
       "name": "Storm Alert Minutes",
-      "description": "Minutes before a storm to ping STORM_ALERT_ROLE_ID (5-720). Empty uses 60.",
+      "description": "Minutes before a storm to ping STORM_ALERT_ROLE_ID (5-720), or up to 3 separated by commas such as 60,10. Empty uses 60.",
       "env_variable": "STORM_ALERT_MINUTES",
       "default_value": "",
       "user_viewable": true,

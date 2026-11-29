@@ -2,7 +2,7 @@ import type { Client } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 import type { NewReminder, Reminder, ReminderStorage } from "../../../../src/infrastructure/database/reminders/ReminderRepository";
 import { MAX_PENDING_PER_MEMBER, ReminderLimitError, ReminderService, formatReminder } from "../../../../src/modules/community/reminders/ReminderService";
-import { parseReminderDelay } from "../../../../src/modules/community/reminders/reminderTime";
+import { parseReminderDelay, parseReminderRequest } from "../../../../src/modules/community/reminders/reminderTime";
 
 class MemoryStorage implements ReminderStorage {
   public rows: Reminder[] = [];
@@ -19,6 +19,11 @@ class MemoryStorage implements ReminderStorage {
     const before = this.rows.length;
     this.rows = this.rows.filter((row) => !(row.guildId === guildId && row.userId === userId && row.id === id));
     return Promise.resolve(this.rows.length < before);
+  }
+  public cancelAll(guildId: string, userId: string): Promise<number> {
+    const before = this.rows.length;
+    this.rows = this.rows.filter((row) => !(row.guildId === guildId && row.userId === userId));
+    return Promise.resolve(before - this.rows.length);
   }
   public claimDue(guildIds: readonly string[], now: Date, limit: number): Promise<Reminder[]> {
     const due = this.rows.filter((row) => guildIds.includes(row.guildId) && row.dueAt <= now).slice(0, limit);
@@ -41,6 +46,18 @@ describe("reminder delays", () => {
   it("refuses text that isn't a delay, and delays outside 1 minute to 365 days", () => {
     for (const input of ["", "soon", "10 parsecs", "10m please", "30s", "400d", "0"]) expect(parseReminderDelay(input)).toBeNull();
     expect(parseReminderDelay("365d")).toBe(365 * 86_400_000);
+  });
+});
+
+describe("reminder requests in chat", () => {
+  it("reads the common ways of asking", () => {
+    expect(parseReminderRequest("remind me in 10m to stretch")).toEqual({ delayMs: 600_000, text: "stretch" });
+    expect(parseReminderRequest("<@123456789012345678> please remind me in 2 hours about the raid!")).toEqual({ delayMs: 7_200_000, text: "the raid" });
+    expect(parseReminderRequest("Remind me to refuel the ornithopter in 1 hour and 30 minutes")).toEqual({ delayMs: 5_400_000, text: "refuel the ornithopter" });
+  });
+
+  it("ignores messages that aren't reminder requests", () => {
+    for (const text of ["remind me later", "can you remind me what the storm is", "remind me in a bit to eat", "what does remind me do"]) expect(parseReminderRequest(text)).toBeNull();
   });
 });
 
@@ -101,6 +118,22 @@ describe("reminder service", () => {
     expect(await service.cancel("guild", "someone-else", 1)).toBe(false);
     expect(await service.cancel("guild", "member", 1)).toBe(true);
     await expect(service.create({ ...base, dueAt: new Date(now + 60_000) })).resolves.toMatchObject({ text: base.text });
+  });
+
+  it("clears all of a member's reminders in a server and no one else's", async () => {
+    const { service, storage } = setup();
+    await service.create({ ...base, dueAt: new Date(now + 60_000) });
+    await service.create({ ...base, dueAt: new Date(now + 120_000) });
+    await service.create({ ...base, userId: "other", dueAt: new Date(now + 60_000) });
+    expect(await service.cancelAll("guild", "member")).toBe(2);
+    expect(storage.rows.map((row) => row.userId)).toEqual(["other"]);
+  });
+
+  it("puts snooze buttons on direct-message reminders too, carrying the server", async () => {
+    const { service, dmSend } = setup();
+    await service.create({ ...base, private: true, dueAt: new Date(now - 1_000) });
+    await service.deliverDue();
+    expect(JSON.stringify(dmSend.mock.calls[0][0].components)).toContain("reminder-snooze:10:member:guild");
   });
 
   it("says when a reminder arrives late because the bot was offline", () => {

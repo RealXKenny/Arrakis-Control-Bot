@@ -8,7 +8,7 @@ const roleId = "223456789012345678";
 const channelId = "123456789012345678";
 const end = Date.parse("2026-09-15T11:00:00Z");
 const start = end - 24 * 60 * 60 * 1000;
-const config = { roleId, minutes: 60 };
+const config = { roleId, minutes: 60, leads: [60] };
 afterEach(() => vi.unstubAllEnvs());
 
 type FakeMessage = { id: string; createdTimestamp: number; author: { id: string }; content: string; components: unknown[]; edit: ReturnType<typeof vi.fn>; delete: ReturnType<typeof vi.fn> };
@@ -31,11 +31,17 @@ function fakeChannel() {
 describe("storm alert settings", () => {
   it("is off without a role and validates the role and lead time", () => {
     expect(readStormAlertConfig({})).toBeNull();
-    expect(readStormAlertConfig({ STORM_ALERT_ROLE_ID: roleId })).toEqual({ roleId, minutes: 60 });
-    expect(readStormAlertConfig({ STORM_ALERT_ROLE_ID: roleId, STORM_ALERT_MINUTES: "15" })).toEqual({ roleId, minutes: 15 });
+    expect(readStormAlertConfig({ STORM_ALERT_ROLE_ID: roleId })).toEqual({ roleId, minutes: 60, leads: [60] });
+    expect(readStormAlertConfig({ STORM_ALERT_ROLE_ID: roleId, STORM_ALERT_MINUTES: "15" })).toEqual({ roleId, minutes: 15, leads: [15] });
     expect(() => readStormAlertConfig({ STORM_ALERT_ROLE_ID: "storm" })).toThrow("STORM_ALERT_ROLE_ID");
     expect(() => readStormAlertConfig({ STORM_ALERT_ROLE_ID: roleId, STORM_ALERT_MINUTES: "2" })).toThrow("STORM_ALERT_MINUTES");
     expect(() => readStormAlertConfig({ STORM_ALERT_ROLE_ID: roleId, STORM_ALERT_MINUTES: "1.5" })).toThrow("STORM_ALERT_MINUTES");
+  });
+
+  it("accepts up to three warning times, largest first", () => {
+    expect(readStormAlertConfig({ STORM_ALERT_ROLE_ID: roleId, STORM_ALERT_MINUTES: "10, 60" })).toEqual({ roleId, minutes: 60, leads: [60, 10] });
+    expect(() => readStormAlertConfig({ STORM_ALERT_ROLE_ID: roleId, STORM_ALERT_MINUTES: "60,30,15,5" })).toThrow("up to 3");
+    expect(() => readStormAlertConfig({ STORM_ALERT_ROLE_ID: roleId, STORM_ALERT_MINUTES: "60,soon" })).toThrow("STORM_ALERT_MINUTES");
   });
 
   it("turns only the alerts off when a setting is wrong", () => {
@@ -53,17 +59,32 @@ describe("storm alert pings", () => {
     expect(await sendStormAlertIfDue(client, channel as never, config, { start, end }, start - 29 * 60_000)).toBe(false);
     expect(await sendStormAlertIfDue(client, channel as never, config, { start, end }, start)).toBe(false);
     expect(send).toHaveBeenCalledOnce();
-    expect(send).toHaveBeenCalledWith({ content: buildStormAlertContent(roleId, start), allowedMentions: { parse: [], roles: [roleId] } });
+    expect(send).toHaveBeenCalledWith({ content: buildStormAlertContent(roleId, start, 60), allowedMentions: { parse: [], roles: [roleId] } });
+  });
+
+  it("sends a first and a last warning once each, and only the latest one when the bot starts late", async () => {
+    const twoStage = { roleId, minutes: 60, leads: [60, 10] };
+    const { channel, history, send } = fakeChannel();
+    await sendStormAlertIfDue(client, channel as never, twoStage, { start, end }, start - 50 * 60_000);
+    await sendStormAlertIfDue(client, channel as never, twoStage, { start, end }, start - 40 * 60_000);
+    await sendStormAlertIfDue(client, channel as never, twoStage, { start, end }, start - 9 * 60_000);
+    await sendStormAlertIfDue(client, channel as never, twoStage, { start, end }, start - 5 * 60_000);
+    expect(send.mock.calls.map(([payload]) => (payload as { content: string }).content)).toEqual([buildStormAlertContent(roleId, start, 60), buildStormAlertContent(roleId, start, 10)]);
+    expect([...history.values()].map((message) => message.content)).toEqual([buildStormAlertContent(roleId, start, 10)]);
+    const late = fakeChannel();
+    await sendStormAlertIfDue(client, late.channel as never, twoStage, { start, end }, start - 5 * 60_000);
+    expect(late.send).toHaveBeenCalledOnce();
+    expect(late.send.mock.calls[0][0]).toMatchObject({ content: buildStormAlertContent(roleId, start, 10) });
   });
 
   it("removes its previous alert when the next storm is pinged, and leaves other messages alone", async () => {
     const { channel, history } = fakeChannel();
     await sendStormAlertIfDue(client, channel as never, config, { start, end }, start - 10 * 60_000);
-    const human = { id: "human", createdTimestamp: 0, author: { id: "member" }, content: buildStormAlertContent(roleId, start), components: [], edit: vi.fn(), delete: vi.fn() };
+    const human = { id: "human", createdTimestamp: 0, author: { id: "member" }, content: buildStormAlertContent(roleId, start, 60), components: [], edit: vi.fn(), delete: vi.fn() };
     history.set("human", human);
     const week = 7 * 86_400_000;
     await sendStormAlertIfDue(client, channel as never, config, { start: start + week, end: end + week }, start + week - 10 * 60_000);
-    expect([...history.values()].filter((message) => message.author.id === "bot").map((message) => message.content)).toEqual([buildStormAlertContent(roleId, start + week)]);
+    expect([...history.values()].filter((message) => message.author.id === "bot").map((message) => message.content)).toEqual([buildStormAlertContent(roleId, start + week, 60)]);
     expect(human.delete).not.toHaveBeenCalled();
   });
 
@@ -79,7 +100,7 @@ describe("storm alert pings", () => {
     await createStormAnnouncer(announcerClient, channelId, false, config)(start - 5 * 60_000);
     expect(send).toHaveBeenCalledTimes(2);
     expect(JSON.stringify(send.mock.calls[0])).toContain(STORM_ALERT_TOGGLE_ID);
-    expect(send.mock.calls[1][0]).toMatchObject({ content: buildStormAlertContent(roleId, start) });
+    expect(send.mock.calls[1][0]).toMatchObject({ content: buildStormAlertContent(roleId, start, 60) });
   });
 });
 

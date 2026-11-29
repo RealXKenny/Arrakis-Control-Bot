@@ -12,6 +12,8 @@ import { searchCatalog } from "../../players/administration/gameCatalogs";
 import { formatSolari, getSolariSnapshot } from "../../players/leaderboard/solariLeaderboard";
 import { parseCoriolisEnd, stormWindowFromEnd } from "../../world/storms/stormAnnouncement";
 import { ChatBrain, type ChatMemory, type ChatSkills } from "./ChatBrain";
+import { parseReminderRequest } from "../reminders/reminderTime";
+import { ReminderLimitError } from "../reminders/ReminderService";
 import { ChatKnowledge, commandEntries, faqEntries, learnedEntry, taughtEntry, type KnowledgeEntry } from "./chatbotKnowledge";
 import { isQuestion, learnableAnswer, learnableQuestion } from "./chatbotLearning";
 import type { WebLookupClient } from "../../../infrastructure/http/web/WebLookupClient";
@@ -185,6 +187,8 @@ class ChatbotService {
 
   /** The full answer to one message, already sized for Discord. */
   public async answer(input: { guildId: string; channelId: string; text: string; seed: string; userId: string; displayName: string; serverName: string; isStaff: boolean }): Promise<string> {
+    const reminder = await this.reminderFromChat(input);
+    if (reminder) return reminder;
     // A model that is still loading gets a short wait, so this message is answered by it too.
     if (this.ai && !this.ai.ready) await this.ai.whenReady(AI_LOAD_WAIT_MS);
     const knowledge = await this.knowledge(input.guildId);
@@ -210,6 +214,21 @@ class ChatbotService {
     this.recordUse(reply.usedEntryId);
     await this.react(input.guildId, input.userId, reply.feeling ?? "chat", rapport);
     return truncateDiscordText(reply.content, DISCORD_MESSAGE_LIMIT);
+  }
+
+  /** "remind me in 10m to …" sets a real reminder, the same as `/remind me`. */
+  private async reminderFromChat(input: { guildId: string; channelId: string; text: string; userId: string }): Promise<string | null> {
+    const reminders = this.client.reminders;
+    const request = reminders ? parseReminderRequest(input.text) : null;
+    if (!reminders || !request) return null;
+    try {
+      const created = await reminders.create({ guildId: input.guildId, channelId: input.channelId, userId: input.userId, text: request.text, dueAt: new Date(this.now() + request.delayMs), private: false });
+      const due = Math.floor(created.dueAt.getTime() / 1000);
+      return `⏰ Sure! I'll remind you <t:${due}:R> here. That's reminder **#${created.id}**; \`/remind cancel\` removes it.`;
+    } catch (error: unknown) {
+      if (error instanceof ReminderLimitError) return error.message;
+      return "I couldn't save that reminder right now. Try `/remind me` in a moment.";
+    }
   }
 
   /** The bot's mood right now, eased back toward calm for the time that passed. */

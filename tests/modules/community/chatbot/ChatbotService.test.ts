@@ -301,4 +301,12 @@ describe("ChatbotService", () => {
     expect((await restarted.describeMood(GUILD)).score).toBeGreaterThan(before);
     expect(await storage.rapport(GUILD, MEMBER)).toBeGreaterThan(0);
   });
+
+  it("sets a real reminder when asked in chat", async () => {
+    const create = vi.fn().mockImplementation((reminder: { dueAt: Date }) => Promise.resolve({ ...reminder, id: 4 }));
+    const service = new ChatbotService(fakeClient({ reminders: { create } }), config(), undefined, log, () => 1_000_000);
+    const reply = await service.answer({ guildId: GUILD, channelId: CHANNEL, text: `<@${BOT}> remind me in 10m to check the spice`, seed: "r", userId: MEMBER, displayName: "M", serverName: "S", isStaff: false });
+    expect(create).toHaveBeenCalledWith({ guildId: GUILD, channelId: CHANNEL, userId: MEMBER, text: "check the spice", dueAt: new Date(1_000_000 + 600_000), private: false });
+    expect(reply).toContain("#4");
+  });
 });

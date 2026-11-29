@@ -1,10 +1,38 @@
-import type { Client } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, type Client } from "discord.js";
 import type { NewReminder, Reminder, ReminderStorage } from "../../../infrastructure/database/reminders/ReminderRepository";
 
 const POLL_INTERVAL_MS = 30_000;
 const CLAIM_BATCH = 25;
 const LATE_AFTER_MS = 2 * 60_000;
 const MAX_PENDING_PER_MEMBER = 25;
+
+const SNOOZE_PREFIX = "reminder-snooze:";
+const SNOOZE_MINUTES = [10, 60] as const;
+
+/**
+ * Snooze buttons for a delivered reminder. Only the member it belongs to can use them. A direct message has no
+ * server, so its buttons also carry the server the reminder belongs to.
+ */
+function snoozeButtons(userId: string, dmGuildId?: string): ActionRowBuilder<ButtonBuilder> {
+  return new ActionRowBuilder<ButtonBuilder>().addComponents(SNOOZE_MINUTES.map((minutes) => new ButtonBuilder()
+    .setCustomId(`${SNOOZE_PREFIX}${minutes}:${userId}${dmGuildId ? `:${dmGuildId}` : ""}`)
+    .setLabel(minutes < 60 ? `Snooze ${minutes} min` : `Snooze ${minutes / 60} h`)
+    .setEmoji("💤")
+    .setStyle(ButtonStyle.Secondary)));
+}
+
+function parseSnoozeId(customId: string): { minutes: number; userId: string; guildId?: string } | null {
+  const match = /^reminder-snooze:(\d{1,4}):(\d{17,20})(?::(\d{17,20}))?$/.exec(customId);
+  if (!match) return null;
+  const minutes = Number(match[1]);
+  if (!(SNOOZE_MINUTES as readonly number[]).includes(minutes)) return null;
+  return match[3] ? { minutes, userId: match[2], guildId: match[3] } : { minutes, userId: match[2] };
+}
+
+/** The reminder text from a delivered reminder message (its quoted lines). */
+function reminderTextFrom(content: string): string {
+  return content.split("\n").filter((line) => line.startsWith("> ")).map((line) => line.slice(2)).join("\n").trim();
+}
 
 interface ReminderLog { error(message: string, error?: unknown): void }
 
@@ -58,6 +86,11 @@ class ReminderService {
     return this.storage.cancel(guildId, userId, id);
   }
 
+  /** Cancels every waiting reminder a member has in a server. Returns how many were removed. */
+  public cancelAll(guildId: string, userId: string): Promise<number> {
+    return this.storage.cancelAll(guildId, userId);
+  }
+
   /** Claims due reminders for the guilds on this shard and sends each one. Returns how many were delivered. */
   public async deliverDue(): Promise<number> {
     if (this.busy || !this.client.isReady()) return 0;
@@ -83,7 +116,7 @@ class ReminderService {
       try {
         const channel = await this.client.channels.fetch(reminder.channelId);
         if (channel?.isSendable()) {
-          await channel.send({ content, allowedMentions: { parse: [], users: [reminder.userId] } });
+          await channel.send({ content, components: [snoozeButtons(reminder.userId)], allowedMentions: { parse: [], users: [reminder.userId] } });
           return true;
         }
       } catch {
@@ -92,7 +125,7 @@ class ReminderService {
     }
     try {
       const user = await this.client.users.fetch(reminder.userId);
-      await user.send({ content, allowedMentions: { parse: [] } });
+      await user.send({ content, components: [snoozeButtons(reminder.userId, reminder.guildId)], allowedMentions: { parse: [] } });
       return true;
     } catch (error: unknown) {
       this.log.error(`Unable to deliver reminder ${reminder.id} to ${reminder.userId} (channel and direct message both failed).`, error);
@@ -101,4 +134,4 @@ class ReminderService {
   }
 }
 
-export { MAX_PENDING_PER_MEMBER, ReminderLimitError, ReminderService, formatReminder };
+export { MAX_PENDING_PER_MEMBER, ReminderLimitError, ReminderService, SNOOZE_PREFIX, formatReminder, parseSnoozeId, reminderTextFrom, snoozeButtons };

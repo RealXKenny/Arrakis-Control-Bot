@@ -35,4 +35,22 @@ function withinRange(ms: number): number | null {
   return Number.isFinite(ms) && ms >= MIN_REMINDER_MS && ms <= MAX_REMINDER_MS ? ms : null;
 }
 
-export { MAX_REMINDER_MS, MIN_REMINDER_MS, parseReminderDelay };
+/**
+ * Reads a reminder asked for in chat: "remind me in 10m to stretch", "remind me in 2 hours about the raid"
+ * or "remind me to stretch in 10 minutes". Returns null when the message isn't a reminder request.
+ */
+function parseReminderRequest(input: string): { delayMs: number; text: string } | null {
+  const message = input.replace(/<@!?\d+>/g, " ").replace(/\s+/g, " ").trim().replace(/[.!]+$/, "");
+  const leading = /^(?:hey |pls |please |can you |could you )*remind me in (.+?) (?:to|about|that) (.+)$/i.exec(message);
+  const trailing = /^(?:hey |pls |please |can you |could you )*remind me (?:to|about|that) (.+) in (.+?)$/i.exec(message);
+  const candidates: [string, string][] = [];
+  if (leading) candidates.push([leading[1], leading[2]]);
+  if (trailing) candidates.push([trailing[2], trailing[1]]);
+  for (const [delay, text] of candidates) {
+    const delayMs = parseReminderDelay(delay);
+    if (delayMs !== null && text.trim()) return { delayMs, text: text.trim().slice(0, 500) };
+  }
+  return null;
+}
+
+export { MAX_REMINDER_MS, MIN_REMINDER_MS, parseReminderDelay, parseReminderRequest };
