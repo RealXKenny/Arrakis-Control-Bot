@@ -17,6 +17,7 @@ const data = new SlashCommandBuilder()
     .addStringOption((option) => option.setName("what").setDescription("What to remind you about.").setRequired(true).setMaxLength(500))
     .addBooleanOption((option) => option.setName("private").setDescription("Send it as a direct message instead of in this channel.")))
   .addSubcommand((command) => command.setName("list").setDescription("See the reminders you have waiting."))
+  .addSubcommand((command) => command.setName("clear").setDescription("Cancel all of your waiting reminders."))
   .addSubcommand((command) => command
     .setName("cancel")
     .setDescription("Cancel one of your reminders.")
@@ -37,6 +38,12 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
     const reminders = await service.list(guildId, userId);
     const lines = reminders.map((reminder) => `**#${reminder.id}** <t:${Math.floor(reminder.dueAt.getTime() / 1000)}:R>${reminder.private ? " (DM)" : ""}: ${truncate(reminder.text, 80)}`);
     await interaction.editReply({ content: lines.length ? `## Your reminders\n${lines.join("\n")}` : "You have no reminders waiting. Set one with `/remind me`.", allowedMentions: { parse: [] } });
+    return;
+  }
+
+  if (subcommand === "clear") {
+    const removed = await service.cancelAll(guildId, userId);
+    await interaction.editReply({ content: removed ? `Cancelled ${removed} ${removed === 1 ? "reminder" : "reminders"}.` : "You have no reminders waiting.", allowedMentions: { parse: [] } });
     return;
   }
 

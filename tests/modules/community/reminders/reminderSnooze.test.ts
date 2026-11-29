@@ -24,6 +24,7 @@ describe("reminder snooze", () => {
     const ids = snoozeButtons(userId).components.map((button) => (button.toJSON() as { custom_id: string }).custom_id);
     expect(ids.map(parseSnoozeId)).toEqual([{ minutes: 10, userId }, { minutes: 60, userId }]);
     expect(parseSnoozeId(`reminder-snooze:5:${userId}`)).toBeNull();
+    expect(parseSnoozeId(`reminder-snooze:60:${userId}:423456789012345678`)).toEqual({ minutes: 60, userId, guildId: "423456789012345678" });
     expect(parseSnoozeId("reminder-snooze:10:abc")).toBeNull();
   });
 
@@ -39,6 +40,13 @@ describe("reminder snooze", () => {
     expect(due - Date.now()).toBeGreaterThan(9 * 60_000);
     expect(edit).toHaveBeenCalledWith({ components: [] });
     expect(interaction.editReply).toHaveBeenCalledWith(expect.objectContaining({ content: expect.stringContaining("#8") }));
+  });
+
+  it("snoozes a direct-message reminder back into a direct message for its server", async () => {
+    const { interaction, create } = snoozeInteraction(`reminder-snooze:10:${userId}:423456789012345678`);
+    (interaction as { guildId: string | null }).guildId = null;
+    await handleReminderSnooze(interaction as unknown as ButtonInteraction);
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ guildId: "423456789012345678", userId, private: true }));
   });
 
   it("refuses other members and reports the reminder limit", async () => {

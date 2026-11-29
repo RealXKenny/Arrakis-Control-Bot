@@ -5,7 +5,8 @@ import { ReminderLimitError, parseSnoozeId, reminderTextFrom } from "./ReminderS
 async function handleReminderSnooze(interaction: ButtonInteraction): Promise<void> {
   const target = parseSnoozeId(interaction.customId);
   const service = interaction.client.reminders;
-  if (!target || !service || !interaction.guildId) {
+  const guildId = interaction.guildId ?? target?.guildId;
+  if (!target || !service || !guildId) {
     await interaction.reply({ content: "This reminder can't be snoozed any more.", flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
     return;
   }
@@ -20,7 +21,7 @@ async function handleReminderSnooze(interaction: ButtonInteraction): Promise<voi
   }
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   try {
-    const reminder = await service.create({ guildId: interaction.guildId, channelId: interaction.channelId, userId: target.userId, text, dueAt: new Date(Date.now() + target.minutes * 60_000), private: false });
+    const reminder = await service.create({ guildId, channelId: interaction.channelId, userId: target.userId, text, dueAt: new Date(Date.now() + target.minutes * 60_000), private: !interaction.guildId });
     await interaction.message.edit({ components: [] }).catch(() => undefined);
     const due = Math.floor(reminder.dueAt.getTime() / 1000);
     await interaction.editReply({ content: `💤 Snoozed. I'll remind you again <t:${due}:R> (reminder **#${reminder.id}**).`, allowedMentions: { parse: [] } });

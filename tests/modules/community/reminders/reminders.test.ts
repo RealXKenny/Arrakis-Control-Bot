@@ -20,6 +20,11 @@ class MemoryStorage implements ReminderStorage {
     this.rows = this.rows.filter((row) => !(row.guildId === guildId && row.userId === userId && row.id === id));
     return Promise.resolve(this.rows.length < before);
   }
+  public cancelAll(guildId: string, userId: string): Promise<number> {
+    const before = this.rows.length;
+    this.rows = this.rows.filter((row) => !(row.guildId === guildId && row.userId === userId));
+    return Promise.resolve(before - this.rows.length);
+  }
   public claimDue(guildIds: readonly string[], now: Date, limit: number): Promise<Reminder[]> {
     const due = this.rows.filter((row) => guildIds.includes(row.guildId) && row.dueAt <= now).slice(0, limit);
     this.rows = this.rows.filter((row) => !due.includes(row));
@@ -101,6 +106,22 @@ describe("reminder service", () => {
     expect(await service.cancel("guild", "someone-else", 1)).toBe(false);
     expect(await service.cancel("guild", "member", 1)).toBe(true);
     await expect(service.create({ ...base, dueAt: new Date(now + 60_000) })).resolves.toMatchObject({ text: base.text });
+  });
+
+  it("clears all of a member's reminders in a server and no one else's", async () => {
+    const { service, storage } = setup();
+    await service.create({ ...base, dueAt: new Date(now + 60_000) });
+    await service.create({ ...base, dueAt: new Date(now + 120_000) });
+    await service.create({ ...base, userId: "other", dueAt: new Date(now + 60_000) });
+    expect(await service.cancelAll("guild", "member")).toBe(2);
+    expect(storage.rows.map((row) => row.userId)).toEqual(["other"]);
+  });
+
+  it("puts snooze buttons on direct-message reminders too, carrying the server", async () => {
+    const { service, dmSend } = setup();
+    await service.create({ ...base, private: true, dueAt: new Date(now - 1_000) });
+    await service.deliverDue();
+    expect(JSON.stringify(dmSend.mock.calls[0][0].components)).toContain("reminder-snooze:10:member:guild");
   });
 
   it("says when a reminder arrives late because the bot was offline", () => {
