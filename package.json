@@ -47,6 +47,10 @@
     "vitest": "^5.1.2"
   },
   "arrakisRelease": {
+    "provenance": {
+      "workflow": ".github/workflows/release.yml",
+      "since": "2.0.9"
+    },
     "repository": "RealXKenny/Arrakis-Control-Bot",
     "assetPrefix": "arrakis-control-bot",
     "start": [

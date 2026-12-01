@@ -20,7 +20,13 @@ written, replaced or removed**, plus the generated `node_modules` and `dist` fol
    version is ever selected.
 2. **Download and verify.** The archive, its `.sha256` and, from now on, a `.manifest.json` listing every file's SHA-256 are
    downloaded only from `https://github.com/RealXKenny/Arrakis-Control-Bot/releases/download/<tag>/`. The archive
-   must match the checksum, GitHub's own asset digest when present, and the manifest.
+   must match the checksum, GitHub's own asset digest when present, and the manifest. From 2.0.9 on, every release also
+   carries a signed build provenance attestation: the updater (and the Pterodactyl installer) asks GitHub's attestations
+   API for the archive's digest and needs a Sigstore bundle that is SLSA provenance for exactly that archive, signed by a
+   certificate issued to this repository's `.github/workflows/release.yml` on `main`, logged within the certificate's
+   lifetime, with a signature that verifies. Otherwise the release is refused and the running version stays. The
+   certificate chain to Sigstore's root and the Rekor inclusion proof are not checked; `gh attestation verify
+   <archive> --repo RealXKenny/Arrakis-Control-Bot` does the complete check by hand.
 3. **Extract safely.** A streaming reader accepts plain files and folders only. Links, devices, absolute paths, `..`
    paths, `.env*` files (other than `.env.example`), `.git`, `.arrakis` and generated folders are refused.
 4. **Check configuration.** The new `package.json` declares the settings it needs (`arrakisRelease.requiredEnv`). If one
@@ -67,6 +73,7 @@ line; the current version keeps running.
 | `AUTO_UPDATE_GITHUB_TOKEN`   | empty    | Optional fine-grained token with read-only access; only raises GitHub's rate limit   |
 | `AUTO_UPDATE_SIGNAL_URL`     | empty    | The dashboard's `/api/v2/updates/signal`; see [instant updates](#instant-updates)    |
 | `AUTO_UPDATE_SIGNAL_SECONDS` | `30`     | 10 to 3600; how often the release signal is read                                     |
+| `AUTO_UPDATE_ATTESTATION`    | `check`  | `off` skips the build provenance check (for example without access to api.github.com) |
 
 A malformed setting never keeps the bot down: updates switch off and the console says which setting to fix.
 
