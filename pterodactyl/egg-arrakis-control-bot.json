@@ -879,6 +879,16 @@
       "field_type": "text"
     },
     {
+      "name": "Dashboard API Token",
+      "description": "The dashboard's BOT_API_TOKEN. Turns on Discord reminders for guild operations, polls and community events.",
+      "env_variable": "DASHBOARD_API_TOKEN",
+      "default_value": "",
+      "user_viewable": false,
+      "user_editable": false,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Version Announcement Interval Minutes",
       "description": "Optional bot setting (VERSION_ANNOUNCEMENT_INTERVAL_MINUTES). See .env.example in the repository.",
       "env_variable": "VERSION_ANNOUNCEMENT_INTERVAL_MINUTES",

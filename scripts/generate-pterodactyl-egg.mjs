@@ -161,6 +161,7 @@ const SECRET_VARIABLES = new Set([
   "LAVALINK_PASSWORD",
   "AUTO_UPDATE_GITHUB_TOKEN",
   "SUGGESTIONS_GITHUB_TOKEN",
+  "DASHBOARD_API_TOKEN",
 ]);
 
 /** Validation for settings with a fixed shape; everything else stays a free string validated by the bot at startup. */
@@ -188,6 +189,7 @@ const variables = [...template.matchAll(/^([A-Z][A-Z0-9_]*)=(.*)$/gm)].map(([, k
   const labels = {
     TOKEN: "Discord Bot Token",
     DASHBOARD_URL: "Dashboard HTTPS Origin",
+    DASHBOARD_API_TOKEN: "Dashboard API Token",
     CLIENT_ID: "Discord Application ID",
     GUILD_ID: "Discord Server ID",
     CONSOLE_URL: "Dune Console URL",
@@ -201,6 +203,7 @@ const variables = [...template.matchAll(/^([A-Z][A-Z0-9_]*)=(.*)$/gm)].map(([, k
   const details = {
     TOKEN: "Required. Discord bot token. Treat as a secret.",
     DASHBOARD_URL: "HTTPS dashboard origin for Bot/Dashboard release announcements.",
+    DASHBOARD_API_TOKEN: "The dashboard's BOT_API_TOKEN. Turns on Discord reminders for guild operations, polls and community events.",
     CONSOLE_URL: "Required HTTPS base URL for the Dune Console.",
     CONSOLE_API_KEY: "Required scoped Dune Console API key. Treat as a secret.",
     DATABASE_URL: "Optional PostgreSQL connection URL. Required for tickets, leveling, music state, and other persistent features.",

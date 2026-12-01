@@ -66,6 +66,7 @@ interface EnvironmentConfig {
   healthFile?: string;
   versionAnnouncementIntervalMinutes: number;
   dashboardUrl?: string;
+  dashboardApiToken?: string;
   interactionCooldownMs: number;
   rateLimitMaxEntries: number;
   logLevel: string;
@@ -151,6 +152,10 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
   const dashboardUrl = process.env.DASHBOARD_URL?.trim() || undefined;
   if (dashboardUrl) {
     try { new DashboardChangelogClient(dashboardUrl); } catch { throw new Error("DASHBOARD_URL must be an HTTPS origin without credentials."); }
+  }
+  const dashboardApiToken = process.env.DASHBOARD_API_TOKEN?.trim() || undefined;
+  if (dashboardApiToken && (dashboardApiToken.length < 32 || dashboardApiToken.length > 256 || /\s/.test(dashboardApiToken))) {
+    throw new Error("DASHBOARD_API_TOKEN must be the dashboard's BOT_API_TOKEN (32 to 256 characters, no spaces).");
   }
 
   if (!discordToken || !duneConsoleUrl) {
@@ -254,6 +259,7 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
     healthFile: process.env.HEALTH_FILE?.trim() || undefined,
     versionAnnouncementIntervalMinutes,
     dashboardUrl,
+    dashboardApiToken,
     interactionCooldownMs,
     rateLimitMaxEntries,
     logLevel,

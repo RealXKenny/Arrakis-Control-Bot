@@ -1,0 +1,108 @@
+/**
+ * Reads the dashboard's Discord reminders feed (`GET /api/v1/bot/reminders`, Bearer `DASHBOARD_API_TOKEN`). The
+ * dashboard decides what is due; the bot only posts. Every field is validated before anything reaches Discord.
+ */
+export type DashboardReminderKind =
+  | "operation-reminder"
+  | "operation-changed"
+  | "operation-cancelled"
+  | "poll-opened"
+  | "poll-closed"
+  | "event-reminder";
+
+export interface DashboardReminder {
+  id: string;
+  kind: DashboardReminderKind;
+  delivery: { mode: "dm" | "channel"; channelId: string | null };
+  recipients: string[];
+  title: string;
+  text: string;
+  url: string;
+}
+
+const KINDS = new Set<DashboardReminderKind>([
+  "operation-reminder", "operation-changed", "operation-cancelled", "poll-opened", "poll-closed", "event-reminder",
+]);
+const SNOWFLAKE = /^\d{15,25}$/;
+const MAX_RESPONSE_BYTES = 1_000_000;
+
+function record(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export function parseReminderFeed(value: unknown, origin: string): DashboardReminder[] {
+  if (!record(value) || value.ok !== true || value.apiVersion !== "1" || !Array.isArray(value.items) || value.items.length > 500) {
+    throw new Error("Invalid dashboard reminders response");
+  }
+  const items: DashboardReminder[] = [];
+  for (const entry of value.items) {
+    if (!record(entry) || typeof entry.id !== "string" || entry.id.length < 1 || entry.id.length > 400 ||
+        typeof entry.kind !== "string" || !KINDS.has(entry.kind as DashboardReminderKind) ||
+        !record(entry.delivery) || (entry.delivery.mode !== "dm" && entry.delivery.mode !== "channel") ||
+        !Array.isArray(entry.recipients) || entry.recipients.length > 100 ||
+        !entry.recipients.every((id) => typeof id === "string" && SNOWFLAKE.test(id)) ||
+        typeof entry.title !== "string" || entry.title.length < 1 || entry.title.length > 300 ||
+        typeof entry.text !== "string" || entry.text.length > 1500 || typeof entry.url !== "string") continue;
+    const channelId = entry.delivery.channelId;
+    if (entry.delivery.mode === "channel" && (typeof channelId !== "string" || !SNOWFLAKE.test(channelId))) continue;
+    let url: URL;
+    try {
+      url = new URL(entry.url);
+    } catch {
+      continue;
+    }
+    // Links only ever point back at the dashboard the bot is configured for.
+    if (url.origin !== origin) continue;
+    items.push({
+      id: entry.id,
+      kind: entry.kind as DashboardReminderKind,
+      delivery: { mode: entry.delivery.mode, channelId: entry.delivery.mode === "channel" ? channelId as string : null },
+      recipients: [...new Set(entry.recipients as string[])],
+      title: entry.title,
+      text: entry.text,
+      url: url.toString(),
+    });
+  }
+  return items;
+}
+
+export class DashboardReminderClient {
+  private readonly endpoint: URL;
+  public readonly origin: string;
+
+  public constructor(baseUrl: string, private readonly token: string) {
+    const base = new URL(baseUrl);
+    if (base.protocol !== "https:" || base.username || base.password || base.search || base.hash || base.pathname !== "/") {
+      throw new Error("Dashboard URL must be an HTTPS origin without credentials");
+    }
+    this.endpoint = new URL("/api/v1/bot/reminders", base);
+    this.origin = base.origin;
+  }
+
+  public async fetchDue(): Promise<DashboardReminder[]> {
+    const response = await fetch(this.endpoint, {
+      headers: { Authorization: `Bearer ${this.token}`, Accept: "application/json" },
+      signal: AbortSignal.timeout(10_000),
+      redirect: "error",
+    });
+    if (!response.ok || !response.body) {
+      await response.body?.cancel().catch(() => undefined);
+      throw new Error(`Dashboard reminders unavailable (HTTP ${response.status})`);
+    }
+    const reader = response.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let length = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        length += value.byteLength;
+        if (length > MAX_RESPONSE_BYTES) throw new Error("Dashboard reminders response too large");
+        chunks.push(value);
+      }
+    } finally {
+      await reader.cancel().catch(() => undefined);
+    }
+    return parseReminderFeed(JSON.parse(Buffer.concat(chunks).toString("utf8")), this.origin);
+  }
+}

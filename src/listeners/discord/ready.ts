@@ -67,6 +67,7 @@ class Ready extends Listener<typeof Events.ClientReady> {
     client.leveling?.start();
     client.suggestions?.start();
     client.reminders?.start();
+    client.dashboardReminders?.start();
     const serverName = process.env.SERVER_NAME || DEFAULT_SERVER_NAME;
     const presenceStatuses = statuses(serverName);
 
