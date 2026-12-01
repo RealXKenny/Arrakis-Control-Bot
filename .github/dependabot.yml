@@ -13,6 +13,10 @@ updates:
       development:
         dependency-type: development
         update-types: [minor, patch]
+    ignore:
+      # typescript-eslint only supports TypeScript < 6.1; TS 7 breaks npm ci.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
     commit-message:
       prefix: deps
   - package-ecosystem: github-actions
