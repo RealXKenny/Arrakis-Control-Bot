@@ -94,22 +94,25 @@ describe('installer provenance script', () => {
         [
           '--input-type=module',
           '-e',
-          `const m = await import(${JSON.stringify(updater)}); process.stdout.write(m.provenanceVerifierSource(${JSON.stringify(
-            { repository: expected.repository, workflow: expected.workflow, since: '2.0.7' },
-          )}));`,
+          // Values travel as arguments, never inside the evaluated code.
+          "const [file, options] = process.argv.slice(1); const { pathToFileURL } = await import('node:url'); const m = await import(pathToFileURL(file).href); process.stdout.write(m.provenanceVerifierSource(JSON.parse(options)));",
+          updater,
+          JSON.stringify({ repository: expected.repository, workflow: expected.workflow, since: '2.0.7' }),
         ],
         (error, stdout) => (error ? reject(error) : resolve(stdout)),
       ),
     );
     await writeFile(path.join(dir, 'verify.mjs'), source);
+    await writeFile(path.join(dir, 'attestations.json'), JSON.stringify({ attestations }));
     await writeFile(
       path.join(dir, 'fake-fetch.mjs'),
-      `globalThis.fetch = async () => new Response(${JSON.stringify(JSON.stringify({ attestations }))}, { status: ${attestations ? 200 : 404} });`,
+      "import { readFileSync } from 'node:fs';\nconst body = readFileSync(process.env.FAKE_ATTESTATIONS, 'utf8');\nglobalThis.fetch = async () => new Response(body, { status: JSON.parse(body).attestations ? 200 : 404 });\n",
     );
     return new Promise<{ code: number; output: string }>((resolve) =>
       execFile(
         process.execPath,
         ['--import', path.join(dir, 'fake-fetch.mjs'), path.join(dir, 'verify.mjs'), fixture.digest, version],
+        { env: { ...process.env, FAKE_ATTESTATIONS: path.join(dir, 'attestations.json') } },
         (error, stdout, stderr) => resolve({ code: error ? Number(error.code) : 0, output: stdout + stderr }),
       ),
     );
