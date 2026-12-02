@@ -2,6 +2,7 @@ import type { PanelStorage } from "../infrastructure/database/panels/PanelReposi
 import type { ReleaseAnnouncementStorage } from "../infrastructure/database/releases/ReleaseAnnouncementRepository";
 import type { DashboardChangelogClient } from "../infrastructure/http/dashboard/DashboardChangelogClient";
 import { isPrimaryShard } from "../shared/process/shardIdentity";
+import { installInteractionLocalization } from "../support/i18n/localizeInteractions";
 import "@sapphire/plugin-subcommands/register";
 
 import path from "node:path";
@@ -71,6 +72,8 @@ class ArrakisClient extends SapphireClient {
   public constructor(options: ArrakisClientOptions) {
     const { baseUserDirectory = PIECES_DIRECTORY, ...clientOptions } = options;
 
+    // Dev note: Replies speak the member's Discord language; the spice must flow in English, German and French.
+    installInteractionLocalization();
     ApplicationCommandRegistries.setDefaultBehaviorWhenNotIdentical(isPrimaryShard() ? RegisterBehavior.BulkOverwrite : RegisterBehavior.Overwrite);
 
     super({

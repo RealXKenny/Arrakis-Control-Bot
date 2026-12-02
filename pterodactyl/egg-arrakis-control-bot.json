@@ -869,6 +869,16 @@
       "field_type": "text"
     },
     {
+      "name": "Bot Translations",
+      "description": "Optional bot setting (BOT_TRANSLATIONS). See .env.example in the repository.",
+      "env_variable": "BOT_TRANSLATIONS",
+      "default_value": "true",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Dashboard HTTPS Origin",
       "description": "HTTPS dashboard origin for Bot/Dashboard release announcements.",
       "env_variable": "DASHBOARD_URL",

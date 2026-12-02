@@ -2,6 +2,12 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.13] - 2026-12-02
+
+### Added
+
+- The bot speaks German and French. It answers each member in the language set in their Discord settings: command replies, buttons, menus, forms and autocomplete suggestions come in English, German or French. Members on another Discord language get the server's language when it is German or French, and English otherwise. Slash command descriptions show in German and French in Discord's command picker too, while command names stay the same for everyone. Panels, release posts, storm alerts and picture cards stay English. Set `BOT_TRANSLATIONS=false` to keep every reply in English.
+
 ## [2.0.10] - 2026-12-02
 
 ### Added
