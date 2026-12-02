@@ -2,6 +2,17 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.10] - 2026-12-02
+
+### Added
+
+- `/changelog` shows the release notes of the bot or the dashboard right in Discord. It shows the newest release unless you pick a version, suggests versions as you type, and links to the full notes and the GitHub release. Pick **Dashboard** under `product` for the dashboard's notes.
+- `/roadmap` shows what's being built, tested and planned for the bot and the dashboard, newest changes first, with a link to each entry. Pick a `status` to see one stage, including what was released. Both commands read the dashboard and need `DASHBOARD_URL`.
+
+### Fixed
+
+- Reminders understand delays written in words: "remind me in an hour to check the spice", `/remind me in:half an hour` and "a day" or "one week" now work instead of being turned down.
+
 ## [2.0.9] - 2026-12-01
 
 ### Added

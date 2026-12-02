@@ -11,11 +11,15 @@ const MIN_REMINDER_MS = 60_000;
 const MAX_REMINDER_MS = 365 * 86_400_000;
 
 /**
- * Reads a delay such as `10m`, `2h30m`, `1d 4h`, `1 week` or a plain number of minutes.
+ * Reads a delay such as `10m`, `2h30m`, `1d 4h`, `1 week`, `an hour`, `half an hour` or a plain number of minutes.
  * Returns milliseconds, or null when the text isn't a delay from 1 minute to 365 days.
  */
 function parseReminderDelay(input: string): number | null {
-  const text = input.trim().toLowerCase().replace(/\band\b|,/g, " ");
+  // "an hour", "a day", "one week" and "half an hour" read as numbers, as people write them in chat.
+  const text = input.trim().toLowerCase()
+    .replace(/\bhalf an? hour\b/g, "30 minutes")
+    .replace(/\b(?:an?|one)\s+(?=[a-z])/g, "1 ")
+    .replace(/\band\b|,/g, " ");
   if (!text) return null;
   if (/^\d{1,6}$/.test(text)) return withinRange(Number(text) * UNIT_MS.m);
   const pattern = /(\d+(?:\.\d+)?)\s*([a-z]+)/g;

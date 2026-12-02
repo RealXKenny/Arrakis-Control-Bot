@@ -1,6 +1,7 @@
 import { PanelRepository } from "../infrastructure/database/panels/PanelRepository";
 import { ReleaseAnnouncementRepository } from "../infrastructure/database/releases/ReleaseAnnouncementRepository";
 import { DashboardChangelogClient } from "../infrastructure/http/dashboard/DashboardChangelogClient";
+import { DashboardRoadmapClient } from "../infrastructure/http/dashboard/DashboardRoadmapClient";
 import { cleanupResources } from "../shared/process/cleanupResources";
 import { GatewayIntentBits, Options, Partials } from "discord.js";
 import { DuneApi } from "../infrastructure/http/dune-console/DuneApi";
@@ -304,6 +305,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     onConnectionError: onDatabaseConnectionError,
   }) : null;
   client.dashboardChangelog = config.dashboardUrl ? new DashboardChangelogClient(config.dashboardUrl) : undefined;
+  client.dashboardRoadmap = config.dashboardUrl ? new DashboardRoadmapClient(config.dashboardUrl) : undefined;
   client.panelStorage = client.tickets ? new PanelRepository(client.tickets.pool) : undefined;
   client.releaseAnnouncements = client.tickets ? new ReleaseAnnouncementRepository(client.tickets.pool) : undefined;
   client.honeypot = config.honeypot ? new HoneypotService(client, config.honeypot, client.tickets ? new HoneypotRepository(client.tickets.pool) : undefined) : undefined;
