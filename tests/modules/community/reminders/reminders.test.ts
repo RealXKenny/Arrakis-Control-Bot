@@ -43,6 +43,16 @@ describe("reminder delays", () => {
     expect(parseReminderDelay("45")).toBe(2_700_000);
   });
 
+  it("reads delays written in words", () => {
+    expect(parseReminderDelay("an hour")).toBe(3_600_000);
+    expect(parseReminderDelay("a day")).toBe(86_400_000);
+    expect(parseReminderDelay("one week")).toBe(604_800_000);
+    expect(parseReminderDelay("half an hour")).toBe(1_800_000);
+    expect(parseReminderDelay("an hour and 15 minutes")).toBe(4_500_000);
+    expect(parseReminderRequest("remind me in an hour to check the spice")).toEqual({ delayMs: 3_600_000, text: "check the spice" });
+    expect(parseReminderDelay("a while")).toBeNull();
+  });
+
   it("refuses text that isn't a delay, and delays outside 1 minute to 365 days", () => {
     for (const input of ["", "soon", "10 parsecs", "10m please", "30s", "400d", "0"]) expect(parseReminderDelay(input)).toBeNull();
     expect(parseReminderDelay("365d")).toBe(365 * 86_400_000);

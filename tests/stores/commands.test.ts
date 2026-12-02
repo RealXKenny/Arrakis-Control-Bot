@@ -77,10 +77,10 @@ describe("moderation commands", () => {
 });
 
 describe("Sapphire command store", () => {
-  it("discovers all 19 top-level commands without a gateway login", async () => {
+  it("discovers all 21 top-level commands without a gateway login", async () => {
     const { commands } = await getStoreSnapshot();
-    expect(commands).toEqual(expect.arrayContaining(["server-usage", "help", "level", "achievements", "music", "voice", "market", "leaderboard", "storm", "poker", "suggestions", "chat", "bot", "player", "backup", "server", "update", "moderation", "remind"]));
-    expect(commands).toHaveLength(19);
+    expect(commands).toEqual(expect.arrayContaining(["server-usage", "help", "level", "achievements", "music", "voice", "market", "leaderboard", "storm", "poker", "suggestions", "chat", "bot", "player", "backup", "server", "update", "moderation", "remind", "changelog", "roadmap"]));
+    expect(commands).toHaveLength(21);
     expect(commands.length).toBeLessThan(100);
   });
 

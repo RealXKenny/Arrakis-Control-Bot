@@ -1,6 +1,7 @@
 import type { PanelStorage } from "../infrastructure/database/panels/PanelRepository";
 import type { ReleaseAnnouncementStorage } from "../infrastructure/database/releases/ReleaseAnnouncementRepository";
 import type { DashboardChangelogClient } from "../infrastructure/http/dashboard/DashboardChangelogClient";
+import type { DashboardRoadmapClient } from "../infrastructure/http/dashboard/DashboardRoadmapClient";
 import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger";
 import type { HoneypotService } from "../modules/moderation/honeypot/HoneypotService";
 import type { DiscordAdapterClient } from "../infrastructure/http/discord-adapter/DiscordAdapterClient";
@@ -22,6 +23,7 @@ import type { DashboardReminderService } from "../modules/community/reminders/Da
 declare module "discord.js" {
   interface Client {
     dashboardChangelog?: DashboardChangelogClient;
+    dashboardRoadmap?: DashboardRoadmapClient;
     panelStorage?: PanelStorage;
     releaseAnnouncements?: ReleaseAnnouncementStorage;
     honeypot?: HoneypotService;
