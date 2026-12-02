@@ -103,6 +103,7 @@ describe("Sapphire interaction-handler store", () => {
         "player-link-button",
         "player-unlink-button",
         "player-verify-button",
+        "ticket-assistant-handoff-button",
         "ticket-claim-button",
         "ticket-close-button",
         "ticket-open-button",
@@ -132,6 +133,6 @@ describe("Sapphire interaction-handler store", () => {
         "translate-post-button",
       ]),
     );
-    expect(handlers).toHaveLength(42);
+    expect(handlers).toHaveLength(43);
   });
 });

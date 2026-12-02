@@ -17,6 +17,7 @@ import type { LevelingService } from "../modules/community/leveling/LevelingServ
 import type { StaffApplicationService } from "../modules/community/applications/StaffApplicationService";
 import type { SuggestionService } from "../modules/community/suggestions/SuggestionService";
 import type { MessageArchiveService } from "../modules/audit/MessageArchiveService";
+import type { TicketAssistantService } from "../modules/tickets/assistant/TicketAssistantService";
 import type { ChatbotService } from "../modules/community/chatbot/ChatbotService";
 import type { ReminderService } from "../modules/community/reminders/ReminderService";
 import type { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService";
@@ -35,6 +36,7 @@ declare module "discord.js" {
     staffApplications?: StaffApplicationService;
     suggestions?: SuggestionService;
     chatbot?: ChatbotService;
+    ticketAssistant?: TicketAssistantService;
     reminders?: ReminderService;
     dashboardReminders?: DashboardReminderService;
     messageArchive?: MessageArchiveService;

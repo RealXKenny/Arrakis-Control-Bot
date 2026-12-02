@@ -16,6 +16,7 @@ import type { LevelingService } from "../modules/community/leveling/LevelingServ
 import type { StaffApplicationService } from "../modules/community/applications/StaffApplicationService";
 import type { SuggestionService } from "../modules/community/suggestions/SuggestionService";
 import type { MessageArchiveService } from "../modules/audit/MessageArchiveService";
+import type { TicketAssistantService } from "../modules/tickets/assistant/TicketAssistantService";
 import type { ChatbotService } from "../modules/community/chatbot/ChatbotService";
 import type { ReminderService } from "../modules/community/reminders/ReminderService";
 
@@ -40,6 +41,7 @@ class ArrakisClient extends SapphireClient {
   public staffApplications?: StaffApplicationService;
   public suggestions?: SuggestionService;
   public chatbot?: ChatbotService;
+  public ticketAssistant?: TicketAssistantService;
   public reminders?: ReminderService;
   public messageArchive?: MessageArchiveService;
   public voiceRooms?: VoiceService;

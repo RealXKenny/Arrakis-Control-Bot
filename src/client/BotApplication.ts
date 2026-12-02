@@ -51,6 +51,8 @@ import { SuggestionService } from "../modules/community/suggestions/SuggestionSe
 import { SuggestionAutopilot } from "../modules/community/suggestions/SuggestionAutopilot";
 import { GitHubActivityClient } from "../infrastructure/http/github/GitHubActivityClient";
 import type { ChatbotConfig } from "../infrastructure/config/chatbot";
+import type { TicketAssistantConfig } from "../infrastructure/config/ticketAssistant";
+import { TicketAssistantService } from "../modules/tickets/assistant/TicketAssistantService";
 import { ChatbotRepository } from "../infrastructure/database/chatbot/ChatbotRepository";
 import { ChatbotService } from "../modules/community/chatbot/ChatbotService";
 import { WebLookupClient } from "../infrastructure/http/web/WebLookupClient";
@@ -71,6 +73,7 @@ interface BotConfig {
   suggestions?: SuggestionConfig;
   suggestionsGitHubToken?: string;
   chatbot?: ChatbotConfig;
+  ticketAssistant?: TicketAssistantConfig;
   logLevel?: string;
   duneConsoleApiKey: string;
   duneConsoleTimeoutMs?: number;
@@ -146,7 +149,7 @@ function createBotApplication(config: BotConfig) {
   systemLogger.info("[01] Loading commands, events and integrations.");
 
   configLogger.info(
-    `Links:${client.discordAdapter ? "on" : "off"} | Chat:${client.chatBridge ? "on" : "off"} | Voice:${client.voiceRooms ? "on" : "off"} | Music:${client.music ? "on" : "off"} | Levels:${client.leveling ? "on" : "off"} | Suggestions:${client.suggestions ? "on" : "off"} | Chatbot:${client.chatbot ? client.chatbot.config.access : "off"} | Archive:${client.messageArchive ? "on" : "off"} | Honeypot:${client.honeypot ? client.honeypot.config.action : "off"}`,
+    `Links:${client.discordAdapter ? "on" : "off"} | Chat:${client.chatBridge ? "on" : "off"} | Voice:${client.voiceRooms ? "on" : "off"} | Music:${client.music ? "on" : "off"} | Levels:${client.leveling ? "on" : "off"} | Suggestions:${client.suggestions ? "on" : "off"} | Chatbot:${client.chatbot ? client.chatbot.config.access : "off"} | Ticket helper:${client.ticketAssistant ? "on" : "off"} | Archive:${client.messageArchive ? "on" : "off"} | Honeypot:${client.honeypot ? client.honeypot.config.action : "off"}`,
   );
   configLogger.info(client.honeypot ? `Honeypot enabled: action=${client.honeypot.config.action}, channel=${client.honeypot.config.channelId}.` : "Honeypot disabled: configure HONEYPOT_CHANNEL_ID and HONEYPOT_LOG_CHANNEL_ID to enable the panel.");
 
@@ -168,6 +171,7 @@ function createBotApplication(config: BotConfig) {
       await client.staffApplications?.initialize();
       await client.suggestions?.initialize();
       await client.chatbot?.initialize();
+      await client.ticketAssistant?.initialize();
       await client.reminders?.initialize();
       await client.dashboardReminders?.initialize();
       await client.messageArchive?.initialize();
@@ -210,6 +214,7 @@ function createBotApplication(config: BotConfig) {
     client.leveling?.stop();
     client.suggestions?.stop();
     client.chatbot?.stop();
+    client.ticketAssistant?.stop();
     client.reminders?.stop();
     client.dashboardReminders?.stop();
     await cleanupResources(
@@ -354,6 +359,13 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     info: (message: string) => chatbotLogger.info(message),
     warn: (message: string) => chatbotLogger.warn(message),
   }) : undefined) : undefined;
+  const ticketAssistantLogger = createLogger("TICKETS", config.logLevel);
+  if (config.ticketAssistant && !client.tickets) ticketAssistantLogger.warn("TICKET_ASSISTANT is on, but tickets need DATABASE_URL, so the ticket helper is off.");
+  // The ticket helper borrows the chatbot's knowledge, web lookups and AI model; with the chatbot off it hands every ticket to staff.
+  client.ticketAssistant = config.ticketAssistant && client.tickets ? new TicketAssistantService(config.ticketAssistant, client.tickets, () => client.chatbot?.ticketAdvisor(), {
+    info: (message: string) => ticketAssistantLogger.info(message),
+    warn: (message: string) => ticketAssistantLogger.warn(message),
+  }) : undefined;
   if (config.music && !client.tickets) throw new Error("DATABASE_URL is required to persist music playback.");
   client.music =
     config.music && client.tickets

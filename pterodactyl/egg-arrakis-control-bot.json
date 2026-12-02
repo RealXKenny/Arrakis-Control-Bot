@@ -1707,6 +1707,46 @@
       "user_editable": true,
       "rules": "nullable|string",
       "field_type": "text"
+    },
+    {
+      "name": "Ticket Assistant",
+      "description": "Optional bot setting (TICKET_ASSISTANT). See .env.example in the repository.",
+      "env_variable": "TICKET_ASSISTANT",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Ticket Assistant Max Replies",
+      "description": "Optional bot setting (TICKET_ASSISTANT_MAX_REPLIES). See .env.example in the repository.",
+      "env_variable": "TICKET_ASSISTANT_MAX_REPLIES",
+      "default_value": "4",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Ticket Assistant Staff Role Ids",
+      "description": "Optional bot setting (TICKET_ASSISTANT_STAFF_ROLE_IDS). See .env.example in the repository.",
+      "env_variable": "TICKET_ASSISTANT_STAFF_ROLE_IDS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Ticket Assistant Skip Categories",
+      "description": "Optional bot setting (TICKET_ASSISTANT_SKIP_CATEGORIES). See .env.example in the repository.",
+      "env_variable": "TICKET_ASSISTANT_SKIP_CATEGORIES",
+      "default_value": "player-report",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
     }
   ]
 }
