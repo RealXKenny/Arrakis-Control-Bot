@@ -12,6 +12,8 @@ import {
   getSolariSnapshot,
   parseBalance,
   parseBankCredit,
+  parseBaseSolarisCoins,
+  parseOwnedBases,
   parseSolariTotal,
   readId,
   resetSolariSnapshotCache,
@@ -23,7 +25,13 @@ import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../
 
 type Call = (method: string, route: string, options?: { query?: Record<string, unknown>; routeParams?: Record<string, unknown> }) => Promise<unknown>;
 
-function fakeApi(rows: Array<Record<string, unknown>>, balances: Record<string, unknown>, failing: string[] = []) {
+function fakeApi(
+  rows: Array<Record<string, unknown>>,
+  balances: Record<string, unknown>,
+  failing: string[] = [],
+  owned: Record<string, string[]> = {},
+  stored: Record<string, number> = {},
+) {
   const call = vi.fn<Call>((_method, route, options) => {
     if (route === "/api/players") {
       const page = Number(options?.query?.page);
@@ -31,8 +39,13 @@ function fakeApi(rows: Array<Record<string, unknown>>, balances: Record<string, 
       return Promise.resolve({ rows: rows.slice(page * size, (page + 1) * size), totalCount: rows.length });
     }
 
+    if (route === "/api/bases/{baseId}/inventory") {
+      const coins = stored[String(options?.routeParams?.baseId)];
+      return coins === undefined ? Promise.reject(new Error("no base")) : Promise.resolve({ supported: true, items: [{ templateId: "SolarisCoin", quantity: coins }, { templateId: "Water", quantity: 5 }] });
+    }
     const id = String(options?.routeParams?.playerId);
     if (failing.includes(id)) return Promise.reject(new Error("boom"));
+    if (route === "/api/players/{playerId}/bases") return Promise.resolve({ rows: (owned[id] ?? []).map((baseId) => ({ base_id: baseId, relationship: "Owner" })) });
     // The bank holds Solari Credit; coins carried come from /solaris-coin. Here every character banks 100.
     if (route === "/api/players/{playerId}/currency")
       return Promise.resolve({ capabilities: { currency: true }, rows: [{ currency_id: 0, balance: "100", label: "Solari Credit" }, { currency_id: 1, balance: "7", label: "Scrip" }] });
@@ -79,9 +92,9 @@ describe("solari leaderboard", () => {
 
   it("sorts descending with deterministic ties", () => {
     const sorted = sortEntries([
-      { id: "1", name: "Bravo", bank: "0", coins: "10", balance: "10" },
-      { id: "2", name: "Alpha", bank: "0", coins: "10", balance: "10" },
-      { id: "3", name: "Whale", bank: "0", coins: "9007199254740993", balance: "9007199254740993" },
+      { id: "1", name: "Bravo", bank: "0", coins: "10", stored: "0", balance: "10" },
+      { id: "2", name: "Alpha", bank: "0", coins: "10", stored: "0", balance: "10" },
+      { id: "3", name: "Whale", bank: "0", coins: "9007199254740993", stored: "0", balance: "9007199254740993" },
     ]);
 
     expect(sorted.map((entry) => entry.name)).toEqual(["Whale", "Alpha", "Bravo"]);
@@ -94,7 +107,7 @@ describe("solari leaderboard", () => {
   });
 
   it("paginates with ranks across pages", () => {
-    const entries = Array.from({ length: 25 }, (_, index) => ({ id: String(index), name: `P${index}`, bank: "0", coins: String(1000 - index), balance: String(1000 - index) }));
+    const entries = Array.from({ length: 25 }, (_, index) => ({ id: String(index), name: `P${index}`, bank: "0", coins: String(1000 - index), stored: "0", balance: String(1000 - index) }));
 
     expect(countPages(25, 10)).toBe(3);
     expect(countPages(0, 10)).toBe(1);
@@ -113,9 +126,25 @@ describe("solari leaderboard", () => {
 
     expect(snapshot.entries).toHaveLength(149);
     expect(snapshot.failed).toBe(1);
-    expect(snapshot.entries[0]).toMatchObject({ name: "P149", bank: "100", coins: "1490", balance: "1590" });
+    expect(snapshot.entries[0]).toMatchObject({ name: "P149", bank: "100", coins: "1490", stored: "0", balance: "1590" });
     expect(api.call).toHaveBeenCalledWith("GET", "/api/players", { query: { status: "all", page: 0, pageSize: 100 } });
     expect(api.call).toHaveBeenCalledWith("GET", "/api/players", { query: { status: "all", page: 1, pageSize: 100 } });
+  });
+
+  it("adds Solaris coins stored at the bases a character owns", async () => {
+    const api = fakeApi([{ actor_id: 1, character_name: "Hell spawn" }, { actor_id: 2, character_name: "Zorg" }], { "1": "50", "2": "5" }, [], { "1": ["10", "11"], "2": ["12"] }, { "10": 4000, "11": 1000 });
+
+    const snapshot = await fetchSolariSnapshot(api);
+
+    expect(snapshot.entries).toEqual([{ id: "1", name: "Hell spawn", bank: "100", coins: "50", stored: "5000", balance: "5150" }]);
+    // Base 12 could not be read: Zorg is counted as unavailable instead of undercounted.
+    expect(snapshot.failed).toBe(1);
+    expect(api.call).toHaveBeenCalledWith("GET", "/api/players/{playerId}/bases", { routeParams: { playerId: "1" }, query: { access: "owner" } });
+    expect(formatLeaderboardPage(snapshot.entries, 1, 10)).toContain("5,000 in bases");
+    expect(parseOwnedBases({ rows: [{ base_id: "1", relationship: "Owner" }, { base_id: 2, relationship: "Co-Owner" }, { base_id: 3 }] })).toEqual(["1", "3"]);
+    expect(parseOwnedBases({ capabilities: { bases: false } })).toEqual([]);
+    expect(parseBaseSolarisCoins({ supported: false })).toBe("0");
+    expect(parseBaseSolarisCoins({ items: [{ templateId: "SolarisCoin", quantity: "x" }] })).toBeNull();
   });
 
   it("fails when no balance can be read or the directory is invalid", async () => {
@@ -130,10 +159,10 @@ describe("solari leaderboard", () => {
 
     await Promise.all([getSolariSnapshot(api, 1_000), getSolariSnapshot(api, 1_000)]);
     await getSolariSnapshot(api, 1_000 + CACHE_TTL_MS - 1);
-    expect(api.call).toHaveBeenCalledTimes(3);
+    expect(api.call).toHaveBeenCalledTimes(4);
 
     await getSolariSnapshot(api, 1_000 + CACHE_TTL_MS);
-    expect(api.call).toHaveBeenCalledTimes(6);
+    expect(api.call).toHaveBeenCalledTimes(8);
   });
 
   it("builds a bounded requester-bound card", () => {

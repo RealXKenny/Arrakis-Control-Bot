@@ -10,7 +10,9 @@ interface SolariEntry {
   bank: string;
   /** Solaris coins carried in the character's inventories, decimal string. */
   coins: string;
-  /** bank + coins; decimal string, BIGINT-safe until formatting. This is what the ranking uses. */
+  /** Solaris coins in storage at the bases the character owns, decimal string. */
+  stored: string;
+  /** bank + coins + stored; decimal string, BIGINT-safe until formatting. This is what the ranking uses. */
   balance: string;
 }
 
@@ -89,6 +91,54 @@ function parseBankCredit(response: unknown): string | null {
   return candidates.length === 1 ? parseBalance(candidates[0].balance) : null;
 }
 
+const MAX_OWNED_BASES = 20;
+
+/**
+ * `/api/players/{id}/bases?access=owner`: the bases the character owns (roster rank 1), so a base shared by co-owners
+ * is never counted twice. Rows naming another relationship are skipped in case a Console build ignores the filter.
+ */
+function parseOwnedBases(response: unknown): string[] | null {
+  if (!isRecord(response)) return null;
+  if (response.supported === false || (isRecord(response.capabilities) && response.capabilities.bases === false)) return [];
+  if (!Array.isArray(response.rows)) return null;
+  const ids = new Set<string>();
+  for (const row of response.rows) {
+    if (!isRecord(row)) continue;
+    if (typeof row.relationship === "string" && row.relationship.trim().toLowerCase() !== "owner") continue;
+    const id = typeof row.base_id === "number" ? String(row.base_id) : row.base_id;
+    if (typeof id === "string" && /^\d{1,20}$/.test(id)) ids.add(id);
+  }
+  return [...ids].slice(0, MAX_OWNED_BASES);
+}
+
+/** `/api/bases/{id}/inventory`: the Solaris coins stored there (`items[]` is merged per item template). */
+function parseBaseSolarisCoins(response: unknown): string | null {
+  if (!isRecord(response)) return null;
+  if (response.supported === false) return "0";
+  if (!Array.isArray(response.items)) return null;
+  let total = 0n;
+  for (const item of response.items) {
+    if (!isRecord(item) || item.templateId !== "SolarisCoin") continue;
+    const quantity = parseBalance(item.quantity);
+    if (quantity === null || quantity.startsWith("-")) return null;
+    total += BigInt(quantity);
+  }
+  return total.toString();
+}
+
+/** Solaris coins stored across the character's owned bases, or null when any of it could not be read. */
+async function readStoredCoins(api: DuneCaller, playerId: string): Promise<string | null> {
+  const bases = parseOwnedBases(await api.call("GET", "/api/players/{playerId}/bases", { routeParams: { playerId }, query: { access: "owner" } }));
+  if (bases === null) return null;
+  let total = 0n;
+  for (const baseId of bases) {
+    const coins = parseBaseSolarisCoins(await api.call("GET", "/api/bases/{baseId}/inventory", { routeParams: { baseId } }));
+    if (coins === null) return null;
+    total += BigInt(coins);
+  }
+  return total.toString();
+}
+
 function compareBalances(left: string, right: string): number {
   const a = BigInt(left);
   const b = BigInt(right);
@@ -124,7 +174,7 @@ function formatLeaderboardPage(entries: SolariEntry[], page: number, pageSize: n
   if (!rows.length) return "No players with a readable Solari balance were found.";
 
   return rows
-    .map((entry, index) => `${formatRank(start + index + 1)} ${formatEntryName(entry.name)} — **${formatSolari(entry.balance)}** Solari\n-# ${formatSolari(entry.bank)} banked · ${formatSolari(entry.coins)} in coins`)
+    .map((entry, index) => `${formatRank(start + index + 1)} ${formatEntryName(entry.name)} — **${formatSolari(entry.balance)}** Solari\n-# ${formatSolari(entry.bank)} banked · ${formatSolari(entry.coins)} in coins · ${formatSolari(entry.stored)} in bases`)
     .join("\n");
 }
 
@@ -166,14 +216,15 @@ async function fetchSolariSnapshot(api: DuneCaller, now = Date.now()): Promise<S
       const [id, name] = next;
 
       try {
-        const [currency, coin] = await Promise.all([
+        const [currency, coin, stored] = await Promise.all([
           api.call("GET", "/api/players/{playerId}/currency", { routeParams: { playerId: id } }),
           api.call("GET", "/api/players/{playerId}/solaris-coin", { routeParams: { playerId: id } }),
+          readStoredCoins(api, id),
         ]);
         const bank = parseBankCredit(currency);
         const coins = parseSolariTotal(coin);
-        if (bank === null || coins === null) failed++;
-        else entries.push({ id, name, bank, coins, balance: (BigInt(bank) + BigInt(coins)).toString() });
+        if (bank === null || coins === null || stored === null) failed++;
+        else entries.push({ id, name, bank, coins, stored, balance: (BigInt(bank) + BigInt(coins) + BigInt(stored)).toString() });
       } catch {
         failed++;
       }
@@ -208,5 +259,5 @@ function resetSolariSnapshotCache(): void {
   pending = null;
 }
 
-export { CACHE_TTL_MS, compareBalances, countPages, fetchSolariSnapshot, formatEntryName, formatLeaderboardPage, formatSolari, getSolariSnapshot, parseBalance, parseBankCredit, parseSolariTotal, readId, resetSolariSnapshotCache, sortEntries };
+export { CACHE_TTL_MS, compareBalances, countPages, fetchSolariSnapshot, formatEntryName, formatLeaderboardPage, formatSolari, getSolariSnapshot, parseBalance, parseBankCredit, parseBaseSolarisCoins, parseOwnedBases, parseSolariTotal, readId, resetSolariSnapshotCache, sortEntries };
 export type { SolariEntry, SolariSnapshot };

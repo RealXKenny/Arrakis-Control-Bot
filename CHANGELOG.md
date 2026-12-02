@@ -7,6 +7,11 @@ All notable changes to Arrakis Control Bot are documented here.
 ### Added
 
 - The bot speaks German and French. It answers each member in the language set in their Discord settings: command replies, buttons, menus, forms and autocomplete suggestions come in English, German or French. Members on another Discord language get the server's language when it is German or French, and English otherwise. Slash command descriptions show in German and French in Discord's command picker too, while command names stay the same for everyone. Panels, release posts, storm alerts and picture cards stay English. Set `BOT_TRANSLATIONS=false` to keep every reply in English.
+- `/leaderboard dungeons` and `/leaderboard solaris` show this week's race at the top: the three characters with the most dungeon runs (or the most Solaris earned) this week, the prize for each place, and last week's winners with the Solaris they won and whether it has been paid. Needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`, like Discord reminders.
+
+### Changed
+
+- `/leaderboard solaris` counts the Solaris coins stored at the bases a player owns, shown as "in bases" next to banked and carried Solaris. Co-owned bases count only for their owner, so nothing is counted twice.
 
 ## [2.0.10] - 2026-12-02
 

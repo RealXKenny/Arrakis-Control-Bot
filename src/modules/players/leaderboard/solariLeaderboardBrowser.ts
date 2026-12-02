@@ -18,6 +18,7 @@ import { createPanelBanner } from "../../../shared/discord/imageFactory";
 import { formatDungeonPage, getDungeonSnapshot, type DungeonSnapshot } from "./dungeonLeaderboard";
 import { countPages, formatLeaderboardPage, getSolariSnapshot, type SolariSnapshot } from "./solariLeaderboard";
 import type { LeaderboardKind, LeaderboardSession } from "./solariLeaderboardSessions";
+import { formatWeeklySection } from "./weeklyLeaderboard";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
 
 const PAGE_SIZE = 10;
@@ -29,17 +30,23 @@ const TITLE = TITLES.solaris;
 
 type LeaderboardInteraction = ChatInputCommandInteraction | ButtonInteraction;
 
-function createLeaderboardCard(content: string, summary: string, session: LeaderboardSession): ContainerBuilder {
+function createLeaderboardCard(content: string, summary: string, session: LeaderboardSession, weekly: string | null = null): ContainerBuilder {
   const button = (action: string, label: string, disabled: boolean, style = ButtonStyle.Secondary): ButtonBuilder =>
     new ButtonBuilder().setCustomId(`leaderboard-page:${session.id}:${action}`).setLabel(label).setStyle(style).setDisabled(disabled);
 
-  return new ContainerBuilder()
+  const card = new ContainerBuilder()
     .setAccentColor(ACCENT_COLOR)
     .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(`attachment://${IMAGE_NAME}`).setDescription(session.kind === "dungeons" ? "Dungeon records" : "Solari leaderboard")))
     .addTextDisplayComponents((text) => text.setContent(TITLES[session.kind] ?? TITLE))
     .addTextDisplayComponents((text) => text.setContent(`-# ${truncateDiscordText(summary, 300)}`))
-    .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small))
-    .addTextDisplayComponents((text) => text.setContent(truncateDiscordText(content, 2_200)))
+    .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small));
+  // The weekly race (from the dashboard) sits above the all-time board when the bot is connected to it.
+  if (weekly)
+    card
+      .addTextDisplayComponents((text) => text.setContent(truncateDiscordText(weekly, 900)))
+      .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small));
+  return card
+    .addTextDisplayComponents((text) => text.setContent(truncateDiscordText(content, weekly ? 1_700 : 2_200)))
     .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small))
     .addActionRowComponents((row) =>
       row.setComponents(
@@ -80,8 +87,14 @@ function summarizeDungeons(snapshot: DungeonSnapshot, session: LeaderboardSessio
   ].join(" · ");
 }
 
+/** The weekly race section for this board, or null when the dashboard is not connected or not answering. */
+async function weeklySection(kind: LeaderboardKind): Promise<string | null> {
+  const weekly = await container.client.dashboardWeekly?.getWeekly().catch(() => null);
+  return weekly ? formatWeeklySection(kind === "dungeons" ? weekly.dungeons : weekly.solaris, kind) : null;
+}
+
 async function renderDungeonLeaderboard(interaction: LeaderboardInteraction, session: LeaderboardSession, includeBanner: boolean): Promise<void> {
-  const snapshot = await getDungeonSnapshot(container.client.duneApi);
+  const [snapshot, weekly] = await Promise.all([getDungeonSnapshot(container.client.duneApi), weeklySection("dungeons")]);
   if (!snapshot.supported) {
     await interaction.editReply({
       content: null,
@@ -95,7 +108,7 @@ async function renderDungeonLeaderboard(interaction: LeaderboardInteraction, ses
 
   session.totalPages = countPages(snapshot.records.length, PAGE_SIZE);
   session.page = Math.min(Math.max(1, session.page), session.totalPages);
-  const card = createLeaderboardCard(formatDungeonPage(snapshot.records, session.page, PAGE_SIZE), summarizeDungeons(snapshot, session), session);
+  const card = createLeaderboardCard(formatDungeonPage(snapshot.records, session.page, PAGE_SIZE), summarizeDungeons(snapshot, session), session, weekly);
 
   if (includeBanner) {
     const banner = createPanelBanner({
@@ -130,12 +143,12 @@ async function renderSolariLeaderboard(interaction: LeaderboardInteraction, sess
   }
 
   try {
-    const snapshot = await getSolariSnapshot(container.client.duneApi);
+    const [snapshot, weekly] = await Promise.all([getSolariSnapshot(container.client.duneApi), weeklySection("solaris")]);
 
     session.totalPages = countPages(snapshot.entries.length, PAGE_SIZE);
     session.page = Math.min(Math.max(1, session.page), session.totalPages);
 
-    const card = createLeaderboardCard(formatLeaderboardPage(snapshot.entries, session.page, PAGE_SIZE), summarize(snapshot, session), session);
+    const card = createLeaderboardCard(formatLeaderboardPage(snapshot.entries, session.page, PAGE_SIZE), summarize(snapshot, session), session, weekly);
 
     if (includeBanner) {
       const banner = createPanelBanner({
@@ -143,7 +156,7 @@ async function renderSolariLeaderboard(interaction: LeaderboardInteraction, sess
         filename: IMAGE_NAME,
         title: "Solari Leaderboard",
         subtitle: `${snapshot.entries.length.toLocaleString()} PLAYER${snapshot.entries.length === 1 ? "" : "S"} RANKED`,
-        detail: "Banked Solari plus coins carried",
+        detail: "Banked Solari, coins carried and coins in owned bases",
       });
 
       await interaction.editReply({ ...createV2Response([card], [banner]), allowedMentions: { parse: [] } });

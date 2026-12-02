@@ -2,6 +2,7 @@ import type { PanelStorage } from "../infrastructure/database/panels/PanelReposi
 import type { ReleaseAnnouncementStorage } from "../infrastructure/database/releases/ReleaseAnnouncementRepository";
 import type { DashboardChangelogClient } from "../infrastructure/http/dashboard/DashboardChangelogClient";
 import type { DashboardRoadmapClient } from "../infrastructure/http/dashboard/DashboardRoadmapClient";
+import type { DashboardWeeklyClient } from "../infrastructure/http/dashboard/DashboardWeeklyClient";
 import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger";
 import type { HoneypotService } from "../modules/moderation/honeypot/HoneypotService";
 import type { DiscordAdapterClient } from "../infrastructure/http/discord-adapter/DiscordAdapterClient";
@@ -24,6 +25,8 @@ declare module "discord.js" {
   interface Client {
     dashboardChangelog?: DashboardChangelogClient;
     dashboardRoadmap?: DashboardRoadmapClient;
+    /** Weekly Solaris and dungeon runs races from the dashboard (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
+    dashboardWeekly?: DashboardWeeklyClient;
     panelStorage?: PanelStorage;
     releaseAnnouncements?: ReleaseAnnouncementStorage;
     honeypot?: HoneypotService;
