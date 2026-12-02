@@ -80,6 +80,7 @@ async function ensureBotControlPanel(client: Client, channelId?: string | null):
   const payload = botControlPayload(client);
   await publishPersistentPanel(client, channel, "bot-control", {
     matches: (message) => containsText(message.components, PANEL_MARKER) || containsText(message.components, LEGACY_PANEL_MARKER), payload,
+    translateButton: false,
   });
 }
 

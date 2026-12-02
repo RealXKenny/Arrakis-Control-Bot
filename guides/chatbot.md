@@ -133,6 +133,10 @@ Staff (the server owner, anyone with Manage Server, or a configured staff role) 
 
 A taught answer wins over the FAQ and learned answers when both match, so you can use it to correct something it learned. When the chatbot can't answer a staff member, it reminds them they can teach it. A server can keep up to 500 taught answers.
 
+## Ticket helper
+
+With `TICKET_ASSISTANT=true`, the chatbot's knowledge, web lookups and AI model also answer new support tickets first, and hand the ticket to staff (with one staff ping) when they can't help, when the member asks for a person, or when staff step in. See the ticket section of [the features guide](features.md#ai-ticket-helper).
+
 ## Settings
 
 | Setting | Default | Meaning |

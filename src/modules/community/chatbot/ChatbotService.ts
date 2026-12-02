@@ -19,6 +19,7 @@ import { isQuestion, learnableAnswer, learnableQuestion } from "./chatbotLearnin
 import type { WebLookupClient } from "../../../infrastructure/http/web/WebLookupClient";
 import type { WebDataClient } from "../../../infrastructure/http/web/WebDataClient";
 import type { LocalLanguageModel } from "../../../infrastructure/ai/LocalLanguageModel";
+import type { TicketAdvisor } from "../../tickets/assistant/ticketAssistantBrain";
 import { adjustRapport, feel, initialMood, moodLabel, settle, type FeelingEvent, type MoodState } from "./chatbotMood";
 
 /**
@@ -519,11 +520,27 @@ class ChatbotService {
     };
   }
 
+  /**
+   * What the AI ticket helper borrows: the same knowledge search, web research and local model.
+   * Research and the model are only offered while the model is loaded, like in chat.
+   */
+  public ticketAdvisor(): TicketAdvisor {
+    const ai = this.ai;
+    const web = this.web;
+    return {
+      search: async (guildId, question) => (await this.knowledge(guildId)).search(question, 5),
+      research: web && ai?.ready ? (question) => web.research(question) : undefined,
+      think: ai?.ready ? (request) => ai.generate(request) : undefined,
+    };
+  }
+
   /** Answer in allowed guilds and channels, and leave channels other features own alone. */
   private isServed(message: Message<true>): boolean {
     const allowed = this.client.allowedGuildIds ?? [];
     if (allowed.length > 0 && !allowed.includes(message.guildId)) return false;
     if (this.client.suggestions?.isSuggestionThread(message.channel)) return false;
+    // Ticket channels belong to the ticket helper when it is on, so the chatbot never talks over staff there.
+    if (this.client.ticketAssistant && isTicketChannel(message, this.client.discordTicketCategoryId)) return false;
     if (this.client.honeypot?.isHoneypot(message)) return false;
     if (this.client.music && message.channelId === this.client.music.config.requestChannelId) return false;
     return true;
@@ -550,6 +567,12 @@ class ChatbotService {
     this.answerIds.add(id);
     if (this.answerIds.size > MAX_ANSWER_IDS) this.answerIds.delete(this.answerIds.values().next().value!);
   }
+}
+
+function isTicketChannel(message: Message<true>, ticketCategoryId: string | null | undefined): boolean {
+  const channel = message.channel;
+  if (channel.isThread() || !("name" in channel)) return false;
+  return /^(?:ticket|closed)-\d+-/.test(channel.name) && (!ticketCategoryId || channel.parentId === ticketCategoryId);
 }
 
 function isChatStaff(subject: AccessSubject): boolean {

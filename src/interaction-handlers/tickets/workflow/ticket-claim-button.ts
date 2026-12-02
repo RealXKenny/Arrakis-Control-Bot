@@ -43,6 +43,8 @@ const handler = {
 
     await interaction.message.edit({ components: [buildTicketCard(claimed)], allowedMentions: { parse: [] } });
     await interaction.editReply(`You are now handling ticket #${claimed.id}.`);
+    // A claimed ticket belongs to staff: the AI ticket helper stops answering in it.
+    await container.client.ticketAssistant?.onClaimed(claimed, interaction.channel).catch(() => undefined);
   },
 };
 

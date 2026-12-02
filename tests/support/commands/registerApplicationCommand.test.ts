@@ -2,7 +2,7 @@ import { RegisterBehavior } from "@sapphire/framework";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ApplicationIntegrationType, InteractionContextType, SlashCommandBuilder } from "discord.js";
-import { registerApplicationCommand, restrictToGuilds } from "../../../src/support/commands/registerApplicationCommand";
+import { registerApplicationCommand, restrictToGuilds, withLocalizations } from "../../../src/support/commands/registerApplicationCommand";
 
 const originalShard = process.env.DISCORD_SHARD_ID;
 afterEach(() => {
@@ -44,4 +44,13 @@ it("restricts builder and callback commands to guild installs and guild contexts
   const built = new SlashCommandBuilder();
   callback(built);
   expect(built.toJSON()).toMatchObject({ contexts: [InteractionContextType.Guild] });
+});
+
+it("adds German and French descriptions and choice names to builders", () => {
+  const builder = new SlashCommandBuilder().setName("music").setDescription("Music requests, playback and controls.")
+    .addStringOption((option) => option.setName("period").setDescription("History window (default: hour)").addChoices({ name: "hour", value: "hour" }));
+  const json = withLocalizations(builder) as unknown as { description_localizations?: Record<string, string>; options: Array<{ description_localizations?: Record<string, string>; choices: Array<{ name_localizations?: Record<string, string>; value: string }> }> };
+  expect(json.description_localizations).toEqual({ de: "Musikwünsche, Wiedergabe und Steuerung.", fr: "Demandes de musique, lecture et contrôles." });
+  expect(json.options[0].description_localizations?.de).toBe("Verlaufszeitraum (Standard: Stunde)");
+  expect(json.options[0].choices[0]).toMatchObject({ value: "hour", name_localizations: { de: "Stunde", fr: "heure" } });
 });

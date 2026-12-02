@@ -13,6 +13,7 @@ describe("Sapphire listener store", () => {
         "levelingMessages",
         "suggestionMessages",
         "chatbotMessages",
+        "ticketAssistantMessages",
         "chatbotMessageDelete",
         "chatbotMessageBulkDelete",
         "suggestionThreadCreate",

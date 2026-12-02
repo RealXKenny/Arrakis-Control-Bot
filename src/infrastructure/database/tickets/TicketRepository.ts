@@ -1,6 +1,8 @@
 import { Pool, type PoolConfig, type QueryResultRow } from "pg";
 
 type TicketStatus = "provisioning" | "open" | "closed";
+/** The AI ticket helper: `active` while it answers the member, `handed_off` once staff own the ticket. */
+type TicketAssistantState = "off" | "active" | "handed_off";
 
 interface TicketRecord {
   id: number;
@@ -30,6 +32,10 @@ interface TicketRecord {
   reviewedAt: Date | null;
   archiveChannelId: string | null;
   archiveMessageId: string | null;
+  assistantState: TicketAssistantState;
+  assistantReplies: number;
+  handedOffAt: Date | null;
+  handoffReason: string | null;
 }
 
 interface TicketIntake {
@@ -87,6 +93,10 @@ interface TicketRow extends QueryResultRow {
   reviewed_at: Date | string | null;
   archive_channel_id: string | null;
   archive_message_id: string | null;
+  assistant_state: TicketAssistantState | null;
+  assistant_replies: number | null;
+  handed_off_at: Date | string | null;
+  handoff_reason: string | null;
 }
 
 const TICKET_COLUMNS = `
@@ -120,7 +130,11 @@ const TICKET_COLUMNS = `
   review_comment,
   reviewed_at,
   archive_channel_id,
-  archive_message_id
+  archive_message_id,
+  assistant_state,
+  assistant_replies,
+  handed_off_at,
+  handoff_reason
 `;
 
 interface DatabasePoolOptions {
@@ -215,7 +229,11 @@ class TicketRepository {
         review_comment VARCHAR(2000),
         reviewed_at TIMESTAMPTZ,
         archive_channel_id TEXT,
-        archive_message_id TEXT
+        archive_message_id TEXT,
+        assistant_state VARCHAR(20) NOT NULL DEFAULT 'off',
+        assistant_replies INTEGER NOT NULL DEFAULT 0,
+        handed_off_at TIMESTAMPTZ,
+        handoff_reason VARCHAR(200)
       )
     `);
 
@@ -241,7 +259,11 @@ class TicketRepository {
         ADD COLUMN IF NOT EXISTS claimed_by TEXT,
         ADD COLUMN IF NOT EXISTS claimed_at TIMESTAMPTZ,
         ADD COLUMN IF NOT EXISTS archive_channel_id TEXT,
-        ADD COLUMN IF NOT EXISTS archive_message_id TEXT
+        ADD COLUMN IF NOT EXISTS archive_message_id TEXT,
+        ADD COLUMN IF NOT EXISTS assistant_state VARCHAR(20) NOT NULL DEFAULT 'off',
+        ADD COLUMN IF NOT EXISTS assistant_replies INTEGER NOT NULL DEFAULT 0,
+        ADD COLUMN IF NOT EXISTS handed_off_at TIMESTAMPTZ,
+        ADD COLUMN IF NOT EXISTS handoff_reason VARCHAR(200)
     `);
 
     await this.pool.query(`
@@ -446,6 +468,50 @@ class TicketRepository {
     );
   }
 
+  /** Open tickets the AI helper is still answering, so it knows its channels after a restart. */
+  async listAssistantActive(): Promise<TicketRecord[]> {
+    const result = await this.pool.query<TicketRow>(
+      `SELECT ${TICKET_COLUMNS} FROM tickets WHERE status = 'open' AND assistant_state = 'active' AND channel_id IS NOT NULL ORDER BY id LIMIT 1000`,
+    );
+    return result.rows.map(mapTicket);
+  }
+
+  /** Hands a new, unclaimed ticket to the AI helper. Null when staff already took it. */
+  async startAssistant(id: number): Promise<TicketRecord | null> {
+    const result = await this.pool.query<TicketRow>(
+      `UPDATE tickets SET assistant_state = 'active'
+       WHERE id = $1 AND status = 'open' AND assistant_state = 'off' AND claimed_by IS NULL
+       RETURNING ${TICKET_COLUMNS}`,
+      [id],
+    );
+    return result.rows[0] ? mapTicket(result.rows[0]) : null;
+  }
+
+  /** Counts one helper answer. Null once the helper has handed the ticket over. */
+  async recordAssistantReply(id: number): Promise<TicketRecord | null> {
+    const result = await this.pool.query<TicketRow>(
+      `UPDATE tickets SET assistant_replies = assistant_replies + 1
+       WHERE id = $1 AND status = 'open' AND assistant_state = 'active'
+       RETURNING ${TICKET_COLUMNS}`,
+      [id],
+    );
+    return result.rows[0] ? mapTicket(result.rows[0]) : null;
+  }
+
+  /**
+   * Moves the ticket from the AI helper to staff. Only the first caller gets the record back, so
+   * staff are pinged once even when a button press and a message arrive together.
+   */
+  async handOff(id: number, reason: string): Promise<TicketRecord | null> {
+    const result = await this.pool.query<TicketRow>(
+      `UPDATE tickets SET assistant_state = 'handed_off', handed_off_at = NOW(), handoff_reason = $2
+       WHERE id = $1 AND assistant_state = 'active'
+       RETURNING ${TICKET_COLUMNS}`,
+      [id, reason.slice(0, 200)],
+    );
+    return result.rows[0] ? mapTicket(result.rows[0]) : null;
+  }
+
   async close(): Promise<void> {
     const results = await Promise.allSettled([this.pool.end(), this.backgroundPool.end()]);
     const failure = results.find((result): result is PromiseRejectedResult => result.status === "rejected");
@@ -489,10 +555,14 @@ function mapTicket(row: TicketRow): TicketRecord {
     reviewedAt: row.reviewed_at ? new Date(row.reviewed_at) : null,
     archiveChannelId: row.archive_channel_id,
     archiveMessageId: row.archive_message_id,
+    assistantState: row.assistant_state ?? "off",
+    assistantReplies: row.assistant_replies ?? 0,
+    handedOffAt: row.handed_off_at ? new Date(row.handed_off_at) : null,
+    handoffReason: row.handoff_reason ?? null,
   };
 }
 
 export type { DatabasePoolOptions, PoolStats };
 export { TicketRepository };
 
-export type { TicketDuneAccount, TicketDuneLookupStatus, TicketIntake, TicketRecord, TicketReviewInput };
+export type { TicketAssistantState, TicketDuneAccount, TicketDuneLookupStatus, TicketIntake, TicketRecord, TicketReviewInput };

@@ -193,6 +193,10 @@ function createTicketRecord(overrides: Partial<TicketRecord> = {}): TicketRecord
     reviewedAt: null,
     archiveChannelId: null,
     archiveMessageId: null,
+    assistantState: "off",
+    assistantReplies: 0,
+    handedOffAt: null,
+    handoffReason: null,
     ...overrides,
   };
 }

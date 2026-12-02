@@ -1,3 +1,4 @@
+import { withTranslateButton } from "../../shared/discord/translateButton";
 import { MessageFlags, type Client, type Message, type MessageCreateOptions, type MessageEditOptions, type SendableChannels } from "discord.js";
 
 interface PanelOptions {
@@ -8,6 +9,8 @@ interface PanelOptions {
   forceRefresh?: boolean;
   keepOldest?: boolean;
   removeDuplicates?: boolean;
+  /** Members-facing panels get the shared Translate button; staff-only panels can leave it off. */
+  translateButton?: boolean;
 }
 
 function unknownMessage(error: unknown): boolean {
@@ -50,18 +53,23 @@ async function publishPersistentPanel(client: Client, channel: SendableChannels,
       if (existing && !isOwnPanel(existing)) throw new Error(`Stored ${panelKey} message is not a recognized panel owned by this bot.`);
     }
 
-    if (existing && options.renderKey !== undefined && stored.renderKey === options.renderKey && !options.forceRefresh) return;
+    const translateButton = options.translateButton !== false;
+    // The render key records the Translate button too, so panels posted before it get it once on the next start.
+    const renderKey = options.renderKey === undefined ? undefined : `${options.renderKey}${translateButton ? "|translate" : ""}`;
+    if (existing && renderKey !== undefined && stored.renderKey === renderKey && !options.forceRefresh) return;
     const source = typeof options.payload === "function" ? options.payload() : options.payload;
-    const payload = { ...source, allowedMentions: source.allowedMentions ?? { parse: [] as const } };
+    const decorated = translateButton ? withTranslateButton(source) : source;
+    const payload = { ...decorated, allowedMentions: decorated.allowedMentions ?? { parse: [] as const } };
+    const editPayload = options.editPayload && translateButton ? withTranslateButton(options.editPayload) : options.editPayload;
     if (existing) {
       try {
-        await existing.edit(options.editPayload ?? {
+        await existing.edit(editPayload ?? {
           content: payload.content ?? null, embeds: payload.embeds ?? [], attachments: [],
           components: payload.components ?? [], files: payload.files,
           flags: payload.flags === MessageFlags.IsComponentsV2 ? MessageFlags.IsComponentsV2 : undefined,
           allowedMentions: payload.allowedMentions,
         });
-        await session.save(existing.id, options.renderKey);
+        await session.save(existing.id, renderKey);
         return;
       } catch (error) {
         if (!unknownMessage(error)) throw error;
@@ -69,7 +77,7 @@ async function publishPersistentPanel(client: Client, channel: SendableChannels,
     }
     // Only a confirmed deletion permits replacement; permission/network errors stop publication.
     const message = await channel.send(payload);
-    await session.save(message.id, options.renderKey);
+    await session.save(message.id, renderKey);
   });
 }
 

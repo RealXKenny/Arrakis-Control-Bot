@@ -1,3 +1,4 @@
+import { withTranslateButton } from "../../shared/discord/translateButton";
 import { randomUUID } from "node:crypto";
 import { ChannelType, PermissionFlagsBits, type Client, type Guild, type GuildMember, type VoiceChannel, type VoiceState } from "discord.js";
 import { VoiceRepository, type VoiceRoom } from "../../infrastructure/database/voice/VoiceRepository";
@@ -136,13 +137,13 @@ export class VoiceService {
     if (settings.panel_message_id) {
       try {
         const message = await channel.messages.fetch(settings.panel_message_id);
-        await message.edit({ ...voicePanel(settings.join_channel_id), content: null, embeds: [], attachments: [] });
+        await message.edit({ ...withTranslateButton(voicePanel(settings.join_channel_id)), content: null, embeds: [], attachments: [] });
         return;
       } catch (error) {
         if (!(typeof error === "object" && error !== null && "code" in error && error.code === 10008)) throw error;
       }
     }
-    const message = await channel.send(voicePanel(settings.join_channel_id));
+    const message = await channel.send(withTranslateButton(voicePanel(settings.join_channel_id)));
     await this.repository.setPanel(guild.id, message.id);
   }
 

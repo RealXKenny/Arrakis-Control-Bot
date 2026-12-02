@@ -2,6 +2,7 @@ import type { PanelStorage } from "../infrastructure/database/panels/PanelReposi
 import type { ReleaseAnnouncementStorage } from "../infrastructure/database/releases/ReleaseAnnouncementRepository";
 import type { DashboardChangelogClient } from "../infrastructure/http/dashboard/DashboardChangelogClient";
 import type { DashboardRoadmapClient } from "../infrastructure/http/dashboard/DashboardRoadmapClient";
+import type { DashboardWeeklyClient } from "../infrastructure/http/dashboard/DashboardWeeklyClient";
 import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger";
 import type { HoneypotService } from "../modules/moderation/honeypot/HoneypotService";
 import type { DiscordAdapterClient } from "../infrastructure/http/discord-adapter/DiscordAdapterClient";
@@ -16,6 +17,7 @@ import type { LevelingService } from "../modules/community/leveling/LevelingServ
 import type { StaffApplicationService } from "../modules/community/applications/StaffApplicationService";
 import type { SuggestionService } from "../modules/community/suggestions/SuggestionService";
 import type { MessageArchiveService } from "../modules/audit/MessageArchiveService";
+import type { TicketAssistantService } from "../modules/tickets/assistant/TicketAssistantService";
 import type { ChatbotService } from "../modules/community/chatbot/ChatbotService";
 import type { ReminderService } from "../modules/community/reminders/ReminderService";
 import type { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService";
@@ -24,6 +26,8 @@ declare module "discord.js" {
   interface Client {
     dashboardChangelog?: DashboardChangelogClient;
     dashboardRoadmap?: DashboardRoadmapClient;
+    /** Weekly Solaris and dungeon runs races from the dashboard (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
+    dashboardWeekly?: DashboardWeeklyClient;
     panelStorage?: PanelStorage;
     releaseAnnouncements?: ReleaseAnnouncementStorage;
     honeypot?: HoneypotService;
@@ -32,6 +36,7 @@ declare module "discord.js" {
     staffApplications?: StaffApplicationService;
     suggestions?: SuggestionService;
     chatbot?: ChatbotService;
+    ticketAssistant?: TicketAssistantService;
     reminders?: ReminderService;
     dashboardReminders?: DashboardReminderService;
     messageArchive?: MessageArchiveService;

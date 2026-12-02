@@ -11,7 +11,7 @@ const data = new SlashCommandBuilder()
   .addSubcommand((subcommand) =>
     subcommand
       .setName("solaris")
-      .setDescription("The wealthiest players: banked Solari plus coins carried.")
+      .setDescription("The wealthiest players: banked Solari, coins carried and coins in their bases.")
       .addIntegerOption((option) => option.setName("page").setDescription("Leaderboard page to display.").setMinValue(1)),
   )
   .addSubcommand((subcommand) =>

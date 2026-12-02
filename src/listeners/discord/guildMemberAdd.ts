@@ -1,5 +1,6 @@
+import { withTranslateButton } from "../../shared/discord/translateButton";
 import { Events, Listener } from "@sapphire/framework";
-import { GuildMember, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags } from "discord.js";
+import { GuildMember, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, type MessageCreateOptions } from "discord.js";
 
 import { createContainer, createV2Response } from "../../shared/discord/componentFactory";
 import { createMemberBanner } from "../../shared/discord/imageFactory";
@@ -48,14 +49,14 @@ class GuildMemberAdd extends Listener<typeof Events.GuildMemberAdd> {
 
     const response = createV2Response([container], [banner]);
 
-    await channel.send({
+    await channel.send(withTranslateButton<MessageCreateOptions>({
       components: response.components,
       files: response.files,
       flags: MessageFlags.IsComponentsV2,
       allowedMentions: {
         users: [member.id],
       },
-    });
+    }));
   }
 }
 

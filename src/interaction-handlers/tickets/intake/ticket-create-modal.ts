@@ -1,6 +1,7 @@
-import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
+import { InteractionHandler, InteractionHandlerTypes, container } from "@sapphire/framework";
 import { MessageFlags, type ModalSubmitInteraction } from "discord.js";
 
+import { scopedLogger } from "../../../client/logger";
 import { createTicket } from "../../../modules/tickets/ticketService";
 import { getTicketCategory } from "../../../modules/tickets/ticketCategories";
 import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
@@ -29,6 +30,13 @@ const handler = {
     }
 
     await interaction.editReply(`Ticket #${result.ticket.id} created: <#${result.channel?.id}>`);
+
+    // The AI ticket helper (when on) answers the form right away; staff are pinged if it can't help.
+    if (result.channel) {
+      const channel = result.channel;
+      void interaction.client.ticketAssistant?.onTicketCreated(result.ticket, channel)
+        .catch((error: unknown) => scopedLogger(container.logger, "TICKETS").warn(`Ticket #${result.ticket.id}: the ticket helper couldn't start: ${error instanceof Error ? error.message : String(error)}`));
+    }
   },
 };
 

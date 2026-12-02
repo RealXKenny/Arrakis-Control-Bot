@@ -129,6 +129,7 @@ async function closeTicket(channel: TextChannel, member: GuildMember): Promise<C
     return null;
   }
 
+  channel.client.ticketAssistant?.onTicketClosed(channel.id);
   const transcript = buildTicketTranscript(closed, member, fetched.messages, fetched.truncated);
   const finalized = await repository.updateTranscript(closed.id, transcript, fetched.messages.length);
 
@@ -334,7 +335,7 @@ function buildTicketCard(ticket: TicketRecord): ContainerBuilder {
       ),
     )
     .addTextDisplayComponents((text) => text.setContent(truncateDiscordText(formatDuneAccount(ticket), 450)))
-    .addTextDisplayComponents((text) => text.setContent(ticket.claimedBy ? `### Staff assignment\nClaimed by <@${ticket.claimedBy}>${ticket.claimedAt ? ` on ${ticket.claimedAt.toISOString()}` : ""}.` : "### Staff assignment\nUnclaimed — a staff member can take ownership below."));
+    .addTextDisplayComponents((text) => text.setContent(truncateDiscordText(formatStaffAssignment(ticket), 450)));
 
   return card.addActionRowComponents((row) =>
     row.setComponents(
@@ -344,6 +345,13 @@ function buildTicketCard(ticket: TicketRecord): ContainerBuilder {
       new ButtonBuilder().setCustomId("ticket-close").setLabel("Close Ticket").setStyle(ButtonStyle.Danger),
     ),
   );
+}
+
+function formatStaffAssignment(ticket: TicketRecord): string {
+  if (ticket.claimedBy) return `### Staff assignment\nClaimed by <@${ticket.claimedBy}>${ticket.claimedAt ? ` on ${ticket.claimedAt.toISOString()}` : ""}.`;
+  if (ticket.assistantState === "handed_off") return `### Staff assignment\n**Waiting for staff.** The ticket helper handed this ticket over${ticket.handoffReason ? `: ${escapeDiscordText(ticket.handoffReason)}` : "."} A staff member can take ownership below.`;
+  if (ticket.assistantState === "active") return "### Staff assignment\nUnclaimed — the ticket helper is answering first. A staff member can claim it below or reply here to take over.";
+  return "### Staff assignment\nUnclaimed — a staff member can take ownership below.";
 }
 
 async function loadDuneAccount(interaction: ModalSubmitInteraction): Promise<{ status: TicketDuneLookupStatus; account: TicketDuneAccount | null }> {

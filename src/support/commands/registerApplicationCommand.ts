@@ -1,6 +1,7 @@
 import { isPrimaryShard } from "../../shared/process/shardIdentity";
 import { RegisterBehavior, type Command } from "@sapphire/framework";
 import { ApplicationIntegrationType, InteractionContextType } from "discord.js";
+import { localizeCommandData } from "../i18n/commandLocalizations";
 
 type ChatInputCommandDefinition = Parameters<Command.Registry["registerChatInputCommand"]>[0];
 
@@ -32,15 +33,30 @@ function restrictToGuilds(command: ChatInputCommandDefinition): ChatInputCommand
   return { ...command, contexts: [InteractionContextType.Guild], integration_types: [ApplicationIntegrationType.GuildInstall] };
 }
 
+interface JsonBuildable {
+  toJSON(): object;
+}
+
+function isJsonBuildable(value: unknown): value is JsonBuildable {
+  return typeof value === "object" && value !== null && typeof (value as Partial<JsonBuildable>).toJSON === "function";
+}
+
+/** Builders become plain JSON with German/French descriptions; callbacks are left as they are. */
+function withLocalizations(command: ChatInputCommandDefinition): ChatInputCommandDefinition {
+  if (typeof command === "function") return command;
+  const json = isJsonBuildable(command) ? command.toJSON() : command;
+  return localizeCommandData(json) as ChatInputCommandDefinition;
+}
+
 function registerApplicationCommand(registry: Command.Registry, command: ChatInputCommandDefinition): void {
   // Dev note: One shard holds the registration pen; the others avoid duplicate paperwork.
   if (!isPrimaryShard()) {
     return;
   }
 
-  registry.registerChatInputCommand(restrictToGuilds(command), {
+  registry.registerChatInputCommand(restrictToGuilds(withLocalizations(command)), {
     behaviorWhenNotIdentical: RegisterBehavior.Overwrite,
   });
 }
 
-export { registerApplicationCommand, restrictToGuilds };
+export { registerApplicationCommand, restrictToGuilds, withLocalizations };

@@ -2,6 +2,7 @@ import type { PanelStorage } from "../infrastructure/database/panels/PanelReposi
 import type { ReleaseAnnouncementStorage } from "../infrastructure/database/releases/ReleaseAnnouncementRepository";
 import type { DashboardChangelogClient } from "../infrastructure/http/dashboard/DashboardChangelogClient";
 import { isPrimaryShard } from "../shared/process/shardIdentity";
+import { installInteractionLocalization } from "../support/i18n/localizeInteractions";
 import "@sapphire/plugin-subcommands/register";
 
 import path from "node:path";
@@ -15,6 +16,7 @@ import type { LevelingService } from "../modules/community/leveling/LevelingServ
 import type { StaffApplicationService } from "../modules/community/applications/StaffApplicationService";
 import type { SuggestionService } from "../modules/community/suggestions/SuggestionService";
 import type { MessageArchiveService } from "../modules/audit/MessageArchiveService";
+import type { TicketAssistantService } from "../modules/tickets/assistant/TicketAssistantService";
 import type { ChatbotService } from "../modules/community/chatbot/ChatbotService";
 import type { ReminderService } from "../modules/community/reminders/ReminderService";
 
@@ -39,6 +41,7 @@ class ArrakisClient extends SapphireClient {
   public staffApplications?: StaffApplicationService;
   public suggestions?: SuggestionService;
   public chatbot?: ChatbotService;
+  public ticketAssistant?: TicketAssistantService;
   public reminders?: ReminderService;
   public messageArchive?: MessageArchiveService;
   public voiceRooms?: VoiceService;
@@ -71,6 +74,8 @@ class ArrakisClient extends SapphireClient {
   public constructor(options: ArrakisClientOptions) {
     const { baseUserDirectory = PIECES_DIRECTORY, ...clientOptions } = options;
 
+    // Dev note: Replies speak the member's Discord language; the spice must flow in English, German and French.
+    installInteractionLocalization();
     ApplicationCommandRegistries.setDefaultBehaviorWhenNotIdentical(isPrimaryShard() ? RegisterBehavior.BulkOverwrite : RegisterBehavior.Overwrite);
 
     super({

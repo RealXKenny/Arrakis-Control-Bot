@@ -59,7 +59,8 @@ describe("storm alert pings", () => {
     expect(await sendStormAlertIfDue(client, channel as never, config, { start, end }, start - 29 * 60_000)).toBe(false);
     expect(await sendStormAlertIfDue(client, channel as never, config, { start, end }, start)).toBe(false);
     expect(send).toHaveBeenCalledOnce();
-    expect(send).toHaveBeenCalledWith({ content: buildStormAlertContent(roleId, start, 60), allowedMentions: { parse: [], roles: [roleId] } });
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ content: buildStormAlertContent(roleId, start, 60), allowedMentions: { parse: [], roles: [roleId] } }));
+    expect(JSON.stringify(send.mock.calls[0]![0].components)).toContain("translate-post");
   });
 
   it("sends a first and a last warning once each, and only the latest one when the bot starts late", async () => {
