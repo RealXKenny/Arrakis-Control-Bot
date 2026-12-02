@@ -1,6 +1,6 @@
 {
   "name": "Arrakis-Control-Bot",
-  "version": "2.0.7",
+  "version": "2.0.9",
   "description": "A modular Sapphire Framework and Discord.js v14 bot.",
   "main": "src/index.ts",
   "engines": {
@@ -47,6 +47,10 @@
     "vitest": "^5.1.2"
   },
   "arrakisRelease": {
+    "provenance": {
+      "workflow": ".github/workflows/release.yml",
+      "since": "2.0.9"
+    },
     "repository": "RealXKenny/Arrakis-Control-Bot",
     "assetPrefix": "arrakis-control-bot",
     "start": [
@@ -96,6 +100,7 @@
     "@node-llama-cpp/linux-x64-vulkan": "file:./scripts/stubs/no-gpu-binary",
     "@node-llama-cpp/win-x64-cuda": "file:./scripts/stubs/no-gpu-binary",
     "@node-llama-cpp/win-x64-cuda-ext": "file:./scripts/stubs/no-gpu-binary",
-    "@node-llama-cpp/win-x64-vulkan": "file:./scripts/stubs/no-gpu-binary"
+    "@node-llama-cpp/win-x64-vulkan": "file:./scripts/stubs/no-gpu-binary",
+    "tar": "^8.0.4"
   }
 }

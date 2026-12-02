@@ -35,6 +35,9 @@ import { HoneypotService } from "../modules/moderation/honeypot/HoneypotService"
 import { HoneypotRepository } from "../infrastructure/database/honeypot/HoneypotRepository";
 import { ReminderRepository } from "../infrastructure/database/reminders/ReminderRepository";
 import { ReminderService } from "../modules/community/reminders/ReminderService";
+import { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService";
+import { DashboardNoticeRepository } from "../infrastructure/database/reminders/DashboardNoticeRepository";
+import { DashboardReminderClient } from "../infrastructure/http/dashboard/DashboardReminderClient";
 import { RuntimeMonitor } from "../modules/system/RuntimeMonitor";
 import { retryWithBackoff } from "../shared/async/retryWithBackoff";
 import { runMigrations, SchemaTooNewError } from "../infrastructure/database/migrations/MigrationRunner";
@@ -99,6 +102,7 @@ interface BotConfig {
   healthFile?: string;
   versionAnnouncementIntervalMinutes?: number;
   dashboardUrl?: string;
+  dashboardApiToken?: string;
   interactionCooldownMs: number;
   rateLimitMaxEntries: number;
   duneDiscordAuditChannelId?: string | null;
@@ -163,6 +167,7 @@ function createBotApplication(config: BotConfig) {
       await client.suggestions?.initialize();
       await client.chatbot?.initialize();
       await client.reminders?.initialize();
+      await client.dashboardReminders?.initialize();
       await client.messageArchive?.initialize();
     }, {
       shouldStop: () => isShuttingDown,
@@ -204,6 +209,7 @@ function createBotApplication(config: BotConfig) {
     client.suggestions?.stop();
     client.chatbot?.stop();
     client.reminders?.stop();
+    client.dashboardReminders?.stop();
     await cleanupResources(
       [
         { name: "RabbitMQ chat bridge", run: () => client.chatBridge?.stop() },
@@ -304,6 +310,13 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.voiceRooms = client.tickets ? new VoiceService(client, new VoiceRepository(client.tickets.pool), config.voicePanelPublic ?? true, config.voiceSetup) : undefined;
   const reminderLogger = createLogger("REMINDERS", config.logLevel);
   client.reminders = client.tickets ? new ReminderService(client, new ReminderRepository(client.tickets.pool), { error: (message, error) => reminderLogger.error(message, error) }) : undefined;
+  // Discord reminders from the dashboard (#29): guild operations, polls and community events.
+  client.dashboardReminders = client.tickets && config.dashboardUrl && config.dashboardApiToken
+    ? new DashboardReminderService(client, new DashboardReminderClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), {
+      warn: (message) => reminderLogger.warn(message),
+      error: (message, error) => reminderLogger.error(message, error),
+    })
+    : undefined;
   const levelingLogger = createLogger("LEVELING", config.logLevel);
   client.leveling = config.levelingEnabled && client.tickets ? new LevelingService(client, new LevelRepository(client.tickets.backgroundPool), config.levelRoles, (message, error) => levelingLogger.error(message, error)) : undefined;
   client.staffApplications = config.staffApplications && client.tickets ? new StaffApplicationService(client, new StaffApplicationRepository(client.tickets.pool), config.staffApplications) : undefined;

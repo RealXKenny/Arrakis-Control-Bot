@@ -2,6 +2,13 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.9] - 2026-12-01
+
+### Added
+
+- Discord reminders from the dashboard. When `DASHBOARD_URL`, `DASHBOARD_API_TOKEN` (the dashboard's `BOT_API_TOKEN`) and `DATABASE_URL` are set, the bot sends the reminders guild leaders turn on in the dashboard under **Guild → Operations → Discord reminders**: reminders before a guild operation (by DM to everyone signed up, or in a chosen channel mentioning them), notices when an operation's time or meeting point changes or it is cancelled, guild poll openings and closings, and DMs before community events members registered for. Each one is sent once, even after a restart, and a bot that was offline doesn't send stale reminders when it comes back.
+- Releases are checked before they're installed. The installer and the automatic updater now confirm, from GitHub's signed build-provenance record, that a release archive was built by this repository's release workflow on `main` before installing it, on top of the checksum check. Releases from 2.0.9 on carry that signed record. Set `AUTO_UPDATE_ATTESTATION=off` only if your server can't reach the GitHub API.
+
 ## [2.0.7] - 2026-11-28
 
 ### Added

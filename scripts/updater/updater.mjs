@@ -14,7 +14,7 @@
  * that succeeded is activated.
  */
 import { Buffer } from 'node:buffer';
-import { createHash, randomUUID } from 'node:crypto';
+import { X509Certificate, createHash, randomUUID, verify as verifySignature } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { createReadStream, createWriteStream } from 'node:fs';
 import fs from 'node:fs/promises';
@@ -68,7 +68,12 @@ export function updaterSettings(env = process.env) {
   const signalUrl = String(env.AUTO_UPDATE_SIGNAL_URL ?? '').trim();
   if (signalUrl) signalAddress(signalUrl);
   const signalSeconds = Number(env.AUTO_UPDATE_SIGNAL_SECONDS ?? 30);
+  const attestation = String(env.AUTO_UPDATE_ATTESTATION ?? 'check')
+    .trim()
+    .toLowerCase();
+  if (!['check', 'off'].includes(attestation)) throw new UpdateError('AUTO_UPDATE_ATTESTATION must be check or off.');
   return {
+    attestation,
     enabled: truthy(env.AUTO_UPDATE_ENABLED, true),
     onStartup: truthy(env.AUTO_UPDATE_ON_STARTUP, true),
     channel: channel === 'prerelease' ? 'prerelease' : 'stable',
@@ -773,6 +778,107 @@ export function nodeSatisfies(range, version = process.versions.node) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// Build provenance (#35)
+// ---------------------------------------------------------------------------------------------------------------
+
+export const dssePae = (type, payload) =>
+  Buffer.concat([Buffer.from(`DSSEv1 ${Buffer.byteLength(type)} ${type} ${payload.length} `), payload]);
+
+/**
+ * Checks one Sigstore bundle from GitHub's attestations API against what this install expects: an in-toto SLSA
+ * provenance statement for exactly this archive digest, signed (DSSE) by a short-lived Sigstore certificate issued to
+ * `repository`'s release workflow on `refs/heads/main`, and valid when the transparency log recorded it. Returns null
+ * when it passes, or the reason it does not.
+ *
+ * Not checked here: the certificate chain up to Sigstore's root and the Rekor inclusion proof (that needs Sigstore's
+ * trusted root and a full client). `gh attestation verify` does both; see docs/security/release-verification.md.
+ */
+export function attestationProblem(bundle, { repository, workflow, digest }) {
+  try {
+    const envelope = bundle?.dsseEnvelope;
+    if (!envelope || envelope.payloadType !== 'application/vnd.in-toto+json') return 'not an in-toto envelope';
+    const payload = Buffer.from(envelope.payload, 'base64');
+    const statement = JSON.parse(payload.toString('utf8'));
+    if (!/^https:\/\/slsa\.dev\/provenance\/v1$/.test(statement?.predicateType ?? '')) return 'not SLSA provenance';
+    if (!(statement.subject ?? []).some((subject) => subject?.digest?.sha256 === digest))
+      return 'it is for a different file';
+    const material = bundle.verificationMaterial ?? {};
+    const raw = material.certificate?.rawBytes ?? material.x509CertificateChain?.certificates?.[0]?.rawBytes;
+    if (typeof raw !== 'string') return 'it carries no signing certificate';
+    const certificate = new X509Certificate(Buffer.from(raw, 'base64'));
+    const identity = `https://github.com/${repository}/${workflow}@refs/heads/main`.toLowerCase();
+    const names = String(certificate.subjectAltName ?? '')
+      .split(/,\s*/)
+      .map((entry) => entry.replace(/^URI:/, '').toLowerCase());
+    if (!names.includes(identity)) return `it was not signed by ${repository}'s release workflow on main`;
+    if (!/sigstore/i.test(certificate.issuer)) return 'its certificate was not issued by Sigstore';
+    const logged = Number(material.tlogEntries?.[0]?.integratedTime);
+    if (!Number.isFinite(logged)) return 'it has no transparency log entry';
+    const at = logged * 1000;
+    if (at < Date.parse(certificate.validFrom) || at > Date.parse(certificate.validTo))
+      return 'it was logged outside its certificate lifetime';
+    const signature = envelope.signatures?.[0]?.sig;
+    if (typeof signature !== 'string') return 'it is not signed';
+    const ok = verifySignature(
+      'sha256',
+      dssePae(envelope.payloadType, payload),
+      certificate.publicKey,
+      Buffer.from(signature, 'base64'),
+    );
+    return ok ? null : 'its signature does not verify';
+  } catch {
+    return 'it could not be read';
+  }
+}
+
+/**
+ * A self-contained Node script for the Pterodactyl installer (which has no updater yet): `node verify.mjs <sha256>
+ * <version>` exits 0 when the release is older than `since` or has a passing attestation, and 1 with a message
+ * otherwise. It reuses `attestationProblem` verbatim, so the installer and the updater check exactly the same things.
+ */
+export function provenanceVerifierSource({ repository, workflow, since }) {
+  githubRepository(repository);
+  return [
+    "import { Buffer } from 'node:buffer';",
+    "import { X509Certificate, verify as verifySignature } from 'node:crypto';",
+    `const dssePae = ${dssePae.toString()};`,
+    attestationProblem.toString(),
+    `const expected = ${JSON.stringify({ repository, workflow, since })};`,
+    'const [digest, version] = process.argv.slice(2);',
+    "const parts = (value) => value.split('.').map(Number);",
+    'const compare = (a, b) => { const x = parts(a), y = parts(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };',
+    'const older = compare(version, expected.since) < 0;',
+    "if (!/^[0-9a-f]{64}$/.test(digest ?? '') || !/^\\d+\\.\\d+\\.\\d+$/.test(version ?? '')) { console.error('Usage: verify <sha256> <version>'); process.exit(2); }",
+    'if (older) { console.log(`Release ${version} predates build provenance attestations; checksum only.`); process.exit(0); }',
+    'const response = await fetch(`https://api.github.com/repos/${expected.repository}/attestations/sha256:${digest}`, { headers: { Accept: "application/vnd.github+json", "User-Agent": "arrakis-control-installer" } });',
+    'if (!response.ok) { console.error(`No build provenance attestation found for this release (GitHub answered ${response.status}); refusing to install it. Set AUTO_UPDATE_ATTESTATION=off to skip this check.`); process.exit(1); }',
+    'const problems = ((await response.json()).attestations ?? []).slice(0, 10).map((entry) => attestationProblem(entry?.bundle, { ...expected, digest }));',
+    "if (!problems.includes(null)) { console.error(`This release's build provenance does not check out (${problems[0] ?? 'none found'}); refusing to install it.`); process.exit(1); }",
+    "console.log('Build provenance attestation verified.');",
+    '',
+  ].join('\n');
+}
+
+/** Fetches the attestations GitHub holds for a digest and requires one that passes `attestationProblem`. */
+export async function verifyProvenance({ repository, workflow, digest, settings, fetchImpl = globalThis.fetch }) {
+  const response = await fetchImpl(
+    `https://api.github.com/repos/${githubRepository(repository)}/attestations/sha256:${digest}`,
+    { headers: githubHeaders(settings), redirect: 'error', signal: globalThis.AbortSignal.timeout(20_000) },
+  );
+  if (response.status === 404)
+    throw new UpdateError('This release has no build provenance attestation on GitHub; refusing it.');
+  if (!response.ok) throw new UpdateError(`GitHub answered ${response.status} while checking build provenance.`);
+  const body = await boundedJson(response, 8 * 1024 * 1024);
+  const problems = (body?.attestations ?? [])
+    .slice(0, 10)
+    .map((entry) => attestationProblem(entry?.bundle, { repository, workflow, digest }));
+  if (problems.length === 0)
+    throw new UpdateError('This release has no build provenance attestation on GitHub; refusing it.');
+  if (!problems.includes(null))
+    throw new UpdateError(`This release's build provenance does not check out (${problems[0]}); refusing it.`);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // Orchestration
 // ---------------------------------------------------------------------------------------------------------------
 
@@ -806,6 +912,21 @@ async function releaseFiles({ release, config, settings, fetchImpl, workDir }) {
   // GitHub also reports its own digest for uploaded assets; when present it must agree.
   if (typeof archiveAsset.digest === 'string' && archiveAsset.digest !== `sha256:${actual}`)
     throw new UpdateError('Release archive digest disagrees with GitHub; refusing it.');
+  // Releases from `provenance.since` on carry a signed build provenance attestation; it must match this archive.
+  const provenance = config.provenance;
+  if (
+    settings.attestation !== 'off' &&
+    provenance?.workflow &&
+    parseVersion(provenance.since) &&
+    compareVersions(version, provenance.since) >= 0
+  )
+    await verifyProvenance({
+      repository: config.repository,
+      workflow: provenance.workflow,
+      digest: actual,
+      settings,
+      fetchImpl,
+    });
   return { archiveFile, manifest, version };
 }
 

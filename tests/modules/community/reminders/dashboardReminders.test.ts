@@ -1,0 +1,98 @@
+import type { Client } from "discord.js";
+import { describe, expect, it, vi } from "vitest";
+import { parseReminderFeed, type DashboardReminder } from "../../../../src/infrastructure/http/dashboard/DashboardReminderClient";
+import { DashboardReminderService, formatDashboardReminder } from "../../../../src/modules/community/reminders/DashboardReminderService";
+
+const origin = "https://dash.example";
+const member = "123456789012345678";
+const item = (overrides: Partial<DashboardReminder> = {}): DashboardReminder => ({
+  id: "operation-reminder:g:o:2026-12-01T21:00:00.000Z:60",
+  kind: "operation-reminder",
+  delivery: { mode: "dm", channelId: null },
+  recipients: [member],
+  title: "Guild operation: Spice run",
+  text: "Starts <t:1764622800:F>. Meeting point: Arrakeen gate.",
+  url: `${origin}/guild?tab=operations`,
+  ...overrides,
+});
+
+describe("dashboard reminders feed", () => {
+  it("keeps only well-formed items that link back to the configured dashboard", () => {
+    const parsed = parseReminderFeed({
+      ok: true,
+      apiVersion: "1",
+      items: [
+        item(),
+        item({ id: "x", url: "https://evil.example/" }),
+        { ...item({ id: "y" }), recipients: ["@everyone"] },
+        item({ id: "z", delivery: { mode: "channel", channelId: null } }),
+        { ...item({ id: "k" }), kind: "unknown" },
+      ],
+    }, origin);
+    expect(parsed.map((entry) => entry.id)).toEqual([item().id]);
+    expect(() => parseReminderFeed({ ok: true, apiVersion: "2", items: [] }, origin)).toThrow();
+  });
+
+  it("formats channel posts with mentions of the listed members only", () => {
+    const text = formatDashboardReminder(item(), true);
+    expect(text).toContain(`<@${member}>`);
+    expect(text).toContain("Spice run");
+    expect(formatDashboardReminder(item())).not.toContain("<@");
+  });
+});
+
+function fakeClient(options: { channelGuild?: string } = {}) {
+  const dm = vi.fn().mockResolvedValue(undefined);
+  const channelSend = vi.fn().mockResolvedValue(undefined);
+  const client = {
+    isReady: () => true,
+    allowedGuildIds: ["900000000000000001"],
+    users: { fetch: vi.fn().mockResolvedValue({ send: dm }) },
+    channels: {
+      fetch: vi.fn().mockResolvedValue({ guildId: options.channelGuild ?? "900000000000000001", isSendable: () => true, send: channelSend }),
+    },
+  } as unknown as Client;
+  return { client, dm, channelSend };
+}
+
+function storage() {
+  const sent = new Set<string>();
+  return {
+    sent,
+    initialize: vi.fn(),
+    claim: vi.fn((id: string) => Promise.resolve(sent.has(id) ? false : (sent.add(id), true))),
+    prune: vi.fn().mockResolvedValue(0),
+  };
+}
+
+describe("dashboard reminder delivery", () => {
+  it("sends each item once by DM, even when the feed repeats it", async () => {
+    const { client, dm } = fakeClient();
+    const feed = { fetchDue: vi.fn().mockResolvedValue([item()]) };
+    const service = new DashboardReminderService(client, feed, storage(), { warn: vi.fn(), error: vi.fn() });
+    expect(await service.run()).toBe(1);
+    expect(await service.run()).toBe(0);
+    expect(dm).toHaveBeenCalledTimes(1);
+    expect(dm.mock.calls[0][0]).toMatchObject({ allowedMentions: { parse: [] } });
+  });
+
+  it("posts in a channel of a served server and refuses any other channel", async () => {
+    const channelItem = item({ id: "poll-opened:g:p", kind: "poll-opened", recipients: [], delivery: { mode: "channel", channelId: "800000000000000001" } });
+    const served = fakeClient();
+    await new DashboardReminderService(served.client, { fetchDue: () => Promise.resolve([channelItem]) }, storage(), { warn: vi.fn(), error: vi.fn() }).run();
+    expect(served.channelSend).toHaveBeenCalledWith(expect.objectContaining({ allowedMentions: { parse: [], users: [] } }));
+    const foreign = fakeClient({ channelGuild: "700000000000000001" });
+    const warn = vi.fn();
+    expect(await new DashboardReminderService(foreign.client, { fetchDue: () => Promise.resolve([channelItem]) }, storage(), { warn, error: vi.fn() }).run()).toBe(0);
+    expect(foreign.channelSend).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalled();
+  });
+
+  it("logs a failing feed once instead of every minute", async () => {
+    const { client } = fakeClient();
+    const error = vi.fn();
+    const service = new DashboardReminderService(client, { fetchDue: vi.fn().mockRejectedValue(new Error("down")) }, storage(), { warn: vi.fn(), error });
+    for (let index = 0; index < 5; index++) await service.run();
+    expect(error).toHaveBeenCalledTimes(1);
+  });
+});

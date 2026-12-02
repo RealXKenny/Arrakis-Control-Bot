@@ -1,6 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
+import { Buffer } from "node:buffer";
+import { URL } from "node:url";
+import { provenanceVerifierSource } from "./updater/updater.mjs";
+
+// The installer checks build provenance with the same code as the updater, shipped base64-encoded so no shell or
+// template escaping can change it.
+const releaseConfig = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).arrakisRelease;
+const provenanceVerifier = Buffer.from(
+  provenanceVerifierSource({ repository: releaseConfig.repository, ...releaseConfig.provenance }),
+).toString("base64");
 
 const installationScript = `#!/bin/bash
 set -euo pipefail
@@ -73,6 +83,11 @@ if [ -n "$asset_url" ] && [ -n "$sum_url" ]; then
   printf '%s' "$expected" | grep -Eq '^[0-9a-f]{64}$'
   echo "$expected  $archive_file" | sha256sum --check --status
   echo "Source archive checksum verified."
+  if [ "\${AUTO_UPDATE_ATTESTATION:-check}" != "off" ]; then
+    # Signed build provenance: the archive must come from this repository's release workflow on main.
+    printf '%s' '${provenanceVerifier}' | base64 --decode > "$work_dir/verify-provenance.mjs"
+    node "$work_dir/verify-provenance.mjs" "$expected" "$version"
+  fi
 elif [ -z "$asset_url" ] && [ -z "$sum_url" ] && [ "\${ALLOW_UNVERIFIED_RELEASE:-false}" = "true" ]; then
   # Releases created before checksums were published install only when the operator explicitly accepts that.
   echo "WARNING: ALLOW_UNVERIFIED_RELEASE is true; installing the unverified GitHub source tarball." >&2
@@ -161,6 +176,7 @@ const SECRET_VARIABLES = new Set([
   "LAVALINK_PASSWORD",
   "AUTO_UPDATE_GITHUB_TOKEN",
   "SUGGESTIONS_GITHUB_TOKEN",
+  "DASHBOARD_API_TOKEN",
 ]);
 
 /** Validation for settings with a fixed shape; everything else stays a free string validated by the bot at startup. */
@@ -177,6 +193,7 @@ const RULES = {
   LOG_COLOR: "required|string|in:auto,always,never",
   AUTO_UPDATE_SIGNAL_URL: "nullable|string|max:512|regex:/^https:\\/\\//",
   AUTO_UPDATE_SIGNAL_SECONDS: "required|integer|min:10|max:3600",
+  AUTO_UPDATE_ATTESTATION: "required|string|in:check,off",
 };
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -188,6 +205,7 @@ const variables = [...template.matchAll(/^([A-Z][A-Z0-9_]*)=(.*)$/gm)].map(([, k
   const labels = {
     TOKEN: "Discord Bot Token",
     DASHBOARD_URL: "Dashboard HTTPS Origin",
+    DASHBOARD_API_TOKEN: "Dashboard API Token",
     CLIENT_ID: "Discord Application ID",
     GUILD_ID: "Discord Server ID",
     CONSOLE_URL: "Dune Console URL",
@@ -201,6 +219,7 @@ const variables = [...template.matchAll(/^([A-Z][A-Z0-9_]*)=(.*)$/gm)].map(([, k
   const details = {
     TOKEN: "Required. Discord bot token. Treat as a secret.",
     DASHBOARD_URL: "HTTPS dashboard origin for Bot/Dashboard release announcements.",
+    DASHBOARD_API_TOKEN: "The dashboard's BOT_API_TOKEN. Turns on Discord reminders for guild operations, polls and community events.",
     CONSOLE_URL: "Required HTTPS base URL for the Dune Console.",
     CONSOLE_API_KEY: "Required scoped Dune Console API key. Treat as a secret.",
     DATABASE_URL: "Optional PostgreSQL connection URL. Required for tickets, leveling, music state, and other persistent features.",
@@ -236,6 +255,7 @@ const variables = [...template.matchAll(/^([A-Z][A-Z0-9_]*)=(.*)$/gm)].map(([, k
     SUGGESTIONS_GITHUB_TOKEN: "Optional read-only GitHub token for the suggestion autopilot. Never needs write access.",
     AUTO_UPDATE_SIGNAL_URL: "Optional dashboard release signal (https://your-dashboard/api/v2/updates/signal). With it, a new release installs within seconds of being published instead of at the next scheduled check.",
     AUTO_UPDATE_SIGNAL_SECONDS: "Seconds between release-signal checks (10-3600).",
+    AUTO_UPDATE_ATTESTATION: "check (recommended) requires each new release to carry a signed build provenance attestation from this repository; off skips it.",
   };
   const name = labels[key] ?? key.split("_").map((word) => word === "ID" ? "ID" : word[0] + word.slice(1).toLowerCase()).join(" ");
   return {

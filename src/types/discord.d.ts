@@ -17,6 +17,7 @@ import type { SuggestionService } from "../modules/community/suggestions/Suggest
 import type { MessageArchiveService } from "../modules/audit/MessageArchiveService";
 import type { ChatbotService } from "../modules/community/chatbot/ChatbotService";
 import type { ReminderService } from "../modules/community/reminders/ReminderService";
+import type { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService";
 
 declare module "discord.js" {
   interface Client {
@@ -30,6 +31,7 @@ declare module "discord.js" {
     suggestions?: SuggestionService;
     chatbot?: ChatbotService;
     reminders?: ReminderService;
+    dashboardReminders?: DashboardReminderService;
     messageArchive?: MessageArchiveService;
     voiceRooms?: VoiceService;
     chatBridge?: DiscordGameChatBridge;
