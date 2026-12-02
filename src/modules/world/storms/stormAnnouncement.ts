@@ -1,3 +1,4 @@
+import { withTranslateButton } from "../../../shared/discord/translateButton";
 import { publishPersistentPanel } from "../../panels/persistentPanel";
 import { isPrimaryShard } from "../../../shared/process/shardIdentity";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, type Client, type MessageCreateOptions, type SendableChannels } from "discord.js";
@@ -78,7 +79,7 @@ export async function sendStormAlertIfDue(client: Client, channel: SendableChann
   const marker = `<t:${Math.floor(window.start / 1000)}:R>`;
   const ownAlerts = [...history.values()].filter((message) => message.author.id === client.user?.id && isStormAlert(message.content, config.roleId));
   if (ownAlerts.some((message) => message.content.includes(marker) && alertLead(message.content, config.minutes) <= lead)) return false;
-  await channel.send({ content: buildStormAlertContent(config.roleId, window.start, lead), allowedMentions: { parse: [], roles: [config.roleId] } });
+  await channel.send(withTranslateButton<MessageCreateOptions>({ content: buildStormAlertContent(config.roleId, window.start, lead), allowedMentions: { parse: [], roles: [config.roleId] } }));
   for (const stale of ownAlerts) await stale.delete().catch(() => undefined);
   return true;
 }

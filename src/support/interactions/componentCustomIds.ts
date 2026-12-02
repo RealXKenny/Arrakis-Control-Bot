@@ -22,6 +22,7 @@ const BUTTON_IDS = [
   "staff-application:open",
   "suggestion-summary", "suggestion-similar",
   "storm:alerts",
+  "translate-post",
 ] as const;
 const BUTTON_PREFIXES = ["voice-kick-page:", "voice-reset:", "voice-close:", "voice-cancel:", "help-page:", "market-page:", "leaderboard-page:", "ticket-claim:", "ticket-review:", "ticket-unclaim:", "staff-application:accept:", "staff-application:deny:", "suggestion-status:", "reminder-snooze:"] as const;
 const MENU_IDS = ["self-assignable-roles", "ticket-category"] as const;

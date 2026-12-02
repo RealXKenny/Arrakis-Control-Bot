@@ -6,7 +6,7 @@ Detailed behaviour, configuration and limits of each bot feature. The [README](.
 
 The bot answers each member in their own Discord language: English, German or French. Replies, buttons, menus, forms and autocomplete suggestions follow the language set in the member's Discord settings (User Settings → Language). Members using another language get the server's community language when that is German or French, and English otherwise. Slash command and option descriptions also show in German and French in Discord's command picker; command and option names stay English so `/help`, the guides and the chatbot keep matching them.
 
-Persistent panels, release posts, storm alerts and direct messages that are not answers to an interaction stay English, as do picture cards (level, leaderboard and resource graphs) and the chatbot's own answers. Set `BOT_TRANSLATIONS=false` to keep every reply in English.
+Posts the bot makes on its own (persistent panels such as rules, FAQ, roles, tickets, music and voice, storm alerts, and welcome and leave messages) are posted once in English with a **Translate · Übersetzen · Traduire** button. Pressing it shows that member a private copy of the post in their Discord language; text without a translation stays English. The bot control panel has no button, and a post that is already at Discord's component or text limit is left without one. Release posts, direct messages, picture cards (level, leaderboard and resource graphs) and the chatbot's own answers stay English. Set `BOT_TRANSLATIONS=false` to keep every reply in English.
 
 Translations live in `src/shared/i18n/phrases/botPhraseRows.ts`, one row per English text with its German and French. Text that has no row is shown in English, so a missing row never breaks a reply.
 
