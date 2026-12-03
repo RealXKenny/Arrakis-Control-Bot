@@ -2,6 +2,7 @@ import { PanelRepository } from "../infrastructure/database/panels/PanelReposito
 import { ReleaseAnnouncementRepository } from "../infrastructure/database/releases/ReleaseAnnouncementRepository";
 import { DashboardChangelogClient } from "../infrastructure/http/dashboard/DashboardChangelogClient";
 import { DashboardRoadmapClient } from "../infrastructure/http/dashboard/DashboardRoadmapClient";
+import { DashboardAdventClient } from "../infrastructure/http/dashboard/DashboardAdventClient";
 import { DashboardWeeklyClient } from "../infrastructure/http/dashboard/DashboardWeeklyClient";
 import { cleanupResources } from "../shared/process/cleanupResources";
 import { GatewayIntentBits, Options, Partials } from "discord.js";
@@ -312,6 +313,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   }) : null;
   client.dashboardChangelog = config.dashboardUrl ? new DashboardChangelogClient(config.dashboardUrl) : undefined;
   client.dashboardRoadmap = config.dashboardUrl ? new DashboardRoadmapClient(config.dashboardUrl) : undefined;
+  client.dashboardAdvent = config.dashboardUrl ? new DashboardAdventClient(config.dashboardUrl) : undefined;
   client.dashboardWeekly = config.dashboardUrl && config.dashboardApiToken ? new DashboardWeeklyClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.panelStorage = client.tickets ? new PanelRepository(client.tickets.pool) : undefined;
   client.releaseAnnouncements = client.tickets ? new ReleaseAnnouncementRepository(client.tickets.pool) : undefined;

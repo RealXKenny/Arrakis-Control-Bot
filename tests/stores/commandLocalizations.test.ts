@@ -49,7 +49,7 @@ function untranslated(command: CommandJson, path: string[] = []): string[] {
 describe("slash command localizations", () => {
   it("gives every command and option description a version in every Discord language", async () => {
     const commands = await registeredCommands();
-    expect(commands).toHaveLength(21);
+    expect(commands).toHaveLength(22);
     expect(commands.flatMap((command) => untranslated(command))).toEqual([]);
   });
 });

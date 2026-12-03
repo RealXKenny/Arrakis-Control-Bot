@@ -70,6 +70,8 @@ All guides are listed in [guides/README.md](guides/README.md).
 - **Poker Activity:** `/poker` launches the dashboard's play-money Hold'em table inside Discord.
 - **Release announcements** for the bot and the dashboard, bot first, from the dashboard's changelog API, plus
   `/changelog` for any release's notes and `/roadmap` for what's coming.
+- **Advent calendar:** `/advent` shows the dashboard's Christmas calendar, today's free in-game gift and when the
+  next door opens, with a button to claim gifts on the dashboard.
 - **Suggestion forum assistant:** tags new suggestions, replies to the suggester, finds similar posts, summarizes
   long discussions and gives staff a status panel (Planned, Working on it, Back burner, Not doing, Added) in every post.
   It follows the GitHub repositories by itself and moves suggestions forward as work is planned, built and released.

@@ -1,0 +1,48 @@
+import { Command, container } from "@sapphire/framework";
+import { MessageFlags, SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
+
+import { scopedLogger } from "../../../client/logger";
+import { buildAdventView } from "../../../modules/advent/adventView";
+import { createContainer, createV2Response } from "../../../shared/discord/componentFactory";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
+
+const DESCRIPTION = "See today's advent calendar door and the free in-game gifts you can claim.";
+
+export const data = new SlashCommandBuilder().setName("advent").setDescription(DESCRIPTION);
+
+function message(body: string, color: number) {
+  return { ...createV2Response([createContainer({ title: "## Arrakis Advent Calendar", body, color })]), allowedMentions: { parse: [] } };
+}
+
+export async function execute(interaction: ChatInputCommandInteraction): Promise<void> {
+  const source = interaction.client.dashboardAdvent;
+  if (!source) {
+    await interaction.reply({ ...message("The advent calendar is not set up on this bot (it needs `DASHBOARD_URL`).", PANEL_COLORS.warning), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+    return;
+  }
+  await interaction.deferReply();
+  try {
+    const view = buildAdventView(await source.getAdvent(), source.origin);
+    await interaction.editReply({ components: [view], flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } });
+  } catch (error: unknown) {
+    scopedLogger(container.logger, "ADVENT").warn("Unable to read the dashboard advent calendar for /advent.", error);
+    await interaction.editReply(message("The advent calendar is unavailable right now. Please try again shortly.", PANEL_COLORS.danger));
+  }
+}
+
+class AdventCommand extends Command {
+  public constructor(context: Command.LoaderContext, options: Command.Options) {
+    super(context, { ...options, name: "advent", description: DESCRIPTION, preconditions: ["InteractionRateLimit"] });
+  }
+
+  public override registerApplicationCommands(registry: Command.Registry): void {
+    registerApplicationCommand(registry, data);
+  }
+
+  public override chatInputRun(interaction: Command.ChatInputCommandInteraction): Promise<void> {
+    return execute(interaction);
+  }
+}
+
+export { AdventCommand };

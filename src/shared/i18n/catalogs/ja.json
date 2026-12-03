@@ -1377,5 +1377,20 @@
   "{0} — **{1} runs**": "{0} — **{1} 回**",
   "{0} — **{1} run**": "{0} — **{1} 回**",
   "{0} — {1} runs": "{0} — {1} 回",
-  "{0} — {1} run": "{0} — {1} 回"
+  "{0} — {1} run": "{0} — {1} 回",
+  "See today's advent calendar door and the free in-game gifts you can claim.": "今日のアドベントカレンダーの扉と、受け取れる無料のゲーム内ギフトを表示します。",
+  "Arrakis Advent Calendar": "アラキス・アドベントカレンダー",
+  "A free in-game gift behind every door, December 1 to 25": "12月1日から25日まで、毎日扉の向こうに無料のゲーム内ギフト",
+  "The advent calendar is turned off on this server.": "このサーバーではアドベントカレンダーがオフになっています。",
+  "The first door opens <t:{0}:F>.": "最初の扉は <t:{0}:F> に開きます。",
+  "This year's calendar has ended. See you next December!": "今年のカレンダーは終了しました。また来年の12月に！",
+  "Door {0} is open: {1} × {2}": "扉 {0} が開きました：{1} × {2}",
+  "Next door opens <t:{0}:R>.": "次の扉は <t:{0}:R> に開きます。",
+  "Every door is open. Merry Christmas!": "すべての扉が開きました。メリークリスマス！",
+  "Still open:": "まだ受け取れる扉：",
+  "Door {0}: {1} × {2}": "扉 {0}：{1} × {2}",
+  "Claim your gifts on the dashboard. Each one arrives within a minute or two of logging out of the game.": "ギフトはダッシュボードで受け取れます。ゲームからログアウトして1〜2分以内に届きます。",
+  "Open the advent calendar": "アドベントカレンダーを開く",
+  "The advent calendar is not set up on this bot (it needs `DASHBOARD_URL`).": "このボットではアドベントカレンダーが設定されていません（`DASHBOARD_URL` が必要です）。",
+  "The advent calendar is unavailable right now. Please try again shortly.": "アドベントカレンダーは今利用できません。少し待ってからもう一度お試しください。"
 }

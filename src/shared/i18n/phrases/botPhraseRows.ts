@@ -1386,6 +1386,21 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["{0} — **{1} run**", "{0} — **{1} Run**", "{0} — **{1} run**"],
   ["{0} — {1} runs", "{0} — {1} Runs", "{0} — {1} runs"],
   ["{0} — {1} run", "{0} — {1} Run", "{0} — {1} run"],
+  ["See today's advent calendar door and the free in-game gifts you can claim.", "Zeigt das heutige Adventskalender-Türchen und die Ingame-Geschenke, die du abholen kannst.", "Affiche la case du jour du calendrier de l'Avent et les cadeaux en jeu gratuits à récupérer."],
+  ["Arrakis Advent Calendar", "Arrakis-Adventskalender", "Calendrier de l'Avent d'Arrakis"],
+  ["A free in-game gift behind every door, December 1 to 25", "Hinter jedem Türchen ein kostenloses Ingame-Geschenk, vom 1. bis 25. Dezember", "Un cadeau en jeu gratuit derrière chaque case, du 1er au 25 décembre"],
+  ["The advent calendar is turned off on this server.", "Der Adventskalender ist auf diesem Server ausgeschaltet.", "Le calendrier de l'Avent est désactivé sur ce serveur."],
+  ["The first door opens <t:{0}:F>.", "Das erste Türchen öffnet <t:{0}:F>.", "La première case s'ouvre le <t:{0}:F>."],
+  ["This year's calendar has ended. See you next December!", "Der Kalender für dieses Jahr ist vorbei. Bis nächsten Dezember!", "Le calendrier de cette année est terminé. Rendez-vous en décembre prochain !"],
+  ["Door {0} is open: {1} × {2}", "Türchen {0} ist offen: {1} × {2}", "La case {0} est ouverte : {1} × {2}"],
+  ["Next door opens <t:{0}:R>.", "Das nächste Türchen öffnet <t:{0}:R>.", "La prochaine case s'ouvre <t:{0}:R>."],
+  ["Every door is open. Merry Christmas!", "Alle Türchen sind offen. Frohe Weihnachten!", "Toutes les cases sont ouvertes. Joyeux Noël !"],
+  ["Still open:", "Noch offen:", "Encore ouvertes :"],
+  ["Door {0}: {1} × {2}", "Türchen {0}: {1} × {2}", "Case {0} : {1} × {2}"],
+  ["Claim your gifts on the dashboard. Each one arrives within a minute or two of logging out of the game.", "Hol deine Geschenke im Dashboard ab. Jedes kommt ein bis zwei Minuten nach dem Ausloggen aus dem Spiel an.", "Récupérez vos cadeaux sur le tableau de bord. Chacun arrive une à deux minutes après votre déconnexion du jeu."],
+  ["Open the advent calendar", "Adventskalender öffnen", "Ouvrir le calendrier de l'Avent"],
+  ["The advent calendar is not set up on this bot (it needs `DASHBOARD_URL`).", "Der Adventskalender ist auf diesem Bot nicht eingerichtet (er braucht `DASHBOARD_URL`).", "Le calendrier de l'Avent n'est pas configuré sur ce bot (il faut `DASHBOARD_URL`)."],
+  ["The advent calendar is unavailable right now. Please try again shortly.", "Der Adventskalender ist gerade nicht verfügbar. Bitte versuche es gleich noch einmal.", "Le calendrier de l'Avent est indisponible pour le moment. Réessayez dans un instant."],
 ];
 
 export { BOT_PHRASE_ROWS };

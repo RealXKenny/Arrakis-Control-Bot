@@ -1377,5 +1377,20 @@
   "{0} — **{1} runs**": "{0} — **{1} run**",
   "{0} — **{1} run**": "{0} — **{1} run**",
   "{0} — {1} runs": "{0} — {1} run",
-  "{0} — {1} run": "{0} — {1} run"
+  "{0} — {1} run": "{0} — {1} run",
+  "See today's advent calendar door and the free in-game gifts you can claim.": "Mostra la finestrella di oggi del calendario dell'Avvento e i regali di gioco da riscattare.",
+  "Arrakis Advent Calendar": "Calendario dell'Avvento di Arrakis",
+  "A free in-game gift behind every door, December 1 to 25": "Un regalo gratuito nel gioco dietro ogni finestrella, dal 1° al 25 dicembre",
+  "The advent calendar is turned off on this server.": "Il calendario dell'Avvento è disattivato su questo server.",
+  "The first door opens <t:{0}:F>.": "La prima finestrella si apre il <t:{0}:F>.",
+  "This year's calendar has ended. See you next December!": "Il calendario di quest'anno è terminato. Ci vediamo il prossimo dicembre!",
+  "Door {0} is open: {1} × {2}": "La finestrella {0} è aperta: {1} × {2}",
+  "Next door opens <t:{0}:R>.": "La prossima finestrella si apre <t:{0}:R>.",
+  "Every door is open. Merry Christmas!": "Tutte le finestrelle sono aperte. Buon Natale!",
+  "Still open:": "Ancora aperte:",
+  "Door {0}: {1} × {2}": "Finestrella {0}: {1} × {2}",
+  "Claim your gifts on the dashboard. Each one arrives within a minute or two of logging out of the game.": "Riscatta i tuoi regali nella dashboard. Ognuno arriva entro un paio di minuti dall'uscita dal gioco.",
+  "Open the advent calendar": "Apri il calendario dell'Avvento",
+  "The advent calendar is not set up on this bot (it needs `DASHBOARD_URL`).": "Il calendario dell'Avvento non è configurato su questo bot (serve `DASHBOARD_URL`).",
+  "The advent calendar is unavailable right now. Please try again shortly.": "Il calendario dell'Avvento non è disponibile al momento. Riprova tra poco."
 }

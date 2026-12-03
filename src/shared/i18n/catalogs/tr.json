@@ -1377,5 +1377,20 @@
   "{0} — **{1} runs**": "{0} — **{1} koşu**",
   "{0} — **{1} run**": "{0} — **{1} koşu**",
   "{0} — {1} runs": "{0} — {1} koşu",
-  "{0} — {1} run": "{0} — {1} koşu"
+  "{0} — {1} run": "{0} — {1} koşu",
+  "See today's advent calendar door and the free in-game gifts you can claim.": "Advent takviminin bugünkü kapısını ve alabileceğin ücretsiz oyun içi hediyeleri gösterir.",
+  "Arrakis Advent Calendar": "Arrakis Advent Takvimi",
+  "A free in-game gift behind every door, December 1 to 25": "1–25 Aralık arasında her kapının ardında ücretsiz bir oyun içi hediye",
+  "The advent calendar is turned off on this server.": "Advent takvimi bu sunucuda kapalı.",
+  "The first door opens <t:{0}:F>.": "İlk kapı <t:{0}:F> tarihinde açılır.",
+  "This year's calendar has ended. See you next December!": "Bu yılın takvimi sona erdi. Gelecek aralıkta görüşmek üzere!",
+  "Door {0} is open: {1} × {2}": "{0}. kapı açık: {1} × {2}",
+  "Next door opens <t:{0}:R>.": "Sonraki kapı <t:{0}:R> açılır.",
+  "Every door is open. Merry Christmas!": "Tüm kapılar açık. Mutlu Noeller!",
+  "Still open:": "Hâlâ açık:",
+  "Door {0}: {1} × {2}": "{0}. kapı: {1} × {2}",
+  "Claim your gifts on the dashboard. Each one arrives within a minute or two of logging out of the game.": "Hediyelerini panelden al. Her biri oyundan çıktıktan bir iki dakika sonra gelir.",
+  "Open the advent calendar": "Advent takvimini aç",
+  "The advent calendar is not set up on this bot (it needs `DASHBOARD_URL`).": "Advent takvimi bu botta ayarlanmamış (`DASHBOARD_URL` gerekli).",
+  "The advent calendar is unavailable right now. Please try again shortly.": "Advent takvimi şu anda kullanılamıyor. Lütfen birazdan tekrar dene."
 }

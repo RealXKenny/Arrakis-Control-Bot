@@ -1,6 +1,7 @@
 import type { PanelStorage } from "../infrastructure/database/panels/PanelRepository";
 import type { ReleaseAnnouncementStorage } from "../infrastructure/database/releases/ReleaseAnnouncementRepository";
 import type { DashboardChangelogClient } from "../infrastructure/http/dashboard/DashboardChangelogClient";
+import type { DashboardAdventClient } from "../infrastructure/http/dashboard/DashboardAdventClient";
 import type { DashboardRoadmapClient } from "../infrastructure/http/dashboard/DashboardRoadmapClient";
 import type { DashboardWeeklyClient } from "../infrastructure/http/dashboard/DashboardWeeklyClient";
 import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger";
@@ -26,6 +27,8 @@ declare module "discord.js" {
   interface Client {
     dashboardChangelog?: DashboardChangelogClient;
     dashboardRoadmap?: DashboardRoadmapClient;
+    /** The dashboard's public Christmas advent calendar (needs DASHBOARD_URL). */
+    dashboardAdvent?: DashboardAdventClient;
     /** Weekly Solaris and dungeon runs races from the dashboard (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardWeekly?: DashboardWeeklyClient;
     panelStorage?: PanelStorage;

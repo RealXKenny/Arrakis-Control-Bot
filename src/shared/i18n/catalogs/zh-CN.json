@@ -1377,5 +1377,20 @@
   "{0} — **{1} runs**": "{0} — **{1} 次**",
   "{0} — **{1} run**": "{0} — **{1} 次**",
   "{0} — {1} runs": "{0} — {1} 次",
-  "{0} — {1} run": "{0} — {1} 次"
+  "{0} — {1} run": "{0} — {1} 次",
+  "See today's advent calendar door and the free in-game gifts you can claim.": "查看今天的圣诞倒数日历之门和可以领取的免费游戏内礼物。",
+  "Arrakis Advent Calendar": "厄拉科斯圣诞倒数日历",
+  "A free in-game gift behind every door, December 1 to 25": "12 月 1 日至 25 日，每扇门后都有一份免费的游戏内礼物",
+  "The advent calendar is turned off on this server.": "此服务器已关闭圣诞倒数日历。",
+  "The first door opens <t:{0}:F>.": "第一扇门将于 <t:{0}:F> 开启。",
+  "This year's calendar has ended. See you next December!": "今年的日历已经结束。明年 12 月再见！",
+  "Door {0} is open: {1} × {2}": "第 {0} 扇门已开启：{1} × {2}",
+  "Next door opens <t:{0}:R>.": "下一扇门将于 <t:{0}:R> 开启。",
+  "Every door is open. Merry Christmas!": "所有的门都已开启。圣诞快乐！",
+  "Still open:": "仍可领取：",
+  "Door {0}: {1} × {2}": "第 {0} 扇门：{1} × {2}",
+  "Claim your gifts on the dashboard. Each one arrives within a minute or two of logging out of the game.": "在控制面板上领取你的礼物。退出游戏后一两分钟内就会送达。",
+  "Open the advent calendar": "打开圣诞倒数日历",
+  "The advent calendar is not set up on this bot (it needs `DASHBOARD_URL`).": "此机器人未设置圣诞倒数日历（需要 `DASHBOARD_URL`）。",
+  "The advent calendar is unavailable right now. Please try again shortly.": "圣诞倒数日历暂时不可用，请稍后再试。"
 }

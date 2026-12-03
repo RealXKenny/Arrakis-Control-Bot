@@ -1377,5 +1377,20 @@
   "{0} — **{1} runs**": "{0} — **{1} 次挑戰**",
   "{0} — **{1} run**": "{0} — **{1} 次挑戰**",
   "{0} — {1} runs": "{0} — {1} 次挑戰",
-  "{0} — {1} run": "{0} — {1} 次挑戰"
+  "{0} — {1} run": "{0} — {1} 次挑戰",
+  "See today's advent calendar door and the free in-game gifts you can claim.": "查看今天的聖誕倒數日曆之門和可以領取的免費遊戲內禮物。",
+  "Arrakis Advent Calendar": "厄拉科斯聖誕倒數日曆",
+  "A free in-game gift behind every door, December 1 to 25": "12 月 1 日至 25 日，每扇門後都有一份免費的遊戲內禮物",
+  "The advent calendar is turned off on this server.": "此伺服器已關閉聖誕倒數日曆。",
+  "The first door opens <t:{0}:F>.": "第一扇門將於 <t:{0}:F> 開啟。",
+  "This year's calendar has ended. See you next December!": "今年的日曆已經結束。明年 12 月再見！",
+  "Door {0} is open: {1} × {2}": "第 {0} 扇門已開啟：{1} × {2}",
+  "Next door opens <t:{0}:R>.": "下一扇門將於 <t:{0}:R> 開啟。",
+  "Every door is open. Merry Christmas!": "所有的門都已開啟。聖誕快樂！",
+  "Still open:": "仍可領取：",
+  "Door {0}: {1} × {2}": "第 {0} 扇門：{1} × {2}",
+  "Claim your gifts on the dashboard. Each one arrives within a minute or two of logging out of the game.": "在控制面板上領取你的禮物。退出遊戲後一兩分鐘內就會送達。",
+  "Open the advent calendar": "打開聖誕倒數日曆",
+  "The advent calendar is not set up on this bot (it needs `DASHBOARD_URL`).": "此機器人未設定聖誕倒數日曆（需要 `DASHBOARD_URL`）。",
+  "The advent calendar is unavailable right now. Please try again shortly.": "聖誕倒數日曆暫時無法使用，請稍後再試。"
 }

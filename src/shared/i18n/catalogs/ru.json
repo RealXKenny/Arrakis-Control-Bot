@@ -1377,5 +1377,20 @@
   "{0} — **{1} runs**": "{0} — **прохождений: {1}**",
   "{0} — **{1} run**": "{0} — **прохождений: {1}**",
   "{0} — {1} runs": "{0} — прохождений: {1}",
-  "{0} — {1} run": "{0} — прохождений: {1}"
+  "{0} — {1} run": "{0} — прохождений: {1}",
+  "See today's advent calendar door and the free in-game gifts you can claim.": "Показывает сегодняшнюю дверцу адвент-календаря и бесплатные внутриигровые подарки.",
+  "Arrakis Advent Calendar": "Адвент-календарь Арракиса",
+  "A free in-game gift behind every door, December 1 to 25": "За каждой дверцей — бесплатный внутриигровой подарок, с 1 по 25 декабря",
+  "The advent calendar is turned off on this server.": "Адвент-календарь отключён на этом сервере.",
+  "The first door opens <t:{0}:F>.": "Первая дверца откроется <t:{0}:F>.",
+  "This year's calendar has ended. See you next December!": "Календарь этого года завершён. До встречи в следующем декабре!",
+  "Door {0} is open: {1} × {2}": "Дверца {0} открыта: {1} × {2}",
+  "Next door opens <t:{0}:R>.": "Следующая дверца откроется <t:{0}:R>.",
+  "Every door is open. Merry Christmas!": "Все дверцы открыты. С Рождеством!",
+  "Still open:": "Ещё открыты:",
+  "Door {0}: {1} × {2}": "Дверца {0}: {1} × {2}",
+  "Claim your gifts on the dashboard. Each one arrives within a minute or two of logging out of the game.": "Забирайте подарки на панели управления. Каждый придёт через минуту-две после выхода из игры.",
+  "Open the advent calendar": "Открыть адвент-календарь",
+  "The advent calendar is not set up on this bot (it needs `DASHBOARD_URL`).": "Адвент-календарь не настроен в этом боте (нужен `DASHBOARD_URL`).",
+  "The advent calendar is unavailable right now. Please try again shortly.": "Адвент-календарь сейчас недоступен. Повторите попытку чуть позже."
 }

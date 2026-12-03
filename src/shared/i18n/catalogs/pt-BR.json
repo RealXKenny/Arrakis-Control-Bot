@@ -1377,5 +1377,20 @@
   "{0} — **{1} runs**": "{0} — **{1} incursões**",
   "{0} — **{1} run**": "{0} — **{1} incursão**",
   "{0} — {1} runs": "{0} — {1} incursões",
-  "{0} — {1} run": "{0} — {1} incursão"
+  "{0} — {1} run": "{0} — {1} incursão",
+  "See today's advent calendar door and the free in-game gifts you can claim.": "Mostra a porta de hoje do calendário do Advento e os presentes do jogo para resgatar.",
+  "Arrakis Advent Calendar": "Calendário do Advento de Arrakis",
+  "A free in-game gift behind every door, December 1 to 25": "Um presente grátis no jogo atrás de cada porta, de 1º a 25 de dezembro",
+  "The advent calendar is turned off on this server.": "O calendário do Advento está desativado neste servidor.",
+  "The first door opens <t:{0}:F>.": "A primeira porta abre em <t:{0}:F>.",
+  "This year's calendar has ended. See you next December!": "O calendário deste ano terminou. Até o próximo dezembro!",
+  "Door {0} is open: {1} × {2}": "A porta {0} está aberta: {1} × {2}",
+  "Next door opens <t:{0}:R>.": "A próxima porta abre <t:{0}:R>.",
+  "Every door is open. Merry Christmas!": "Todas as portas estão abertas. Feliz Natal!",
+  "Still open:": "Ainda abertas:",
+  "Door {0}: {1} × {2}": "Porta {0}: {1} × {2}",
+  "Claim your gifts on the dashboard. Each one arrives within a minute or two of logging out of the game.": "Resgate seus presentes no painel. Cada um chega um ou dois minutos depois que você sai do jogo.",
+  "Open the advent calendar": "Abrir o calendário do Advento",
+  "The advent calendar is not set up on this bot (it needs `DASHBOARD_URL`).": "O calendário do Advento não está configurado neste bot (precisa de `DASHBOARD_URL`).",
+  "The advent calendar is unavailable right now. Please try again shortly.": "O calendário do Advento está indisponível agora. Tente novamente em instantes."
 }
