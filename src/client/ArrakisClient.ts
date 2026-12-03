@@ -74,7 +74,7 @@ class ArrakisClient extends SapphireClient {
   public constructor(options: ArrakisClientOptions) {
     const { baseUserDirectory = PIECES_DIRECTORY, ...clientOptions } = options;
 
-    // Dev note: Replies speak the member's Discord language; the spice must flow in English, German and French.
+    // Dev note: Replies speak the member's Discord language; the spice must flow in every language Discord speaks.
     installInteractionLocalization();
     ApplicationCommandRegistries.setDefaultBehaviorWhenNotIdentical(isPrimaryShard() ? RegisterBehavior.BulkOverwrite : RegisterBehavior.Overwrite);
 

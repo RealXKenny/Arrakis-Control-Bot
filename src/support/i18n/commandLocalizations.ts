@@ -12,7 +12,7 @@ interface LocalizableOption {
   options?: LocalizableOption[];
 }
 
-/** German and French versions of one English text, leaving out any that are untranslated or too long for Discord. */
+/** Every translated version of one English text, leaving out any that are untranslated or too long for Discord. */
 function localizationsFor(english: string, limit = DESCRIPTION_LIMIT): Localizations | undefined {
   const result: Localizations = {};
   for (const [language, locales] of Object.entries(DISCORD_LOCALES)) {
@@ -41,8 +41,8 @@ function localizeOption<T extends LocalizableOption>(option: T): T {
 }
 
 /**
- * Adds German and French descriptions (and choice names) to a slash command, so Discord shows them to members
- * whose Discord language is German or French. Command and option names stay English, matching /help and the guides.
+ * Adds descriptions (and choice names) in every translated language to a slash command, so Discord shows them to
+ * members in their own Discord language. Command and option names stay English, matching /help and the guides.
  */
 function localizeCommandData<T extends object>(command: T): T {
   return localizeOption(command as LocalizableOption) as T;

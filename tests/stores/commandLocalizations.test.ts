@@ -2,6 +2,8 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 
+import { DISCORD_LOCALES } from "../../src/shared/i18n/languages";
+
 const execFileAsync = promisify(execFile);
 
 interface CommandJson {
@@ -35,7 +37,7 @@ function untranslated(command: CommandJson, path: string[] = []): string[] {
   const here = [...path, command.name ?? "?"];
   const missing: string[] = [];
   if (command.description) {
-    for (const locale of ["de", "fr"]) {
+    for (const locale of Object.values(DISCORD_LOCALES).flat()) {
       const localized = command.description_localizations?.[locale];
       if (!localized || localized.length > 100) missing.push(`${here.join(" ")} [${locale}]: ${command.description}`);
     }
@@ -45,9 +47,9 @@ function untranslated(command: CommandJson, path: string[] = []): string[] {
 }
 
 describe("slash command localizations", () => {
-  it("gives every command and option description a German and French version", async () => {
+  it("gives every command and option description a version in every Discord language", async () => {
     const commands = await registeredCommands();
-    expect(commands).toHaveLength(21);
+    expect(commands).toHaveLength(22);
     expect(commands.flatMap((command) => untranslated(command))).toEqual([]);
   });
 });

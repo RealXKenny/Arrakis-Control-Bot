@@ -28,11 +28,13 @@ describe("installInteractionLocalization", () => {
 
     await fakeInteraction("de").reply({ content: "Nothing is playing right now.", flags: 64 });
     await fakeInteraction("en-US").reply("Nothing is playing right now.");
-    await fakeInteraction("es-ES", "fr").reply("Nothing is playing right now.");
+    await fakeInteraction("sv-SE", "fr").reply("Nothing is playing right now.");
+    await fakeInteraction("es-419").reply("Nothing is playing right now.");
 
     expect(reply).toHaveBeenNthCalledWith(1, { content: "Gerade läuft nichts.", flags: 64 });
     expect(reply).toHaveBeenNthCalledWith(2, "Nothing is playing right now.");
     expect(reply).toHaveBeenNthCalledWith(3, "Rien n'est en cours de lecture.");
+    expect(reply).toHaveBeenNthCalledWith(4, "Ahora mismo no suena nada.");
   });
 
   it("can be turned off with BOT_TRANSLATIONS=false", () => {
@@ -42,7 +44,8 @@ describe("installInteractionLocalization", () => {
 
   it("resolves the interaction language with the server fallback", () => {
     expect(interactionLanguage({ locale: "fr", guildLocale: "de" })).toBe("fr");
-    expect(interactionLanguage({ locale: "ko", guildLocale: "de" })).toBe("de");
-    expect(interactionLanguage({ locale: "ko", guildLocale: "en-US" })).toBe("en");
+    expect(interactionLanguage({ locale: "sv-SE", guildLocale: "de" })).toBe("de");
+    expect(interactionLanguage({ locale: "ko", guildLocale: "de" })).toBe("ko");
+    expect(interactionLanguage({ locale: "sv-SE", guildLocale: "en-US" })).toBe("en");
   });
 });

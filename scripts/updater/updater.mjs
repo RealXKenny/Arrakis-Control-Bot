@@ -14,7 +14,14 @@
  * that succeeded is activated.
  */
 import { Buffer } from 'node:buffer';
-import { X509Certificate, createHash, randomUUID, verify as verifySignature } from 'node:crypto';
+import {
+  X509Certificate,
+  createHash,
+  createHmac,
+  randomUUID,
+  timingSafeEqual,
+  verify as verifySignature,
+} from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { createReadStream, createWriteStream } from 'node:fs';
 import fs from 'node:fs/promises';
@@ -52,7 +59,7 @@ const truthy = (value, fallback) => {
 
 /** Read updater settings from the environment, with conservative bounds. */
 export function updaterSettings(env = process.env) {
-  const hours = Number(env.AUTO_UPDATE_INTERVAL_HOURS ?? 6);
+  const minutes = checkIntervalMinutes(env);
   const health = Number(env.AUTO_UPDATE_HEALTH_SECONDS ?? 120);
   const channel = String(env.AUTO_UPDATE_CHANNEL ?? 'stable')
     .trim()
@@ -67,7 +74,14 @@ export function updaterSettings(env = process.env) {
   if (token && !/^[A-Za-z0-9_]{20,255}$/.test(token)) throw new UpdateError('AUTO_UPDATE_GITHUB_TOKEN is malformed.');
   const signalUrl = String(env.AUTO_UPDATE_SIGNAL_URL ?? '').trim();
   if (signalUrl) signalAddress(signalUrl);
-  const signalSeconds = Number(env.AUTO_UPDATE_SIGNAL_SECONDS ?? 30);
+  const signalSeconds = Number(env.AUTO_UPDATE_SIGNAL_SECONDS ?? 10);
+  const webhookSecret = String(env.UPDATE_WEBHOOK_SECRET ?? '').trim();
+  const webhookPortText = String(env.AUTO_UPDATE_WEBHOOK_PORT ?? '').trim();
+  const webhookPort = webhookPortText ? Number(webhookPortText) : null;
+  if (webhookPort !== null && (!Number.isInteger(webhookPort) || webhookPort < 1 || webhookPort > 65_535))
+    throw new UpdateError('AUTO_UPDATE_WEBHOOK_PORT must be a port number (1-65535) or empty.');
+  if (webhookPort !== null && webhookSecret.length < 16)
+    throw new UpdateError('AUTO_UPDATE_WEBHOOK_PORT needs UPDATE_WEBHOOK_SECRET (at least 16 characters).');
   const attestation = String(env.AUTO_UPDATE_ATTESTATION ?? 'check')
     .trim()
     .toLowerCase();
@@ -77,14 +91,36 @@ export function updaterSettings(env = process.env) {
     enabled: truthy(env.AUTO_UPDATE_ENABLED, true),
     onStartup: truthy(env.AUTO_UPDATE_ON_STARTUP, true),
     channel: channel === 'prerelease' ? 'prerelease' : 'stable',
-    intervalMs: Math.min(Math.max(Number.isFinite(hours) ? hours : 6, 1), 168) * 3_600_000,
+    // Without a token GitHub allows 60 requests an hour per IP address, shared by every app on the machine, and an
+    // unchanged answer still counts; with a token, unchanged answers (304) are free, so a 2-minute check costs nothing.
+    intervalMs: Math.max(minutes, token ? MIN_INTERVAL_MINUTES : MIN_ANONYMOUS_INTERVAL_MINUTES) * 60_000,
+    requestedIntervalMs: minutes * 60_000,
     healthMs: Math.min(Math.max(Number.isFinite(health) ? health : 120, 30), 900) * 1000,
     pin: !pin || pin === 'latest' ? null : pin.startsWith('v') ? pin : `v${pin}`,
     window: window || null,
     token: token || null,
     signalUrl: signalUrl || null,
-    signalMs: Math.min(Math.max(Number.isFinite(signalSeconds) ? signalSeconds : 30, 10), 3_600) * 1000,
+    signalMs: Math.min(Math.max(Number.isFinite(signalSeconds) ? signalSeconds : 10, 5), 3_600) * 1000,
+    webhookPort,
+    webhookSecret: webhookSecret || null,
   };
+}
+
+export const MIN_INTERVAL_MINUTES = 2;
+export const MIN_ANONYMOUS_INTERVAL_MINUTES = 5;
+
+/**
+ * Minutes between scheduled checks: AUTO_UPDATE_INTERVAL_MINUTES (default 2, at least 2, at most a week), or the
+ * older AUTO_UPDATE_INTERVAL_HOURS when only that one is set.
+ */
+function checkIntervalMinutes(env) {
+  const minutesText = String(env.AUTO_UPDATE_INTERVAL_MINUTES ?? '').trim();
+  const hoursText = String(env.AUTO_UPDATE_INTERVAL_HOURS ?? '').trim();
+  let minutes = 2;
+  if (minutesText) minutes = Number(minutesText);
+  else if (hoursText) minutes = Number(hoursText) * 60;
+  if (!Number.isFinite(minutes)) minutes = 2;
+  return Math.min(Math.max(Math.round(minutes), MIN_INTERVAL_MINUTES), 7 * 24 * 60);
 }
 
 const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]']);
@@ -118,6 +154,28 @@ export async function readReleaseSignal({ url, repository, fetchImpl = globalThi
   if (text.length > 65_536) throw new UpdateError('The release signal response was too large.');
   const entry = JSON.parse(text)?.releases?.[repository];
   return entry && parseVersion(entry.version) ? { version: parseVersion(entry.version).text } : null;
+}
+
+/** GitHub signs a webhook's raw body with HMAC-SHA256 (`X-Hub-Signature-256`); compare in constant time. */
+export function validWebhookSignature(secret, body, header) {
+  if (!secret || typeof header !== 'string' || !/^sha256=[0-9a-f]{64}$/.test(header)) return false;
+  const expected = createHmac('sha256', secret).update(body).digest();
+  return timingSafeEqual(expected, Buffer.from(header.slice(7), 'hex'));
+}
+
+const WEBHOOK_RELEASE_ACTIONS = new Set(['published', 'released', 'prereleased']);
+
+/**
+ * The version a GitHub "release" webhook announces for `repository`, or null when the delivery is about something
+ * else (another repository, a draft, an edit). Like the dashboard's signal, it only starts a normal verified check.
+ */
+export function webhookRelease(event, payload, repository) {
+  if (event !== 'release' || !payload || typeof payload !== 'object') return null;
+  const fullName = typeof payload.repository?.full_name === 'string' ? payload.repository.full_name : '';
+  if (fullName.toLowerCase() !== String(repository).toLowerCase()) return null;
+  if (!WEBHOOK_RELEASE_ACTIONS.has(payload.action) || payload.release?.draft === true) return null;
+  const parsed = parseVersion(payload.release?.tag_name);
+  return parsed && String(payload.release.tag_name).startsWith('v') ? parsed.text : null;
 }
 
 /** True when an announced version is one this install would take: newer, on its channel, and not pinned away. */
@@ -212,6 +270,30 @@ export function githubRepository(value) {
   return value;
 }
 
+/**
+ * When GitHub refuses because of a rate limit, say until when: `retry-after` seconds, or the `x-ratelimit-reset`
+ * time when no requests are left. The supervisor waits that long instead of asking again every interval.
+ */
+export function rateLimitRetryAt(response, now = Date.now()) {
+  if (![403, 429].includes(response.status)) return null;
+  const retryAfter = Number(response.headers.get('retry-after'));
+  if (Number.isFinite(retryAfter) && retryAfter > 0) return now + Math.min(retryAfter, 3_600) * 1000;
+  if (response.headers.get('x-ratelimit-remaining') === '0') {
+    const reset = Number(response.headers.get('x-ratelimit-reset')) * 1000;
+    if (Number.isFinite(reset) && reset > now) return Math.min(reset, now + 3_600_000) + 1_000;
+  }
+  return response.status === 429 ? now + 60_000 : null;
+}
+
+function githubFailure(response, what) {
+  const retryAt = rateLimitRetryAt(response);
+  if (retryAt === null) return new UpdateError(`GitHub answered ${response.status} ${what}.`);
+  const minutes = Math.max(1, Math.ceil((retryAt - Date.now()) / 60_000));
+  return new UpdateError(`GitHub's rate limit was reached ${what}; waiting ${minutes} min before asking again`, {
+    retryAt,
+  });
+}
+
 /** List releases with a conditional request. Returns `{ notModified, releases, etag }`. */
 export async function listReleases({ repository, settings, fetchImpl = globalThis.fetch, etag = null }) {
   const response = await fetchImpl(
@@ -223,7 +305,7 @@ export async function listReleases({ repository, settings, fetchImpl = globalThi
     },
   );
   if (response.status === 304) return { notModified: true, releases: null, etag };
-  if (!response.ok) throw new UpdateError(`GitHub answered ${response.status} while listing releases.`);
+  if (!response.ok) throw githubFailure(response, 'while listing releases');
   const releases = await boundedJson(response, 8 * 1024 * 1024);
   if (!Array.isArray(releases)) throw new UpdateError('GitHub returned an unexpected releases list.');
   return { notModified: false, releases, etag: response.headers.get('etag') };
@@ -239,7 +321,7 @@ export async function releaseByTag({ repository, tag, settings, fetchImpl = glob
     },
   );
   if (response.status === 404) return null;
-  if (!response.ok) throw new UpdateError(`GitHub answered ${response.status} for release ${tag}.`);
+  if (!response.ok) throw githubFailure(response, `for release ${tag}`);
   return boundedJson(response, 4 * 1024 * 1024);
 }
 

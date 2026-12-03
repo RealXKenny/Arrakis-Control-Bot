@@ -70,7 +70,7 @@ describe("Pterodactyl egg", () => {
 
 describe("egg secrets and configuration sync", () => {
   it("hides every credential from panel users and ships no real values", () => {
-    for (const key of ["TOKEN", "CONSOLE_API_KEY", "ADAPTER_TOKEN", "API_KEY", "DATABASE_URL", "RABBITMQ_URL", "LAVALINK_PASSWORD", "AUTO_UPDATE_GITHUB_TOKEN"]) {
+    for (const key of ["TOKEN", "CONSOLE_API_KEY", "ADAPTER_TOKEN", "API_KEY", "DATABASE_URL", "RABBITMQ_URL", "LAVALINK_PASSWORD", "AUTO_UPDATE_GITHUB_TOKEN", "UPDATE_WEBHOOK_SECRET", "PTERODACTYL_APPLICATION_KEY", "PTERODACTYL_CLIENT_KEY"]) {
       expect(egg.variables.find((variable) => variable.env_variable === key), key).toMatchObject({
         user_viewable: false,
         user_editable: false,
@@ -89,7 +89,7 @@ describe("egg secrets and configuration sync", () => {
     const read = new Set([...code.matchAll(/process\.env\.([A-Z][A-Z0-9_]+)/g)].map((match) => match[1]).filter((key) => !internal.has(key) && !/^(TERM|COLUMNS|NO_COLOR|FORCE_COLOR|P_SERVER_UUID)$/.test(key)));
     const offered = new Set(egg.variables.map((variable) => variable.env_variable));
     expect([...read].filter((key) => !offered.has(key))).toEqual([]);
-    const deployment = new Set(["RELEASE_TAG", "ALLOW_UNVERIFIED_RELEASE"]);
+    const deployment = new Set(["RELEASE_TAG", "ALLOW_UNVERIFIED_RELEASE", "UPDATE_WEBHOOK_SECRET", "PTERODACTYL_URL", "PTERODACTYL_APPLICATION_KEY", "PTERODACTYL_CLIENT_KEY"]);
     for (const variable of egg.variables) {
       if (deployment.has(variable.env_variable) || variable.env_variable.startsWith("AUTO_UPDATE_")) continue;
       expect(code, variable.env_variable).toContain(variable.env_variable);
@@ -98,6 +98,6 @@ describe("egg secrets and configuration sync", () => {
 
   it("is regenerated from .env.example", () => {
     const documented = [...template.matchAll(/^([A-Z][A-Z0-9_]*)=/gm)].map((match) => match[1]);
-    expect(documented.filter((key) => key.startsWith("AUTO_UPDATE_"))).toHaveLength(10);
+    expect(documented.filter((key) => key.startsWith("AUTO_UPDATE_"))).toHaveLength(11);
   });
 });

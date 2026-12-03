@@ -8,6 +8,8 @@
  * Usage (from the install directory): node <path>/supervisor.mjs
  */
 import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
+import { Buffer } from 'node:buffer';
 import process from 'node:process';
 import { clearInterval, clearTimeout, setInterval, setTimeout } from 'node:timers';
 import { URL } from 'node:url';
@@ -19,12 +21,15 @@ import {
   installStatus,
   readProductConfig,
   readReleaseSignal,
+  validWebhookSignature,
+  webhookRelease,
   recover,
   rollbackUnhealthy,
   signalWantsUpdate,
   updaterSettings,
   waitForHealth,
 } from './updater.mjs';
+import { applicationEnvironment, pterodactylSettings, syncPanel } from './pterodactyl.mjs';
 
 const root = process.cwd();
 const timestampFormat = new Intl.DateTimeFormat('en-US', {
@@ -78,6 +83,10 @@ let shuttingDown = false;
 let updating = false;
 let timer = null;
 let signalTimer = null;
+let webhookServer = null;
+let panel = null;
+const MAX_WEBHOOK_BYTES = 2_000_000;
+const PANEL_RESTART_WAIT_MS = 60_000;
 const SIGNAL_ERROR_REPEAT_MS = 3_600_000;
 
 function describe(error) {
@@ -93,7 +102,7 @@ function startChild(config) {
   if (!pattern) markReady();
   const process_ = spawn(config.start[0], config.start.slice(1), {
     cwd: root,
-    env: process.env,
+    env: applicationEnvironment(process.env),
     stdio: ['inherit', 'pipe', 'pipe'],
   });
   let tail = '';
@@ -138,6 +147,7 @@ async function superviseNewVersion(config, settings) {
   const outcome = await waitForHealth({ ready, exited, healthMs: settings.healthMs });
   if (outcome === 'healthy' && child.exitCode === null) {
     await confirmHealthy(root, log);
+    await syncPanelSafely();
     return true;
   }
   if (shuttingDown) return true;
@@ -171,6 +181,7 @@ function jittered(ms) {
 
 async function periodicCheck(config, settings) {
   if (shuttingDown) return;
+  let nextDelay = jittered(settings.intervalMs);
   if (!insideWindow(settings.window)) {
     scheduleCheck(config, settings, WINDOW_RETRY_MS);
     return;
@@ -198,6 +209,8 @@ async function periodicCheck(config, settings) {
     }
   } catch (error) {
     log(`Update check failed: ${describe(error)}. The current version keeps running.`);
+    const retryAt = error instanceof UpdateError ? error.details?.retryAt : null;
+    if (Number.isFinite(retryAt)) nextDelay = Math.max(nextDelay, retryAt - Date.now());
     if (stopped && !shuttingDown) {
       log('Starting the current version again.');
       startChild(config);
@@ -207,7 +220,86 @@ async function periodicCheck(config, settings) {
   }
   if (shuttingDown) return;
   watchChild();
-  scheduleCheck(config, settings, jittered(settings.intervalMs));
+  scheduleCheck(config, settings, nextDelay);
+}
+
+/** Start a check now because a release was announced, unless one is already running or it is not wanted. */
+async function checkAnnounced(config, settings, version, source) {
+  if (shuttingDown || updating) return false;
+  const status = await installStatus(root);
+  if (!signalWantsUpdate(version, { ...status, channel: settings.channel, pin: settings.pin })) return false;
+  log(`Release ${version} was just published (${source}); checking for it now.`);
+  clearTimeout(timer);
+  await periodicCheck(config, settings);
+  return true;
+}
+
+/**
+ * Optional: take GitHub's release webhook directly on AUTO_UPDATE_WEBHOOK_PORT (for an app without its own web
+ * server, such as the bot). Only signed "release" deliveries for this app's repository start a check; anything
+ * else gets an empty answer. Like the release signal, a delivery only starts a normal verified check early.
+ */
+function listenForWebhook(config, settings) {
+  if (!settings.webhookPort || !settings.webhookSecret) return;
+  if (config.signalPath && String(settings.webhookPort) === String(process.env.SERVER_PORT ?? '').trim()) {
+    log('AUTO_UPDATE_WEBHOOK_PORT is the port this application serves on; use its own webhook route instead.');
+    return;
+  }
+  webhookServer = createServer((request, response) => {
+    const answer = (status, body) => {
+      response.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      response.end(JSON.stringify(body));
+    };
+    if (request.method !== 'POST') return answer(405, { ok: false });
+    const chunks = [];
+    let size = 0;
+    request.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > MAX_WEBHOOK_BYTES) request.destroy();
+      else chunks.push(chunk);
+    });
+    request.on('end', () => {
+      const body = Buffer.concat(chunks);
+      if (!validWebhookSignature(settings.webhookSecret, body, request.headers['x-hub-signature-256'])) {
+        log('Rejected a release webhook with a missing or wrong signature.');
+        return answer(401, { ok: false, error: 'Invalid signature.' });
+      }
+      const event = String(request.headers['x-github-event'] ?? '');
+      if (event === 'ping') return answer(200, { ok: true });
+      let payload;
+      try {
+        payload = JSON.parse(body.toString('utf8'));
+      } catch {
+        return answer(400, { ok: false, error: 'Invalid JSON.' });
+      }
+      const version = webhookRelease(event, payload, config.repository);
+      answer(version ? 200 : 202, { ok: true, ...(version ? {} : { ignored: true }) });
+      if (version)
+        void checkAnnounced(config, settings, version, 'GitHub webhook').catch((error) =>
+          log(`Could not act on the release webhook: ${describe(error)}`),
+        );
+    });
+    request.on('error', () => undefined);
+  });
+  webhookServer.requestTimeout = 10_000;
+  webhookServer.on('error', (error) => log(`Release webhook listener failed: ${describe(error)}`));
+  webhookServer.listen(settings.webhookPort, '0.0.0.0', () =>
+    log(`Listening for GitHub release webhooks on port ${settings.webhookPort}.`),
+  );
+  webhookServer.unref();
+}
+
+/** Keep the panel's startup command and Docker image in line with the installed release; never fatal. */
+async function syncPanelSafely() {
+  if (!panel) return { restarting: false };
+  try {
+    const config = await readProductConfig(root);
+    const { current } = await installStatus(root);
+    return await syncPanel({ root, config, version: current, settings: panel, log });
+  } catch (error) {
+    log(`Panel sync failed: ${describe(error)}. The application keeps running.`);
+    return { restarting: false };
+  }
 }
 
 /** Where to hear about new releases: AUTO_UPDATE_SIGNAL_URL, or this application's own endpoint when it has one. */
@@ -235,12 +327,7 @@ function watchReleaseSignal(config, settings) {
       const signal = await readReleaseSignal({ url, repository: config.repository });
       lastError = { text: '', at: 0 };
       if (!signal || signal.version === announced) return;
-      const status = await installStatus(root);
-      if (!signalWantsUpdate(signal.version, { ...status, channel: settings.channel, pin: settings.pin })) return;
-      announced = signal.version;
-      log(`Release ${signal.version} was just published; checking for it now.`);
-      clearTimeout(timer);
-      await periodicCheck(config, settings);
+      if (await checkAnnounced(config, settings, signal.version, 'release signal')) announced = signal.version;
     } catch (error) {
       // A dashboard that is restarting or unreachable is normal; say so once an hour at most.
       const text = describe(error);
@@ -260,6 +347,7 @@ function forwardSignals() {
       shuttingDown = true;
       clearTimeout(timer);
       clearInterval(signalTimer);
+      webhookServer?.close();
       if (!child || child.exitCode !== null) process.exit(0);
       child.kill(signal === 'SIGHUP' ? 'SIGTERM' : signal);
       childExit.then(({ code }) => process.exit(code));
@@ -278,6 +366,16 @@ async function main() {
     log(`${describe(error)}. Automatic updates are off until this is corrected.`);
     settings = { ...updaterSettings({ AUTO_UPDATE_ENABLED: 'false' }) };
   }
+  try {
+    panel = pterodactylSettings(process.env);
+  } catch (error) {
+    log(`${error?.message ?? error}. The panel integration is off until this is corrected.`);
+  }
+  if (settings.enabled && settings.intervalMs > settings.requestedIntervalMs)
+    log(
+      `Checking GitHub every ${settings.intervalMs / 60_000} minutes: without AUTO_UPDATE_GITHUB_TOKEN GitHub ` +
+        'allows only 60 requests an hour per server. Add a token (no scopes needed) for checks every 2 minutes.',
+    );
 
   try {
     await recover(root, log);
@@ -295,6 +393,7 @@ async function main() {
         watchChild();
         scheduleCheck(config, settings, jittered(settings.intervalMs));
         watchReleaseSignal(config, settings);
+        listenForWebhook(config, settings);
         return;
       }
       if (result.status === 'current') log(`Up to date (${result.version}).`);
@@ -305,12 +404,26 @@ async function main() {
     log('Automatic updates are disabled (AUTO_UPDATE_ENABLED=false).');
   }
 
-  startChild(config);
-  watchChild();
-  if (settings.enabled) {
-    scheduleCheck(config, settings, jittered(settings.intervalMs));
-    watchReleaseSignal(config, settings);
+  const run = () => {
+    if (shuttingDown) return;
+    startChild(config);
+    watchChild();
+    if (settings.enabled) {
+      scheduleCheck(config, settings, jittered(settings.intervalMs));
+      watchReleaseSignal(config, settings);
+      listenForWebhook(config, settings);
+    }
+  };
+  // A changed image or startup command needs a container restart; ask for it before the application starts, and
+  // start anyway if the panel has not restarted the server a minute later.
+  if ((await syncPanelSafely()).restarting) {
+    setTimeout(() => {
+      log('The panel did not restart the server; starting the application with the current settings.');
+      run();
+    }, PANEL_RESTART_WAIT_MS);
+    return;
   }
+  run();
 }
 
 main().catch((error) => {
