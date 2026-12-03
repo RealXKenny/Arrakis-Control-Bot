@@ -37,7 +37,7 @@ const choicePayload = (language: BotLanguage, args: unknown[]): unknown[] =>
   Array.isArray(args[0]) ? [localizeChoices(language, args[0] as Array<{ name: string }>), ...args.slice(1)] : args;
 
 /**
- * Makes every interaction answer in the member's Discord language (English, German or French). Replies, edits,
+ * Makes every interaction answer in the member's Discord language (any language Discord offers). Replies, edits,
  * follow-ups, component updates, modals and autocomplete choices are translated from the English text through the
  * phrase catalog, so features keep writing English and need no changes of their own. Installed once per process.
  * `BOT_TRANSLATIONS=false` keeps every reply in English.

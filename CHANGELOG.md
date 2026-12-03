@@ -2,6 +2,16 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.14] - 2026-12-03
+
+### Added
+
+- The bot speaks 10 more languages. Besides English, German and French, it now answers in Chinese (Simplified and Traditional), Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Spanish (Spain and Latin America) and Turkish. More of Discord's languages follow in later releases. Each member gets command replies, buttons, menus, forms and autocomplete suggestions in the language set in their Discord settings, and slash command descriptions show in that language in Discord's command picker. The **Translate** button on automatic posts works in every one of them too. Members whose Discord language isn't on the list get the server's language, then English. `BOT_TRANSLATIONS=false` still keeps every reply in English.
+
+### Fixed
+
+- The ticket review form accepts "yes" and "no" in the member's own language ("Ja", "Nein", "Oui", "Sí", "はい" and so on). Before, it took only the English words, and a German "Nein" didn't fit in the box.
+
 ## [2.0.13] - 2026-12-02
 
 ### Added

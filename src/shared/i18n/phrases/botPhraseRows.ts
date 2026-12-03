@@ -1,7 +1,7 @@
 import type { PhraseRow } from "../phraseBook";
 
 /**
- * German and French for the bot's English text, keyed by the English exactly as the code writes it. `{0}`, `{1}`, ...
+ * German and French (every other language: `../catalogs/<code>.json`) for the bot's English text, keyed by the English exactly as the code writes it. `{0}`, `{1}`, ...
  * stand for values (names, numbers, mentions, timestamps) and may move within a sentence. German uses "du", French
  * uses "vous", matching the dashboard. Game and product names (Arrakis Control, CHOAM, Solari, Coriolis, Lavalink)
  * stay as they are. Text not listed here is shown in English.

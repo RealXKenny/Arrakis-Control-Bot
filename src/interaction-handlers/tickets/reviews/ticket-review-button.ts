@@ -41,7 +41,7 @@ const handler = {
     }
 
     const rating = new TextInputBuilder().setCustomId("ticket-review-rating").setStyle(TextInputStyle.Short).setPlaceholder("1, 2, 3, 4, or 5").setMinLength(1).setMaxLength(1).setRequired(true);
-    const resolved = new TextInputBuilder().setCustomId("ticket-review-resolved").setStyle(TextInputStyle.Short).setPlaceholder("Yes or No").setMinLength(1).setMaxLength(3).setRequired(true);
+    const resolved = new TextInputBuilder().setCustomId("ticket-review-resolved").setStyle(TextInputStyle.Short).setPlaceholder("Yes or No").setMinLength(1).setMaxLength(12).setRequired(true);
     const comments = new TextInputBuilder().setCustomId("ticket-review-comments").setStyle(TextInputStyle.Paragraph).setPlaceholder("What went well, or what could we improve?").setMaxLength(2000).setRequired(false);
 
     const modal = new ModalBuilder()
