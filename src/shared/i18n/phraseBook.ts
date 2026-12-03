@@ -1,10 +1,13 @@
-import type { BotLanguage } from "./languages";
+import type { BotLanguage, TranslatedLanguage } from "./languages";
 
 /** One catalog row: the English text exactly as the bot writes it, then German and French. `{0}`, `{1}` mark values. */
 type PhraseRow = readonly [en: string, de: string, fr: string];
 
-type Translated = Exclude<BotLanguage, "en">;
-type Translations = Readonly<Record<Translated, string>>;
+/** One more language's text, keyed by the English exactly as the bot writes it (see `catalogs/<code>.json`). */
+type PhraseCatalog = Readonly<Record<string, string>>;
+
+type Translated = TranslatedLanguage;
+type Translations = Partial<Record<Translated, string>>;
 
 interface Template {
   readonly pattern: RegExp;
@@ -79,25 +82,29 @@ function compileTemplate(english: string): RegExp | null {
 class PhraseBook {
   private readonly exact = new Map<string, Translations>();
   private readonly templates: Template[] = [];
-  private readonly cache: Record<Translated, Map<string, string>> = { de: new Map(), fr: new Map() };
+  private readonly cache = new Map<Translated, Map<string, string>>();
 
-  public constructor(rows: readonly PhraseRow[]) {
-    const templates: Array<Template & { weight: number }> = [];
-    for (const [en, de, fr] of rows) {
+  public constructor(rows: readonly PhraseRow[], catalogs: Readonly<Partial<Record<Translated, PhraseCatalog>>> = {}) {
+    const templates = new Map<string, Template & { translations: Translations; weight: number }>();
+    const pairs: Array<readonly [Translated, string, string]> = [];
+    for (const [en, de, fr] of rows) pairs.push(["de", en, de], ["fr", en, fr]);
+    for (const [language, catalog] of Object.entries(catalogs) as Array<[Translated, PhraseCatalog | undefined]>) {
+      for (const [en, translated] of Object.entries(catalog ?? {})) pairs.push([language, en, translated]);
+    }
+    for (const [language, en, translated] of pairs) {
+      if (!translated?.trim()) continue;
       const enLines = en.split("\n");
-      const deLines = de.split("\n");
-      const frLines = fr.split("\n");
-      const pairs = enLines.length === deLines.length && enLines.length === frLines.length
-        ? enLines.map((line, index) => [line, deLines[index]!, frLines[index]!] as const)
-        : [[en, de, fr] as const];
-      for (const [enLine, deLine, frLine] of pairs) {
-        this.add(enLine, deLine, frLine, templates);
+      const lines = translated.split("\n");
+      const linePairs = enLines.length === lines.length
+        ? enLines.map((line, index) => [line, lines[index]!] as const)
+        : [[en, translated] as const];
+      for (const [enLine, line] of linePairs) {
+        this.add(language, enLine, line, templates);
         const enParts = decompose(enLine);
-        if (enParts.core !== enLine) this.add(enParts.core, decompose(deLine).core, decompose(frLine).core, templates);
+        if (enParts.core !== enLine) this.add(language, enParts.core, decompose(line).core, templates);
       }
     }
-    templates.sort((left, right) => right.weight - left.weight);
-    this.templates.push(...templates);
+    this.templates.push(...[...templates.values()].sort((left, right) => right.weight - left.weight));
   }
 
   public get size(): number {
@@ -110,7 +117,8 @@ class PhraseBook {
 
   public translate(language: BotLanguage, text: string): string {
     if (language === "en" || !text || !/[A-Za-z]/.test(text)) return text;
-    const cache = this.cache[language];
+    let cache = this.cache.get(language);
+    if (!cache) this.cache.set(language, cache = new Map());
     const cached = cache.get(text);
     if (cached !== undefined) return cached;
     const result = text.split("\n").map((line) => this.translateLine(language, line)).join("\n");
@@ -119,16 +127,22 @@ class PhraseBook {
     return result;
   }
 
-  private add(en: string, de: string, fr: string, templates: Array<Template & { weight: number }>): void {
+  private add(language: Translated, en: string, translated: string, templates: Map<string, Template & { translations: Translations; weight: number }>): void {
     if (!en.trim() || !/[A-Za-z]/.test(en)) return;
-    const translations = { de, fr };
     if (!HAS_PLACEHOLDER.test(en)) {
-      if (!this.exact.has(en)) this.exact.set(en, translations);
+      let translations = this.exact.get(en);
+      if (!translations) this.exact.set(en, translations = {});
+      if (translations[language] === undefined) translations[language] = translated;
       return;
     }
     if (!isUsefulTemplate(en)) return;
-    const pattern = compileTemplate(en);
-    if (pattern) templates.push({ pattern, translations, weight: en.replace(PLACEHOLDER, "").length });
+    let template = templates.get(en);
+    if (!template) {
+      const pattern = compileTemplate(en);
+      if (!pattern) return;
+      templates.set(en, template = { pattern, translations: {}, weight: en.replace(PLACEHOLDER, "").length });
+    }
+    if (template.translations[language] === undefined) template.translations[language] = translated;
   }
 
   private translateLine(language: Translated, line: string): string {
@@ -143,13 +157,15 @@ class PhraseBook {
 
   /** Exact text or a template. Returns null when nothing in the catalog fits. */
   private translatePhrase(language: Translated, text: string, depth: number): string | null {
-    const exact = this.exact.get(text);
-    if (exact) return exact[language];
+    const exact = this.exact.get(text)?.[language];
+    if (exact !== undefined) return exact;
     for (const template of this.templates) {
+      const wording = template.translations[language];
+      if (wording === undefined) continue;
       const match = template.pattern.exec(text);
       if (!match) continue;
       const values = match.slice(1).map((value) => this.translateValue(language, value, depth + 1));
-      return template.translations[language].replace(PLACEHOLDER, (_, index: string) => values[Number(index)] ?? "");
+      return wording.replace(PLACEHOLDER, (_, index: string) => values[Number(index)] ?? "");
     }
     return null;
   }
@@ -187,4 +203,4 @@ class PhraseBook {
   }
 }
 
-export { PhraseBook, decompose, type PhraseRow };
+export { PhraseBook, decompose, type PhraseCatalog, type PhraseRow };

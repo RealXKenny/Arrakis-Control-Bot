@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { PhraseBook } from "../../../src/shared/i18n/phraseBook";
-import { resolveLanguage, supportedLanguage } from "../../../src/shared/i18n/languages";
+import { BOT_LANGUAGES, DISCORD_LOCALES, resolveLanguage, supportedLanguage } from "../../../src/shared/i18n/languages";
 
 const book = new PhraseBook([
   ["Nothing is playing right now.", "Gerade läuft nichts.", "Rien n'est en cours de lecture."],
@@ -46,21 +46,47 @@ describe("PhraseBook", () => {
   });
 });
 
+describe("more languages", () => {
+  it("translates from a per-language catalog and falls back to English per language", () => {
+    const book = new PhraseBook([["Nothing is playing right now.", "Gerade läuft nichts.", "Rien n'est en cours de lecture."]], {
+      es: { "Nothing is playing right now.": "Ahora mismo no suena nada.", "Queued {0} tracks.": "{0} pistas en cola." },
+    });
+    expect(book.translate("es", "Nothing is playing right now.")).toBe("Ahora mismo no suena nada.");
+    expect(book.translate("es", "Queued 4 tracks.")).toBe("4 pistas en cola.");
+    expect(book.translate("de", "Queued 4 tracks.")).toBe("Queued 4 tracks.");
+    expect(book.translate("ja", "Nothing is playing right now.")).toBe("Nothing is playing right now.");
+  });
+});
+
 describe("bot languages", () => {
-  it("maps Discord locales to English, German and French", () => {
+  it("maps every Discord locale to a bot language", () => {
+    const discord = ["id", "da", "de", "en-GB", "en-US", "es-ES", "es-419", "fr", "hr", "it", "lt", "hu", "nl", "no", "pl", "pt-BR", "ro", "fi", "sv-SE", "vi", "tr", "cs", "el", "bg", "ru", "uk", "hi", "th", "zh-CN", "ja", "zh-TW", "ko"];
+    for (const locale of discord) expect(supportedLanguage(locale), locale).not.toBeNull();
     expect(supportedLanguage("de")).toBe("de");
-    expect(supportedLanguage("fr")).toBe("fr");
-    expect(supportedLanguage("en-US")).toBe("en");
     expect(supportedLanguage("en-GB")).toBe("en");
-    expect(supportedLanguage("es-ES")).toBeNull();
+    expect(supportedLanguage("es-419")).toBe("es");
+    expect(supportedLanguage("sv-SE")).toBe("sv");
+    expect(supportedLanguage("zh-TW")).toBe("zh-TW");
+    expect(supportedLanguage("zh-Hant-HK")).toBe("zh-TW");
+    expect(supportedLanguage("pt-PT")).toBe("pt-BR");
+    expect(supportedLanguage("nb")).toBe("no");
+    expect(supportedLanguage("ar")).toBeNull();
     expect(supportedLanguage(undefined)).toBeNull();
+  });
+
+  it("gives every translated language its Discord locales", () => {
+    const covered = Object.values(DISCORD_LOCALES).flat();
+    expect(new Set(covered).size).toBe(covered.length);
+    for (const locale of covered) expect(supportedLanguage(locale), locale).not.toBe("en");
+    expect(Object.keys(DISCORD_LOCALES).sort()).toEqual(BOT_LANGUAGES.filter((language) => language !== "en").sort());
   });
 
   it("uses the member's language first, then the server's, then English", () => {
     expect(resolveLanguage("de", "fr")).toBe("de");
     expect(resolveLanguage("en-US", "de")).toBe("en");
-    expect(resolveLanguage("es-ES", "fr")).toBe("fr");
-    expect(resolveLanguage("ja", "pt-BR")).toBe("en");
+    expect(resolveLanguage("es-ES", "fr")).toBe("es");
+    expect(resolveLanguage("ar", "pt-BR")).toBe("pt-BR");
+    expect(resolveLanguage("ar", "he")).toBe("en");
     expect(resolveLanguage(null, null)).toBe("en");
   });
 });

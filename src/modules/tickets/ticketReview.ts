@@ -19,6 +19,10 @@ function parseTicketId(customId: string): number | null {
   return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
+// Yes and no in every language the bot speaks, so a member can answer in the language the form was shown in.
+const YES_WORDS = new Set(["yes", "y", "ja", "j", "oui", "o", "sí", "si", "s", "sim", "да", "д", "так", "tak", "t", "ano", "a", "kyllä", "k", "igen", "i", "evet", "e", "ναι", "ν", "da", "d", "taip", "t", "hai", "हाँ", "हां", "ya", "はい", "예", "네", "ใช่", "có", "是", "對", "对"]);
+const NO_WORDS = new Set(["no", "n", "nein", "non", "não", "nao", "нет", "н", "ні", "nie", "ne", "nej", "ei", "nem", "hayır", "hayir", "h", "όχι", "οχι", "ό", "nu", "tidak", "tdk", "नहीं", "いいえ", "아니요", "아니오", "ไม่", "không", "否", "不是", "nee", "nei"]);
+
 function parseTicketReview(ratingValue: string, resolvedValue: string, commentValue: string): TicketReviewInput {
   const normalizedRating = ratingValue.trim();
 
@@ -29,9 +33,9 @@ function parseTicketReview(ratingValue: string, resolvedValue: string, commentVa
   const normalizedResolved = resolvedValue.trim().toLowerCase();
   let resolved: boolean;
 
-  if (["yes", "y"].includes(normalizedResolved)) {
+  if (YES_WORDS.has(normalizedResolved)) {
     resolved = true;
-  } else if (["no", "n"].includes(normalizedResolved)) {
+  } else if (NO_WORDS.has(normalizedResolved)) {
     resolved = false;
   } else {
     throw new TicketReviewValidationError('Enter "Yes" or "No" for whether the issue was resolved.');

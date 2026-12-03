@@ -2,6 +2,12 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.14] - 2026-12-03
+
+### Added
+
+- The bot speaks every language Discord offers. Besides English, German and French, it now answers in Bulgarian, Chinese (Simplified and Traditional), Croatian, Czech, Danish, Dutch, Finnish, Greek, Hindi, Hungarian, Indonesian, Italian, Japanese, Korean, Lithuanian, Norwegian, Polish, Portuguese (Brazil), Romanian, Russian, Spanish (Spain and Latin America), Swedish, Thai, Turkish, Ukrainian and Vietnamese. Each member gets command replies, buttons, menus, forms and autocomplete suggestions in the language set in their Discord settings, and slash command descriptions show in that language in Discord's command picker. The **Translate** button on automatic posts works in every one of them too. Members whose Discord language isn't on the list get the server's language, then English. `BOT_TRANSLATIONS=false` still keeps every reply in English.
+
 ## [2.0.13] - 2026-12-02
 
 ### Added
