@@ -92,7 +92,8 @@
       "TOKEN",
       "CONSOLE_URL",
       "CONSOLE_API_KEY"
-    ]
+    ],
+    "egg": "pterodactyl/egg-arrakis-control-bot.json"
   },
   "overrides": {
     "@node-llama-cpp/linux-x64-cuda": "file:./scripts/stubs/no-gpu-binary",

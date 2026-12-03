@@ -7,10 +7,17 @@ All notable changes to Arrakis Control Bot are documented here.
 ### Added
 
 - The bot speaks 10 more languages. Besides English, German and French, it now answers in Chinese (Simplified and Traditional), Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Spanish (Spain and Latin America) and Turkish. More of Discord's languages follow in later releases. Each member gets command replies, buttons, menus, forms and autocomplete suggestions in the language set in their Discord settings, and slash command descriptions show in that language in Discord's command picker. The **Translate** button on automatic posts works in every one of them too. Members whose Discord language isn't on the list get the server's language, then English. `BOT_TRANSLATIONS=false` still keeps every reply in English.
+- Faster automatic updates. The update supervisor now checks GitHub every 2 minutes (`AUTO_UPDATE_INTERVAL_MINUTES`, which replaces `AUTO_UPDATE_INTERVAL_HOURS`; the old setting still works while the new one is unset). Without `AUTO_UPDATE_GITHUB_TOKEN` it checks every 5 minutes at most, because GitHub allows only 60 anonymous requests an hour per server; with a token an unchanged answer costs nothing. When GitHub's rate limit is reached, it waits until GitHub's reset time instead of asking again. The dashboard's release signal is read every 10 seconds instead of 30.
+- The bot can take GitHub's release webhook itself. Give the bot server a second port in the panel, set `AUTO_UPDATE_WEBHOOK_PORT` and `UPDATE_WEBHOOK_SECRET`, and point the bot repository's release webhook at it: the bot updates within seconds of a release, without going through the dashboard. Only signed release deliveries for the bot's own repository start a check, and the release is still verified as always.
+- Pterodactyl panel support for updates. With `PTERODACTYL_URL` and an application API key (`PTERODACTYL_APPLICATION_KEY`, Servers read and write), the supervisor keeps the server's startup command and Docker image in line with the egg of each release it installs, leaving every setting as it is. With a client API key (`PTERODACTYL_CLIENT_KEY`) it also restarts the server once so the change takes effect. Variables a newer egg adds are named in the console, because Pterodactyl can't edit eggs over its API. The bot itself never sees these keys.
 
 ### Fixed
 
 - The ticket review form accepts "yes" and "no" in the member's own language ("Ja", "Nein", "Oui", "Sí", "はい" and so on). Before, it took only the English words, and a German "Nein" didn't fit in the box.
+
+### Upgrading
+
+- Import the new bot egg for 2-minute update checks (it replaces `AUTO_UPDATE_INTERVAL_HOURS` with `AUTO_UPDATE_INTERVAL_MINUTES`) and set `AUTO_UPDATE_GITHUB_TOKEN`. The new supervisor starts after the next restart following this update.
 
 ## [2.0.13] - 2026-12-02
 

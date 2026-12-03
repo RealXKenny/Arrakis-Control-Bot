@@ -549,7 +549,8 @@ describe('release signal', () => {
       expect(() => signalAddress(bad), bad).toThrow(UpdateError);
     expect(() => updaterSettings({ AUTO_UPDATE_SIGNAL_URL: 'http://evil.example/x' })).toThrow(UpdateError);
     expect(updaterSettings({}).signalUrl).toBeNull();
-    expect(updaterSettings({ AUTO_UPDATE_SIGNAL_SECONDS: '1' }).signalMs).toBe(10_000);
+    expect(updaterSettings({ AUTO_UPDATE_SIGNAL_SECONDS: '1' }).signalMs).toBe(5_000);
+    expect(updaterSettings({}).signalMs).toBe(10_000);
   });
 
   it('reads the announced version for this repository only', async () => {
@@ -600,9 +601,17 @@ describe('release selection and settings', () => {
       enabled: true,
       channel: 'stable',
       pin: null,
-      intervalMs: 6 * 3_600_000,
+      intervalMs: 5 * 60_000,
+      requestedIntervalMs: 2 * 60_000,
     });
-    expect(updaterSettings({ AUTO_UPDATE_INTERVAL_HOURS: '0' }).intervalMs).toBe(3_600_000);
+    // Two minutes needs a token: anonymous requests share 60 an hour per server and an unchanged answer still counts.
+    const token = 'ghp_' + 'a'.repeat(36);
+    expect(updaterSettings({ AUTO_UPDATE_GITHUB_TOKEN: token }).intervalMs).toBe(2 * 60_000);
+    expect(updaterSettings({ AUTO_UPDATE_GITHUB_TOKEN: token, AUTO_UPDATE_INTERVAL_MINUTES: '0' }).intervalMs).toBe(2 * 60_000);
+    expect(updaterSettings({ AUTO_UPDATE_INTERVAL_MINUTES: '30' }).intervalMs).toBe(30 * 60_000);
+    // The older hours setting still works when minutes are not set.
+    expect(updaterSettings({ AUTO_UPDATE_INTERVAL_HOURS: '6' }).intervalMs).toBe(6 * 3_600_000);
+    expect(updaterSettings({ AUTO_UPDATE_INTERVAL_HOURS: '6', AUTO_UPDATE_INTERVAL_MINUTES: '10' }).intervalMs).toBe(10 * 60_000);
     expect(updaterSettings({ RELEASE_TAG: '2.1.0' }).pin).toBe('v2.1.0');
     expect(() => updaterSettings({ AUTO_UPDATE_WINDOW_UTC: '3am' })).toThrow();
     expect(() => updaterSettings({ RELEASE_TAG: 'main; rm -rf /' })).toThrow();

@@ -14,8 +14,9 @@ written, replaced or removed**, plus the generated `node_modules` and `dist` fol
 
 ## What happens during an update
 
-1. **Check.** At startup (`AUTO_UPDATE_ON_STARTUP`) and every `AUTO_UPDATE_INTERVAL_HOURS` (with ±10% jitter), the
-   supervisor lists GitHub releases with a conditional request. Drafts are ignored; prereleases only on
+1. **Check.** At startup (`AUTO_UPDATE_ON_STARTUP`), every `AUTO_UPDATE_INTERVAL_MINUTES` (2 by default, with ±10%
+   jitter) and right away when a [release webhook](#instant-updates) arrives, the supervisor lists GitHub releases with a
+   conditional request. Drafts are ignored; prereleases only on
    `AUTO_UPDATE_CHANNEL=prerelease`; `RELEASE_TAG=vX.Y.Z` holds that exact version. Nothing older than the installed
    version is ever selected.
 2. **Download and verify.** The archive, its `.sha256` and, from now on, a `.manifest.json` listing every file's SHA-256 are
@@ -26,7 +27,7 @@ written, replaced or removed**, plus the generated `node_modules` and `dist` fol
    certificate issued to this repository's `.github/workflows/release.yml` on `main`, logged within the certificate's
    lifetime, with a signature that verifies. Otherwise the release is refused and the running version stays. The
    certificate chain to Sigstore's root and the Rekor inclusion proof are not checked; `gh attestation verify
-   <archive> --repo RealXKenny/Arrakis-Control-Bot` does the complete check by hand.
+<archive> --repo RealXKenny/Arrakis-Control-Bot` does the complete check by hand.
 3. **Extract safely.** A streaming reader accepts plain files and folders only. Links, devices, absolute paths, `..`
    paths, `.env*` files (other than `.env.example`), `.git`, `.arrakis` and generated folders are refused.
 4. **Check configuration.** The new `package.json` declares the settings it needs (`arrakisRelease.requiredEnv`). If one
@@ -61,21 +62,35 @@ line; the current version keeps running.
 
 ## Settings
 
-| Variable                     | Default  | Meaning                                                                              |
-| ---------------------------- | -------- | ------------------------------------------------------------------------------------ |
-| `AUTO_UPDATE_ENABLED`        | `true`   | `false` turns every check off                                                        |
-| `AUTO_UPDATE_ON_STARTUP`     | `true`   | Check (and install) before the bot starts                                            |
-| `AUTO_UPDATE_CHANNEL`        | `stable` | `prerelease` also installs release candidates                                        |
-| `RELEASE_TAG`                | `latest` | `vX.Y.Z` pins that version; it is installed if newer and then held                   |
-| `AUTO_UPDATE_INTERVAL_HOURS` | `6`      | 1 to 168                                                                             |
-| `AUTO_UPDATE_WINDOW_UTC`     | empty    | `HH:MM-HH:MM` (may wrap midnight). Background installs wait for it; startup does not |
-| `AUTO_UPDATE_HEALTH_SECONDS` | `120`    | 30 to 900                                                                            |
-| `AUTO_UPDATE_GITHUB_TOKEN`   | empty    | Optional fine-grained token with read-only access; only raises GitHub's rate limit   |
-| `AUTO_UPDATE_SIGNAL_URL`     | empty    | The dashboard's `/api/v2/updates/signal`; see [instant updates](#instant-updates)    |
-| `AUTO_UPDATE_SIGNAL_SECONDS` | `30`     | 10 to 3600; how often the release signal is read                                     |
-| `AUTO_UPDATE_ATTESTATION`    | `check`  | `off` skips the build provenance check (for example without access to api.github.com) |
+| Variable                                                                   | Default  | Meaning                                                                                  |
+| -------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------- |
+| `AUTO_UPDATE_ENABLED`                                                      | `true`   | `false` turns every check off                                                            |
+| `AUTO_UPDATE_ON_STARTUP`                                                   | `true`   | Check (and install) before the bot starts                                                |
+| `AUTO_UPDATE_CHANNEL`                                                      | `stable` | `prerelease` also installs release candidates                                            |
+| `RELEASE_TAG`                                                              | `latest` | `vX.Y.Z` pins that version; it is installed if newer and then held                       |
+| `AUTO_UPDATE_INTERVAL_MINUTES`                                             | `2`      | 2 to 10080. Without a GitHub token at least 5 (see [rate limits](#github-rate-limits))   |
+| `AUTO_UPDATE_WINDOW_UTC`                                                   | empty    | `HH:MM-HH:MM` (may wrap midnight). Background installs wait for it; startup does not     |
+| `AUTO_UPDATE_HEALTH_SECONDS`                                               | `120`    | 30 to 900                                                                                |
+| `AUTO_UPDATE_GITHUB_TOKEN`                                                 | empty    | Fine-grained token with read-only access (no permissions needed); allows 2-minute checks |
+| `AUTO_UPDATE_SIGNAL_URL`                                                   | empty    | The dashboard's `/api/v2/updates/signal`; see [instant updates](#instant-updates)        |
+| `AUTO_UPDATE_SIGNAL_SECONDS`                                               | `10`     | 5 to 3600; how often the release signal is read                                          |
+| `AUTO_UPDATE_WEBHOOK_PORT`, `UPDATE_WEBHOOK_SECRET`                        | empty    | Take GitHub's release webhook directly; see [instant updates](#instant-updates)          |
+| `PTERODACTYL_URL`, `PTERODACTYL_APPLICATION_KEY`, `PTERODACTYL_CLIENT_KEY` | empty    | Optional [panel integration](#pterodactyl-panel-integration)                             |
+| `AUTO_UPDATE_ATTESTATION`                                                  | `check`  | `off` skips the build provenance check (for example without access to api.github.com)    |
 
 A malformed setting never keeps the bot down: updates switch off and the console says which setting to fix.
+
+`AUTO_UPDATE_INTERVAL_HOURS` from older eggs still works while `AUTO_UPDATE_INTERVAL_MINUTES` is not set; importing the
+2.0.14 egg replaces it with the minutes setting.
+
+## GitHub rate limits
+
+Without a token GitHub allows 60 API requests an hour **per IP address**, shared by the bot and the dashboard when they
+run on the same machine, and every check counts. The supervisor therefore never checks more often than every 5 minutes
+without a token, and says so once in the console. With `AUTO_UPDATE_GITHUB_TOKEN` (a fine-grained token with no
+permissions is enough for public repositories) the limit is 5,000 an hour and an unchanged answer (`304 Not Modified`,
+which the supervisor asks for with an ETag) does not count at all, so a check every 2 minutes is free. If GitHub still
+answers with a rate-limit error, the supervisor waits until GitHub's reset time instead of asking again.
 
 ## Files the updater keeps
 
@@ -95,8 +110,8 @@ around.
 
 ## Instant updates
 
-By default each app checks GitHub every `AUTO_UPDATE_INTERVAL_HOURS`. With a release webhook, both apps install a new
-release within about 30 seconds of it being published instead:
+The scheduled check is the fallback. With a release webhook, both apps install a new release within seconds of it being
+published:
 
 1. Pick a random secret of at least 32 characters and set it as `UPDATE_WEBHOOK_SECRET` on the **dashboard** server.
 2. In each repository (the bot and the dashboard) open _Settings → Webhooks → Add webhook_ and set the payload URL to
@@ -110,7 +125,40 @@ which version of which app was published. That record is a hint to check now, no
 picks the release from GitHub's own list and verifies the checksum, digest and manifest as always, so a forged or replayed
 signal can at most cause an early check. The maintenance window (`AUTO_UPDATE_WINDOW_UTC`), the version pin, the channel
 and the health check apply exactly as they do to scheduled checks, and the scheduled check stays as the fallback when the
-dashboard is unreachable. `AUTO_UPDATE_SIGNAL_SECONDS` (default 30, 10 to 3600) sets how often the signal is read.
+dashboard is unreachable. `AUTO_UPDATE_SIGNAL_SECONDS` (default 10, 5 to 3600) sets how often the signal is read.
+
+**Webhook straight to the bot.** The bot has no web server of its own, but its supervisor can take the webhook itself:
+give the bot server a second allocation (port) in the panel, set `AUTO_UPDATE_WEBHOOK_PORT` to it and
+`UPDATE_WEBHOOK_SECRET` to the webhook secret, and in the **bot** repository point the webhook at
+`http://<bot server address>:<port>/`. Only signed `release` deliveries for the bot's own repository start a check;
+everything else is ignored. This works without the dashboard; both ways can be on at the same time.
+
+## Pterodactyl panel integration
+
+An update can need panel changes too: a new Docker image (the bot uses `ghcr.io/ptero-eggs/yolks:nodejs_24`), a new startup command, or new egg variables. With the Pterodactyl API the
+supervisor handles the first two by itself:
+
+1. In the panel open _Admin → Application API_ and create a key with **Servers: Read & Write** (everything else can stay
+   _None_). Set it as `PTERODACTYL_APPLICATION_KEY` and the panel address as `PTERODACTYL_URL` (https, or http on a
+   private network).
+2. Optional: under _Account → API Credentials_ of an account that can restart the server, create a client key and set
+   it as `PTERODACTYL_CLIENT_KEY`.
+
+At every start and after every successful update the supervisor reads this server from the panel and compares it with
+the egg inside the installed (verified) release. If the server's Docker image is not one the egg offers, or its startup
+command differs, it updates them through `PATCH /api/application/servers/{id}/startup`, sending every variable value back
+exactly as the panel holds it, so no setting changes. With the client key it then restarts the server once so the new
+image or command takes effect; it asks for that restart at most once per release, so a panel that keeps the old values
+cannot cause a restart loop. Without the client key the console asks you to restart once.
+
+Pterodactyl has no API for editing an egg itself. When a release's egg has variables the panel's egg lacks, the console
+names them; import the new egg from the release (_Admin → Nests → the egg → Update egg_) to add them. Until then they
+use their defaults.
+
+The keys are only for the supervisor: it removes `PTERODACTYL_APPLICATION_KEY` and `PTERODACTYL_CLIENT_KEY` from the
+environment before it starts the bot, and the egg hides both from server users. An application key can manage
+every server on the panel, so keep it on servers only you administer. A panel that cannot be reached only produces a
+log line; the bot keeps running.
 
 ## Migrating an existing server
 
