@@ -137,6 +137,10 @@ A taught answer wins over the FAQ and learned answers when both match, so you ca
 
 With `TICKET_ASSISTANT=true`, the chatbot's knowledge, web lookups and AI model also answer new support tickets first, and hand the ticket to staff (with one staff ping) when they can't help, when the member asks for a person, or when staff step in. See the ticket section of [the features guide](features.md#ai-ticket-helper).
 
+## In game chat
+
+Players can ask it from inside the game too: a map chat message that starts with `Arrakis` and a question gets an answer in the same map's chat. It needs the RabbitMQ chat bridge and is on whenever both are set up. See [Game chat AI](rabbitmq-discord.md#game-chat-ai).
+
 ## Settings
 
 | Setting | Default | Meaning |

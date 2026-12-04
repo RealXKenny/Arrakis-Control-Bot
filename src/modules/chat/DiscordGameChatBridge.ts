@@ -4,6 +4,7 @@ import { GameChatConnection } from "../../infrastructure/amqp/GameChatConnection
 import type { MessageProperties } from "amqplib";
 import { decodeGameChat, decodeProximityChat, encodeMapChat, isProximityChannelType, peekChatChannelType, PROXIMITY_EXCHANGE, type GameChatMessage } from "./gameChatProtocol";
 import { mapChatLabel } from "./mapChatLabel";
+import type { GameChatAssistant } from "./GameChatAssistant";
 
 const MAP_KEY = /^[A-Za-z0-9_]+\.[A-Za-z0-9_]+$/;
 
@@ -13,6 +14,8 @@ export class DiscordGameChatBridge {
   private readonly typesSeen = new Set<string>();
   private readonly seen = new Set<string>();
   private readonly inFlight = new Set<string>();
+  private assistant?: GameChatAssistant;
+  private aiReplies = 0;
   private readonly onMessage = (message: Message): void => {
     void this.sendToGame(message).catch(() => this.warn("Unexpected Discord chat relay failure."));
   };
@@ -53,6 +56,32 @@ export class DiscordGameChatBridge {
       this.interceptConnection.start();
     }
     this.client.on(Events.MessageCreate, this.onMessage);
+  }
+
+  /** Lets the game chat AI answer "Arrakis …" questions asked in bridged map chat. */
+  public attachAssistant(assistant: GameChatAssistant): void {
+    this.assistant = assistant;
+  }
+
+  /** The Discord server whose chatbot answers questions from this map: the first of its routes on this shard. */
+  public guildForMap(map: string): { id: string; name: string } | undefined {
+    const route = this.config.routes.find((entry) => entry.map === map && this.client.guilds.cache.has(entry.guildId));
+    const guild = route ? this.client.guilds.cache.get(route.guildId) : undefined;
+    return route ? { id: route.guildId, name: guild?.name ?? "Arrakis" } : undefined;
+  }
+
+  /** Posts a line from the bot itself in a map's game chat. */
+  public async sayInGame(map: string, text: string): Promise<void> {
+    if (!this.connection) throw new Error("Chat bridge offline.");
+    const encoded = encodeMapChat(this.config.funcomId, text, this.config.displayName);
+    await this.connection.publish(map, encoded.id, encoded.body);
+  }
+
+  /** Shows a line the bot said in game in the map's Discord bridge channel(s), since its own game messages are not relayed back. */
+  public async mirrorToDiscord(map: string, speaker: string, text: string): Promise<void> {
+    const routes = this.config.routes.filter((route) => route.map === map && this.client.guilds.cache.has(route.guildId));
+    this.aiReplies += 1;
+    await this.deliver(routes, mapChatLabel(map), map, { id: `bot-reply-${this.aiReplies}`, sender: speaker, text, channelType: "Map" }, speaker);
   }
 
   public async stop(): Promise<void> {
@@ -105,6 +134,8 @@ export class DiscordGameChatBridge {
     const chat = decodeGameChat(body, Boolean(this.config.proximity));
     if (!chat || chat.sender === this.config.funcomId) return;
     if (isProximityChannelType(chat.channelType)) return this.sendProximity(map, chat);
+    // Dev note: The question goes to Discord as usual; the answer follows when the oracle has spoken.
+    this.assistant?.consider(map, chat)?.catch(() => this.warn("Game chat AI failed to answer a question."));
     const routes = this.config.routes.filter((route) => route.map === map && this.client.guilds.cache.has(route.guildId));
     await this.deliver(routes, mapChatLabel(map), map, chat);
   }

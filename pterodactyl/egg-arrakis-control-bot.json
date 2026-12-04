@@ -999,6 +999,66 @@
       "field_type": "text"
     },
     {
+      "name": "Game Chat Ai",
+      "description": "Players ask the chatbot in game map chat by starting a message with the trigger word. On when the chat bridge and chatbot are on; set off to stop it.",
+      "env_variable": "GAME_CHAT_AI",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Game Chat Ai Trigger",
+      "description": "Word a map chat message starts with to ask the chatbot. Default Arrakis.",
+      "env_variable": "GAME_CHAT_AI_TRIGGER",
+      "default_value": "Arrakis",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Game Chat Ai Tag",
+      "description": "Tag in front of the chatbot's game chat answers, shown as [tag]. Default Arrakis AI; empty drops it.",
+      "env_variable": "GAME_CHAT_AI_TAG",
+      "default_value": "Arrakis AI",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Game Chat Ai Cooldown Seconds",
+      "description": "Seconds a player waits between two game chat questions (0-3600). Default 15.",
+      "env_variable": "GAME_CHAT_AI_COOLDOWN_SECONDS",
+      "default_value": "15",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Game Chat Ai Per Map Per Minute",
+      "description": "Most game chat answers per map per minute (1-60). Default 6.",
+      "env_variable": "GAME_CHAT_AI_PER_MAP_PER_MINUTE",
+      "default_value": "6",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Game Chat Ai Max Length",
+      "description": "Longest game chat answer in characters (80-2000). Default 400.",
+      "env_variable": "GAME_CHAT_AI_MAX_LENGTH",
+      "default_value": "400",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "RabbitMQ CA File",
       "description": "Absolute path to a public CA PEM uploaded under /home/container. For example, /home/container/rabbitmq-ca.pem.",
       "env_variable": "RABBITMQ_CA_FILE",

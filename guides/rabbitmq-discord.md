@@ -276,6 +276,40 @@ This replaces the user's permissions; adapt it if the user needs more. A refused
 
 After restarting, the log shows `RabbitMQ chat.intercept listener ready; only chat.proximity copies are let through.` The bot also logs each chat type the first time it sees it on each feed, without the message text, for example `Chat bridge first saw "Proximity" chat on chat.intercept.`
 
+## Game chat AI
+
+Players can ask the bot's chatbot a question straight from game chat. They start a **map chat** message with `Arrakis` and the question, and the answer comes back in the same map's chat a moment later:
+
+```text
+Desert Walker: Arrakis when is the next storm?
+Arrakis Control: [Arrakis AI] @Desert Walker The next Coriolis storm hits in 2 hours.
+```
+
+It is on by default whenever both the chat bridge (`RABBITMQ_URL`) and the chatbot are on, and it uses everything the chatbot knows: the FAQ, staff-taught and learned answers, the command list, the live skills (storm, server status, top Solari and so on), web lookups and, when `CHATBOT_AI` is on, the bot's own AI model. With the AI model an answer can take 15 to 40 seconds on a CPU-only server. The question and the answer both show in the map's Discord bridge channel too.
+
+```dotenv
+# Set off to keep the AI out of game chat.
+GAME_CHAT_AI=
+# Word a message must start with, any case. "@Arrakis" and "Arrakis," work too; "I love Arrakis" doesn't.
+GAME_CHAT_AI_TRIGGER=Arrakis
+# Tag in front of each answer, shown as [Arrakis AI]. Empty drops it.
+GAME_CHAT_AI_TAG=Arrakis AI
+# Seconds a player waits between two questions; extra questions are ignored quietly.
+GAME_CHAT_AI_COOLDOWN_SECONDS=15
+# Most answers per map per minute.
+GAME_CHAT_AI_PER_MAP_PER_MINUTE=6
+# Longest answer in characters, tag and player name included. Longer answers are cut at a sentence.
+GAME_CHAT_AI_MAX_LENGTH=400
+```
+
+What to know:
+
+- It only listens on maps in `CHAT_BRIDGE_ROUTES`, and answers with the knowledge of the Discord server that map is routed to.
+- Answers go to **map chat**, so everyone on that map sees them. Proximity, whisper, guild and party chat are never answered: the bridge can only send to map chat.
+- Answers are sent by the bridge persona, the same way Discord messages reach the game, so they need no extra broker permissions. The bot never answers its own messages.
+- Game players aren't Discord members, so `CHATBOT_ACCESS` and `CHATBOT_CHANNEL_IDS` don't apply. Reminders ("remind me in 10 minutes…") only work in Discord.
+- Discord formatting is removed for the game: no bold, links, mentions or emoji, and Discord timestamps become UTC times.
+
 ## Troubleshooting by symptom
 
 | Symptom | Check |

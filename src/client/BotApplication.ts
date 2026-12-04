@@ -17,6 +17,8 @@ import { TicketRepository, type DatabasePoolOptions } from "../infrastructure/da
 import { ArrakisClient } from "./ArrakisClient";
 import type { ChatBridgeConfig } from "../infrastructure/config/chatBridge";
 import { DiscordGameChatBridge } from "../modules/chat/DiscordGameChatBridge";
+import { GameChatAssistant } from "../modules/chat/GameChatAssistant";
+import type { GameChatAiConfig } from "../infrastructure/config/gameChatAi";
 import { ChatPlayerNames } from "../modules/chat/ChatPlayerNames";
 import { VoiceRepository } from "../infrastructure/database/voice/VoiceRepository";
 import { VoiceService } from "../modules/voice/VoiceService";
@@ -75,6 +77,7 @@ interface BotConfig {
   suggestionsGitHubToken?: string;
   chatbot?: ChatbotConfig;
   ticketAssistant?: TicketAssistantConfig;
+  gameChatAi?: GameChatAiConfig;
   logLevel?: string;
   duneConsoleApiKey: string;
   duneConsoleTimeoutMs?: number;
@@ -291,6 +294,19 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
       process.env.OWNER_ROLE_ID,
       chatNames.resolve,
     );
+    if (config.gameChatAi && config.chatbot) {
+      const bridge = client.chatBridge;
+      // The chatbot is created further down; the assistant asks for it on each question.
+      bridge.attachAssistant(new GameChatAssistant(config.gameChatAi, {
+        answerer: () => client.chatbot,
+        guildFor: (map) => bridge.guildForMap(map),
+        playerName: chatNames.resolve,
+        say: (map, text) => bridge.sayInGame(map, text),
+        mirror: (map, speaker, text) => bridge.mirrorToDiscord(map, speaker, text),
+        warn: (message) => chatLogger.warn(message),
+      }));
+      chatLogger.info(`Game chat AI is on: players can start a map chat message with "${config.gameChatAi.trigger}" to ask the chatbot.`);
+    }
   }
   client.convoyApi = config.advinApiKey ? new ConvoyClient(config.advinApiUrl, config.advinApiKey) : null;
   client.discordAdapter = config.duneDiscordAdapterToken ? new DiscordAdapterClient(config.duneConsoleUrl, config.duneDiscordAdapterToken) : null;
