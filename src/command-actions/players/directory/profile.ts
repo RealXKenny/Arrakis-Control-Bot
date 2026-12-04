@@ -79,6 +79,38 @@ interface VitalsData {
   maxHydration?: number | string;
   spiceAddictionLevel?: number | string;
   maxSpiceAddictionLevel?: number | string;
+  heatExhaustion?: number | string | null;
+  maxHeatExhaustion?: number | string | null;
+  sunstroke?: boolean | null;
+  coldLevel?: number | string | null;
+  maxColdLevel?: number | string | null;
+  frostbiteStageName?: string | null;
+}
+
+interface ProcessedIceData {
+  capabilities?: { processedIce?: boolean };
+  total?: number | string;
+}
+
+interface DungeonsData {
+  capabilities?: { dungeons?: boolean };
+  totalRuns?: number;
+}
+
+interface CombatRow {
+  controllerId?: string | number;
+  kills?: number;
+  deaths?: number;
+  kd?: number | null;
+}
+
+interface CombatData {
+  supported?: boolean;
+  leaderboard?: CombatRow[];
+}
+
+interface PlayerListData {
+  rows?: Array<{ actor_id?: string | number; player_pawn_id?: string | number; total_playtime_seconds?: number | string }>;
 }
 
 interface FactionRow {
@@ -104,6 +136,10 @@ interface ProfileData {
   vitals?: VitalsData | null;
   factions?: FactionsData | null;
   specs?: SpecsData | null;
+  "processed-ice"?: ProcessedIceData | null;
+  dungeons?: DungeonsData | null;
+  combat?: CombatData | null;
+  players?: PlayerListData | null;
 }
 
 const getPlayerId = (player: PlayerData): string | number | null => {
@@ -198,8 +234,29 @@ async function loadGuildMemberships(guildRows: GuildRow[]): Promise<GuildMembers
   return results.filter(filterNullish);
 }
 
+const CONTROLLER_ID = /^[1-9]\d{0,18}$/;
+
+/** Reads that are not `/api/players/{id}/<view>`: recorded PvP combat for this character and the directory row with its playtime. */
+async function loadExtraData(player: PlayerData): Promise<Pick<ProfileData, "combat" | "players">> {
+  const controllerId = String(player.controllerId ?? "");
+  const name = (player.characterName ?? "").trim().slice(0, 64);
+  const quiet = async (work: () => Promise<unknown>, label: string): Promise<unknown> => {
+    try {
+      return await work();
+    } catch (error: unknown) {
+      scopedLogger(container.logger, "PLAYERS").debug(`Profile ${label} unavailable: ${error instanceof Error ? error.message : String(error)}`);
+      return null;
+    }
+  };
+  const [combat, players] = await Promise.all([
+    CONTROLLER_ID.test(controllerId) ? quiet(() => container.client.duneApi.call("GET", "/api/players/combat", { query: { controllerId, leaderboardLimit: 10, killsLimit: 10 } }), "combat") : null,
+    name ? quiet(() => container.client.duneApi.call("GET", "/api/players", { query: { q: name, page: 0, pageSize: 20 } }), "players") : null,
+  ]);
+  return { combat: combat as CombatData | null, players: players as PlayerListData | null };
+}
+
 async function loadProfileData(playerId: string | number): Promise<ProfileData> {
-  const endpoints = ["currency", "solaris-coin", "factions", "intel", "specs", "progression", "vitals"] as const;
+  const endpoints = ["currency", "solaris-coin", "processed-ice", "factions", "intel", "specs", "progression", "vitals", "dungeons"] as const;
 
   const responses = await Promise.all(
     endpoints.map(async (endpoint) => {
@@ -226,10 +283,11 @@ async function loadProfileData(playerId: string | number): Promise<ProfileData> 
   return Object.fromEntries(responses);
 }
 
-const formatCurrency = (currency: CurrencyData | null | undefined, coin: SolarisCoinData | null | undefined): string => {
+const formatCurrency = (currency: CurrencyData | null | undefined, coin: SolarisCoinData | null | undefined, ice?: ProcessedIceData | null): string => {
   const currencies = currency?.rows?.map((row) => `${row.label ?? "Currency"}: **${formatNumber(row.balance)}**`).join(" · ") || UNAVAILABLE;
+  const processedIce = ice && ice.capabilities?.processedIce !== false ? `\nProcessed Ice: **${formatNumber(ice.total)}**` : "";
 
-  return `${currencies} · Solaris Coin: **${formatNumber(coin?.total)}**`;
+  return `${currencies} · Solaris Coin: **${formatNumber(coin?.total)}**${processedIce}`;
 };
 
 const formatProgression = (value: ProgressionData | null | undefined): string => {
@@ -257,7 +315,37 @@ const formatVitals = (value: VitalsData | null | undefined): string => {
     `Health **${formatNumber(value.currentHealth)} / ${formatNumber(value.maxHealth)}**`,
     `Hydration **${formatNumber(value.hydration)} / ${formatNumber(value.maxHydration)}**`,
     `Spice addiction **${formatNumber(value.spiceAddictionLevel)} / ${formatNumber(value.maxSpiceAddictionLevel)}**`,
+    ...(value.heatExhaustion == null ? [] : [`Heat exhaustion **${formatNumber(value.heatExhaustion)} / ${formatNumber(value.maxHeatExhaustion)}**`]),
+    ...(value.sunstroke === true ? ["**Sunstroke**"] : []),
+    ...(value.coldLevel == null ? [] : [`Cold **${formatNumber(value.coldLevel)} / ${formatNumber(value.maxColdLevel)}**`]),
+    ...(value.frostbiteStageName && value.frostbiteStageName !== "None" ? [`**${value.frostbiteStageName}**`] : []),
   ].join(" · ");
+};
+
+const formatPlaytime = (seconds: number): string => {
+  const minutes = Math.floor(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+  if (days > 0) return `${days} d ${hours % 24} h`;
+  if (hours > 0) return `${hours} h ${minutes % 60} min`;
+  return `${minutes} min`;
+};
+
+/** PvP record from the Console's recorded combat history, dungeon runs and total playtime. Parts the Console did not report are left out. */
+const formatActivity = (player: PlayerData, data: ProfileData): string => {
+  const parts: string[] = [];
+  const controllerId = String(player.controllerId ?? "");
+  if (data.combat && data.combat.supported !== false && Array.isArray(data.combat.leaderboard)) {
+    const mine = data.combat.leaderboard.find((row) => String(row.controllerId) === controllerId);
+    const kd = mine?.kd == null ? "—" : Number(mine.kd).toFixed(2);
+    parts.push(`PvP kills **${formatNumber(mine?.kills ?? 0)}**`, `PvP deaths **${formatNumber(mine?.deaths ?? 0)}**`, `K/D ratio **${kd}**`);
+  }
+  if (data.dungeons?.capabilities?.dungeons === true && Number.isSafeInteger(data.dungeons.totalRuns)) parts.push(`Dungeon runs **${formatNumber(data.dungeons.totalRuns)}**`);
+  const pawnId = String(player.pawnId ?? "");
+  const row = data.players?.rows?.find((entry) => String(entry.actor_id ?? entry.player_pawn_id) === pawnId);
+  const seconds = Number(row?.total_playtime_seconds);
+  if (row && Number.isFinite(seconds) && seconds >= 0) parts.push(`Time played **${formatPlaytime(seconds)}**`);
+  return parts.join(" · ") || UNAVAILABLE;
 };
 
 const formatFactions = (value: FactionsData | null | undefined): string => {
@@ -288,9 +376,10 @@ const formatProfile = (player: PlayerData, data: ProfileData, guild: GuildRow | 
     `**Guild:** ${getGuildName(guild)}`,
     "",
     `### Progression\n${formatProgression(data.progression)}`,
-    `### Currency\n${formatCurrency(data.currency, data["solaris-coin"])}`,
+    `### Currency\n${formatCurrency(data.currency, data["solaris-coin"], data["processed-ice"])}`,
     `### Intel\n${formatIntel(data.intel)}`,
     `### Vitals\n${formatVitals(data.vitals)}`,
+    `### Combat & activity\n${formatActivity(player, data)}`,
     `### Factions\n${formatFactions(data.factions)}`,
     `### Specializations\n${formatSpecs(data.specs)}`,
   ].join("\n");
@@ -346,7 +435,8 @@ const command = {
 
       const guild = findGuild(guildResponse, player, guildMembers);
 
-      const data = await loadProfileData(playerId);
+      const [profileData, extraData] = await Promise.all([loadProfileData(playerId), loadExtraData(player)]);
+      const data: ProfileData = { ...profileData, ...extraData };
 
       const card = new ContainerBuilder()
         .setAccentColor(ACCENT_COLOR)
@@ -380,3 +470,4 @@ const command = {
 
 
 export const groupedAction = command;
+export { formatActivity, formatProfile, formatVitals };

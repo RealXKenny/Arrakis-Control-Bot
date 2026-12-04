@@ -1395,5 +1395,19 @@
   "The advent calendar is unavailable right now. Please try again shortly.": "Адвент-календарь сейчас недоступен. Повторите попытку чуть позже.",
   "Translated automatically. Text without a translation stays in English.": "Переведено автоматически. Текст без перевода остаётся на английском.",
   "This release has no translation in your language yet, so it is shown in English.": "Для этого выпуска ещё нет перевода на ваш язык, поэтому он показан на английском.",
-  "Translated by the bot's AI model, so some wording may be off.": "Переведено ИИ-моделью бота, поэтому некоторые формулировки могут быть неточными."
+  "Translated by the bot's AI model, so some wording may be off.": "Переведено ИИ-моделью бота, поэтому некоторые формулировки могут быть неточными.",
+  "PvP kills **{0}**": "Убийства PvP **{0}**",
+  "PvP deaths **{0}**": "Смерти PvP **{0}**",
+  "K/D ratio **{0}**": "Соотношение K/D **{0}**",
+  "Dungeon runs **{0}**": "Пройдено подземелий **{0}**",
+  "Time played **{0}**": "Время в игре **{0}**",
+  "Heat exhaustion **{0} / {1}**": "Тепловое истощение **{0} / {1}**",
+  "Cold **{0} / {1}**": "Холод **{0} / {1}**",
+  "Processed Ice: **{0}**": "Обработанный лёд: **{0}**",
+  "Sunstroke": "Солнечный удар",
+  "Deep Cold": "Сильный холод",
+  "Frostbite": "Обморожение",
+  "Cold": "Холод",
+  "Combat & activity": "Бои и активность",
+  "-# Banked, carried and base-stored Solaris all count, and players in the game are checked every 30 seconds.": "-# Учитываются солярисы в банке, при себе и на складе базы, а игроки в игре проверяются каждые 30 секунд."
 }

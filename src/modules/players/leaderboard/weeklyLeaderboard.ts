@@ -8,6 +8,8 @@ import { truncateDiscordText } from "../../../shared/discord/discordLimits";
  * whether it was paid. The dashboard runs both races and pays the prizes; this only formats its feed.
  */
 const MEDALS = ["🥇", "🥈", "🥉"];
+/** The dashboard counts the bank, carried coins and coins at owned bases, and re-reads online players every 30 seconds. */
+const SOLARIS_COUNTING = "-# Banked, carried and base-stored Solaris all count, and players in the game are checked every 30 seconds.";
 const PAYMENT: Record<WeeklyPayment, string> = { paid: "paid", waiting: "pays when they log out", checking: "being checked" };
 
 const digits = (value: string) => value.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -36,6 +38,7 @@ export function formatWeeklySection(board: WeeklyBoard | null, kind: "solaris" |
     lines.push(kind === "dungeons" ? "No dungeon runs yet this week." : "No gains yet this week.");
   }
   lines.push(`-# Weekly race${ends}${board.prizes.length ? "" : " · no prizes set"}`);
+  if (kind === "solaris") lines.push(SOLARIS_COUNTING);
   const winners = board.last?.winners.filter((winner) => winner.rank <= 3) ?? [];
   if (board.last && winners.length) {
     lines.push(`**Last week's winners** · week of ${board.last.weekId}`);

@@ -4,6 +4,11 @@ All notable changes to Arrakis Control Bot are documented here.
 
 ## [2.0.16] - 2026-12-04
 
+### Added
+
+- `/profile` shows more of your character. A new **Combat & activity** section lists your PvP kills, PvP deaths and K/D ratio from the Console's recorded combat history, your dungeon runs and your total time played. **Currency** adds the Processed Ice you carry (game update 1.6.0), and **Vitals** adds heat exhaustion with a **Sunstroke** tag and, once the game saves it, the cold bar and frostbite stage. The new lines are translated like the rest of the bot.
+- The weekly Solaris race in `/leaderboard solaris` now says that banked, carried and base-stored Solaris all count, and that players in the game are checked every 30 seconds. The dashboard now re-reads everyone who is online every 30 seconds, so the weekly standings keep up with what players earn between its full updates.
+
 ### Fixed
 
 - The update supervisor no longer fills the console with "Up to date" every few minutes. It says "Up to date" once when the bot starts and again only when the version changes; checks that find nothing new stay quiet. Updates found, installs and failed checks are still logged as before.
