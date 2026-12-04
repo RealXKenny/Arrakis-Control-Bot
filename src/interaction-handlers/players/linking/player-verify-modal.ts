@@ -5,6 +5,7 @@ import { scopedLogger } from "../../../client/logger";
 import { createActorContext } from "../../../shared/actors/createActorContext";
 import { truncateDiscordText } from "../../../shared/discord/discordLimits";
 import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
+import { replyWithAdapterFailure } from "../../../support/interactions/adapterFailureReply";
 import { matchesCustomId } from "../../../support/interactions/componentCustomIds";
 
 const LINKED_ROLE_ID = process.env.LINKED_PLAYER_ROLE_ID;
@@ -35,7 +36,14 @@ const handler = {
 
     const actor = createActorContext(interaction, "player-verify");
 
-    const result = (await discordAdapter.verifyPlayerLink(actor, code)) as VerifyPlayerLinkResult;
+    let result: VerifyPlayerLinkResult;
+
+    try {
+      result = (await discordAdapter.verifyPlayerLink(actor, code)) as VerifyPlayerLinkResult;
+    } catch (error: unknown) {
+      if (await replyWithAdapterFailure(interaction, error, "Player link verification")) return;
+      throw error;
+    }
 
     if (result?.ok) {
       await applyLinkedMemberProfile(interaction, result);

@@ -2,6 +2,22 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.17] - 2026-12-04
+
+### Added
+
+- Live leaderboard posts in Discord, each in its own channel. Set `LEADERBOARD_SOLARIS_CHANNEL_ID`, `LEADERBOARD_DUNGEONS_CHANNEL_ID` and `LEADERBOARD_PLAYTIME_CHANNEL_ID` and the bot posts that board in its channel and keeps it up to date by editing the same post, so members can see who's on top without running a command. The Solari post shows this week's race (prizes and last week's winners) and the all-time top 10 with the banked, carried and base-stored split; the dungeon post shows this week's runs race and the fastest runs; the playtime post shows the ten characters with the most time played. The bot checks every 2 minutes (`LEADERBOARD_REFRESH_MINUTES`, 1 to 60) and only edits a post when the standings changed. A board with no channel set is off. The posts have the Translate button, and a deleted post comes back on the next check.
+- `/leaderboard playtime` ranks every character by total time played, ten per page, translated like the rest of the bot.
+
+### Changed
+
+- AI answers no longer show their sources. The chatbot, the in-game **Arrakis** AI and the ticket helper still look things up online for fresh answers, but replies no longer end with a "Sources" or "Source" line or links to the sites they came from. Weather, dictionary, Steam and currency answers drop their source line too, and answers the bot learned from chat no longer link back to the original message. News headlines still link to their articles.
+- In-game AI answers no longer put an **@** in front of the player's name, since game chat can't ping anyone. An answer now reads "[Arrakis AI] PlayerName …", in game and in the map's Discord bridge channel.
+
+### Fixed
+
+- Linking your game character no longer hangs when the bot can't reach the game. **Link**, **Verify** and **Unlink** now answer with a short message saying the game server's link service isn't available right now instead of a generic "This interaction failed" error, whether the adapter token is wrong, the adapter is off or the server is down. `ADAPTER_TOKEN` is also cleaned up before it's sent (spaces, stray quotes and a pasted `Bearer ` prefix are removed), and on startup the bot checks the token once and logs one clear warning naming `DUNE_DISCORD_ADAPTER_TOKEN` if the Console rejects it. The new messages are translated like the rest of the bot.
+
 ## [2.0.16] - 2026-12-04
 
 ### Added

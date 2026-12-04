@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 
-type LeaderboardKind = "solaris" | "dungeons";
+type LeaderboardKind = "solaris" | "dungeons" | "playtime";
 
 interface LeaderboardSession {
   id: string;

@@ -309,6 +309,46 @@
       "field_type": "text"
     },
     {
+      "name": "Leaderboard Solaris Channel ID",
+      "description": "Optional channel for the live Solari leaderboard post (weekly race and all-time top 10), edited when the standings change. Empty turns it off.",
+      "env_variable": "LEADERBOARD_SOLARIS_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Leaderboard Dungeons Channel ID",
+      "description": "Optional channel for the live dungeon records post (weekly runs race and fastest runs). Empty turns it off.",
+      "env_variable": "LEADERBOARD_DUNGEONS_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Leaderboard Playtime Channel ID",
+      "description": "Optional channel for the live playtime leaderboard post (most time played). Empty turns it off.",
+      "env_variable": "LEADERBOARD_PLAYTIME_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Leaderboard Refresh Minutes",
+      "description": "Minutes between live leaderboard checks (1-60). Empty uses 2.",
+      "env_variable": "LEADERBOARD_REFRESH_MINUTES",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Welcome Channel ID",
       "description": "Optional bot setting (WELCOME_CHANNEL_ID). See .env.example in the repository.",
       "env_variable": "WELCOME_CHANNEL_ID",

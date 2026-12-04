@@ -4,6 +4,7 @@ import { ButtonInteraction, MessageFlags } from "discord.js";
 import { createActorContext } from "../../../shared/actors/createActorContext";
 import { truncateDiscordText } from "../../../shared/discord/discordLimits";
 import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
+import { replyWithAdapterFailure } from "../../../support/interactions/adapterFailureReply";
 import { matchesCustomId } from "../../../support/interactions/componentCustomIds";
 
 const handler = {
@@ -21,7 +22,14 @@ const handler = {
     });
 
     const actorContext = createActorContext(interaction, "player-unlink");
-    const result = await discordAdapter.unlinkPlayer(actorContext);
+    let result: Awaited<ReturnType<typeof discordAdapter.unlinkPlayer>>;
+
+    try {
+      result = await discordAdapter.unlinkPlayer(actorContext);
+    } catch (error: unknown) {
+      if (await replyWithAdapterFailure(interaction, error, "Player unlink")) return;
+      throw error;
+    }
 
     await interaction.editReply(truncateDiscordText(result?.message ?? "Your Dune character has been unlinked.", 1_900, "…"));
 
@@ -45,4 +53,4 @@ class PlayerUnlinkButton extends RateLimitedInteractionHandler<ButtonInteraction
   }
 }
 
-export { PlayerUnlinkButton };
+export { PlayerUnlinkButton, handler as playerUnlinkHandler };

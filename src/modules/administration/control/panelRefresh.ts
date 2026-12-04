@@ -13,6 +13,7 @@ import { ensureTicketPanel } from "../../tickets/ticketPanel";
 import { ensureStaffApplicationPanel } from "../../community/applications/staffApplicationPanel";
 import { refreshReleaseAnnouncements } from "../../changelog/changelogAnnouncements";
 import { readStormChannelId, refreshStormAnnouncement } from "../../world/storms/stormAnnouncement";
+import { readLeaderboardPanelConfig, refreshLeaderboardPanels } from "../../players/leaderboard/leaderboardPanel";
 
 interface PersistentPanelTask {
   label: string;
@@ -51,8 +52,18 @@ function persistentPanelTasks(client: Client, guild?: Guild): PersistentPanelTas
   if (client.music) tasks.push({ label: "music panel", run: () => client.music!.publishPanel() });
   if (client.voiceRooms) tasks.push({ label: "voice panel", run: () => guild ? client.voiceRooms!.panel(guild) : client.voiceRooms!.panels() });
   if (readStormChannelId()) tasks.push({ label: "storm panel", run: () => refreshStormAnnouncement(client) });
+  if (hasLeaderboardPanels()) tasks.push({ label: "live leaderboard posts", run: () => refreshLeaderboardPanels(client) });
 
   return tasks;
+}
+
+/** True when live leaderboard posts are set up; a wrong setting is reported by the startup task instead. */
+function hasLeaderboardPanels(): boolean {
+  try {
+    return readLeaderboardPanelConfig() !== null;
+  } catch {
+    return false;
+  }
 }
 
 function refreshPersistentPanels(client: Client, guild?: Guild): Promise<PanelRefreshResult[]> {

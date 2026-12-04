@@ -54,6 +54,7 @@ declare module "discord.js" {
     presenceInterval?: NodeJS.Timeout;
     versionAnnouncementInterval?: NodeJS.Timeout;
     stormAnnouncementInterval?: NodeJS.Timeout;
+    leaderboardPanelInterval?: NodeJS.Timeout;
     discordAdapter: DiscordAdapterClient | null;
     discordAdapterLinkPanelChannelId?: string;
     discordAdapterBlueprintPanelChannelId?: string;

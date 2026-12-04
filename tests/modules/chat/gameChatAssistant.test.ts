@@ -93,8 +93,8 @@ describe("game chat assistant", () => {
     const { assistant, answer, say, mirror } = setup();
     await assistant.consider({ kind: "map", map: "HaggaBasin.0" }, { id: "m1", sender: "Player#1", text: "Arrakis when is the next storm?" });
     expect(answer).toHaveBeenCalledWith(expect.objectContaining({ text: "when is the next storm?", userId: "game:Player#1", displayName: "Desert Walker", source: "game", isStaff: false }));
-    expect(say).toHaveBeenCalledWith({ kind: "map", map: "HaggaBasin.0" }, "[Arrakis AI] @Desert Walker The next Coriolis storm hits 1970-01-01 00:00 UTC.");
-    expect(mirror).toHaveBeenCalledWith({ kind: "map", map: "HaggaBasin.0" }, "Arrakis AI", "@Desert Walker The next Coriolis storm hits 1970-01-01 00:00 UTC.");
+    expect(say).toHaveBeenCalledWith({ kind: "map", map: "HaggaBasin.0" }, "[Arrakis AI] Desert Walker The next Coriolis storm hits 1970-01-01 00:00 UTC.");
+    expect(mirror).toHaveBeenCalledWith({ kind: "map", map: "HaggaBasin.0" }, "Arrakis AI", "Desert Walker The next Coriolis storm hits 1970-01-01 00:00 UTC.");
   });
 
   it("explains itself when only the trigger word is typed", async () => {
@@ -217,7 +217,7 @@ describe("guild chat", () => {
     await vi.waitFor(() => expect(channel.publish).toHaveBeenCalledWith("chat.guild.16", "", expect.any(Buffer), expect.objectContaining({ type: "text_chat", mandatory: true, headers: { redirect_exchange: Buffer.from("chat.guild.16") } }), expect.any(Function)));
     expect(answer).toHaveBeenCalledWith(expect.objectContaining({ text: "where is the spice?", userId: "game:Player#1", channelId: "game:chat.guild.16", guildId: route.guildId }));
     const sent = JSON.parse(JSON.parse(channel.publish.mock.lastCall![2].toString()).content);
-    expect(sent).toMatchObject({ m_ChannelType: "Guild", m_FuncomIdFrom: "Admin#0001", m_Message: { m_UnlocalizedMessage: "[Arrakis AI] @Desert Walker Spice flows." } });
+    expect(sent).toMatchObject({ m_ChannelType: "Guild", m_FuncomIdFrom: "Admin#0001", m_Message: { m_UnlocalizedMessage: "[Arrakis AI] Desert Walker Spice flows." } });
     expect(discord.send).not.toHaveBeenCalled();
 
     // An unchanged guild list keeps the listener; a refused list keeps the old one too.

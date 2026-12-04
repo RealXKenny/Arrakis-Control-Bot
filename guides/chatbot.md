@@ -40,7 +40,7 @@ Every lookup is read-only. The chatbot can't run commands, change settings, or a
 
 ## Internet lookups
 
-When someone asks the bot a question it can't answer from its own memory, it looks the topic up online and replies with a short summary and a link to the source. You can also ask directly: `search for spice`, `look up Coriolis storm`, `wiki ornithopter`, `google Frank Herbert`.
+When someone asks the bot a question it can't answer from its own memory, it looks the topic up online and replies with a short summary. Answers don't show source names or links. You can also ask directly: `search for spice`, `look up Coriolis storm`, `wiki ornithopter`, `google Frank Herbert`.
 
 It first works out what you're actually asking about: "who is IShowSpeed from youtube google it" searches for IShowSpeed, and words like "google", "search for", "who is" and "the youtuber" are dropped. It only answers when the page it finds is really about that subject; otherwise it says it couldn't find anything clear.
 
