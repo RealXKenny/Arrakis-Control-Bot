@@ -8,47 +8,54 @@ import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
 import { isPrimaryShard } from "../../../shared/process/shardIdentity";
 import { publishPersistentPanel } from "../../panels/persistentPanel";
 import { formatDungeonPage, getDungeonSnapshot } from "./dungeonLeaderboard";
+import { formatPlaytimePage, getPlaytimeSnapshot } from "./playtimeLeaderboard";
 import { formatLeaderboardPage, getSolariSnapshot } from "./solariLeaderboard";
 import type { LeaderboardKind } from "./solariLeaderboardSessions";
 import { formatWeeklySection } from "./weeklyLeaderboard";
 
 /**
- * Live leaderboard posts: one post per board in `LEADERBOARD_CHANNEL_ID` that the bot edits in place whenever the
- * standings change. It shows the same boards as `/leaderboard` (Solaris all-time plus the weekly race, dungeon records
- * plus the weekly runs race), checked every `LEADERBOARD_REFRESH_MINUTES`. A post is only edited when what it shows
- * changed, so a quiet server costs no Discord edits. Only shard 0 publishes.
+ * Live leaderboard posts: one post per board, each in its own channel (`LEADERBOARD_SOLARIS_CHANNEL_ID`,
+ * `LEADERBOARD_DUNGEONS_CHANNEL_ID`, `LEADERBOARD_PLAYTIME_CHANNEL_ID`; a board without a channel is off), that the bot
+ * edits in place whenever the standings change. They show the same boards as `/leaderboard` (Solaris all-time plus the
+ * weekly race, dungeon records plus the weekly runs race, total playtime), checked every `LEADERBOARD_REFRESH_MINUTES`.
+ * A post is only edited when what it shows changed, so a quiet server costs no Discord edits. Only shard 0 publishes.
  */
-const BOARDS: readonly LeaderboardKind[] = ["solaris", "dungeons"];
+const BOARDS: readonly LeaderboardKind[] = ["solaris", "dungeons", "playtime"];
+const CHANNEL_SETTINGS: Record<LeaderboardKind, string> = { solaris: "LEADERBOARD_SOLARIS_CHANNEL_ID", dungeons: "LEADERBOARD_DUNGEONS_CHANNEL_ID", playtime: "LEADERBOARD_PLAYTIME_CHANNEL_ID" };
 const DEFAULT_REFRESH_MINUTES = 2;
 const TOP = 10;
 const LIVE_MARKER = "Live leaderboard";
-const TITLES: Record<LeaderboardKind, string> = { solaris: "## 💰 Solari Leaderboard", dungeons: "## 🏆 Dungeon Records" };
+const TITLES: Record<LeaderboardKind, string> = { solaris: "## 💰 Solari Leaderboard", dungeons: "## 🏆 Dungeon Records", playtime: "## ⏱️ Playtime Leaderboard" };
 const UPDATED = "{updated}";
+const BANNERS: Record<LeaderboardKind, { title: string; detail: string; alt: string }> = {
+  solaris: { title: "Solari Leaderboard", detail: "Banked Solari, coins carried and coins in owned bases", alt: "Solari leaderboard" },
+  dungeons: { title: "Dungeon Records", detail: "Fastest run per dungeon and difficulty", alt: "Dungeon records" },
+  playtime: { title: "Playtime Leaderboard", detail: "Total time played per character", alt: "Playtime leaderboard" },
+};
 const logger = createLogger("PLAYERS");
 
 interface LeaderboardPanelConfig {
-  channelId: string;
   refreshMinutes: number;
-  boards: LeaderboardKind[];
+  boards: Array<{ kind: LeaderboardKind; channelId: string }>;
 }
 
-/** Reads `LEADERBOARD_CHANNEL_ID`, `LEADERBOARD_REFRESH_MINUTES` (1-60, default 2) and `LEADERBOARD_BOARDS`; null when off. */
+/** Reads each board's channel and `LEADERBOARD_REFRESH_MINUTES` (1-60, default 2); null when no board has a channel. */
 export function readLeaderboardPanelConfig(env: NodeJS.ProcessEnv = process.env): LeaderboardPanelConfig | null {
-  const channelId = env.LEADERBOARD_CHANNEL_ID?.trim();
-  if (!channelId) return null;
-  if (!/^\d{17,20}$/.test(channelId)) throw new Error("LEADERBOARD_CHANNEL_ID must be a valid Discord channel ID.");
-  const rawMinutes = env.LEADERBOARD_REFRESH_MINUTES?.trim();
-  const refreshMinutes = rawMinutes ? Number(rawMinutes) : DEFAULT_REFRESH_MINUTES;
-  if (!/^\d+$/.test(rawMinutes ?? String(DEFAULT_REFRESH_MINUTES)) || refreshMinutes < 1 || refreshMinutes > 60) {
+  const boards: LeaderboardPanelConfig["boards"] = [];
+  for (const kind of BOARDS) {
+    const setting = CHANNEL_SETTINGS[kind];
+    const channelId = env[setting]?.trim();
+    if (!channelId) continue;
+    if (!/^\d{17,20}$/.test(channelId)) throw new Error(`${setting} must be a valid Discord channel ID.`);
+    boards.push({ kind, channelId });
+  }
+  if (!boards.length) return null;
+  const rawMinutes = env.LEADERBOARD_REFRESH_MINUTES?.trim() || String(DEFAULT_REFRESH_MINUTES);
+  const refreshMinutes = Number(rawMinutes);
+  if (!/^\d+$/.test(rawMinutes) || refreshMinutes < 1 || refreshMinutes > 60) {
     throw new Error("LEADERBOARD_REFRESH_MINUTES must be a whole number from 1 to 60.");
   }
-  const rawBoards = env.LEADERBOARD_BOARDS?.trim();
-  const names = rawBoards ? rawBoards.split(",").map((name) => name.trim().toLowerCase()).filter(Boolean) : [...BOARDS];
-  if (!names.length || names.some((name) => !BOARDS.includes(name as LeaderboardKind))) {
-    throw new Error("LEADERBOARD_BOARDS must list solaris, dungeons or both, separated by a comma.");
-  }
-  const boards = BOARDS.filter((board) => names.includes(board));
-  return { channelId, refreshMinutes, boards };
+  return { refreshMinutes, boards };
 }
 
 /** The config, or null with a logged warning when a setting is wrong, so a typo never stops the bot. */
@@ -73,7 +80,7 @@ interface BoardView {
 const plural = (count: number, one: string, many: string): string => `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 
 export async function loadBoardView(client: Client, kind: LeaderboardKind): Promise<BoardView> {
-  const weeklyFeed = client.dashboardWeekly ? await client.dashboardWeekly.getWeekly().catch(() => null) : null;
+  const weeklyFeed = kind !== "playtime" && client.dashboardWeekly ? await client.dashboardWeekly.getWeekly().catch(() => null) : null;
   if (kind === "dungeons") {
     const snapshot = await getDungeonSnapshot(client.duneApi);
     const weekly = formatWeeklySection(weeklyFeed?.dungeons ?? null, "dungeons");
@@ -81,6 +88,10 @@ export async function loadBoardView(client: Client, kind: LeaderboardKind): Prom
       return { kind, summary: `-# Updated ${UPDATED}`, weekly, heading: "### Fastest runs", body: "This server does not report dungeon completions yet. Records appear once the Console exposes them." };
     }
     return { kind, summary: `-# ${plural(snapshot.records.length, "dungeon record", "dungeon records")} · Updated ${UPDATED}`, weekly, heading: "### Fastest runs", body: formatDungeonPage(snapshot.records, 1, TOP) };
+  }
+  if (kind === "playtime") {
+    const snapshot = await getPlaytimeSnapshot(client.duneApi);
+    return { kind, summary: `-# ${plural(snapshot.entries.length, "player ranked", "players ranked")} · Updated ${UPDATED}`, weekly: null, heading: "### Most time played", body: formatPlaytimePage(snapshot.entries, 1, TOP) };
   }
   const snapshot = await getSolariSnapshot(client.duneApi);
   const weekly = formatWeeklySection(weeklyFeed?.solaris ?? null, "solaris");
@@ -99,18 +110,11 @@ export function boardRenderKey(view: BoardView, refreshMinutes: number): string 
 
 export function buildLeaderboardPanel(view: BoardView, refreshMinutes: number, updatedAt: number): MessageCreateOptions {
   const filename = `live-${view.kind}-leaderboard.png`;
-  const solaris = view.kind === "solaris";
-  const banner = createPanelBanner({
-    artwork: "market",
-    filename,
-    title: solaris ? "Solari Leaderboard" : "Dungeon Records",
-    subtitle: "LIVE LEADERBOARD",
-    detail: solaris ? "Banked Solari, coins carried and coins in owned bases" : "Fastest run per dungeon and difficulty",
-  });
+  const banner = createPanelBanner({ artwork: "market", filename, title: BANNERS[view.kind].title, subtitle: "LIVE LEADERBOARD", detail: BANNERS[view.kind].detail });
   const summary = view.summary.replace(UPDATED, `<t:${Math.floor(updatedAt / 1_000)}:R>`);
   const card = new ContainerBuilder()
     .setAccentColor(PANEL_COLORS.accent)
-    .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(`attachment://${filename}`).setDescription(solaris ? "Solari leaderboard" : "Dungeon records")))
+    .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(`attachment://${filename}`).setDescription(BANNERS[view.kind].alt)))
     .addTextDisplayComponents((text) => text.setContent(TITLES[view.kind]))
     .addTextDisplayComponents((text) => text.setContent(summary))
     .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small));
@@ -137,12 +141,12 @@ export function createLeaderboardPublisher(client: Client, config: LeaderboardPa
     if (busy || !client.user || !isPrimaryShard()) return;
     busy = true;
     try {
-      const channel = await client.channels.fetch(config.channelId);
-      if (!channel?.isSendable()) throw new Error(`Leaderboard channel ${config.channelId} is not sendable.`);
       const failures: unknown[] = [];
-      for (const kind of config.boards) {
+      for (const { kind, channelId } of config.boards) {
         try {
           // A board that cannot be read keeps its last post rather than being blanked.
+          const channel = await client.channels.fetch(channelId);
+          if (!channel?.isSendable()) throw new Error(`Leaderboard channel ${channelId} is not sendable.`);
           const view = await loadBoardView(client, kind);
           await publishPersistentPanel(client, channel, `live-leaderboard-${kind}`, {
             matches: (message) => isLeaderboardPanel(message, kind),

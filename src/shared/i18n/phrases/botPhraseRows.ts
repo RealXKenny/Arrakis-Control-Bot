@@ -1432,6 +1432,11 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["{0} dungeon record", "{0} Dungeon-Rekord", "{0} record de donjon"],
   ["Fastest runs", "Schnellste Runs", "Runs les plus rapides"],
   ["All-time top 10", "Top 10 aller Zeiten", "Top 10 de tous les temps"],
+  ["## ⏱️ Playtime Leaderboard", "## ⏱️ Spielzeit-Rangliste", "## ⏱️ Classement du temps de jeu"],
+  ["Most time played", "Meiste Spielzeit", "Le plus de temps de jeu"],
+  ["The players with the most time in game.", "Die Spieler mit der meisten Spielzeit.", "Les joueurs qui ont le plus de temps de jeu."],
+  ["No playtime has been recorded on this server yet.", "Auf diesem Server wurde noch keine Spielzeit erfasst.", "Aucun temps de jeu n'a encore été enregistré sur ce serveur."],
+  ["The playtime leaderboard could not be retrieved from the Dune server. Please try again shortly.", "Die Spielzeit-Rangliste konnte nicht vom Dune-Server abgerufen werden. Bitte versuche es gleich noch einmal.", "Le classement du temps de jeu n'a pas pu être récupéré depuis le serveur Dune. Réessayez dans un instant."],
 ];
 
 export { BOT_PHRASE_ROWS };

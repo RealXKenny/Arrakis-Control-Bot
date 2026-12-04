@@ -1423,5 +1423,10 @@
   "{0} dungeon records": "던전 기록 {0}개",
   "{0} dungeon record": "던전 기록 {0}개",
   "Fastest runs": "최단 기록",
-  "All-time top 10": "역대 상위 10명"
+  "All-time top 10": "역대 상위 10명",
+  "## ⏱️ Playtime Leaderboard": "## ⏱️ 플레이 시간 순위표",
+  "Most time played": "플레이 시간 순위",
+  "The players with the most time in game.": "플레이 시간이 가장 긴 플레이어.",
+  "No playtime has been recorded on this server yet.": "이 서버에는 아직 기록된 플레이 시간이 없습니다.",
+  "The playtime leaderboard could not be retrieved from the Dune server. Please try again shortly.": "Dune 서버에서 플레이 시간 순위표를 가져오지 못했습니다. 잠시 후 다시 시도하세요."
 }

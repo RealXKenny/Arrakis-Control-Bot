@@ -1423,5 +1423,10 @@
   "{0} dungeon records": "{0} 項地下城紀錄",
   "{0} dungeon record": "{0} 項地下城紀錄",
   "Fastest runs": "最快通關",
-  "All-time top 10": "歷來前 10 名"
+  "All-time top 10": "歷來前 10 名",
+  "## ⏱️ Playtime Leaderboard": "## ⏱️ 遊戲時數排行榜",
+  "Most time played": "遊戲時數最多",
+  "The players with the most time in game.": "遊戲時數最多的玩家。",
+  "No playtime has been recorded on this server yet.": "此伺服器尚未記錄任何遊戲時數。",
+  "The playtime leaderboard could not be retrieved from the Dune server. Please try again shortly.": "無法從 Dune 伺服器取得遊戲時數排行榜。請稍後再試。"
 }

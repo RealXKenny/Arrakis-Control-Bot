@@ -6,7 +6,8 @@ All notable changes to Arrakis Control Bot are documented here.
 
 ### Added
 
-- Live leaderboard posts in Discord. Set `LEADERBOARD_CHANNEL_ID` and the bot posts the Solari leaderboard and the dungeon records in that channel and keeps them up to date by editing the same posts, so members can see who's on top without running a command. The Solari post shows this week's race (prizes and last week's winners) and the all-time top 10 with the banked, carried and base-stored split; the dungeon post shows this week's runs race and the fastest runs. The bot checks every 2 minutes (`LEADERBOARD_REFRESH_MINUTES`, 1 to 60) and only edits a post when the standings changed. `LEADERBOARD_BOARDS` picks `solaris`, `dungeons` or both. The posts have the Translate button, and a deleted post comes back on the next check.
+- Live leaderboard posts in Discord, each in its own channel. Set `LEADERBOARD_SOLARIS_CHANNEL_ID`, `LEADERBOARD_DUNGEONS_CHANNEL_ID` and `LEADERBOARD_PLAYTIME_CHANNEL_ID` and the bot posts that board in its channel and keeps it up to date by editing the same post, so members can see who's on top without running a command. The Solari post shows this week's race (prizes and last week's winners) and the all-time top 10 with the banked, carried and base-stored split; the dungeon post shows this week's runs race and the fastest runs; the playtime post shows the ten characters with the most time played. The bot checks every 2 minutes (`LEADERBOARD_REFRESH_MINUTES`, 1 to 60) and only edits a post when the standings changed. A board with no channel set is off. The posts have the Translate button, and a deleted post comes back on the next check.
+- `/leaderboard playtime` ranks every character by total time played, ten per page, translated like the rest of the bot.
 
 ### Changed
 

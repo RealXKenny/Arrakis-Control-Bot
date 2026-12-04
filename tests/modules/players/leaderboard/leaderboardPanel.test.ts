@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const snapshots = vi.hoisted(() => ({
   solaris: vi.fn(),
   dungeons: vi.fn(),
+  playtime: vi.fn(),
 }));
 
 vi.mock("../../../../src/modules/players/leaderboard/solariLeaderboard", async (importOriginal) => ({
@@ -13,6 +14,11 @@ vi.mock("../../../../src/modules/players/leaderboard/solariLeaderboard", async (
 vi.mock("../../../../src/modules/players/leaderboard/dungeonLeaderboard", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../../src/modules/players/leaderboard/dungeonLeaderboard")>()),
   getDungeonSnapshot: snapshots.dungeons,
+}));
+
+vi.mock("../../../../src/modules/players/leaderboard/playtimeLeaderboard", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../../src/modules/players/leaderboard/playtimeLeaderboard")>()),
+  getPlaytimeSnapshot: snapshots.playtime,
 }));
 
 import {
@@ -29,6 +35,8 @@ import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../
 import { createPanelStorage } from "../../../helpers/panelStorage";
 
 const channelId = "123456789012345678";
+const dungeonChannelId = "223456789012345678";
+const playtimeChannelId = "323456789012345678";
 const entry = (id: string, name: string, balance: string) => ({ id, name, bank: balance, coins: "0", stored: "0", balance });
 const solarisSnapshot = (top: string) => ({ entries: [entry("1", "Paul", top), entry("2", "Chani", "500")], failed: 0, truncated: false, generatedAt: 0 });
 const dungeonSnapshot = { supported: true, generatedAt: 0, records: [{ dungeonId: "DA_Dgn_012_OldCistern", difficulty: 2, durationMs: 754_300, playerCount: 2, runCount: 4, party: ["Paul", "Chani"] }] };
@@ -52,6 +60,7 @@ function fakeClient() {
     ? history.has(String(options.message)) ? Promise.resolve(history.get(String(options.message))) : Promise.reject({ code: 10008 })
     : Promise.resolve(history));
   const channel = { id: channelId, isSendable: () => true, messages: { fetch }, send };
+  // Every board's channel id resolves to the same fake channel; posts stay apart by panel key.
   const client = { panelStorage: createPanelStorage(), user: { id: "bot" }, duneApi: { call: vi.fn() }, channels: { fetch: vi.fn().mockResolvedValue(channel) } } as unknown as Client;
   return { client, history, send };
 }
@@ -60,6 +69,7 @@ beforeEach(() => {
   vi.stubEnv("DISCORD_SHARD_ID", "0");
   snapshots.solaris.mockResolvedValue(solarisSnapshot("1000"));
   snapshots.dungeons.mockResolvedValue(dungeonSnapshot);
+  snapshots.playtime.mockResolvedValue({ entries: [{ id: "1", name: "Paul", seconds: 1_234_567 }], missing: 0, truncated: false, generatedAt: 0 });
 });
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -67,18 +77,20 @@ afterEach(() => {
 });
 
 describe("live leaderboard settings", () => {
-  it("is off without a channel and posts both boards every 2 minutes by default", () => {
+  it("is off without channels and gives each board its own channel", () => {
     expect(readLeaderboardPanelConfig({})).toBeNull();
-    expect(readLeaderboardPanelConfig({ LEADERBOARD_CHANNEL_ID: channelId })).toEqual({ channelId, refreshMinutes: 2, boards: ["solaris", "dungeons"] });
-    expect(readLeaderboardPanelConfig({ LEADERBOARD_CHANNEL_ID: channelId, LEADERBOARD_REFRESH_MINUTES: "10", LEADERBOARD_BOARDS: " Dungeons " })).toEqual({ channelId, refreshMinutes: 10, boards: ["dungeons"] });
+    expect(readLeaderboardPanelConfig({ LEADERBOARD_SOLARIS_CHANNEL_ID: channelId })).toEqual({ refreshMinutes: 2, boards: [{ kind: "solaris", channelId }] });
+    expect(readLeaderboardPanelConfig({ LEADERBOARD_DUNGEONS_CHANNEL_ID: dungeonChannelId, LEADERBOARD_PLAYTIME_CHANNEL_ID: ` ${playtimeChannelId} `, LEADERBOARD_REFRESH_MINUTES: "10" })).toEqual({
+      refreshMinutes: 10,
+      boards: [{ kind: "dungeons", channelId: dungeonChannelId }, { kind: "playtime", channelId: playtimeChannelId }],
+    });
   });
 
   it("rejects wrong values, and the safe reader only turns the feature off", () => {
-    expect(() => readLeaderboardPanelConfig({ LEADERBOARD_CHANNEL_ID: "general" })).toThrow("LEADERBOARD_CHANNEL_ID");
-    expect(() => readLeaderboardPanelConfig({ LEADERBOARD_CHANNEL_ID: channelId, LEADERBOARD_REFRESH_MINUTES: "0" })).toThrow("LEADERBOARD_REFRESH_MINUTES");
-    expect(() => readLeaderboardPanelConfig({ LEADERBOARD_CHANNEL_ID: channelId, LEADERBOARD_REFRESH_MINUTES: "1.5" })).toThrow("LEADERBOARD_REFRESH_MINUTES");
-    expect(() => readLeaderboardPanelConfig({ LEADERBOARD_CHANNEL_ID: channelId, LEADERBOARD_BOARDS: "solaris,pvp" })).toThrow("LEADERBOARD_BOARDS");
-    expect(safeLeaderboardPanelConfig({ LEADERBOARD_CHANNEL_ID: channelId, LEADERBOARD_REFRESH_MINUTES: "999" })).toBeNull();
+    expect(() => readLeaderboardPanelConfig({ LEADERBOARD_PLAYTIME_CHANNEL_ID: "general" })).toThrow("LEADERBOARD_PLAYTIME_CHANNEL_ID");
+    expect(() => readLeaderboardPanelConfig({ LEADERBOARD_SOLARIS_CHANNEL_ID: channelId, LEADERBOARD_REFRESH_MINUTES: "0" })).toThrow("LEADERBOARD_REFRESH_MINUTES");
+    expect(() => readLeaderboardPanelConfig({ LEADERBOARD_SOLARIS_CHANNEL_ID: channelId, LEADERBOARD_REFRESH_MINUTES: "1.5" })).toThrow("LEADERBOARD_REFRESH_MINUTES");
+    expect(safeLeaderboardPanelConfig({ LEADERBOARD_SOLARIS_CHANNEL_ID: channelId, LEADERBOARD_REFRESH_MINUTES: "999" })).toBeNull();
   });
 });
 
@@ -104,6 +116,15 @@ describe("live leaderboard post", () => {
     expect(boardRenderKey(await loadBoardView(client, "solaris"), 2)).not.toBe(first);
   });
 
+  it("shows the playtime board in hours", async () => {
+    const { client } = fakeClient();
+    const payload = buildLeaderboardPanel(await loadBoardView(client, "playtime"), 2, 0);
+    const json = JSON.stringify((payload.components ?? []).map((component) => (component as { toJSON: () => unknown }).toJSON()));
+    expect(json).toContain("Playtime Leaderboard");
+    expect(json).toContain("Most time played");
+    expect(json).toContain("🥇 Paul — **342h 56m**");
+  });
+
   it("translates its own lines", () => {
     expect(translate("de", "-# Live leaderboard · Checked every 2 minutes · Use `/leaderboard solaris` to see every page")).toBe("-# Live-Rangliste · Wird alle 2 Minuten geprüft · Nutze `/leaderboard solaris`, um alle Seiten zu sehen");
     expect(translate("fr", "-# 12 players ranked · Updated <t:1:R>")).toBe("-# 12 joueurs classés · Mis à jour <t:1:R>");
@@ -119,13 +140,14 @@ describe("live leaderboard post", () => {
 });
 
 describe("live leaderboard publisher", () => {
-  const config = { channelId, refreshMinutes: 2, boards: ["solaris", "dungeons"] as Array<"solaris" | "dungeons"> };
+  const config = { refreshMinutes: 2, boards: [{ kind: "solaris" as const, channelId }, { kind: "dungeons" as const, channelId: dungeonChannelId }] };
 
-  it("posts each board once, edits only on change and recreates a deleted post", async () => {
+  it("posts each board once in its own channel, edits only on change and recreates a deleted post", async () => {
     const { client, history, send } = fakeClient();
     const publish = createLeaderboardPublisher(client, config);
     await publish(1_000);
     expect(send).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(client.channels.fetch).mock.calls.map(([id]) => id)).toEqual([channelId, dungeonChannelId]);
     const [solaris, dungeons] = [...history.values()];
     expect(JSON.stringify(solaris!.components)).toContain("Translate");
 

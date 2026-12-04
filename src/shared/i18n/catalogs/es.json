@@ -1423,5 +1423,10 @@
   "{0} dungeon records": "{0} récords de mazmorra",
   "{0} dungeon record": "{0} récord de mazmorra",
   "Fastest runs": "Partidas más rápidas",
-  "All-time top 10": "Top 10 histórico"
+  "All-time top 10": "Top 10 histórico",
+  "## ⏱️ Playtime Leaderboard": "## ⏱️ Clasificación de tiempo de juego",
+  "Most time played": "Más tiempo jugado",
+  "The players with the most time in game.": "Los jugadores con más tiempo de juego.",
+  "No playtime has been recorded on this server yet.": "Todavía no se ha registrado tiempo de juego en este servidor.",
+  "The playtime leaderboard could not be retrieved from the Dune server. Please try again shortly.": "No se pudo obtener la clasificación de tiempo de juego del servidor de Dune. Inténtalo de nuevo en breve."
 }

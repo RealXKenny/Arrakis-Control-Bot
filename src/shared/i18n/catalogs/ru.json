@@ -1423,5 +1423,10 @@
   "{0} dungeon records": "Рекордов подземелий: {0}",
   "{0} dungeon record": "Рекордов подземелий: {0}",
   "Fastest runs": "Самые быстрые забеги",
-  "All-time top 10": "Топ-10 за всё время"
+  "All-time top 10": "Топ-10 за всё время",
+  "## ⏱️ Playtime Leaderboard": "## ⏱️ Рейтинг по времени в игре",
+  "Most time played": "Больше всего времени в игре",
+  "The players with the most time in game.": "Игроки, проведшие в игре больше всего времени.",
+  "No playtime has been recorded on this server yet.": "На этом сервере ещё не записано время в игре.",
+  "The playtime leaderboard could not be retrieved from the Dune server. Please try again shortly.": "Не удалось получить рейтинг по времени в игре с сервера Dune. Попробуйте ещё раз чуть позже."
 }

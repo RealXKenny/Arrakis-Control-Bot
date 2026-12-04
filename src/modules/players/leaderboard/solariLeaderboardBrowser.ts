@@ -16,6 +16,7 @@ import { createV2Response } from "../../../shared/discord/componentFactory";
 import { truncateDiscordText } from "../../../shared/discord/discordLimits";
 import { createPanelBanner } from "../../../shared/discord/imageFactory";
 import { formatDungeonPage, getDungeonSnapshot, type DungeonSnapshot } from "./dungeonLeaderboard";
+import { formatPlaytimePage, getPlaytimeSnapshot } from "./playtimeLeaderboard";
 import { countPages, formatLeaderboardPage, getSolariSnapshot, type SolariSnapshot } from "./solariLeaderboard";
 import type { LeaderboardKind, LeaderboardSession } from "./solariLeaderboardSessions";
 import { formatWeeklySection } from "./weeklyLeaderboard";
@@ -25,7 +26,8 @@ const PAGE_SIZE = 10;
 const IMAGE_NAME = "solari-leaderboard.png";
 const ACCENT_COLOR = PANEL_COLORS.accent;
 const ERROR_COLOR = PANEL_COLORS.danger;
-const TITLES: Record<LeaderboardKind, string> = { solaris: "## 💰 Solari Leaderboard", dungeons: "## 🏆 Dungeon Records" };
+const TITLES: Record<LeaderboardKind, string> = { solaris: "## 💰 Solari Leaderboard", dungeons: "## 🏆 Dungeon Records", playtime: "## ⏱️ Playtime Leaderboard" };
+const DESCRIPTIONS: Record<LeaderboardKind, string> = { solaris: "Solari leaderboard", dungeons: "Dungeon records", playtime: "Playtime leaderboard" };
 const TITLE = TITLES.solaris;
 
 type LeaderboardInteraction = ChatInputCommandInteraction | ButtonInteraction;
@@ -36,7 +38,7 @@ function createLeaderboardCard(content: string, summary: string, session: Leader
 
   const card = new ContainerBuilder()
     .setAccentColor(ACCENT_COLOR)
-    .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(`attachment://${IMAGE_NAME}`).setDescription(session.kind === "dungeons" ? "Dungeon records" : "Solari leaderboard")))
+    .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(`attachment://${IMAGE_NAME}`).setDescription(DESCRIPTIONS[session.kind])))
     .addTextDisplayComponents((text) => text.setContent(TITLES[session.kind] ?? TITLE))
     .addTextDisplayComponents((text) => text.setContent(`-# ${truncateDiscordText(summary, 300)}`))
     .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small));
@@ -88,7 +90,7 @@ function summarizeDungeons(snapshot: DungeonSnapshot, session: LeaderboardSessio
 }
 
 /** The weekly race section for this board, or null when the dashboard is not connected or not answering. */
-async function weeklySection(kind: LeaderboardKind): Promise<string | null> {
+async function weeklySection(kind: "solaris" | "dungeons"): Promise<string | null> {
   const weekly = await container.client.dashboardWeekly?.getWeekly().catch(() => null);
   return weekly ? formatWeeklySection(kind === "dungeons" ? weekly.dungeons : weekly.solaris, kind) : null;
 }
@@ -125,7 +127,45 @@ async function renderDungeonLeaderboard(interaction: LeaderboardInteraction, ses
   await interaction.editReply({ content: null, embeds: [], components: [card], allowedMentions: { parse: [] } });
 }
 
+async function renderPlaytimeLeaderboard(interaction: LeaderboardInteraction, session: LeaderboardSession, includeBanner: boolean): Promise<void> {
+  const snapshot = await getPlaytimeSnapshot(container.client.duneApi);
+  session.totalPages = countPages(snapshot.entries.length, PAGE_SIZE);
+  session.page = Math.min(Math.max(1, session.page), session.totalPages);
+  const parts = [`Page ${session.page} of ${session.totalPages}`, `${snapshot.entries.length.toLocaleString()} player${snapshot.entries.length === 1 ? "" : "s"} ranked`];
+  if (snapshot.truncated) parts.push("player list capped");
+  parts.push(`updated <t:${Math.floor(snapshot.generatedAt / 1_000)}:R>`);
+  const card = createLeaderboardCard(formatPlaytimePage(snapshot.entries, session.page, PAGE_SIZE), parts.join(" · "), session);
+  if (includeBanner) {
+    const banner = createPanelBanner({
+      artwork: "market",
+      filename: IMAGE_NAME,
+      title: "Playtime Leaderboard",
+      subtitle: `${snapshot.entries.length.toLocaleString()} PLAYER${snapshot.entries.length === 1 ? "" : "S"} RANKED`,
+      detail: "Total time played per character",
+    });
+    await interaction.editReply({ ...createV2Response([card], [banner]), allowedMentions: { parse: [] } });
+    return;
+  }
+  await interaction.editReply({ content: null, embeds: [], components: [card], allowedMentions: { parse: [] } });
+}
+
 async function renderSolariLeaderboard(interaction: LeaderboardInteraction, session: LeaderboardSession, includeBanner = false): Promise<void> {
+  if (session.kind === "playtime") {
+    try {
+      await renderPlaytimeLeaderboard(interaction, session, includeBanner);
+    } catch (error: unknown) {
+      scopedLogger(container.logger, "PLAYERS").error("Unable to build the playtime leaderboard.", error);
+      await interaction.editReply({
+        content: null,
+        embeds: [],
+        components: [createErrorCard("The playtime leaderboard could not be retrieved from the Dune server. Please try again shortly.", "playtime")],
+        flags: includeBanner ? MessageFlags.IsComponentsV2 : undefined,
+        allowedMentions: { parse: [] },
+      });
+    }
+    return;
+  }
+
   if (session.kind === "dungeons") {
     try {
       await renderDungeonLeaderboard(interaction, session, includeBanner);

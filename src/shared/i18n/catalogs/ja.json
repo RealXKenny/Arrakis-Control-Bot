@@ -1423,5 +1423,10 @@
   "{0} dungeon records": "ダンジョン記録 {0}件",
   "{0} dungeon record": "ダンジョン記録 {0}件",
   "Fastest runs": "最速クリア",
-  "All-time top 10": "歴代トップ10"
+  "All-time top 10": "歴代トップ10",
+  "## ⏱️ Playtime Leaderboard": "## ⏱️ プレイ時間ランキング",
+  "Most time played": "プレイ時間が長い順",
+  "The players with the most time in game.": "プレイ時間が最も長いプレイヤー。",
+  "No playtime has been recorded on this server yet.": "このサーバーではまだプレイ時間が記録されていません。",
+  "The playtime leaderboard could not be retrieved from the Dune server. Please try again shortly.": "Duneサーバーからプレイ時間ランキングを取得できませんでした。しばらくしてからもう一度お試しください。"
 }

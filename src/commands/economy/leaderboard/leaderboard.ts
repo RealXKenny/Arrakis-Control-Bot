@@ -2,7 +2,7 @@ import { Command } from "@sapphire/framework";
 import { SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
 
 import { renderSolariLeaderboard } from "../../../modules/players/leaderboard/solariLeaderboardBrowser";
-import { createLeaderboardSession } from "../../../modules/players/leaderboard/solariLeaderboardSessions";
+import { createLeaderboardSession, type LeaderboardKind } from "../../../modules/players/leaderboard/solariLeaderboardSessions";
 import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
 
 const data = new SlashCommandBuilder()
@@ -19,7 +19,17 @@ const data = new SlashCommandBuilder()
       .setName("dungeons")
       .setDescription("The fastest run for every dungeon and difficulty.")
       .addIntegerOption((option) => option.setName("page").setDescription("Leaderboard page to display.").setMinValue(1)),
+  )
+  .addSubcommand((subcommand) =>
+    subcommand
+      .setName("playtime")
+      .setDescription("The players with the most time in game.")
+      .addIntegerOption((option) => option.setName("page").setDescription("Leaderboard page to display.").setMinValue(1)),
   );
+
+function subcommandKind(name: string | null): LeaderboardKind {
+  return name === "dungeons" || name === "playtime" ? name : "solaris";
+}
 
 async function execute(interaction: ChatInputCommandInteraction): Promise<void> {
   await interaction.deferReply();
@@ -28,7 +38,7 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
     ownerId: interaction.user.id,
     requestedBy: interaction.user.tag,
     page: interaction.options.getInteger("page") ?? 1,
-    kind: interaction.options.getSubcommand(false) === "dungeons" ? "dungeons" : "solaris",
+    kind: subcommandKind(interaction.options.getSubcommand(false)),
   });
 
   await renderSolariLeaderboard(interaction, session, true);

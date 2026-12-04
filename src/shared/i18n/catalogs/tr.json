@@ -1423,5 +1423,10 @@
   "{0} dungeon records": "{0} zindan rekoru",
   "{0} dungeon record": "{0} zindan rekoru",
   "Fastest runs": "En hızlı koşular",
-  "All-time top 10": "Tüm zamanların ilk 10'u"
+  "All-time top 10": "Tüm zamanların ilk 10'u",
+  "## ⏱️ Playtime Leaderboard": "## ⏱️ Oynama süresi sıralaması",
+  "Most time played": "En çok oynayanlar",
+  "The players with the most time in game.": "Oyunda en çok vakit geçiren oyuncular.",
+  "No playtime has been recorded on this server yet.": "Bu sunucuda henüz oynama süresi kaydedilmedi.",
+  "The playtime leaderboard could not be retrieved from the Dune server. Please try again shortly.": "Oynama süresi sıralaması Dune sunucusundan alınamadı. Lütfen birazdan tekrar deneyin."
 }
