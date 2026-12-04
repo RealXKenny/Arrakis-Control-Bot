@@ -520,7 +520,6 @@
   "Explain the issue or request in detail.": "問題やリクエストを詳しく説明してください。",
   "Explain what the applicant can improve": "応募者が改善できる点を説明してください",
   "Explicit member permissions and administrator access may differ.": "メンバーへの明示的な権限と管理者アクセスは異なる場合があります。",
-  "Explicitly confirm this disruptive action.": "この影響の大きい操作を明示的に確認します。",
   "Explore • Build • Trade • Survive": "探索 • 建設 • 交易 • 生存",
   "Explore Arrakis and uncover its secrets.": "Arrakis を探索し、その秘密を解き明かそう。",
   "Extra words that help find matching suggestions.": "一致する提案を見つけるための追加キーワード。",
@@ -751,7 +750,6 @@
   "Notification lead time in minutes.": "通知を送る時間（分前）。",
   "Now playing": "再生中",
   "Number of messages to delete (1–100).": "削除するメッセージ数（1〜100）。",
-  "Numeric Dune player ID.": "数値の Dune プレイヤー ID。",
   "Obsolete Dune images could not be cleaned.": "古い Dune イメージを削除できませんでした。",
   "On Hold": "保留中",
   "One rewarded hour spent in voice.": "報酬対象のボイス参加 1 時間。",
@@ -1438,5 +1436,8 @@
   "{0} kills": "{0}キル",
   "{0} kill": "{0}キル",
   "{0} deaths": "{0}デス",
-  "{0} death": "{0}デス"
+  "{0} death": "{0}デス",
+  "Dune player ID.": "Duneプレイヤー ID。",
+  "Console confirmation phrase.": "Console の確認フレーズ。",
+  "Confirm this action.": "この操作を確認します。"
 }

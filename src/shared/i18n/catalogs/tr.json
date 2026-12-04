@@ -520,7 +520,6 @@
   "Explain the issue or request in detail.": "Sorunu veya talebi ayrıntılı olarak açıkla.",
   "Explain what the applicant can improve": "Başvuranın neyi geliştirebileceğini açıkla",
   "Explicit member permissions and administrator access may differ.": "Açık üye izinleri ve yönetici erişimi farklılık gösterebilir.",
-  "Explicitly confirm this disruptive action.": "Bu kesintiye yol açan işlemi açıkça onayla.",
   "Explore • Build • Trade • Survive": "Keşfet • İnşa et • Ticaret yap • Hayatta kal",
   "Explore Arrakis and uncover its secrets.": "Arrakis'i keşfet ve sırlarını ortaya çıkar.",
   "Extra words that help find matching suggestions.": "Eşleşen önerileri bulmaya yardımcı olan ek kelimeler.",
@@ -751,7 +750,6 @@
   "Notification lead time in minutes.": "Dakika cinsinden bildirim önceliği.",
   "Now playing": "Şimdi çalıyor",
   "Number of messages to delete (1–100).": "Silinecek mesaj sayısı (1–100).",
-  "Numeric Dune player ID.": "Sayısal Dune oyuncu kimliği.",
   "Obsolete Dune images could not be cleaned.": "Eski Dune imajları temizlenemedi.",
   "On Hold": "Beklemede",
   "One rewarded hour spent in voice.": "Seste geçirilen ödüllendirilmiş bir saat.",
@@ -1438,5 +1436,8 @@
   "{0} kills": "{0} öldürme",
   "{0} kill": "{0} öldürme",
   "{0} deaths": "{0} ölüm",
-  "{0} death": "{0} ölüm"
+  "{0} death": "{0} ölüm",
+  "Dune player ID.": "Dune oyuncu kimliği.",
+  "Console confirmation phrase.": "Onay ifadesi.",
+  "Confirm this action.": "İşlemi onaylayın."
 }

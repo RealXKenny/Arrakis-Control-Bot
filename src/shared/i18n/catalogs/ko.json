@@ -520,7 +520,6 @@
   "Explain the issue or request in detail.": "문제나 요청을 자세히 설명해 주세요.",
   "Explain what the applicant can improve": "지원자가 개선할 점을 설명해 주세요",
   "Explicit member permissions and administrator access may differ.": "명시적 멤버 권한과 관리자 접근 권한은 다를 수 있어요.",
-  "Explicitly confirm this disruptive action.": "이 방해가 될 수 있는 작업을 명시적으로 확인해요.",
   "Explore • Build • Trade • Survive": "탐험 • 건설 • 교역 • 생존",
   "Explore Arrakis and uncover its secrets.": "Arrakis를 탐험하고 그 비밀을 밝혀내세요.",
   "Extra words that help find matching suggestions.": "일치하는 제안을 찾는 데 도움이 되는 추가 단어.",
@@ -751,7 +750,6 @@
   "Notification lead time in minutes.": "알림 사전 시간 (분).",
   "Now playing": "지금 재생 중",
   "Number of messages to delete (1–100).": "삭제할 메시지 수 (1–100).",
-  "Numeric Dune player ID.": "숫자로 된 Dune 플레이어 ID.",
   "Obsolete Dune images could not be cleaned.": "오래된 Dune 이미지를 정리하지 못했어요.",
   "On Hold": "보류 중",
   "One rewarded hour spent in voice.": "음성 채널에서 보상받은 시간 1시간.",
@@ -1438,5 +1436,8 @@
   "{0} kills": "{0}킬",
   "{0} kill": "{0}킬",
   "{0} deaths": "{0}데스",
-  "{0} death": "{0}데스"
+  "{0} death": "{0}데스",
+  "Dune player ID.": "Dune 플레이어 ID.",
+  "Console confirmation phrase.": "Console 확인 문구.",
+  "Confirm this action.": "이 작업을 확인합니다."
 }

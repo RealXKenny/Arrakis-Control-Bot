@@ -520,7 +520,6 @@
   "Explain the issue or request in detail.": "Подробно опишите проблему или запрос.",
   "Explain what the applicant can improve": "Объясните, что кандидат может улучшить",
   "Explicit member permissions and administrator access may differ.": "Явные права участников и доступ администраторов могут отличаться.",
-  "Explicitly confirm this disruptive action.": "Явно подтвердите это действие, нарушающее работу.",
   "Explore • Build • Trade • Survive": "Исследуй • Строй • Торгуй • Выживай",
   "Explore Arrakis and uncover its secrets.": "Исследуйте Arrakis и раскройте его тайны.",
   "Extra words that help find matching suggestions.": "Дополнительные слова, помогающие найти похожие предложения.",
@@ -751,7 +750,6 @@
   "Notification lead time in minutes.": "За сколько минут предупреждать.",
   "Now playing": "Сейчас играет",
   "Number of messages to delete (1–100).": "Сколько сообщений удалить (1–100).",
-  "Numeric Dune player ID.": "Числовой ID игрока Dune.",
   "Obsolete Dune images could not be cleaned.": "Не удалось удалить устаревшие образы Dune.",
   "On Hold": "Отложено",
   "One rewarded hour spent in voice.": "Один вознаграждённый час в голосовом канале.",
@@ -1438,5 +1436,8 @@
   "{0} kills": "Убийств: {0}",
   "{0} kill": "Убийств: {0}",
   "{0} deaths": "Смертей: {0}",
-  "{0} death": "Смертей: {0}"
+  "{0} death": "Смертей: {0}",
+  "Dune player ID.": "ID игрока Dune.",
+  "Console confirmation phrase.": "Фраза подтверждения.",
+  "Confirm this action.": "Подтвердите действие."
 }

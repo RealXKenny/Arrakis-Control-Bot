@@ -14,6 +14,10 @@ All notable changes to Arrakis Control Bot are documented here.
 
 - The AI no longer makes up answers from other games and films. Asked "what is a scout ornithopter?" in game chat, it had called it a Star Wars speeder bike. The chatbot, the in-game **Arrakis** AI and the ticket helper now treat every question as being about Dune: Awakening unless it is clearly about something else, and when they have nothing to go on they say they don't know instead of guessing.
 
+### Fixed
+
+- Slash commands stopped updating in 2.0.17: Discord refused the whole command list with "Command exceeds maximum size (8000)" because `/player`, with its translated descriptions, had grown past Discord's 8,000-character limit for one command. A few of its repeated option descriptions are shorter now ("Dune player ID.", "Confirm this action.", "Console confirmation phrase."), which brings it back under the limit, and a test now checks every command's size in every language so this can't ship again.
+
 ## [2.0.17] - 2026-12-04
 
 ### Added

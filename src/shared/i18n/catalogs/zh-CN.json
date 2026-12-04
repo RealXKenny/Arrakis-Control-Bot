@@ -520,7 +520,6 @@
   "Explain the issue or request in detail.": "详细说明问题或请求。",
   "Explain what the applicant can improve": "说明申请人可以改进的地方",
   "Explicit member permissions and administrator access may differ.": "明确的成员权限和管理员访问权限可能有所不同。",
-  "Explicitly confirm this disruptive action.": "明确确认此破坏性操作。",
   "Explore • Build • Trade • Survive": "探索 • 建造 • 交易 • 生存",
   "Explore Arrakis and uncover its secrets.": "探索 Arrakis，揭开它的秘密。",
   "Extra words that help find matching suggestions.": "有助于找到匹配建议的额外关键词。",
@@ -751,7 +750,6 @@
   "Notification lead time in minutes.": "提前通知的分钟数。",
   "Now playing": "正在播放",
   "Number of messages to delete (1–100).": "要删除的消息数量（1–100）。",
-  "Numeric Dune player ID.": "数字形式的 Dune 玩家 ID。",
   "Obsolete Dune images could not be cleaned.": "无法清理过时的 Dune 镜像。",
   "On Hold": "搁置",
   "One rewarded hour spent in voice.": "在语音频道中度过了一个获奖励的小时。",
@@ -1438,5 +1436,8 @@
   "{0} kills": "{0} 次击杀",
   "{0} kill": "{0} 次击杀",
   "{0} deaths": "{0} 次死亡",
-  "{0} death": "{0} 次死亡"
+  "{0} death": "{0} 次死亡",
+  "Dune player ID.": "Dune 玩家 ID。",
+  "Console confirmation phrase.": "Console 确认短语。",
+  "Confirm this action.": "确认此操作。"
 }

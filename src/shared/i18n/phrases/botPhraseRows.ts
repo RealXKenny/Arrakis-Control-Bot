@@ -528,7 +528,6 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Explain the issue or request in detail.", "Erkläre das Problem oder Anliegen ausführlich.", "Expliquez le problème ou la demande en détail."],
   ["Explain what the applicant can improve", "Erkläre, was die bewerbende Person verbessern kann", "Expliquez ce que le candidat peut améliorer"],
   ["Explicit member permissions and administrator access may differ.", "Ausdrückliche Mitgliederberechtigungen und Administratorzugriff können abweichen.", "Les autorisations explicites des membres et l'accès administrateur peuvent différer."],
-  ["Explicitly confirm this disruptive action.", "Diese störende Aktion ausdrücklich bestätigen.", "Confirmer explicitement cette action perturbatrice."],
   ["Explore • Build • Trade • Survive", "Erkunden • Bauen • Handeln • Überleben", "Explorer • Construire • Échanger • Survivre"],
   ["Explore Arrakis and uncover its secrets.", "Erkunde Arrakis und lüfte seine Geheimnisse.", "Explorez Arrakis et percez ses secrets."],
   ["Extra words that help find matching suggestions.", "Zusätzliche Wörter, die beim Finden passender Vorschläge helfen.", "Mots supplémentaires pour trouver les suggestions correspondantes."],
@@ -759,7 +758,6 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Notification lead time in minutes.", "Vorlaufzeit der Benachrichtigung in Minuten.", "Délai de préavis de la notification en minutes."],
   ["Now playing", "Läuft gerade", "En cours de lecture"],
   ["Number of messages to delete (1–100).", "Anzahl der zu löschenden Nachrichten (1–100).", "Nombre de messages à supprimer (1–100)."],
-  ["Numeric Dune player ID.", "Numerische Dune-Spieler-ID.", "ID numérique du joueur Dune."],
   ["Obsolete Dune images could not be cleaned.", "Veraltete Dune-Images konnten nicht bereinigt werden.", "Les images Dune obsolètes n'ont pas pu être nettoyées."],
   ["On Hold", "Pausiert", "En pause"],
   ["One rewarded hour spent in voice.", "Eine belohnte Stunde im Sprachkanal.", "Une heure récompensée passée en vocal."],
@@ -1447,6 +1445,9 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["{0} kill", "{0} Kill", "{0} élimination"],
   ["{0} deaths", "{0} Tode", "{0} morts"],
   ["{0} death", "{0} Tod", "{0} mort"],
+  ["Dune player ID.", "Dune-Spieler-ID.", "ID du joueur Dune."],
+  ["Console confirmation phrase.", "Bestätigungsphrase der Console.", "Phrase de confirmation Console."],
+  ["Confirm this action.", "Aktion bestätigen.", "Confirmer l'action."],
 ];
 
 export { BOT_PHRASE_ROWS };

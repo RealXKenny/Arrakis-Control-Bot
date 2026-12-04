@@ -520,7 +520,6 @@
   "Explain the issue or request in detail.": "Explica el problema o la solicitud en detalle.",
   "Explain what the applicant can improve": "Explica qué puede mejorar el aspirante",
   "Explicit member permissions and administrator access may differ.": "Los permisos explícitos de miembros y el acceso de administrador pueden ser distintos.",
-  "Explicitly confirm this disruptive action.": "Confirma explícitamente esta acción disruptiva.",
   "Explore • Build • Trade • Survive": "Explora • Construye • Comercia • Sobrevive",
   "Explore Arrakis and uncover its secrets.": "Explora Arrakis y descubre sus secretos.",
   "Extra words that help find matching suggestions.": "Palabras extra que ayudan a encontrar sugerencias parecidas.",
@@ -751,7 +750,6 @@
   "Notification lead time in minutes.": "Antelación del aviso en minutos.",
   "Now playing": "Sonando ahora",
   "Number of messages to delete (1–100).": "Número de mensajes que eliminar (1–100).",
-  "Numeric Dune player ID.": "ID numérico del jugador de Dune.",
   "Obsolete Dune images could not be cleaned.": "No se pudieron limpiar las imágenes obsoletas de Dune.",
   "On Hold": "En espera",
   "One rewarded hour spent in voice.": "Una hora recompensada en canales de voz.",
@@ -1438,5 +1436,8 @@
   "{0} kills": "{0} bajas",
   "{0} kill": "{0} baja",
   "{0} deaths": "{0} muertes",
-  "{0} death": "{0} muerte"
+  "{0} death": "{0} muerte",
+  "Dune player ID.": "ID del jugador de Dune.",
+  "Console confirmation phrase.": "Frase de confirmación.",
+  "Confirm this action.": "Confirma la acción."
 }

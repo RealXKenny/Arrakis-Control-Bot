@@ -70,8 +70,8 @@ function getPlayerAdminCommandName(action: PlayerAdminAction): string {
 function buildPlayerAdminCommandData(action: PlayerAdminAction): SlashCommandBuilder {
   const data = new SlashCommandBuilder().setName(getPlayerAdminCommandName(action)).setDescription(action.description);
   const optionBuilder = data as unknown as SlashCommandSubcommandBuilder;
-  if (action.playerScoped !== false) data.addStringOption((option) => option.setName("player-id").setDescription("Numeric Dune player ID.").setRequired(true));
-  if (action.confirm) data.addBooleanOption((option) => option.setName("confirm").setDescription("Explicitly confirm this disruptive action.").setRequired(true));
+  if (action.playerScoped !== false) data.addStringOption((option) => option.setName("player-id").setDescription("Dune player ID.").setRequired(true));
+  if (action.confirm) data.addBooleanOption((option) => option.setName("confirm").setDescription("Confirm this action.").setRequired(true));
   for (const option of action.options) {
     if (action.name === "give-item-id" && option.name === "item-id") data.addStringOption((builder) => builder.setName(option.name).setDescription(option.description).setRequired(true).setAutocomplete(true));
     else addOption(optionBuilder, option);
