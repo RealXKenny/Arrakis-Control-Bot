@@ -179,6 +179,16 @@ function jittered(ms) {
   return Math.round(ms * (0.9 + Math.random() * 0.2));
 }
 
+/** The version last reported as up to date, so routine checks stay quiet until something changes. */
+let reportedCurrent = null;
+
+/** Log "Up to date" once per version; repeat checks that find the same version log nothing. */
+function reportCurrent(version) {
+  if (reportedCurrent === version) return;
+  reportedCurrent = version;
+  log(`Up to date (${version}).`);
+}
+
 async function periodicCheck(config, settings) {
   if (shuttingDown) return;
   let nextDelay = jittered(settings.intervalMs);
@@ -205,7 +215,7 @@ async function periodicCheck(config, settings) {
       log(`Installed ${result.version}; starting it.`);
       await superviseNewVersion(config, settings);
     } else if (result.status === 'current') {
-      log(`Up to date (${result.version}).`);
+      reportCurrent(result.version);
     }
   } catch (error) {
     log(`Update check failed: ${describe(error)}. The current version keeps running.`);
@@ -396,7 +406,7 @@ async function main() {
         listenForWebhook(config, settings);
         return;
       }
-      if (result.status === 'current') log(`Up to date (${result.version}).`);
+      if (result.status === 'current') reportCurrent(result.version);
     } catch (error) {
       log(`Startup update check failed: ${describe(error)}. Starting the installed version.`);
     }
