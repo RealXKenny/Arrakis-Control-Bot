@@ -244,6 +244,8 @@ const variables = [...template.matchAll(/^([A-Z][A-Z0-9_]*)=(.*)$/gm)].map(([, k
     GAME_CHAT_AI_COOLDOWN_SECONDS: "Seconds a player waits between two game chat questions (0-3600). Default 15.",
     GAME_CHAT_AI_PER_MAP_PER_MINUTE: "Most game chat answers per map per minute (1-60). Default 6.",
     GAME_CHAT_AI_MAX_LENGTH: "Longest game chat answer in characters (80-2000). Default 400.",
+    GAME_CHAT_AI_GUILD_CHAT: "on to also answer Arrakis questions in guild chat, in that guild's chat only. Needs write on chat.guild.* and read on chat.intercept.",
+    GAME_CHAT_AI_GUILD_IDS: "Optional game guild IDs for guild chat answers, separated by commas. Empty means every guild the Console lists.",
     CHAT_BRIDGE_PROXIMITY_INTERCEPT: "On by default with proximity: picks up chat.proximity copies from chat.intercept through a private filter. Set off to stop it.",
     VOICE_GUILD_ID: "Optional Discord server ID override for voice rooms; otherwise GUILD_ID is used.",
     MUSIC_GUILD_ID: "Optional Discord server ID override for music; otherwise GUILD_ID is used.",

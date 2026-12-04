@@ -18,6 +18,7 @@ import { ArrakisClient } from "./ArrakisClient";
 import type { ChatBridgeConfig } from "../infrastructure/config/chatBridge";
 import { DiscordGameChatBridge } from "../modules/chat/DiscordGameChatBridge";
 import { GameChatAssistant } from "../modules/chat/GameChatAssistant";
+import { listGameGuildIds } from "../modules/chat/gameGuildIds";
 import type { GameChatAiConfig } from "../infrastructure/config/gameChatAi";
 import { ChatPlayerNames } from "../modules/chat/ChatPlayerNames";
 import { VoiceRepository } from "../infrastructure/database/voice/VoiceRepository";
@@ -297,16 +298,21 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     );
     if (config.gameChatAi && config.chatbot) {
       const bridge = client.chatBridge;
+      const ai = config.gameChatAi;
+      const duneApi = client.duneApi;
       // The chatbot is created further down; the assistant asks for it on each question.
-      bridge.attachAssistant(new GameChatAssistant(config.gameChatAi, {
+      bridge.attachAssistant(new GameChatAssistant(ai, {
         answerer: () => client.chatbot,
-        guildFor: (map) => bridge.guildForMap(map),
+        guildFor: (place) => bridge.guildForPlace(place),
         playerName: chatNames.resolve,
-        say: (map, text) => bridge.sayInGame(map, text),
-        mirror: (map, speaker, text) => bridge.mirrorToDiscord(map, speaker, text),
+        say: (place, text) => bridge.sayInGame(place, text),
+        mirror: (place, speaker, text) => bridge.mirrorToDiscord(place, speaker, text),
         warn: (message) => chatLogger.warn(message),
-      }));
-      chatLogger.info(`Game chat AI is on: players can start a map chat message with "${config.gameChatAi.trigger}" to ask the chatbot.`);
+      }), ai.guildChat ? {
+        guildIds: () => (ai.guildIds.length ? Promise.resolve([...ai.guildIds]) : listGameGuildIds(duneApi)),
+        refreshMs: 10 * 60_000,
+      } : undefined);
+      chatLogger.info(`Game chat AI is on: players can start a ${ai.guildChat ? "map or guild" : "map"} chat message with "${ai.trigger}" to ask the chatbot.`);
     }
   }
   client.convoyApi = config.advinApiKey ? new ConvoyClient(config.advinApiUrl, config.advinApiKey) : null;

@@ -15,6 +15,10 @@ interface GameChatAiConfig {
   maxLength: number;
   /** Tag in front of every answer so players can tell it is the bot. */
   tag: string;
+  /** Also answer in guild chat (heard through chat.intercept, answered on `chat.guild.<id>`). Needs extra broker permissions. */
+  guildChat: boolean;
+  /** Game guild IDs to listen to. Empty means every guild the Console lists, re-read every 10 minutes. */
+  guildIds: readonly string[];
 }
 
 function loadGameChatAiConfig(env: NodeJS.ProcessEnv): GameChatAiConfig | undefined {
@@ -28,8 +32,16 @@ function loadGameChatAiConfig(env: NodeJS.ProcessEnv): GameChatAiConfig | undefi
   const tag = env.GAME_CHAT_AI_TAG === undefined ? "Arrakis AI" : clean(env.GAME_CHAT_AI_TAG);
   if (tag.length > 40 || [...tag].some((character) => character.charCodeAt(0) < 32 || "[]".includes(character))) throw new Error("GAME_CHAT_AI_TAG must be at most 40 characters with no brackets or control characters.");
 
+  const guildFlag = clean(env.GAME_CHAT_AI_GUILD_CHAT).toLowerCase();
+  if (guildFlag && !["true", "1", "yes", "on", "false", "0", "no", "off"].includes(guildFlag)) throw new Error("GAME_CHAT_AI_GUILD_CHAT must be on or off.");
+  const guildIds = [...new Set(clean(env.GAME_CHAT_AI_GUILD_IDS).split(/[\s,]+/).filter(Boolean))];
+  const badGuild = guildIds.find((id) => !/^[A-Za-z0-9_-]{1,64}$/.test(id));
+  if (badGuild) throw new Error(`GAME_CHAT_AI_GUILD_IDS has an invalid guild ID: ${badGuild.slice(0, 30)}`);
+
   return Object.freeze({
     trigger,
+    guildChat: ["true", "1", "yes", "on"].includes(guildFlag),
+    guildIds: Object.freeze(guildIds),
     tag,
     cooldownSeconds: whole("GAME_CHAT_AI_COOLDOWN_SECONDS", env.GAME_CHAT_AI_COOLDOWN_SECONDS, 15, 0, 3_600),
     perMapPerMinute: whole("GAME_CHAT_AI_PER_MAP_PER_MINUTE", env.GAME_CHAT_AI_PER_MAP_PER_MINUTE, 6, 1, 60),

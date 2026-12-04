@@ -305,10 +305,28 @@ GAME_CHAT_AI_MAX_LENGTH=400
 What to know:
 
 - It only listens on maps in `CHAT_BRIDGE_ROUTES`, and answers with the knowledge of the Discord server that map is routed to.
-- Answers go to **map chat**, so everyone on that map sees them. Proximity, whisper, guild and party chat are never answered: the bridge can only send to map chat.
+- Answers go to the chat the question came from. In map chat everyone on that map sees them. Guild chat is optional, see below. Proximity and whisper chat are never answered.
 - Answers are sent by the bridge persona, the same way Discord messages reach the game, so they need no extra broker permissions. The bot never answers its own messages.
 - Game players aren't Discord members, so `CHATBOT_ACCESS` and `CHATBOT_CHANNEL_IDS` don't apply. Reminders ("remind me in 10 minutes…") only work in Discord.
 - Discord formatting is removed for the game: no bold, links, mentions or emoji, and Discord timestamps become UTC times.
+
+### Guild chat
+
+In Dune: Awakening guild and party chat are the same channel. With `GAME_CHAT_AI_GUILD_CHAT=on`, "Arrakis" questions in guild chat are answered in that guild's chat, so only its members see them. Guild chat is never posted to Discord, and every other guild chat message is ignored: nothing is relayed, logged or kept.
+
+```dotenv
+GAME_CHAT_AI_GUILD_CHAT=on
+# Optional: only these game guild IDs. Empty listens to every guild the Console lists, re-read every 10 minutes.
+GAME_CHAT_AI_GUILD_IDS=
+```
+
+The game sends guild chat to one exchange per guild, `chat.guild.<guild ID>` (for example `chat.guild.16`), and copies it to `chat.intercept` with that name in the `redirect_exchange` header (found with the dashboard's `npm run chat:survey`). The bot taps `chat.intercept` through the same kind of private headers filter as proximity chat, with one exact binding per guild, so whispers and other guilds' traffic never reach it. Answers are published to `chat.guild.<id>` on the listener's own connection, so a refused publish never interrupts map chat. The broker user needs read on `chat.intercept` and write on `chat.guild.*`:
+
+```bash
+docker exec dune-rmq-game rabbitmqctl set_permissions -p / '5E121CE000000004' '^(amq\.gen-.*|arrakis-chat-filter-.*)$' '^(chat\.map|chat\.guild\..*|amq\.gen-.*|arrakis-chat-filter-.*)$' '^(chat\.map|chat\.intercept|amq\.gen-.*|arrakis-chat-filter-.*)$'
+```
+
+This replaces the user's permissions and also covers proximity chat. Guild chat answers are not live-tested yet: if questions are heard (the log shows `Chat bridge first saw "Guild" chat on chat.intercept`) but answers don't appear in game, the game may not deliver messages published straight to a guild exchange.
 
 ## Troubleshooting by symptom
 

@@ -156,10 +156,25 @@ export class GameChatConnection {
 
   public publish(map: string, id: string, body: Buffer): Promise<void> {
     if (this.subscription.kind !== "map") return Promise.reject(new Error("The chat.intercept listener is receive-only."));
+    return this.send("chat.map", map, id, body);
+  }
+
+  /**
+   * Sends to one guild's chat exchange (`chat.guild.<id>`). Only the guild chat listener does this, on its own
+   * connection, so a refused publish (for example a missing write permission) never closes the map chat channel.
+   */
+  public publishGuild(exchange: string, id: string, body: Buffer): Promise<void> {
+    if (this.subscription.kind !== "intercept" || !this.subscription.exchanges.includes(exchange)) {
+      return Promise.reject(new Error("Guild chat can only be sent on the guild chat listener, to a guild it listens to."));
+    }
+    return this.send(exchange, "", id, body);
+  }
+
+  private send(exchange: string, routingKey: string, id: string, body: Buffer): Promise<void> {
     const properties: Options.Publish = {
       // Dev note: AMQP calls this a type; HTTP's MIME department is not invited.
       contentType: "Content", type: "text_chat", appId: "fls_backend",
-      headers: { redirect_exchange: Buffer.from("chat.map") },
+      headers: { redirect_exchange: Buffer.from(exchange) },
       userId: this.config.username, messageId: id, mandatory: true, expiration: "60000",
     };
     const channel = this.channel;
@@ -175,7 +190,7 @@ export class GameChatConnection {
       };
       this.pending.set(id, finish);
       try {
-        const writable = channel.publish("chat.map", map, body, properties, (error: unknown) => finish(error ? new Error("Game chat publish rejected.") : undefined));
+        const writable = channel.publish(exchange, routingKey, body, properties, (error: unknown) => finish(error ? new Error("Game chat publish rejected.") : undefined));
         if (!writable) {
           this.backpressure = true;
           channel.once("drain", () => { if (this.channel === channel) this.backpressure = false; });

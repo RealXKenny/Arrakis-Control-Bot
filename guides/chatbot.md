@@ -139,7 +139,7 @@ With `TICKET_ASSISTANT=true`, the chatbot's knowledge, web lookups and AI model 
 
 ## In game chat
 
-Players can ask it from inside the game too: a map chat message that starts with `Arrakis` and a question gets an answer in the same map's chat. It needs the RabbitMQ chat bridge and is on whenever both are set up. See [Game chat AI](rabbitmq-discord.md#game-chat-ai).
+Players can ask it from inside the game too: a map chat message that starts with `Arrakis` and a question gets an answer in the same map's chat, and with `GAME_CHAT_AI_GUILD_CHAT=on` the same works in guild chat. It needs the RabbitMQ chat bridge and is on whenever both are set up. See [Game chat AI](rabbitmq-discord.md#game-chat-ai).
 
 ## Settings
 

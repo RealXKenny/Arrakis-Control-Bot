@@ -5,16 +5,23 @@ export interface GameChatAnswerer {
   answer(input: { guildId: string; channelId: string; text: string; seed: string; userId: string; displayName: string; serverName: string; isStaff: boolean; source: "game" }): Promise<string>;
 }
 
+/** Where a question was asked and the answer goes: a map's chat, or one game guild's chat. */
+export type GameChatPlace = { kind: "map"; map: string } | { kind: "guild"; exchange: string; guildId: string };
+
+export function placeKey(place: GameChatPlace): string {
+  return place.kind === "map" ? place.map : place.exchange;
+}
+
 export interface GameChatAssistantDeps {
   /** The chatbot, looked up on each question because it is created after the bridge. */
   answerer: () => GameChatAnswerer | undefined;
-  /** Discord server whose knowledge answers questions from this map, or undefined to stay quiet. */
-  guildFor: (map: string) => { id: string; name: string } | undefined;
+  /** Discord server whose knowledge answers questions from this place, or undefined to stay quiet. */
+  guildFor: (place: GameChatPlace) => { id: string; name: string } | undefined;
   playerName: (sender: string) => Promise<string>;
-  /** Posts the answer in the map's game chat. */
-  say: (map: string, text: string) => Promise<void>;
-  /** Posts the answer in the map's Discord bridge channel(s), where the question already shows. */
-  mirror: (map: string, speaker: string, text: string) => Promise<void>;
+  /** Posts the answer in the same game chat the question came from. */
+  say: (place: GameChatPlace, text: string) => Promise<void>;
+  /** Posts a map chat answer in the map's Discord bridge channel(s), where the question already shows. Guild chat stays private. */
+  mirror: (place: GameChatPlace, speaker: string, text: string) => Promise<void>;
   warn: (message: string) => void;
   now?: () => number;
 }
@@ -67,7 +74,7 @@ export function toGameChatText(markdown: string, max: number): string {
 /**
  * Answers questions players ask in game map chat. It reuses the chatbot (its knowledge,
  * live skills, web lookups and, when `CHATBOT_AI` is on, the local model) and replies in the
- * same map's chat, with the answer mirrored to Discord next to the relayed question.
+ * same chat: map chat (mirrored to Discord next to the relayed question) or the asker's guild chat.
  */
 export class GameChatAssistant {
   private readonly lastAsked = new Map<string, number>();
@@ -85,11 +92,12 @@ export class GameChatAssistant {
    * Looks at one map chat message. Returns a promise for the answer when the message was a
    * question for the assistant and one is on its way, or null when it was ignored.
    */
-  public consider(map: string, chat: { id: string; sender: string; text: string }): Promise<void> | null {
+  public consider(place: GameChatPlace, chat: { id: string; sender: string; text: string }): Promise<void> | null {
     const question = parseGameQuestion(chat.text, this.config.trigger);
     if (question === null) return null;
     const answerer = this.deps.answerer();
-    const guild = this.deps.guildFor(map);
+    const guild = this.deps.guildFor(place);
+    const map = placeKey(place);
     if (!answerer || !guild) return null;
     if (this.handled.has(chat.id)) return null;
     remember(this.handled, chat.id);
@@ -107,27 +115,27 @@ export class GameChatAssistant {
 
     this.busyPlayers.add(chat.sender);
     this.inFlight += 1;
-    return this.reply(map, chat, question, answerer, guild).finally(() => {
+    return this.reply(place, chat, question, answerer, guild).finally(() => {
       this.busyPlayers.delete(chat.sender);
       this.inFlight -= 1;
     });
   }
 
-  private async reply(map: string, chat: { id: string; sender: string }, question: string, answerer: GameChatAnswerer, guild: { id: string; name: string }): Promise<void> {
+  private async reply(place: GameChatPlace, chat: { id: string; sender: string }, question: string, answerer: GameChatAnswerer, guild: { id: string; name: string }): Promise<void> {
     const player = (await this.deps.playerName(chat.sender).catch(() => chat.sender)).replace(/[\r\n]/g, " ").slice(0, 60);
     const raw = question
-      ? await answerer.answer({ guildId: guild.id, channelId: `game:${map}`, text: question, seed: chat.id, userId: `game:${chat.sender}`, displayName: player, serverName: guild.name, isStaff: false, source: "game" })
+      ? await answerer.answer({ guildId: guild.id, channelId: `game:${placeKey(place)}`, text: question, seed: chat.id, userId: `game:${chat.sender}`, displayName: player, serverName: guild.name, isStaff: false, source: "game" })
       : `Ask me anything after my name, for example "${this.config.trigger} when is the next storm?"`;
     const prefix = `${this.config.tag ? `[${this.config.tag}] ` : ""}@${player} `;
     const answer = toGameChatText(raw, Math.max(20, this.config.maxLength - [...prefix].length));
     if (!answer) return;
     try {
-      await this.deps.say(map, prefix + answer);
+      await this.deps.say(place, prefix + answer);
     } catch {
-      this.deps.warn(`Game chat AI could not confirm its answer reached map chat on ${map}.`);
+      this.deps.warn(place.kind === "map" ? `Game chat AI could not confirm its answer reached map chat on ${place.map}.` : "Game chat AI could not confirm its answer reached guild chat.");
       return;
     }
-    await this.deps.mirror(map, this.config.tag || "Arrakis AI", `@${player} ${answer}`).catch(() => undefined);
+    await this.deps.mirror(place, this.config.tag || "Arrakis AI", `@${player} ${answer}`).catch(() => undefined);
   }
 }
 
