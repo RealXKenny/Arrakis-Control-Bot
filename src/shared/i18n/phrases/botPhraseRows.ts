@@ -1418,6 +1418,9 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Cold", "Kälte", "Froid"],
   ["Combat & activity", "Kampf & Aktivität", "Combat et activité"],
   ["-# Banked, carried and base-stored Solaris all count, and players in the game are checked every 30 seconds.", "-# Solaris auf der Bank, bei dir und im Basislager zählen alle, und Spieler im Spiel werden alle 30 Sekunden geprüft.", "-# Les Solaris en banque, sur vous et au stockage de base comptent tous, et les joueurs en jeu sont vérifiés toutes les 30 secondes."],
+  ["Character linking is unavailable right now. Please let staff know, then try again later.", "Die Charakterverknüpfung ist gerade nicht verfügbar. Bitte sag dem Team Bescheid und versuche es später noch einmal.", "La liaison de personnage est indisponible pour le moment. Merci de prévenir l'équipe, puis réessayez plus tard."],
+  ["The game console is not answering right now. Please try again in a few minutes.", "Die Spielkonsole antwortet gerade nicht. Bitte versuche es in ein paar Minuten noch einmal.", "La console du jeu ne répond pas pour le moment. Réessayez dans quelques minutes."],
+  ["Something went wrong while talking to the game console. Please try again later.", "Bei der Verbindung mit der Spielkonsole ist etwas schiefgelaufen. Bitte versuche es später noch einmal.", "Un problème est survenu lors de la communication avec la console du jeu. Réessayez plus tard."],
 ];
 
 export { BOT_PHRASE_ROWS };

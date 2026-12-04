@@ -38,6 +38,10 @@ interface DiscordAdapterMutationResult {
   controllerId?: string | number | null;
 }
 
+type DiscordAdapterCredentialCheck =
+  | { ok: true }
+  | { ok: false; status: number; code: string | null; message: string };
+
 class DiscordAdapterClient {
   public readonly baseUrl: string;
   private readonly token: string;
@@ -52,7 +56,27 @@ class DiscordAdapterClient {
     }
 
     this.baseUrl = new URL(baseUrl).toString();
-    this.token = token;
+    this.token = normalizeAdapterToken(token);
+
+    if (!this.token) {
+      throw new Error("ADAPTER_TOKEN is required for the Discord Adapter.");
+    }
+  }
+
+  /**
+   * Asks the Console's adapter health route whether it accepts our token, so a wrong ADAPTER_TOKEN
+   * shows up as one clear startup warning instead of a failed button press later.
+   */
+  async checkCredential(): Promise<DiscordAdapterCredentialCheck> {
+    try {
+      await this.request("/api/integrations/discord/health", undefined, "GET");
+      return { ok: true };
+    } catch (error: unknown) {
+      if (error instanceof DiscordAdapterError) {
+        return { ok: false, status: error.status, code: getErrorCode(error.details), message: error.message };
+      }
+      return { ok: false, status: 0, code: null, message: error instanceof Error ? error.message : String(error) };
+    }
   }
 
   async linkPlayer(actor: DiscordAdapterActor, characterName: string): Promise<DiscordAdapterMutationResult> {
@@ -81,10 +105,10 @@ class DiscordAdapterClient {
     return toPlayerState(await this.request("/api/integrations/discord/players/me", { actor }));
   }
 
-  private async request(route: string, body: DiscordAdapterRequestBody = {}): Promise<unknown> {
+  private async request(route: string, body: DiscordAdapterRequestBody = {}, method: "GET" | "POST" = "POST"): Promise<unknown> {
     const startedAt = Date.now();
 
-    logger.debug(`POST ${route} requested.`, {
+    logger.debug(`${method} ${route} requested.`, {
       bodyFields: Object.keys(body),
       hasActor: Boolean(body.actor),
       userId: body.actor?.userId ?? null,
@@ -95,18 +119,18 @@ class DiscordAdapterClient {
 
     try {
       response = await fetch(new URL(route, this.baseUrl), {
-        method: "POST",
+        method,
         headers: {
           Accept: "application/json",
-          "Content-Type": "application/json",
+          ...(method === "POST" ? { "Content-Type": "application/json" } : {}),
           Authorization: `Bearer ${this.token}`,
         },
-        body: JSON.stringify(body),
+        ...(method === "POST" ? { body: JSON.stringify(body) } : {}),
         redirect: "error",
         signal: AbortSignal.timeout(30_000),
       });
     } catch (error: unknown) {
-      logger.error(`POST ${route} network request failed after ${Date.now() - startedAt}ms.`, error);
+      logger.error(`${method} ${route} network request failed after ${Date.now() - startedAt}ms.`, error);
 
       const errorMessage = error instanceof Error ? error.message : String(error);
 
@@ -120,12 +144,12 @@ class DiscordAdapterClient {
     const data = await readResponse(response);
 
     if (!response.ok) {
-      logger.warn(`POST ${route} failed with HTTP ${response.status} after ${Date.now() - startedAt}ms.`);
+      logger.warn(`${method} ${route} failed with HTTP ${response.status} after ${Date.now() - startedAt}ms.${credentialHint(response.status, getErrorCode(data))}`);
 
       throw new DiscordAdapterError(getErrorMessage(data, response.status), response.status, data);
     }
 
-    logger.debug(`POST ${route} completed with HTTP ${response.status} in ${Date.now() - startedAt}ms.`);
+    logger.debug(`${method} ${route} completed with HTTP ${response.status} in ${Date.now() - startedAt}ms.`);
 
     return data;
   }
@@ -150,6 +174,34 @@ async function readResponse(response: Response): Promise<unknown> {
   } catch {
     throw new DiscordAdapterError(`Discord Adapter returned invalid JSON with HTTP ${response.status}.`, response.status, null);
   }
+}
+
+/** Pterodactyl variables and .env files often carry stray quotes, spaces or a pasted "Bearer " prefix. */
+function normalizeAdapterToken(token: string): string {
+  let value = token.trim();
+  const quoted = /^(["'])(.*)\1$/s.exec(value);
+  if (quoted) value = quoted[2].trim();
+  return value.replace(/^Bearer\s+/i, "").trim();
+}
+
+function getErrorCode(data: unknown): string | null {
+  if (typeof data === "object" && data !== null && typeof (data as Record<string, unknown>).code === "string") {
+    return (data as Record<string, string>).code;
+  }
+  return null;
+}
+
+function credentialHint(status: number, code: string | null): string {
+  if (code === "invalid_bot_token" || code === "missing_bot_token") {
+    return " The Console rejected ADAPTER_TOKEN: set it to the same value as the Console's DUNE_DISCORD_ADAPTER_TOKEN (or the contents of its DUNE_DISCORD_ADAPTER_TOKEN_FILE / DUNE_BOT_API_TOKEN_FILE) and restart the bot.";
+  }
+  if (code === "bot_token_not_configured") {
+    return " The Console has no adapter token configured: set DUNE_DISCORD_ADAPTER_TOKEN on the Console to the bot's ADAPTER_TOKEN.";
+  }
+  if (code === "adapter_disabled") {
+    return " The Console's Discord adapter is off: set DUNE_DISCORD_ADAPTER_ENABLED=true on the Console.";
+  }
+  return status === 401 ? " Check that ADAPTER_TOKEN matches the Console's DUNE_DISCORD_ADAPTER_TOKEN." : "";
 }
 
 function getErrorMessage(data: unknown, status: number): string {
@@ -238,5 +290,5 @@ function toRecord(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 }
 
-export { DiscordAdapterClient };
-export type { DiscordAdapterPlayerState };
+export { DiscordAdapterClient, DiscordAdapterError, credentialHint, normalizeAdapterToken };
+export type { DiscordAdapterCredentialCheck, DiscordAdapterPlayerState };

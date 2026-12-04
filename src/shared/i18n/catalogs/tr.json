@@ -1409,5 +1409,8 @@
   "Frostbite": "Donma",
   "Cold": "Soğuk",
   "Combat & activity": "Savaş ve etkinlik",
-  "-# Banked, carried and base-stored Solaris all count, and players in the game are checked every 30 seconds.": "-# Bankadaki, üzerindeki ve üs deposundaki Solaris’in hepsi sayılır; oyundaki oyuncular 30 saniyede bir kontrol edilir."
+  "-# Banked, carried and base-stored Solaris all count, and players in the game are checked every 30 seconds.": "-# Bankadaki, üzerindeki ve üs deposundaki Solaris’in hepsi sayılır; oyundaki oyuncular 30 saniyede bir kontrol edilir.",
+  "Character linking is unavailable right now. Please let staff know, then try again later.": "Karakter bağlama şu anda kullanılamıyor. Lütfen ekibe haber ver ve daha sonra tekrar dene.",
+  "The game console is not answering right now. Please try again in a few minutes.": "Oyun konsolu şu anda yanıt vermiyor. Lütfen birkaç dakika sonra tekrar dene.",
+  "Something went wrong while talking to the game console. Please try again later.": "Oyun konsoluyla iletişim kurulurken bir sorun oluştu. Lütfen daha sonra tekrar dene."
 }

@@ -1409,5 +1409,8 @@
   "Frostbite": "동상",
   "Cold": "추위",
   "Combat & activity": "전투 및 활동",
-  "-# Banked, carried and base-stored Solaris all count, and players in the game are checked every 30 seconds.": "-# 은행, 소지, 기지 창고의 솔라리스가 모두 계산되며, 게임 중인 플레이어는 30초마다 확인됩니다."
+  "-# Banked, carried and base-stored Solaris all count, and players in the game are checked every 30 seconds.": "-# 은행, 소지, 기지 창고의 솔라리스가 모두 계산되며, 게임 중인 플레이어는 30초마다 확인됩니다.",
+  "Character linking is unavailable right now. Please let staff know, then try again later.": "지금은 캐릭터 연동을 사용할 수 없어요. 스태프에게 알린 뒤 나중에 다시 시도해 주세요.",
+  "The game console is not answering right now. Please try again in a few minutes.": "게임 콘솔이 지금 응답하지 않아요. 몇 분 후에 다시 시도해 주세요.",
+  "Something went wrong while talking to the game console. Please try again later.": "게임 콘솔과 통신하는 중에 문제가 발생했어요. 나중에 다시 시도해 주세요."
 }

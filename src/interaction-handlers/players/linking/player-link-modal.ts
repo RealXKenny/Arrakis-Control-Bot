@@ -6,6 +6,7 @@ import { createActorContext } from "../../../shared/actors/createActorContext";
 import { truncateDiscordText } from "../../../shared/discord/discordLimits";
 import { createV2Response } from "../../../shared/discord/componentFactory";
 import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
+import { replyWithAdapterFailure } from "../../../support/interactions/adapterFailureReply";
 import { matchesCustomId } from "../../../support/interactions/componentCustomIds";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
 
@@ -38,7 +39,14 @@ const handler = {
 
     const actor = createActorContext(interaction, "player-link");
 
-    const result = (await discordAdapter.linkPlayer(actor, characterName)) as LinkPlayerResult;
+    let result: LinkPlayerResult;
+
+    try {
+      result = (await discordAdapter.linkPlayer(actor, characterName)) as LinkPlayerResult;
+    } catch (error: unknown) {
+      if (await replyWithAdapterFailure(interaction, error, "Player link")) return;
+      throw error;
+    }
 
     scopedLogger(container.logger, "PLAYERS").debug("Link request response received.", {
       ok: result?.ok ?? false,

@@ -1409,5 +1409,8 @@
   "Frostbite": "Обморожение",
   "Cold": "Холод",
   "Combat & activity": "Бои и активность",
-  "-# Banked, carried and base-stored Solaris all count, and players in the game are checked every 30 seconds.": "-# Учитываются солярисы в банке, при себе и на складе базы, а игроки в игре проверяются каждые 30 секунд."
+  "-# Banked, carried and base-stored Solaris all count, and players in the game are checked every 30 seconds.": "-# Учитываются солярисы в банке, при себе и на складе базы, а игроки в игре проверяются каждые 30 секунд.",
+  "Character linking is unavailable right now. Please let staff know, then try again later.": "Привязка персонажа сейчас недоступна. Сообщите об этом команде и попробуйте позже.",
+  "The game console is not answering right now. Please try again in a few minutes.": "Игровая консоль сейчас не отвечает. Попробуйте снова через несколько минут.",
+  "Something went wrong while talking to the game console. Please try again later.": "Что-то пошло не так при обращении к игровой консоли. Попробуйте позже."
 }

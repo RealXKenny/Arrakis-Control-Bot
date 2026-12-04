@@ -1409,5 +1409,8 @@
   "Frostbite": "冻伤",
   "Cold": "寒冷",
   "Combat & activity": "战斗与活动",
-  "-# Banked, carried and base-stored Solaris all count, and players in the game are checked every 30 seconds.": "-# 银行、随身和基地仓库中的 Solaris 都会计入，游戏中的玩家每 30 秒检查一次。"
+  "-# Banked, carried and base-stored Solaris all count, and players in the game are checked every 30 seconds.": "-# 银行、随身和基地仓库中的 Solaris 都会计入，游戏中的玩家每 30 秒检查一次。",
+  "Character linking is unavailable right now. Please let staff know, then try again later.": "角色绑定暂时不可用。请告知管理人员，稍后再试。",
+  "The game console is not answering right now. Please try again in a few minutes.": "游戏控制台暂时没有响应。请几分钟后再试。",
+  "Something went wrong while talking to the game console. Please try again later.": "与游戏控制台通信时出错。请稍后再试。"
 }

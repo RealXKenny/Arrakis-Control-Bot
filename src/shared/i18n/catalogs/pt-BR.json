@@ -1409,5 +1409,8 @@
   "Frostbite": "Congelamento",
   "Cold": "Frio",
   "Combat & activity": "Combate e atividade",
-  "-# Banked, carried and base-stored Solaris all count, and players in the game are checked every 30 seconds.": "-# Solaris no banco, com você e no armazém da base contam, e os jogadores no jogo são verificados a cada 30 segundos."
+  "-# Banked, carried and base-stored Solaris all count, and players in the game are checked every 30 seconds.": "-# Solaris no banco, com você e no armazém da base contam, e os jogadores no jogo são verificados a cada 30 segundos.",
+  "Character linking is unavailable right now. Please let staff know, then try again later.": "A vinculação de personagem está indisponível no momento. Avise a equipe e tente novamente mais tarde.",
+  "The game console is not answering right now. Please try again in a few minutes.": "O console do jogo não está respondendo agora. Tente novamente em alguns minutos.",
+  "Something went wrong while talking to the game console. Please try again later.": "Algo deu errado ao falar com o console do jogo. Tente novamente mais tarde."
 }
