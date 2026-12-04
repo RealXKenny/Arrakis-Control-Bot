@@ -1428,5 +1428,15 @@
   "Most time played": "游戏时长最多",
   "The players with the most time in game.": "游戏时长最多的玩家。",
   "No playtime has been recorded on this server yet.": "此服务器尚未记录任何游戏时长。",
-  "The playtime leaderboard could not be retrieved from the Dune server. Please try again shortly.": "无法从 Dune 服务器获取游戏时长排行榜。请稍后再试。"
+  "The playtime leaderboard could not be retrieved from the Dune server. Please try again shortly.": "无法从 Dune 服务器获取游戏时长排行榜。请稍后再试。",
+  "## ⚔️ PvP Leaderboard": "## ⚔️ PvP 排行榜",
+  "Most PvP kills": "PvP 击杀最多",
+  "The players with the most PvP kills, with their deaths and K/D ratio.": "PvP 击杀最多的玩家，以及他们的死亡数和 K/D 比。",
+  "No PvP kills have been recorded on this server yet.": "此服务器尚未记录任何 PvP 击杀。",
+  "This server does not record PvP combat yet. Rankings appear once the Console records it.": "此服务器尚未记录 PvP 战斗。Console 开始记录后将显示排行榜。",
+  "The PvP leaderboard could not be retrieved from the Dune server. Please try again shortly.": "无法从 Dune 服务器获取 PvP 排行榜。请稍后再试。",
+  "{0} kills": "{0} 次击杀",
+  "{0} kill": "{0} 次击杀",
+  "{0} deaths": "{0} 次死亡",
+  "{0} death": "{0} 次死亡"
 }

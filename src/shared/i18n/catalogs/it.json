@@ -1428,5 +1428,15 @@
   "Most time played": "Più tempo di gioco",
   "The players with the most time in game.": "I giocatori con più tempo di gioco.",
   "No playtime has been recorded on this server yet.": "Su questo server non è ancora stato registrato alcun tempo di gioco.",
-  "The playtime leaderboard could not be retrieved from the Dune server. Please try again shortly.": "Impossibile recuperare la classifica del tempo di gioco dal server di Dune. Riprova tra poco."
+  "The playtime leaderboard could not be retrieved from the Dune server. Please try again shortly.": "Impossibile recuperare la classifica del tempo di gioco dal server di Dune. Riprova tra poco.",
+  "## ⚔️ PvP Leaderboard": "## ⚔️ Classifica PvP",
+  "Most PvP kills": "Più uccisioni PvP",
+  "The players with the most PvP kills, with their deaths and K/D ratio.": "I giocatori con più uccisioni PvP, con le loro morti e il rapporto K/D.",
+  "No PvP kills have been recorded on this server yet.": "Su questo server non è ancora stata registrata alcuna uccisione PvP.",
+  "This server does not record PvP combat yet. Rankings appear once the Console records it.": "Questo server non registra ancora i combattimenti PvP. La classifica apparirà quando la Console li registrerà.",
+  "The PvP leaderboard could not be retrieved from the Dune server. Please try again shortly.": "Impossibile recuperare la classifica PvP dal server di Dune. Riprova tra poco.",
+  "{0} kills": "{0} uccisioni",
+  "{0} kill": "{0} uccisione",
+  "{0} deaths": "{0} morti",
+  "{0} death": "{0} morte"
 }

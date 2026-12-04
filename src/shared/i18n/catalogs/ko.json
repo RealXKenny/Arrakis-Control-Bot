@@ -1428,5 +1428,15 @@
   "Most time played": "플레이 시간 순위",
   "The players with the most time in game.": "플레이 시간이 가장 긴 플레이어.",
   "No playtime has been recorded on this server yet.": "이 서버에는 아직 기록된 플레이 시간이 없습니다.",
-  "The playtime leaderboard could not be retrieved from the Dune server. Please try again shortly.": "Dune 서버에서 플레이 시간 순위표를 가져오지 못했습니다. 잠시 후 다시 시도하세요."
+  "The playtime leaderboard could not be retrieved from the Dune server. Please try again shortly.": "Dune 서버에서 플레이 시간 순위표를 가져오지 못했습니다. 잠시 후 다시 시도하세요.",
+  "## ⚔️ PvP Leaderboard": "## ⚔️ PvP 순위표",
+  "Most PvP kills": "PvP 처치 순위",
+  "The players with the most PvP kills, with their deaths and K/D ratio.": "PvP 처치가 가장 많은 플레이어와 그들의 사망 수, K/D 비율.",
+  "No PvP kills have been recorded on this server yet.": "이 서버에는 아직 기록된 PvP 처치가 없습니다.",
+  "This server does not record PvP combat yet. Rankings appear once the Console records it.": "이 서버는 아직 PvP 전투를 기록하지 않습니다. Console이 기록하면 순위표가 표시됩니다.",
+  "The PvP leaderboard could not be retrieved from the Dune server. Please try again shortly.": "Dune 서버에서 PvP 순위표를 가져오지 못했습니다. 잠시 후 다시 시도하세요.",
+  "{0} kills": "{0}킬",
+  "{0} kill": "{0}킬",
+  "{0} deaths": "{0}데스",
+  "{0} death": "{0}데스"
 }

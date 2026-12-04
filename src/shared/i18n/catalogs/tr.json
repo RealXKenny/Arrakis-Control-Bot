@@ -1428,5 +1428,15 @@
   "Most time played": "En çok oynayanlar",
   "The players with the most time in game.": "Oyunda en çok vakit geçiren oyuncular.",
   "No playtime has been recorded on this server yet.": "Bu sunucuda henüz oynama süresi kaydedilmedi.",
-  "The playtime leaderboard could not be retrieved from the Dune server. Please try again shortly.": "Oynama süresi sıralaması Dune sunucusundan alınamadı. Lütfen birazdan tekrar deneyin."
+  "The playtime leaderboard could not be retrieved from the Dune server. Please try again shortly.": "Oynama süresi sıralaması Dune sunucusundan alınamadı. Lütfen birazdan tekrar deneyin.",
+  "## ⚔️ PvP Leaderboard": "## ⚔️ PvP sıralaması",
+  "Most PvP kills": "En çok PvP öldürme",
+  "The players with the most PvP kills, with their deaths and K/D ratio.": "En çok PvP öldürmesi olan oyuncular, ölümleri ve K/D oranlarıyla.",
+  "No PvP kills have been recorded on this server yet.": "Bu sunucuda henüz PvP öldürmesi kaydedilmedi.",
+  "This server does not record PvP combat yet. Rankings appear once the Console records it.": "Bu sunucu henüz PvP çatışmalarını kaydetmiyor. Sıralama, Console bunları kaydettiğinde görünecek.",
+  "The PvP leaderboard could not be retrieved from the Dune server. Please try again shortly.": "PvP sıralaması Dune sunucusundan alınamadı. Lütfen birazdan tekrar deneyin.",
+  "{0} kills": "{0} öldürme",
+  "{0} kill": "{0} öldürme",
+  "{0} deaths": "{0} ölüm",
+  "{0} death": "{0} ölüm"
 }

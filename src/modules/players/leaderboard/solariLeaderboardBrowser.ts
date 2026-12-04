@@ -17,6 +17,7 @@ import { truncateDiscordText } from "../../../shared/discord/discordLimits";
 import { createPanelBanner } from "../../../shared/discord/imageFactory";
 import { formatDungeonPage, getDungeonSnapshot, type DungeonSnapshot } from "./dungeonLeaderboard";
 import { formatPlaytimePage, getPlaytimeSnapshot } from "./playtimeLeaderboard";
+import { formatPvpPage, getPvpSnapshot } from "./pvpLeaderboard";
 import { countPages, formatLeaderboardPage, getSolariSnapshot, type SolariSnapshot } from "./solariLeaderboard";
 import type { LeaderboardKind, LeaderboardSession } from "./solariLeaderboardSessions";
 import { formatWeeklySection } from "./weeklyLeaderboard";
@@ -26,8 +27,8 @@ const PAGE_SIZE = 10;
 const IMAGE_NAME = "solari-leaderboard.png";
 const ACCENT_COLOR = PANEL_COLORS.accent;
 const ERROR_COLOR = PANEL_COLORS.danger;
-const TITLES: Record<LeaderboardKind, string> = { solaris: "## 💰 Solari Leaderboard", dungeons: "## 🏆 Dungeon Records", playtime: "## ⏱️ Playtime Leaderboard" };
-const DESCRIPTIONS: Record<LeaderboardKind, string> = { solaris: "Solari leaderboard", dungeons: "Dungeon records", playtime: "Playtime leaderboard" };
+const TITLES: Record<LeaderboardKind, string> = { solaris: "## 💰 Solari Leaderboard", dungeons: "## 🏆 Dungeon Records", playtime: "## ⏱️ Playtime Leaderboard", pvp: "## ⚔️ PvP Leaderboard" };
+const DESCRIPTIONS: Record<LeaderboardKind, string> = { solaris: "Solari leaderboard", dungeons: "Dungeon records", playtime: "Playtime leaderboard", pvp: "PvP leaderboard" };
 const TITLE = TITLES.solaris;
 
 type LeaderboardInteraction = ChatInputCommandInteraction | ButtonInteraction;
@@ -149,7 +150,52 @@ async function renderPlaytimeLeaderboard(interaction: LeaderboardInteraction, se
   await interaction.editReply({ content: null, embeds: [], components: [card], allowedMentions: { parse: [] } });
 }
 
+async function renderPvpLeaderboard(interaction: LeaderboardInteraction, session: LeaderboardSession, includeBanner: boolean): Promise<void> {
+  const snapshot = await getPvpSnapshot(container.client.duneApi);
+  if (!snapshot.supported) {
+    await interaction.editReply({
+      content: null,
+      embeds: [],
+      components: [createErrorCard("This server does not record PvP combat yet. Rankings appear once the Console records it.", "pvp")],
+      flags: includeBanner ? MessageFlags.IsComponentsV2 : undefined,
+      allowedMentions: { parse: [] },
+    });
+    return;
+  }
+  session.totalPages = countPages(snapshot.entries.length, PAGE_SIZE);
+  session.page = Math.min(Math.max(1, session.page), session.totalPages);
+  const parts = [`Page ${session.page} of ${session.totalPages}`, `${snapshot.entries.length.toLocaleString()} player${snapshot.entries.length === 1 ? "" : "s"} ranked`, `updated <t:${Math.floor(snapshot.generatedAt / 1_000)}:R>`];
+  const card = createLeaderboardCard(formatPvpPage(snapshot.entries, session.page, PAGE_SIZE), parts.join(" · "), session);
+  if (includeBanner) {
+    const banner = createPanelBanner({
+      artwork: "market",
+      filename: IMAGE_NAME,
+      title: "PvP Leaderboard",
+      subtitle: `${snapshot.entries.length.toLocaleString()} PLAYER${snapshot.entries.length === 1 ? "" : "S"} RANKED`,
+      detail: "Player kills, deaths and K/D ratio",
+    });
+    await interaction.editReply({ ...createV2Response([card], [banner]), allowedMentions: { parse: [] } });
+    return;
+  }
+  await interaction.editReply({ content: null, embeds: [], components: [card], allowedMentions: { parse: [] } });
+}
+
 async function renderSolariLeaderboard(interaction: LeaderboardInteraction, session: LeaderboardSession, includeBanner = false): Promise<void> {
+  if (session.kind === "pvp") {
+    try {
+      await renderPvpLeaderboard(interaction, session, includeBanner);
+    } catch (error: unknown) {
+      scopedLogger(container.logger, "PLAYERS").error("Unable to build the PvP leaderboard.", error);
+      await interaction.editReply({
+        content: null,
+        embeds: [],
+        components: [createErrorCard("The PvP leaderboard could not be retrieved from the Dune server. Please try again shortly.", "pvp")],
+        flags: includeBanner ? MessageFlags.IsComponentsV2 : undefined,
+        allowedMentions: { parse: [] },
+      });
+    }
+    return;
+  }
   if (session.kind === "playtime") {
     try {
       await renderPlaytimeLeaderboard(interaction, session, includeBanner);

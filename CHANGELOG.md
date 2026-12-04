@@ -2,6 +2,12 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.18] - 2026-12-04
+
+### Added
+
+- A PvP leaderboard. `/leaderboard pvp` ranks players by PvP kills, with their deaths and K/D ratio, from the game console's recorded combat history (the same numbers `/profile` shows). Only fights between players count: deaths to storms, sandworms or your own mistakes don't, and players who haven't been in a PvP fight aren't listed. Set `LEADERBOARD_PVP_CHANNEL_ID` and the bot also keeps a live PvP post in that channel, edited in place whenever the standings change, like the other live leaderboards. Translated like the rest of the bot.
+
 ## [2.0.17] - 2026-12-04
 
 ### Added

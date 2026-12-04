@@ -241,6 +241,7 @@ const variables = [...template.matchAll(/^([A-Z][A-Z0-9_]*)=(.*)$/gm)].map(([, k
     LEADERBOARD_SOLARIS_CHANNEL_ID: "Optional channel for the live Solari leaderboard post (weekly race and all-time top 10), edited when the standings change. Empty turns it off.",
     LEADERBOARD_DUNGEONS_CHANNEL_ID: "Optional channel for the live dungeon records post (weekly runs race and fastest runs). Empty turns it off.",
     LEADERBOARD_PLAYTIME_CHANNEL_ID: "Optional channel for the live playtime leaderboard post (most time played). Empty turns it off.",
+    LEADERBOARD_PVP_CHANNEL_ID: "Optional channel for the live PvP leaderboard post (most player kills, with deaths and K/D ratio). Empty turns it off.",
     LEADERBOARD_REFRESH_MINUTES: "Minutes between live leaderboard checks (1-60). Empty uses 2.",
     GAME_CHAT_AI: "Players ask the chatbot in game map chat by starting a message with the trigger word. On when the chat bridge and chatbot are on; set off to stop it.",
     GAME_CHAT_AI_TRIGGER: "Word a map chat message starts with to ask the chatbot. Default Arrakis.",

@@ -9,28 +9,30 @@ import { isPrimaryShard } from "../../../shared/process/shardIdentity";
 import { publishPersistentPanel } from "../../panels/persistentPanel";
 import { formatDungeonPage, getDungeonSnapshot } from "./dungeonLeaderboard";
 import { formatPlaytimePage, getPlaytimeSnapshot } from "./playtimeLeaderboard";
+import { formatPvpPage, getPvpSnapshot } from "./pvpLeaderboard";
 import { formatLeaderboardPage, getSolariSnapshot } from "./solariLeaderboard";
 import type { LeaderboardKind } from "./solariLeaderboardSessions";
 import { formatWeeklySection } from "./weeklyLeaderboard";
 
 /**
  * Live leaderboard posts: one post per board, each in its own channel (`LEADERBOARD_SOLARIS_CHANNEL_ID`,
- * `LEADERBOARD_DUNGEONS_CHANNEL_ID`, `LEADERBOARD_PLAYTIME_CHANNEL_ID`; a board without a channel is off), that the bot
+ * `LEADERBOARD_DUNGEONS_CHANNEL_ID`, `LEADERBOARD_PLAYTIME_CHANNEL_ID`, `LEADERBOARD_PVP_CHANNEL_ID`; a board without a channel is off), that the bot
  * edits in place whenever the standings change. They show the same boards as `/leaderboard` (Solaris all-time plus the
  * weekly race, dungeon records plus the weekly runs race, total playtime), checked every `LEADERBOARD_REFRESH_MINUTES`.
  * A post is only edited when what it shows changed, so a quiet server costs no Discord edits. Only shard 0 publishes.
  */
-const BOARDS: readonly LeaderboardKind[] = ["solaris", "dungeons", "playtime"];
-const CHANNEL_SETTINGS: Record<LeaderboardKind, string> = { solaris: "LEADERBOARD_SOLARIS_CHANNEL_ID", dungeons: "LEADERBOARD_DUNGEONS_CHANNEL_ID", playtime: "LEADERBOARD_PLAYTIME_CHANNEL_ID" };
+const BOARDS: readonly LeaderboardKind[] = ["solaris", "dungeons", "playtime", "pvp"];
+const CHANNEL_SETTINGS: Record<LeaderboardKind, string> = { solaris: "LEADERBOARD_SOLARIS_CHANNEL_ID", dungeons: "LEADERBOARD_DUNGEONS_CHANNEL_ID", playtime: "LEADERBOARD_PLAYTIME_CHANNEL_ID", pvp: "LEADERBOARD_PVP_CHANNEL_ID" };
 const DEFAULT_REFRESH_MINUTES = 2;
 const TOP = 10;
 const LIVE_MARKER = "Live leaderboard";
-const TITLES: Record<LeaderboardKind, string> = { solaris: "## 💰 Solari Leaderboard", dungeons: "## 🏆 Dungeon Records", playtime: "## ⏱️ Playtime Leaderboard" };
+const TITLES: Record<LeaderboardKind, string> = { solaris: "## 💰 Solari Leaderboard", dungeons: "## 🏆 Dungeon Records", playtime: "## ⏱️ Playtime Leaderboard", pvp: "## ⚔️ PvP Leaderboard" };
 const UPDATED = "{updated}";
 const BANNERS: Record<LeaderboardKind, { title: string; detail: string; alt: string }> = {
   solaris: { title: "Solari Leaderboard", detail: "Banked Solari, coins carried and coins in owned bases", alt: "Solari leaderboard" },
   dungeons: { title: "Dungeon Records", detail: "Fastest run per dungeon and difficulty", alt: "Dungeon records" },
   playtime: { title: "Playtime Leaderboard", detail: "Total time played per character", alt: "Playtime leaderboard" },
+  pvp: { title: "PvP Leaderboard", detail: "Player kills, deaths and K/D ratio", alt: "PvP leaderboard" },
 };
 const logger = createLogger("PLAYERS");
 
@@ -80,7 +82,7 @@ interface BoardView {
 const plural = (count: number, one: string, many: string): string => `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 
 export async function loadBoardView(client: Client, kind: LeaderboardKind): Promise<BoardView> {
-  const weeklyFeed = kind !== "playtime" && client.dashboardWeekly ? await client.dashboardWeekly.getWeekly().catch(() => null) : null;
+  const weeklyFeed = (kind === "solaris" || kind === "dungeons") && client.dashboardWeekly ? await client.dashboardWeekly.getWeekly().catch(() => null) : null;
   if (kind === "dungeons") {
     const snapshot = await getDungeonSnapshot(client.duneApi);
     const weekly = formatWeeklySection(weeklyFeed?.dungeons ?? null, "dungeons");
@@ -88,6 +90,11 @@ export async function loadBoardView(client: Client, kind: LeaderboardKind): Prom
       return { kind, summary: `-# Updated ${UPDATED}`, weekly, heading: "### Fastest runs", body: "This server does not report dungeon completions yet. Records appear once the Console exposes them." };
     }
     return { kind, summary: `-# ${plural(snapshot.records.length, "dungeon record", "dungeon records")} · Updated ${UPDATED}`, weekly, heading: "### Fastest runs", body: formatDungeonPage(snapshot.records, 1, TOP) };
+  }
+  if (kind === "pvp") {
+    const snapshot = await getPvpSnapshot(client.duneApi);
+    if (!snapshot.supported) return { kind, summary: `-# Updated ${UPDATED}`, weekly: null, heading: "### Most PvP kills", body: "This server does not record PvP combat yet. Rankings appear once the Console records it." };
+    return { kind, summary: `-# ${plural(snapshot.entries.length, "player ranked", "players ranked")} · Updated ${UPDATED}`, weekly: null, heading: "### Most PvP kills", body: formatPvpPage(snapshot.entries, 1, TOP) };
   }
   if (kind === "playtime") {
     const snapshot = await getPlaytimeSnapshot(client.duneApi);

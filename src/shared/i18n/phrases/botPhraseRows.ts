@@ -1437,6 +1437,16 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["The players with the most time in game.", "Die Spieler mit der meisten Spielzeit.", "Les joueurs qui ont le plus de temps de jeu."],
   ["No playtime has been recorded on this server yet.", "Auf diesem Server wurde noch keine Spielzeit erfasst.", "Aucun temps de jeu n'a encore été enregistré sur ce serveur."],
   ["The playtime leaderboard could not be retrieved from the Dune server. Please try again shortly.", "Die Spielzeit-Rangliste konnte nicht vom Dune-Server abgerufen werden. Bitte versuche es gleich noch einmal.", "Le classement du temps de jeu n'a pas pu être récupéré depuis le serveur Dune. Réessayez dans un instant."],
+  ["## ⚔️ PvP Leaderboard", "## ⚔️ PvP-Rangliste", "## ⚔️ Classement JcJ"],
+  ["Most PvP kills", "Meiste PvP-Kills", "Le plus d'éliminations JcJ"],
+  ["The players with the most PvP kills, with their deaths and K/D ratio.", "Die Spieler mit den meisten PvP-Kills, mit ihren Toden und ihrem K/D-Verhältnis.", "Les joueurs avec le plus d'éliminations JcJ, avec leurs morts et leur ratio K/D."],
+  ["No PvP kills have been recorded on this server yet.", "Auf diesem Server wurden noch keine PvP-Kills erfasst.", "Aucune élimination JcJ n'a encore été enregistrée sur ce serveur."],
+  ["This server does not record PvP combat yet. Rankings appear once the Console records it.", "Dieser Server erfasst noch keine PvP-Kämpfe. Die Rangliste erscheint, sobald die Console sie aufzeichnet.", "Ce serveur n'enregistre pas encore les combats JcJ. Le classement apparaîtra dès que la Console les enregistrera."],
+  ["The PvP leaderboard could not be retrieved from the Dune server. Please try again shortly.", "Die PvP-Rangliste konnte nicht vom Dune-Server abgerufen werden. Bitte versuche es gleich noch einmal.", "Le classement JcJ n'a pas pu être récupéré depuis le serveur Dune. Réessayez dans un instant."],
+  ["{0} kills", "{0} Kills", "{0} éliminations"],
+  ["{0} kill", "{0} Kill", "{0} élimination"],
+  ["{0} deaths", "{0} Tode", "{0} morts"],
+  ["{0} death", "{0} Tod", "{0} mort"],
 ];
 
 export { BOT_PHRASE_ROWS };

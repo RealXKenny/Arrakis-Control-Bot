@@ -25,10 +25,16 @@ const data = new SlashCommandBuilder()
       .setName("playtime")
       .setDescription("The players with the most time in game.")
       .addIntegerOption((option) => option.setName("page").setDescription("Leaderboard page to display.").setMinValue(1)),
+  )
+  .addSubcommand((subcommand) =>
+    subcommand
+      .setName("pvp")
+      .setDescription("The players with the most PvP kills, with their deaths and K/D ratio.")
+      .addIntegerOption((option) => option.setName("page").setDescription("Leaderboard page to display.").setMinValue(1)),
   );
 
 function subcommandKind(name: string | null): LeaderboardKind {
-  return name === "dungeons" || name === "playtime" ? name : "solaris";
+  return name === "dungeons" || name === "playtime" || name === "pvp" ? name : "solaris";
 }
 
 async function execute(interaction: ChatInputCommandInteraction): Promise<void> {

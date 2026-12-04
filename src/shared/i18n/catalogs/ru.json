@@ -1428,5 +1428,15 @@
   "Most time played": "Больше всего времени в игре",
   "The players with the most time in game.": "Игроки, проведшие в игре больше всего времени.",
   "No playtime has been recorded on this server yet.": "На этом сервере ещё не записано время в игре.",
-  "The playtime leaderboard could not be retrieved from the Dune server. Please try again shortly.": "Не удалось получить рейтинг по времени в игре с сервера Dune. Попробуйте ещё раз чуть позже."
+  "The playtime leaderboard could not be retrieved from the Dune server. Please try again shortly.": "Не удалось получить рейтинг по времени в игре с сервера Dune. Попробуйте ещё раз чуть позже.",
+  "## ⚔️ PvP Leaderboard": "## ⚔️ Рейтинг PvP",
+  "Most PvP kills": "Больше всего убийств в PvP",
+  "The players with the most PvP kills, with their deaths and K/D ratio.": "Игроки с наибольшим числом убийств в PvP, их смерти и соотношение K/D.",
+  "No PvP kills have been recorded on this server yet.": "На этом сервере ещё не записано ни одного убийства в PvP.",
+  "This server does not record PvP combat yet. Rankings appear once the Console records it.": "Этот сервер пока не записывает PvP-бои. Рейтинг появится, когда Console начнёт их записывать.",
+  "The PvP leaderboard could not be retrieved from the Dune server. Please try again shortly.": "Не удалось получить рейтинг PvP с сервера Dune. Попробуйте ещё раз чуть позже.",
+  "{0} kills": "Убийств: {0}",
+  "{0} kill": "Убийств: {0}",
+  "{0} deaths": "Смертей: {0}",
+  "{0} death": "Смертей: {0}"
 }

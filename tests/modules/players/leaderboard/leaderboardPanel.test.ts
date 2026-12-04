@@ -5,6 +5,7 @@ const snapshots = vi.hoisted(() => ({
   solaris: vi.fn(),
   dungeons: vi.fn(),
   playtime: vi.fn(),
+  pvp: vi.fn(),
 }));
 
 vi.mock("../../../../src/modules/players/leaderboard/solariLeaderboard", async (importOriginal) => ({
@@ -19,6 +20,11 @@ vi.mock("../../../../src/modules/players/leaderboard/dungeonLeaderboard", async 
 vi.mock("../../../../src/modules/players/leaderboard/playtimeLeaderboard", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../../src/modules/players/leaderboard/playtimeLeaderboard")>()),
   getPlaytimeSnapshot: snapshots.playtime,
+}));
+
+vi.mock("../../../../src/modules/players/leaderboard/pvpLeaderboard", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../../src/modules/players/leaderboard/pvpLeaderboard")>()),
+  getPvpSnapshot: snapshots.pvp,
 }));
 
 import {
@@ -69,6 +75,7 @@ beforeEach(() => {
   vi.stubEnv("DISCORD_SHARD_ID", "0");
   snapshots.solaris.mockResolvedValue(solarisSnapshot("1000"));
   snapshots.dungeons.mockResolvedValue(dungeonSnapshot);
+  snapshots.pvp.mockResolvedValue({ supported: true, entries: [{ name: "Feyd", kills: 12, deaths: 3 }], generatedAt: 0 });
   snapshots.playtime.mockResolvedValue({ entries: [{ id: "1", name: "Paul", seconds: 1_234_567 }], missing: 0, truncated: false, generatedAt: 0 });
 });
 afterEach(() => {
@@ -114,6 +121,16 @@ describe("live leaderboard post", () => {
     expect(boardRenderKey(await loadBoardView(client, "solaris"), 2)).toBe(first);
     snapshots.solaris.mockResolvedValue(solarisSnapshot("2000"));
     expect(boardRenderKey(await loadBoardView(client, "solaris"), 2)).not.toBe(first);
+  });
+
+  it("gives the PvP board its own channel and shows kills, deaths and K/D", async () => {
+    expect(readLeaderboardPanelConfig({ LEADERBOARD_PVP_CHANNEL_ID: channelId })).toEqual({ refreshMinutes: 2, boards: [{ kind: "pvp", channelId }] });
+    const { client } = fakeClient();
+    const json = JSON.stringify((buildLeaderboardPanel(await loadBoardView(client, "pvp"), 2, 0).components ?? []).map((component) => (component as { toJSON: () => unknown }).toJSON()));
+    expect(json).toContain("PvP Leaderboard");
+    expect(json).toContain("Most PvP kills");
+    expect(json).toContain("🥇 Feyd — **12 kills** · 3 deaths · K/D ratio **4.00**");
+    expect(json).toContain("/leaderboard pvp");
   });
 
   it("shows the playtime board in hours", async () => {

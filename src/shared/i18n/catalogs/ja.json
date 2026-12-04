@@ -1428,5 +1428,15 @@
   "Most time played": "プレイ時間が長い順",
   "The players with the most time in game.": "プレイ時間が最も長いプレイヤー。",
   "No playtime has been recorded on this server yet.": "このサーバーではまだプレイ時間が記録されていません。",
-  "The playtime leaderboard could not be retrieved from the Dune server. Please try again shortly.": "Duneサーバーからプレイ時間ランキングを取得できませんでした。しばらくしてからもう一度お試しください。"
+  "The playtime leaderboard could not be retrieved from the Dune server. Please try again shortly.": "Duneサーバーからプレイ時間ランキングを取得できませんでした。しばらくしてからもう一度お試しください。",
+  "## ⚔️ PvP Leaderboard": "## ⚔️ PvPランキング",
+  "Most PvP kills": "PvPキル数ランキング",
+  "The players with the most PvP kills, with their deaths and K/D ratio.": "PvPキル数が最も多いプレイヤーと、そのデス数・K/D比。",
+  "No PvP kills have been recorded on this server yet.": "このサーバーではまだPvPキルが記録されていません。",
+  "This server does not record PvP combat yet. Rankings appear once the Console records it.": "このサーバーはまだPvP戦闘を記録していません。Consoleが記録を始めるとランキングが表示されます。",
+  "The PvP leaderboard could not be retrieved from the Dune server. Please try again shortly.": "DuneサーバーからPvPランキングを取得できませんでした。しばらくしてからもう一度お試しください。",
+  "{0} kills": "{0}キル",
+  "{0} kill": "{0}キル",
+  "{0} deaths": "{0}デス",
+  "{0} death": "{0}デス"
 }
