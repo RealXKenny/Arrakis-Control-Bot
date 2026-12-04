@@ -1412,5 +1412,16 @@
   "-# Banked, carried and base-stored Solaris all count, and players in the game are checked every 30 seconds.": "-# 銀行・所持・拠点倉庫のソラリスはすべて数えられ、ゲーム内のプレイヤーは30秒ごとに確認されます。",
   "Character linking is unavailable right now. Please let staff know, then try again later.": "現在キャラクター連携を利用できません。スタッフに知らせてから、しばらくしてもう一度お試しください。",
   "The game console is not answering right now. Please try again in a few minutes.": "ゲームコンソールが現在応答していません。数分後にもう一度お試しください。",
-  "Something went wrong while talking to the game console. Please try again later.": "ゲームコンソールとの通信中に問題が発生しました。しばらくしてもう一度お試しください。"
+  "Something went wrong while talking to the game console. Please try again later.": "ゲームコンソールとの通信中に問題が発生しました。しばらくしてもう一度お試しください。",
+  "Live leaderboard": "ライブランキング",
+  "Checked every minute": "1分ごとに確認",
+  "Checked every {0} minutes": "{0}分ごとに確認",
+  "Use {0} to see every page": "すべてのページは {0} で確認できます",
+  "Updated {0}": "更新: {0}",
+  "{0} players ranked": "{0}人をランク付け",
+  "{0} player ranked": "{0}人をランク付け",
+  "{0} dungeon records": "ダンジョン記録 {0}件",
+  "{0} dungeon record": "ダンジョン記録 {0}件",
+  "Fastest runs": "最速クリア",
+  "All-time top 10": "歴代トップ10"
 }

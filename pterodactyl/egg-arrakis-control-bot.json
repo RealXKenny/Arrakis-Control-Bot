@@ -309,6 +309,36 @@
       "field_type": "text"
     },
     {
+      "name": "Leaderboard Channel ID",
+      "description": "Optional channel for live leaderboard posts (Solaris and dungeons) that edit themselves when the standings change. Empty turns them off.",
+      "env_variable": "LEADERBOARD_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Leaderboard Refresh Minutes",
+      "description": "Minutes between live leaderboard checks (1-60). Empty uses 2.",
+      "env_variable": "LEADERBOARD_REFRESH_MINUTES",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Leaderboard Boards",
+      "description": "Boards to post in LEADERBOARD_CHANNEL_ID: solaris, dungeons or both separated by a comma. Empty posts both.",
+      "env_variable": "LEADERBOARD_BOARDS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Welcome Channel ID",
       "description": "Optional bot setting (WELCOME_CHANNEL_ID). See .env.example in the repository.",
       "env_variable": "WELCOME_CHANNEL_ID",

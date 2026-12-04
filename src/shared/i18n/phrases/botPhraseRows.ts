@@ -1421,6 +1421,17 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Character linking is unavailable right now. Please let staff know, then try again later.", "Die Charakterverknüpfung ist gerade nicht verfügbar. Bitte sag dem Team Bescheid und versuche es später noch einmal.", "La liaison de personnage est indisponible pour le moment. Merci de prévenir l'équipe, puis réessayez plus tard."],
   ["The game console is not answering right now. Please try again in a few minutes.", "Die Spielkonsole antwortet gerade nicht. Bitte versuche es in ein paar Minuten noch einmal.", "La console du jeu ne répond pas pour le moment. Réessayez dans quelques minutes."],
   ["Something went wrong while talking to the game console. Please try again later.", "Bei der Verbindung mit der Spielkonsole ist etwas schiefgelaufen. Bitte versuche es später noch einmal.", "Un problème est survenu lors de la communication avec la console du jeu. Réessayez plus tard."],
+  ["Live leaderboard", "Live-Rangliste", "Classement en direct"],
+  ["Checked every minute", "Wird jede Minute geprüft", "Vérifié chaque minute"],
+  ["Checked every {0} minutes", "Wird alle {0} Minuten geprüft", "Vérifié toutes les {0} minutes"],
+  ["Use {0} to see every page", "Nutze {0}, um alle Seiten zu sehen", "Utilisez {0} pour voir toutes les pages"],
+  ["Updated {0}", "Aktualisiert {0}", "Mis à jour {0}"],
+  ["{0} players ranked", "{0} Spieler platziert", "{0} joueurs classés"],
+  ["{0} player ranked", "{0} Spieler platziert", "{0} joueur classé"],
+  ["{0} dungeon records", "{0} Dungeon-Rekorde", "{0} records de donjon"],
+  ["{0} dungeon record", "{0} Dungeon-Rekord", "{0} record de donjon"],
+  ["Fastest runs", "Schnellste Runs", "Runs les plus rapides"],
+  ["All-time top 10", "Top 10 aller Zeiten", "Top 10 de tous les temps"],
 ];
 
 export { BOT_PHRASE_ROWS };

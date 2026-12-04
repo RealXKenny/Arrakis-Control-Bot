@@ -6,6 +6,7 @@ import { startAuditLogForwarder } from "../../modules/audit/DiscordAuditLogForwa
 import { persistentPanelTasks } from "../../modules/administration/control/panelRefresh";
 import { announceCurrentVersion, repairReleaseAnnouncements } from "../../modules/changelog/changelogAnnouncements";
 import { startStormAnnouncements } from "../../modules/world/storms/stormAnnouncement";
+import { startLeaderboardPanels } from "../../modules/players/leaderboard/leaderboardPanel";
 import { scopedLogger } from "../../client/logger";
 import { discordValidationIssues } from "../../shared/discord/discordValidation";
 import { ensureHoneypotPanel } from "../../modules/moderation/honeypot/honeypotPanel";
@@ -102,6 +103,11 @@ class Ready extends Listener<typeof Events.ClientReady> {
     await runReadyTask("recover temporary voice rooms", async () => { await client.voiceRooms?.start(); });
     await runReadyTask("configure storm announcements", () => {
       client.stormAnnouncementInterval = startStormAnnouncements(client);
+      return Promise.resolve();
+    });
+
+    await runReadyTask("configure live leaderboard posts", () => {
+      client.leaderboardPanelInterval = startLeaderboardPanels(client);
       return Promise.resolve();
     });
 

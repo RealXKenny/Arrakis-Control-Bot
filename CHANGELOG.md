@@ -4,6 +4,10 @@ All notable changes to Arrakis Control Bot are documented here.
 
 ## [2.0.17] - 2026-12-04
 
+### Added
+
+- Live leaderboard posts in Discord. Set `LEADERBOARD_CHANNEL_ID` and the bot posts the Solari leaderboard and the dungeon records in that channel and keeps them up to date by editing the same posts, so members can see who's on top without running a command. The Solari post shows this week's race (prizes and last week's winners) and the all-time top 10 with the banked, carried and base-stored split; the dungeon post shows this week's runs race and the fastest runs. The bot checks every 2 minutes (`LEADERBOARD_REFRESH_MINUTES`, 1 to 60) and only edits a post when the standings changed. `LEADERBOARD_BOARDS` picks `solaris`, `dungeons` or both. The posts have the Translate button, and a deleted post comes back on the next check.
+
 ### Changed
 
 - AI answers no longer show their sources. The chatbot, the in-game **Arrakis** AI and the ticket helper still look things up online for fresh answers, but replies no longer end with a "Sources" or "Source" line or links to the sites they came from. Weather, dictionary, Steam and currency answers drop their source line too, and answers the bot learned from chat no longer link back to the original message. News headlines still link to their articles.

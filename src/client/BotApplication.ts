@@ -214,6 +214,7 @@ function createBotApplication(config: BotConfig) {
     if (client.presenceInterval) clearInterval(client.presenceInterval);
     if (client.versionAnnouncementInterval) clearInterval(client.versionAnnouncementInterval);
     if (client.stormAnnouncementInterval) clearInterval(client.stormAnnouncementInterval);
+    if (client.leaderboardPanelInterval) clearInterval(client.leaderboardPanelInterval);
 
     // Dev note: Share one stop promise; asking the DJ twice does not make teardown a duet.
     const stopMusic = client.music?.stop() ?? Promise.resolve();

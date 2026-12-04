@@ -1412,5 +1412,16 @@
   "-# Banked, carried and base-stored Solaris all count, and players in the game are checked every 30 seconds.": "-# 銀行、隨身和基地倉庫中的 Solaris 都會計入，遊戲中的玩家每 30 秒檢查一次。",
   "Character linking is unavailable right now. Please let staff know, then try again later.": "角色綁定暫時無法使用。請告知管理人員，稍後再試。",
   "The game console is not answering right now. Please try again in a few minutes.": "遊戲控制台暫時沒有回應。請幾分鐘後再試。",
-  "Something went wrong while talking to the game console. Please try again later.": "與遊戲控制台通訊時發生錯誤。請稍後再試。"
+  "Something went wrong while talking to the game console. Please try again later.": "與遊戲控制台通訊時發生錯誤。請稍後再試。",
+  "Live leaderboard": "即時排行榜",
+  "Checked every minute": "每分鐘檢查一次",
+  "Checked every {0} minutes": "每 {0} 分鐘檢查一次",
+  "Use {0} to see every page": "使用 {0} 查看所有頁面",
+  "Updated {0}": "更新於 {0}",
+  "{0} players ranked": "{0} 名玩家上榜",
+  "{0} player ranked": "{0} 名玩家上榜",
+  "{0} dungeon records": "{0} 項地下城紀錄",
+  "{0} dungeon record": "{0} 項地下城紀錄",
+  "Fastest runs": "最快通關",
+  "All-time top 10": "歷來前 10 名"
 }

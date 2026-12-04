@@ -1412,5 +1412,16 @@
   "-# Banked, carried and base-stored Solaris all count, and players in the game are checked every 30 seconds.": "-# Solaris no banco, com você e no armazém da base contam, e os jogadores no jogo são verificados a cada 30 segundos.",
   "Character linking is unavailable right now. Please let staff know, then try again later.": "A vinculação de personagem está indisponível no momento. Avise a equipe e tente novamente mais tarde.",
   "The game console is not answering right now. Please try again in a few minutes.": "O console do jogo não está respondendo agora. Tente novamente em alguns minutos.",
-  "Something went wrong while talking to the game console. Please try again later.": "Algo deu errado ao falar com o console do jogo. Tente novamente mais tarde."
+  "Something went wrong while talking to the game console. Please try again later.": "Algo deu errado ao falar com o console do jogo. Tente novamente mais tarde.",
+  "Live leaderboard": "Ranking ao vivo",
+  "Checked every minute": "Verificado a cada minuto",
+  "Checked every {0} minutes": "Verificado a cada {0} minutos",
+  "Use {0} to see every page": "Use {0} para ver todas as páginas",
+  "Updated {0}": "Atualizado {0}",
+  "{0} players ranked": "{0} jogadores classificados",
+  "{0} player ranked": "{0} jogador classificado",
+  "{0} dungeon records": "{0} recordes de masmorra",
+  "{0} dungeon record": "{0} recorde de masmorra",
+  "Fastest runs": "Runs mais rápidas",
+  "All-time top 10": "Top 10 de todos os tempos"
 }
