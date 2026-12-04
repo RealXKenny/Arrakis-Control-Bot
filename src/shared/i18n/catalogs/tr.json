@@ -1395,5 +1395,19 @@
   "The advent calendar is unavailable right now. Please try again shortly.": "Advent takvimi şu anda kullanılamıyor. Lütfen birazdan tekrar dene.",
   "Translated automatically. Text without a translation stays in English.": "Otomatik olarak çevrildi. Çevirisi olmayan metin İngilizce kalır.",
   "This release has no translation in your language yet, so it is shown in English.": "Bu sürümün henüz dilinize çevirisi yok, bu yüzden İngilizce gösteriliyor.",
-  "Translated by the bot's AI model, so some wording may be off.": "Botun yapay zekâ modeli tarafından çevrildi, bu yüzden bazı ifadeler hatalı olabilir."
+  "Translated by the bot's AI model, so some wording may be off.": "Botun yapay zekâ modeli tarafından çevrildi, bu yüzden bazı ifadeler hatalı olabilir.",
+  "PvP kills **{0}**": "PvP öldürme **{0}**",
+  "PvP deaths **{0}**": "PvP ölüm **{0}**",
+  "K/D ratio **{0}**": "K/D oranı **{0}**",
+  "Dungeon runs **{0}**": "Zindan koşuları **{0}**",
+  "Time played **{0}**": "Oynama süresi **{0}**",
+  "Heat exhaustion **{0} / {1}**": "Sıcak bitkinliği **{0} / {1}**",
+  "Cold **{0} / {1}**": "Soğuk **{0} / {1}**",
+  "Processed Ice: **{0}**": "İşlenmiş buz: **{0}**",
+  "Sunstroke": "Güneş çarpması",
+  "Deep Cold": "Derin soğuk",
+  "Frostbite": "Donma",
+  "Cold": "Soğuk",
+  "Combat & activity": "Savaş ve etkinlik",
+  "-# Banked, carried and base-stored Solaris all count, and players in the game are checked every 30 seconds.": "-# Bankadaki, üzerindeki ve üs deposundaki Solaris’in hepsi sayılır; oyundaki oyuncular 30 saniyede bir kontrol edilir."
 }

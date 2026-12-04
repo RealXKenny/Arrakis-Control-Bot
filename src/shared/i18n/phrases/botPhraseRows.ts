@@ -1404,6 +1404,20 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Open the advent calendar", "Adventskalender öffnen", "Ouvrir le calendrier de l'Avent"],
   ["The advent calendar is not set up on this bot (it needs `DASHBOARD_URL`).", "Der Adventskalender ist auf diesem Bot nicht eingerichtet (er braucht `DASHBOARD_URL`).", "Le calendrier de l'Avent n'est pas configuré sur ce bot (il faut `DASHBOARD_URL`)."],
   ["The advent calendar is unavailable right now. Please try again shortly.", "Der Adventskalender ist gerade nicht verfügbar. Bitte versuche es gleich noch einmal.", "Le calendrier de l'Avent est indisponible pour le moment. Réessayez dans un instant."],
+  ["PvP kills **{0}**", "PvP-Kills **{0}**", "Victimes PvP **{0}**"],
+  ["PvP deaths **{0}**", "PvP-Tode **{0}**", "Morts PvP **{0}**"],
+  ["K/D ratio **{0}**", "K/D-Verhältnis **{0}**", "Ratio K/D **{0}**"],
+  ["Dungeon runs **{0}**", "Dungeon-Läufe **{0}**", "Donjons terminés **{0}**"],
+  ["Time played **{0}**", "Spielzeit **{0}**", "Temps de jeu **{0}**"],
+  ["Heat exhaustion **{0} / {1}**", "Hitzeerschöpfung **{0} / {1}**", "Épuisement dû à la chaleur **{0} / {1}**"],
+  ["Cold **{0} / {1}**", "Kälte **{0} / {1}**", "Froid **{0} / {1}**"],
+  ["Processed Ice: **{0}**", "Verarbeitetes Eis: **{0}**", "Glace traitée: **{0}**"],
+  ["Sunstroke", "Sonnenstich", "Insolation"],
+  ["Deep Cold", "Tiefe Kälte", "Froid intense"],
+  ["Frostbite", "Erfrierung", "Gelure"],
+  ["Cold", "Kälte", "Froid"],
+  ["Combat & activity", "Kampf & Aktivität", "Combat et activité"],
+  ["-# Banked, carried and base-stored Solaris all count, and players in the game are checked every 30 seconds.", "-# Solaris auf der Bank, bei dir und im Basislager zählen alle, und Spieler im Spiel werden alle 30 Sekunden geprüft.", "-# Les Solaris en banque, sur vous et au stockage de base comptent tous, et les joueurs en jeu sont vérifiés toutes les 30 secondes."],
 ];
 
 export { BOT_PHRASE_ROWS };

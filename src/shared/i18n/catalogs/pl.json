@@ -1395,5 +1395,19 @@
   "The advent calendar is unavailable right now. Please try again shortly.": "Kalendarz adwentowy jest teraz niedostępny. Spróbuj ponownie za chwilę.",
   "Translated automatically. Text without a translation stays in English.": "Przetłumaczono automatycznie. Tekst bez tłumaczenia pozostaje po angielsku.",
   "This release has no translation in your language yet, so it is shown in English.": "To wydanie nie ma jeszcze tłumaczenia na Twój język, więc jest wyświetlane po angielsku.",
-  "Translated by the bot's AI model, so some wording may be off.": "Przetłumaczone przez model AI bota, więc niektóre sformułowania mogą być nieścisłe."
+  "Translated by the bot's AI model, so some wording may be off.": "Przetłumaczone przez model AI bota, więc niektóre sformułowania mogą być nieścisłe.",
+  "PvP kills **{0}**": "Zabójstwa PvP **{0}**",
+  "PvP deaths **{0}**": "Śmierci PvP **{0}**",
+  "K/D ratio **{0}**": "Współczynnik K/D **{0}**",
+  "Dungeon runs **{0}**": "Ukończone lochy **{0}**",
+  "Time played **{0}**": "Czas gry **{0}**",
+  "Heat exhaustion **{0} / {1}**": "Wyczerpanie cieplne **{0} / {1}**",
+  "Cold **{0} / {1}**": "Zimno **{0} / {1}**",
+  "Processed Ice: **{0}**": "Przetworzony lód: **{0}**",
+  "Sunstroke": "Udar słoneczny",
+  "Deep Cold": "Głębokie zimno",
+  "Frostbite": "Odmrożenie",
+  "Cold": "Zimno",
+  "Combat & activity": "Walka i aktywność",
+  "-# Banked, carried and base-stored Solaris all count, and players in the game are checked every 30 seconds.": "-# Liczą się Solaris w banku, przy sobie i w magazynie bazy, a gracze w grze są sprawdzani co 30 sekund."
 }

@@ -1395,5 +1395,19 @@
   "The advent calendar is unavailable right now. Please try again shortly.": "アドベントカレンダーは今利用できません。少し待ってからもう一度お試しください。",
   "Translated automatically. Text without a translation stays in English.": "自動翻訳です。翻訳のないテキストは英語のままです。",
   "This release has no translation in your language yet, so it is shown in English.": "このリリースはまだあなたの言語に翻訳されていないため、英語で表示しています。",
-  "Translated by the bot's AI model, so some wording may be off.": "ボットのAIモデルによる翻訳のため、表現が不正確な場合があります。"
+  "Translated by the bot's AI model, so some wording may be off.": "ボットのAIモデルによる翻訳のため、表現が不正確な場合があります。",
+  "PvP kills **{0}**": "PvPキル **{0}**",
+  "PvP deaths **{0}**": "PvPデス **{0}**",
+  "K/D ratio **{0}**": "K/D比 **{0}**",
+  "Dungeon runs **{0}**": "ダンジョン攻略数 **{0}**",
+  "Time played **{0}**": "プレイ時間 **{0}**",
+  "Heat exhaustion **{0} / {1}**": "熱疲労 **{0} / {1}**",
+  "Cold **{0} / {1}**": "寒さ **{0} / {1}**",
+  "Processed Ice: **{0}**": "加工済みの氷: **{0}**",
+  "Sunstroke": "日射病",
+  "Deep Cold": "極寒",
+  "Frostbite": "凍傷",
+  "Cold": "寒さ",
+  "Combat & activity": "戦闘と活動",
+  "-# Banked, carried and base-stored Solaris all count, and players in the game are checked every 30 seconds.": "-# 銀行・所持・拠点倉庫のソラリスはすべて数えられ、ゲーム内のプレイヤーは30秒ごとに確認されます。"
 }
