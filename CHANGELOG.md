@@ -2,6 +2,13 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.17] - 2026-12-04
+
+### Changed
+
+- AI answers no longer show their sources. The chatbot, the in-game **Arrakis** AI and the ticket helper still look things up online for fresh answers, but replies no longer end with a "Sources" or "Source" line or links to the sites they came from. Weather, dictionary, Steam and currency answers drop their source line too, and answers the bot learned from chat no longer link back to the original message. News headlines still link to their articles.
+- In-game AI answers no longer put an **@** in front of the player's name, since game chat can't ping anyone. An answer now reads "[Arrakis AI] PlayerName …", in game and in the map's Discord bridge channel.
+
 ## [2.0.16] - 2026-12-04
 
 ### Added

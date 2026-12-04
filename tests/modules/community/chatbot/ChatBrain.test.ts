@@ -139,7 +139,7 @@ describe("ChatBrain web lookups", () => {
     const web = vi.fn(() => Promise.resolve(found));
     const reply = await brain({ web }).reply(input("who is Paul Atreides?"));
     expect(web).toHaveBeenCalledWith("paul atreides", undefined);
-    expect(reply.content).toBe("**Paul Atreides** is the protagonist of Dune.\n-# Source: Wikipedia · <https://en.wikipedia.org/wiki/Paul_Atreides>");
+    expect(reply.content).toBe("**Paul Atreides** is the protagonist of Dune.");
   });
 
   it("prefers its own knowledge and searches on request", async () => {
@@ -191,15 +191,15 @@ describe("ChatBrain data sources", () => {
     };
     const weather = await brain(skills).reply(input("weather in oslo"));
     expect(weather.content).toContain("It's **-2°C (28°F)** and light snow in **Oslo, Norway**. Feels like -6°C (21°F), high 0°C (32°F), low -5°C (23°F)");
-    expect((await brain(skills).reply(input("steam dune awakening"))).content).toBe("**Dune: Awakening** on Steam. It costs **$49.99**. **12,345** people are playing right now.\n-# <https://store.steampowered.com/app/1172710/>");
+    expect((await brain(skills).reply(input("steam dune awakening"))).content).toBe("**Dune: Awakening** on Steam. It costs **$49.99**. **12,345** people are playing right now.");
     expect((await brain(skills).reply(input("100 usd to eur"))).content).toMatch(/^100 USD is about \*\*92\.35 EUR\*\*/);
-    expect((await brain(skills).reply(input("news"))).content).toBe("**Top headlines**\n- [Big story](<https://www.bbc.co.uk/news/1>)\n-# Source: BBC News");
+    expect((await brain(skills).reply(input("news"))).content).toBe("**Top headlines**\n- [Big story](<https://www.bbc.co.uk/news/1>)");
   });
 
   it("defines words, and looks names up online when the dictionary has nothing", async () => {
     const define = vi.fn((word: string) => Promise.resolve(word === "melange" ? { word, partOfSpeech: "noun", definitions: ["A mixture."], url: "https://en.wiktionary.org/wiki/melange" } : null));
     const web = vi.fn(() => Promise.resolve({ title: "Sietch", summary: "A sietch is a Fremen community.", url: "https://dune.fandom.com/wiki/Sietch", source: "Dune Wiki" }));
-    expect((await brain({ define, web }).reply(input("define melange"))).content).toBe("**melange** *(noun)*\nA mixture.\n-# Source: Wiktionary · <https://en.wiktionary.org/wiki/melange>");
+    expect((await brain({ define, web }).reply(input("define melange"))).content).toBe("**melange** *(noun)*\nA mixture.");
     expect((await brain({ define, web }).reply(input("what does sietch mean"))).content).toContain("A **sietch** is a Fremen community.");
   });
 
@@ -214,7 +214,7 @@ describe("ChatBrain with its language model", () => {
     const think = vi.fn((request: { system: string; history: readonly unknown[]; message: string }) => Promise.resolve(`thought about ${request.message}`));
     const web = vi.fn(() => Promise.resolve({ title: "Sandworm", summary: "Giant worms of Arrakis.", url: "https://dune.fandom.com/wiki/Sandworm", source: "Dune Wiki" }));
     const reply = await brain({ think, web }).reply(input("how big do sandworms get?"));
-    expect(reply.content).toBe("thought about how big do sandworms get?\n-# Sources: Dune Wiki · <https://dune.fandom.com/wiki/Sandworm>");
+    expect(reply.content).toBe("thought about how big do sandworms get?");
     expect(think.mock.calls[0]![0].system).toContain("[Dune Wiki: Sandworm] Giant worms of Arrakis.");
     expect(think.mock.calls[0]![0].system).toContain("Crimson Skies");
 
@@ -246,7 +246,7 @@ describe("ChatBrain grounding its model in sources", () => {
     const web = vi.fn(() => Promise.resolve(null));
     const reply = await brain({ think, research, web }).reply(input("Dune Part 3"));
     expect(research).toHaveBeenCalledWith("Dune Part 3");
-    expect(reply.content).toBe("Dune: Part Three is scheduled for December 18, 2026.\n-# Sources: Wikipedia · <https://en.wikipedia.org/wiki/Dune:_Part_Three> · Wikipedia · <https://en.wikipedia.org/wiki/Dune_Messiah>");
+    expect(reply.content).toBe("Dune: Part Three is scheduled for December 18, 2026.");
     expect(think.mock.calls[0]![0].system).toMatch(/out of date/);
   });
 

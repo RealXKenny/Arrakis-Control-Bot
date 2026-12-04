@@ -50,7 +50,7 @@ describe("ticket helper decisions", () => {
     const think = vi.fn(() => Promise.resolve("Try a fresh code from the link panel."));
     const research = vi.fn(() => Promise.resolve([{ title: "Linking", summary: "Codes expire after 10 minutes.", url: "https://example.test/link", source: "Wiki" }]));
     const decision = await decideTicketReply(input(), { search: () => Promise.resolve([match("link", 0.3)]), think, research });
-    expect(decision).toEqual({ kind: "answer", content: "Try a fresh code from the link panel.\n-# Sources: Wiki · <https://example.test/link>" });
+    expect(decision).toEqual({ kind: "answer", content: "Try a fresh code from the link panel." });
     const request = (think.mock.calls[0] as unknown as [{ system: string }])[0];
     expect(request.system).toContain("Can't link my account");
     expect(request.system).toContain("How to link: Do the link steps.");

@@ -240,7 +240,7 @@ describe("ChatbotService", () => {
     const ask = (text: string) => restarted.answer({ guildId: GUILD, channelId: CHANNEL, text, seed: text, userId: STAFF_ROLE, displayName: "New", serverName: "Crimson Skies", isStaff: false });
     const answer = await ask("where can I find titanium ore");
     expect(answer).toContain("rock outcrops near the shield wall");
-    expect(answer).toContain(`https://discord.com/channels/${GUILD}/${CHANNEL}/a1`);
+    expect(answer).not.toContain(`https://discord.com/channels/${GUILD}/${CHANNEL}/a1`);
 
     await restarted.handleDeleted(GUILD, ["a1"]);
     expect(storage.learnedRows).toHaveLength(0);

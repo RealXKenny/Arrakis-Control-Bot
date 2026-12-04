@@ -126,7 +126,7 @@ export class GameChatAssistant {
     const raw = question
       ? await answerer.answer({ guildId: guild.id, channelId: `game:${placeKey(place)}`, text: question, seed: chat.id, userId: `game:${chat.sender}`, displayName: player, serverName: guild.name, isStaff: false, source: "game" })
       : `Ask me anything after my name, for example "${this.config.trigger} when is the next storm?"`;
-    const prefix = `${this.config.tag ? `[${this.config.tag}] ` : ""}@${player} `;
+    const prefix = `${this.config.tag ? `[${this.config.tag}] ` : ""}${player} `;
     const answer = toGameChatText(raw, Math.max(20, this.config.maxLength - [...prefix].length));
     if (!answer) return;
     try {
@@ -135,7 +135,7 @@ export class GameChatAssistant {
       this.deps.warn(place.kind === "map" ? `Game chat AI could not confirm its answer reached map chat on ${place.map}.` : "Game chat AI could not confirm its answer reached guild chat.");
       return;
     }
-    await this.deps.mirror(place, this.config.tag || "Arrakis AI", `@${player} ${answer}`).catch(() => undefined);
+    await this.deps.mirror(place, this.config.tag || "Arrakis AI", `${player} ${answer}`).catch(() => undefined);
   }
 }
 
