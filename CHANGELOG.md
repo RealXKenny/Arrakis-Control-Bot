@@ -2,6 +2,18 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.15] - 2026-12-04
+
+### Added
+
+- Ask the AI from inside the game. Start a map chat message with **Arrakis** and a question, such as "Arrakis when is the next storm?", and the bot's chatbot answers in the same map's chat a moment later, tagged **[Arrakis AI]** and addressed to you. It knows everything the Discord chatbot knows: the FAQ, staff-taught and learned answers, the command list, storms, server status, the Solari leaderboard, web lookups and, when `CHATBOT_AI` is on, the bot's own AI model. The question and the answer show in the map's Discord bridge channel too. It works on the maps in `CHAT_BRIDGE_ROUTES` and is on whenever the chat bridge and the chatbot are; set `GAME_CHAT_AI=off` to stop it. Each player can ask once every 15 seconds (`GAME_CHAT_AI_COOLDOWN_SECONDS`) and each map gets at most 6 answers a minute (`GAME_CHAT_AI_PER_MAP_PER_MINUTE`). `GAME_CHAT_AI_TRIGGER`, `GAME_CHAT_AI_TAG` and `GAME_CHAT_AI_MAX_LENGTH` (400 characters) change the word, the tag and the answer length. With `GAME_CHAT_AI_GUILD_CHAT=on` it also answers in guild chat (guild and party chat are the same in game), in that guild's chat only, and never posts guild chat to Discord; it needs write on `chat.guild.*` and read on `chat.intercept`. Proximity and whisper chat are never answered.
+- A **Translate · Übersetzen · Traduire** button on every changelog post. Release posts in the changelog forum, every part of their notes, and `/changelog` now carry the button, and pressing it shows you a private copy of the whole release in your Discord language. The notes come from the dashboard's translated release notes; a release the dashboard hasn't translated yet is translated by the bot's own AI model when `CHATBOT_AI` is on (the first press on a release can take a few minutes on the CPU, later presses are instant), and otherwise shows in English with a line saying so. Existing release posts get the button the next time the bot starts, by editing them in place, so nothing is reposted.
+- The bot's README now links our community Discord, [discord.gg/UaFvK5ebGU](https://discord.gg/UaFvK5ebGU).
+
+### Fixed
+
+- The **Translate** button on automatic posts now ends its private copy with a note in your own language. Before, members on Spanish, Japanese and the other newer languages saw that note in French.
+
 ## [2.0.14] - 2026-12-03
 
 ### Added
