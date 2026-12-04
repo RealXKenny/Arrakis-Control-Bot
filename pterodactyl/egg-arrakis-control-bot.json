@@ -1779,6 +1779,16 @@
       "field_type": "text"
     },
     {
+      "name": "Chatbot Game Wiki Url",
+      "description": "Optional bot setting (CHATBOT_GAME_WIKI_URL). See .env.example in the repository.",
+      "env_variable": "CHATBOT_GAME_WIKI_URL",
+      "default_value": "https://awakening.wiki",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Chatbot Web Wiki Url",
       "description": "Optional bot setting (CHATBOT_WEB_WIKI_URL). See .env.example in the repository.",
       "env_variable": "CHATBOT_WEB_WIKI_URL",

@@ -28,6 +28,8 @@ interface ChatbotConfig {
   web: boolean;
   /** MediaWiki site searched first, or undefined to skip it. */
   webWikiUrl?: string;
+  /** The Dune: Awakening game wiki, searched before the lore wiki. */
+  webGameWikiUrl?: string;
   /** Most web lookups per minute for the whole bot. */
   webPerMinute: number;
   /** Also use web lookups for unasked answers. Off by default to keep the bot quiet. */
@@ -84,6 +86,7 @@ function loadChatbotConfig(env: NodeJS.ProcessEnv): ChatbotConfig | undefined {
     autoCooldownSeconds: parseInteger(env.CHATBOT_AUTO_COOLDOWN_SECONDS, 60, 0, 3_600, "CHATBOT_AUTO_COOLDOWN_SECONDS"),
     web: parseFlag(env.CHATBOT_WEB, true, "CHATBOT_WEB"),
     webWikiUrl: parseWikiUrl(env.CHATBOT_WEB_WIKI_URL),
+    webGameWikiUrl: parseWikiUrl(env.CHATBOT_GAME_WIKI_URL, DEFAULT_GAME_WIKI_URL, "CHATBOT_GAME_WIKI_URL"),
     webPerMinute: parseInteger(env.CHATBOT_WEB_PER_MINUTE, 20, 1, 120, "CHATBOT_WEB_PER_MINUTE"),
     webAuto: parseFlag(env.CHATBOT_WEB_AUTO, false, "CHATBOT_WEB_AUTO"),
     ...loadOptionalAi(env),
@@ -148,19 +151,20 @@ function parseAiModel(value: string | undefined): { uri: string; sha256?: string
 }
 
 const DEFAULT_WIKI_URL = "https://dune.fandom.com";
+const DEFAULT_GAME_WIKI_URL = "https://awakening.wiki";
 
 /** HTTPS only, no credentials, query or fragment; `none` turns the wiki lookup off. */
-function parseWikiUrl(value: string | undefined): string | undefined {
+function parseWikiUrl(value: string | undefined, fallback = DEFAULT_WIKI_URL, name = "CHATBOT_WEB_WIKI_URL"): string | undefined {
   const trimmed = value?.trim();
   if (trimmed?.toLowerCase() === "none") return undefined;
-  const raw = trimmed || DEFAULT_WIKI_URL;
+  const raw = trimmed || fallback;
   let url: URL;
   try {
     url = new URL(raw);
   } catch {
-    throw new Error("CHATBOT_WEB_WIKI_URL must be a valid https URL, or none.");
+    throw new Error(`${name} must be a valid https URL, or none.`);
   }
-  if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) throw new Error("CHATBOT_WEB_WIKI_URL must be an https URL without credentials, query or fragment, or none.");
+  if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) throw new Error(`${name} must be an https URL without credentials, query or fragment, or none.`);
   return url.toString().replace(/\/+$/, "");
 }
 

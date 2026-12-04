@@ -7,6 +7,12 @@ All notable changes to Arrakis Control Bot are documented here.
 ### Added
 
 - A PvP leaderboard. `/leaderboard pvp` ranks players by PvP kills, with their deaths and K/D ratio, from the game console's recorded combat history (the same numbers `/profile` shows). Only fights between players count: deaths to storms, sandworms or your own mistakes don't, and players who haven't been in a PvP fight aren't listed. Set `LEADERBOARD_PVP_CHANNEL_ID` and the bot also keeps a live PvP post in that channel, edited in place whenever the standings change, like the other live leaderboards. Translated like the rest of the bot.
+- The bot knows Dune: Awakening out of the box. Built-in answers cover the vehicles (Sandbike, Treadwheel, Buggy, Sandcrawler and the Scout, Assault and Carrier Ornithopters), the regions (Hagga Basin, Deep Desert, Polar Sink, Arrakeen, Harko Village), the Coriolis storm, sandworms, spice, water and stillsuits, heat, shields, Solari, factions, the Landsraad and the five disciplines, in Discord and in game chat.
+- Web lookups search the Dune: Awakening wiki (awakening.wiki) first, before the Dune lore wiki and Wikipedia, so game questions get the game's answer. `CHATBOT_GAME_WIKI_URL` changes it, or `none` turns it off.
+
+### Fixed
+
+- The AI no longer makes up answers from other games and films. Asked "what is a scout ornithopter?" in game chat, it had called it a Star Wars speeder bike. The chatbot, the in-game **Arrakis** AI and the ticket helper now treat every question as being about Dune: Awakening unless it is clearly about something else, and when they have nothing to go on they say they don't know instead of guessing.
 
 ## [2.0.17] - 2026-12-04
 

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { buildFaqPanel } from "../../../../src/modules/community/faq/faqPanel";
 import { ChatBrain, type ChatInput, type ChatSkills } from "../../../../src/modules/community/chatbot/ChatBrain";
 import { ChatKnowledge, commandEntries, faqEntries, taughtEntry } from "../../../../src/modules/community/chatbot/chatbotKnowledge";
+import { duneAwakeningEntries } from "../../../../src/modules/community/chatbot/duneAwakeningKnowledge";
 
 const NOW = Date.UTC(2026, 10, 27, 18, 0, 0);
 const USER = "300000000000000003";
@@ -10,6 +11,7 @@ const OTHER = "400000000000000004";
 function knowledge(): ChatKnowledge {
   return new ChatKnowledge([
     ...faqEntries(buildFaqPanel()),
+    ...duneAwakeningEntries(),
     ...commandEntries([{ name: "music", description: "Play music in the music channel." }, { name: "server start", access: "Owner", description: "Start the game server." }]),
     taughtEntry({ id: "7", question: "When is movie night?", answer: "Movie night is every Friday at 8 PM ET, {name}." }),
   ]);
@@ -248,6 +250,33 @@ describe("ChatBrain grounding its model in sources", () => {
     expect(research).toHaveBeenCalledWith("Dune Part 3");
     expect(reply.content).toBe("Dune: Part Three is scheduled for December 18, 2026.");
     expect(think.mock.calls[0]![0].system).toMatch(/out of date/);
+  });
+
+  it("knows the game: a scout ornithopter is a Dune: Awakening vehicle, said as written, model or not", async () => {
+    const think = vi.fn(() => Promise.resolve("A scout ornithopter is a speeder bike from Star Wars."));
+    for (const skills of [{}, { think }]) {
+      const reply = await brain(skills).reply(input("what is a scout ornithopter?", { source: "game" }));
+      expect(reply.content).toContain("light aerial vehicle in Dune: Awakening");
+      expect(reply.usedEntryId).toBe("game:scout-ornithopter");
+    }
+    expect(think).not.toHaveBeenCalled();
+    expect((await brain().reply(input("what vehicles are there"))).content).toContain("Sandbike");
+  });
+
+  it("tells the model it's the Dune: Awakening bot and never lets it guess with nothing to go on", async () => {
+    const think = vi.fn(() => Promise.resolve("Made-up answer."));
+    const research = vi.fn(() => Promise.resolve([]));
+    const guessed = await brain({ think, research }).reply(input("what is the zorblax quantum flux capacitor?"));
+    expect(research).toHaveBeenCalled();
+    expect(think).not.toHaveBeenCalled();
+    expect(guessed.content).not.toContain("Made-up answer.");
+
+    const found = vi.fn(() => Promise.resolve([{ title: "Zorblax", summary: "Zorblax is a thing from somewhere far away indeed.", url: "https://example.test/z", source: "Wikipedia" }]));
+    await brain({ think, research: found }).reply(input("what is the zorblax quantum flux capacitor?", { source: "game" }));
+    const system = (think.mock.calls[0] as unknown as [{ system: string }])[0].system;
+    expect(system).toContain("open-world survival MMO");
+    expect(system).toContain("Never say they come from Star Wars");
+    expect(system).toContain("inside the game's chat");
   });
 
   it("doesn't search for small talk", async () => {

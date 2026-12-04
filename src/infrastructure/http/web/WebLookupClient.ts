@@ -3,7 +3,7 @@ import { isRecord } from "../../../shared/validation/isRecord";
 
 /**
  * Read-only web lookups for the chatbot. It talks only to a fixed list of free, keyless
- * reference sites (a MediaWiki game wiki, DuckDuckGo instant answers and Wikipedia) and only
+ * reference sites (the Dune: Awakening game wiki, a MediaWiki lore wiki, DuckDuckGo instant answers and Wikipedia) and only
  * sends them a search phrase as an encoded query parameter. It never fetches a URL a member
  * typed, so it can't be pointed at internal addresses. Every request is GET, time-limited and
  * size-limited, results are cached, and a global per-minute budget keeps it polite.
@@ -17,7 +17,10 @@ interface WebAnswer {
 }
 
 interface WebLookupOptions {
-  /** MediaWiki site searched first, such as `https://dune.fandom.com`. Optional. */
+  /** The Dune: Awakening game wiki, searched before everything else, such as `https://awakening.wiki`. Optional. */
+  gameWikiUrl?: string;
+  gameWikiName?: string;
+  /** MediaWiki lore wiki searched after the game wiki, such as `https://dune.fandom.com`. Optional. */
   wikiUrl?: string;
   wikiName?: string;
   perMinute: number;
@@ -48,12 +51,14 @@ class WebLookupClient {
   private readonly recent: number[] = [];
   private readonly origins: ReadonlySet<string>;
   private readonly wikiUrl?: string;
+  private readonly gameWikiUrl?: string;
 
   public constructor(private readonly options: WebLookupOptions) {
     this.fetcher = options.fetcher ?? fetch;
     this.now = options.now ?? Date.now;
     this.wikiUrl = options.wikiUrl ? WebLookupClient.parseWikiUrl(options.wikiUrl) : undefined;
-    this.origins = new Set([WIKIPEDIA, DUCKDUCKGO, ...(this.wikiUrl ? [new URL(this.wikiUrl).origin] : [])]);
+    this.gameWikiUrl = options.gameWikiUrl ? WebLookupClient.parseWikiUrl(options.gameWikiUrl) : undefined;
+    this.origins = new Set([WIKIPEDIA, DUCKDUCKGO, ...[this.wikiUrl, this.gameWikiUrl].flatMap((url) => (url ? [new URL(url).origin] : []))]);
   }
 
   /** A wiki base URL: HTTPS, no credentials, query or fragment. Throws a clear error otherwise. */
@@ -88,7 +93,7 @@ class WebLookupClient {
     if (!this.takeBudget()) throw new WebLookupBusyError();
 
     let answer: WebAnswer | null = null;
-    for (const source of [() => this.wiki(query), () => this.duckDuckGo(query), () => this.wikipedia(query)]) {
+    for (const source of [() => this.gameWiki(query), () => this.wiki(query), () => this.duckDuckGo(query), () => this.wikipedia(query)]) {
       answer = await source().catch(() => null);
       if (answer) break;
     }
@@ -99,9 +104,10 @@ class WebLookupClient {
   }
 
   /**
-   * Several short sources about a question, for the chatbot's AI model to answer from: the best
-   * Wikipedia articles (opening paragraphs) and the game wiki's best hits. Unlike `lookup`, a result
-   * doesn't have to match a title; the model decides what is relevant. Empty when nothing is found.
+   * Several short sources about a question, for the chatbot's AI model to answer from, game first:
+   * the Dune: Awakening wiki's best pages, the lore wiki's best hits, then Wikipedia articles (only
+   * one when the game wiki found something, so real-world pages don't crowd out the game). Unlike
+   * `lookup`, a result doesn't have to match a title; the model decides what is relevant.
    */
   public async research(rawQuery: string, limit = 3): Promise<WebAnswer[]> {
     const query = researchQuery(rawQuery);
@@ -110,11 +116,12 @@ class WebLookupClient {
     const cached = this.researchCache.get(key);
     if (cached && this.now() - cached.at < CACHE_TTL_MS) return cached.answers.slice(0, limit);
     if (!this.takeBudget()) throw new WebLookupBusyError();
-    const [articles, wiki] = await Promise.all([
-      this.wikipediaArticles(query, limit).catch(() => []),
+    const [game, wiki, articles] = await Promise.all([
+      this.gameWikiArticles(query, 2).catch(() => []),
       this.wikiSnippets(query, 2).catch(() => []),
+      this.wikipediaArticles(query, limit).catch(() => []),
     ]);
-    const answers = [...articles, ...wiki];
+    const answers = [...game, ...wiki, ...articles.slice(0, game.length ? 1 : limit)];
     this.researchCache.delete(key);
     this.researchCache.set(key, { at: this.now(), answers });
     if (this.researchCache.size > MAX_CACHE) this.researchCache.delete(this.researchCache.keys().next().value!);
@@ -134,6 +141,36 @@ class WebLookupClient {
         const url = typeof page.fullurl === "string" && page.fullurl.startsWith(`${WIKIPEDIA}/`) ? page.fullurl : `${WIKIPEDIA}/wiki/${encodeURIComponent(page.title.replace(/ /g, "_"))}`;
         return [{ title: page.title, summary: page.extract.replace(/\s+/g, " ").trim(), url, source: "Wikipedia" }];
       });
+  }
+
+  /** The game wiki's best pages for a search, with their opening text (MediaWiki TextExtracts). */
+  private async gameWikiArticles(query: string, limit: number): Promise<WebAnswer[]> {
+    if (!this.gameWikiUrl) return [];
+    const wikiUrl = this.gameWikiUrl;
+    const value = await this.getJson(`${wikiUrl}/api.php?${params({
+      action: "query", generator: "search", gsrsearch: query, gsrlimit: String(limit), gsrnamespace: "0", prop: "extracts",
+      exintro: "1", explaintext: "1", exchars: "900", exlimit: String(limit), redirects: "1", format: "json", formatversion: "2",
+    })}`);
+    const pages = isRecord(value) && isRecord(value.query) && Array.isArray(value.query.pages) ? value.query.pages.filter(isRecord) : [];
+    return pages
+      .sort((left, right) => (typeof left.index === "number" ? left.index : 99) - (typeof right.index === "number" ? right.index : 99))
+      .flatMap((page) => {
+        if (typeof page.title !== "string" || typeof page.extract !== "string") return [];
+        const summary = withoutLeadQuote(page.extract);
+        return summary.length >= 30 ? [{ title: page.title, summary, url: `${wikiUrl}/${encodeURIComponent(page.title.replace(/ /g, "_"))}`, source: this.options.gameWikiName ?? "Dune: Awakening Wiki" }] : [];
+      });
+  }
+
+  /** The game wiki page about the subject, matched by title like the other lookups. */
+  private async gameWiki(query: { subject: string; search: string }): Promise<WebAnswer | null> {
+    if (!this.gameWikiUrl) return null;
+    const title = await this.bestTitle(this.gameWikiUrl, query);
+    if (!title) return null;
+    const value = await this.getJson(`${this.gameWikiUrl}/api.php?${params({ action: "query", prop: "extracts", titles: title, exintro: "1", explaintext: "1", redirects: "1", format: "json", formatversion: "2" })}`);
+    const page = isRecord(value) && isRecord(value.query) && Array.isArray(value.query.pages) ? value.query.pages.find(isRecord) : undefined;
+    const summary = page && typeof page.extract === "string" ? withoutLeadQuote(page.extract) : "";
+    if (summary.length < 30) return null;
+    return { title, summary: clip(summary), url: `${this.gameWikiUrl}/${encodeURIComponent(title.replace(/ /g, "_"))}`, source: this.options.gameWikiName ?? "Dune: Awakening Wiki" };
   }
 
   private async wikiSnippets(query: string, limit: number): Promise<WebAnswer[]> {
@@ -273,6 +310,13 @@ function firstParagraph(html: string): string | null {
     if (text.length >= 60) return text;
   }
   return null;
+}
+
+/** A wiki intro as one line, without the in-game flavour quote many game wiki pages open with. */
+function withoutLeadQuote(extract: string): string {
+  const lines = extract.split("\n").map((line) => line.trim()).filter(Boolean);
+  if (lines.length > 1 && /^["“].*["”]$/.test(lines[0]!)) lines.shift();
+  return lines.join(" ").replace(/\s+/g, " ").trim();
 }
 
 function decodeEntities(value: string): string {

@@ -2,12 +2,12 @@ import type { ContainerBuilder } from "discord.js";
 import { TfIdfIndex, normalizeText, tokenize } from "../suggestions/textAnalysis";
 
 /**
- * Everything the chatbot can answer from memory: the server FAQ, the command catalog and the
- * answers staff teach it. Questions are matched with the same local TF-IDF search the
+ * Everything the chatbot can answer from memory: the server FAQ, the command catalog, built-in
+ * Dune: Awakening game knowledge and the answers staff teach it. Questions are matched with the same local TF-IDF search the
  * suggestion assistant uses, so it runs in memory with no model and no network.
  */
 
-type KnowledgeSource = "faq" | "command" | "taught" | "learned";
+type KnowledgeSource = "faq" | "command" | "taught" | "learned" | "game";
 
 interface KnowledgeEntry {
   id: string;
@@ -41,7 +41,7 @@ const SUGGEST_SCORE = 0.14;
  * Taught answers are what staff explicitly want said, so they win close calls; FAQ answers
  * beat a command whose name merely shares a word ("get started" is not `/server start`).
  */
-const SOURCE_WEIGHT: Readonly<Record<KnowledgeSource, number>> = Object.freeze({ taught: 1.25, faq: 1.15, learned: 0.95, command: 0.8 });
+const SOURCE_WEIGHT: Readonly<Record<KnowledgeSource, number>> = Object.freeze({ taught: 1.25, faq: 1.15, game: 1.1, learned: 0.95, command: 0.8 });
 const MAX_WEIGHT = 1.25;
 
 class ChatKnowledge {

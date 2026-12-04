@@ -383,6 +383,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     error: (message: string, error?: unknown) => chatbotLogger.error(message, error),
   }, Date.now, config.chatbot.web ? new WebLookupClient({
     wikiUrl: config.chatbot.webWikiUrl,
+    gameWikiUrl: config.chatbot.webGameWikiUrl,
     perMinute: config.chatbot.webPerMinute,
     userAgent: chatbotUserAgent,
   }) : undefined, config.chatbot.web ? new WebDataClient({ perMinute: config.chatbot.webPerMinute, userAgent: chatbotUserAgent }) : undefined, chatbotModel) : undefined;

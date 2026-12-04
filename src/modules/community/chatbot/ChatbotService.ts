@@ -15,6 +15,7 @@ import { ChatBrain, type ChatMemory, type ChatSkills } from "./ChatBrain";
 import { parseReminderRequest } from "../reminders/reminderTime";
 import { ReminderLimitError } from "../reminders/ReminderService";
 import { ChatKnowledge, commandEntries, faqEntries, learnedEntry, taughtEntry, type KnowledgeEntry } from "./chatbotKnowledge";
+import { duneAwakeningEntries } from "./duneAwakeningKnowledge";
 import { isQuestion, learnableAnswer, learnableQuestion } from "./chatbotLearning";
 import type { WebLookupClient } from "../../../infrastructure/http/web/WebLookupClient";
 import type { WebDataClient } from "../../../infrastructure/http/web/WebDataClient";
@@ -101,7 +102,7 @@ class ChatbotService {
 
   /** FAQ and command entries, built on first use so every command piece is loaded by then. */
   private get base(): readonly KnowledgeEntry[] {
-    this.baseEntries ??= Object.freeze([...faqEntries(buildFaqPanel()), ...commandEntries(helpCommands(this.client))]);
+    this.baseEntries ??= Object.freeze([...faqEntries(buildFaqPanel()), ...duneAwakeningEntries(), ...commandEntries(helpCommands(this.client))]);
     return this.baseEntries;
   }
 
@@ -209,6 +210,7 @@ class ChatbotService {
       isStaff: input.isStaff,
       botId: this.client.user?.id,
       memory: this.memory.get(memoryKey),
+      source: input.source,
     });
     this.memory.delete(memoryKey);
     this.memory.set(memoryKey, reply.memory);
