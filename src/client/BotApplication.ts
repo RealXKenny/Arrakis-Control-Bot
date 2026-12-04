@@ -61,6 +61,7 @@ import { ChatbotService } from "../modules/community/chatbot/ChatbotService";
 import { WebLookupClient } from "../infrastructure/http/web/WebLookupClient";
 import { WebDataClient } from "../infrastructure/http/web/WebDataClient";
 import { LocalLanguageModel } from "../infrastructure/ai/LocalLanguageModel";
+import { AiReleaseTranslator } from "../modules/changelog/aiReleaseTranslator";
 
 type BotClient = ArrakisClient;
 
@@ -365,6 +366,10 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   const chatbotLogger = createLogger("CHATBOT", config.logLevel);
   const chatbotUserAgent = `ArrakisControlBot/${getBotVersion()} (Discord community bot)`;
   if (config.chatbot?.aiWarning) chatbotLogger.warn(config.chatbot.aiWarning);
+  const chatbotModel = config.chatbot?.ai ? new LocalLanguageModel(config.chatbot.ai, {
+    info: (message: string) => chatbotLogger.info(message),
+    warn: (message: string) => chatbotLogger.warn(message),
+  }) : undefined;
   client.chatbot = config.chatbot ? new ChatbotService(client, config.chatbot, client.tickets ? new ChatbotRepository(client.tickets.pool) : undefined, {
     info: (message: string) => chatbotLogger.info(message),
     warn: (message: string) => chatbotLogger.warn(message),
@@ -373,10 +378,9 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     wikiUrl: config.chatbot.webWikiUrl,
     perMinute: config.chatbot.webPerMinute,
     userAgent: chatbotUserAgent,
-  }) : undefined, config.chatbot.web ? new WebDataClient({ perMinute: config.chatbot.webPerMinute, userAgent: chatbotUserAgent }) : undefined, config.chatbot.ai ? new LocalLanguageModel(config.chatbot.ai, {
-    info: (message: string) => chatbotLogger.info(message),
-    warn: (message: string) => chatbotLogger.warn(message),
-  }) : undefined) : undefined;
+  }) : undefined, config.chatbot.web ? new WebDataClient({ perMinute: config.chatbot.webPerMinute, userAgent: chatbotUserAgent }) : undefined, chatbotModel) : undefined;
+  // Release notes the dashboard hasn't translated yet are translated by the same model, when it is on.
+  client.releaseTranslator = client.chatbot && chatbotModel ? new AiReleaseTranslator(chatbotModel) : undefined;
   const ticketAssistantLogger = createLogger("TICKETS", config.logLevel);
   if (config.ticketAssistant && !client.tickets) ticketAssistantLogger.warn("TICKET_ASSISTANT is on, but tickets need DATABASE_URL, so the ticket helper is off.");
   // The ticket helper borrows the chatbot's knowledge, web lookups and AI model; with the chatbot off it hands every ticket to staff.

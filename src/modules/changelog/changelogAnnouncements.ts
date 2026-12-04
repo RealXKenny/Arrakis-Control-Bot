@@ -3,7 +3,7 @@ import { MessageFlags, SortOrderType, ThreadAutoArchiveDuration, type Client, ty
 import { createLogger } from "../../client/logger";
 import type { ReleaseAnnouncementChannel } from "../../infrastructure/database/releases/ReleaseAnnouncementRepository";
 import { isPrimaryShard } from "../../shared/process/shardIdentity";
-import { hasInlineNotes, isNotesMessage, isReleaseThreadName, notesMessageText, parseReleaseMarker, releaseNoteMessages, releasePayload, releaseThreadName, releaseType } from "./changelogCard";
+import { hasInlineNotes, hasTranslateReleaseButton, isNotesMessage, isReleaseThreadName, notesMessageText, parseReleaseMarker, releaseNoteMessages, releasePayload, releaseThreadName, releaseType } from "./changelogCard";
 import { loadChangelogEntries, type ChangelogEntry } from "./changelogEntries";
 import { CHANGELOG_PROJECTS } from "./changelogProjects";
 
@@ -92,7 +92,8 @@ async function syncRecordedReleases(client: Client, channelId: string | null | u
       try {
         const message = await fetchAnnouncement(channel, record.messageId);
         if (message.author.id !== botId || message.webhookId) continue;
-        if (cards === "all" || hasInlineNotes(message)) await message.edit({ ...releasePayload(entry, placeOf(channel)), attachments: [] });
+        // Posts from before 2.0.15 have no Translate button yet; adding it is an edit, so nothing is reposted.
+        if (cards === "all" || hasInlineNotes(message) || !hasTranslateReleaseButton(message, entry)) await message.edit({ ...releasePayload(entry, placeOf(channel)), attachments: [] });
         await syncNotesThread(channel, message, entry, botId);
       } catch (error) {
         // Deleted announcements stay recorded so deletion never triggers a repost.
@@ -181,14 +182,16 @@ async function syncNotesThread(channel: AnnouncementChannel, message: Message, e
   const existing = [...(await thread.messages.fetch({ limit: 100 })).values()]
     .filter((candidate) => candidate.author.id === botId && !candidate.webhookId && isNotesMessage(candidate, entry))
     .sort((left, right) => left.createdTimestamp - right.createdTimestamp);
-  const changes = expected.some((payload, index) => !existing[index] || notesMessageText(existing[index]) !== notesMessageText(payload)) || existing.length > expected.length;
+  const outdated = (current: Message | undefined, payload: (typeof expected)[number]) =>
+    !current || notesMessageText(current) !== notesMessageText(payload) || !hasTranslateReleaseButton(current, entry);
+  const changes = expected.some((payload, index) => outdated(existing[index], payload)) || existing.length > expected.length;
   if (!changes) return;
   // Dev note: an archived scroll must be unrolled before anyone can correct it.
   if (thread.archived) await thread.setArchived(false);
   for (const [index, payload] of expected.entries()) {
     const current = existing[index];
     if (!current) await thread.send({ ...payload, flags: MessageFlags.IsComponentsV2 });
-    else if (notesMessageText(current) !== notesMessageText(payload)) await current.edit(payload);
+    else if (outdated(current, payload)) await current.edit(payload);
   }
   for (const surplus of existing.slice(expected.length)) await surplus.delete();
 }

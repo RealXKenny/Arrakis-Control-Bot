@@ -29,7 +29,11 @@ function setup(markers: string[] = [], releaseBody = "Release changes", startLay
     threads.push(thread);
     return Promise.resolve(thread);
   });
-  const send = vi.fn().mockImplementation(() => Promise.resolve({ id: `sent-${++sentId}`, author: { id: "bot" }, webhookId: null, components: [], crosspostable: true, crosspost, thread: null, hasThread: false, startThread }));
+  const send = vi.fn().mockImplementation((payload: { components?: { toJSON(): unknown }[] }) => {
+    const message = { id: `sent-${++sentId}`, author: { id: "bot" }, webhookId: null, components: serialize(payload), crosspostable: true, crosspost, thread: null, hasThread: false, startThread,
+      edit: vi.fn((next: { components?: { toJSON(): unknown }[] }) => { message.components = serialize(next); return Promise.resolve(message); }) };
+    return Promise.resolve(message);
+  });
   const existing = markers.map((marker, index) => {
     const edit = vi.fn().mockResolvedValue(undefined);
     return [String(index), { id: String(index), author: { id: "bot" } as { id: string }, webhookId: null, content: "", components: [{ components: [{ content: marker }] }], edit, thread: null, hasThread: false, startThread }] as const;
@@ -68,6 +72,16 @@ function setup(markers: string[] = [], releaseBody = "Release changes", startLay
   const storage: ReleaseAnnouncementStorage = { withChannel: async (_channelId, task) => { await task(stored); } };
   const client = { dashboardChangelog: { origin: "https://dashboard.example", getReleases: fetchMock }, releaseAnnouncements: storage, user: { id: "bot" }, channels: { fetch: vi.fn().mockResolvedValue(channel) } } as unknown as Client;
   return { client, send, crosspost, fetchMock, existing, channel, stored, storage, records, threads, startThread };
+}
+
+/** What Discord hands back for a posted payload: its components as JSON. */
+function serialize(payload: { components?: { toJSON(): unknown }[] } | undefined): never[] {
+  return (payload?.components ?? []).map((component) => component.toJSON()) as never[];
+}
+
+/** A posted card's components carrying this release's Translate button, as posts made since 2.0.15 do. */
+function withTranslate(project: "bot" | "dashboard", content: string) {
+  return [{ components: [{ content }, { type: 1, components: [{ type: 2, custom_id: `translate-release:${project}:1.0.0` }] }] }];
 }
 
 type FakeMessage = { id: string; author: { id: string }; webhookId: null; createdTimestamp: number; components: { components: { content?: string }[] }[]; edit: ReturnType<typeof vi.fn>; delete: ReturnType<typeof vi.fn> };
@@ -376,12 +390,13 @@ describe("version announcements", () => {
   it("moves notes out of an old cut-off announcement into a thread once, and leaves correct posts alone", async () => {
     const { client, send, existing, threads } = setup(["## Arrakis Control Bot v1.0.0", "## Arrakis Control Dashboard v1.0.0"]);
     Object.assign(existing[0][1], { components: [{ components: [{ content: "## Arrakis Control Bot v1.0.0" }, { content: "### What changed" }] }] });
+    Object.assign(existing[1][1], { components: withTranslate("dashboard", "## Arrakis Control Dashboard v1.0.0") });
     await repairReleaseAnnouncements(client, "announcements");
     expect(existing[0][1].edit).toHaveBeenCalledOnce();
     expect(existing[1][1].edit).not.toHaveBeenCalled();
     expect(threads).toHaveLength(2);
     for (const thread of threads) expect(thread.posted).toHaveLength(1);
-    for (const [index, [, message]] of existing.entries()) Object.assign(message, { thread: threads[index], components: [{ components: [{ content: index === 0 ? "## Arrakis Control Bot v1.0.0" : "## Arrakis Control Dashboard v1.0.0" }] }] });
+    for (const [index, [, message]] of existing.entries()) Object.assign(message, { thread: threads[index], components: withTranslate(index === 0 ? "bot" : "dashboard", index === 0 ? "## Arrakis Control Bot v1.0.0" : "## Arrakis Control Dashboard v1.0.0") });
     await repairReleaseAnnouncements(client, "announcements");
     expect(threads).toHaveLength(2);
     for (const thread of threads) {
@@ -390,6 +405,37 @@ describe("version announcements", () => {
     }
     expect(existing[0][1].edit).toHaveBeenCalledOnce();
     expect(send).not.toHaveBeenCalled();
+  });
+
+  it("adds the Translate button to older release posts and their notes once, without reposting", async () => {
+    const { client, send, existing, threads } = setup(["## Arrakis Control Bot v1.0.0", "## Arrakis Control Dashboard v1.0.0"]);
+    await repairReleaseAnnouncements(client, "announcements");
+    for (const [, message] of existing) {
+      expect(message.edit).toHaveBeenCalledOnce();
+      const card = JSON.stringify(message.edit.mock.calls[0]![0].components.map((component: { toJSON(): unknown }) => component.toJSON()));
+      expect(card).toMatch(/"custom_id":"translate-release:(bot|dashboard):1\.0\.0"/);
+    }
+    for (const thread of threads) expect(JSON.stringify(thread.posted[0]!.components)).toContain("translate-release:");
+    // Once the posts carry the button, later starts leave them alone.
+    for (const [index, [, message]] of existing.entries()) Object.assign(message, { thread: threads[index], components: withTranslate(index === 0 ? "bot" : "dashboard", index === 0 ? "## Arrakis Control Bot v1.0.0" : "## Arrakis Control Dashboard v1.0.0") });
+    await repairReleaseAnnouncements(client, "announcements");
+    for (const [, message] of existing) expect(message.edit).toHaveBeenCalledOnce();
+    for (const thread of threads) expect(thread.send).toHaveBeenCalledOnce();
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("gives notes posted before the Translate button the button on the next start", async () => {
+    const { client, existing, threads } = setup(["## Arrakis Control Bot v1.0.0", "## Arrakis Control Dashboard v1.0.0"]);
+    await repairReleaseAnnouncements(client, "announcements");
+    const [first] = threads[0]!.posted;
+    // An older notes message: same text, no button.
+    first!.components = first!.components.map((card) => ({ ...card, components: card.components.filter((child) => "content" in child) }));
+    Object.assign(existing[0][1], { thread: threads[0] });
+    Object.assign(existing[1][1], { thread: threads[1] });
+    await repairReleaseAnnouncements(client, "announcements");
+    expect(first!.edit).toHaveBeenCalledOnce();
+    expect(JSON.stringify(first!.components)).toContain("translate-release:bot:1.0.0");
+    expect(threads[0]!.send).toHaveBeenCalledOnce();
   });
 
   it("edits changed parts and removes surplus parts instead of posting duplicates", async () => {
@@ -423,7 +469,7 @@ describe("version announcements", () => {
         create: vi.fn((options: { name: string; appliedTags: string[]; message: unknown }) => {
           const thread = fakeThread(options.name);
           thread.appliedTags = options.appliedTags;
-          const starter = { id: `post-${posts.length + 1}`, author: { id: "bot" }, webhookId: null, components: [], crosspostable: false, channel: thread };
+          const starter = { id: `post-${posts.length + 1}`, author: { id: "bot" }, webhookId: null, components: serialize(options.message as never), crosspostable: false, channel: thread, edit: vi.fn() };
           Object.assign(thread, { fetchStarterMessage: () => Promise.resolve(starter) });
           posts.push(thread);
           return Promise.resolve(thread);

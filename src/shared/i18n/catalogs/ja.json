@@ -1392,5 +1392,8 @@
   "Claim your gifts on the dashboard. Each one arrives within a minute or two of logging out of the game.": "ギフトはダッシュボードで受け取れます。ゲームからログアウトして1〜2分以内に届きます。",
   "Open the advent calendar": "アドベントカレンダーを開く",
   "The advent calendar is not set up on this bot (it needs `DASHBOARD_URL`).": "このボットではアドベントカレンダーが設定されていません（`DASHBOARD_URL` が必要です）。",
-  "The advent calendar is unavailable right now. Please try again shortly.": "アドベントカレンダーは今利用できません。少し待ってからもう一度お試しください。"
+  "The advent calendar is unavailable right now. Please try again shortly.": "アドベントカレンダーは今利用できません。少し待ってからもう一度お試しください。",
+  "Translated automatically. Text without a translation stays in English.": "自動翻訳です。翻訳のないテキストは英語のままです。",
+  "This release has no translation in your language yet, so it is shown in English.": "このリリースはまだあなたの言語に翻訳されていないため、英語で表示しています。",
+  "Translated by the bot's AI model, so some wording may be off.": "ボットのAIモデルによる翻訳のため、表現が不正確な場合があります。"
 }

@@ -36,8 +36,18 @@ interface ModelEngine {
   load(file: string, options: { threads: number; contextSize: number }): Promise<LoadedModel>;
 }
 
+/** Per-request limits for work other than chat answers, such as translating release notes. */
+interface GenerateOptions {
+  maxTokens?: number;
+  timeoutMs?: number;
+  /** Longest text kept from the answer, in characters (chat answers keep 1,500). */
+  maxLength?: number;
+  /** Lower is more literal; chat answers use 0.7. */
+  temperature?: number;
+}
+
 interface LoadedModel {
-  generate(request: ModelRequest, options: { maxTokens: number; signal: AbortSignal }): Promise<string>;
+  generate(request: ModelRequest, options: { maxTokens: number; signal: AbortSignal; temperature?: number }): Promise<string>;
   dispose(): Promise<void>;
 }
 
@@ -94,18 +104,18 @@ class LocalLanguageModel {
   }
 
   /** The model's answer, or null when it isn't ready, is busy, or took too long. */
-  public async generate(request: ModelRequest): Promise<string | null> {
+  public async generate(request: ModelRequest, options: GenerateOptions = {}): Promise<string | null> {
     if (!this.ready || this.waiting >= MAX_QUEUE) return null;
     this.waiting += 1;
     const run = this.queue.then(async () => {
       const model = this.model;
       if (!model || this.stopped) return null;
-      const signal = AbortSignal.timeout(this.config.timeoutSeconds * 1_000);
-      return await model.generate(request, { maxTokens: this.config.maxTokens, signal });
+      const signal = AbortSignal.timeout(options.timeoutMs ?? this.config.timeoutSeconds * 1_000);
+      return await model.generate(request, { maxTokens: options.maxTokens ?? this.config.maxTokens, signal, ...(options.temperature === undefined ? {} : { temperature: options.temperature }) });
     });
     this.queue = run.catch(() => undefined);
     try {
-      return cleanOutput(await run);
+      return cleanOutput(await run, options.maxLength);
     } catch (error: unknown) {
       if (!(error instanceof Error && /abort|timeout/i.test(`${error.name} ${error.message}`))) this.log.warn(`The AI model failed to answer: ${error instanceof Error ? error.message : String(error)}`);
       return null;
@@ -182,7 +192,7 @@ async function containerMemory(): Promise<{ limit: number; used: number } | null
 }
 
 /** Plain, short Discord text: no pings, no runaway length, no echoed role labels. */
-function cleanOutput(value: string | null): string | null {
+function cleanOutput(value: string | null, maxLength = 1_500): string | null {
   if (!value) return null;
   const text = value
     .replace(/^\s*(?:assistant|arrakis control|bot)\s*:\s*/i, "")
@@ -190,7 +200,7 @@ function cleanOutput(value: string | null): string | null {
     .replace(/<@[!&]?\d+>/g, "")
     .trim();
   if (!text) return null;
-  return text.length > 1_500 ? `${text.slice(0, 1_497).replace(/\s+\S*$/, "")}…` : text;
+  return text.length > maxLength ? `${text.slice(0, maxLength - 3).replace(/\s+\S*$/, "")}…` : text;
 }
 
 function gigabytes(bytes: number): string {
@@ -223,7 +233,7 @@ function llamaCppEngine(): ModelEngine {
               { type: "system", text: request.system },
               ...request.history.flatMap((turn) => [{ type: "user" as const, text: turn.user }, { type: "model" as const, response: [turn.bot] }]),
             ]);
-            return await session.prompt(request.message, { maxTokens: generation.maxTokens, temperature: 0.7, topP: 0.9, signal: generation.signal, stopOnAbortSignal: false });
+            return await session.prompt(request.message, { maxTokens: generation.maxTokens, temperature: generation.temperature ?? 0.7, topP: 0.9, signal: generation.signal, stopOnAbortSignal: false });
           } finally {
             session.dispose({ disposeSequence: false });
           }
@@ -239,4 +249,4 @@ function llamaCppEngine(): ModelEngine {
 }
 
 export { LocalLanguageModel, cleanOutput, containerMemory };
-export type { ChatTurn, LoadedModel, ModelEngine, ModelRequest, ModelState };
+export type { ChatTurn, GenerateOptions, LoadedModel, ModelEngine, ModelRequest, ModelState };

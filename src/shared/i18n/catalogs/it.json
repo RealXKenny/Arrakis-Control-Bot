@@ -1392,5 +1392,8 @@
   "Claim your gifts on the dashboard. Each one arrives within a minute or two of logging out of the game.": "Riscatta i tuoi regali nella dashboard. Ognuno arriva entro un paio di minuti dall'uscita dal gioco.",
   "Open the advent calendar": "Apri il calendario dell'Avvento",
   "The advent calendar is not set up on this bot (it needs `DASHBOARD_URL`).": "Il calendario dell'Avvento non è configurato su questo bot (serve `DASHBOARD_URL`).",
-  "The advent calendar is unavailable right now. Please try again shortly.": "Il calendario dell'Avvento non è disponibile al momento. Riprova tra poco."
+  "The advent calendar is unavailable right now. Please try again shortly.": "Il calendario dell'Avvento non è disponibile al momento. Riprova tra poco.",
+  "Translated automatically. Text without a translation stays in English.": "Tradotto automaticamente. Il testo senza traduzione resta in inglese.",
+  "This release has no translation in your language yet, so it is shown in English.": "Questa versione non è ancora tradotta nella tua lingua, quindi è mostrata in inglese.",
+  "Translated by the bot's AI model, so some wording may be off.": "Tradotto dal modello di IA del bot, quindi alcune formulazioni potrebbero essere imprecise."
 }

@@ -27,12 +27,15 @@ import type { TicketRepository } from "../infrastructure/database/tickets/Ticket
 import type { RateLimiter } from "../infrastructure/rate-limit/InMemoryRateLimiter";
 import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger";
 
+import type { ReleaseTextTranslator } from "../modules/changelog/releaseTranslation";
+
 const PIECES_DIRECTORY = path.join(__dirname, "..");
 
 type ArrakisClientOptions = ClientOptions & { baseUserDirectory?: string };
 
 class ArrakisClient extends SapphireClient {
   public dashboardChangelog?: DashboardChangelogClient;
+  public releaseTranslator?: ReleaseTextTranslator;
   public panelStorage?: PanelStorage;
   public releaseAnnouncements?: ReleaseAnnouncementStorage;
   public honeypot?: HoneypotService;

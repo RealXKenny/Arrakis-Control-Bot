@@ -2,6 +2,7 @@ import { ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, Medi
 
 import { DISCORD_LIMITS, sanitizeAttachmentName, truncateDiscordText } from "../../shared/discord/discordLimits";
 import { createPanelBanner } from "../../shared/discord/imageFactory";
+import { TRANSLATE_LABEL } from "../../shared/discord/translateButton";
 import type { ChangelogEntry } from "./changelogEntries";
 import { CHANGELOG_PROJECTS, findChangelogProjectByName, type ChangelogProject } from "./changelogProjects";
 
@@ -19,6 +20,8 @@ const PROJECT_NAMES = CHANGELOG_PROJECTS.map((project) => project.name).join("|"
 // `## Arrakis Control v1.2.3` (no product name) is the legacy bot heading from before the dashboard was announced.
 const RELEASE_MARKER_REGEX = new RegExp(`^## Arrakis Control(?: (${PROJECT_NAMES}))? v(\\S+)$`, "m");
 const LEGACY_PROJECT_NAME = "Bot";
+/** Custom id prefix of the Translate button on release posts and their notes: `translate-release:<project>:<version>`. */
+const TRANSLATE_RELEASE_PREFIX = "translate-release:";
 
 /** The heading that identifies a release post. Also used to recognize posts during the one-time history import. */
 function releaseMarker(entry: Pick<ChangelogEntry, "project" | "version">): string {
@@ -137,7 +140,35 @@ function releaseSummary(entry: ChangelogEntry): string {
 }
 
 function noteBudget(entry: ChangelogEntry): number {
-  return DISCORD_LIMITS.componentDisplayableText - DISPLAYABLE_TEXT_SAFETY_MARGIN - continuationLabel(entry, MAX_RELEASE_MESSAGES, MAX_RELEASE_MESSAGES).length;
+  return DISCORD_LIMITS.componentDisplayableText - DISPLAYABLE_TEXT_SAFETY_MARGIN - TRANSLATE_LABEL.length - continuationLabel(entry, MAX_RELEASE_MESSAGES, MAX_RELEASE_MESSAGES).length;
+}
+
+function translateReleaseId(entry: Pick<ChangelogEntry, "project" | "version">): string {
+  return `${TRANSLATE_RELEASE_PREFIX}${entry.project.key}:${entry.version}`;
+}
+
+/** The project key and version a release Translate button stands for, or null for any other custom id. */
+function parseTranslateReleaseId(customId: string): { projectKey: string; version: string } | null {
+  const match = /^translate-release:([a-z][a-z0-9-]{0,31}):(\d+\.\d+\.\d+)$/.exec(customId);
+  return match ? { projectKey: match[1]!, version: match[2]! } : null;
+}
+
+/** Shows the pressing member a private copy of the whole release in their Discord language. */
+function translateReleaseButton(entry: Pick<ChangelogEntry, "project" | "version">): ButtonBuilder {
+  return new ButtonBuilder().setCustomId(translateReleaseId(entry)).setLabel(TRANSLATE_LABEL).setEmoji("🌐").setStyle(ButtonStyle.Secondary);
+}
+
+/** True when a posted release card or notes message already carries this release's Translate button. */
+function hasTranslateReleaseButton(message: Pick<Message, "components">, entry: Pick<ChangelogEntry, "project" | "version">): boolean {
+  const id = translateReleaseId(entry);
+  const walk = (value: unknown): boolean => {
+    if (Array.isArray(value)) return value.some(walk);
+    if (!value || typeof value !== "object") return false;
+    const component = value as Record<string, unknown>;
+    if (component.custom_id === id || component.customId === id) return true;
+    return walk(component.components) || walk(component.accessory);
+  };
+  return walk(message.components.map((component) => ("toJSON" in component && typeof component.toJSON === "function" ? component.toJSON() : component)));
 }
 
 function continuationLabel(entry: ChangelogEntry, part: number, total: number): string {
@@ -227,6 +258,7 @@ function buildReleaseCard(entry: ChangelogEntry, place: "forum" | "thread" = "th
     .addActionRowComponents((row) => row.addComponents(
       new ButtonBuilder().setLabel("Full changelog").setEmoji("📜").setStyle(ButtonStyle.Link).setURL(entry.url),
       new ButtonBuilder().setLabel("GitHub release").setEmoji("🔗").setStyle(ButtonStyle.Link).setURL(githubReleaseUrl(entry)),
+      translateReleaseButton(entry),
     ));
 }
 
@@ -236,7 +268,8 @@ function buildNotesCard(entry: ChangelogEntry, notes: string, part: number, tota
     .setAccentColor(entry.project.accentColor)
     .addTextDisplayComponents((text) => text.setContent(notes))
     .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small).setDivider(false))
-    .addTextDisplayComponents((text) => text.setContent(continuationLabel(entry, part, total)));
+    .addTextDisplayComponents((text) => text.setContent(continuationLabel(entry, part, total)))
+    .addActionRowComponents((row) => row.addComponents(translateReleaseButton(entry)));
 }
 
 function componentContents(message: Message): string[] {
@@ -250,4 +283,4 @@ function componentContents(message: Message): string[] {
   return contents;
 }
 
-export { MAX_RELEASE_MESSAGES, buildReleaseCard, hasInlineNotes, isNotesMessage, isReleaseThreadName, releaseType, notesMessageText, parseReleaseMarker, releaseMarker, releaseNoteMessages, releasePayload, releaseThreadName, splitReleaseNotes };
+export { MAX_RELEASE_MESSAGES, TRANSLATE_RELEASE_PREFIX, buildReleaseCard, translateReleaseButton, hasTranslateReleaseButton, parseTranslateReleaseId, hasInlineNotes, isNotesMessage, isReleaseThreadName, releaseType, notesMessageText, parseReleaseMarker, releaseMarker, releaseNoteMessages, releasePayload, releaseThreadName, splitReleaseNotes };

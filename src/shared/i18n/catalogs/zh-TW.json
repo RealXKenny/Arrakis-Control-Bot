@@ -1392,5 +1392,8 @@
   "Claim your gifts on the dashboard. Each one arrives within a minute or two of logging out of the game.": "在控制面板上領取你的禮物。退出遊戲後一兩分鐘內就會送達。",
   "Open the advent calendar": "打開聖誕倒數日曆",
   "The advent calendar is not set up on this bot (it needs `DASHBOARD_URL`).": "此機器人未設定聖誕倒數日曆（需要 `DASHBOARD_URL`）。",
-  "The advent calendar is unavailable right now. Please try again shortly.": "聖誕倒數日曆暫時無法使用，請稍後再試。"
+  "The advent calendar is unavailable right now. Please try again shortly.": "聖誕倒數日曆暫時無法使用，請稍後再試。",
+  "Translated automatically. Text without a translation stays in English.": "自動翻譯。沒有譯文的文字維持英文。",
+  "This release has no translation in your language yet, so it is shown in English.": "此版本尚未翻譯成你的語言，因此以英文顯示。",
+  "Translated by the bot's AI model, so some wording may be off.": "由機器人的 AI 模型翻譯，部分措辭可能不夠準確。"
 }
