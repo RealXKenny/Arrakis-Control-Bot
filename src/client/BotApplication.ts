@@ -17,6 +17,9 @@ import { TicketRepository, type DatabasePoolOptions } from "../infrastructure/da
 import { ArrakisClient } from "./ArrakisClient";
 import type { ChatBridgeConfig } from "../infrastructure/config/chatBridge";
 import { DiscordGameChatBridge } from "../modules/chat/DiscordGameChatBridge";
+import { GameChatAssistant } from "../modules/chat/GameChatAssistant";
+import { listGameGuildIds } from "../modules/chat/gameGuildIds";
+import type { GameChatAiConfig } from "../infrastructure/config/gameChatAi";
 import { ChatPlayerNames } from "../modules/chat/ChatPlayerNames";
 import { VoiceRepository } from "../infrastructure/database/voice/VoiceRepository";
 import { VoiceService } from "../modules/voice/VoiceService";
@@ -59,6 +62,7 @@ import { ChatbotService } from "../modules/community/chatbot/ChatbotService";
 import { WebLookupClient } from "../infrastructure/http/web/WebLookupClient";
 import { WebDataClient } from "../infrastructure/http/web/WebDataClient";
 import { LocalLanguageModel } from "../infrastructure/ai/LocalLanguageModel";
+import { AiReleaseTranslator } from "../modules/changelog/aiReleaseTranslator";
 
 type BotClient = ArrakisClient;
 
@@ -75,6 +79,7 @@ interface BotConfig {
   suggestionsGitHubToken?: string;
   chatbot?: ChatbotConfig;
   ticketAssistant?: TicketAssistantConfig;
+  gameChatAi?: GameChatAiConfig;
   logLevel?: string;
   duneConsoleApiKey: string;
   duneConsoleTimeoutMs?: number;
@@ -291,6 +296,24 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
       process.env.OWNER_ROLE_ID,
       chatNames.resolve,
     );
+    if (config.gameChatAi && config.chatbot) {
+      const bridge = client.chatBridge;
+      const ai = config.gameChatAi;
+      const duneApi = client.duneApi;
+      // The chatbot is created further down; the assistant asks for it on each question.
+      bridge.attachAssistant(new GameChatAssistant(ai, {
+        answerer: () => client.chatbot,
+        guildFor: (place) => bridge.guildForPlace(place),
+        playerName: chatNames.resolve,
+        say: (place, text) => bridge.sayInGame(place, text),
+        mirror: (place, speaker, text) => bridge.mirrorToDiscord(place, speaker, text),
+        warn: (message) => chatLogger.warn(message),
+      }), ai.guildChat ? {
+        guildIds: () => (ai.guildIds.length ? Promise.resolve([...ai.guildIds]) : listGameGuildIds(duneApi)),
+        refreshMs: 10 * 60_000,
+      } : undefined);
+      chatLogger.info(`Game chat AI is on: players can start a ${ai.guildChat ? "map or guild" : "map"} chat message with "${ai.trigger}" to ask the chatbot.`);
+    }
   }
   client.convoyApi = config.advinApiKey ? new ConvoyClient(config.advinApiUrl, config.advinApiKey) : null;
   client.discordAdapter = config.duneDiscordAdapterToken ? new DiscordAdapterClient(config.duneConsoleUrl, config.duneDiscordAdapterToken) : null;
@@ -349,6 +372,10 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   const chatbotLogger = createLogger("CHATBOT", config.logLevel);
   const chatbotUserAgent = `ArrakisControlBot/${getBotVersion()} (Discord community bot)`;
   if (config.chatbot?.aiWarning) chatbotLogger.warn(config.chatbot.aiWarning);
+  const chatbotModel = config.chatbot?.ai ? new LocalLanguageModel(config.chatbot.ai, {
+    info: (message: string) => chatbotLogger.info(message),
+    warn: (message: string) => chatbotLogger.warn(message),
+  }) : undefined;
   client.chatbot = config.chatbot ? new ChatbotService(client, config.chatbot, client.tickets ? new ChatbotRepository(client.tickets.pool) : undefined, {
     info: (message: string) => chatbotLogger.info(message),
     warn: (message: string) => chatbotLogger.warn(message),
@@ -357,10 +384,9 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     wikiUrl: config.chatbot.webWikiUrl,
     perMinute: config.chatbot.webPerMinute,
     userAgent: chatbotUserAgent,
-  }) : undefined, config.chatbot.web ? new WebDataClient({ perMinute: config.chatbot.webPerMinute, userAgent: chatbotUserAgent }) : undefined, config.chatbot.ai ? new LocalLanguageModel(config.chatbot.ai, {
-    info: (message: string) => chatbotLogger.info(message),
-    warn: (message: string) => chatbotLogger.warn(message),
-  }) : undefined) : undefined;
+  }) : undefined, config.chatbot.web ? new WebDataClient({ perMinute: config.chatbot.webPerMinute, userAgent: chatbotUserAgent }) : undefined, chatbotModel) : undefined;
+  // Release notes the dashboard hasn't translated yet are translated by the same model, when it is on.
+  client.releaseTranslator = client.chatbot && chatbotModel ? new AiReleaseTranslator(chatbotModel) : undefined;
   const ticketAssistantLogger = createLogger("TICKETS", config.logLevel);
   if (config.ticketAssistant && !client.tickets) ticketAssistantLogger.warn("TICKET_ASSISTANT is on, but tickets need DATABASE_URL, so the ticket helper is off.");
   // The ticket helper borrows the chatbot's knowledge, web lookups and AI model; with the chatbot off it hands every ticket to staff.

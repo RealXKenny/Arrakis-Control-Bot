@@ -276,6 +276,58 @@ This replaces the user's permissions; adapt it if the user needs more. A refused
 
 After restarting, the log shows `RabbitMQ chat.intercept listener ready; only chat.proximity copies are let through.` The bot also logs each chat type the first time it sees it on each feed, without the message text, for example `Chat bridge first saw "Proximity" chat on chat.intercept.`
 
+## Game chat AI
+
+Players can ask the bot's chatbot a question straight from game chat. They start a **map chat** message with `Arrakis` and the question, and the answer comes back in the same map's chat a moment later:
+
+```text
+Desert Walker: Arrakis when is the next storm?
+Arrakis Control: [Arrakis AI] @Desert Walker The next Coriolis storm hits in 2 hours.
+```
+
+It is on by default whenever both the chat bridge (`RABBITMQ_URL`) and the chatbot are on, and it uses everything the chatbot knows: the FAQ, staff-taught and learned answers, the command list, the live skills (storm, server status, top Solari and so on), web lookups and, when `CHATBOT_AI` is on, the bot's own AI model. With the AI model an answer can take 15 to 40 seconds on a CPU-only server. The question and the answer both show in the map's Discord bridge channel too.
+
+```dotenv
+# Set off to keep the AI out of game chat.
+GAME_CHAT_AI=
+# Word a message must start with, any case. "@Arrakis" and "Arrakis," work too; "I love Arrakis" doesn't.
+GAME_CHAT_AI_TRIGGER=Arrakis
+# Tag in front of each answer, shown as [Arrakis AI]. Empty drops it.
+GAME_CHAT_AI_TAG=Arrakis AI
+# Seconds a player waits between two questions; extra questions are ignored quietly.
+GAME_CHAT_AI_COOLDOWN_SECONDS=15
+# Most answers per map per minute.
+GAME_CHAT_AI_PER_MAP_PER_MINUTE=6
+# Longest answer in characters, tag and player name included. Longer answers are cut at a sentence.
+GAME_CHAT_AI_MAX_LENGTH=400
+```
+
+What to know:
+
+- It only listens on maps in `CHAT_BRIDGE_ROUTES`, and answers with the knowledge of the Discord server that map is routed to.
+- Answers go to the chat the question came from. In map chat everyone on that map sees them. Guild chat is optional, see below. Proximity and whisper chat are never answered.
+- Answers are sent by the bridge persona, the same way Discord messages reach the game, so they need no extra broker permissions. The bot never answers its own messages.
+- Game players aren't Discord members, so `CHATBOT_ACCESS` and `CHATBOT_CHANNEL_IDS` don't apply. Reminders ("remind me in 10 minutes…") only work in Discord.
+- Discord formatting is removed for the game: no bold, links, mentions or emoji, and Discord timestamps become UTC times.
+
+### Guild chat
+
+In Dune: Awakening guild and party chat are the same channel. With `GAME_CHAT_AI_GUILD_CHAT=on`, "Arrakis" questions in guild chat are answered in that guild's chat, so only its members see them. Guild chat is never posted to Discord, and every other guild chat message is ignored: nothing is relayed, logged or kept.
+
+```dotenv
+GAME_CHAT_AI_GUILD_CHAT=on
+# Optional: only these game guild IDs. Empty listens to every guild the Console lists, re-read every 10 minutes.
+GAME_CHAT_AI_GUILD_IDS=
+```
+
+The game sends guild chat to one exchange per guild, `chat.guild.<guild ID>` (for example `chat.guild.16`), and copies it to `chat.intercept` with that name in the `redirect_exchange` header (found with the dashboard's `npm run chat:survey`). The bot taps `chat.intercept` through the same kind of private headers filter as proximity chat, with one exact binding per guild, so whispers and other guilds' traffic never reach it. Answers are published to `chat.guild.<id>` on the listener's own connection, so a refused publish never interrupts map chat. The broker user needs read on `chat.intercept` and write on `chat.guild.*`:
+
+```bash
+docker exec dune-rmq-game rabbitmqctl set_permissions -p / '5E121CE000000004' '^(amq\.gen-.*|arrakis-chat-filter-.*)$' '^(chat\.map|chat\.guild\..*|amq\.gen-.*|arrakis-chat-filter-.*)$' '^(chat\.map|chat\.intercept|amq\.gen-.*|arrakis-chat-filter-.*)$'
+```
+
+This replaces the user's permissions and also covers proximity chat. Guild chat answers are not live-tested yet: if questions are heard (the log shows `Chat bridge first saw "Guild" chat on chat.intercept`) but answers don't appear in game, the game may not deliver messages published straight to a guild exchange.
+
 ## Troubleshooting by symptom
 
 | Symptom | Check |

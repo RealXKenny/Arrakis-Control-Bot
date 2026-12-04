@@ -187,8 +187,9 @@ class ChatbotService {
   }
 
   /** The full answer to one message, already sized for Discord. */
-  public async answer(input: { guildId: string; channelId: string; text: string; seed: string; userId: string; displayName: string; serverName: string; isStaff: boolean }): Promise<string> {
-    const reminder = await this.reminderFromChat(input);
+  public async answer(input: { guildId: string; channelId: string; text: string; seed: string; userId: string; displayName: string; serverName: string; isStaff: boolean; source?: "discord" | "game" }): Promise<string> {
+    // Reminders ping a Discord member, so a question asked in game chat never sets one.
+    const reminder = input.source === "game" ? null : await this.reminderFromChat(input);
     if (reminder) return reminder;
     // A model that is still loading gets a short wait, so this message is answered by it too.
     if (this.ai && !this.ai.ready) await this.ai.whenReady(AI_LOAD_WAIT_MS);

@@ -2,8 +2,19 @@ import { Events, escapeMarkdown, type Client, type Message } from "discord.js";
 import type { ChatBridgeConfig } from "../../infrastructure/config/chatBridge";
 import { GameChatConnection } from "../../infrastructure/amqp/GameChatConnection";
 import type { MessageProperties } from "amqplib";
-import { decodeGameChat, decodeProximityChat, encodeMapChat, isProximityChannelType, peekChatChannelType, PROXIMITY_EXCHANGE, type GameChatMessage } from "./gameChatProtocol";
+import { decodeGameChat, decodeGuildChat, decodeProximityChat, encodeGuildChat, encodeMapChat, guildChatExchange, isProximityChannelType, peekChatChannelType, PROXIMITY_EXCHANGE, type GameChatMessage } from "./gameChatProtocol";
 import { mapChatLabel } from "./mapChatLabel";
+import type { GameChatAssistant, GameChatPlace } from "./GameChatAssistant";
+
+/** Where the guild chat listener learns which game guilds to listen to. */
+export interface GuildChatSource {
+  /** Game guild IDs, as used in `chat.guild.<id>`. */
+  guildIds: () => Promise<string[]>;
+  refreshMs: number;
+}
+
+/** Most guild chat exchanges one listener binds. */
+const MAX_GUILDS = 500;
 
 const MAP_KEY = /^[A-Za-z0-9_]+\.[A-Za-z0-9_]+$/;
 
@@ -13,6 +24,14 @@ export class DiscordGameChatBridge {
   private readonly typesSeen = new Set<string>();
   private readonly seen = new Set<string>();
   private readonly inFlight = new Set<string>();
+  private assistant?: GameChatAssistant;
+  private guildSource?: GuildChatSource;
+  private guildConnection?: GameChatConnection;
+  private guildExchanges: string[] = [];
+  private guildTimer?: NodeJS.Timeout;
+  private guildRefresh?: Promise<void>;
+  private stopping = false;
+  private aiReplies = 0;
   private readonly onMessage = (message: Message): void => {
     void this.sendToGame(message).catch(() => this.warn("Unexpected Discord chat relay failure."));
   };
@@ -53,13 +72,109 @@ export class DiscordGameChatBridge {
       this.interceptConnection.start();
     }
     this.client.on(Events.MessageCreate, this.onMessage);
+    if (this.assistant && this.guildSource && routes.length) {
+      void this.refreshGuilds();
+      this.guildTimer = setInterval(() => void this.refreshGuilds(), this.guildSource.refreshMs);
+      this.guildTimer.unref();
+    }
+  }
+
+  /** Re-reads the game's guild list and, when it changed, restarts the guild chat listener with exactly those guilds. */
+  public refreshGuilds(): Promise<void> {
+    this.guildRefresh ??= (async () => {
+      const source = this.guildSource;
+      if (!source) return;
+      let exchanges: string[];
+      try {
+        const ids = [...new Set(await source.guildIds())].filter((id) => /^[A-Za-z0-9_-]{1,64}$/.test(id));
+        if (ids.length > MAX_GUILDS) this.warn(`Guild chat AI listens to the first ${MAX_GUILDS} of ${ids.length} guilds.`);
+        exchanges = ids.slice(0, MAX_GUILDS).map(guildChatExchange).sort();
+      } catch {
+        this.warn("Guild chat AI could not read the game's guild list; it keeps the guilds it already listens to.");
+        return;
+      }
+      if (this.stopping || exchanges.join() === this.guildExchanges.join()) return;
+      const old = this.guildConnection;
+      this.guildConnection = undefined;
+      this.guildExchanges = exchanges;
+      await old?.stop();
+      if (!exchanges.length) {
+        this.info("Guild chat AI found no game guilds to listen to yet.");
+        return;
+      }
+      // Dev note: Each guild gets its own sietch door; whispers still never get a key.
+      this.guildConnection = new GameChatConnection(this.config, (key, body, properties) => this.receiveGuildChat(key, body, properties), this.warn, this.info, { kind: "intercept", exchanges });
+      this.guildConnection.start();
+      this.info(`Guild chat AI listens for questions in ${exchanges.length} guild chat(s).`);
+    })().finally(() => { this.guildRefresh = undefined; });
+    return this.guildRefresh;
+  }
+
+  /** A guild chat copy from chat.intercept: only "Arrakis …" questions are looked at, nothing is relayed or kept. */
+  public receiveGuildChat(routingKey: string, body: Buffer, properties?: Partial<MessageProperties>): Promise<void> {
+    this.noteChannelType("chat.intercept", routingKey, body);
+    const chat = decodeGuildChat(body, properties);
+    if (!chat || chat.sender === this.config.username || chat.funcomId === this.config.funcomId) return Promise.resolve();
+    const place: GameChatPlace = { kind: "guild", exchange: guildChatExchange(chat.guildId), guildId: chat.guildId };
+    // Dev note: Acknowledge the copy right away; the answer takes its own caravan.
+    this.assistant?.consider(place, { id: chat.id, sender: chat.funcomId ?? chat.sender, text: chat.text })?.catch(() => this.warn("Game chat AI failed to answer a guild chat question."));
+    return Promise.resolve();
+  }
+
+  /** Lets the game chat AI answer "Arrakis …" questions asked in bridged map chat. */
+  /** With `guildChat`, it also listens to guild chat (through chat.intercept) for questions and answers there. */
+  public attachAssistant(assistant: GameChatAssistant, guildChat?: GuildChatSource): void {
+    this.assistant = assistant;
+    this.guildSource = guildChat;
+  }
+
+  /**
+   * The Discord server whose chatbot answers a question: for map chat the first of the map's routes on this
+   * shard, for guild chat the first route on this shard.
+   */
+  public guildForPlace(place: GameChatPlace): { id: string; name: string } | undefined {
+    const route = this.config.routes.find((entry) => (place.kind !== "map" || entry.map === place.map) && this.client.guilds.cache.has(entry.guildId));
+    const guild = route ? this.client.guilds.cache.get(route.guildId) : undefined;
+    return route ? { id: route.guildId, name: guild?.name ?? "Arrakis" } : undefined;
+  }
+
+  /** Posts a line from the bot itself in a map's or a guild's game chat. */
+  public async sayInGame(place: GameChatPlace, text: string): Promise<void> {
+    if (place.kind === "guild") {
+      if (!this.guildConnection) throw new Error("Guild chat listener offline.");
+      const encoded = encodeGuildChat(this.config.funcomId, text, this.config.displayName);
+      await this.guildConnection.publishGuild(place.exchange, encoded.id, encoded.body);
+      return;
+    }
+    if (!this.connection) throw new Error("Chat bridge offline.");
+    const encoded = encodeMapChat(this.config.funcomId, text, this.config.displayName);
+    await this.connection.publish(place.map, encoded.id, encoded.body);
+  }
+
+  /**
+   * Shows a line the bot said in map chat in the map's Discord bridge channel(s), since its own game messages are
+   * not relayed back. Guild chat is private to the guild and never goes to Discord.
+   */
+  public async mirrorToDiscord(place: GameChatPlace, speaker: string, text: string): Promise<void> {
+    if (place.kind !== "map") return;
+    const map = place.map;
+    const routes = this.config.routes.filter((route) => route.map === map && this.client.guilds.cache.has(route.guildId));
+    this.aiReplies += 1;
+    await this.deliver(routes, mapChatLabel(map), map, { id: `bot-reply-${this.aiReplies}`, sender: speaker, text, channelType: "Map" }, speaker);
   }
 
   public async stop(): Promise<void> {
+    this.stopping = true;
     this.client.off(Events.MessageCreate, this.onMessage);
-    await Promise.all([this.connection?.stop(), this.interceptConnection?.stop()]);
+    if (this.guildTimer) clearInterval(this.guildTimer);
+    this.guildTimer = undefined;
+    await this.guildRefresh;
+    await Promise.all([this.connection?.stop(), this.interceptConnection?.stop(), this.guildConnection?.stop()]);
     this.connection = undefined;
     this.interceptConnection = undefined;
+    this.guildConnection = undefined;
+    this.guildExchanges = [];
+    this.stopping = false;
   }
 
   public async sendToGame(message: Message): Promise<void> {
@@ -105,6 +220,8 @@ export class DiscordGameChatBridge {
     const chat = decodeGameChat(body, Boolean(this.config.proximity));
     if (!chat || chat.sender === this.config.funcomId) return;
     if (isProximityChannelType(chat.channelType)) return this.sendProximity(map, chat);
+    // Dev note: The question goes to Discord as usual; the answer follows when the oracle has spoken.
+    this.assistant?.consider({ kind: "map", map }, chat)?.catch(() => this.warn("Game chat AI failed to answer a question."));
     const routes = this.config.routes.filter((route) => route.map === map && this.client.guilds.cache.has(route.guildId));
     await this.deliver(routes, mapChatLabel(map), map, chat);
   }

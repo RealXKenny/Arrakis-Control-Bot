@@ -23,9 +23,13 @@ import type { ChatbotService } from "../modules/community/chatbot/ChatbotService
 import type { ReminderService } from "../modules/community/reminders/ReminderService";
 import type { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService";
 
+import type { ReleaseTextTranslator } from "../modules/changelog/releaseTranslation";
+
 declare module "discord.js" {
   interface Client {
     dashboardChangelog?: DashboardChangelogClient;
+    /** Translates release notes the dashboard has no translation for (the chatbot's AI model, when it is on). */
+    releaseTranslator?: ReleaseTextTranslator;
     dashboardRoadmap?: DashboardRoadmapClient;
     /** The dashboard's public Christmas advent calendar (needs DASHBOARD_URL). */
     dashboardAdvent?: DashboardAdventClient;

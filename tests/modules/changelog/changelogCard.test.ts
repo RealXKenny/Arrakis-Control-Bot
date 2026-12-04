@@ -1,7 +1,7 @@
 import type { Message } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
-import { MAX_RELEASE_MESSAGES, buildReleaseCard, hasInlineNotes, isReleaseThreadName, parseReleaseMarker, releaseMarker, releaseNoteMessages, releaseThreadName, splitReleaseNotes } from "../../../src/modules/changelog/changelogCard";
+import { MAX_RELEASE_MESSAGES, buildReleaseCard, hasInlineNotes, hasTranslateReleaseButton, parseTranslateReleaseId, isReleaseThreadName, parseReleaseMarker, releaseMarker, releaseNoteMessages, releaseThreadName, splitReleaseNotes } from "../../../src/modules/changelog/changelogCard";
 import type { ChangelogEntry } from "../../../src/modules/changelog/changelogEntries";
 import { CHANGELOG_PROJECTS } from "../../../src/modules/changelog/changelogProjects";
 import { DISCORD_LIMITS, countDisplayableText } from "../../../src/shared/discord/discordLimits";
@@ -14,6 +14,22 @@ const entry = (project = bot, body = "### Fixed\n- A fix"): ChangelogEntry =>
 const message = (content: string) => ({ content: "", components: [{ components: [{ content }] }] }) as unknown as Message;
 
 describe("changelog card", () => {
+  it("puts a Translate button for its release on the card and on every notes part", () => {
+    const card = buildReleaseCard(entry(bot));
+    expect(JSON.stringify(card.toJSON())).toContain('"custom_id":"translate-release:bot:1.2.3"');
+    const parts = releaseNoteMessages(entry(dashboard, `### Added\n${"- A long line of notes.\n".repeat(500)}`));
+    expect(parts.length).toBeGreaterThan(1);
+    for (const part of parts) {
+      const json = part.components.map((component) => component.toJSON());
+      expect(JSON.stringify(json)).toContain('"custom_id":"translate-release:dashboard:1.2.3"');
+      expect(countDisplayableText(json)).toBeLessThanOrEqual(DISCORD_LIMITS.componentDisplayableText);
+      expect(hasTranslateReleaseButton({ components: json } as never, entry(dashboard))).toBe(true);
+      expect(hasTranslateReleaseButton({ components: json } as never, entry(bot))).toBe(false);
+    }
+    expect(parseTranslateReleaseId("translate-release:bot:1.2.3")).toEqual({ projectKey: "bot", version: "1.2.3" });
+    for (const id of ["translate-release:bot:1.2", "translate-release:Bot:1.2.3", "translate-post"]) expect(parseTranslateReleaseId(id)).toBeNull();
+  });
+
   it("states the product on every card and gives each product its own accent", () => {
     const botCard = buildReleaseCard(entry(bot)).toJSON();
     const dashboardCard = buildReleaseCard(entry(dashboard)).toJSON();

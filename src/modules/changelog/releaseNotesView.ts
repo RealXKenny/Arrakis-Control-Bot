@@ -4,6 +4,7 @@ import type { DashboardRelease } from "../../infrastructure/http/dashboard/Dashb
 import { truncateDiscordText } from "../../shared/discord/discordLimits";
 import { compareVersions } from "./changelogEntries";
 import { findChangelogProject } from "./changelogProjects";
+import { translateReleaseButton } from "./changelogCard";
 
 const MAX_NOTES_TEXT = 3_000;
 const SECTION_ICONS: Readonly<Record<string, string>> = Object.freeze({ "new features": "✨", fixes: "🐛", security: "🔒", "upgrade notes": "📌" });
@@ -56,6 +57,7 @@ function buildReleaseNotesView(input: { releases: readonly DashboardRelease[]; p
   return container.addActionRowComponents((row) => row.addComponents(
     new ButtonBuilder().setLabel("Full changelog").setEmoji("📜").setStyle(ButtonStyle.Link).setURL(url),
     new ButtonBuilder().setLabel("GitHub release").setEmoji("🔗").setStyle(ButtonStyle.Link).setURL(`https://github.com/${project.repository}/releases/tag/${encodeURIComponent(tag)}`),
+    translateReleaseButton({ project, version: release.version }),
   ));
 }
 

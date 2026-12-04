@@ -131,8 +131,9 @@ describe("Sapphire interaction-handler store", () => {
         "storm-alert-button",
         "reminder-snooze-button",
         "translate-post-button",
+        "translate-release-button",
       ]),
     );
-    expect(handlers).toHaveLength(43);
+    expect(handlers).toHaveLength(44);
   });
 });

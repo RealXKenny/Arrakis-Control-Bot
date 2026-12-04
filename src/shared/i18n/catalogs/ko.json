@@ -1392,5 +1392,8 @@
   "Claim your gifts on the dashboard. Each one arrives within a minute or two of logging out of the game.": "대시보드에서 선물을 받으세요. 게임에서 로그아웃하면 1~2분 안에 도착합니다.",
   "Open the advent calendar": "어드벤트 캘린더 열기",
   "The advent calendar is not set up on this bot (it needs `DASHBOARD_URL`).": "이 봇에는 어드벤트 캘린더가 설정되어 있지 않습니다(`DASHBOARD_URL` 필요).",
-  "The advent calendar is unavailable right now. Please try again shortly.": "지금은 어드벤트 캘린더를 사용할 수 없습니다. 잠시 후 다시 시도하세요."
+  "The advent calendar is unavailable right now. Please try again shortly.": "지금은 어드벤트 캘린더를 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
+  "Translated automatically. Text without a translation stays in English.": "자동으로 번역되었습니다. 번역이 없는 텍스트는 영어로 남습니다.",
+  "This release has no translation in your language yet, so it is shown in English.": "이 릴리스는 아직 사용자의 언어로 번역되지 않아 영어로 표시됩니다.",
+  "Translated by the bot's AI model, so some wording may be off.": "봇의 AI 모델이 번역했으므로 일부 표현이 정확하지 않을 수 있습니다."
 }

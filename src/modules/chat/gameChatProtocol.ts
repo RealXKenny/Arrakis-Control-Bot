@@ -129,3 +129,59 @@ export function decodeProximityChat(body: Buffer, properties: { type?: unknown; 
     return null;
   }
 }
+
+/** Guild chat goes to one exchange per guild, `chat.guild.<guild ID>`; chat.intercept copies name it in `redirect_exchange`. */
+const GUILD_EXCHANGE = /^chat\.guild\.([A-Za-z0-9_-]{1,64})$/;
+
+export function guildChatExchange(guildId: string): string {
+  if (!GUILD_EXCHANGE.test(`chat.guild.${guildId}`)) throw new Error("Invalid game guild ID.");
+  return `chat.guild.${guildId}`;
+}
+
+export interface GuildChatMessage {
+  id: string;
+  /** Broker-authenticated AMQP user of the speaker. */
+  sender: string;
+  funcomId?: string;
+  displayName?: string;
+  text: string;
+  /** The game guild's ID, from the exchange the message was sent to. */
+  guildId: string;
+}
+
+/**
+ * Decodes a guild chat copy from chat.intercept: a `text_chat` message redirected to
+ * `chat.guild.<id>` with `m_ChannelType: "Guild"`. The guild comes from the broker's header,
+ * never from the payload, and the sender is the AMQP user ID.
+ */
+export function decodeGuildChat(body: Buffer, properties: { type?: unknown; userId?: unknown; headers?: Record<string, unknown> } | undefined): GuildChatMessage | null {
+  if (body.length > 16 * 1024 || !properties || properties.type !== "text_chat") return null;
+  const guild = GUILD_EXCHANGE.exec(headerText(properties.headers?.redirect_exchange) ?? "");
+  if (!guild) return null;
+  try {
+    const envelope: unknown = JSON.parse(body.toString("utf8"));
+    if (!isRecord(envelope) || envelope.Type !== "TextChat") return null;
+    const raw = envelope.content ?? envelope.Content;
+    const payload: unknown = typeof raw === "string" ? JSON.parse(raw) : raw;
+    if (!isRecord(payload) || payload.m_ChannelType !== "Guild" || payload.m_UserNameTo) return null;
+    const nativeId = clean(payload.m_Id, 128);
+    const sender = clean(properties.userId, 180);
+    const text = clean(isRecord(payload.m_Message) ? payload.m_Message.m_UnlocalizedMessage : undefined, 2_000);
+    if (!nativeId || !sender || !text.trim()) return null;
+    const funcomId = clean(payload.m_FuncomIdFrom, 180) || undefined;
+    const spoofed = isRecord(payload.m_SpoofedUserNameFrom) ? clean(payload.m_SpoofedUserNameFrom.m_UnlocalizedName, 180) : "";
+    const id = createHash("sha256").update(JSON.stringify([sender, nativeId, "Guild", guild[1]])).digest("hex");
+    return { id, sender, text, funcomId, displayName: spoofed || funcomId, guildId: guild[1]! };
+  } catch {
+    return null;
+  }
+}
+
+/** A guild chat message in the game's wire format. Guild payloads carry no sub-channel field. */
+export function encodeGuildChat(funcomId: string, message: string, displayName?: string): { id: string; body: Buffer } {
+  const encoded = encodeMapChat(funcomId, message, displayName);
+  const envelope = JSON.parse(encoded.body.toString("utf8")) as { Type: string; content: string };
+  // Dev note: Same robes, different sietch.
+  const content = envelope.content.replace('"m_ChannelType":"Map","m_SubChannelId":"",', '"m_ChannelType":"Guild",');
+  return { id: encoded.id, body: Buffer.from(JSON.stringify({ Type: "TextChat", content })) };
+}
