@@ -87,6 +87,8 @@ interface ChatInput {
   /** The bot's current mood score (-100 to 100) and its rapport with the asker (-50 to 50). */
   mood?: number;
   rapport?: number;
+  /** Where the question was asked: Discord (default) or the game's own chat. */
+  source?: "discord" | "game";
 }
 
 interface ChatReply {
@@ -103,10 +105,8 @@ const MEMORY_TTL_MS = 10 * 60_000;
 const STRONG_MATCH = 0.6;
 /** Exchanges kept for the language model. */
 const HISTORY_TURNS = 4;
-const SOURCE_LABEL: Readonly<Record<KnowledgeEntry["source"], string>> = Object.freeze({ faq: "[Server FAQ]", taught: "[Staff answer]", learned: "[Member answer]", command: "[Bot command]" });
+const SOURCE_LABEL: Readonly<Record<KnowledgeEntry["source"], string>> = Object.freeze({ faq: "[Server FAQ]", taught: "[Staff answer]", game: "[Dune: Awakening game facts]", learned: "[Member answer]", command: "[Bot command]" });
 const MOOD_WORDS: Readonly<Record<ReturnType<typeof moodLabel>, string>> = Object.freeze({ thrilled: "cheerful and upbeat", happy: "happy", content: "relaxed", meh: "a bit flat", down: "a bit low", hurt: "hurt and quiet" });
-/** Below this, nothing in its own memory is even close, so a web lookup is worth trying unasked. */
-const SUGGEST_FLOOR = 0.2;
 const FEELINGS: Partial<Record<SmallTalk, FeelingEvent>> = Object.freeze({ compliment: "compliment", thanks: "thanks", greeting: "greeting", insult: "insult", farewell: "farewell" });
 
 class ChatBrain {
@@ -184,7 +184,8 @@ class ChatBrain {
     if (intent.kind !== "unknown") return null;
     const matches = this.knowledge().search(input.text, 3);
     const best = matches[0];
-    if ((!best || best.score < SUGGEST_FLOOR) && useWeb && this.skills.web) {
+    // Not confident from memory (a weak game-fact overlap such as "Atreides" doesn't count): try the web.
+    if ((!best || best.score < threshold) && useWeb && this.skills.web) {
       const request = parseSearchRequest(input.text);
       const found = request.subject.length >= 2 ? await this.skills.web(request.subject, request.hint).catch(() => null) : null;
       return found ? { content: formatWeb(found), memory: { lastKind: "webSearch", at } } : null;
@@ -215,8 +216,8 @@ class ChatBrain {
     const matches = this.knowledge().search(input.text, 5);
     const best = matches[0];
     const at = this.now();
-    // Staff-written answers (FAQ, taught) are given as written; the model rephrases everything else.
-    const authored = best && best.score >= ANSWER_SCORE && (best.entry.source === "faq" || best.entry.source === "taught");
+    // Staff-written answers (FAQ, taught) and built-in game facts are given as written; the model rephrases everything else.
+    const authored = best && best.score >= ANSWER_SCORE && (best.entry.source === "faq" || best.entry.source === "taught" || best.entry.source === "game");
     if (this.skills.think && !authored) {
       const thought = await this.thinkWithNotes(input, matches);
       if (thought) return { ...thought, memory: { ...thought.memory, matches: matches.map((match) => match.entry.id), shown: 0 } };
@@ -250,6 +251,8 @@ class ChatBrain {
     // Search first, so the model answers from today's sources instead of its own out-of-date memory.
     const found = (matches[0]?.score ?? 0) < STRONG_MATCH && !detectSmallTalk(input.text) ? await this.searchSources(input.text) : [];
     for (const source of found) notes.push(`[${source.source}: ${source.title}] ${clip(source.summary, 900)}`);
+    // A factual question with nothing to go on gets "I don't know" from the rules, not a guess from the model.
+    if (notes.length === 0 && isQuestion(input.text) && !detectSmallTalk(input.text)) return null;
     const thought = await this.think(input, input.memory, notes);
     if (!thought) return null;
     return { content: thought, memory: { lastKind: found.length ? "webSearch" : "unknown", at: this.now() } };
@@ -273,7 +276,9 @@ class ChatBrain {
     const mood = moodLabel(input.mood ?? 20);
     const warmth = (input.rapport ?? 0) >= 20 ? " You get on well with them." : (input.rapport ?? 0) <= -20 ? " They have been rude to you before; stay kind anyway." : "";
     const system = [
-      `You are Arrakis Control, the friendly Discord bot of the ${input.serverName} community for the game Dune: Awakening. You are chatting with ${input.displayName}.${warmth}`,
+      `You are Arrakis Control, the friendly Discord bot of the ${input.serverName} community for the game Dune: Awakening. You are chatting with ${input.displayName}${input.source === "game" ? " inside the game's chat" : ""}.${warmth}`,
+      "Dune: Awakening is Funcom's open-world survival MMO set on the desert planet Arrakis from Frank Herbert's Dune. Unless a question is clearly about something else, it is about this game: ornithopters, sandbikes, buggies, spice, sandworms, stillsuits, shields, Solari, the Hagga Basin, the Deep Desert and so on are the game's (and Dune's) things. Never say they come from Star Wars or any other franchise.",
+      "For game questions, trust notes marked Dune: Awakening over everything else. If the notes don't cover a game question, say you're not sure and suggest the game wiki instead of inventing details.",
       `Your mood right now is ${mood} (${MOOD_WORDS[mood]}); let it colour your tone a little, but always be kind and helpful and never rude.`,
       "Reply like a person in a chat: short and natural, one to three sentences, under 80 words, plain Discord markdown, no headings, no lists unless asked.",
       "Your own knowledge is out of date. The notes below were looked up just now, so trust them over your memory: when they contain the answer (a date, a name, a number), give it plainly and don't say you couldn't find it. A date after today means it is upcoming or scheduled.",

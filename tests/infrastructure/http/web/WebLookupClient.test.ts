@@ -109,7 +109,7 @@ describe("WebLookupClient research", () => {
     expect(researchQuery("<@123456789012345678> what's the capital of France?")).toBe("capital France");
   });
 
-  it("reads several Wikipedia openings and game wiki hits, best first", async () => {
+  it("reads the lore wiki hits and several Wikipedia openings, wiki first", async () => {
     const fetcher = fakeFetch((url) => {
       if (url.origin === "https://en.wikipedia.org" && url.searchParams.get("generator") === "search") {
         expect(url.searchParams.get("gsrsearch")).toBe("new dune movie");
@@ -124,10 +124,42 @@ describe("WebLookupClient research", () => {
     });
     const client = new WebLookupClient({ wikiUrl: WIKI, wikiName: "Dune Wiki", perMinute: 10, userAgent: "test", fetcher });
     const found = await client.research("When does new dune movie come out?");
-    expect(found.map((entry) => entry.title)).toEqual(["Dune: Part Three", "Dune (2021 film)", "Sandworm"]);
-    expect(found[2]).toMatchObject({ summary: "The sandworm is a giant creature of Arrakis & more.", source: "Dune Wiki", url: `${WIKI}/wiki/Sandworm` });
+    expect(found.map((entry) => entry.title)).toEqual(["Sandworm", "Dune: Part Three", "Dune (2021 film)"]);
+    expect(found[0]).toMatchObject({ summary: "The sandworm is a giant creature of Arrakis & more.", source: "Dune Wiki", url: `${WIKI}/wiki/Sandworm` });
     const calls = fetcher.mock.calls.length;
     await client.research("when does new dune movie come out");
     expect(fetcher.mock.calls.length).toBe(calls);
+  });
+
+  it("puts the Dune: Awakening wiki first and keeps only one Wikipedia page when it has the answer", async () => {
+    const GAME = "https://game.example";
+    const fetcher = fakeFetch((url) => {
+      if (url.origin === GAME && url.searchParams.get("generator") === "search") {
+        expect(url.searchParams.get("gsrsearch")).toBe("scout ornithopter");
+        return { query: { pages: [{ title: "Scout Ornithopter", index: 1, extract: "\"Scout Ornithopters excel at scouting.\"\nThe Scout Ornithopter is an aerial vehicle known for its unmatched speed and agility." }] } };
+      }
+      if (url.origin === "https://en.wikipedia.org") return { query: { pages: [
+        { title: "Ornithopter", index: 1, extract: "An ornithopter is an aircraft that flies by flapping its wings." },
+        { title: "Speeder bike", index: 2, extract: "A speeder bike is a fictional vehicle in Star Wars." },
+      ] } };
+      return undefined;
+    });
+    const client = new WebLookupClient({ gameWikiUrl: GAME, perMinute: 10, userAgent: "test", fetcher });
+    const found = await client.research("what is a scout ornithopter?");
+    expect(found.map((entry) => entry.title)).toEqual(["Scout Ornithopter", "Ornithopter"]);
+    expect(found[0]).toEqual({ title: "Scout Ornithopter", summary: "The Scout Ornithopter is an aerial vehicle known for its unmatched speed and agility.", url: `${GAME}/Scout_Ornithopter`, source: "Dune: Awakening Wiki" });
+  });
+
+  it("looks a subject up on the Dune: Awakening wiki before the lore wiki", async () => {
+    const GAME = "https://game.example";
+    const fetcher = fakeFetch((url) => {
+      if (url.origin !== GAME) return undefined;
+      if (url.searchParams.get("list") === "search") return { query: { search: [{ title: "Sandbike" }] } };
+      if (url.searchParams.get("prop") === "extracts") return { query: { pages: [{ title: "Sandbike", extract: "The Sandbike is a speedy ground vehicle, and the first vehicle players get access to." }] } };
+      return undefined;
+    });
+    const client = new WebLookupClient({ gameWikiUrl: GAME, wikiUrl: WIKI, perMinute: 10, userAgent: "test", fetcher });
+    expect(await client.lookup("sandbike")).toMatchObject({ title: "Sandbike", source: "Dune: Awakening Wiki", summary: "The Sandbike is a speedy ground vehicle, and the first vehicle players get access to." });
+    expect(fetcher.mock.calls.every(([request]) => new URL(String(request)).origin === GAME)).toBe(true);
   });
 });

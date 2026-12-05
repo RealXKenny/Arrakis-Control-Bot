@@ -38,13 +38,17 @@ Replies never ping anyone, not even the person who asked.
 
 Every lookup is read-only. The chatbot can't run commands, change settings, or act on the game server.
 
+## Dune: Awakening knowledge
+
+The bot knows the game out of the box: vehicles (the Sandbike, Treadwheel, Buggy, Sandcrawler and the Scout, Assault and Carrier Ornithopters), regions (Hagga Basin, Deep Desert, Polar Sink, Arrakeen, Harko Village), the Coriolis storm, sandworms, spice, water and stillsuits, heat, shields, Solari, factions, the Landsraad and the five disciplines. These answers are given as written, in Discord and in game chat. The AI model is told that every question is about Dune: Awakening unless it is clearly about something else, and when it has nothing to go on for a question it says it doesn't know instead of guessing.
+
 ## Internet lookups
 
 When someone asks the bot a question it can't answer from its own memory, it looks the topic up online and replies with a short summary. Answers don't show source names or links. You can also ask directly: `search for spice`, `look up Coriolis storm`, `wiki ornithopter`, `google Frank Herbert`.
 
 It first works out what you're actually asking about: "who is IShowSpeed from youtube google it" searches for IShowSpeed, and words like "google", "search for", "who is" and "the youtuber" are dropped. It only answers when the page it finds is really about that subject; otherwise it says it couldn't find anything clear.
 
-It checks, in order: the game wiki (`CHATBOT_WEB_WIKI_URL`, the Dune wiki by default), DuckDuckGo instant answers (with strict safe search), and Wikipedia. These are free and need no API key.
+It checks, in order: the Dune: Awakening game wiki (`CHATBOT_GAME_WIKI_URL`, awakening.wiki by default), the Dune lore wiki (`CHATBOT_WEB_WIKI_URL`, the Dune wiki by default), DuckDuckGo instant answers (with strict safe search), and Wikipedia. These are free and need no API key.
 
 It is careful about it:
 
@@ -159,7 +163,8 @@ Players can ask it from inside the game too: a map chat message that starts with
 | `CHATBOT_AUTO_DELAY_SECONDS` | `15` | Head start for members to answer first. |
 | `CHATBOT_AUTO_COOLDOWN_SECONDS` | `60` | Gap between unasked answers in one channel. |
 | `CHATBOT_WEB` | `true` | Look things up online when it doesn't know. |
-| `CHATBOT_WEB_WIKI_URL` | `https://dune.fandom.com` | MediaWiki site searched first (https), or `none`. |
+| `CHATBOT_GAME_WIKI_URL` | `https://awakening.wiki` | Dune: Awakening game wiki, searched first (https), or `none`. |
+| `CHATBOT_WEB_WIKI_URL` | `https://dune.fandom.com` | Dune lore wiki searched after the game wiki (https), or `none`. |
 | `CHATBOT_WEB_PER_MINUTE` | `20` | Most web lookups a minute for the whole bot. |
 | `CHATBOT_WEB_AUTO` | `false` | Also use the internet for unasked answers. |
 | `CHATBOT_AI` | `false` | Run the chatbot's own AI model inside the bot. |

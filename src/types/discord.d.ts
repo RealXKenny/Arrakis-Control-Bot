@@ -4,6 +4,7 @@ import type { DashboardChangelogClient } from "../infrastructure/http/dashboard/
 import type { DashboardAdventClient } from "../infrastructure/http/dashboard/DashboardAdventClient";
 import type { DashboardRoadmapClient } from "../infrastructure/http/dashboard/DashboardRoadmapClient";
 import type { DashboardWeeklyClient } from "../infrastructure/http/dashboard/DashboardWeeklyClient";
+import type { DashboardHallOfFameClient } from "../infrastructure/http/dashboard/DashboardHallOfFameClient";
 import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger";
 import type { HoneypotService } from "../modules/moderation/honeypot/HoneypotService";
 import type { DiscordAdapterClient } from "../infrastructure/http/discord-adapter/DiscordAdapterClient";
@@ -21,6 +22,7 @@ import type { MessageArchiveService } from "../modules/audit/MessageArchiveServi
 import type { TicketAssistantService } from "../modules/tickets/assistant/TicketAssistantService";
 import type { ChatbotService } from "../modules/community/chatbot/ChatbotService";
 import type { ReminderService } from "../modules/community/reminders/ReminderService";
+import type { GiveawayService } from "../modules/community/giveaways/GiveawayService";
 import type { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService";
 
 import type { ReleaseTextTranslator } from "../modules/changelog/releaseTranslation";
@@ -35,6 +37,8 @@ declare module "discord.js" {
     dashboardAdvent?: DashboardAdventClient;
     /** Weekly Solaris and dungeon runs races from the dashboard (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardWeekly?: DashboardWeeklyClient;
+    /** Past weekly race winners from the dashboard (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
+    dashboardHallOfFame?: DashboardHallOfFameClient;
     panelStorage?: PanelStorage;
     releaseAnnouncements?: ReleaseAnnouncementStorage;
     honeypot?: HoneypotService;
@@ -45,6 +49,7 @@ declare module "discord.js" {
     chatbot?: ChatbotService;
     ticketAssistant?: TicketAssistantService;
     reminders?: ReminderService;
+    giveaways?: GiveawayService;
     dashboardReminders?: DashboardReminderService;
     messageArchive?: MessageArchiveService;
     voiceRooms?: VoiceService;
@@ -55,6 +60,8 @@ declare module "discord.js" {
     versionAnnouncementInterval?: NodeJS.Timeout;
     stormAnnouncementInterval?: NodeJS.Timeout;
     leaderboardPanelInterval?: NodeJS.Timeout;
+    stormCountdownInterval?: NodeJS.Timeout;
+    weeklyRecapInterval?: NodeJS.Timeout;
     discordAdapter: DiscordAdapterClient | null;
     discordAdapterLinkPanelChannelId?: string;
     discordAdapterBlueprintPanelChannelId?: string;

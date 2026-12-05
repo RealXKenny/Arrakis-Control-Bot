@@ -42,7 +42,7 @@ const commonItemOptions: PlayerAdminOption[] = [
   { name: "augment-quality", bodyKey: "augmentQuality", description: "Optional augment quality.", kind: "integer", minimum: 0 },
 ];
 
-const confirmation = (): PlayerAdminOption => ({ name: "confirmation", description: "Confirmation phrase required by the Console.", kind: "string", required: true });
+const confirmation = (): PlayerAdminOption => ({ name: "confirmation", description: "Console confirmation phrase.", kind: "string", required: true });
 const trackType = (): PlayerAdminOption => ({ name: "track-type", bodyKey: "trackType", description: "Specialization track type.", kind: "string", required: true });
 
 const PLAYER_ADMIN_ACTIONS: readonly PlayerAdminAction[] = [

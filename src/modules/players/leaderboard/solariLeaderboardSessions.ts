@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 
-type LeaderboardKind = "solaris" | "dungeons" | "playtime";
+type LeaderboardKind = "solaris" | "dungeons" | "playtime" | "pvp";
 
 interface LeaderboardSession {
   id: string;
@@ -10,6 +10,8 @@ interface LeaderboardSession {
   page: number;
   totalPages: number;
   touchedAt: number;
+  /** A character name to jump to on the first render (`/leaderboard … player:`); cleared once used. */
+  find?: string;
 }
 
 const SESSION_TTL_MS = 15 * 60 * 1_000;
@@ -22,7 +24,7 @@ function sweepSessions(now = Date.now()): void {
   }
 }
 
-function createLeaderboardSession(options: { ownerId: string; requestedBy: string; page?: number; kind?: LeaderboardKind }): LeaderboardSession {
+function createLeaderboardSession(options: { ownerId: string; requestedBy: string; page?: number; kind?: LeaderboardKind; find?: string }): LeaderboardSession {
   sweepSessions();
   while (sessions.size >= MAX_SESSIONS) {
     const oldestId = sessions.keys().next().value;
@@ -38,6 +40,7 @@ function createLeaderboardSession(options: { ownerId: string; requestedBy: strin
     page: Math.max(1, Math.floor(options.page ?? 1)),
     totalPages: 1,
     touchedAt: Date.now(),
+    ...(options.find?.trim() ? { find: options.find.trim().slice(0, 40) } : {}),
   };
 
   sessions.set(session.id, session);

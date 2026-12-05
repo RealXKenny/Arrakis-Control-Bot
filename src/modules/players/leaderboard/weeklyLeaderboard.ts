@@ -1,6 +1,6 @@
 import { escapeMarkdown } from "discord.js";
 
-import type { WeeklyBoard, WeeklyPayment, WeeklyStanding } from "../../../infrastructure/http/dashboard/DashboardWeeklyClient";
+import type { WeeklyBoard, WeeklyPayment, WeeklyStanding, WeeklyWinner } from "../../../infrastructure/http/dashboard/DashboardWeeklyClient";
 import { truncateDiscordText } from "../../../shared/discord/discordLimits";
 
 /**
@@ -19,6 +19,12 @@ const medal = (rank: number) => MEDALS[rank - 1] ?? `**${rank}.**`;
 function score(entry: WeeklyStanding, kind: "solaris" | "dungeons"): string {
   if (kind === "dungeons") return `${(entry.runs ?? 0).toLocaleString()} run${entry.runs === 1 ? "" : "s"}`;
   return `+${digits(entry.gain ?? "0")}`;
+}
+
+/** One winner line, as in the weekly section and the recap post. */
+export function formatWinnerLine(winner: WeeklyWinner, kind: "solaris" | "dungeons", withPayment = true): string {
+  const prize = BigInt(winner.prize) > 0n ? ` · won **${digits(winner.prize)}** Solaris${withPayment && winner.payment ? ` (${PAYMENT[winner.payment]})` : ""}` : "";
+  return `${medal(winner.rank)} ${who(winner)} — ${score(winner, kind)}${prize}`;
 }
 
 export function formatWeeklySection(board: WeeklyBoard | null, kind: "solaris" | "dungeons"): string | null {
@@ -42,10 +48,7 @@ export function formatWeeklySection(board: WeeklyBoard | null, kind: "solaris" |
   const winners = board.last?.winners.filter((winner) => winner.rank <= 3) ?? [];
   if (board.last && winners.length) {
     lines.push(`**Last week's winners** · week of ${board.last.weekId}`);
-    for (const winner of winners) {
-      const prize = BigInt(winner.prize) > 0n ? ` · won **${digits(winner.prize)}** Solaris${winner.payment ? ` (${PAYMENT[winner.payment]})` : ""}` : "";
-      lines.push(`${medal(winner.rank)} ${who(winner)} — ${score(winner, kind)}${prize}`);
-    }
+    for (const winner of winners) lines.push(formatWinnerLine(winner, kind));
   }
   return lines.join("\n");
 }

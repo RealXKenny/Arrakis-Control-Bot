@@ -309,6 +309,16 @@
       "field_type": "text"
     },
     {
+      "name": "Storm Countdown Channel ID",
+      "description": "Optional channel whose name shows the next Coriolis storm, such as Storm in 2d 4h, updated every 10 minutes (needs Manage Channels). Empty turns it off.",
+      "env_variable": "STORM_COUNTDOWN_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Leaderboard Solaris Channel ID",
       "description": "Optional channel for the live Solari leaderboard post (weekly race and all-time top 10), edited when the standings change. Empty turns it off.",
       "env_variable": "LEADERBOARD_SOLARIS_CHANNEL_ID",
@@ -339,9 +349,39 @@
       "field_type": "text"
     },
     {
+      "name": "Leaderboard Pvp Channel ID",
+      "description": "Optional channel for the live PvP leaderboard post (most player kills, with deaths and K/D ratio). Empty turns it off.",
+      "env_variable": "LEADERBOARD_PVP_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Leaderboard Refresh Minutes",
       "description": "Minutes between live leaderboard checks (1-60). Empty uses 2.",
       "env_variable": "LEADERBOARD_REFRESH_MINUTES",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Weekly Recap Channel ID",
+      "description": "Optional channel where the bot posts each closed week's Solaris race and dungeon runs race winners once. Needs the dashboard. Empty turns it off.",
+      "env_variable": "WEEKLY_RECAP_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Weekly Recap Role ID",
+      "description": "Optional role to ping with each weekly race results post. Empty pings nobody.",
+      "env_variable": "WEEKLY_RECAP_ROLE_ID",
       "default_value": "",
       "user_viewable": true,
       "user_editable": true,
@@ -1763,6 +1803,16 @@
       "description": "Optional bot setting (CHATBOT_WEB). See .env.example in the repository.",
       "env_variable": "CHATBOT_WEB",
       "default_value": "true",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Chatbot Game Wiki Url",
+      "description": "Optional bot setting (CHATBOT_GAME_WIKI_URL). See .env.example in the repository.",
+      "env_variable": "CHATBOT_GAME_WIKI_URL",
+      "default_value": "https://awakening.wiki",
       "user_viewable": true,
       "user_editable": true,
       "rules": "nullable|string",

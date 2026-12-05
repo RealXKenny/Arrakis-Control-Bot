@@ -1,0 +1,83 @@
+import type { Client } from "discord.js";
+
+import { createLogger } from "../../../client/logger";
+import { translate } from "../../../shared/i18n/botPhrases";
+import { resolveLanguage, type BotLanguage } from "../../../shared/i18n/languages";
+import { isPrimaryShard } from "../../../shared/process/shardIdentity";
+import { parseCoriolisEnd, stormWindowFromEnd } from "./stormAnnouncement";
+
+/**
+ * Optional storm countdown in a channel name (`STORM_COUNTDOWN_CHANNEL_ID`, usually a locked voice channel at the top
+ * of the server), such as "🌪️ Storm in 2d 4h", so everyone sees the next Coriolis storm in the channel list. Discord
+ * lets a bot rename a channel only twice every 10 minutes, so the name is checked every 10 minutes and only changed
+ * when the text is different. The name follows the server's language (Server Settings → Community → Server Primary
+ * Language).
+ */
+const REFRESH_MS = 10 * 60_000;
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+const logger = createLogger("CORIOLIS STORM");
+
+function readStormCountdownChannelId(env: NodeJS.ProcessEnv = process.env): string | null {
+  const channelId = env.STORM_COUNTDOWN_CHANNEL_ID?.trim();
+  if (!channelId) return null;
+  if (!/^\d{17,20}$/.test(channelId)) throw new Error("STORM_COUNTDOWN_CHANNEL_ID must be a valid Discord channel ID.");
+  return channelId;
+}
+
+/** A short duration for a channel name: "2d 4h", "5h", "40m". Rounded up to 10 minutes, so it never runs ahead. */
+function shortDuration(ms: number): string {
+  const total = Math.max(10 * MINUTE, Math.ceil(ms / (10 * MINUTE)) * 10 * MINUTE);
+  if (total >= DAY) {
+    const days = Math.floor(total / DAY);
+    const hours = Math.floor((total % DAY) / HOUR);
+    return hours ? `${days}d ${hours}h` : `${days}d`;
+  }
+  if (total >= HOUR) return `${Math.ceil(total / HOUR)}h`;
+  return `${Math.round(total / MINUTE)}m`;
+}
+
+/** The channel name for the storm window at `now`, in `language`. Kept under Discord's 100-character limit. */
+function stormCountdownName(window: { start: number; end: number }, now: number, language: BotLanguage = "en"): string {
+  if (now < window.start) return `🌪️ ${translate(language, `Storm in ${shortDuration(window.start - now)}`)}`.slice(0, 100);
+  if (now < window.end) return `🌪️ ${translate(language, `Storm now, clears in ${shortDuration(window.end - now)}`)}`.slice(0, 100);
+  return `🌪️ ${translate(language, "Storm: waiting for schedule")}`.slice(0, 100);
+}
+
+function createStormCountdown(client: Client, channelId: string): (now?: number) => Promise<void> {
+  let busy = false;
+  return async (now = Date.now()): Promise<void> => {
+    if (busy || !client.user || !isPrimaryShard()) return;
+    busy = true;
+    try {
+      const channel = await client.channels.fetch(channelId);
+      if (!channel || channel.isDMBased() || !("setName" in channel)) throw new Error(`Storm countdown channel ${channelId} can't be renamed.`);
+      const response = await client.duneApi.call("GET", "/api/map/markers", { query: { static: 0 }, cacheTtlMs: 15_000 });
+      const window = stormWindowFromEnd(parseCoriolisEnd(response));
+      const name = stormCountdownName(window, now, resolveLanguage(channel.guild.preferredLocale));
+      if (channel.name !== name) await channel.setName(name, "Coriolis storm countdown");
+    } finally {
+      busy = false;
+    }
+  };
+}
+
+function startStormCountdown(client: Client): NodeJS.Timeout | undefined {
+  let channelId: string | null;
+  try {
+    channelId = readStormCountdownChannelId();
+  } catch (error: unknown) {
+    logger.warn(`The storm countdown channel is off: ${error instanceof Error ? error.message : String(error)}`);
+    return;
+  }
+  if (!channelId || !isPrimaryShard()) return;
+  const update = createStormCountdown(client, channelId);
+  const tick = (): void => { void update().catch((error: unknown) => logger.warn("Unable to update the storm countdown channel; will retry.", error)); };
+  tick();
+  const timer = setInterval(tick, REFRESH_MS);
+  timer.unref?.();
+  return timer;
+}
+
+export { createStormCountdown, readStormCountdownChannelId, shortDuration, startStormCountdown, stormCountdownName };

@@ -6,6 +6,8 @@ import { startAuditLogForwarder } from "../../modules/audit/DiscordAuditLogForwa
 import { persistentPanelTasks } from "../../modules/administration/control/panelRefresh";
 import { announceCurrentVersion, repairReleaseAnnouncements } from "../../modules/changelog/changelogAnnouncements";
 import { startStormAnnouncements } from "../../modules/world/storms/stormAnnouncement";
+import { startStormCountdown } from "../../modules/world/storms/stormCountdown";
+import { startWeeklyRecaps } from "../../modules/players/leaderboard/weeklyRecap";
 import { startLeaderboardPanels } from "../../modules/players/leaderboard/leaderboardPanel";
 import { scopedLogger } from "../../client/logger";
 import { discordValidationIssues } from "../../shared/discord/discordValidation";
@@ -69,6 +71,7 @@ class Ready extends Listener<typeof Events.ClientReady> {
     client.leveling?.start();
     client.suggestions?.start();
     client.reminders?.start();
+    client.giveaways?.start();
     client.dashboardReminders?.start();
     const serverName = process.env.SERVER_NAME || DEFAULT_SERVER_NAME;
     const presenceStatuses = statuses(serverName);
@@ -106,8 +109,18 @@ class Ready extends Listener<typeof Events.ClientReady> {
       return Promise.resolve();
     });
 
+    await runReadyTask("configure the storm countdown channel", () => {
+      client.stormCountdownInterval = startStormCountdown(client);
+      return Promise.resolve();
+    });
+
     await runReadyTask("configure live leaderboard posts", () => {
       client.leaderboardPanelInterval = startLeaderboardPanels(client);
+      return Promise.resolve();
+    });
+
+    await runReadyTask("configure weekly race results posts", () => {
+      client.weeklyRecapInterval = startWeeklyRecaps(client);
       return Promise.resolve();
     });
 

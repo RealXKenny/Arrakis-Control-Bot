@@ -4,6 +4,7 @@ import { DashboardChangelogClient } from "../infrastructure/http/dashboard/Dashb
 import { DashboardRoadmapClient } from "../infrastructure/http/dashboard/DashboardRoadmapClient";
 import { DashboardAdventClient } from "../infrastructure/http/dashboard/DashboardAdventClient";
 import { DashboardWeeklyClient } from "../infrastructure/http/dashboard/DashboardWeeklyClient";
+import { DashboardHallOfFameClient } from "../infrastructure/http/dashboard/DashboardHallOfFameClient";
 import { cleanupResources } from "../shared/process/cleanupResources";
 import { GatewayIntentBits, Options, Partials } from "discord.js";
 import { DuneApi } from "../infrastructure/http/dune-console/DuneApi";
@@ -41,6 +42,8 @@ import { HoneypotService } from "../modules/moderation/honeypot/HoneypotService"
 import { HoneypotRepository } from "../infrastructure/database/honeypot/HoneypotRepository";
 import { ReminderRepository } from "../infrastructure/database/reminders/ReminderRepository";
 import { ReminderService } from "../modules/community/reminders/ReminderService";
+import { GiveawayRepository } from "../infrastructure/database/giveaways/GiveawayRepository";
+import { GiveawayService } from "../modules/community/giveaways/GiveawayService";
 import { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService";
 import { DashboardNoticeRepository } from "../infrastructure/database/reminders/DashboardNoticeRepository";
 import { DashboardReminderClient } from "../infrastructure/http/dashboard/DashboardReminderClient";
@@ -179,6 +182,7 @@ function createBotApplication(config: BotConfig) {
       await client.chatbot?.initialize();
       await client.ticketAssistant?.initialize();
       await client.reminders?.initialize();
+      await client.giveaways?.initialize();
       await client.dashboardReminders?.initialize();
       await client.messageArchive?.initialize();
     }, {
@@ -215,6 +219,8 @@ function createBotApplication(config: BotConfig) {
     if (client.versionAnnouncementInterval) clearInterval(client.versionAnnouncementInterval);
     if (client.stormAnnouncementInterval) clearInterval(client.stormAnnouncementInterval);
     if (client.leaderboardPanelInterval) clearInterval(client.leaderboardPanelInterval);
+    if (client.stormCountdownInterval) clearInterval(client.stormCountdownInterval);
+    if (client.weeklyRecapInterval) clearInterval(client.weeklyRecapInterval);
 
     // Dev note: Share one stop promise; asking the DJ twice does not make teardown a duet.
     const stopMusic = client.music?.stop() ?? Promise.resolve();
@@ -223,6 +229,7 @@ function createBotApplication(config: BotConfig) {
     client.chatbot?.stop();
     client.ticketAssistant?.stop();
     client.reminders?.stop();
+    client.giveaways?.stop();
     client.dashboardReminders?.stop();
     await cleanupResources(
       [
@@ -339,12 +346,15 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.dashboardRoadmap = config.dashboardUrl ? new DashboardRoadmapClient(config.dashboardUrl) : undefined;
   client.dashboardAdvent = config.dashboardUrl ? new DashboardAdventClient(config.dashboardUrl) : undefined;
   client.dashboardWeekly = config.dashboardUrl && config.dashboardApiToken ? new DashboardWeeklyClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardHallOfFame = config.dashboardUrl && config.dashboardApiToken ? new DashboardHallOfFameClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.panelStorage = client.tickets ? new PanelRepository(client.tickets.pool) : undefined;
   client.releaseAnnouncements = client.tickets ? new ReleaseAnnouncementRepository(client.tickets.pool) : undefined;
   client.honeypot = config.honeypot ? new HoneypotService(client, config.honeypot, client.tickets ? new HoneypotRepository(client.tickets.pool) : undefined) : undefined;
   client.voiceRooms = client.tickets ? new VoiceService(client, new VoiceRepository(client.tickets.pool), config.voicePanelPublic ?? true, config.voiceSetup) : undefined;
   const reminderLogger = createLogger("REMINDERS", config.logLevel);
   client.reminders = client.tickets ? new ReminderService(client, new ReminderRepository(client.tickets.pool), { error: (message, error) => reminderLogger.error(message, error) }) : undefined;
+  const giveawayLogger = createLogger("GIVEAWAYS", config.logLevel);
+  client.giveaways = client.tickets ? new GiveawayService(client, new GiveawayRepository(client.tickets.pool), { error: (message, error) => giveawayLogger.error(message, error) }) : undefined;
   // Discord reminders from the dashboard (#29): guild operations, polls and community events.
   client.dashboardReminders = client.tickets && config.dashboardUrl && config.dashboardApiToken
     ? new DashboardReminderService(client, new DashboardReminderClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), {
@@ -383,6 +393,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     error: (message: string, error?: unknown) => chatbotLogger.error(message, error),
   }, Date.now, config.chatbot.web ? new WebLookupClient({
     wikiUrl: config.chatbot.webWikiUrl,
+    gameWikiUrl: config.chatbot.webGameWikiUrl,
     perMinute: config.chatbot.webPerMinute,
     userAgent: chatbotUserAgent,
   }) : undefined, config.chatbot.web ? new WebDataClient({ perMinute: config.chatbot.webPerMinute, userAgent: chatbotUserAgent }) : undefined, chatbotModel) : undefined;

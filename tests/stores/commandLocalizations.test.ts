@@ -8,10 +8,25 @@ const execFileAsync = promisify(execFile);
 
 interface CommandJson {
   name?: string;
+  name_localizations?: Record<string, string> | null;
   description?: string;
   description_localizations?: Record<string, string> | null;
+  choices?: Array<{ name: string; name_localizations?: Record<string, string> | null; value: string | number }>;
   options?: CommandJson[];
 }
+
+/** Discord's size rule: names, descriptions and choice values, counting only the longest localization of each field. */
+function commandSize(command: CommandJson): number {
+  const longest = (base: string | undefined, localized: Record<string, string> | null | undefined): number =>
+    Math.max((base ?? "").length, ...Object.values(localized ?? {}).map((text) => text.length));
+  let size = longest(command.name, command.name_localizations) + longest(command.description, command.description_localizations);
+  for (const choice of command.choices ?? []) size += longest(choice.name, choice.name_localizations) + String(choice.value).length;
+  for (const option of command.options ?? []) size += commandSize(option);
+  return size;
+}
+
+/** Discord rejects the whole global command overwrite when one command passes 8,000 (APPLICATION_COMMAND_TOO_LARGE). */
+const MAX_COMMAND_SIZE = 8_000;
 
 async function registeredCommands(): Promise<CommandJson[]> {
   const script = `
@@ -49,7 +64,9 @@ function untranslated(command: CommandJson, path: string[] = []): string[] {
 describe("slash command localizations", () => {
   it("gives every command and option description a version in every Discord language", async () => {
     const commands = await registeredCommands();
-    expect(commands).toHaveLength(22);
+    expect(commands).toHaveLength(24);
     expect(commands.flatMap((command) => untranslated(command))).toEqual([]);
+    // Translations count too: a longer German or Spanish description can push a command over the limit.
+    expect(commands.map((command) => [command.name, commandSize(command)]).filter(([, size]) => (size as number) >= MAX_COMMAND_SIZE)).toEqual([]);
   });
 });

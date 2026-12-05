@@ -8,6 +8,7 @@ import {
   MessageFlags,
   SeparatorSpacingSize,
   type ButtonInteraction,
+  escapeMarkdown,
   type ChatInputCommandInteraction,
 } from "discord.js";
 
@@ -17,6 +18,7 @@ import { truncateDiscordText } from "../../../shared/discord/discordLimits";
 import { createPanelBanner } from "../../../shared/discord/imageFactory";
 import { formatDungeonPage, getDungeonSnapshot, type DungeonSnapshot } from "./dungeonLeaderboard";
 import { formatPlaytimePage, getPlaytimeSnapshot } from "./playtimeLeaderboard";
+import { formatPvpPage, getPvpSnapshot } from "./pvpLeaderboard";
 import { countPages, formatLeaderboardPage, getSolariSnapshot, type SolariSnapshot } from "./solariLeaderboard";
 import type { LeaderboardKind, LeaderboardSession } from "./solariLeaderboardSessions";
 import { formatWeeklySection } from "./weeklyLeaderboard";
@@ -26,13 +28,34 @@ const PAGE_SIZE = 10;
 const IMAGE_NAME = "solari-leaderboard.png";
 const ACCENT_COLOR = PANEL_COLORS.accent;
 const ERROR_COLOR = PANEL_COLORS.danger;
-const TITLES: Record<LeaderboardKind, string> = { solaris: "## 💰 Solari Leaderboard", dungeons: "## 🏆 Dungeon Records", playtime: "## ⏱️ Playtime Leaderboard" };
-const DESCRIPTIONS: Record<LeaderboardKind, string> = { solaris: "Solari leaderboard", dungeons: "Dungeon records", playtime: "Playtime leaderboard" };
+const TITLES: Record<LeaderboardKind, string> = { solaris: "## 💰 Solari Leaderboard", dungeons: "## 🏆 Dungeon Records", playtime: "## ⏱️ Playtime Leaderboard", pvp: "## ⚔️ PvP Leaderboard" };
+const DESCRIPTIONS: Record<LeaderboardKind, string> = { solaris: "Solari leaderboard", dungeons: "Dungeon records", playtime: "Playtime leaderboard", pvp: "PvP leaderboard" };
 const TITLE = TITLES.solaris;
 
 type LeaderboardInteraction = ChatInputCommandInteraction | ButtonInteraction;
 
-function createLeaderboardCard(content: string, summary: string, session: LeaderboardSession, weekly: string | null = null): ContainerBuilder {
+const fold = (value: string): string => value.normalize("NFKD").replace(/\p{M}/gu, "").toLocaleLowerCase("en-US").trim();
+
+/**
+ * Jumps the session to the page holding the character the member searched for (exact name first, then a name that
+ * starts with it, then one that contains it) and returns the line saying where they rank. Used once per search.
+ */
+function locatePlayer(session: LeaderboardSession, names: readonly string[]): string | null {
+  const query = session.find;
+  if (!query) return null;
+  delete session.find;
+  const wanted = fold(query);
+  const folded = names.map(fold);
+  let index = folded.indexOf(wanted);
+  if (index < 0) index = folded.findIndex((name) => name.startsWith(wanted));
+  if (index < 0) index = folded.findIndex((name) => name.includes(wanted));
+  const shown = escapeMarkdown(truncateDiscordText(query.replace(/\p{Cc}/gu, " "), 40, "…"));
+  if (index < 0) return `🔎 No ranked character matches **${shown}**.`;
+  session.page = Math.floor(index / PAGE_SIZE) + 1;
+  return `📍 **${escapeMarkdown(truncateDiscordText(names[index]!, 40, "…"))}** is ranked **#${index + 1}**.`;
+}
+
+function createLeaderboardCard(content: string, summary: string, session: LeaderboardSession, weekly: string | null = null, notice: string | null = null): ContainerBuilder {
   const button = (action: string, label: string, disabled: boolean, style = ButtonStyle.Secondary): ButtonBuilder =>
     new ButtonBuilder().setCustomId(`leaderboard-page:${session.id}:${action}`).setLabel(label).setStyle(style).setDisabled(disabled);
 
@@ -42,6 +65,7 @@ function createLeaderboardCard(content: string, summary: string, session: Leader
     .addTextDisplayComponents((text) => text.setContent(TITLES[session.kind] ?? TITLE))
     .addTextDisplayComponents((text) => text.setContent(`-# ${truncateDiscordText(summary, 300)}`))
     .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small));
+  if (notice) card.addTextDisplayComponents((text) => text.setContent(notice));
   // The weekly race (from the dashboard) sits above the all-time board when the bot is connected to it.
   if (weekly)
     card
@@ -129,12 +153,13 @@ async function renderDungeonLeaderboard(interaction: LeaderboardInteraction, ses
 
 async function renderPlaytimeLeaderboard(interaction: LeaderboardInteraction, session: LeaderboardSession, includeBanner: boolean): Promise<void> {
   const snapshot = await getPlaytimeSnapshot(container.client.duneApi);
+  const notice = locatePlayer(session, snapshot.entries.map((entry) => entry.name));
   session.totalPages = countPages(snapshot.entries.length, PAGE_SIZE);
   session.page = Math.min(Math.max(1, session.page), session.totalPages);
   const parts = [`Page ${session.page} of ${session.totalPages}`, `${snapshot.entries.length.toLocaleString()} player${snapshot.entries.length === 1 ? "" : "s"} ranked`];
   if (snapshot.truncated) parts.push("player list capped");
   parts.push(`updated <t:${Math.floor(snapshot.generatedAt / 1_000)}:R>`);
-  const card = createLeaderboardCard(formatPlaytimePage(snapshot.entries, session.page, PAGE_SIZE), parts.join(" · "), session);
+  const card = createLeaderboardCard(formatPlaytimePage(snapshot.entries, session.page, PAGE_SIZE), parts.join(" · "), session, null, notice);
   if (includeBanner) {
     const banner = createPanelBanner({
       artwork: "market",
@@ -149,7 +174,53 @@ async function renderPlaytimeLeaderboard(interaction: LeaderboardInteraction, se
   await interaction.editReply({ content: null, embeds: [], components: [card], allowedMentions: { parse: [] } });
 }
 
+async function renderPvpLeaderboard(interaction: LeaderboardInteraction, session: LeaderboardSession, includeBanner: boolean): Promise<void> {
+  const snapshot = await getPvpSnapshot(container.client.duneApi);
+  if (!snapshot.supported) {
+    await interaction.editReply({
+      content: null,
+      embeds: [],
+      components: [createErrorCard("This server does not record PvP combat yet. Rankings appear once the Console records it.", "pvp")],
+      flags: includeBanner ? MessageFlags.IsComponentsV2 : undefined,
+      allowedMentions: { parse: [] },
+    });
+    return;
+  }
+  const notice = locatePlayer(session, snapshot.entries.map((entry) => entry.name));
+  session.totalPages = countPages(snapshot.entries.length, PAGE_SIZE);
+  session.page = Math.min(Math.max(1, session.page), session.totalPages);
+  const parts = [`Page ${session.page} of ${session.totalPages}`, `${snapshot.entries.length.toLocaleString()} player${snapshot.entries.length === 1 ? "" : "s"} ranked`, `updated <t:${Math.floor(snapshot.generatedAt / 1_000)}:R>`];
+  const card = createLeaderboardCard(formatPvpPage(snapshot.entries, session.page, PAGE_SIZE), parts.join(" · "), session, null, notice);
+  if (includeBanner) {
+    const banner = createPanelBanner({
+      artwork: "market",
+      filename: IMAGE_NAME,
+      title: "PvP Leaderboard",
+      subtitle: `${snapshot.entries.length.toLocaleString()} PLAYER${snapshot.entries.length === 1 ? "" : "S"} RANKED`,
+      detail: "Player kills, deaths and K/D ratio",
+    });
+    await interaction.editReply({ ...createV2Response([card], [banner]), allowedMentions: { parse: [] } });
+    return;
+  }
+  await interaction.editReply({ content: null, embeds: [], components: [card], allowedMentions: { parse: [] } });
+}
+
 async function renderSolariLeaderboard(interaction: LeaderboardInteraction, session: LeaderboardSession, includeBanner = false): Promise<void> {
+  if (session.kind === "pvp") {
+    try {
+      await renderPvpLeaderboard(interaction, session, includeBanner);
+    } catch (error: unknown) {
+      scopedLogger(container.logger, "PLAYERS").error("Unable to build the PvP leaderboard.", error);
+      await interaction.editReply({
+        content: null,
+        embeds: [],
+        components: [createErrorCard("The PvP leaderboard could not be retrieved from the Dune server. Please try again shortly.", "pvp")],
+        flags: includeBanner ? MessageFlags.IsComponentsV2 : undefined,
+        allowedMentions: { parse: [] },
+      });
+    }
+    return;
+  }
   if (session.kind === "playtime") {
     try {
       await renderPlaytimeLeaderboard(interaction, session, includeBanner);
@@ -184,11 +255,12 @@ async function renderSolariLeaderboard(interaction: LeaderboardInteraction, sess
 
   try {
     const [snapshot, weekly] = await Promise.all([getSolariSnapshot(container.client.duneApi), weeklySection("solaris")]);
+    const notice = locatePlayer(session, snapshot.entries.map((entry) => entry.name));
 
     session.totalPages = countPages(snapshot.entries.length, PAGE_SIZE);
     session.page = Math.min(Math.max(1, session.page), session.totalPages);
 
-    const card = createLeaderboardCard(formatLeaderboardPage(snapshot.entries, session.page, PAGE_SIZE), summarize(snapshot, session), session, weekly);
+    const card = createLeaderboardCard(formatLeaderboardPage(snapshot.entries, session.page, PAGE_SIZE), summarize(snapshot, session), session, weekly, notice);
 
     if (includeBanner) {
       const banner = createPanelBanner({
@@ -216,4 +288,4 @@ async function renderSolariLeaderboard(interaction: LeaderboardInteraction, sess
   }
 }
 
-export { PAGE_SIZE, createLeaderboardCard, renderSolariLeaderboard };
+export { PAGE_SIZE, createLeaderboardCard, locatePlayer, renderSolariLeaderboard };

@@ -2,6 +2,25 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.18] - 2026-12-05
+
+### Added
+
+- A PvP leaderboard. `/leaderboard pvp` ranks players by PvP kills, with their deaths and K/D ratio, from the game console's recorded combat history (the same numbers `/profile` shows). Only fights between players count: deaths to storms, sandworms or your own mistakes don't, and players who haven't been in a PvP fight aren't listed. Set `LEADERBOARD_PVP_CHANNEL_ID` and the bot also keeps a live PvP post in that channel, edited in place whenever the standings change, like the other live leaderboards. Translated like the rest of the bot.
+- The bot knows Dune: Awakening out of the box. Built-in answers cover the vehicles (Sandbike, Treadwheel, Buggy, Sandcrawler and the Scout, Assault and Carrier Ornithopters), the regions (Hagga Basin, Deep Desert, Polar Sink, Arrakeen, Harko Village), the Coriolis storm, sandworms, spice, water and stillsuits, heat, shields, Solari, factions, the Landsraad and the five disciplines, in Discord and in game chat.
+- Web lookups search the Dune: Awakening wiki (awakening.wiki) first, before the Dune lore wiki and Wikipedia, so game questions get the game's answer. `CHATBOT_GAME_WIKI_URL` changes it, or `none` turns it off.
+- `/dune` is a quick Dune: Awakening reference. Start typing a topic (vehicles, regions, the Coriolis storm, sandworms, spice, water, shields, factions, classes and more) and the bot answers with the same built-in facts its AI uses. Add `private` to see the answer on your own.
+- Giveaways. Staff start one with `/giveaway start`, giving the prize, how long it runs (up to 60 days) and how many winners. Members press **Enter** to join, or press it again to leave. When time is up the bot draws the winners at random, marks the post as ended and pings them. `/giveaway end` finishes one early, `/giveaway reroll` draws one more winner, and `/giveaway list` shows the running ones.
+- A storm countdown in your channel list. Set `STORM_COUNTDOWN_CHANNEL_ID` and the bot renames that channel to the time left before the next Coriolis storm, such as "🌪️ Storm in 2d 4h", every 10 minutes, in the server's language. The bot needs Manage Channels there.
+- Weekly race results. Set `WEEKLY_RECAP_CHANNEL_ID` and, when a week of the Solaris race or the dungeon runs race closes, the bot posts that week's winners and prizes there once. `WEEKLY_RECAP_ROLE_ID` can ping a role with each post.
+- Find yourself on a leaderboard. `/leaderboard solaris`, `playtime` and `pvp` take a `player` name and open on the page holding that character, with a line saying where they rank. Part of a name works.
+- `/leaderboard halloffame` shows the characters with the most weekly race wins and the last four weeks' winners, from the dashboard's new Hall of fame.
+
+### Fixed
+
+- The AI no longer makes up answers from other games and films. Asked "what is a scout ornithopter?" in game chat, it had called it a Star Wars speeder bike. The chatbot, the in-game **Arrakis** AI and the ticket helper now treat every question as being about Dune: Awakening unless it is clearly about something else, and when they have nothing to go on they say they don't know instead of guessing.
+- Slash commands stopped updating in 2.0.17: Discord refused the whole command list with "Command exceeds maximum size (8000)" because `/player`, with its translated descriptions, had grown past Discord's 8,000-character limit for one command. A few of its repeated option descriptions are shorter now ("Dune player ID.", "Confirm this action.", "Console confirmation phrase."), which brings it back under the limit, and a test now checks every command's size in every language so this can't ship again.
+
 ## [2.0.17] - 2026-12-04
 
 ### Added

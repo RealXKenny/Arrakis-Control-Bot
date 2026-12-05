@@ -62,8 +62,11 @@ describe("solari leaderboard", () => {
     const command = data.toJSON();
 
     expect(command.name).toBe("leaderboard");
-    expect(command.options?.map((option) => option.name)).toEqual(["solaris", "dungeons", "playtime"]);
-    for (const subcommand of command.options ?? []) expect((subcommand as { options?: Array<{ name: string }> }).options?.map((option) => option.name)).toEqual(["page"]);
+    expect(command.options?.map((option) => option.name)).toEqual(["solaris", "dungeons", "playtime", "pvp", "halloffame"]);
+    const optionNames = (name: string) => (command.options?.find((option) => option.name === name) as { options?: Array<{ name: string }> } | undefined)?.options?.map((option) => option.name);
+    expect(optionNames("dungeons")).toEqual(["page"]);
+    for (const name of ["solaris", "playtime", "pvp"]) expect(optionNames(name)).toEqual(["page", "player"]);
+    expect(optionNames("halloffame")).toEqual([]);
   });
 
   it("keeps balances as decimal strings and compares without precision loss", () => {
