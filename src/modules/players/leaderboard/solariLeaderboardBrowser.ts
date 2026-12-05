@@ -8,6 +8,7 @@ import {
   MessageFlags,
   SeparatorSpacingSize,
   type ButtonInteraction,
+  escapeMarkdown,
   type ChatInputCommandInteraction,
 } from "discord.js";
 
@@ -33,7 +34,28 @@ const TITLE = TITLES.solaris;
 
 type LeaderboardInteraction = ChatInputCommandInteraction | ButtonInteraction;
 
-function createLeaderboardCard(content: string, summary: string, session: LeaderboardSession, weekly: string | null = null): ContainerBuilder {
+const fold = (value: string): string => value.normalize("NFKD").replace(/\p{M}/gu, "").toLocaleLowerCase("en-US").trim();
+
+/**
+ * Jumps the session to the page holding the character the member searched for (exact name first, then a name that
+ * starts with it, then one that contains it) and returns the line saying where they rank. Used once per search.
+ */
+function locatePlayer(session: LeaderboardSession, names: readonly string[]): string | null {
+  const query = session.find;
+  if (!query) return null;
+  delete session.find;
+  const wanted = fold(query);
+  const folded = names.map(fold);
+  let index = folded.indexOf(wanted);
+  if (index < 0) index = folded.findIndex((name) => name.startsWith(wanted));
+  if (index < 0) index = folded.findIndex((name) => name.includes(wanted));
+  const shown = escapeMarkdown(truncateDiscordText(query.replace(/\p{Cc}/gu, " "), 40, "…"));
+  if (index < 0) return `🔎 No ranked character matches **${shown}**.`;
+  session.page = Math.floor(index / PAGE_SIZE) + 1;
+  return `📍 **${escapeMarkdown(truncateDiscordText(names[index]!, 40, "…"))}** is ranked **#${index + 1}**.`;
+}
+
+function createLeaderboardCard(content: string, summary: string, session: LeaderboardSession, weekly: string | null = null, notice: string | null = null): ContainerBuilder {
   const button = (action: string, label: string, disabled: boolean, style = ButtonStyle.Secondary): ButtonBuilder =>
     new ButtonBuilder().setCustomId(`leaderboard-page:${session.id}:${action}`).setLabel(label).setStyle(style).setDisabled(disabled);
 
@@ -43,6 +65,7 @@ function createLeaderboardCard(content: string, summary: string, session: Leader
     .addTextDisplayComponents((text) => text.setContent(TITLES[session.kind] ?? TITLE))
     .addTextDisplayComponents((text) => text.setContent(`-# ${truncateDiscordText(summary, 300)}`))
     .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small));
+  if (notice) card.addTextDisplayComponents((text) => text.setContent(notice));
   // The weekly race (from the dashboard) sits above the all-time board when the bot is connected to it.
   if (weekly)
     card
@@ -130,12 +153,13 @@ async function renderDungeonLeaderboard(interaction: LeaderboardInteraction, ses
 
 async function renderPlaytimeLeaderboard(interaction: LeaderboardInteraction, session: LeaderboardSession, includeBanner: boolean): Promise<void> {
   const snapshot = await getPlaytimeSnapshot(container.client.duneApi);
+  const notice = locatePlayer(session, snapshot.entries.map((entry) => entry.name));
   session.totalPages = countPages(snapshot.entries.length, PAGE_SIZE);
   session.page = Math.min(Math.max(1, session.page), session.totalPages);
   const parts = [`Page ${session.page} of ${session.totalPages}`, `${snapshot.entries.length.toLocaleString()} player${snapshot.entries.length === 1 ? "" : "s"} ranked`];
   if (snapshot.truncated) parts.push("player list capped");
   parts.push(`updated <t:${Math.floor(snapshot.generatedAt / 1_000)}:R>`);
-  const card = createLeaderboardCard(formatPlaytimePage(snapshot.entries, session.page, PAGE_SIZE), parts.join(" · "), session);
+  const card = createLeaderboardCard(formatPlaytimePage(snapshot.entries, session.page, PAGE_SIZE), parts.join(" · "), session, null, notice);
   if (includeBanner) {
     const banner = createPanelBanner({
       artwork: "market",
@@ -162,10 +186,11 @@ async function renderPvpLeaderboard(interaction: LeaderboardInteraction, session
     });
     return;
   }
+  const notice = locatePlayer(session, snapshot.entries.map((entry) => entry.name));
   session.totalPages = countPages(snapshot.entries.length, PAGE_SIZE);
   session.page = Math.min(Math.max(1, session.page), session.totalPages);
   const parts = [`Page ${session.page} of ${session.totalPages}`, `${snapshot.entries.length.toLocaleString()} player${snapshot.entries.length === 1 ? "" : "s"} ranked`, `updated <t:${Math.floor(snapshot.generatedAt / 1_000)}:R>`];
-  const card = createLeaderboardCard(formatPvpPage(snapshot.entries, session.page, PAGE_SIZE), parts.join(" · "), session);
+  const card = createLeaderboardCard(formatPvpPage(snapshot.entries, session.page, PAGE_SIZE), parts.join(" · "), session, null, notice);
   if (includeBanner) {
     const banner = createPanelBanner({
       artwork: "market",
@@ -230,11 +255,12 @@ async function renderSolariLeaderboard(interaction: LeaderboardInteraction, sess
 
   try {
     const [snapshot, weekly] = await Promise.all([getSolariSnapshot(container.client.duneApi), weeklySection("solaris")]);
+    const notice = locatePlayer(session, snapshot.entries.map((entry) => entry.name));
 
     session.totalPages = countPages(snapshot.entries.length, PAGE_SIZE);
     session.page = Math.min(Math.max(1, session.page), session.totalPages);
 
-    const card = createLeaderboardCard(formatLeaderboardPage(snapshot.entries, session.page, PAGE_SIZE), summarize(snapshot, session), session, weekly);
+    const card = createLeaderboardCard(formatLeaderboardPage(snapshot.entries, session.page, PAGE_SIZE), summarize(snapshot, session), session, weekly, notice);
 
     if (includeBanner) {
       const banner = createPanelBanner({
@@ -262,4 +288,4 @@ async function renderSolariLeaderboard(interaction: LeaderboardInteraction, sess
   }
 }
 
-export { PAGE_SIZE, createLeaderboardCard, renderSolariLeaderboard };
+export { PAGE_SIZE, createLeaderboardCard, locatePlayer, renderSolariLeaderboard };

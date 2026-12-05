@@ -5,7 +5,7 @@ import type { KnowledgeEntry } from "./chatbotKnowledge";
  * when web lookups are off or the AI model would guess. Written from the Dune: Awakening wiki
  * (awakening.wiki). Keep entries short, factual and about the game, not the books or films.
  */
-const GAME_FACTS: readonly { id: string; title: string; answer: string; keywords?: string }[] = [
+const GAME_FACTS: readonly GameFact[] = [
   // Vehicles
   { id: "vehicles", title: "Vehicles", answer: "Dune: Awakening has ground vehicles (the Sandbike, Treadwheel, Buggy and Sandcrawler) and aerial ornithopters (the Scout, Assault and Carrier Ornithopter). You build them from parts and can fit modules for storage, speed, mining, scanning or combat.", keywords: "vehicle vehicles car cars transport ride drive fly thopter thopters" },
   { id: "ornithopter", title: "Ornithopters", answer: "Ornithopters (thopters) are the flying vehicles of Dune: Awakening. The Scout Ornithopter is the fast, agile one-seater; the Assault Ornithopter has more armor, more seats and a stronger arsenal; and the Carrier Ornithopter lifts and carries other vehicles.", keywords: "ornithopter ornithopters thopter thopters fly flying aircraft aerial" },
@@ -45,4 +45,43 @@ function duneAwakeningEntries(): KnowledgeEntry[] {
   return GAME_FACTS.map((fact) => ({ id: `game:${fact.id}`, source: "game" as const, title: fact.title, answer: fact.answer, keywords: `${fact.keywords ?? ""} dune awakening game`, weight: GAME_ENTRY_WEIGHT }));
 }
 
-export { duneAwakeningEntries };
+interface GameFact { id: string; title: string; answer: string; keywords?: string }
+
+/** The built-in facts for `/dune`, in catalog order. */
+function duneAwakeningFacts(): readonly GameFact[] {
+  return GAME_FACTS;
+}
+
+const normalize = (value: string): string => value.toLowerCase().normalize("NFKD").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+
+/** Finds a fact by id, exact title, or the best keyword match for free text. */
+function findDuneAwakeningFact(query: string): GameFact | null {
+  const wanted = normalize(query);
+  if (!wanted) return null;
+  const exact = GAME_FACTS.find((fact) => fact.id === query.trim().toLowerCase() || normalize(fact.title) === wanted);
+  if (exact) return exact;
+  const words = wanted.split(" ").filter((word) => word.length > 1);
+  let best: GameFact | null = null;
+  let bestScore = 0;
+  for (const fact of GAME_FACTS) {
+    const haystack = ` ${normalize(`${fact.title} ${fact.keywords ?? ""}`)} `;
+    const score = words.reduce((total, word) => total + (haystack.includes(` ${word} `) ? 2 : word.length >= 4 && haystack.includes(word) ? 1 : 0), 0) + (normalize(fact.title).startsWith(wanted) ? 3 : 0);
+    if (score > bestScore) {
+      best = fact;
+      bestScore = score;
+    }
+  }
+  return bestScore >= 2 ? best : null;
+}
+
+/** Up to `limit` topics whose title or keywords contain what the member has typed, for autocomplete. */
+function suggestDuneAwakeningFacts(query: string, limit = 25): GameFact[] {
+  const wanted = normalize(query);
+  if (!wanted) return GAME_FACTS.slice(0, limit);
+  const starts = GAME_FACTS.filter((fact) => normalize(fact.title).startsWith(wanted));
+  const contains = GAME_FACTS.filter((fact) => !starts.includes(fact) && normalize(`${fact.title} ${fact.keywords ?? ""}`).includes(wanted));
+  return [...starts, ...contains].slice(0, limit);
+}
+
+export { duneAwakeningEntries, duneAwakeningFacts, findDuneAwakeningFact, suggestDuneAwakeningFacts };
+export type { GameFact };

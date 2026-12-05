@@ -1,0 +1,130 @@
+import { Command } from "@sapphire/framework";
+import { ChannelType, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, escapeMarkdown, type AutocompleteInteraction, type ChatInputCommandInteraction } from "discord.js";
+
+import { GiveawayLimitError } from "../../../modules/community/giveaways/GiveawayService";
+import { parseReminderDelay } from "../../../modules/community/reminders/reminderTime";
+import { hasStaffRole, resolveActingMember } from "../../../support/access/staffAccess";
+import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
+
+const DESCRIPTION = "Run a giveaway: members press Enter and the bot draws the winners.";
+const MAX_GIVEAWAY_MS = 60 * 24 * 60 * 60_000;
+
+const data = new SlashCommandBuilder()
+  .setName("giveaway")
+  .setDescription(DESCRIPTION)
+  .setContexts(InteractionContextType.Guild)
+  .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+  .addSubcommand((command) => command
+    .setName("start")
+    .setDescription("Start a giveaway in this channel or another one.")
+    .addStringOption((option) => option.setName("prize").setDescription("What the winners get.").setRequired(true).setMaxLength(200))
+    .addStringOption((option) => option.setName("duration").setDescription("How long it runs, such as 30m, 2h, 1d or 1 week (up to 60 days).").setRequired(true).setMaxLength(40))
+    .addIntegerOption((option) => option.setName("winners").setDescription("How many winners to draw (1 to 20).").setMinValue(1).setMaxValue(20))
+    .addChannelOption((option) => option.setName("channel").setDescription("Where to post it; this channel when left out.").addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement)))
+  .addSubcommand((command) => command
+    .setName("end")
+    .setDescription("End a giveaway now and draw its winners.")
+    .addIntegerOption((option) => option.setName("id").setDescription("The giveaway; start typing to pick one.").setRequired(true).setMinValue(1).setAutocomplete(true)))
+  .addSubcommand((command) => command
+    .setName("reroll")
+    .setDescription("Draw one more winner for a giveaway that has ended.")
+    .addIntegerOption((option) => option.setName("id").setDescription("The giveaway number shown under its post.").setRequired(true).setMinValue(1)))
+  .addSubcommand((command) => command.setName("list").setDescription("See the giveaways that are running."));
+
+async function execute(interaction: ChatInputCommandInteraction): Promise<void> {
+  const service = interaction.client.giveaways;
+  if (!service || !interaction.guildId) {
+    await interaction.reply({ content: "Giveaways need the bot's database, which isn't set up here.", flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
+    return;
+  }
+  const member = await resolveActingMember(interaction);
+  if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild) && !hasStaffRole(member)) {
+    await interaction.reply({ content: "Only staff can run giveaways.", flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
+    return;
+  }
+  const guildId = interaction.guildId;
+  const subcommand = interaction.options.getSubcommand();
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
+  if (subcommand === "list") {
+    const running = await service.listActive(guildId);
+    const lines = running.map((giveaway) => `**#${giveaway.id}** ${escapeMarkdown(giveaway.prize)} · <#${giveaway.channelId}> · ends <t:${Math.floor(giveaway.endsAt.getTime() / 1000)}:R>`);
+    await interaction.editReply({ content: lines.length ? `## Running giveaways\n${lines.join("\n")}` : "No giveaways are running. Start one with `/giveaway start`.", allowedMentions: { parse: [] } });
+    return;
+  }
+
+  if (subcommand === "end") {
+    const id = interaction.options.getInteger("id", true);
+    const ended = await service.endNow(guildId, id);
+    await interaction.editReply({ content: ended ? `Giveaway #${id} has ended and its winners were drawn.` : `There's no running giveaway #${id}. See them with \`/giveaway list\`.`, allowedMentions: { parse: [] } });
+    return;
+  }
+
+  if (subcommand === "reroll") {
+    const id = interaction.options.getInteger("id", true);
+    const result = await service.reroll(guildId, id);
+    const content = !result ? `Giveaway #${id} hasn't ended, or doesn't exist.` : result.winner ? `Drew a new winner for giveaway #${id}: <@${result.winner}>.` : `Everyone who entered giveaway #${id} has already won.`;
+    await interaction.editReply({ content, allowedMentions: { parse: [] } });
+    return;
+  }
+
+  const duration = parseReminderDelay(interaction.options.getString("duration", true));
+  if (duration === null || duration > MAX_GIVEAWAY_MS) {
+    await interaction.editReply({ content: "I couldn't read that duration. Try something like `30m`, `2h`, `1d` or `1 week` (up to 60 days).", allowedMentions: { parse: [] } });
+    return;
+  }
+  const prize = interaction.options.getString("prize", true).trim();
+  if (!prize) {
+    await interaction.editReply({ content: "Tell me what the prize is.", allowedMentions: { parse: [] } });
+    return;
+  }
+  const channelId = interaction.options.getChannel("channel")?.id ?? interaction.channelId;
+  try {
+    const giveaway = await service.create({ guildId, channelId, hostId: interaction.user.id, prize, winnerCount: interaction.options.getInteger("winners") ?? 1, endsAt: new Date(Date.now() + duration) });
+    await interaction.editReply({ content: `🎉 Giveaway **#${giveaway.id}** is live in <#${channelId}> and ends <t:${Math.floor(giveaway.endsAt.getTime() / 1000)}:R>.`, allowedMentions: { parse: [] } });
+  } catch (error: unknown) {
+    if (error instanceof GiveawayLimitError) {
+      await interaction.editReply({ content: error.message, allowedMentions: { parse: [] } });
+      return;
+    }
+    if (error instanceof Error && error.message === "I can't post in that channel.") {
+      await interaction.editReply({ content: "I can't post in that channel. Pick one where I can send messages.", allowedMentions: { parse: [] } });
+      return;
+    }
+    throw error;
+  }
+}
+
+async function autocomplete(interaction: AutocompleteInteraction): Promise<void> {
+  const service = interaction.client.giveaways;
+  if (!service || !interaction.guildId) {
+    await interaction.respond([]);
+    return;
+  }
+  const typed = String(interaction.options.getFocused() ?? "").toLowerCase();
+  const running = await service.listActive(interaction.guildId).catch(() => []);
+  await interaction.respond(running
+    .filter((giveaway) => !typed || String(giveaway.id).startsWith(typed) || giveaway.prize.toLowerCase().includes(typed))
+    .slice(0, 25)
+    .map((giveaway) => ({ name: `#${giveaway.id} ${giveaway.prize}`.slice(0, 100), value: giveaway.id })));
+}
+
+class GiveawayCommand extends Command {
+  public constructor(context: Command.LoaderContext, options: Command.Options) {
+    super(context, { ...options, name: "giveaway", description: DESCRIPTION, preconditions: ["InteractionRateLimit"] });
+  }
+
+  public override registerApplicationCommands(registry: Command.Registry): void {
+    registerApplicationCommand(registry, data);
+  }
+
+  public override chatInputRun(interaction: Command.ChatInputCommandInteraction): Promise<void> {
+    return execute(interaction);
+  }
+
+  public override autocompleteRun(interaction: Command.AutocompleteInteraction): Promise<void> {
+    return autocomplete(interaction);
+  }
+}
+
+export { GiveawayCommand, autocomplete, data, execute };

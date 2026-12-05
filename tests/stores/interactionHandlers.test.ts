@@ -100,6 +100,7 @@ describe("Sapphire interaction-handler store", () => {
         "member-captcha-button",
         "market-page-button",
         "leaderboard-page-button",
+        "giveaway-enter-button",
         "player-link-button",
         "player-unlink-button",
         "player-verify-button",
@@ -134,6 +135,6 @@ describe("Sapphire interaction-handler store", () => {
         "translate-release-button",
       ]),
     );
-    expect(handlers).toHaveLength(44);
+    expect(handlers).toHaveLength(45);
   });
 });

@@ -1,0 +1,103 @@
+import type { Client, Message, MessageCreateOptions } from "discord.js";
+
+import { createLogger } from "../../../client/logger";
+import type { DashboardWeeklyClient, WeeklyBoard } from "../../../infrastructure/http/dashboard/DashboardWeeklyClient";
+import { withTranslateButton } from "../../../shared/discord/translateButton";
+import { isPrimaryShard } from "../../../shared/process/shardIdentity";
+import { formatWinnerLine } from "./weeklyLeaderboard";
+
+/**
+ * Weekly race results post (`WEEKLY_RECAP_CHANNEL_ID`): when the dashboard closes a week of the Solaris race or the
+ * dungeon runs race, the bot posts that week's winners and prizes once in the channel, so the whole server sees who won.
+ * The channel's recent history is the record of what was posted, so a restart never posts the same week twice. A week
+ * with no winners is not posted. `WEEKLY_RECAP_ROLE_ID` optionally pings a role with each post.
+ */
+const REFRESH_MS = 15 * 60_000;
+const HISTORY_LIMIT = 50;
+const KINDS = ["solaris", "dungeons"] as const;
+type RaceKind = (typeof KINDS)[number];
+const TITLES: Record<RaceKind, string> = { solaris: "## 🏆 Weekly Solaris race results", dungeons: "## 🏆 Weekly dungeon runs race results" };
+const logger = createLogger("PLAYERS");
+
+interface WeeklyRecapConfig { channelId: string; roleId: string | null }
+
+function readWeeklyRecapConfig(env: NodeJS.ProcessEnv = process.env): WeeklyRecapConfig | null {
+  const channelId = env.WEEKLY_RECAP_CHANNEL_ID?.trim();
+  if (!channelId) return null;
+  if (!/^\d{17,20}$/.test(channelId)) throw new Error("WEEKLY_RECAP_CHANNEL_ID must be a valid Discord channel ID.");
+  const roleId = env.WEEKLY_RECAP_ROLE_ID?.trim() || null;
+  if (roleId && !/^\d{17,20}$/.test(roleId)) throw new Error("WEEKLY_RECAP_ROLE_ID must be a valid Discord role ID.");
+  return { channelId, roleId };
+}
+
+/** The marker that identifies a posted recap: board and week, on the post's last line. */
+const recapMarker = (kind: RaceKind, weekId: string): string => `-# ${kind === "solaris" ? "Solaris race" : "Dungeon runs race"} · week of ${weekId}`;
+
+/** The recap post for last week's results on one board, or null when that week had no winners. */
+function buildWeeklyRecap(board: WeeklyBoard | null, kind: RaceKind, roleId: string | null = null): { content: string; weekId: string } | null {
+  const winners = board?.last?.winners.filter((winner) => winner.rank <= 3) ?? [];
+  if (!board?.last || !winners.length) return null;
+  const lines = [
+    ...(roleId ? [`<@&${roleId}>`] : []),
+    TITLES[kind],
+    ...winners.map((winner) => formatWinnerLine(winner, kind, false)),
+    "",
+    "Congratulations to the winners! A new week has started: see the standings with `/leaderboard`.",
+    recapMarker(kind, board.last.weekId),
+  ];
+  return { content: lines.join("\n"), weekId: board.last.weekId };
+}
+
+interface RecapChannel {
+  send(options: MessageCreateOptions): Promise<unknown>;
+  messages: { fetch(options: { limit: number }): Promise<{ values(): IterableIterator<Message> }> };
+}
+
+/** Posts each board's newest closed week once. Returns how many posts were sent. */
+async function postWeeklyRecaps(botId: string, channel: RecapChannel, weekly: Pick<DashboardWeeklyClient, "getWeekly">, roleId: string | null = null): Promise<number> {
+  const snapshot = await weekly.getWeekly();
+  const recaps = KINDS.map((kind) => ({ kind, recap: buildWeeklyRecap(snapshot[kind], kind, roleId) })).filter((entry) => entry.recap);
+  if (!recaps.length) return 0;
+  const history = [...(await channel.messages.fetch({ limit: HISTORY_LIMIT })).values()].filter((message) => message.author.id === botId);
+  let sent = 0;
+  for (const { kind, recap } of recaps) {
+    if (!recap || history.some((message) => message.content.includes(recapMarker(kind, recap.weekId)))) continue;
+    await channel.send(withTranslateButton<MessageCreateOptions>({ content: recap.content, allowedMentions: { parse: [], roles: roleId ? [roleId] : [] } }));
+    sent++;
+  }
+  return sent;
+}
+
+function startWeeklyRecaps(client: Client): NodeJS.Timeout | undefined {
+  let config: WeeklyRecapConfig | null;
+  try {
+    config = readWeeklyRecapConfig();
+  } catch (error: unknown) {
+    logger.warn(`Weekly race results posts are off: ${error instanceof Error ? error.message : String(error)}`);
+    return;
+  }
+  if (!config || !isPrimaryShard()) return;
+  const weekly = client.dashboardWeekly;
+  if (!weekly) {
+    logger.warn("Weekly race results posts are off: they need DASHBOARD_URL and DASHBOARD_API_TOKEN.");
+    return;
+  }
+  const { channelId, roleId } = config;
+  let busy = false;
+  const tick = (): void => {
+    if (busy || !client.user) return;
+    busy = true;
+    void (async () => {
+      const channel = await client.channels.fetch(channelId);
+      if (!channel?.isSendable() || !("messages" in channel)) throw new Error(`Weekly results channel ${channelId} is not sendable.`);
+      const sent = await postWeeklyRecaps(client.user!.id, channel as unknown as RecapChannel, weekly, roleId);
+      if (sent) logger.info(`Posted ${sent} weekly race ${sent === 1 ? "result" : "results"}.`);
+    })().catch((error: unknown) => logger.warn("Unable to post the weekly race results; will retry.", error)).finally(() => { busy = false; });
+  };
+  tick();
+  const timer = setInterval(tick, REFRESH_MS);
+  timer.unref?.();
+  return timer;
+}
+
+export { buildWeeklyRecap, postWeeklyRecaps, readWeeklyRecapConfig, recapMarker, startWeeklyRecaps };

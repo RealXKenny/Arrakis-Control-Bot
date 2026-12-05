@@ -1,0 +1,186 @@
+import { randomInt } from "node:crypto";
+import { ButtonBuilder, ButtonStyle, ContainerBuilder, MessageFlags, SeparatorSpacingSize, escapeMarkdown, type Client, type MessageCreateOptions, type MessageEditOptions } from "discord.js";
+
+import type { Giveaway, GiveawayStorage, NewGiveaway } from "../../../infrastructure/database/giveaways/GiveawayRepository";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { withTranslateButton } from "../../../shared/discord/translateButton";
+
+const POLL_INTERVAL_MS = 30_000;
+const CLAIM_BATCH = 10;
+const MAX_ENTRANTS = 100_000;
+const MAX_ACTIVE_PER_GUILD = 25;
+const ENTER_PREFIX = "giveaway-enter:";
+
+interface GiveawayLog { error(message: string, error?: unknown): void }
+
+class GiveawayLimitError extends Error {
+  public constructor() {
+    super(`This server already has ${MAX_ACTIVE_PER_GUILD} giveaways running. End one with /giveaway end first.`);
+    this.name = "GiveawayLimitError";
+  }
+}
+
+const seconds = (date: Date): number => Math.floor(date.getTime() / 1000);
+const mentions = (ids: readonly string[]): string => ids.map((id) => `<@${id}>`).join(", ");
+
+/** The giveaway post: prize, end time, host, entry count and the Enter button; winners once it has ended. */
+function buildGiveawayMessage(giveaway: Giveaway, entries: number): MessageCreateOptions & MessageEditOptions {
+  const prize = escapeMarkdown(giveaway.prize);
+  const ended = giveaway.ended;
+  const card = new ContainerBuilder()
+    .setAccentColor(ended ? PANEL_COLORS.neutral : PANEL_COLORS.accent)
+    .addTextDisplayComponents((text) => text.setContent(`## 🎉 Giveaway\n### ${prize}`))
+    .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small))
+    .addTextDisplayComponents((text) => text.setContent([
+      ended ? `**Ended** <t:${seconds(giveaway.endsAt)}:R>` : `**Ends** <t:${seconds(giveaway.endsAt)}:R> (<t:${seconds(giveaway.endsAt)}:f>)`,
+      `**Winners:** ${ended ? (giveaway.winnerIds.length ? mentions(giveaway.winnerIds) : "No one entered, so there is no winner.") : giveaway.winnerCount}`,
+      `**Hosted by** <@${giveaway.hostId}>`,
+      `**Entries:** ${entries.toLocaleString("en-US")}`,
+    ].join("\n")))
+    .addActionRowComponents((row) => row.setComponents(
+      new ButtonBuilder().setCustomId(`${ENTER_PREFIX}${giveaway.id}`).setLabel(ended ? "Giveaway ended" : "Enter").setEmoji("🎉").setStyle(ended ? ButtonStyle.Secondary : ButtonStyle.Primary).setDisabled(ended),
+    ))
+    .addTextDisplayComponents((text) => text.setContent(`-# Giveaway #${giveaway.id} · Press Enter again to leave.`));
+  return withTranslateButton({ components: [card], flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } }) as MessageCreateOptions & MessageEditOptions;
+}
+
+/** Picks up to `count` different members at random, leaving out `exclude`. */
+function drawWinners(entrants: readonly string[], count: number, exclude: readonly string[] = []): string[] {
+  const pool = entrants.filter((id) => !exclude.includes(id));
+  const winners: string[] = [];
+  while (winners.length < count && pool.length) {
+    const index = randomInt(pool.length);
+    winners.push(pool[index]!);
+    pool.splice(index, 1);
+  }
+  return winners;
+}
+
+function parseEnterId(customId: string): number | null {
+  const match = /^giveaway-enter:(\d{1,15})$/.exec(customId);
+  return match ? Number(match[1]) : null;
+}
+
+/** Staff giveaways stored in PostgreSQL: members press Enter, and the shard that holds the guild draws the winners when time is up. */
+class GiveawayService {
+  private timer: NodeJS.Timeout | undefined;
+  private busy = false;
+  /** Giveaways whose entry count changed since their post was last edited. */
+  private readonly dirty = new Map<number, string>();
+
+  public constructor(private readonly client: Client, private readonly storage: GiveawayStorage, private readonly log: GiveawayLog, private readonly now: () => number = Date.now) {}
+
+  public initialize(): Promise<void> {
+    return this.storage.initialize();
+  }
+
+  public start(): void {
+    if (this.timer) return;
+    const tick = (): void => { void this.tick(); };
+    tick();
+    this.timer = setInterval(tick, POLL_INTERVAL_MS);
+    this.timer.unref?.();
+  }
+
+  public stop(): void {
+    if (this.timer) clearInterval(this.timer);
+    this.timer = undefined;
+  }
+
+  /** Stores the giveaway and posts it in `channelId`. */
+  public async create(giveaway: NewGiveaway): Promise<Giveaway> {
+    if (await this.storage.countActive(giveaway.guildId) >= MAX_ACTIVE_PER_GUILD) throw new GiveawayLimitError();
+    const channel = await this.client.channels.fetch(giveaway.channelId);
+    if (!channel?.isSendable()) throw new Error("I can't post in that channel.");
+    const stored = await this.storage.create(giveaway);
+    const message = await channel.send(buildGiveawayMessage(stored, 0));
+    await this.storage.setMessage(stored.id, message.id);
+    return { ...stored, messageId: message.id };
+  }
+
+  public listActive(guildId: string): Promise<Giveaway[]> {
+    return this.storage.listActive(guildId, MAX_ACTIVE_PER_GUILD);
+  }
+
+  /** Enter, or leave when already entered. Null when the giveaway is over or unknown. */
+  public async toggle(guildId: string, id: number, userId: string): Promise<boolean | null> {
+    const giveaway = await this.storage.get(guildId, id);
+    if (!giveaway || giveaway.ended) return null;
+    const entered = await this.storage.toggleEntry(id, userId);
+    if (entered !== null) this.dirty.set(id, guildId);
+    return entered;
+  }
+
+  /** Ends a running giveaway now and draws its winners. */
+  public async endNow(guildId: string, id: number): Promise<Giveaway | null> {
+    const giveaway = await this.storage.endNow(guildId, id);
+    return giveaway ? this.finish(giveaway) : null;
+  }
+
+  /** Draws one more winner for an ended giveaway, leaving out everyone who already won it. */
+  public async reroll(guildId: string, id: number): Promise<{ giveaway: Giveaway; winner: string | null } | null> {
+    const giveaway = await this.storage.get(guildId, id);
+    if (!giveaway?.ended) return null;
+    const [winner] = drawWinners(await this.storage.entrants(id, MAX_ENTRANTS), 1, giveaway.winnerIds);
+    if (!winner) return { giveaway, winner: null };
+    const updated = { ...giveaway, winnerIds: [...giveaway.winnerIds, winner] };
+    await this.storage.setWinners(id, updated.winnerIds);
+    await this.refresh(updated);
+    await this.announce(updated, [winner], true);
+    return { giveaway: updated, winner };
+  }
+
+  public async tick(): Promise<void> {
+    if (this.busy || !this.client.isReady()) return;
+    this.busy = true;
+    try {
+      const guildIds = [...this.client.guilds.cache.keys()];
+      for (const giveaway of await this.storage.claimDue(guildIds, new Date(this.now()), CLAIM_BATCH)) {
+        this.dirty.delete(giveaway.id);
+        await this.finish(giveaway).catch((error: unknown) => this.log.error(`Unable to finish giveaway #${giveaway.id}.`, error));
+      }
+      for (const [id, guildId] of [...this.dirty]) {
+        this.dirty.delete(id);
+        const giveaway = await this.storage.get(guildId, id);
+        if (giveaway && !giveaway.ended) await this.refresh(giveaway).catch(() => undefined);
+      }
+    } catch (error: unknown) {
+      this.log.error("Unable to check giveaways; will retry.", error);
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  private async finish(giveaway: Giveaway): Promise<Giveaway> {
+    const winners = drawWinners(await this.storage.entrants(giveaway.id, MAX_ENTRANTS), giveaway.winnerCount);
+    await this.storage.setWinners(giveaway.id, winners);
+    const ended = { ...giveaway, ended: true, winnerIds: winners };
+    await this.refresh(ended).catch(() => undefined);
+    await this.announce(ended, winners, false).catch((error: unknown) => this.log.error(`Unable to announce the winners of giveaway #${giveaway.id}.`, error));
+    return ended;
+  }
+
+  private async refresh(giveaway: Giveaway): Promise<void> {
+    if (!giveaway.messageId) return;
+    const channel = await this.client.channels.fetch(giveaway.channelId);
+    if (!channel?.isSendable() || !("messages" in channel)) return;
+    const message = await channel.messages.fetch(giveaway.messageId);
+    await message.edit(buildGiveawayMessage(giveaway, await this.storage.countEntries(giveaway.id)));
+  }
+
+  private async announce(giveaway: Giveaway, winners: readonly string[], reroll: boolean): Promise<void> {
+    const channel = await this.client.channels.fetch(giveaway.channelId);
+    if (!channel?.isSendable()) return;
+    const prize = escapeMarkdown(giveaway.prize);
+    const content = winners.length
+      ? `🎉 ${reroll ? "New winner" : "Congratulations"} ${mentions(winners)}! You won **${prize}**. <@${giveaway.hostId}> will be in touch.`
+      : `The giveaway for **${prize}** has ended. No one entered, so there is no winner.`;
+    await channel.send({
+      content,
+      allowedMentions: { parse: [], users: [...winners, giveaway.hostId] },
+      ...(giveaway.messageId ? { reply: { messageReference: giveaway.messageId, failIfNotExists: false } } : {}),
+    });
+  }
+}
+
+export { ENTER_PREFIX, GiveawayLimitError, GiveawayService, MAX_ACTIVE_PER_GUILD, buildGiveawayMessage, drawWinners, parseEnterId };

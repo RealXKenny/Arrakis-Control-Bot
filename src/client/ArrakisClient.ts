@@ -19,6 +19,7 @@ import type { MessageArchiveService } from "../modules/audit/MessageArchiveServi
 import type { TicketAssistantService } from "../modules/tickets/assistant/TicketAssistantService";
 import type { ChatbotService } from "../modules/community/chatbot/ChatbotService";
 import type { ReminderService } from "../modules/community/reminders/ReminderService";
+import type { GiveawayService } from "../modules/community/giveaways/GiveawayService";
 
 import type { ConvoyClient } from "../infrastructure/http/convoy/ConvoyClient";
 import type { DiscordAdapterClient } from "../infrastructure/http/discord-adapter/DiscordAdapterClient";
@@ -46,6 +47,7 @@ class ArrakisClient extends SapphireClient {
   public chatbot?: ChatbotService;
   public ticketAssistant?: TicketAssistantService;
   public reminders?: ReminderService;
+  public giveaways?: GiveawayService;
   public messageArchive?: MessageArchiveService;
   public voiceRooms?: VoiceService;
   public chatBridge?: DiscordGameChatBridge;
@@ -70,6 +72,8 @@ class ArrakisClient extends SapphireClient {
   public versionAnnouncementInterval?: NodeJS.Timeout;
   public stormAnnouncementInterval?: NodeJS.Timeout;
   public leaderboardPanelInterval?: NodeJS.Timeout;
+  public stormCountdownInterval?: NodeJS.Timeout;
+  public weeklyRecapInterval?: NodeJS.Timeout;
   public presenceInterval?: NodeJS.Timeout;
   public interactionRateLimiter!: RateLimiter;
   public tickets: TicketRepository | null = null;

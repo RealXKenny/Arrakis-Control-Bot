@@ -1,5 +1,10 @@
-import { Command } from "@sapphire/framework";
+import { Command, container } from "@sapphire/framework";
 import { SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
+
+import { scopedLogger } from "../../../client/logger";
+import { formatHallOfFame } from "../../../modules/players/leaderboard/hallOfFame";
+import { createContainer, createV2Response } from "../../../shared/discord/componentFactory";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
 
 import { renderSolariLeaderboard } from "../../../modules/players/leaderboard/solariLeaderboardBrowser";
 import { createLeaderboardSession, type LeaderboardKind } from "../../../modules/players/leaderboard/solariLeaderboardSessions";
@@ -12,7 +17,8 @@ const data = new SlashCommandBuilder()
     subcommand
       .setName("solaris")
       .setDescription("The wealthiest players: banked Solari, coins carried and coins in their bases.")
-      .addIntegerOption((option) => option.setName("page").setDescription("Leaderboard page to display.").setMinValue(1)),
+      .addIntegerOption((option) => option.setName("page").setDescription("Leaderboard page to display.").setMinValue(1))
+      .addStringOption((option) => option.setName("player").setDescription("Jump to a character's rank; part of the name works.").setMaxLength(40)),
   )
   .addSubcommand((subcommand) =>
     subcommand
@@ -24,27 +30,50 @@ const data = new SlashCommandBuilder()
     subcommand
       .setName("playtime")
       .setDescription("The players with the most time in game.")
-      .addIntegerOption((option) => option.setName("page").setDescription("Leaderboard page to display.").setMinValue(1)),
+      .addIntegerOption((option) => option.setName("page").setDescription("Leaderboard page to display.").setMinValue(1))
+      .addStringOption((option) => option.setName("player").setDescription("Jump to a character's rank; part of the name works.").setMaxLength(40)),
   )
   .addSubcommand((subcommand) =>
     subcommand
       .setName("pvp")
       .setDescription("The players with the most PvP kills, with their deaths and K/D ratio.")
-      .addIntegerOption((option) => option.setName("page").setDescription("Leaderboard page to display.").setMinValue(1)),
-  );
+      .addIntegerOption((option) => option.setName("page").setDescription("Leaderboard page to display.").setMinValue(1))
+      .addStringOption((option) => option.setName("player").setDescription("Jump to a character's rank; part of the name works.").setMaxLength(40)),
+  )
+  .addSubcommand((subcommand) => subcommand.setName("halloffame").setDescription("Past weekly race winners and the most weekly wins."));
 
 function subcommandKind(name: string | null): LeaderboardKind {
   return name === "dungeons" || name === "playtime" || name === "pvp" ? name : "solaris";
 }
 
+async function showHallOfFame(interaction: ChatInputCommandInteraction): Promise<void> {
+  const source = interaction.client.dashboardHallOfFame;
+  const reply = (body: string, color: number = PANEL_COLORS.accent) => ({ ...createV2Response([createContainer({ title: "## 🏛️ Hall of Fame", body, color })]), allowedMentions: { parse: [] } });
+  if (!source) {
+    await interaction.editReply(reply("The hall of fame needs the dashboard (`DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).", PANEL_COLORS.warning));
+    return;
+  }
+  try {
+    await interaction.editReply(reply(formatHallOfFame(await source.getHallOfFame())));
+  } catch (error: unknown) {
+    scopedLogger(container.logger, "PLAYERS").warn("Unable to read the hall of fame from the dashboard.", error);
+    await interaction.editReply(reply("The hall of fame is unavailable right now. Please try again shortly.", PANEL_COLORS.danger));
+  }
+}
+
 async function execute(interaction: ChatInputCommandInteraction): Promise<void> {
   await interaction.deferReply();
+  if (interaction.options.getSubcommand(false) === "halloffame") {
+    await showHallOfFame(interaction);
+    return;
+  }
 
   const session = createLeaderboardSession({
     ownerId: interaction.user.id,
     requestedBy: interaction.user.tag,
     page: interaction.options.getInteger("page") ?? 1,
     kind: subcommandKind(interaction.options.getSubcommand(false)),
+    find: interaction.options.getString("player") ?? undefined,
   });
 
   await renderSolariLeaderboard(interaction, session, true);

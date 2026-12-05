@@ -309,6 +309,16 @@
       "field_type": "text"
     },
     {
+      "name": "Storm Countdown Channel ID",
+      "description": "Optional channel whose name shows the next Coriolis storm, such as Storm in 2d 4h, updated every 10 minutes (needs Manage Channels). Empty turns it off.",
+      "env_variable": "STORM_COUNTDOWN_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Leaderboard Solaris Channel ID",
       "description": "Optional channel for the live Solari leaderboard post (weekly race and all-time top 10), edited when the standings change. Empty turns it off.",
       "env_variable": "LEADERBOARD_SOLARIS_CHANNEL_ID",
@@ -352,6 +362,26 @@
       "name": "Leaderboard Refresh Minutes",
       "description": "Minutes between live leaderboard checks (1-60). Empty uses 2.",
       "env_variable": "LEADERBOARD_REFRESH_MINUTES",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Weekly Recap Channel ID",
+      "description": "Optional channel where the bot posts each closed week's Solaris race and dungeon runs race winners once. Needs the dashboard. Empty turns it off.",
+      "env_variable": "WEEKLY_RECAP_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Weekly Recap Role ID",
+      "description": "Optional role to ping with each weekly race results post. Empty pings nobody.",
+      "env_variable": "WEEKLY_RECAP_ROLE_ID",
       "default_value": "",
       "user_viewable": true,
       "user_editable": true,
