@@ -77,13 +77,13 @@ describe("moderation commands", () => {
 });
 
 describe("Sapphire command store", () => {
-  it("discovers all 24 top-level slash commands and the Translate Apps command without a gateway login", async () => {
+  it("discovers all 25 top-level slash commands and the Translate Apps command without a gateway login", async () => {
     const { commands, slashCommands } = await getStoreSnapshot();
     expect(commands).toContain("translate-message");
     expect(slashCommands).not.toContain("translate-message");
-    expect(slashCommands).toHaveLength(24);
-    expect(commands).toEqual(expect.arrayContaining(["server-usage", "help", "level", "achievements", "music", "voice", "market", "leaderboard", "storm", "poker", "suggestions", "chat", "bot", "player", "backup", "server", "update", "moderation", "remind", "changelog", "roadmap", "advent", "dune", "giveaway"]));
-    expect(commands).toHaveLength(25);
+    expect(slashCommands).toHaveLength(25);
+    expect(commands).toEqual(expect.arrayContaining(["server-usage", "help", "level", "achievements", "music", "voice", "market", "leaderboard", "storm", "poker", "suggestions", "chat", "bot", "player", "backup", "server", "update", "moderation", "remind", "changelog", "roadmap", "advent", "dune", "giveaway", "factions"]));
+    expect(commands).toHaveLength(26);
     expect(commands.length).toBeLessThan(100);
   });
 

@@ -1556,5 +1556,14 @@
   "{0} base": "{0} base",
   "{0} objects placed": "{0} objetos colocados",
   "{0} object placed": "{0} objeto colocado",
-  "-# Requested by {0} · Anyone can page through it": "-# Solicitado por {0} · Cualquiera puede pasar las páginas"
+  "-# Requested by {0} · Anyone can page through it": "-# Solicitado por {0} · Cualquiera puede pasar las páginas",
+  "See how many players are Atreides, Harkonnen or neutral.": "Mira cuántos jugadores son Atreides, Harkonnen o neutrales.",
+  "Atreides vs Harkonnen": "Atreides contra Harkonnen",
+  "Atreides: {0} ({1}%)": "Atreides: {0} ({1} %)",
+  "Neutral: {0} ({1}%)": "Neutrales: {0} ({1} %)",
+  "Harkonnen: {0} ({1}%)": "Harkonnen: {0} ({1} %)",
+  "{0} characters, counted by faction reputation · updated {1}": "{0} personajes, contados por reputación de facción · actualizado {1}",
+  "{0} characters could not be read.": "No se pudieron leer {0} personajes.",
+  "The faction count is not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "El recuento de facciones no está configurado en este bot (necesita `DASHBOARD_URL` y `DASHBOARD_API_TOKEN`).",
+  "The faction count is unavailable right now. Please try again shortly.": "El recuento de facciones no está disponible ahora mismo. Vuelve a intentarlo en breve."
 }

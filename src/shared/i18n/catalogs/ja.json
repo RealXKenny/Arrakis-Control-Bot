@@ -1556,5 +1556,14 @@
   "{0} base": "拠点 {0}",
   "{0} objects placed": "設置物 {0}",
   "{0} object placed": "設置物 {0}",
-  "-# Requested by {0} · Anyone can page through it": "-# リクエスト: {0} · 誰でもページをめくれます"
+  "-# Requested by {0} · Anyone can page through it": "-# リクエスト: {0} · 誰でもページをめくれます",
+  "See how many players are Atreides, Harkonnen or neutral.": "Atreides・Harkonnen・中立のプレイヤー数を表示します。",
+  "Atreides vs Harkonnen": "Atreides 対 Harkonnen",
+  "Atreides: {0} ({1}%)": "Atreides: {0}（{1}%）",
+  "Neutral: {0} ({1}%)": "中立: {0}（{1}%）",
+  "Harkonnen: {0} ({1}%)": "Harkonnen: {0}（{1}%）",
+  "{0} characters, counted by faction reputation · updated {1}": "{0} キャラクター（勢力の評判で集計）· 更新 {1}",
+  "{0} characters could not be read.": "{0} キャラクターを読み取れませんでした。",
+  "The faction count is not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "このボットでは勢力の集計が設定されていません（`DASHBOARD_URL` と `DASHBOARD_API_TOKEN` が必要です）。",
+  "The faction count is unavailable right now. Please try again shortly.": "勢力の集計は現在利用できません。しばらくしてからもう一度お試しください。"
 }

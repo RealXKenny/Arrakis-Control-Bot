@@ -1556,5 +1556,14 @@
   "{0} base": "{0} üs",
   "{0} objects placed": "{0} yerleştirilmiş nesne",
   "{0} object placed": "{0} yerleştirilmiş nesne",
-  "-# Requested by {0} · Anyone can page through it": "-# İsteyen: {0} · Herkes sayfalarda gezinebilir"
+  "-# Requested by {0} · Anyone can page through it": "-# İsteyen: {0} · Herkes sayfalarda gezinebilir",
+  "See how many players are Atreides, Harkonnen or neutral.": "Kaç oyuncunun Atreides, Harkonnen ya da tarafsız olduğunu gör.",
+  "Atreides vs Harkonnen": "Atreides ile Harkonnen",
+  "Atreides: {0} ({1}%)": "Atreides: {0} (%{1})",
+  "Neutral: {0} ({1}%)": "Tarafsız: {0} (%{1})",
+  "Harkonnen: {0} ({1}%)": "Harkonnen: {0} (%{1})",
+  "{0} characters, counted by faction reputation · updated {1}": "{0} karakter, hizip itibarına göre sayıldı · güncellendi {1}",
+  "{0} characters could not be read.": "{0} karakter okunamadı.",
+  "The faction count is not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "Hizip sayımı bu botta kurulu değil (`DASHBOARD_URL` ve `DASHBOARD_API_TOKEN` gerekir).",
+  "The faction count is unavailable right now. Please try again shortly.": "Hizip sayımı şu anda kullanılamıyor. Lütfen birazdan tekrar dene."
 }

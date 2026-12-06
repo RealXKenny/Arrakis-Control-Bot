@@ -1565,6 +1565,15 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["{0} objects placed", "{0} Objekte platziert", "{0} objets placés"],
   ["{0} object placed", "{0} Objekt platziert", "{0} objet placé"],
   ["-# Requested by {0} · Anyone can page through it", "-# Angefordert von {0} · Jeder kann darin blättern", "-# Demandé par {0} · Tout le monde peut le parcourir"],
+  ["See how many players are Atreides, Harkonnen or neutral.", "Sieh, wie viele Spieler Atreides, Harkonnen oder neutral sind.", "Découvrez combien de joueurs sont Atreides, Harkonnen ou neutres."],
+  ["Atreides vs Harkonnen", "Atreides gegen Harkonnen", "Atreides contre Harkonnen"],
+  ["Atreides: {0} ({1}%)", "Atreides: {0} ({1} %)", "Atreides : {0} ({1} %)"],
+  ["Neutral: {0} ({1}%)", "Neutral: {0} ({1} %)", "Neutres : {0} ({1} %)"],
+  ["Harkonnen: {0} ({1}%)", "Harkonnen: {0} ({1} %)", "Harkonnen : {0} ({1} %)"],
+  ["{0} characters, counted by faction reputation · updated {1}", "{0} Charaktere, gezählt nach Fraktionsruf · aktualisiert {1}", "{0} personnages, comptés selon la réputation de faction · mis à jour {1}"],
+  ["{0} characters could not be read.", "{0} Charaktere konnten nicht gelesen werden.", "{0} personnages n'ont pas pu être lus."],
+  ["The faction count is not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).", "Die Fraktionszählung ist auf diesem Bot nicht eingerichtet (sie braucht `DASHBOARD_URL` und `DASHBOARD_API_TOKEN`).", "Le décompte des factions n'est pas configuré sur ce bot (il faut `DASHBOARD_URL` et `DASHBOARD_API_TOKEN`)."],
+  ["The faction count is unavailable right now. Please try again shortly.", "Die Fraktionszählung ist gerade nicht verfügbar. Bitte versuche es gleich noch einmal.", "Le décompte des factions est indisponible pour le moment. Réessayez dans un instant."],
 ];
 
 export { BOT_PHRASE_ROWS };

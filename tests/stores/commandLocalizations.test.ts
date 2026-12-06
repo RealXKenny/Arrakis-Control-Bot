@@ -64,7 +64,7 @@ function untranslated(command: CommandJson, path: string[] = []): string[] {
 describe("slash command localizations", () => {
   it("gives every command and option description a version in every Discord language", async () => {
     const commands = await registeredCommands();
-    expect(commands).toHaveLength(24);
+    expect(commands).toHaveLength(25);
     expect(commands.flatMap((command) => untranslated(command))).toEqual([]);
     // Translations count too: a longer German or Spanish description can push a command over the limit.
     expect(commands.map((command) => [command.name, commandSize(command)]).filter(([, size]) => (size as number) >= MAX_COMMAND_SIZE)).toEqual([]);

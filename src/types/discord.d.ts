@@ -5,6 +5,7 @@ import type { DashboardAdventClient } from "../infrastructure/http/dashboard/Das
 import type { DashboardRoadmapClient } from "../infrastructure/http/dashboard/DashboardRoadmapClient";
 import type { DashboardWeeklyClient } from "../infrastructure/http/dashboard/DashboardWeeklyClient";
 import type { DashboardHallOfFameClient } from "../infrastructure/http/dashboard/DashboardHallOfFameClient";
+import type { DashboardFactionsClient } from "../infrastructure/http/dashboard/DashboardFactionsClient";
 import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger";
 import type { HoneypotService } from "../modules/moderation/honeypot/HoneypotService";
 import type { DiscordAdapterClient } from "../infrastructure/http/discord-adapter/DiscordAdapterClient";
@@ -45,6 +46,8 @@ declare module "discord.js" {
     dashboardWeekly?: DashboardWeeklyClient;
     /** Past weekly race winners from the dashboard (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardHallOfFame?: DashboardHallOfFameClient;
+    /** Atreides vs Harkonnen counts from the dashboard (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
+    dashboardFactions?: DashboardFactionsClient;
     panelStorage?: PanelStorage;
     releaseAnnouncements?: ReleaseAnnouncementStorage;
     honeypot?: HoneypotService;

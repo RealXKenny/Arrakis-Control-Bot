@@ -1556,5 +1556,14 @@
   "{0} base": "{0} база",
   "{0} objects placed": "{0} размещённых объектов",
   "{0} object placed": "{0} размещённый объект",
-  "-# Requested by {0} · Anyone can page through it": "-# Запросил: {0} · Листать может любой"
+  "-# Requested by {0} · Anyone can page through it": "-# Запросил: {0} · Листать может любой",
+  "See how many players are Atreides, Harkonnen or neutral.": "Узнайте, сколько игроков за Atreides, за Harkonnen и нейтральных.",
+  "Atreides vs Harkonnen": "Atreides против Harkonnen",
+  "Atreides: {0} ({1}%)": "Atreides: {0} ({1}%)",
+  "Neutral: {0} ({1}%)": "Нейтральные: {0} ({1}%)",
+  "Harkonnen: {0} ({1}%)": "Harkonnen: {0} ({1}%)",
+  "{0} characters, counted by faction reputation · updated {1}": "Персонажей: {0}, по репутации у фракций · обновлено {1}",
+  "{0} characters could not be read.": "Не удалось прочитать персонажей: {0}.",
+  "The faction count is not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "Подсчёт фракций не настроен в этом боте (нужны `DASHBOARD_URL` и `DASHBOARD_API_TOKEN`).",
+  "The faction count is unavailable right now. Please try again shortly.": "Подсчёт фракций сейчас недоступен. Попробуйте чуть позже."
 }
