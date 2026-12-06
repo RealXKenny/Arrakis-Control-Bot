@@ -24,6 +24,7 @@ import type { ChatbotService } from "../modules/community/chatbot/ChatbotService
 import type { ReminderService } from "../modules/community/reminders/ReminderService";
 import type { GiveawayService } from "../modules/community/giveaways/GiveawayService";
 import type { ChatAvatars } from "../modules/chat/ChatAvatars";
+import type { ChatChannelCleanup } from "../modules/chat/ChatChannelCleanup";
 import type { GuideForumService } from "../modules/community/guides/GuideForumService";
 import type { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService";
 
@@ -62,6 +63,7 @@ declare module "discord.js" {
     voiceRooms?: VoiceService;
     chatBridge?: DiscordGameChatBridge;
     chatAvatars?: ChatAvatars;
+    chatCleanup?: ChatChannelCleanup;
     auditLogger: DiscordAuditLogger;
     auditLogInterval?: NodeJS.Timeout;
     presenceInterval?: NodeJS.Timeout;

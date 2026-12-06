@@ -31,6 +31,8 @@ export interface ChatBridgeConfig {
   proximity?: ProximityChatConfig;
   /** Post relayed lines under each player's name through a channel webhook (on by default; plain bot lines when off). */
   webhooks?: boolean;
+  /** Remove the bot's old-style relay lines from the bridge channels once (on by default). */
+  cleanup?: boolean;
 }
 
 export function loadChatBridgeConfig(env: NodeJS.ProcessEnv): ChatBridgeConfig | undefined {
@@ -82,7 +84,8 @@ export function loadChatBridgeConfig(env: NodeJS.ProcessEnv): ChatBridgeConfig |
   if (!url.pathname || url.pathname === "/") url.pathname = "/%2F";
   url.searchParams.set("heartbeat", "30");
   const webhooks = parseSwitch("CHAT_BRIDGE_WEBHOOKS", env.CHAT_BRIDGE_WEBHOOKS) ?? true;
-  return { url: url.toString(), username, funcomId, displayName, routes, proximity, webhooks, caFile: env.RABBITMQ_CA_FILE?.trim() || undefined, tlsServername };
+  const cleanup = parseSwitch("CHAT_BRIDGE_CLEANUP", env.CHAT_BRIDGE_CLEANUP) ?? true;
+  return { url: url.toString(), username, funcomId, displayName, routes, proximity, webhooks, cleanup, caFile: env.RABBITMQ_CA_FILE?.trim() || undefined, tlsServername };
 }
 
 const MAP_KEY = /^[A-Za-z0-9_]+\.[A-Za-z0-9_]+$/;

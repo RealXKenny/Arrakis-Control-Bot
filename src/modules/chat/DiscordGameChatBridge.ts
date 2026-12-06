@@ -128,6 +128,12 @@ export class DiscordGameChatBridge {
     return Promise.resolve();
   }
 
+  /** The Discord channels this shard relays game chat into (map and proximity routes). */
+  public channelIds(): string[] {
+    const present = (route: { guildId: string }): boolean => this.client.guilds.cache.has(route.guildId);
+    return [...new Set([...this.config.routes, ...(this.config.proximity?.routes ?? [])].filter(present).map((route) => route.channelId))];
+  }
+
   /** Gives each player a remembered Dune icon of their own on relayed lines (needs webhooks). */
   public attachAvatars(avatars: ChatAvatars): void {
     this.avatars = avatars;

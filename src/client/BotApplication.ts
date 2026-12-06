@@ -50,6 +50,8 @@ import { GiveawayRepository } from "../infrastructure/database/giveaways/Giveawa
 import { GiveawayService } from "../modules/community/giveaways/GiveawayService";
 import { ChatAvatarRepository } from "../infrastructure/database/chat/ChatAvatarRepository";
 import { ChatAvatars } from "../modules/chat/ChatAvatars";
+import { ChatCleanupRepository } from "../infrastructure/database/chat/ChatCleanupRepository";
+import { ChatChannelCleanup } from "../modules/chat/ChatChannelCleanup";
 import { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService";
 import { DashboardNoticeRepository } from "../infrastructure/database/reminders/DashboardNoticeRepository";
 import { DashboardReminderClient } from "../infrastructure/http/dashboard/DashboardReminderClient";
@@ -192,6 +194,7 @@ function createBotApplication(config: BotConfig) {
       await client.reminders?.initialize();
       await client.giveaways?.initialize();
       await client.chatAvatars?.initialize();
+      await client.chatCleanup?.initialize();
       await client.guideForums?.initialize();
       await client.dashboardReminders?.initialize();
       await client.messageArchive?.initialize();
@@ -378,6 +381,11 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   } else if (client.chatBridge) {
     const reason = config.chatBridge?.webhooks === false ? "CHAT_BRIDGE_WEBHOOKS is off" : !client.tickets ? "PostgreSQL (DATABASE_URL) is not set" : "DASHBOARD_URL is not set";
     createLogger("CHAT BRIDGE", config.logLevel).info(`Player icons are off because ${reason}; relayed game chat uses plain avatars.`);
+  }
+  // One-time sweep of the old "**[Map] Player:**" relay lines from the bridge channels.
+  if (client.chatBridge && client.tickets && config.chatBridge?.cleanup !== false) {
+    const cleanupLogger = createLogger("CHAT BRIDGE", config.logLevel);
+    client.chatCleanup = new ChatChannelCleanup(client, new ChatCleanupRepository(client.tickets.pool), { info: (message) => cleanupLogger.info(message), warn: (message) => cleanupLogger.warn(message) });
   }
   // Discord reminders from the dashboard (#29): guild operations, polls and community events.
   client.dashboardReminders = client.tickets && config.dashboardUrl && config.dashboardApiToken
