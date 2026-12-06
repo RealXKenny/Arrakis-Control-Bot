@@ -21,6 +21,10 @@ import { DiscordGameChatBridge } from "../modules/chat/DiscordGameChatBridge";
 import { GameChatAssistant } from "../modules/chat/GameChatAssistant";
 import { listGameGuildIds } from "../modules/chat/gameGuildIds";
 import type { GameChatAiConfig } from "../infrastructure/config/gameChatAi";
+import type { GuidesConfig } from "../infrastructure/config/guides";
+import { GuidePostRepository } from "../infrastructure/database/guides/GuidePostRepository";
+import { GuideForumService } from "../modules/community/guides/GuideForumService";
+import { GuideScout } from "../modules/community/guides/GuideScout";
 import { ChatPlayerNames } from "../modules/chat/ChatPlayerNames";
 import { VoiceRepository } from "../infrastructure/database/voice/VoiceRepository";
 import { VoiceService } from "../modules/voice/VoiceService";
@@ -83,6 +87,7 @@ interface BotConfig {
   chatbot?: ChatbotConfig;
   ticketAssistant?: TicketAssistantConfig;
   gameChatAi?: GameChatAiConfig;
+  guides?: GuidesConfig;
   logLevel?: string;
   duneConsoleApiKey: string;
   duneConsoleTimeoutMs?: number;
@@ -183,6 +188,7 @@ function createBotApplication(config: BotConfig) {
       await client.ticketAssistant?.initialize();
       await client.reminders?.initialize();
       await client.giveaways?.initialize();
+      await client.guideForums?.initialize();
       await client.dashboardReminders?.initialize();
       await client.messageArchive?.initialize();
     }, {
@@ -230,6 +236,7 @@ function createBotApplication(config: BotConfig) {
     client.ticketAssistant?.stop();
     client.reminders?.stop();
     client.giveaways?.stop();
+    client.guideForums?.stop();
     client.dashboardReminders?.stop();
     await cleanupResources(
       [
@@ -399,6 +406,19 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   }) : undefined, config.chatbot.web ? new WebDataClient({ perMinute: config.chatbot.webPerMinute, userAgent: chatbotUserAgent }) : undefined, chatbotModel) : undefined;
   // Release notes the dashboard hasn't translated yet are translated by the same model, when it is on.
   client.releaseTranslator = client.chatbot && chatbotModel ? new AiReleaseTranslator(chatbotModel) : undefined;
+  const guideLogger = createLogger("GUIDES", config.logLevel);
+  if (config.guides && !client.tickets) guideLogger.warn("Guide forums are set, but they need DATABASE_URL to remember their posts, so they are off.");
+  if (config.guides && client.tickets) {
+    const guideStorage = new GuidePostRepository(client.tickets.pool);
+    const guideLog = {
+      info: (message: string) => guideLogger.info(message),
+      warn: (message: string) => guideLogger.warn(message),
+      error: (message: string, error?: unknown) => guideLogger.error(message, error),
+    };
+    client.guideForums = new GuideForumService(client, config.guides, guideStorage, guideLog);
+    // The scout writes full guides with the chatbot's AI model when CHATBOT_AI is on.
+    if (config.guides.scout) client.guideForums.attach(new GuideScout(config.guides.scout, guideStorage, client.guideForums, guideLog, chatbotUserAgent, client.chatbot ? chatbotModel : undefined));
+  }
   const ticketAssistantLogger = createLogger("TICKETS", config.logLevel);
   if (config.ticketAssistant && !client.tickets) ticketAssistantLogger.warn("TICKET_ASSISTANT is on, but tickets need DATABASE_URL, so the ticket helper is off.");
   // The ticket helper borrows the chatbot's knowledge, web lookups and AI model; with the chatbot off it hands every ticket to staff.

@@ -23,6 +23,7 @@ import type { TicketAssistantService } from "../modules/tickets/assistant/Ticket
 import type { ChatbotService } from "../modules/community/chatbot/ChatbotService";
 import type { ReminderService } from "../modules/community/reminders/ReminderService";
 import type { GiveawayService } from "../modules/community/giveaways/GiveawayService";
+import type { GuideForumService } from "../modules/community/guides/GuideForumService";
 import type { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService";
 
 import type { ReleaseTextTranslator } from "../modules/changelog/releaseTranslation";
@@ -50,6 +51,8 @@ declare module "discord.js" {
     ticketAssistant?: TicketAssistantService;
     reminders?: ReminderService;
     giveaways?: GiveawayService;
+    /** Game guide forums (GUIDES_CHANNEL_ID and the other guide forum settings). */
+    guideForums?: GuideForumService;
     dashboardReminders?: DashboardReminderService;
     messageArchive?: MessageArchiveService;
     voiceRooms?: VoiceService;

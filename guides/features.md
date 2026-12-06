@@ -80,6 +80,31 @@ Configure `DATABASE_URL` and grant View Channel, Read Message History, Send Mess
 
 Set `STORM_COUNTDOWN_CHANNEL_ID` to a channel (a locked voice channel at the top of the server works well) and the bot renames it to the time left before the next Coriolis storm, such as "🌪️ Storm in 2d 4h", "🌪️ Storm now, clears in 5h", or "🌪️ Storm: waiting for schedule" between cycles. Discord allows a bot two renames per channel every 10 minutes, so the name is checked every 10 minutes, rounded up to the next 10 minutes, and only changed when the text is different. The name follows the server's primary language. The bot needs Manage Channels on that channel. Only shard 0 renames it, and a wrong value turns only this feature off, with a warning in the console.
 
+## Game guide forums
+
+The bot fills your guide forums with full Dune: Awakening guides, written for this server and current to game version 1.6.0 (Blood and Ice). Set any of these to a **forum** channel:
+
+| Setting | Forum | What it gets |
+| --- | --- | --- |
+| `GUIDES_CHANNEL_ID` | guides | Trials of Aql, the Polar Sink story, Testing Stations, class trainer quests, the Deep Desert, Landsraad, the Lasgun |
+| `GAME_TIPS_CHANNEL_ID` | game-tips | survival, worms and storms, classes, fast travel, taxes, factions, storage, research, PvP, treasure, cold |
+| `BUILDS_CHANNEL_ID` | builds | character builds, specializations and base building (where to build, power, circuits, moving, Deep Desert bases, building sets) |
+| `CRAFTING_CHANNEL_ID` | crafting | augments, best weapons, armor and tools, recycling and every vehicle |
+| `RESOURCES_CHANNEL_ID` | resources | water, spice, every ore, Polar Sink materials and where to farm each crafting component |
+
+Each guide is one forum post with steps, locations and numbers, split over several messages when it is long, and tagged (a topic tag such as **Guide** or **Resource** plus tags like **Quests** or **Farming**). The bot creates missing tags when it has Manage Channels; without it, posts are made untagged. A small line at the end credits the guide sites each post is based on; `GUIDE_SOURCES=off` hides it.
+
+The guides live in `data/forum-guides/<topic>/` as Markdown files, one per post, posted in file-name order. Edit a file and the bot edits its post on the next start; add a file and it posts it. A post a moderator deletes is never posted again. Needs `DATABASE_URL`, and the bot needs View Channel, Send Messages, Create Posts and Send Messages in Threads in each forum. Only shard 0 posts.
+
+### New guides from the web
+
+The guide scout keeps the forums growing. Every `GUIDE_SCOUT_HOURS` (default 6) it checks Method's Dune: Awakening guide list for guides it has not posted yet and posts up to `GUIDE_SCOUT_POSTS_PER_RUN` (default 3) of them, tagged **New**, in the forum that fits (or the guides forum when that topic's forum isn't set). Guides the written posts already cover are skipped, and the first checks work through older guides a few at a time instead of flooding the forums.
+
+- With the chatbot's AI on (`CHATBOT_AI`), each post is a full guide the bot writes in its own words from the page. While the model is still loading, guides wait for it.
+- Without it, the post says what the guide is about, lists what it covers and links to it.
+
+The scout only ever reads the guide site built into the bot, never a link someone posts. `GUIDE_SCOUT=off` turns it off and keeps the written guides.
+
 ## Dune: Awakening quick reference
 
 `/dune topic:` shows the bot's built-in Dune: Awakening facts, the same ones the chatbot and the in-game **Arrakis** AI use: vehicles, regions, the Coriolis storm, sandworms, spice, water and stillsuits, heat, shields, Solari, factions, the Landsraad and the five disciplines. Start typing to pick a topic, or type a few words and the closest topic is shown. The answer is public unless `private` is set. The facts are in English, like the chatbot's answers; the rest of the reply follows the member's language.

@@ -12,3 +12,18 @@ These eight JSON files were supplied by the server owner on 2026-09-17 and are b
 - `market-seed-plan.json`: reference lookup and fallback display names; never used to seed listings or replace live prices.
 
 Use `/player catalog catalog:<name> query:<text>` to search any dataset. Admin command suggestions return at most 25 choices. Identifiers longer than Discord's 100-character autocomplete limit can still be entered manually. Unknown identifiers are left for the live Console to validate, so newer game content is not blocked solely because it is absent here. Known incompatibilities are rejected; augment objects and inventory-instance IDs are not guessed from item templates.
+
+## Forum guides
+
+`forum-guides/<topic>/` holds the Dune: Awakening guides the bot posts in its guide forums (`GUIDES_CHANNEL_ID`, `GAME_TIPS_CHANNEL_ID`, `BUILDS_CHANNEL_ID`, `CRAFTING_CHANNEL_ID`, `RESOURCES_CHANNEL_ID`). Each Markdown file is one forum post, posted in file-name order, and starts with a header:
+
+```
+---
+title: Post title (100 characters at most)
+tags: Up to four tags, comma separated
+source: https://link-to-a-guide-it-is-based-on
+updated: 2026-12-06 (game version 1.6.0)
+---
+```
+
+`source:` may repeat. The file name without its number is the post's identity: keep it when editing so the bot edits the existing post instead of making a new one. Every file must parse and fit Discord (the forum guide test checks this). Write guides in your own words and keep them to the current game version.

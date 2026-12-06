@@ -389,6 +389,96 @@
       "field_type": "text"
     },
     {
+      "name": "Guides Channel ID",
+      "description": "Optional forum channel for the bot's Dune: Awakening guides (quests, dungeons, Deep Desert). Needs DATABASE_URL. Empty turns it off.",
+      "env_variable": "GUIDES_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Game Tips Channel ID",
+      "description": "Optional forum channel for the bot's Dune: Awakening tips posts. Empty turns it off.",
+      "env_variable": "GAME_TIPS_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Builds Channel ID",
+      "description": "Optional forum channel for the bot's character build and base building guides. Empty turns it off.",
+      "env_variable": "BUILDS_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Crafting Channel ID",
+      "description": "Optional forum channel for the bot's crafting, gear and vehicle guides. Empty turns it off.",
+      "env_variable": "CRAFTING_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Resources Channel ID",
+      "description": "Optional forum channel for the bot's resource farming guides. Empty turns it off.",
+      "env_variable": "RESOURCES_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Guide Scout",
+      "description": "on (default) to have the bot find new Dune: Awakening guides on the web and post them in the guide forums; off to stop it.",
+      "env_variable": "GUIDE_SCOUT",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Guide Scout Hours",
+      "description": "Hours between checks for new guides (1-168). Empty uses 6.",
+      "env_variable": "GUIDE_SCOUT_HOURS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Guide Scout Posts Per Run",
+      "description": "Most new guide posts per check (1-20). Empty uses 3.",
+      "env_variable": "GUIDE_SCOUT_POSTS_PER_RUN",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Guide Sources",
+      "description": "on (default) to end guide posts with a line crediting the sites they are based on; off hides it.",
+      "env_variable": "GUIDE_SOURCES",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Welcome Channel ID",
       "description": "Optional bot setting (WELCOME_CHANNEL_ID). See .env.example in the repository.",
       "env_variable": "WELCOME_CHANNEL_ID",
