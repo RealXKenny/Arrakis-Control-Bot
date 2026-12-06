@@ -4,15 +4,17 @@ import {
   container,
   type AutocompleteInteractionPayload,
   type ChatInputCommandErrorPayload,
+  type ContextMenuCommandErrorPayload,
   type InteractionHandlerError as InteractionHandlerErrorPayload,
   type InteractionHandlerParseError as InteractionHandlerParseErrorPayload,
   type ListenerErrorPayload,
 } from "@sapphire/framework";
+import type { MessageContextMenuCommandInteraction, UserContextMenuCommandInteraction } from "discord.js";
 
 import { describeInteraction, formatError, isUnknownInteractionError, respondWithInteractionError } from "../../support/interactions/interactionResponses";
 import { scopedLogger } from "../../client/logger";
 
-async function handleInteractionError(error: unknown, interaction: ChatInputCommandErrorPayload["interaction"] | AutocompleteInteractionPayload["interaction"] | InteractionHandlerErrorPayload["interaction"]): Promise<void> {
+async function handleInteractionError(error: unknown, interaction: ChatInputCommandErrorPayload["interaction"] | MessageContextMenuCommandInteraction | UserContextMenuCommandInteraction | AutocompleteInteractionPayload["interaction"] | InteractionHandlerErrorPayload["interaction"]): Promise<void> {
   const logger = scopedLogger(container.logger, "INTERACTIONS");
   if (isUnknownInteractionError(error)) {
     // Dev note: Once Discord closes the airlock, knocking again only makes the logs louder.
@@ -43,6 +45,15 @@ class ChatInputCommandError extends Listener<typeof Events.ChatInputCommandError
   }
   public override async run(error: unknown, { interaction }: ChatInputCommandErrorPayload): Promise<void> {
     await handleInteractionError(error, interaction);
+  }
+}
+
+class ContextMenuCommandError extends Listener<typeof Events.ContextMenuCommandError> {
+  public constructor(context: Listener.LoaderContext) {
+    super(context, { event: Events.ContextMenuCommandError, name: "ContextMenuCommandError" });
+  }
+  public override async run(error: unknown, { interaction }: ContextMenuCommandErrorPayload): Promise<void> {
+    if (interaction.isMessageContextMenuCommand() || interaction.isUserContextMenuCommand()) await handleInteractionError(error, interaction);
   }
 }
 
@@ -82,4 +93,4 @@ class ListenerError extends Listener<typeof Events.ListenerError> {
   }
 }
 
-export { AutocompleteError, ChatInputCommandError, InteractionHandlerError, InteractionHandlerParseError, ListenerError, handleInteractionError };
+export { AutocompleteError, ChatInputCommandError, ContextMenuCommandError, InteractionHandlerError, InteractionHandlerParseError, ListenerError, handleInteractionError };

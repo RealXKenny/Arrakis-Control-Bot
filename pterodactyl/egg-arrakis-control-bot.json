@@ -389,6 +389,96 @@
       "field_type": "text"
     },
     {
+      "name": "Guides Channel ID",
+      "description": "Optional forum channel for the bot's Dune: Awakening guides (quests, dungeons, Deep Desert). Needs DATABASE_URL. Empty turns it off.",
+      "env_variable": "GUIDES_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Game Tips Channel ID",
+      "description": "Optional forum channel for the bot's Dune: Awakening tips posts. Empty turns it off.",
+      "env_variable": "GAME_TIPS_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Builds Channel ID",
+      "description": "Optional forum channel for the bot's character build and base building guides. Empty turns it off.",
+      "env_variable": "BUILDS_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Crafting Channel ID",
+      "description": "Optional forum channel for the bot's crafting, gear and vehicle guides. Empty turns it off.",
+      "env_variable": "CRAFTING_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Resources Channel ID",
+      "description": "Optional forum channel for the bot's resource farming guides. Empty turns it off.",
+      "env_variable": "RESOURCES_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Guide Scout",
+      "description": "on (default) to have the bot find new Dune: Awakening guides on the web and post them in the guide forums; off to stop it.",
+      "env_variable": "GUIDE_SCOUT",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Guide Scout Hours",
+      "description": "Hours between checks for new guides (1-168). Empty uses 6.",
+      "env_variable": "GUIDE_SCOUT_HOURS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Guide Scout Posts Per Run",
+      "description": "Most new guide posts per check (1-20). Empty uses 3.",
+      "env_variable": "GUIDE_SCOUT_POSTS_PER_RUN",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Guide Sources",
+      "description": "on (default) to end guide posts with a line crediting the sites they are based on; off hides it.",
+      "env_variable": "GUIDE_SOURCES",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Welcome Channel ID",
       "description": "Optional bot setting (WELCOME_CHANNEL_ID). See .env.example in the repository.",
       "env_variable": "WELCOME_CHANNEL_ID",
@@ -1049,6 +1139,16 @@
       "field_type": "text"
     },
     {
+      "name": "Chat Bridge Webhooks",
+      "description": "Optional bot setting (CHAT_BRIDGE_WEBHOOKS). See .env.example in the repository.",
+      "env_variable": "CHAT_BRIDGE_WEBHOOKS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Chat Bridge Proximity",
       "description": "on to relay proximity (nearby) game chat to Discord with a Proximity label. Off by default; receive-only.",
       "env_variable": "CHAT_BRIDGE_PROXIMITY",
@@ -1353,6 +1453,76 @@
       "description": "Optional bot setting (HONEYPOT_TIMEOUT_MINUTES). See .env.example in the repository.",
       "env_variable": "HONEYPOT_TIMEOUT_MINUTES",
       "default_value": "1440",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Automod Rules",
+      "description": "off (default) leaves Discord AutoMod alone; on creates and updates the bot's AutoMod rules at startup (slurs, spam, mention spam, invites, blocked words); remove deletes the rules the bot made. Needs Manage Server.",
+      "env_variable": "AUTOMOD_RULES",
+      "default_value": "off",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Automod Alert Channel ID",
+      "description": "Optional channel that gets Discord's AutoMod alert for every blocked message. Empty sends no alerts.",
+      "env_variable": "AUTOMOD_ALERT_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Automod Blocked Words",
+      "description": "Optional comma-separated words or phrases AutoMod blocks (* is a wildcard). Empty adds no word rule.",
+      "env_variable": "AUTOMOD_BLOCKED_WORDS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Automod Block Invites",
+      "description": "on (default) blocks invite links to other Discord servers; links to this server stay allowed. off allows them.",
+      "env_variable": "AUTOMOD_BLOCK_INVITES",
+      "default_value": "on",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Automod Invite Allow",
+      "description": "Optional comma-separated invite codes that may always be posted, such as a partner server's.",
+      "env_variable": "AUTOMOD_INVITE_ALLOW",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Automod Mention Limit",
+      "description": "Most unique mentions in one message before AutoMod blocks it (1-50). Empty uses 6.",
+      "env_variable": "AUTOMOD_MENTION_LIMIT",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Automod Exempt Role Ids",
+      "description": "Optional comma-separated role IDs the AutoMod rules ignore (up to 20). Empty uses the staff roles.",
+      "env_variable": "AUTOMOD_EXEMPT_ROLE_IDS",
+      "default_value": "",
       "user_viewable": true,
       "user_editable": true,
       "rules": "nullable|string",

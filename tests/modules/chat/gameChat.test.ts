@@ -35,6 +35,7 @@ describe("chat configuration and game wire format", () => {
     ["SH_Arrakeen.0", "Arrakeen"],
     ["SH_HarkoVillage.0", "Harko Village"],
     ["Survival_1.dim_0", "World Overmap"],
+    ["PolarCap_1.0", "Polar Cap"],
     ["FutureMap.dim_42", "FutureMap.dim_42"],
   ])("labels %s as %s without changing routing", (key, label) => {
     expect(mapChatLabel(key)).toBe(label);
@@ -261,10 +262,10 @@ describe("Discord chat routing", () => {
     await bridge.sendToDiscord(route.map, body);
     await bridge.sendToDiscord(route.map, body);
     expect(resolve).toHaveBeenCalledExactlyOnceWith("Player#1234");
-    expect(send.mock.calls[0][0].content).toBe("**[Hagga Basin] Desert \\*Walker\\*:** hello");
+    expect(send.mock.calls[0][0].content).toBe("**Desert \\*Walker\\*** `Hagga Basin` hello");
     resolve.mockRejectedValue(new Error("unavailable"));
     await bridge.sendToDiscord(route.map, encodeMapChat("Other#1234", "hello").body);
-    expect(send.mock.calls[1][0].content).toBe("**[Hagga Basin] Other#1234:** hello");
+    expect(send.mock.calls[1][0].content).toBe("**Other#1234** `Hagga Basin` hello");
   });
 
   it("binds and relays all seven maps with independent IDs and continues after a rejected map", async () => {
@@ -293,7 +294,7 @@ describe("Discord chat routing", () => {
     expect(send).toHaveBeenCalledTimes(7);
     expect(send.mock.calls.map(([message]) => message.content)).toEqual([
       "Hagga Basin", "Hagga Basin PvP", "Deep Desert PvP", "Deep Desert PvE", "Arrakeen", "Harko Village", "World Overmap",
-    ].map((label) => `**[${label}] Player#1234:** test`));
+    ].map((label) => `**Player#1234** \`${label}\` test`));
     await bridge.stop();
   });
 
@@ -419,8 +420,8 @@ describe("proximity chat", () => {
     await bridge.sendToDiscord(route.map, proximityBody(config.funcomId, "echo"));
     await bridge.sendToDiscord(route.map, encodeMapChat("Player#1234", "map hello").body);
     expect(send.mock.calls.map(([message]) => message.content)).toEqual([
-      "**[Hagga Basin · Proximity] Desert Walker:** psst",
-      "**[Hagga Basin] Desert Walker:** map hello",
+      "**Desert Walker** `Hagga Basin · Proximity` psst",
+      "**Desert Walker** `Hagga Basin` map hello",
     ]);
   });
 
@@ -436,7 +437,7 @@ describe("proximity chat", () => {
     fetch.mockClear();
     await bridge.sendToDiscord("DeepDesert_1.0", proximityBody(undefined, "hi", "Proximity", "B".repeat(32)));
     expect(fetch.mock.calls.flat()).toEqual([proximityChannel, "567890123456789012"]);
-    expect(send.mock.lastCall?.[0].content).toBe("**[Deep Desert PvP · Proximity] Desert Walker:** hi");
+    expect(send.mock.lastCall?.[0].content).toBe("**Desert Walker** `Deep Desert PvP · Proximity` hi");
     // Map chat for a proximity-only map is not relayed: it has no map route.
     send.mockClear();
     await bridge.sendToDiscord("DeepDesert_1.0", encodeMapChat("Player#1234", "map").body);
@@ -466,7 +467,7 @@ describe("proximity chat", () => {
     const incoming = { fields: { routingKey: "player.key" }, content: proximityBody(), properties: interceptCopy(proximityBody()) };
     for (const [, consumer] of channel.consume.mock.calls) consumer(incoming);
     await vi.waitFor(() => expect(send).toHaveBeenCalled());
-    expect(send.mock.calls[0][0].content).toBe("**[Proximity] Desert Walker:** psst");
+    expect(send.mock.calls[0][0].content).toBe("**Desert Walker** `Proximity` psst");
     expect(info.mock.calls.flat().join(" ")).toContain("only chat.proximity copies are let through");
     await bridge.stop();
   });
@@ -482,14 +483,14 @@ describe("proximity chat", () => {
     await bridge.sendInterceptToDiscord("player.key", chatBody("Whisper"), interceptCopy(chatBody("Whisper")));
     await bridge.sendInterceptToDiscord("player.key", proximityBody(undefined, undefined, "Local"), interceptCopy(body));
     expect(send).toHaveBeenCalledTimes(1);
-    expect(send.mock.calls[0][0].content).toBe("**[Proximity] Desert Walker:** psst");
+    expect(send.mock.calls[0][0].content).toBe("**Desert Walker** `Proximity` psst");
   });
 
   it("names the speaker from the payload when the directory has no match and suppresses the bridge's own copies", async () => {
     const { bridge, send } = setupProximity({ CHAT_BRIDGE_PROXIMITY: "on" });
     const unknown = proximityBody("Stranger#9999", "hey", "Proximity", "C".repeat(32));
     await bridge.sendInterceptToDiscord("player.key", unknown, interceptCopy(unknown));
-    expect(send.mock.lastCall?.[0].content).toBe("**[Proximity] Stranger#9999:** hey");
+    expect(send.mock.lastCall?.[0].content).toBe("**Stranger#9999** `Proximity` hey");
     const own = proximityBody(config.funcomId, "echo", "Proximity", "D".repeat(32));
     await bridge.sendInterceptToDiscord("player.key", own, interceptCopy(own));
     const ownUser = proximityBody("Player#1234", "echo", "Proximity", "E".repeat(32));

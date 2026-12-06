@@ -10,7 +10,9 @@ export class CommandCleanup extends Listener<typeof Events.ApplicationCommandReg
     if (!isPrimaryShard() || guildId !== null || this.running || ApplicationCommandRegistries.getDefaultGuildIds()?.length) return;
     this.running = true;
     try {
-      await cleanupLegacyCommands(this.container.client, new Set(this.container.client.stores.get("commands").keys()));
+      // Right-click "Apps" commands are not slash commands, so they are left out of the slash command check.
+      const slashCommands = [...this.container.client.stores.get("commands").values()].filter((command) => command.supportsChatInputCommands());
+      await cleanupLegacyCommands(this.container.client, new Set(slashCommands.map((command) => command.name)));
     } catch {
       scopedLogger(this.container.logger, "COMMANDS").warn("Could not finish old-command cleanup; startup will retry next time.");
     } finally { this.running = false; }

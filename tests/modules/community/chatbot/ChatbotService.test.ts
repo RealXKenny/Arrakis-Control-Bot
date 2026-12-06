@@ -274,7 +274,7 @@ describe("ChatbotService", () => {
       const asked = message("Is Crimson Skies PvP or PvE?", { id: "q6", author: MEMBER });
       await service.handleMessage(asked);
       await vi.advanceTimersByTimeAsync(10_000);
-      expect(asked.reply).toHaveBeenCalledWith(expect.objectContaining({ content: expect.stringContaining("PvE-focused"), allowedMentions: { parse: [], repliedUser: false } }));
+      expect(asked.reply).toHaveBeenCalledWith(expect.objectContaining({ content: expect.stringContaining("PvP in the Deep Desert"), allowedMentions: { parse: [], repliedUser: false } }));
 
       const again = message("Is crimson skies pvp or pve?", { id: "q7", author: OWNER, channelId: "910000000000000009" });
       await service.handleMessage(again);

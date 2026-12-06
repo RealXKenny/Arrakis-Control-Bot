@@ -23,15 +23,20 @@ import type { TicketAssistantService } from "../modules/tickets/assistant/Ticket
 import type { ChatbotService } from "../modules/community/chatbot/ChatbotService";
 import type { ReminderService } from "../modules/community/reminders/ReminderService";
 import type { GiveawayService } from "../modules/community/giveaways/GiveawayService";
+import type { ChatAvatars } from "../modules/chat/ChatAvatars";
+import type { GuideForumService } from "../modules/community/guides/GuideForumService";
 import type { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService";
 
 import type { ReleaseTextTranslator } from "../modules/changelog/releaseTranslation";
+import type { AiMessageTranslator } from "../modules/community/translation/aiMessageTranslator";
 
 declare module "discord.js" {
   interface Client {
     dashboardChangelog?: DashboardChangelogClient;
     /** Translates release notes the dashboard has no translation for (the chatbot's AI model, when it is on). */
     releaseTranslator?: ReleaseTextTranslator;
+    /** Translates members' messages for the "Translate" app command (the chatbot's AI model, when it is on). */
+    messageTranslator?: AiMessageTranslator;
     dashboardRoadmap?: DashboardRoadmapClient;
     /** The dashboard's public Christmas advent calendar (needs DASHBOARD_URL). */
     dashboardAdvent?: DashboardAdventClient;
@@ -50,10 +55,13 @@ declare module "discord.js" {
     ticketAssistant?: TicketAssistantService;
     reminders?: ReminderService;
     giveaways?: GiveawayService;
+    /** Game guide forums (GUIDES_CHANNEL_ID and the other guide forum settings). */
+    guideForums?: GuideForumService;
     dashboardReminders?: DashboardReminderService;
     messageArchive?: MessageArchiveService;
     voiceRooms?: VoiceService;
     chatBridge?: DiscordGameChatBridge;
+    chatAvatars?: ChatAvatars;
     auditLogger: DiscordAuditLogger;
     auditLogInterval?: NodeJS.Timeout;
     presenceInterval?: NodeJS.Timeout;

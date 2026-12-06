@@ -10,6 +10,7 @@ import { loadSuggestionConfig, type SuggestionConfig } from "./suggestions";
 import { loadChatbotConfig, type ChatbotConfig } from "./chatbot";
 import { loadTicketAssistantConfig, type TicketAssistantConfig } from "./ticketAssistant";
 import { loadGameChatAiConfig, type GameChatAiConfig } from "./gameChatAi";
+import { loadGuidesConfig, type GuidesConfig } from "./guides";
 import { DashboardChangelogClient } from "../http/dashboard/DashboardChangelogClient";
 
 dotenv.config({
@@ -32,6 +33,8 @@ interface EnvironmentConfig {
   ticketAssistant?: TicketAssistantConfig;
   /** The chatbot answering "Arrakis …" questions in game map chat. Needs the chat bridge and the chatbot. */
   gameChatAi?: GameChatAiConfig;
+  /** Game guide forums and the guide scout. */
+  guides?: GuidesConfig;
   /** Read-only token for the suggestion autopilot. Never logged. */
   suggestionsGitHubToken?: string;
   discordToken: string;
@@ -229,6 +232,7 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
     chatbot: loadChatbotConfig(process.env),
     ticketAssistant: loadTicketAssistantConfig(process.env),
     gameChatAi: loadGameChatAiConfig(process.env),
+    guides: loadGuidesConfig(process.env),
     suggestionsGitHubToken: process.env.SUGGESTIONS_GITHUB_TOKEN?.trim() || undefined,
     discordToken,
     clientId: process.env.CLIENT_ID,

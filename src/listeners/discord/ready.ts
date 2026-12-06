@@ -12,6 +12,7 @@ import { startLeaderboardPanels } from "../../modules/players/leaderboard/leader
 import { scopedLogger } from "../../client/logger";
 import { discordValidationIssues } from "../../shared/discord/discordValidation";
 import { ensureHoneypotPanel } from "../../modules/moderation/honeypot/honeypotPanel";
+import { applyAutoModRules } from "../../modules/moderation/automod/automodRules";
 import { leaveUnauthorizedGuilds } from "../../modules/administration/guildAllowlist";
 import { checkAdapterCredential } from "../../modules/players/linking/adapterCredentialCheck";
 
@@ -72,6 +73,7 @@ class Ready extends Listener<typeof Events.ClientReady> {
     client.suggestions?.start();
     client.reminders?.start();
     client.giveaways?.start();
+    client.guideForums?.start();
     client.dashboardReminders?.start();
     const serverName = process.env.SERVER_NAME || DEFAULT_SERVER_NAME;
     const presenceStatuses = statuses(serverName);
@@ -104,6 +106,7 @@ class Ready extends Listener<typeof Events.ClientReady> {
     client.auditLogInterval = startAuditLogForwarder(client);
     await runReadyTask("publish the honeypot warning panel", () => ensureHoneypotPanel(client));
     await runReadyTask("recover temporary voice rooms", async () => { await client.voiceRooms?.start(); });
+    await runReadyTask("update the AutoMod rules", () => applyAutoModRules(client, scopedLogger(this.container.logger, "MODERATION")));
     await runReadyTask("configure storm announcements", () => {
       client.stormAnnouncementInterval = startStormAnnouncements(client);
       return Promise.resolve();

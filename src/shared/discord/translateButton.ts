@@ -121,4 +121,4 @@ function translatedPost(language: BotLanguage, message: MessageLike): string[] {
   return replyParts(postText(message).map((block) => translate(language, block)));
 }
 
-export { TRANSLATE_LABEL, TRANSLATE_POST_ID, postText, translatedPost, withTranslateButton };
+export { TRANSLATE_LABEL, TRANSLATE_POST_ID, postText, replyParts as replyPartsFor, translatedPost, withTranslateButton };

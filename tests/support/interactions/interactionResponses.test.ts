@@ -26,8 +26,9 @@ describe("interaction responses", () => {
   it("describes command, autocomplete, component, and unknown interactions", () => {
     expect(describeInteraction({ isChatInputCommand: () => true, commandName: "help" } as never)).toBe("/help");
     expect(describeInteraction({ isChatInputCommand: () => false, isAutocomplete: () => true, commandName: "market" } as never)).toBe("/market autocomplete");
-    expect(describeInteraction({ isChatInputCommand: () => false, isAutocomplete: () => false, isButton: () => true, customId: "ticket:open" } as never)).toBe("ticket:open");
-    expect(describeInteraction({ isChatInputCommand: () => false, isAutocomplete: () => false, isButton: () => false, isAnySelectMenu: () => false, isModalSubmit: () => false } as never)).toBe("unknown");
+    expect(describeInteraction({ isChatInputCommand: () => false, isAutocomplete: () => false, isContextMenuCommand: () => true, commandName: "Translate" } as never)).toBe("Apps > Translate");
+    expect(describeInteraction({ isChatInputCommand: () => false, isAutocomplete: () => false, isContextMenuCommand: () => false, isButton: () => true, customId: "ticket:open" } as never)).toBe("ticket:open");
+    expect(describeInteraction({ isChatInputCommand: () => false, isAutocomplete: () => false, isContextMenuCommand: () => false, isButton: () => false, isAnySelectMenu: () => false, isModalSubmit: () => false } as never)).toBe("unknown");
   });
 
   it.each([

@@ -1,6 +1,7 @@
 import { AuditLogEvent, type Client } from "discord.js";
 
 import { createLogger } from "../../client/logger";
+import { readStormCountdownChannelId } from "../world/storms/stormCountdown";
 
 const logger = createLogger("DISCORD AUDIT LOG");
 
@@ -55,6 +56,8 @@ function startAuditLogForwarder(client: AuditClient): NodeJS.Timeout {
 
             seenEntries.add(entry.id);
 
+            if (isStormCountdownRename(entry, client.user?.id)) continue;
+
             await client.auditLogger?.sendTo(channelId, "Discord audit log", [
               `**Action:** ${formatAction(entry.action)}`,
               `**User:** ${formatUser(entry.executor)}`,
@@ -85,6 +88,27 @@ function startAuditLogForwarder(client: AuditClient): NodeJS.Timeout {
   void poll();
 
   return setInterval(() => void poll(), POLL_INTERVAL_MS);
+}
+
+interface AuditEntryLike {
+  action: AuditLogEvent;
+  executorId?: string | null;
+  targetId?: string | null;
+}
+
+/**
+ * The bot renames the storm countdown channel (`STORM_COUNTDOWN_CHANNEL_ID`) every few minutes; those renames are
+ * routine and would flood the activity log, so the bot's own updates to that channel are not forwarded.
+ */
+function isStormCountdownRename(entry: AuditEntryLike, botUserId: string | undefined, env: NodeJS.ProcessEnv = process.env): boolean {
+  if (entry.action !== AuditLogEvent.ChannelUpdate || !botUserId || entry.executorId !== botUserId) return false;
+  let channelId: string | null;
+  try {
+    channelId = readStormCountdownChannelId(env);
+  } catch {
+    return false;
+  }
+  return Boolean(channelId) && entry.targetId === channelId;
 }
 
 function formatUser(user: unknown): string {
@@ -140,4 +164,4 @@ function formatAction(action: AuditLogEvent): string {
   return name ?? `Event ${action}`;
 }
 
-export { startAuditLogForwarder };
+export { isStormCountdownRename, startAuditLogForwarder };

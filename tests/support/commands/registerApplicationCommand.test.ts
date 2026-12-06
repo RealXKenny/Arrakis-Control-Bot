@@ -1,8 +1,8 @@
 import { RegisterBehavior } from "@sapphire/framework";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ApplicationIntegrationType, InteractionContextType, SlashCommandBuilder } from "discord.js";
-import { registerApplicationCommand, restrictToGuilds, withLocalizations } from "../../../src/support/commands/registerApplicationCommand";
+import { ApplicationCommandType, ApplicationIntegrationType, InteractionContextType, SlashCommandBuilder } from "discord.js";
+import { registerApplicationCommand, registerMessageContextMenuCommand, restrictToGuilds, withLocalizations } from "../../../src/support/commands/registerApplicationCommand";
 
 const originalShard = process.env.DISCORD_SHARD_ID;
 afterEach(() => {
@@ -54,4 +54,18 @@ it("adds translated descriptions and choice names to builders", () => {
   expect(Object.keys(json.description_localizations ?? {}).sort()).toEqual(["de", "es-419", "es-ES", "fr", "it", "ja", "ko", "pl", "pt-BR", "ru", "tr", "zh-CN", "zh-TW"]);
   expect(json.options[0].description_localizations?.de).toBe("Verlaufszeitraum (Standard: Stunde)");
   expect(json.options[0].choices[0]).toMatchObject({ value: "hour", name_localizations: { de: "Stunde", fr: "heure" } });
+});
+
+it("registers message Apps commands with translated names, guild-only, on shard zero", () => {
+  process.env.DISCORD_SHARD_ID = "0";
+  const registry = { registerContextMenuCommand: vi.fn() };
+  registerMessageContextMenuCommand(registry as never, { name: "Translate", name_localizations: { de: "Übersetzen" } });
+  expect(registry.registerContextMenuCommand).toHaveBeenCalledWith({
+    name: "Translate", type: ApplicationCommandType.Message, nameLocalizations: { de: "Übersetzen" },
+    contexts: [InteractionContextType.Guild], integrationTypes: [ApplicationIntegrationType.GuildInstall],
+  }, { behaviorWhenNotIdentical: RegisterBehavior.Overwrite });
+  process.env.DISCORD_SHARD_ID = "1";
+  vi.stubEnv("SHARDS", "1");
+  registerMessageContextMenuCommand(registry as never, { name: "Translate" });
+  expect(registry.registerContextMenuCommand).toHaveBeenCalledOnce();
 });

@@ -190,7 +190,7 @@ rabbitmqctl set_permissions -p / "5E121CE000000004" '^amq\.gen-.*$' '^(chat\.map
 
 The game's `chat.map` exchange must already exist. The bridge binds a separate temporary queue to the exact map keys; it does not consume player queues. Map chat uses `chat.map`; proximity chat is optional and off by default, see [Proximity chat](#proximity-chat). Verify that your game deployment publishes the desired map traffic through `chat.map`. Map keys are case-sensitive. The example includes all seven requested keys: `HaggaBasin.0`, `Survival_1.dim_1`, `DeepDesert_1.0`, `DeepDesert_1.dim_1`, `SH_Arrakeen.0`, `SH_HarkoVillage.0`, `Survival_1.dim_0`. These are configurable routing keys, not a fixed allowlist: add future maps in `CHAT_BRIDGE_ROUTES` and restart the bot. Verify exact keys against the live broker bindings; map names and dimensions can differ by deployment. Incoming Discord messages retain their source map label. Game messages are not rebroadcast into other game maps. A Discord channel can have multiple map routes; multiple channels can also share a map. Duplicate channel/map pairs are rejected. Each outgoing map publish has its own message ID and confirmation; a failed route does not prevent attempts to the remaining maps. The shard owning each configured guild starts that guild's routes. Run only one bot deployment.
 
-Enable **Message Content Intent** in the Discord Developer Portal. Grant View Channel, Send Messages, and Read Message History in each mapped channel; members who can write there can send to game chat. Only new human text messages are relayed. Bots, webhooks, DMs, attachments-only messages and edits are ignored. Discord mentions are disabled for game messages. Echoes from the bridge persona and recent duplicate game message IDs are suppressed.
+Enable **Message Content Intent** in the Discord Developer Portal. Grant View Channel, Send Messages, Read Message History and Manage Webhooks in each mapped channel; members who can write there can send to game chat. Only new human text messages are relayed. Bots, webhooks, DMs, attachments-only messages and edits are ignored. Discord mentions are disabled for game messages. Echoes from the bridge persona and recent duplicate game message IDs are suppressed.
 
 Restart the bot after configuration changes. Leave `RABBITMQ_URL` unset to disable chat. The bridge uses heartbeats, bounded queues and automatic reconnects with delays up to 30 seconds. It relays live chat: downtime can lose messages, failed Discord deliveries are discarded with a warning, and outgoing messages are not automatically retried because delivery may be uncertain. Broker confirmation means RabbitMQ accepted a message, not that a game client displayed it. Discord text plus attribution is limited to 2,000 characters; longer outbound messages get a failure reply and oversized incoming Discord output is truncated.
 
@@ -207,6 +207,7 @@ After enabling, send one message in the configured Discord channel and one in th
 | `SH_Arrakeen.0` | Arrakeen |
 | `SH_HarkoVillage.0` | Harko Village |
 | `Survival_1.dim_0` | World Overmap |
+| `PolarCap_1.0` | Polar Cap |
 
 Use actual broker bindings to resolve discrepancies with these labels. Configuring a key does not create a game map. Because the bridge has its own receive queue, a broker confirmation can occur even when no game player is subscribed to that map.
 
@@ -231,6 +232,12 @@ npm start
 For development, use `npm run dev` instead of the production start. Stop the previous instance first; two deployments can relay duplicates. The base bot still requires `TOKEN`, `CONSOLE_URL` and `CONSOLE_API_KEY`, as described in the [main README](../README.md). The RabbitMQ settings do not replace these values.
 
 Verify startup logs list all configured routes and report that the map consumer is active. For each map with an online player, send a uniquely identifiable short Discord message, verify it in game, then send a game message and verify its map label in Discord. A partial-failure reply lists unconfirmed maps; some other maps may already have received the message, so avoid resending blindly.
+
+### How game chat looks in Discord
+
+Each game line is posted under the player's name and the chat it came from, such as **Keane · Hagga Basin** or **Keane · Proximity**, with the player's own Dune icon, so Discord groups a player's lines like a normal conversation. Game chat AI answers show as **Arrakis AI · Hagga Basin** with the bot's avatar. The bot posts these through one webhook per channel named `Arrakis Chat Bridge`, which it creates the first time (it needs **Manage Webhooks**) and reuses after that. Without that permission it posts plain lines as itself instead, like `` **Keane** `Hagga Basin` text ``, logs it once, and tries again after 10 minutes. `CHAT_BRIDGE_WEBHOOKS=off` always uses the plain lines. A character name containing "discord" or "clyde" (which Discord refuses for webhooks) also gets a plain line.
+
+Each player gets one of 120 icons, picked at random from the unused ones the first time they speak and stored in the `bot_chat_avatars` table (one row per Funcom ID; an icon belongs to one player only). The pictures are served by the dashboard at `<DASHBOARD_URL>/api/assets/chat-avatars/001.png` to `120.png`, so this needs `DASHBOARD_URL`, PostgreSQL and webhooks. Without them, or once all 120 are taken (logged once), players get one of Discord's default avatars. Deleting a row frees that icon.
 
 ### In-game character names in Discord
 

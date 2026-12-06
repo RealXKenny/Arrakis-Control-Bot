@@ -3,6 +3,7 @@ import { Collection, type Client, type MessageCreateOptions } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
 import { ensureServerInfoPanel } from "../../../../src/modules/server/information/serverInfoPanel";
+import { CONFIG_SCRIPT_NAME, buildConfigScript } from "../../../../src/modules/server/information/playerConfig";
 import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits";
 
 function setup(existingMessages = new Collection()) {
@@ -37,8 +38,25 @@ describe("server information panel", () => {
     }
 
     const combined = JSON.stringify(componentJson);
-    expect(combined).toContain("m_BaseBackupToolMapRestriction");
+    expect(combined).toContain("m_MaxNumLandclaimSegments=9");
+    expect(combined).toContain("m_BaseBackupToolTimeRestrictionInSeconds=1800");
+    expect(combined).toContain("PlayerInventoryStartingVolumeCapacity=500.0");
     expect(combined).toContain("DuneSandbox.LandsraadSettings");
-    expect(combined).toContain("m_bCrossMapRespawnDropItems=False");
+    expect(combined).toContain("m_TaskGoalAmount=56000");
+    expect(combined).not.toContain("Vehicle.MaxVehiclesPerPlayer=50");
+    expect(combined).not.toContain("m_BaseBackupToolMapRestriction");
+    expect(combined).toContain(`attachment://${CONFIG_SCRIPT_NAME}`);
+    expect(messages[1].files?.some((file) => typeof file === "object" && file !== null && "name" in file && file.name === CONFIG_SCRIPT_NAME)).toBe(true);
+  });
+
+  it("builds an ASCII PowerShell script with the panel's settings and the retired lines to remove", () => {
+    const script = buildConfigScript();
+    expect([...script].every((char) => char.charCodeAt(0) < 128)).toBe(true);
+    expect(script).toContain("\r\n");
+    expect(script).toContain("m_MaxNumLandclaimSegments=9");
+    expect(script).toContain("m_ControlPointsPerCycle=2");
+    expect(script).toContain("'Vehicle.MaxVehiclesPerPlayer'");
+    expect(script).toContain("'/Script/DuneSandbox.LandsraadSettings'");
+    expect(script).toMatch(/\r\n'@\r\n/);
   });
 });

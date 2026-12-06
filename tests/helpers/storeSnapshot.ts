@@ -5,6 +5,8 @@ const execFileAsync = promisify(execFile);
 
 interface StoreSnapshot {
   commands: string[];
+  /** Commands with a slash command (Apps-menu-only commands such as Translate are left out). */
+  slashCommands: string[];
   handlers: string[];
   listeners: string[];
   preconditions: string[];
@@ -34,6 +36,7 @@ async function inspectCompiledStores(): Promise<StoreSnapshot> {
       ]);
       console.log(JSON.stringify({
         commands: [...client.stores.get('commands').keys()],
+        slashCommands: [...client.stores.get('commands').values()].filter((command) => command.supportsChatInputCommands()).map((command) => command.name),
         handlers: [...client.stores.get('interaction-handlers').keys()],
         listeners: [...client.stores.get('listeners').keys()],
         preconditions: [...client.stores.get('preconditions').keys()],
