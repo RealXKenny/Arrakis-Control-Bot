@@ -166,7 +166,7 @@ must use HTTPS.
 
 1. Download `egg-arrakis-control-bot.json` from the
    [latest release](https://github.com/RealXKenny/Arrakis-Control-Bot/releases/latest) and import it into a nest.
-2. Create a server with the Node.js 24 image and have a panel administrator enter the hidden credentials.
+2. Create a server with the Node.js 24 image and enter the credentials in its Startup tab.
 3. Install and start. The installer verifies the release checksum, checks the archive, and builds as an unprivileged user.
 
 From then on the update supervisor installs verified releases at startup and on a schedule, never overwrites a file you
@@ -194,7 +194,7 @@ for health signals, backups, upgrades and rollbacks.
 
 - The bot serves only the servers in `ALLOWED_GUILD_IDS` (default `GUILD_ID`) and leaves any other server.
 - Authorization is checked when an action runs; a hidden command or button is not a security boundary.
-- Secrets come from the environment and are never logged; Pterodactyl hides credential variables from panel users.
+- Secrets come from the environment and are never logged; in Pterodactyl every egg variable is viewable and editable in the server's Startup tab, so limit who has Startup access.
 - Uploaded blueprint URLs are restricted to Discord CDN hosts and size-checked before forwarding.
 - External API errors are logged internally and shown as safe messages; only safe, idempotent Console reads retry.
 - Generated and external text is sent with mentions disabled.

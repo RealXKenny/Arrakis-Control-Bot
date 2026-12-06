@@ -162,26 +162,6 @@ chown -R 1000:1000 /mnt/server
 su -s /bin/bash node -c 'cd /mnt/server && npm ci --no-audit --no-fund && npm run build && npm prune --omit=dev --no-audit --no-fund && node -e "require(process.argv[1])" canvas'
 `;
 
-/**
- * Credentials. Pterodactyl hides a non-viewable variable from the server owner and subusers in the Startup tab; only
- * panel administrators can read or change it. That is panel access control, not encryption.
- */
-const SECRET_VARIABLES = new Set([
-  "TOKEN",
-  "CONSOLE_API_KEY",
-  "ADAPTER_TOKEN",
-  "API_KEY",
-  "DATABASE_URL",
-  "RABBITMQ_URL",
-  "LAVALINK_PASSWORD",
-  "AUTO_UPDATE_GITHUB_TOKEN",
-  "SUGGESTIONS_GITHUB_TOKEN",
-  "DASHBOARD_API_TOKEN",
-  "UPDATE_WEBHOOK_SECRET",
-  "PTERODACTYL_APPLICATION_KEY",
-  "PTERODACTYL_CLIENT_KEY",
-]);
-
 /** Validation for settings with a fixed shape; everything else stays a free string validated by the bot at startup. */
 const RULES = {
   CONSOLE_TIMEOUT_MS: "required|integer|min:1000|max:120000",
@@ -201,6 +181,11 @@ const RULES = {
   PTERODACTYL_URL: "nullable|string|max:255|regex:/^https?:\\/\\//",
   PTERODACTYL_APPLICATION_KEY: "nullable|string|max:128",
   PTERODACTYL_CLIENT_KEY: "nullable|string|max:128",
+  PTERODACTYL_SYNC: "required|string|in:true,false",
+  PTERODACTYL_EGG_SYNC: "required|string|in:true,false",
+  PTERODACTYL_ADMIN_USER: "nullable|string|max:191",
+  PTERODACTYL_ADMIN_PASSWORD: "nullable|string|max:255",
+  PTERODACTYL_ADMIN_TOTP_SECRET: "nullable|string|max:128",
   AUTO_UPDATE_ATTESTATION: "required|string|in:check,off",
 };
 
@@ -297,8 +282,13 @@ const variables = [...template.matchAll(/^([A-Z][A-Z0-9_]*)=(.*)$/gm)].map(([, k
     AUTO_UPDATE_SIGNAL_SECONDS: "Seconds between release-signal checks (5-3600).",
     AUTO_UPDATE_WEBHOOK_PORT: "Optional free port (an extra allocation) where the bot takes GitHub's release webhook directly. Needs UPDATE_WEBHOOK_SECRET.",
     UPDATE_WEBHOOK_SECRET: "Secret of the GitHub release webhook (32+ characters), used with AUTO_UPDATE_WEBHOOK_PORT.",
-    PTERODACTYL_URL: "Optional panel address, such as https://panel.example.com. With an application key, updates keep this server's startup command and Docker image in line with the release egg.",
-    PTERODACTYL_APPLICATION_KEY: "Optional application API key (ptla_…) with Servers read and write. Used only by the update supervisor; the bot never sees it.",
+    PTERODACTYL_URL: "Optional panel address, such as https://panel.example.com. With an application key, every update brings this server's egg, startup command and Docker image in line with the release.",
+    PTERODACTYL_APPLICATION_KEY: "Optional application API key (ptla_…) with Servers read and write, plus Nests and Eggs read (Pterodactyl) or Eggs read and write (Pelican). Used only by the update supervisor; the bot never sees it.",
+    PTERODACTYL_SYNC: "true keeps the panel in line with each release (needs PTERODACTYL_URL and an application key); false turns the panel integration off.",
+    PTERODACTYL_EGG_SYNC: "true updates this server's egg (variables, defaults, install script, images) to each release; false only syncs the startup command and Docker image.",
+    PTERODACTYL_ADMIN_USER: "Optional panel administrator user name or email. Pterodactyl's API cannot edit eggs, so with this and the password each update imports the new egg through the admin area. Needs reCAPTCHA off.",
+    PTERODACTYL_ADMIN_PASSWORD: "Password of PTERODACTYL_ADMIN_USER. Used only by the update supervisor to update the egg; the bot never sees it.",
+    PTERODACTYL_ADMIN_TOTP_SECRET: "Optional authenticator secret (base32) of PTERODACTYL_ADMIN_USER when that account uses two-factor authentication.",
     PTERODACTYL_CLIENT_KEY: "Optional client API key (ptlc_…) of an account that can restart this server. Lets the supervisor restart once after the panel settings changed.",
     AUTO_UPDATE_ATTESTATION: "check (recommended) requires each new release to carry a signed build provenance attestation from this repository; off skips it.",
   };
@@ -308,8 +298,10 @@ const variables = [...template.matchAll(/^([A-Z][A-Z0-9_]*)=(.*)$/gm)].map(([, k
     description: details[key] ?? `${required ? "Required" : "Optional"} bot setting (${key}). See .env.example in the repository.`,
     env_variable: key,
     default_value: defaultValue,
-    user_viewable: !SECRET_VARIABLES.has(key),
-    user_editable: !SECRET_VARIABLES.has(key),
+    // Every setting is viewable and editable in the server's Startup tab credentials included, so
+    // the server owner can manage the whole configuration from the panel. Anyone with Startup access sees them.
+    user_viewable: true,
+    user_editable: true,
     rules: RULES[key] ?? (required ? "required|string" : "nullable|string"),
     field_type: "text",
   };

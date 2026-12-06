@@ -14,10 +14,16 @@ import {
 import {
   applicationEnvironment,
   currentEnvironment,
+  eggChanges,
+  importEggAsAdmin,
+  isReleaseEgg,
   loadReleaseEgg,
   planSync,
   pterodactylSettings,
+  syncEgg,
   syncPanel,
+  totpCode,
+  versionedEgg,
   // @ts-expect-error The updater is a dependency-free ESM script shared by the bot and the dashboard.
 } from '../../scripts/updater/pterodactyl.mjs';
 
@@ -181,7 +187,6 @@ describe('Pterodactyl panel integration', () => {
     });
     expect(calls[1].auth).toBe(`Bearer ${appKey}`);
     expect(calls[2].auth).toBe(`Bearer ${clientKey}`);
-    expect(lines.join('\n')).toContain('NEW_SETTING');
 
     // A panel that keeps the old image must not cause a restart loop.
     calls.length = 0;
@@ -203,5 +208,216 @@ describe('Pterodactyl panel integration', () => {
     const result = await syncPanel({ root, config: { egg: 'pterodactyl/egg.json' }, version: '2.0.14', settings, log: () => undefined, fetchImpl });
     expect(result).toEqual({ changed: false, restarting: false });
     expect(methods).toEqual(['GET']);
+  });
+});
+
+describe('egg updates', () => {
+  let root: string;
+  beforeEach(async () => {
+    root = await mkdtemp(path.join(tmpdir(), 'arrakis egg-'));
+  });
+  afterEach(async () => {
+    await rm(root, { recursive: true, force: true });
+  });
+
+  const releaseEgg = versionedEgg(
+    {
+      name: 'Arrakis Control',
+      author: 'realxkenny@users.noreply.github.com',
+      description: 'Arrakis Control app.',
+      startup: 'cd /home/container && exec node supervisor.mjs',
+      docker_images: { 'Node.js 22': 'ghcr.io/ptero-eggs/yolks:nodejs_22' },
+      config: { stop: '^C' },
+      scripts: { installation: { script: '#!/bin/bash\necho install', container: 'node:22-bookworm', entrypoint: 'bash' } },
+      variables: [
+        { name: 'Token', description: 'Bot token.', env_variable: 'TOKEN', default_value: '', user_viewable: true, user_editable: true, rules: 'required|string' },
+        { name: 'New', description: 'New setting.', env_variable: 'NEW_SETTING', default_value: 'on', user_viewable: true, user_editable: true, rules: 'nullable|string' },
+      ],
+    },
+    '2.0.20',
+  );
+  const panelEgg = (overrides: Record<string, unknown> = {}) => ({
+    id: 15,
+    uuid: '9f8e7d6c-0000-1111-2222-333344445555',
+    name: 'Arrakis Control',
+    author: 'realxkenny@users.noreply.github.com',
+    description: 'Arrakis Control app. Release 2.0.19.',
+    startup: releaseEgg.startup,
+    docker_images: releaseEgg.docker_images,
+    config: { stop: '^C' },
+    script: { install: '#!/bin/bash\necho install', container: 'node:22-bookworm' },
+    relationships: {
+      variables: {
+        data: [
+          { attributes: { name: 'Token', description: 'Bot token.', env_variable: 'TOKEN', default_value: '', user_viewable: false, user_editable: false, rules: 'required|string' } },
+          { attributes: { name: 'Old', description: 'Gone.', env_variable: 'OLD_SETTING', default_value: '', user_viewable: true, user_editable: true, rules: 'nullable|string' } },
+        ],
+      },
+    },
+    ...overrides,
+  });
+  const base = { panel: 'https://panel.example.com', applicationKey: appKey, clientKey: null, serverUuid: uuid, eggSync: true, admin: null };
+
+  it('stamps the release into the description once and names every difference', () => {
+    expect(releaseEgg.description).toBe('Arrakis Control app. Release 2.0.20.');
+    expect(versionedEgg(releaseEgg, '2.0.21').description).toBe('Arrakis Control app. Release 2.0.21.');
+    const variables = panelEgg().relationships.variables.data.map((entry) => entry.attributes);
+    expect(eggChanges(releaseEgg, panelEgg(), variables)).toEqual([
+      'new variables NEW_SETTING',
+      'changed variables TOKEN',
+      'removed variables OLD_SETTING',
+    ]);
+    expect(eggChanges(releaseEgg, panelEgg(), variables, { description: true })[0]).toBe('description');
+    const same = releaseEgg.variables.map((variable: { rules: string }) => ({ ...variable, rules: variable.rules.split('|') }));
+    expect(eggChanges(releaseEgg, panelEgg({ description: releaseEgg.description }), same, { description: true })).toEqual([]);
+    expect(isReleaseEgg(panelEgg({ name: 'Renamed' }), releaseEgg)).toBe(true);
+    expect(isReleaseEgg({ name: 'Generic Node.js', author: 'parker@parkervcp.com' }, releaseEgg)).toBe(false);
+  });
+
+  it('computes RFC 6238 codes', () => {
+    expect(totpCode('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 59_000)).toBe('287082');
+    expect(totpCode('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 1_111_111_109_000)).toBe('081804');
+  });
+
+  it('imports the release egg through the Pelican API under the same UUID', async () => {
+    const calls: { method: string; url: string; body: string }[] = [];
+    const fetchImpl = (url: string, init: RequestInit) => {
+      calls.push({ method: init.method ?? 'GET', url: url.replace('https://panel.example.com', ''), body: String(init.body ?? '') });
+      if (url.includes('/eggs/15?')) return Promise.resolve(Response.json({ attributes: panelEgg() }));
+      return Promise.resolve(Response.json({ attributes: {} }, { status: 201 }));
+    };
+    const lines: string[] = [];
+    const server = { id: 7, uuid, egg: 15 };
+    const result = await syncEgg({ root, settings: base, server, releaseEgg, version: '2.0.20', log: (line: string) => lines.push(line), fetchImpl });
+    expect(result).toEqual({ updated: true });
+    expect(calls.map((call) => `${call.method} ${call.url}`)).toEqual([
+      'GET /api/application/eggs/15?include=variables',
+      'POST /api/application/eggs/import',
+    ]);
+    expect(calls[1].body).not.toContain('\n');
+    expect(JSON.parse(calls[1].body)).toMatchObject({ uuid: panelEgg().uuid, description: 'Arrakis Control app. Release 2.0.20.' });
+    expect(lines.join('\n')).toContain('updated to 2.0.20');
+  });
+
+  it('leaves a foreign egg alone and does nothing with egg sync off', async () => {
+    const methods: string[] = [];
+    const fetchImpl = (_url: string, init: RequestInit) => {
+      methods.push(init.method ?? 'GET');
+      return Promise.resolve(Response.json({ attributes: panelEgg({ name: 'Generic Node.js', author: 'someone@example.com' }) }));
+    };
+    const lines: string[] = [];
+    const server = { id: 7, uuid, egg: 15 };
+    expect(await syncEgg({ root, settings: base, server, releaseEgg, version: '2.0.20', log: (line: string) => lines.push(line), fetchImpl })).toEqual({ updated: false });
+    expect(methods).toEqual(['GET']);
+    expect(lines.join('\n')).toContain('left alone');
+    methods.length = 0;
+    expect(await syncEgg({ root, settings: { ...base, eggSync: false }, server, releaseEgg, version: '2.0.20', log: () => undefined, fetchImpl })).toEqual({ updated: false });
+    expect(methods).toEqual([]);
+  });
+
+  it('on Pterodactyl without an admin sign-in writes the egg file and reports once', async () => {
+    const fetchImpl = () => Promise.resolve(Response.json({ attributes: panelEgg() }));
+    const lines: string[] = [];
+    const server = { id: 7, uuid, egg: 15, nest: 5 };
+    const options = { root, settings: base, server, releaseEgg, version: '2.0.20', log: (line: string) => lines.push(line), fetchImpl };
+    expect(await syncEgg(options)).toEqual({ updated: false });
+    expect(await syncEgg(options)).toEqual({ updated: false });
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain('PTERODACTYL_ADMIN_USER');
+    expect(JSON.parse(await readFile(path.join(root, '.arrakis', 'pterodactyl-egg.json'), 'utf8')).description).toContain('2.0.20');
+  });
+
+  it('on Pterodactyl signs in to the admin area with two-factor, imports the egg, checks it and signs out', async () => {
+    const admin = { user: 'admin', password: 'hunter2-long-password', totpSecret: 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ' };
+    const settings = { ...base, admin };
+    const calls: { method: string; url: string; headers: Record<string, string>; body: unknown }[] = [];
+    let imported = false;
+    const cookie = (name: string, value: string) => `${name}=${value}; path=/; secure; samesite=lax`;
+    const fetchImpl = (url: string, init: RequestInit) => {
+      const route = url.replace('https://panel.example.com', '');
+      calls.push({ method: init.method ?? 'GET', url: route, headers: init.headers as Record<string, string>, body: init.body });
+      const headers = new Headers();
+      if (route === '/auth/login' && init.method === 'GET') {
+        headers.append('set-cookie', cookie('XSRF-TOKEN', 'abc%3D'));
+        headers.append('set-cookie', cookie('pterodactyl_session', 's1'));
+        return Promise.resolve(new Response('<html></html>', { headers }));
+      }
+      if (route === '/auth/login') {
+        headers.append('set-cookie', cookie('pterodactyl_session', 's2'));
+        return Promise.resolve(Response.json({ data: { complete: false, confirmation_token: 't'.repeat(64) } }, { headers }));
+      }
+      if (route === '/auth/login/checkpoint') {
+        headers.append('set-cookie', cookie('XSRF-TOKEN', 'def'));
+        headers.append('set-cookie', cookie('pterodactyl_session', 's3'));
+        return Promise.resolve(Response.json({ data: { complete: true, intended: '/' } }, { headers }));
+      }
+      if (route === '/admin/nests/egg/15') {
+        imported = true;
+        return Promise.resolve(new Response(null, { status: 302, headers: { location: 'https://panel.example.com/admin/nests/egg/15' } }));
+      }
+      if (route === '/auth/logout') return Promise.resolve(new Response(null, { status: 204 }));
+      const after = imported
+        ? panelEgg({ relationships: { variables: { data: releaseEgg.variables.map((attributes: unknown) => ({ attributes })) } } })
+        : panelEgg();
+      return Promise.resolve(Response.json({ attributes: after }));
+    };
+    const lines: string[] = [];
+    const server = { id: 7, uuid, egg: 15, nest: 5 };
+    const result = await syncEgg({ root, settings, server, releaseEgg, version: '2.0.20', log: (line: string) => lines.push(line), fetchImpl });
+    expect(lines.join('\n')).toContain('updated to 2.0.20');
+    expect(result).toEqual({ updated: true });
+    expect(calls.map((call) => `${call.method} ${call.url}`)).toEqual([
+      'GET /api/application/nests/5/eggs/15?include=variables',
+      'GET /auth/login',
+      'POST /auth/login',
+      'POST /auth/login/checkpoint',
+      'POST /admin/nests/egg/15',
+      'POST /auth/logout',
+      'GET /api/application/nests/5/eggs/15?include=variables',
+    ]);
+    expect(calls[2].headers['X-XSRF-TOKEN']).toBe('abc=');
+    expect(JSON.parse(String(calls[2].body))).toEqual({ user: 'admin', password: admin.password });
+    expect(JSON.parse(String(calls[3].body)).authentication_code).toMatch(/^\d{6}$/);
+    expect(calls[4].headers.Cookie).toBe('XSRF-TOKEN=def; pterodactyl_session=s3');
+    const form = calls[4].body as FormData;
+    expect(form.get('_method')).toBe('PUT');
+    expect(JSON.parse(await (form.get('import_file') as Blob).text())).toMatchObject({ name: 'Arrakis Control' });
+  });
+
+  it('stops at a reCAPTCHA or wrong password, says why and waits before trying again', async () => {
+    const settings = { ...base, admin: { user: 'admin', password: 'wrong', totpSecret: null } };
+    let signIns = 0;
+    const fetchImpl = (url: string, init: RequestInit) => {
+      const route = url.replace('https://panel.example.com', '');
+      if (route === '/auth/login' && init.method === 'GET')
+        return Promise.resolve(new Response('', { headers: { 'set-cookie': 'XSRF-TOKEN=abc; path=/' } }));
+      if (route === '/auth/login') {
+        signIns += 1;
+        return Promise.resolve(Response.json({ errors: [{ detail: 'Failed to validate reCAPTCHA data.' }] }, { status: 400 }));
+      }
+      return Promise.resolve(Response.json({ attributes: panelEgg() }));
+    };
+    const lines: string[] = [];
+    const server = { id: 7, uuid, egg: 15, nest: 5 };
+    const options = { root, settings, server, releaseEgg, version: '2.0.20', log: (line: string) => lines.push(line), fetchImpl };
+    expect(await syncEgg(options)).toEqual({ updated: false });
+    expect(await syncEgg(options)).toEqual({ updated: false });
+    expect(signIns).toBe(1);
+    expect(lines.join('\n')).toContain('reCAPTCHA');
+  });
+
+  it('validates the admin settings and keeps them away from the application', () => {
+    const env = { PTERODACTYL_URL: 'https://panel.example.com', PTERODACTYL_APPLICATION_KEY: appKey, P_SERVER_UUID: uuid };
+    expect(pterodactylSettings(env)).toMatchObject({ eggSync: true, admin: null });
+    expect(pterodactylSettings({ ...env, PTERODACTYL_EGG_SYNC: 'false' })?.eggSync).toBe(false);
+    expect(pterodactylSettings({ ...env, PTERODACTYL_ADMIN_USER: 'admin', PTERODACTYL_ADMIN_PASSWORD: 'pw', PTERODACTYL_ADMIN_TOTP_SECRET: 'gezd gnbv gy3t qojq' })?.admin).toEqual({
+      user: 'admin',
+      password: 'pw',
+      totpSecret: 'GEZDGNBVGY3TQOJQ',
+    });
+    expect(() => pterodactylSettings({ ...env, PTERODACTYL_ADMIN_USER: 'admin' })).toThrow();
+    expect(() => pterodactylSettings({ ...env, PTERODACTYL_ADMIN_USER: 'a', PTERODACTYL_ADMIN_PASSWORD: 'b', PTERODACTYL_ADMIN_TOTP_SECRET: '123' })).toThrow();
+    expect(applicationEnvironment({ PTERODACTYL_ADMIN_USER: 'a', PTERODACTYL_ADMIN_PASSWORD: 'b', PTERODACTYL_ADMIN_TOTP_SECRET: 'c', TOKEN: 'x' })).toEqual({ TOKEN: 'x' });
+    expect(typeof importEggAsAdmin).toBe('function');
   });
 });
