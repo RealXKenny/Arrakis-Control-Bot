@@ -3,7 +3,7 @@ import { MessageFlags, type Client, type ForumChannel, type MediaChannel, type M
 import type { GuideForum, GuidesConfig, GuideTopic } from "../../../infrastructure/config/guides";
 import type { GuidePostStorage } from "../../../infrastructure/database/guides/GuidePostRepository";
 import { isPrimaryShard } from "../../../shared/process/shardIdentity";
-import { guideHash, guideMessages, loadGuides, type Guide, type MessageOptions } from "./guideLibrary";
+import { fillGuideLinks, guideHash, guideMessages, loadGuides, type Guide, type MessageOptions } from "./guideLibrary";
 import type { GuideScout } from "./GuideScout";
 
 interface GuideLog {
@@ -15,8 +15,10 @@ interface GuideLog {
 const MAX_FORUM_TAGS = 20;
 const MAX_POST_TAGS = 5;
 /** Topic tag every post in a forum gets, so members can filter the bot's posts. */
-const TOPIC_TAGS: Readonly<Record<GuideTopic, string>> = { guides: "Guide", "game-tips": "Tip", builds: "Build", crafting: "Crafting", resources: "Resource" };
+const TOPIC_TAGS: Readonly<Record<GuideTopic, string>> = { guides: "Guide", "game-tips": "Tip", builds: "Build", crafting: "Crafting", resources: "Resource", "how-to": "How-to" };
 const SEND_FLAGS = MessageFlags.SuppressEmbeds;
+/** How long after the bot starts the guide scout makes its first check. */
+const SCOUT_START_DELAY_MS = 20 * 60_000;
 
 /**
  * Keeps the guide forums filled: one post per written guide (`data/forum-guides/<topic>/`), edited in place when
@@ -26,6 +28,7 @@ const SEND_FLAGS = MessageFlags.SuppressEmbeds;
 class GuideForumService {
   private timer?: NodeJS.Timeout;
   private running = false;
+  private firstScout?: NodeJS.Timeout;
   private scout?: GuideScout;
 
   public constructor(
@@ -52,21 +55,31 @@ class GuideForumService {
   }
 
   public start(): void {
-    if (this.timer || !isPrimaryShard()) return;
-    void this.run();
+    if (this.timer || this.firstScout || !isPrimaryShard()) return;
+    // The written guides sync right away; the scout waits, so a restart doesn't start the AI model writing guides
+    // while the bot is still busy starting up (and a restart loop can't keep the CPU at its limit).
+    void this.run(false);
     if (this.config.scout) {
-      this.timer = setInterval(() => void this.run(), this.config.scout.intervalHours * 3_600_000);
-      this.timer.unref?.();
+      const intervalMs = this.config.scout.intervalHours * 3_600_000;
+      this.firstScout = setTimeout(() => {
+        this.firstScout = undefined;
+        void this.run();
+        this.timer = setInterval(() => void this.run(), intervalMs);
+        this.timer.unref?.();
+      }, Math.min(SCOUT_START_DELAY_MS, intervalMs));
+      this.firstScout.unref?.();
     }
   }
 
   public stop(): void {
+    if (this.firstScout) clearTimeout(this.firstScout);
     if (this.timer) clearInterval(this.timer);
+    this.firstScout = undefined;
     this.timer = undefined;
   }
 
-  /** Brings every forum up to date with the written guides, then lets the scout look for new ones. */
-  public async run(): Promise<void> {
+  /** Brings every forum up to date with the written guides, then (unless `scout` is false) lets the scout look for new ones. */
+  public async run(scout = true): Promise<void> {
     if (this.running || !this.client.user) return;
     this.running = true;
     try {
@@ -77,7 +90,7 @@ class GuideForumService {
           this.log.error(`Could not update the ${forum.topic} forum (${forum.channelId}). The bot needs View Channel, Send Messages, Create Posts and Send Messages in Threads there.`, error);
         }
       }
-      if (this.scout) await this.scout.run().catch((error: unknown) => this.log.warn(`Guide scout check failed; it tries again next time. ${describe(error)}`));
+      if (scout && this.scout) await this.scout.run().catch((error: unknown) => this.log.warn(`Guide scout check failed; it tries again next time. ${describe(error)}`));
     } finally {
       this.running = false;
     }
@@ -85,7 +98,8 @@ class GuideForumService {
 
   public async syncForum(forum: GuideForum): Promise<{ created: number; updated: number }> {
     const channel = await this.forumChannel(forum);
-    const guides = await loadGuides(forum.topic);
+    // Links are filled in here, so changing DASHBOARD_URL or a channel setting edits the posts on the next start.
+    const guides = (await loadGuides(forum.topic)).map((guide) => fillGuideLinks(guide, this.config.links));
     await this.ensureTags(channel, [TOPIC_TAGS[forum.topic], ...guides.flatMap((guide) => guide.tags)]);
     const records = new Map((await this.storage.posts(forum.channelId)).map((record) => [record.slug, record]));
     let created = 0;
@@ -112,7 +126,8 @@ class GuideForumService {
 
   /** Posts one guide the scout wrote up. The slug is how the post is remembered. */
   public async publishWriteUp(topic: GuideTopic, guide: Guide): Promise<boolean> {
-    const forum = this.forumFor(topic) ?? this.forumFor("guides") ?? this.config.forums[0];
+    // The how-to forum is only for the written guides about the bot and the dashboard, never for web write-ups.
+    const forum = this.forumFor(topic) ?? this.forumFor("guides") ?? this.config.forums.find((candidate) => candidate.topic !== "how-to");
     if (!forum) return false;
     const channel = await this.forumChannel(forum);
     if ((await this.storage.posts(forum.channelId)).some((record) => record.slug === guide.slug)) return false;
@@ -136,6 +151,8 @@ class GuideForumService {
       appliedTags: tagIds(channel, [TOPIC_TAGS[topic], ...guide.tags]),
     });
     for (const content of rest) await thread.send({ content, flags: SEND_FLAGS, allowedMentions: { parse: [] } });
+    // A forum holds one pinned post; pinning needs Manage Threads, and the post stays unpinned without it.
+    if (guide.pinned) await thread.pin("Guide pinned at the top of the forum").catch((error: unknown) => this.log.warn(`Could not pin the guide "${guide.title}" (the bot needs Manage Threads). ${describe(error)}`));
     return thread;
   }
 

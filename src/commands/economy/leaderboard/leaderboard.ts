@@ -7,7 +7,7 @@ import { createContainer, createV2Response } from "../../../shared/discord/compo
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
 
 import { renderSolariLeaderboard } from "../../../modules/players/leaderboard/solariLeaderboardBrowser";
-import { createLeaderboardSession, type LeaderboardKind } from "../../../modules/players/leaderboard/solariLeaderboardSessions";
+import { createLeaderboardSession, isLeaderboardKind, type LeaderboardKind } from "../../../modules/players/leaderboard/solariLeaderboardSessions";
 import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
 
 const data = new SlashCommandBuilder()
@@ -40,10 +40,24 @@ const data = new SlashCommandBuilder()
       .addIntegerOption((option) => option.setName("page").setDescription("Leaderboard page to display.").setMinValue(1))
       .addStringOption((option) => option.setName("player").setDescription("Jump to a character's rank; part of the name works.").setMaxLength(40)),
   )
+  .addSubcommand((subcommand) =>
+    subcommand
+      .setName("ice")
+      .setDescription("The players with the most Processed Ice, carried and in their bases.")
+      .addIntegerOption((option) => option.setName("page").setDescription("Leaderboard page to display.").setMinValue(1))
+      .addStringOption((option) => option.setName("player").setDescription("Jump to a character's rank; part of the name works.").setMaxLength(40)),
+  )
+  .addSubcommand((subcommand) =>
+    subcommand
+      .setName("builders")
+      .setDescription("The top base builders: most building pieces across the bases they own.")
+      .addIntegerOption((option) => option.setName("page").setDescription("Leaderboard page to display.").setMinValue(1))
+      .addStringOption((option) => option.setName("player").setDescription("Jump to a character's rank; part of the name works.").setMaxLength(40)),
+  )
   .addSubcommand((subcommand) => subcommand.setName("halloffame").setDescription("Past weekly race winners and the most weekly wins."));
 
 function subcommandKind(name: string | null): LeaderboardKind {
-  return name === "dungeons" || name === "playtime" || name === "pvp" ? name : "solaris";
+  return isLeaderboardKind(name) ? name : "solaris";
 }
 
 async function showHallOfFame(interaction: ChatInputCommandInteraction): Promise<void> {

@@ -8,7 +8,7 @@ import type { HoneypotConfig } from "../../../../src/infrastructure/config/honey
 import { createPanelBanner } from "../../../../src/shared/discord/imageFactory";
 
 vi.mock("../../../../src/shared/discord/imageFactory", () => ({ createPanelBanner: vi.fn(() => ({ attachment: Buffer.from("banner"), name: "honeypot-warning.png" })) }));
-const config: HoneypotConfig = { guildId: "123456789012345678", channelId: "223456789012345678", logChannelId: "323456789012345678", action: "ban", timeoutMinutes: 1440 };
+const config: HoneypotConfig = { guildId: "123456789012345678", channelId: "223456789012345678", logChannelId: "323456789012345678", action: "ban", timeoutMinutes: 1440, deleteMessageMinutes: 60, timeoutFirst: false, dmMember: true, forwardMessage: false };
 
 function fixture(existing = false) {
   const edit = vi.fn().mockResolvedValue(undefined);
@@ -26,17 +26,29 @@ function fixture(existing = false) {
 
 describe("honeypot warning panel", () => {
   it("explains the trap, consequences and support route within Discord limits", () => {
-    for (const action of ["ban", "timeout", "log"] as const) {
+    for (const action of ["softban", "ban", "timeout", "log"] as const) {
       const panel = buildHoneypotPanel({ ...config, action }).toJSON();
       const text = JSON.stringify(panel);
-      expect(text).toContain("spam trap"); expect(text).toContain("Do not send messages"); expect(text).toContain("contact staff");
+      expect(text).toContain("catches spam bots and hacked accounts"); expect(text).toContain("Contact staff");
       expect(text).toContain("honeypot:status"); expect(text).toContain('"label":"Status"');
       expect(countComponents(panel)).toBeLessThanOrEqual(DISCORD_LIMITS.componentCount);
       expect(countDisplayableText(panel)).toBeLessThanOrEqual(DISCORD_LIMITS.componentDisplayableText);
-      if (action === "ban") expect(text).toContain("automatic ban");
-      if (action === "timeout") { expect(text).toContain("1440 minutes"); expect(text).not.toContain("automatic ban"); }
-      if (action === "log") expect(text).toContain("No automatic ban or timeout");
+      if (action === "softban") expect(text).toContain("kicked automatically");
+      if (action === "ban") expect(text).toContain("banned automatically");
+      if (action === "timeout") { expect(text).toContain("1440 minutes"); expect(text).not.toContain("banned"); }
+      if (action === "log") expect(text).toContain("removed and reported to staff");
     }
+  });
+  it("shows the catch counter on the Status button, named after the action", () => {
+    expect(JSON.stringify(buildHoneypotPanel({ ...config, action: "softban" }, true, "12").toJSON())).toContain('"label":"Kicks: 12"');
+    expect(JSON.stringify(buildHoneypotPanel(config, true, "3").toJSON())).toContain('"label":"Bans: 3"');
+    expect(JSON.stringify(buildHoneypotPanel({ ...config, action: "log" }, false, "0").toJSON())).toContain('"label":"Caught: 0"');
+  });
+  it("counts successful catches from the statistics when publishing", async () => {
+    const f = fixture();
+    Object.assign(f.client.honeypot, { stats: vi.fn().mockResolvedValue({ members: "4", messages: "6", softbans: "2", bans: "1", timeouts: "1", logged: "1", failed: "1" }) });
+    await f.ensure();
+    expect(JSON.stringify(f.send.mock.calls[0])).toContain('"label":"Bans: 5"');
   });
   it("publishes a public Components V2 panel without mentions", async () => {
     const f = fixture(); await f.ensure();

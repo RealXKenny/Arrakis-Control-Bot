@@ -95,8 +95,11 @@ The bot fills your guide forums with full Dune: Awakening guides, written for th
 | `BUILDS_CHANNEL_ID` | builds | character builds, specializations and base building (where to build, power, circuits, moving, Deep Desert bases, building sets) |
 | `CRAFTING_CHANNEL_ID` | crafting | augments, best weapons, armor and tools, recycling and every vehicle |
 | `RESOURCES_CHANNEL_ID` | resources | water, spice, every ore, Polar Sink materials and where to farm each crafting component |
+| `HOW_TO_CHANNEL_ID` | how-to | for members: how to use the bot and the dashboard (start here, linking your character, signing in, profile, leaderboards and prizes, Solaris and the casino, map, chat, the chatbot, reminders and storms, events, poker, levels, voice and music, tickets, suggestions, languages, a dashboard tour and every member command) |
 
 Each guide is one forum post with steps, locations and numbers, split over several messages when it is long, and tagged (a topic tag such as **Guide** or **Resource** plus tags like **Quests** or **Farming**). The bot creates missing tags when it has Manage Channels; without it, posts are made untagged. A small line at the end credits the guide sites each post is based on; `GUIDE_SOURCES=off` hides it.
+
+The how-to guides are written for members, not admins. They don't credit outside sites, and the guide scout never posts in that forum. `[text]({dashboard}/path)` in a guide links to that page of `DASHBOARD_URL` (plain text when it isn't set), and `{#SETTING|text}` mentions the channel in that `*_CHANNEL_ID` setting (such as `{#LINK_PANEL_CHANNEL_ID|the link-account channel}`), or shows the text when it isn't set; changing those settings edits the posts on the next start. A guide with `pinned: yes` in its header (the how-to "Start here") is pinned when it's posted, which needs Manage Threads.
 
 The guides live in `data/forum-guides/<topic>/` as Markdown files, one per post, posted in file-name order. Edit a file and the bot edits its post on the next start; add a file and it posts it. A post a moderator deletes is never posted again. Needs `DATABASE_URL`, and the bot needs View Channel, Send Messages, Create Posts and Send Messages in Threads in each forum. Only shard 0 posts.
 
@@ -104,7 +107,7 @@ The guides live in `data/forum-guides/<topic>/` as Markdown files, one per post,
 
 The guide scout keeps the forums growing. Every `GUIDE_SCOUT_HOURS` (default 6) it checks Method's Dune: Awakening guide list for guides it has not posted yet and posts up to `GUIDE_SCOUT_POSTS_PER_RUN` (default 3) of them, tagged **New**, in the forum that fits (or the guides forum when that topic's forum isn't set). Guides the written posts already cover are skipped, and the first checks work through older guides a few at a time instead of flooding the forums.
 
-- With the chatbot's AI on (`CHATBOT_AI`), each post is a full guide the bot writes in its own words from the page. While the model is still loading, guides wait for it.
+- With the chatbot's AI on (`CHATBOT_AI`), each post is a full guide the bot writes in its own words from the page. Writing one takes the model a few minutes of full CPU, so the AI writes one guide per check, the first check waits 20 minutes after the bot starts, and a write-up that fails to post is kept and posted next check instead of being written again. While the model is still loading, guides wait for it. `GUIDE_SCOUT_AI=off` keeps the scout but posts summaries without the AI.
 - Without it, the post says what the guide is about, lists what it covers and links to it.
 
 The scout only ever reads the guide site built into the bot, never a link someone posts. `GUIDE_SCOUT=off` turns it off and keeps the written guides.
@@ -125,13 +128,19 @@ Staff (Manage Server, or any configured staff role) run giveaways with `/giveawa
 
 `/leaderboard pvp` ranks players by PvP kills from the Console's recorded combat history (`GET /api/players/combat?leaderboardLimit=all`, the same source as the PvP line on `/profile`), then by fewest deaths, and shows each player's deaths and K/D ratio. Deaths count only deaths to other players; storms, sandworms and self-inflicted deaths are left out, and players with no PvP kill or death are not listed. It is cached for one minute. A Console that does not record combat yet gets a short notice instead of an empty board.
 
+`/leaderboard ice` ranks players by Processed Ice (the game 1.6.0 item currency): what they carry (`GET /api/players/{playerId}/processed-ice`, the same number `/profile` shows) plus what is stored in the bases they own (`GET /api/players/{playerId}/bases?access=owner`, then `GET /api/bases/{baseId}/inventory`; co-owned bases count only for their owner). Each row shows the total and the carried / in bases split. A Console that cannot read Processed Ice gets a short notice instead of an empty board.
+
+`/leaderboard builders` ranks the top base builders by building pieces (`piece_count`) across the bases each player owns, from the same `bases?access=owner` reply, then by placed objects (`placeable_count`: machines, storage, furniture); each row also shows how many bases they own. Only players who own a base are listed, and a base counts for its owner only. Both boards come from one shared crawl of the player directory, cached for five minutes.
+
 `/leaderboard dungeons` shows the fastest run for every dungeon and difficulty from `GET /api/dungeons/leaderboard` (the same source as the dashboard's dungeon leaderboard): dungeon, difficulty, best time, party and how many runs were counted, cached for five minutes. Only character names are shown.
 
 With `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` set, both subcommands also show the dashboard's weekly race above the all-time board: the top three this week (most Solaris earned, or most dungeon runs cleared), the prize for each place, and last week's winners with their prize and whether it was paid. The dashboard runs both races and pays the prizes (`SOLARIS_WEEKLY_PRIZES`, `DUNGEON_WEEKLY_PRIZES`); the bot reads `GET /api/v1/bot/weekly-leaderboards`, cached for a minute. Without the dashboard the weekly section is simply left out.
 
 Solari balances are kept as decimal strings and sorted without precision loss. Both boards are shown ten per page with First, Previous, Next, and Last buttons. The optional one-based `page` argument sets the initial page. The ranking is cached process-locally for five minutes (simultaneous requests share one crawl), players whose balance cannot be read are counted as unavailable rather than ranked, and controls are bound to the requesting member and expire after 15 minutes. The output is public, and live Console behavior should be confirmed on a real server.
 
-`/leaderboard solaris`, `playtime` and `pvp` take an optional `player:` name. The board opens on the page holding that character, with a line saying where they rank; part of a name works, and accents and capitals don't matter. `/leaderboard halloffame` shows the characters with the most weekly race wins and the last four weeks' winners, from the dashboard's hall of fame (needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).
+`/leaderboard solaris`, `playtime`, `pvp`, `ice` and `builders` take an optional `player:` name. The board opens on the page holding that character, with a line saying where they rank; part of a name works, and accents and capitals don't matter. `/leaderboard halloffame` shows the characters with the most weekly race wins and the last four weeks' winners, from the dashboard's hall of fame (needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).
+
+Every board lists everyone ranked, ten to a page, with First, Previous, Next and Last buttons. The member who ran the command pages their reply in place; anyone else who presses a button, or anyone after the reply's 15-minute controls have lapsed, gets their own private copy at the page they asked for.
 
 ### Weekly race results post
 
@@ -147,8 +156,10 @@ Each board can have a post that the bot keeps up to date by editing it in place,
 | `LEADERBOARD_DUNGEONS_CHANNEL_ID` | Dungeon records: this week's runs race, then the first ten records |
 | `LEADERBOARD_PLAYTIME_CHANNEL_ID` | Playtime leaderboard: the ten characters with the most time played |
 | `LEADERBOARD_PVP_CHANNEL_ID` | PvP leaderboard: the ten players with the most PvP kills, with deaths and K/D ratio |
+| `LEADERBOARD_ICE_CHANNEL_ID` | Processed Ice leaderboard: the ten players with the most Processed Ice, carried plus stored in the bases they own |
+| `LEADERBOARD_BUILDERS_CHANNEL_ID` | Top base builders: the ten players with the most building pieces across the bases they own, with base and placed-object counts |
 
-A board whose channel is empty is off, and two boards may share a channel. They use the same data as `/leaderboard`. The bot checks every `LEADERBOARD_REFRESH_MINUTES` (1 to 60, default 2) and edits a post only when what it shows changed; the post's "Updated" time is the last change. The all-time Solari and playtime boards are re-read from the Console at most every five minutes (their shared caches), and the weekly races follow the dashboard feed, which re-reads online players every 30 seconds. Moving a board to another channel leaves its old post behind for you to delete. Posts carry the Translate button, never mention anyone, and need `DATABASE_URL` like every persistent panel, plus View Channel, Read Message History, Send Messages, Attach Files and Embed Links in each channel. A board that cannot be read keeps its last post and retries on the next check. Only shard 0 publishes, the owner panel refresh re-publishes them, and a wrong setting turns only this feature off, with a warning in the console.
+Every post shows the first page and, when a board has more than ten entries, Previous, Next and Last buttons. Those open a private copy of the full board for the member who pressed them, at the page they asked for, with its own page buttons, so everyone ranked can be seen without one member's paging moving the shared post. A board whose channel is empty is off, and two boards may share a channel. They use the same data as `/leaderboard`. The bot checks every `LEADERBOARD_REFRESH_MINUTES` (1 to 60, default 2) and edits a post only when what it shows changed; the post's "Updated" time is the last change. The all-time Solari and playtime boards are re-read from the Console at most every five minutes (their shared caches), and the weekly races follow the dashboard feed, which re-reads online players every 30 seconds. Moving a board to another channel leaves its old post behind for you to delete. Posts carry the Translate button, never mention anyone, and need `DATABASE_URL` like every persistent panel, plus View Channel, Read Message History, Send Messages, Attach Files and Embed Links in each channel. A board that cannot be read keeps its last post and retries on the next check. Only shard 0 publishes, the owner panel refresh re-publishes them, and a wrong setting turns only this feature off, with a warning in the console.
 
 ## CHOAM market command
 
@@ -240,7 +251,7 @@ About the "Uses AutoMod" badge: Discord gives it to apps that have at least 100 
 
 ## Honeypot moderation
 
-Optional automatic spam traps are available through `HONEYPOT_CHANNEL_ID`, `HONEYPOT_LOG_CHANNEL_ID`, and `HONEYPOT_ACTION` (default `ban`). Leave the channel IDs empty to disable. The trap removes non-staff messages, applies the configured action, and logs outcomes. See [the setup guide](honeypot.md) for channel permissions, exemptions, and testing.
+Optional automatic spam traps are available through `HONEYPOT_CHANNEL_ID`, `HONEYPOT_LOG_CHANNEL_ID`, and `HONEYPOT_ACTION` (default `softban`, a kick that also deletes their last hour of messages). Leave the channel IDs empty to disable. The trap DMs the member, applies the configured action, deletes their recent messages, and logs outcomes with an Unban button for bans. See [the setup guide](honeypot.md) for channel permissions, exemptions, and testing.
 
 The bot publishes a warning panel in the trap channel on startup. It explains the channel's purpose and the configured consequence, and updates through the owner's Refresh Panels control.
 

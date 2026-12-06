@@ -5,6 +5,7 @@ import { DashboardRoadmapClient } from "../infrastructure/http/dashboard/Dashboa
 import { DashboardAdventClient } from "../infrastructure/http/dashboard/DashboardAdventClient";
 import { DashboardWeeklyClient } from "../infrastructure/http/dashboard/DashboardWeeklyClient";
 import { DashboardHallOfFameClient } from "../infrastructure/http/dashboard/DashboardHallOfFameClient";
+import { DashboardFactionsClient } from "../infrastructure/http/dashboard/DashboardFactionsClient";
 import { cleanupResources } from "../shared/process/cleanupResources";
 import { GatewayIntentBits, Options, Partials } from "discord.js";
 import { DuneApi } from "../infrastructure/http/dune-console/DuneApi";
@@ -50,6 +51,8 @@ import { GiveawayRepository } from "../infrastructure/database/giveaways/Giveawa
 import { GiveawayService } from "../modules/community/giveaways/GiveawayService";
 import { ChatAvatarRepository } from "../infrastructure/database/chat/ChatAvatarRepository";
 import { ChatAvatars } from "../modules/chat/ChatAvatars";
+import { ChatCleanupRepository } from "../infrastructure/database/chat/ChatCleanupRepository";
+import { ChatChannelCleanup } from "../modules/chat/ChatChannelCleanup";
 import { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService";
 import { DashboardNoticeRepository } from "../infrastructure/database/reminders/DashboardNoticeRepository";
 import { DashboardReminderClient } from "../infrastructure/http/dashboard/DashboardReminderClient";
@@ -192,6 +195,7 @@ function createBotApplication(config: BotConfig) {
       await client.reminders?.initialize();
       await client.giveaways?.initialize();
       await client.chatAvatars?.initialize();
+      await client.chatCleanup?.initialize();
       await client.guideForums?.initialize();
       await client.dashboardReminders?.initialize();
       await client.messageArchive?.initialize();
@@ -202,6 +206,10 @@ function createBotApplication(config: BotConfig) {
     });
     const archiveLogger = createLogger("MESSAGE ARCHIVE", config.logLevel);
     client.messageArchive?.start((message, error) => archiveLogger.error(message, error), config.messageArchiveRetentionDays ?? 0);
+    if (client.chatAvatars) {
+      const avatarLogger = createLogger("CHAT BRIDGE", config.logLevel);
+      void client.chatAvatars.selfCheck().then((check) => (check.ok ? avatarLogger.info(check.message) : avatarLogger.warn(check.message)));
+    }
     await client.honeypot?.initialize();
 
     storageLogger.info(`${client.tickets ? "PostgreSQL initialized" : "Not configured"}.`);
@@ -358,6 +366,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.dashboardAdvent = config.dashboardUrl ? new DashboardAdventClient(config.dashboardUrl) : undefined;
   client.dashboardWeekly = config.dashboardUrl && config.dashboardApiToken ? new DashboardWeeklyClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardHallOfFame = config.dashboardUrl && config.dashboardApiToken ? new DashboardHallOfFameClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardFactions = config.dashboardUrl && config.dashboardApiToken ? new DashboardFactionsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.panelStorage = client.tickets ? new PanelRepository(client.tickets.pool) : undefined;
   client.releaseAnnouncements = client.tickets ? new ReleaseAnnouncementRepository(client.tickets.pool) : undefined;
   client.honeypot = config.honeypot ? new HoneypotService(client, config.honeypot, client.tickets ? new HoneypotRepository(client.tickets.pool) : undefined) : undefined;
@@ -371,6 +380,14 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     const avatarLogger = createLogger("CHAT BRIDGE", config.logLevel);
     client.chatAvatars = new ChatAvatars(new ChatAvatarRepository(client.tickets.pool), config.dashboardUrl, (message) => avatarLogger.warn(message));
     client.chatBridge.attachAvatars(client.chatAvatars);
+  } else if (client.chatBridge) {
+    const reason = config.chatBridge?.webhooks === false ? "CHAT_BRIDGE_WEBHOOKS is off" : !client.tickets ? "PostgreSQL (DATABASE_URL) is not set" : "DASHBOARD_URL is not set";
+    createLogger("CHAT BRIDGE", config.logLevel).info(`Player icons are off because ${reason}; relayed game chat uses plain avatars.`);
+  }
+  // One-time sweep of the old "**[Map] Player:**" relay lines from the bridge channels.
+  if (client.chatBridge && client.tickets && config.chatBridge?.cleanup !== false) {
+    const cleanupLogger = createLogger("CHAT BRIDGE", config.logLevel);
+    client.chatCleanup = new ChatChannelCleanup(client, new ChatCleanupRepository(client.tickets.pool), { info: (message) => cleanupLogger.info(message), warn: (message) => cleanupLogger.warn(message) });
   }
   // Discord reminders from the dashboard (#29): guild operations, polls and community events.
   client.dashboardReminders = client.tickets && config.dashboardUrl && config.dashboardApiToken

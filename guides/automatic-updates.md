@@ -75,7 +75,7 @@ line; the current version keeps running.
 | `AUTO_UPDATE_SIGNAL_URL`                                                   | empty    | The dashboard's `/api/v2/updates/signal`; see [instant updates](#instant-updates)        |
 | `AUTO_UPDATE_SIGNAL_SECONDS`                                               | `10`     | 5 to 3600; how often the release signal is read                                          |
 | `AUTO_UPDATE_WEBHOOK_PORT`, `UPDATE_WEBHOOK_SECRET`                        | empty    | Take GitHub's release webhook directly; see [instant updates](#instant-updates)          |
-| `PTERODACTYL_URL`, `PTERODACTYL_APPLICATION_KEY`, `PTERODACTYL_CLIENT_KEY` | empty    | Optional [panel integration](#pterodactyl-panel-integration)                             |
+| `PTERODACTYL_URL`, `PTERODACTYL_APPLICATION_KEY`, `PTERODACTYL_CLIENT_KEY`, `PTERODACTYL_ADMIN_*` | empty    | Optional [panel integration](#pterodactyl-panel-integration)                             |
 | `AUTO_UPDATE_ATTESTATION`                                                  | `check`  | `off` skips the build provenance check (for example without access to api.github.com)    |
 
 A malformed setting never keeps the bot down: updates switch off and the console says which setting to fix.
@@ -135,30 +135,45 @@ everything else is ignored. This works without the dashboard; both ways can be o
 
 ## Pterodactyl panel integration
 
-An update can need panel changes too: a new Docker image (the bot uses `ghcr.io/ptero-eggs/yolks:nodejs_24`), a new startup command, or new egg variables. With the Pterodactyl API the
-supervisor handles the first two by itself:
+An update can need panel changes too: a new Docker image (the bot uses `ghcr.io/ptero-eggs/yolks:nodejs_24`), a new startup command, or new,
+changed or removed egg variables. With an application (admin) API key the supervisor keeps the **egg itself**, the
+server's startup command and its Docker image in line with every release:
 
-1. In the panel open _Admin → Application API_ and create a key with **Servers: Read & Write** (everything else can stay
-   _None_). Set it as `PTERODACTYL_APPLICATION_KEY` and the panel address as `PTERODACTYL_URL` (https, or http on a
-   private network).
-2. Optional: under _Account → API Credentials_ of an account that can restart the server, create a client key and set
+1. In the panel open _Admin → Application API_ and create a key with **Servers: Read & Write**, plus **Nests: Read** and
+   **Eggs: Read** (Pterodactyl) or **Eggs: Read & Write** (Pelican). Everything else can stay _None_. Set it as
+   `PTERODACTYL_APPLICATION_KEY` and the panel address as `PTERODACTYL_URL` (https, or http on a private network).
+2. Pterodactyl 1.x only: its API cannot write eggs, so give the supervisor a panel **administrator** sign-in:
+   `PTERODACTYL_ADMIN_USER` (user name or email) and `PTERODACTYL_ADMIN_PASSWORD`. If that account uses two-factor
+   authentication, also set `PTERODACTYL_ADMIN_TOTP_SECRET` to its authenticator secret (the base32 text shown under the
+   QR code when 2FA was turned on; re-enable 2FA to see a new one). The panel's reCAPTCHA must be off
+   (_Admin → Settings → Advanced_), because a script cannot solve it.
+3. Optional: under _Account → API Credentials_ of an account that can restart the server, create a client key and set
    it as `PTERODACTYL_CLIENT_KEY`.
 
-At every start and after every successful update the supervisor reads this server from the panel and compares it with
-the egg inside the installed (verified) release. If the server's Docker image is not one the egg offers, or its startup
-command differs, it updates them through `PATCH /api/application/servers/{id}/startup`, sending every variable value back
-exactly as the panel holds it, so no setting changes. With the client key it then restarts the server once so the new
-image or command takes effect; it asks for that restart at most once per release, so a panel that keeps the old values
-cannot cause a restart loop. Without the client key the console asks you to restart once.
+At every start and after every successful update the supervisor reads this server and its egg from the panel and
+compares them with the egg inside the installed (verified) release, with the release number added to its description:
 
-Pterodactyl has no API for editing an egg itself. When a release's egg has variables the panel's egg lacks, the console
-names them; import the new egg from the release (_Admin → Nests → the egg → Update egg_) to add them. Until then they
-use their defaults.
+- **Egg.** When anything differs (variables added, changed or removed, their names, descriptions, defaults, rules or
+  visibility, the install script, Docker images, startup or stop command), the egg is updated. On Pelican that is one
+  `POST /api/application/eggs/import` under the egg's own UUID. On Pterodactyl the supervisor signs in to the admin area,
+  uses _Nests → the egg → Update Egg_ with the release egg, signs out, and checks the result through the API. Either
+  way the egg keeps its ID and every server keeps the values already set; new variables start at their defaults. Only
+  an egg that is recognisably this bot's (same name or author) is ever changed: a server on another egg is left
+  alone with one log line. A failed admin sign-in (wrong password, reCAPTCHA, 2FA code) is logged and tried again
+  after 6 hours or with the next release, never in a loop. Without the admin sign-in the release egg is written to
+  `.arrakis/pterodactyl-egg.json` and the differences are named once per release, so you can import it by hand.
+  `PTERODACTYL_EGG_SYNC=false` leaves the egg alone.
+- **Startup and image.** If the server's Docker image is not one the egg offers, or its startup command differs, they
+  are updated through `PATCH /api/application/servers/{id}/startup`, sending every variable value back exactly as the
+  panel holds it, so no setting changes. With the client key the server then restarts once so the new image or command
+  takes effect; it asks for that restart at most once per release, so a panel that keeps the old values cannot cause a
+  restart loop. Without the client key the console asks you to restart once.
 
-The keys are only for the supervisor: it removes `PTERODACTYL_APPLICATION_KEY` and `PTERODACTYL_CLIENT_KEY` from the
-environment before it starts the bot, and the egg hides both from server users. An application key can manage
-every server on the panel, so keep it on servers only you administer. A panel that cannot be reached only produces a
-log line; the bot keeps running.
+`PTERODACTYL_SYNC=false` turns the whole integration off. The keys and the admin sign-in are only for the supervisor: it
+removes them from the environment before it starts the bot. Every egg variable, these included, is viewable and
+editable in the server's Startup tab, so anyone with Startup access to this server can read them: an application key
+and an administrator password can manage the whole panel, so use them only on servers nobody else can open. A panel that
+cannot be reached only produces a log line; the bot keeps running.
 
 ## Migrating an existing server
 

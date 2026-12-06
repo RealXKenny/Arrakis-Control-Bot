@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { AI_MODELS, loadChatbotConfig } from "../../../src/infrastructure/config/chatbot";
+import { defaultModelThreads, usableCpus } from "../../../src/infrastructure/ai/cpuLimit";
+import { AI_MODELS, loadChatbotConfig, modelThreads } from "../../../src/infrastructure/config/chatbot";
 
 describe("chatbot config", () => {
   it("is on, open to everyone, learning and answering by default", () => {
@@ -36,9 +37,9 @@ describe("chatbot config", () => {
     expect(loadChatbotConfig({})?.ai).toBeUndefined();
     expect(loadChatbotConfig({ CHATBOT_AI: "true" })?.ai).toEqual({
       modelUri: AI_MODELS.small!.uri, sha256: AI_MODELS.small!.sha256, modelDir: "models",
-      threads: 8, contextSize: 4_096, maxTokens: 220, timeoutSeconds: 60,
+      threads: defaultModelThreads(), contextSize: 4_096, maxTokens: 220, timeoutSeconds: 60,
     });
-    expect(loadChatbotConfig({ CHATBOT_AI: "true", CHATBOT_AI_MODEL: "large", CHATBOT_AI_THREADS: "12" })?.ai).toMatchObject({ modelUri: AI_MODELS.large!.uri, sha256: AI_MODELS.large!.sha256, threads: 12 });
+    expect(loadChatbotConfig({ CHATBOT_AI: "true", CHATBOT_AI_MODEL: "large", CHATBOT_AI_THREADS: "12" })?.ai).toMatchObject({ modelUri: AI_MODELS.large!.uri, sha256: AI_MODELS.large!.sha256, threads: Math.min(12, usableCpus()) });
     expect(loadChatbotConfig({ CHATBOT_AI: "true", CHATBOT_AI_MODEL: "hf:someone/repo/model-Q4_K_M.gguf" })?.ai).toMatchObject({ modelUri: "hf:someone/repo/model-Q4_K_M.gguf", sha256: undefined });
     const off = (env: NodeJS.ProcessEnv) => {
       const config = loadChatbotConfig({ CHATBOT_AI: "true", ...env });
@@ -63,5 +64,42 @@ describe("chatbot config", () => {
     expect(loadChatbotConfig({ CHATBOT_AI: "1" })?.ai).toBeDefined();
     expect(loadChatbotConfig({ CHATBOT_AI: "off" })?.ai).toBeUndefined();
     expect(loadChatbotConfig({ CHATBOT_AI: "true", CHATBOT_AI_MODEL: "something else" })).toBeDefined();
+  });
+});
+
+describe("AI model threads", () => {
+  it("defaults to one core less than the container may use, at most 8", () => {
+    expect(modelThreads(undefined, 2)).toBe(1);
+    expect(modelThreads("auto", 4)).toBe(3);
+    expect(modelThreads("", 16)).toBe(8);
+    expect(modelThreads(undefined, 1)).toBe(1);
+  });
+
+  it("never gives the model more threads than the container's CPU limit", () => {
+    expect(modelThreads("8", 2)).toBe(2);
+    expect(modelThreads("4", 16)).toBe(4);
+  });
+});
+
+describe("container CPU limit", () => {
+  const files = (entries: Record<string, string>) => (file: string): string => {
+    const value = entries[file];
+    if (value === undefined) throw new Error("missing");
+    return value;
+  };
+
+  it("reads a cgroup v2 limit such as Pterodactyl's 200%", () => {
+    expect(usableCpus(files({ "/sys/fs/cgroup/cpu.max": "200000 100000\n" }), 16)).toBe(2);
+    expect(usableCpus(files({ "/sys/fs/cgroup/cpu.max": "150000 100000" }), 16)).toBe(1);
+  });
+
+  it("reads a cgroup v1 limit", () => {
+    expect(usableCpus(files({ "/sys/fs/cgroup/cpu/cpu.cfs_quota_us": "400000", "/sys/fs/cgroup/cpu/cpu.cfs_period_us": "100000" }), 16)).toBe(4);
+  });
+
+  it("uses the machine's cores when there is no limit", () => {
+    expect(usableCpus(files({ "/sys/fs/cgroup/cpu.max": "max 100000" }), 16)).toBe(16);
+    expect(usableCpus(files({ "/sys/fs/cgroup/cpu/cpu.cfs_quota_us": "-1", "/sys/fs/cgroup/cpu/cpu.cfs_period_us": "100000" }), 6)).toBe(6);
+    expect(usableCpus(files({}), 6)).toBe(6);
   });
 });

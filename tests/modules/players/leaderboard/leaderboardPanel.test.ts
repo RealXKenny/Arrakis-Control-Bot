@@ -6,6 +6,12 @@ const snapshots = vi.hoisted(() => ({
   dungeons: vi.fn(),
   playtime: vi.fn(),
   pvp: vi.fn(),
+  holdings: vi.fn(),
+}));
+
+vi.mock("../../../../src/modules/players/leaderboard/holdingsLeaderboard", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../../src/modules/players/leaderboard/holdingsLeaderboard")>()),
+  getHoldingsSnapshot: snapshots.holdings,
 }));
 
 vi.mock("../../../../src/modules/players/leaderboard/solariLeaderboard", async (importOriginal) => ({
@@ -77,6 +83,15 @@ beforeEach(() => {
   snapshots.dungeons.mockResolvedValue(dungeonSnapshot);
   snapshots.pvp.mockResolvedValue({ supported: true, entries: [{ name: "Feyd", kills: 12, deaths: 3 }], generatedAt: 0 });
   snapshots.playtime.mockResolvedValue({ entries: [{ id: "1", name: "Paul", seconds: 1_234_567 }], missing: 0, truncated: false, generatedAt: 0 });
+  snapshots.holdings.mockResolvedValue({
+    iceSupported: true,
+    basesSupported: true,
+    ice: [{ name: "Liet", carried: "1200", stored: "34000", total: "35200" }],
+    builders: [{ name: "Stilgar", pieces: 1420, placeables: 96, bases: 2 }],
+    failed: 0,
+    truncated: false,
+    generatedAt: 0,
+  });
 });
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -131,6 +146,39 @@ describe("live leaderboard post", () => {
     expect(json).toContain("Most PvP kills");
     expect(json).toContain("🥇 Feyd — **12 kills** · 3 deaths · K/D ratio **4.00**");
     expect(json).toContain("/leaderboard pvp");
+  });
+
+  it("gives Processed Ice and base builders their own channels and rows", async () => {
+    expect(readLeaderboardPanelConfig({ LEADERBOARD_ICE_CHANNEL_ID: channelId, LEADERBOARD_BUILDERS_CHANNEL_ID: dungeonChannelId })).toEqual({
+      refreshMinutes: 2,
+      boards: [{ kind: "ice", channelId }, { kind: "builders", channelId: dungeonChannelId }],
+    });
+    const { client } = fakeClient();
+    const render = async (kind: "ice" | "builders") => JSON.stringify((buildLeaderboardPanel(await loadBoardView(client, kind), 2, 0).components ?? []).map((component) => (component as { toJSON: () => unknown }).toJSON()));
+    const ice = await render("ice");
+    expect(ice).toContain("Processed Ice Leaderboard");
+    expect(ice).toContain("🥇 Liet — **35,200** Processed Ice\\n-# 1,200 carried · 34,000 in bases");
+    const builders = await render("builders");
+    expect(builders).toContain("Top Base Builders");
+    expect(builders).toContain("🥇 Stilgar — **1,420 pieces**\\n-# 2 bases · 96 objects placed");
+  });
+
+  it("explains a Console that cannot read Processed Ice", async () => {
+    snapshots.holdings.mockResolvedValue({ iceSupported: false, basesSupported: true, ice: [], builders: [], failed: 0, truncated: false, generatedAt: 0 });
+    const { client } = fakeClient();
+    expect((await loadBoardView(client, "ice")).body).toContain("cannot read Processed Ice yet");
+  });
+
+  it("adds page buttons that open a private copy when a board has more than one page", async () => {
+    const { client } = fakeClient();
+    const render = async () => JSON.stringify((buildLeaderboardPanel(await loadBoardView(client, "playtime"), 2, 0).components ?? []).map((component) => (component as { toJSON: () => unknown }).toJSON()));
+    expect(await render()).not.toContain("leaderboard-page:live");
+    snapshots.playtime.mockResolvedValue({ entries: Array.from({ length: 25 }, (_, index) => ({ id: String(index + 1), name: `P${index}`, seconds: 1_000 - index })), missing: 0, truncated: false, generatedAt: 0 });
+    const json = await render();
+    expect(json).toContain("leaderboard-page:live:next:playtime:1");
+    expect(json).toContain("leaderboard-page:live:last:playtime:1");
+    expect(json).toContain("Page 1 of 3");
+    expect(translate("de", "-# Live leaderboard · Checked every 2 minutes · Page 1 of 3")).toBe("-# Live-Rangliste · Wird alle 2 Minuten geprüft · Seite 1 von 3");
   });
 
   it("shows the playtime board in hours", async () => {

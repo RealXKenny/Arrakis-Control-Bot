@@ -17,6 +17,11 @@ interface ScoutPublisher {
 const REQUEST_TIMEOUT_MS = 20_000;
 const MAX_SITEMAP_BYTES = 8_000_000;
 const MAX_PAGE_BYTES = 3_000_000;
+/**
+ * Most guides the AI model writes per check. One write-up keeps the model busy for minutes at the container's CPU
+ * limit, so a backlog is written one guide per check instead of keeping the CPU at its limit for an hour.
+ */
+const AI_WRITE_UPS_PER_RUN = 1;
 const TOPICS: readonly GuideTopic[] = ["guides", "game-tips", "builds", "crafting", "resources"];
 
 /**
@@ -26,6 +31,9 @@ const TOPICS: readonly GuideTopic[] = ["guides", "game-tips", "builds", "craftin
  * says what the guide covers and links to it. While the model is still loading, guides wait for it.
  */
 class GuideScout {
+  /** Write-ups that could not be posted yet, kept so a retry posts them without asking the AI model again. */
+  private readonly written = new Map<string, Guide>();
+
   public constructor(
     private readonly config: GuideScoutConfig,
     private readonly storage: GuidePostStorage,
@@ -40,12 +48,14 @@ class GuideScout {
 
   public async run(): Promise<number> {
     await this.discover();
-    if (this.model && !this.model.ready) {
-      this.model.warmUp?.();
+    const model = this.writer;
+    if (model && !model.ready) {
+      model.warmUp?.();
       return 0;
     }
     let posted = 0;
-    for (const source of await this.storage.queuedSources(this.config.postsPerRun)) {
+    const limit = model ? Math.min(this.config.postsPerRun, AI_WRITE_UPS_PER_RUN) : this.config.postsPerRun;
+    for (const source of await this.storage.queuedSources(limit)) {
       try {
         if (await this.post(source)) posted++;
       } catch (error: unknown) {
@@ -85,17 +95,28 @@ class GuideScout {
   }
 
   private async post(source: GuideSource): Promise<boolean> {
-    const html = (await this.get(source.url, MAX_PAGE_BYTES)).toString("utf8");
-    const article = extractArticle(html);
-    if (article.text.length < 200) {
-      await this.storage.setSourceState(source.url, "skipped");
-      return false;
-    }
     const topic = (TOPICS as readonly string[]).includes(source.topic) ? (source.topic as GuideTopic) : "guides";
-    const guide = await writeUpGuide(this.model, topic, source.url, article, source.title, this.now().toISOString().slice(0, 10));
+    // Dev note: Writing a guide is minutes of CPU on the AI model, so a failed post keeps the write-up for next time.
+    let guide = this.written.get(source.url);
+    if (!guide) {
+      const article = extractArticle((await this.get(source.url, MAX_PAGE_BYTES)).toString("utf8"));
+      if (article.text.length < 200) {
+        await this.storage.setSourceState(source.url, "skipped");
+        return false;
+      }
+      guide = await writeUpGuide(this.writer, topic, source.url, article, source.title, this.now().toISOString().slice(0, 10));
+      this.written.set(source.url, guide);
+      if (this.written.size > 50) this.written.delete(this.written.keys().next().value!);
+    }
     const posted = await this.publisher.publishWriteUp(topic, guide);
     await this.storage.setSourceState(source.url, "posted");
+    this.written.delete(source.url);
     return posted;
+  }
+
+  /** The AI model, unless GUIDE_SCOUT_AI=off. */
+  private get writer(): (WriterModel & { warmUp?(): void }) | undefined {
+    return this.config.ai === false ? undefined : this.model;
   }
 
   private async get(url: string, limit: number): Promise<Buffer> {

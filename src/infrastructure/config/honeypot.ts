@@ -1,9 +1,32 @@
+type HoneypotAction = "softban" | "ban" | "timeout" | "log";
+
 interface HoneypotConfig {
   guildId: string;
   channelId: string;
   logChannelId: string;
-  action: "ban" | "timeout" | "log";
+  /** softban bans and unbans at once, so Discord deletes the member's recent messages but they can rejoin. */
+  action: HoneypotAction;
   timeoutMinutes: number;
+  /** How far back Discord deletes the caught member's messages on ban/softban (0 keeps them). */
+  deleteMessageMinutes: number;
+  /** Time the member out for an hour before a ban/softban; the timeout survives leaving and rejoining. */
+  timeoutFirst: boolean;
+  /** DM the member that they were caught, with account-security advice. */
+  dmMember: boolean;
+  /** Invite link offered in that DM so a hacked-then-recovered member can come back (not used for bans). */
+  reinviteUrl?: string;
+  /** Forward the caught message to the log channel before it is deleted. */
+  forwardMessage: boolean;
+}
+
+const MAX_DELETE_MINUTES = 7 * 24 * 60;
+
+function flag(env: NodeJS.ProcessEnv, name: string, fallback: boolean): boolean {
+  const value = env[name]?.trim().toLowerCase();
+  if (!value) return fallback;
+  if (["true", "1", "yes", "on"].includes(value)) return true;
+  if (["false", "0", "no", "off"].includes(value)) return false;
+  throw new Error(`${name} must be true or false.`);
 }
 
 function loadHoneypotConfig(env: NodeJS.ProcessEnv): HoneypotConfig | undefined {
@@ -15,12 +38,23 @@ function loadHoneypotConfig(env: NodeJS.ProcessEnv): HoneypotConfig | undefined 
     if (!value || !/^\d{17,20}$/.test(value)) throw new Error(`${name} must be a valid Discord ID when the honeypot is enabled.`);
   }
   if (channelId === logChannelId) throw new Error("The honeypot and its log channel must be different.");
-  const action = env.HONEYPOT_ACTION?.trim().toLowerCase() || "ban";
-  if (action !== "ban" && action !== "timeout" && action !== "log") throw new Error("HONEYPOT_ACTION must be ban, timeout, or log.");
+  let action = env.HONEYPOT_ACTION?.trim().toLowerCase() || "softban";
+  if (action === "kick") action = "softban";
+  if (action !== "softban" && action !== "ban" && action !== "timeout" && action !== "log") throw new Error("HONEYPOT_ACTION must be softban, ban, timeout, or log.");
   const timeoutMinutes = Number(env.HONEYPOT_TIMEOUT_MINUTES?.trim() || 1440);
   if (!Number.isInteger(timeoutMinutes) || timeoutMinutes < 1 || timeoutMinutes > 40320) throw new Error("HONEYPOT_TIMEOUT_MINUTES must be an integer from 1 to 40320.");
-  return { guildId: guildId!, channelId: channelId!, logChannelId: logChannelId!, action, timeoutMinutes };
+  const deleteMessageMinutes = Number(env.HONEYPOT_DELETE_MINUTES?.trim() || 60);
+  if (!Number.isInteger(deleteMessageMinutes) || deleteMessageMinutes < 0 || deleteMessageMinutes > MAX_DELETE_MINUTES) throw new Error(`HONEYPOT_DELETE_MINUTES must be an integer from 0 to ${MAX_DELETE_MINUTES}.`);
+  const reinviteUrl = env.HONEYPOT_REINVITE_URL?.trim() || undefined;
+  if (reinviteUrl && !/^https:\/\/(discord\.gg|(www\.)?discord(app)?\.com\/invite)\/[\w-]+$/i.test(reinviteUrl)) throw new Error("HONEYPOT_REINVITE_URL must be a Discord invite link such as https://discord.gg/abc123.");
+  return {
+    guildId: guildId!, channelId: channelId!, logChannelId: logChannelId!, action, timeoutMinutes, deleteMessageMinutes,
+    timeoutFirst: flag(env, "HONEYPOT_TIMEOUT_FIRST", false),
+    dmMember: flag(env, "HONEYPOT_DM", true),
+    reinviteUrl,
+    forwardMessage: flag(env, "HONEYPOT_FORWARD_MESSAGE", false),
+  };
 }
 
 export { loadHoneypotConfig };
-export type { HoneypotConfig };
+export type { HoneypotAction, HoneypotConfig };

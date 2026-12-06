@@ -8,8 +8,10 @@ describe("honeypot configuration", () => {
     expect(loadHoneypotConfig({})).toBeUndefined();
     expect(loadHoneypotConfig({ HONEYPOT_CHANNEL_ID: " " })).toBeUndefined();
   });
-  it("defaults to ban and supports timeout and log actions", () => {
-    expect(loadHoneypotConfig(env)).toMatchObject({ action: "ban", timeoutMinutes: 1440 });
+  it("defaults to softban with DMs and a one-hour delete window, and supports ban, timeout and log", () => {
+    expect(loadHoneypotConfig(env)).toEqual({ ...{ guildId: env.GUILD_ID, channelId: env.HONEYPOT_CHANNEL_ID, logChannelId: env.HONEYPOT_LOG_CHANNEL_ID }, action: "softban", timeoutMinutes: 1440, deleteMessageMinutes: 60, timeoutFirst: false, dmMember: true, reinviteUrl: undefined, forwardMessage: false });
+    expect(loadHoneypotConfig({ ...env, HONEYPOT_ACTION: "kick" })?.action).toBe("softban");
+    expect(loadHoneypotConfig({ ...env, HONEYPOT_ACTION: "ban" })?.action).toBe("ban");
     expect(loadHoneypotConfig({ ...env, HONEYPOT_ACTION: " TIMEOUT ", HONEYPOT_TIMEOUT_MINUTES: "40320" })).toMatchObject({ action: "timeout", timeoutMinutes: 40320 });
     expect(loadHoneypotConfig({ ...env, HONEYPOT_ACTION: "log" })?.action).toBe("log");
   });
@@ -20,7 +22,14 @@ describe("honeypot configuration", () => {
     expect(() => loadHoneypotConfig({ ...env, HONEYPOT_LOG_CHANNEL_ID: env.HONEYPOT_CHANNEL_ID })).toThrow("different");
   });
   it("rejects unknown actions and invalid timeout durations", () => {
-    expect(() => loadHoneypotConfig({ ...env, HONEYPOT_ACTION: "kick" })).toThrow("HONEYPOT_ACTION");
+    expect(() => loadHoneypotConfig({ ...env, HONEYPOT_ACTION: "mute" })).toThrow("HONEYPOT_ACTION");
     for (const value of ["0", "40321", "1.5", "NaN"]) expect(() => loadHoneypotConfig({ ...env, HONEYPOT_TIMEOUT_MINUTES: value })).toThrow("HONEYPOT_TIMEOUT_MINUTES");
+  });
+  it("reads the optional extras and rejects bad values", () => {
+    expect(loadHoneypotConfig({ ...env, HONEYPOT_DELETE_MINUTES: "0", HONEYPOT_TIMEOUT_FIRST: "true", HONEYPOT_DM: "off", HONEYPOT_FORWARD_MESSAGE: "yes", HONEYPOT_REINVITE_URL: "https://discord.gg/abc123" }))
+      .toMatchObject({ deleteMessageMinutes: 0, timeoutFirst: true, dmMember: false, forwardMessage: true, reinviteUrl: "https://discord.gg/abc123" });
+    for (const value of ["-1", "10081", "2.5"]) expect(() => loadHoneypotConfig({ ...env, HONEYPOT_DELETE_MINUTES: value })).toThrow("HONEYPOT_DELETE_MINUTES");
+    expect(() => loadHoneypotConfig({ ...env, HONEYPOT_DM: "maybe" })).toThrow("HONEYPOT_DM");
+    expect(() => loadHoneypotConfig({ ...env, HONEYPOT_REINVITE_URL: "https://example.com/join" })).toThrow("HONEYPOT_REINVITE_URL");
   });
 });

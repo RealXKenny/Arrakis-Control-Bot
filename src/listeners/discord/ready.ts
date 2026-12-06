@@ -68,6 +68,10 @@ class Ready extends Listener<typeof Events.ClientReady> {
     await runReadyTask("leave guilds outside the allowlist", () => leaveUnauthorizedGuilds(client, client.allowedGuildIds, scopedLogger(this.container.logger, "SECURITY")));
     // Dev note: Start the caravans only after Discord confirms the gate is open.
     client.chatBridge?.start();
+    if (client.chatBridge && client.chatCleanup) {
+      const chatLogger = scopedLogger(this.container.logger, "CHAT BRIDGE");
+      void client.chatCleanup.start(client.chatBridge.channelIds()).catch((error: unknown) => chatLogger.warn(`Game chat cleanup failed: ${error instanceof Error ? error.message : String(error)}`));
+    }
     client.music?.start();
     client.leveling?.start();
     client.suggestions?.start();

@@ -1,8 +1,8 @@
 import type { Pool } from "pg";
 
-type HoneypotOutcome = "ban" | "timeout" | "log" | "failed";
+type HoneypotOutcome = "softban" | "ban" | "timeout" | "log" | "failed";
 interface HoneypotIncident { messageId: string; guildId: string; channelId: string; userId: string; outcome: HoneypotOutcome }
-interface HoneypotStats { members: string; messages: string; bans: string; timeouts: string; logged: string; failed: string }
+interface HoneypotStats { members: string; messages: string; softbans: string; bans: string; timeouts: string; logged: string; failed: string }
 interface HoneypotStorage {
   readonly persistent: boolean;
   initialize(): Promise<void>;
@@ -19,9 +19,12 @@ class HoneypotRepository implements HoneypotStorage {
       guild_id TEXT NOT NULL,
       channel_id TEXT NOT NULL,
       user_id TEXT NOT NULL,
-      outcome TEXT NOT NULL CHECK (outcome IN ('ban','timeout','log','failed')),
+      outcome TEXT NOT NULL,
       caught_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     ); CREATE INDEX IF NOT EXISTS bot_honeypot_incidents_channel ON bot_honeypot_incidents (guild_id, channel_id);`);
+    // 2.0.20 added softbans. Widening the check here (not a numbered migration) keeps a rollback to 2.0.19 startable.
+    await this.pool.query(`ALTER TABLE bot_honeypot_incidents DROP CONSTRAINT IF EXISTS bot_honeypot_incidents_outcome_check;
+      ALTER TABLE bot_honeypot_incidents ADD CONSTRAINT bot_honeypot_incidents_outcome_check CHECK (outcome IN ('softban','ban','timeout','log','failed'));`);
   }
   public async record(incident: HoneypotIncident): Promise<void> {
     await this.pool.query(`INSERT INTO bot_honeypot_incidents (message_id,guild_id,channel_id,user_id,outcome)
@@ -29,6 +32,7 @@ class HoneypotRepository implements HoneypotStorage {
   }
   public async stats(guildId: string, channelId: string): Promise<HoneypotStats> {
     const result = await this.pool.query<HoneypotStats>(`SELECT COUNT(DISTINCT user_id)::text AS members, COUNT(*)::text AS messages,
+      COUNT(*) FILTER (WHERE outcome='softban')::text AS softbans,
       COUNT(*) FILTER (WHERE outcome='ban')::text AS bans, COUNT(*) FILTER (WHERE outcome='timeout')::text AS timeouts,
       COUNT(*) FILTER (WHERE outcome='log')::text AS logged, COUNT(*) FILTER (WHERE outcome='failed')::text AS failed
       FROM bot_honeypot_incidents WHERE guild_id=$1 AND channel_id=$2`, [guildId, channelId]);
@@ -47,7 +51,7 @@ class InMemoryHoneypotStorage implements HoneypotStorage {
   public stats(guildId: string, channelId: string): Promise<HoneypotStats> {
     const records = [...this.incidents.values()].filter((row) => row.guildId === guildId && row.channelId === channelId);
     const count = (outcome: HoneypotOutcome) => String(records.filter((row) => row.outcome === outcome).length);
-    return Promise.resolve({ members: String(new Set(records.map((row) => row.userId)).size), messages: String(records.length), bans: count("ban"), timeouts: count("timeout"), logged: count("log"), failed: count("failed") });
+    return Promise.resolve({ members: String(new Set(records.map((row) => row.userId)).size), messages: String(records.length), softbans: count("softban"), bans: count("ban"), timeouts: count("timeout"), logged: count("log"), failed: count("failed") });
   }
 }
 
