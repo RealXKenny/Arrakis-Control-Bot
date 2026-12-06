@@ -449,6 +449,16 @@
       "field_type": "text"
     },
     {
+      "name": "Guide Scout Ai",
+      "description": "Optional bot setting (GUIDE_SCOUT_AI). See .env.example in the repository.",
+      "env_variable": "GUIDE_SCOUT_AI",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Guide Scout Hours",
       "description": "Hours between checks for new guides (1-168). Empty uses 6.",
       "env_variable": "GUIDE_SCOUT_HOURS",
@@ -2062,7 +2072,7 @@
       "name": "Chatbot Ai Threads",
       "description": "Optional bot setting (CHATBOT_AI_THREADS). See .env.example in the repository.",
       "env_variable": "CHATBOT_AI_THREADS",
-      "default_value": "8",
+      "default_value": "auto",
       "user_viewable": true,
       "user_editable": true,
       "rules": "nullable|string",

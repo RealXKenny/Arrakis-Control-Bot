@@ -1,3 +1,5 @@
+import { defaultModelThreads, usableCpus } from "../ai/cpuLimit";
+
 type ChatbotAccess = "staff" | "roles" | "everyone";
 
 interface ChatbotConfig {
@@ -123,11 +125,22 @@ function loadAiConfig(env: NodeJS.ProcessEnv): ChatbotAiConfig {
     modelUri: model.uri,
     sha256,
     modelDir,
-    threads: parseInteger(settingValue(env.CHATBOT_AI_THREADS), 8, 1, 64, "CHATBOT_AI_THREADS"),
+    threads: modelThreads(env.CHATBOT_AI_THREADS),
     contextSize: parseInteger(settingValue(env.CHATBOT_AI_CONTEXT), 4_096, 1_024, 32_768, "CHATBOT_AI_CONTEXT"),
     maxTokens: parseInteger(settingValue(env.CHATBOT_AI_MAX_TOKENS), 220, 32, 1_024, "CHATBOT_AI_MAX_TOKENS"),
     timeoutSeconds: parseInteger(settingValue(env.CHATBOT_AI_TIMEOUT_SECONDS), 60, 5, 600, "CHATBOT_AI_TIMEOUT_SECONDS"),
   });
+}
+
+/**
+ * CHATBOT_AI_THREADS, or "auto" (the default): one thread less than the cores the container may use, at most 8.
+ * A number above the container's CPU limit is lowered to it, because extra llama.cpp threads only wait on each other
+ * and keep the CPU pegged at the limit.
+ */
+function modelThreads(value: string | undefined, cpus: number = usableCpus()): number {
+  const text = settingValue(value).toLowerCase();
+  if (!text || text === "auto") return defaultModelThreads(cpus);
+  return Math.min(parseInteger(text, 8, 1, 64, "CHATBOT_AI_THREADS"), cpus);
 }
 
 /** Other names people use for the two presets. */
@@ -205,5 +218,5 @@ function parseInteger(value: string | undefined, fallback: number, minimum: numb
   return parsed;
 }
 
-export { AI_MODELS, loadChatbotConfig };
+export { AI_MODELS, loadChatbotConfig, modelThreads };
 export type { ChatbotAccess, ChatbotAiConfig, ChatbotConfig };

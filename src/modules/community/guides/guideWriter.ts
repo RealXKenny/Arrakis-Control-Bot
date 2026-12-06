@@ -19,9 +19,9 @@ interface Article {
 }
 
 /** Most article text handed to the model; the default 4,096-token context must hold it and the answer. */
-const MAX_INPUT = 8_000;
-const MAX_OUTPUT_TOKENS = 1_000;
-const WRITE_TIMEOUT_MS = 10 * 60_000;
+const MAX_INPUT = 6_000;
+const MAX_OUTPUT_TOKENS = 800;
+const WRITE_TIMEOUT_MS = 5 * 60_000;
 const MIN_WRITE_UP = 400;
 
 const ENTITIES: Readonly<Record<string, string>> = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: " ", rsquo: "'", lsquo: "'", rdquo: "\"", ldquo: "\"", ndash: "-", mdash: "-", hellip: "..." };

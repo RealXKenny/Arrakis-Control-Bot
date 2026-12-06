@@ -104,7 +104,7 @@ The guides live in `data/forum-guides/<topic>/` as Markdown files, one per post,
 
 The guide scout keeps the forums growing. Every `GUIDE_SCOUT_HOURS` (default 6) it checks Method's Dune: Awakening guide list for guides it has not posted yet and posts up to `GUIDE_SCOUT_POSTS_PER_RUN` (default 3) of them, tagged **New**, in the forum that fits (or the guides forum when that topic's forum isn't set). Guides the written posts already cover are skipped, and the first checks work through older guides a few at a time instead of flooding the forums.
 
-- With the chatbot's AI on (`CHATBOT_AI`), each post is a full guide the bot writes in its own words from the page. While the model is still loading, guides wait for it.
+- With the chatbot's AI on (`CHATBOT_AI`), each post is a full guide the bot writes in its own words from the page. Writing one takes the model a few minutes of full CPU, so the AI writes one guide per check, the first check waits 20 minutes after the bot starts, and a write-up that fails to post is kept and posted next check instead of being written again. While the model is still loading, guides wait for it. `GUIDE_SCOUT_AI=off` keeps the scout but posts summaries without the AI.
 - Without it, the post says what the guide is about, lists what it covers and links to it.
 
 The scout only ever reads the guide site built into the bot, never a link someone posts. `GUIDE_SCOUT=off` turns it off and keeps the written guides.

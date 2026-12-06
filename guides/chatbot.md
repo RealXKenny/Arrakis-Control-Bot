@@ -171,7 +171,7 @@ Players can ask it from inside the game too: a map chat message that starts with
 | `CHATBOT_AI_MODEL` | `small` | `small`, `large`, `hf:owner/repo/file.gguf` or `hf:owner/repo:quant`. |
 | `CHATBOT_AI_MODEL_SHA256` | empty | SHA-256 a custom model must match (the presets have theirs). |
 | `CHATBOT_AI_MODEL_DIR` | `models` | Folder the model is kept in. |
-| `CHATBOT_AI_THREADS` | `8` | CPU threads the model may use. |
+| `CHATBOT_AI_THREADS` | `auto` | CPU threads the model may use. `auto` is one less than the cores the server may use (its CPU limit, such as Pterodactyl's 200% = 2 cores), at most 8. A number above the CPU limit is lowered to it, because extra threads only wait on each other and keep the CPU at its limit. |
 | `CHATBOT_AI_CONTEXT` | `4096` | Tokens of conversation it sees at once. |
 | `CHATBOT_AI_MAX_TOKENS` | `220` | Longest answer, in tokens. |
 | `CHATBOT_AI_TIMEOUT_SECONDS` | `60` | Seconds before a slow answer falls back to the rules. |

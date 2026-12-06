@@ -16,6 +16,8 @@ interface GuideScoutConfig {
   intervalHours: number;
   /** Most new posts per check, so a backlog arrives a few at a time instead of flooding the forums. */
   postsPerRun: number;
+  /** Whether the chatbot's AI model (CHATBOT_AI) writes each new guide in full; off posts a summary with a link. */
+  ai: boolean;
 }
 
 interface GuidesConfig {
@@ -52,6 +54,7 @@ function loadGuidesConfig(env: NodeJS.ProcessEnv): GuidesConfig | undefined {
         scout: Object.freeze({
           intervalHours: whole("GUIDE_SCOUT_HOURS", env.GUIDE_SCOUT_HOURS, 6, 1, 168),
           postsPerRun: whole("GUIDE_SCOUT_POSTS_PER_RUN", env.GUIDE_SCOUT_POSTS_PER_RUN, 3, 1, 20),
+          ai: toggle("GUIDE_SCOUT_AI", env.GUIDE_SCOUT_AI),
         }),
       }
       : {}),
