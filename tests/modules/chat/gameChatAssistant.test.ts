@@ -151,7 +151,7 @@ describe("bridge wiring", () => {
     await bridge.sendToDiscord("HaggaBasin.0", encodeMapChat("Admin#0001", "[Arrakis AI] @x hi").body);
     expect(consider).toHaveBeenCalledOnce();
     await bridge.mirrorToDiscord({ kind: "map", map: "HaggaBasin.0" }, "Arrakis AI", "@Player hello");
-    expect(channel.send.mock.lastCall?.[0].content).toBe("**[Hagga Basin] Arrakis AI:** @Player hello");
+    expect(channel.send.mock.lastCall?.[0].content).toBe("**Arrakis AI** `Hagga Basin` @Player hello");
     await expect(bridge.sayInGame({ kind: "map", map: "HaggaBasin.0" }, "hi")).rejects.toThrow("offline");
     expect(decodeMapChat(encodeMapChat("Admin#0001", "hi").body)?.text).toBe("hi");
   });

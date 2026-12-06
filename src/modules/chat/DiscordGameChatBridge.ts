@@ -1,9 +1,11 @@
-import { Events, escapeMarkdown, type Client, type Message } from "discord.js";
+import { Events, type Client, type Message } from "discord.js";
 import type { ChatBridgeConfig } from "../../infrastructure/config/chatBridge";
 import { GameChatConnection } from "../../infrastructure/amqp/GameChatConnection";
 import type { MessageProperties } from "amqplib";
 import { decodeGameChat, decodeGuildChat, decodeProximityChat, encodeGuildChat, encodeMapChat, guildChatExchange, isProximityChannelType, peekChatChannelType, PROXIMITY_EXCHANGE, type GameChatMessage } from "./gameChatProtocol";
 import { mapChatLabel } from "./mapChatLabel";
+import { ChatRelayWebhooks } from "./ChatRelayWebhooks";
+import { relayAvatarUrl, relayFallbackLine, relayWebhookName, relayWebhookText } from "./chatRelayLook";
 import type { GameChatAssistant, GameChatPlace } from "./GameChatAssistant";
 
 /** Where the guild chat listener learns which game guilds to listen to. */
@@ -32,6 +34,7 @@ export class DiscordGameChatBridge {
   private guildRefresh?: Promise<void>;
   private stopping = false;
   private aiReplies = 0;
+  private readonly webhooks?: ChatRelayWebhooks;
   private readonly onMessage = (message: Message): void => {
     void this.sendToGame(message).catch(() => this.warn("Unexpected Discord chat relay failure."));
   };
@@ -43,7 +46,9 @@ export class DiscordGameChatBridge {
     private readonly info: (message: string) => void = () => undefined,
     private readonly ownerRoleId?: string,
     private readonly resolvePlayerName: (sender: string) => Promise<string> = (sender) => Promise.resolve(sender),
-  ) {}
+  ) {
+    if (config.webhooks !== false) this.webhooks = new ChatRelayWebhooks(client, info);
+  }
 
   public start(): void {
     if (this.connection || this.interceptConnection) return;
@@ -160,7 +165,8 @@ export class DiscordGameChatBridge {
     const map = place.map;
     const routes = this.config.routes.filter((route) => route.map === map && this.client.guilds.cache.has(route.guildId));
     this.aiReplies += 1;
-    await this.deliver(routes, mapChatLabel(map), map, { id: `bot-reply-${this.aiReplies}`, sender: speaker, text, channelType: "Map" }, speaker);
+    const avatar = this.client.user?.displayAvatarURL({ extension: "png", size: 128 });
+    await this.deliver(routes, mapChatLabel(map), map, { id: `bot-reply-${this.aiReplies}`, sender: speaker, text, channelType: "Map" }, speaker, avatar);
   }
 
   public async stop(): Promise<void> {
@@ -267,7 +273,7 @@ export class DiscordGameChatBridge {
     this.info(`Chat bridge first saw "${type}" chat on ${source}${where}.`);
   }
 
-  private async deliver(routes: { guildId: string; channelId: string }[], label: string, scope: string, chat: GameChatMessage, speaker?: string): Promise<void> {
+  private async deliver(routes: { guildId: string; channelId: string }[], label: string, scope: string, chat: GameChatMessage, speaker?: string, avatar?: string): Promise<void> {
     let playerName: string | undefined = speaker;
     let deliveryFailed = false;
     for (const route of routes) {
@@ -278,10 +284,11 @@ export class DiscordGameChatBridge {
         playerName ??= await this.resolvePlayerName(chat.sender).catch(() => chat.sender);
         const channel = await this.client.channels.fetch(route.channelId);
         if (!channel?.isSendable() || !("guildId" in channel) || channel.guildId !== route.guildId) throw new Error("Invalid chat destination.");
-        const prefix = `**[${escapeMarkdown(label)}] ${escapeMarkdown(playerName.slice(0, 100))}:** `;
-        const content = prefix + escapeMarkdown(chat.text);
+        // Dev note: Each speaker gets their own stillsuit: their name, their colour, grouped lines.
+        const username = this.webhooks ? relayWebhookName(playerName, label) : undefined;
+        const posted = username !== undefined && await this.webhooks!.send(channel, { content: relayWebhookText(chat.text), username, avatarURL: avatar ?? relayAvatarUrl(playerName) });
         // Dev note: The water discipline also applies to message length.
-        await channel.send({ content: content.length > 2_000 ? content.slice(0, 1_999) + "…" : content, allowedMentions: { parse: [] } });
+        if (!posted) await channel.send({ content: relayFallbackLine(playerName, label, chat.text), allowedMentions: { parse: [] } });
         this.seen.add(key);
         if (this.seen.size > 5_000) this.seen.delete(this.seen.values().next().value!);
       } catch {

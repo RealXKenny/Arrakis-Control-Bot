@@ -6,6 +6,7 @@ const MAP_LABELS = new Map<string, string>([
   ["SH_Arrakeen.0", "Arrakeen"],
   ["SH_HarkoVillage.0", "Harko Village"],
   ["Survival_1.dim_0", "World Overmap"],
+  ["PolarCap_1.0", "Polar Cap"],
 ]);
 
 export function mapChatLabel(routingKey: string): string {

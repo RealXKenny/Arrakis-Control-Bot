@@ -12,6 +12,8 @@ All notable changes to Arrakis Control Bot are documented here.
 
 ### Changed
 
+- In-game chat looks like a real conversation in Discord. Each line now shows under the player's own name and where it was said, such as **Keane · Hagga Basin** or **Keane · Proximity**, with its own avatar colour per player, instead of a bold `[Hagga Basin] Keane:` prefix on every line from the bot. A player's back-to-back lines are grouped like normal Discord messages. The bot does this with one webhook per bridge channel, so give it **Manage Webhooks** there; without it, or with `CHAT_BRIDGE_WEBHOOKS=off`, lines are posted by the bot as `` **Keane** `Hagga Basin` text ``.
+- Chat from the Polar Sink map (`PolarCap_1.0`) is labelled **Polar Cap** instead of its raw map name.
 - Crimson Skies now has PvP in the Deep Desert. The FAQ panel says so ("PvE + Deep Desert PvP"), the "Is Crimson Skies PvP or PvE?" answer explains that other players can attack you in the Deep Desert, and the chatbot answers "is this server PvP?" from it.
 - The server info panel shows the new player settings: `Game.ini` now holds only the BuildingSettings (9 landclaim segments, 30-minute Base Backup Tool restriction, building restriction limits off), InventorySystemSettings (80 slots, 500 volume) and LandsraadSettings sections. The `Engine.ini` step is gone, and with it the old 50-vehicle line, so the game's default vehicle limit applies. A new "Server settings at a glance" section sums the settings up in plain words, including the Landsraad (7-day cycle, 3 decrees, player voting and territory control on, 2 control points per cycle, top 5 guilds, contracts up to 3 active with a daily bonus of 70 and a task goal of 56,000).
 

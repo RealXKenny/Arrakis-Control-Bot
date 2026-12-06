@@ -1139,6 +1139,16 @@
       "field_type": "text"
     },
     {
+      "name": "Chat Bridge Webhooks",
+      "description": "Optional bot setting (CHAT_BRIDGE_WEBHOOKS). See .env.example in the repository.",
+      "env_variable": "CHAT_BRIDGE_WEBHOOKS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Chat Bridge Proximity",
       "description": "on to relay proximity (nearby) game chat to Discord with a Proximity label. Off by default; receive-only.",
       "env_variable": "CHAT_BRIDGE_PROXIMITY",
