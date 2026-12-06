@@ -48,6 +48,8 @@ import { ReminderRepository } from "../infrastructure/database/reminders/Reminde
 import { ReminderService } from "../modules/community/reminders/ReminderService";
 import { GiveawayRepository } from "../infrastructure/database/giveaways/GiveawayRepository";
 import { GiveawayService } from "../modules/community/giveaways/GiveawayService";
+import { ChatAvatarRepository } from "../infrastructure/database/chat/ChatAvatarRepository";
+import { ChatAvatars } from "../modules/chat/ChatAvatars";
 import { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService";
 import { DashboardNoticeRepository } from "../infrastructure/database/reminders/DashboardNoticeRepository";
 import { DashboardReminderClient } from "../infrastructure/http/dashboard/DashboardReminderClient";
@@ -189,6 +191,7 @@ function createBotApplication(config: BotConfig) {
       await client.ticketAssistant?.initialize();
       await client.reminders?.initialize();
       await client.giveaways?.initialize();
+      await client.chatAvatars?.initialize();
       await client.guideForums?.initialize();
       await client.dashboardReminders?.initialize();
       await client.messageArchive?.initialize();
@@ -363,6 +366,12 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.reminders = client.tickets ? new ReminderService(client, new ReminderRepository(client.tickets.pool), { error: (message, error) => reminderLogger.error(message, error) }) : undefined;
   const giveawayLogger = createLogger("GIVEAWAYS", config.logLevel);
   client.giveaways = client.tickets ? new GiveawayService(client, new GiveawayRepository(client.tickets.pool), { error: (message, error) => giveawayLogger.error(message, error) }) : undefined;
+  // Each game player keeps one Dune icon of their own on relayed chat; the dashboard serves the pictures.
+  if (client.chatBridge && client.tickets && config.dashboardUrl && config.chatBridge?.webhooks !== false) {
+    const avatarLogger = createLogger("CHAT BRIDGE", config.logLevel);
+    client.chatAvatars = new ChatAvatars(new ChatAvatarRepository(client.tickets.pool), config.dashboardUrl, (message) => avatarLogger.warn(message));
+    client.chatBridge.attachAvatars(client.chatAvatars);
+  }
   // Discord reminders from the dashboard (#29): guild operations, polls and community events.
   client.dashboardReminders = client.tickets && config.dashboardUrl && config.dashboardApiToken
     ? new DashboardReminderService(client, new DashboardReminderClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), {

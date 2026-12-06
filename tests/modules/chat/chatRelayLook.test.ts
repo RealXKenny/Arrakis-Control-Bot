@@ -5,6 +5,7 @@ import { loadChatBridgeConfig } from "../../../src/infrastructure/config/chatBri
 import { encodeMapChat } from "../../../src/modules/chat/gameChatProtocol";
 import { DiscordGameChatBridge } from "../../../src/modules/chat/DiscordGameChatBridge";
 import { RELAY_WEBHOOK_NAME } from "../../../src/modules/chat/ChatRelayWebhooks";
+import { ChatAvatars } from "../../../src/modules/chat/ChatAvatars";
 import { relayAvatarUrl, relayFallbackLine, relayWebhookName, relayWebhookText } from "../../../src/modules/chat/chatRelayLook";
 
 const route = { guildId: "123456789012345678", channelId: "234567890123456789", map: "HaggaBasin.0" };
@@ -60,6 +61,15 @@ describe("chat relay look", () => {
     expect(createWebhook.mock.calls[0][0]).toMatchObject({ name: RELAY_WEBHOOK_NAME });
     expect(send).not.toHaveBeenCalled();
     expect(hookSend.mock.calls[0][0]).toEqual({ content: "g2g \\*see\\* ya", username: "Keane · Hagga Basin", avatarURL: relayAvatarUrl("Keane"), allowedMentions: { parse: [] } });
+  });
+
+  it("uses the player's remembered Dune icon when icons are attached", async () => {
+    const { bridge, hookSend } = setup();
+    const assign = vi.fn().mockResolvedValue(42);
+    bridge.attachAvatars(new ChatAvatars({ initialize: vi.fn(), assign }, "https://dash.example.com"));
+    await bridge.sendToDiscord(route.map, encodeMapChat("Keane#1", "hi").body);
+    expect(assign).toHaveBeenCalledWith("Keane#1", 120);
+    expect(hookSend.mock.calls[0][0].avatarURL).toBe("https://dash.example.com/api/assets/chat-avatars/042.png");
   });
 
   it("reuses the bot's existing bridge webhook", async () => {

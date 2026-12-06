@@ -23,6 +23,7 @@ import type { TicketAssistantService } from "../modules/tickets/assistant/Ticket
 import type { ChatbotService } from "../modules/community/chatbot/ChatbotService";
 import type { ReminderService } from "../modules/community/reminders/ReminderService";
 import type { GiveawayService } from "../modules/community/giveaways/GiveawayService";
+import type { ChatAvatars } from "../modules/chat/ChatAvatars";
 import type { GuideForumService } from "../modules/community/guides/GuideForumService";
 import type { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService";
 
@@ -60,6 +61,7 @@ declare module "discord.js" {
     messageArchive?: MessageArchiveService;
     voiceRooms?: VoiceService;
     chatBridge?: DiscordGameChatBridge;
+    chatAvatars?: ChatAvatars;
     auditLogger: DiscordAuditLogger;
     auditLogInterval?: NodeJS.Timeout;
     presenceInterval?: NodeJS.Timeout;

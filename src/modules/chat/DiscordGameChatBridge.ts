@@ -5,6 +5,7 @@ import type { MessageProperties } from "amqplib";
 import { decodeGameChat, decodeGuildChat, decodeProximityChat, encodeGuildChat, encodeMapChat, guildChatExchange, isProximityChannelType, peekChatChannelType, PROXIMITY_EXCHANGE, type GameChatMessage } from "./gameChatProtocol";
 import { mapChatLabel } from "./mapChatLabel";
 import { ChatRelayWebhooks } from "./ChatRelayWebhooks";
+import type { ChatAvatars } from "./ChatAvatars";
 import { relayAvatarUrl, relayFallbackLine, relayWebhookName, relayWebhookText } from "./chatRelayLook";
 import type { GameChatAssistant, GameChatPlace } from "./GameChatAssistant";
 
@@ -35,6 +36,7 @@ export class DiscordGameChatBridge {
   private stopping = false;
   private aiReplies = 0;
   private readonly webhooks?: ChatRelayWebhooks;
+  private avatars?: ChatAvatars;
   private readonly onMessage = (message: Message): void => {
     void this.sendToGame(message).catch(() => this.warn("Unexpected Discord chat relay failure."));
   };
@@ -124,6 +126,11 @@ export class DiscordGameChatBridge {
     // Dev note: Acknowledge the copy right away; the answer takes its own caravan.
     this.assistant?.consider(place, { id: chat.id, sender: chat.funcomId ?? chat.sender, text: chat.text })?.catch(() => this.warn("Game chat AI failed to answer a guild chat question."));
     return Promise.resolve();
+  }
+
+  /** Gives each player a remembered Dune icon of their own on relayed lines (needs webhooks). */
+  public attachAvatars(avatars: ChatAvatars): void {
+    this.avatars = avatars;
   }
 
   /** Lets the game chat AI answer "Arrakis …" questions asked in bridged map chat. */
@@ -286,6 +293,7 @@ export class DiscordGameChatBridge {
         if (!channel?.isSendable() || !("guildId" in channel) || channel.guildId !== route.guildId) throw new Error("Invalid chat destination.");
         // Dev note: Each speaker gets their own stillsuit: their name, their colour, grouped lines.
         const username = this.webhooks ? relayWebhookName(playerName, label) : undefined;
+        avatar ??= username === undefined ? undefined : await this.avatars?.urlFor(playerKey(chat));
         const posted = username !== undefined && await this.webhooks!.send(channel, { content: relayWebhookText(chat.text), username, avatarURL: avatar ?? relayAvatarUrl(playerName) });
         // Dev note: The water discipline also applies to message length.
         if (!posted) await channel.send({ content: relayFallbackLine(playerName, label, chat.text), allowedMentions: { parse: [] } });
@@ -300,4 +308,9 @@ export class DiscordGameChatBridge {
     }
     if (deliveryFailed) throw new Error("One or more Discord chat destinations failed.");
   }
+}
+
+/** The stable identity an icon is remembered under: the Funcom ID when the message carries one, else the sender. */
+function playerKey(chat: GameChatMessage & { funcomId?: string }): string {
+  return chat.funcomId || chat.sender;
 }
