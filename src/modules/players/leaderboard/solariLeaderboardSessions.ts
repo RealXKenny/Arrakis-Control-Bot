@@ -1,6 +1,12 @@
 import { randomBytes } from "node:crypto";
 
-type LeaderboardKind = "solaris" | "dungeons" | "playtime" | "pvp";
+type LeaderboardKind = "solaris" | "dungeons" | "playtime" | "pvp" | "ice" | "builders";
+
+const LEADERBOARD_KINDS: readonly LeaderboardKind[] = ["solaris", "dungeons", "playtime", "pvp", "ice", "builders"];
+
+function isLeaderboardKind(value: unknown): value is LeaderboardKind {
+  return typeof value === "string" && (LEADERBOARD_KINDS as readonly string[]).includes(value);
+}
 
 interface LeaderboardSession {
   id: string;
@@ -62,5 +68,5 @@ function getLeaderboardSession(id: string): LeaderboardSession | null {
   return session;
 }
 
-export { createLeaderboardSession, getLeaderboardSession };
+export { LEADERBOARD_KINDS, createLeaderboardSession, getLeaderboardSession, isLeaderboardKind };
 export type { LeaderboardKind, LeaderboardSession };

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, SeparatorSpacingSize, type Client, type Message, type MessageCreateOptions } from "discord.js";
+import { ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, SeparatorSpacingSize, type Client, type Message, type MessageCreateOptions } from "discord.js";
 
 import { createLogger } from "../../../client/logger";
 import { truncateDiscordText } from "../../../shared/discord/discordLimits";
@@ -8,31 +8,53 @@ import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
 import { isPrimaryShard } from "../../../shared/process/shardIdentity";
 import { publishPersistentPanel } from "../../panels/persistentPanel";
 import { formatDungeonPage, getDungeonSnapshot } from "./dungeonLeaderboard";
+import { formatBuilderPage, formatIcePage, getHoldingsSnapshot } from "./holdingsLeaderboard";
 import { formatPlaytimePage, getPlaytimeSnapshot } from "./playtimeLeaderboard";
 import { formatPvpPage, getPvpSnapshot } from "./pvpLeaderboard";
-import { formatLeaderboardPage, getSolariSnapshot } from "./solariLeaderboard";
+import { countPages, formatLeaderboardPage, getSolariSnapshot } from "./solariLeaderboard";
 import type { LeaderboardKind } from "./solariLeaderboardSessions";
 import { formatWeeklySection } from "./weeklyLeaderboard";
 
 /**
  * Live leaderboard posts: one post per board, each in its own channel (`LEADERBOARD_SOLARIS_CHANNEL_ID`,
- * `LEADERBOARD_DUNGEONS_CHANNEL_ID`, `LEADERBOARD_PLAYTIME_CHANNEL_ID`, `LEADERBOARD_PVP_CHANNEL_ID`; a board without a channel is off), that the bot
- * edits in place whenever the standings change. They show the same boards as `/leaderboard` (Solaris all-time plus the
- * weekly race, dungeon records plus the weekly runs race, total playtime), checked every `LEADERBOARD_REFRESH_MINUTES`.
+ * `LEADERBOARD_DUNGEONS_CHANNEL_ID`, `LEADERBOARD_PLAYTIME_CHANNEL_ID`, `LEADERBOARD_PVP_CHANNEL_ID`, `LEADERBOARD_ICE_CHANNEL_ID`,
+ * `LEADERBOARD_BUILDERS_CHANNEL_ID`; a board without a channel is off), that the bot edits in place whenever the
+ * standings change. They show the first page of the same boards as `/leaderboard` (Solaris all-time plus the weekly
+ * race, dungeon records plus the weekly runs race, total playtime, PvP, Processed Ice, base builders), checked every
+ * `LEADERBOARD_REFRESH_MINUTES`. Page buttons under a post open the member's own private copy at the next or last page,
+ * so everyone ranked can be seen without one member's paging moving the post for everybody else.
  * A post is only edited when what it shows changed, so a quiet server costs no Discord edits. Only shard 0 publishes.
  */
-const BOARDS: readonly LeaderboardKind[] = ["solaris", "dungeons", "playtime", "pvp"];
-const CHANNEL_SETTINGS: Record<LeaderboardKind, string> = { solaris: "LEADERBOARD_SOLARIS_CHANNEL_ID", dungeons: "LEADERBOARD_DUNGEONS_CHANNEL_ID", playtime: "LEADERBOARD_PLAYTIME_CHANNEL_ID", pvp: "LEADERBOARD_PVP_CHANNEL_ID" };
+const BOARDS: readonly LeaderboardKind[] = ["solaris", "dungeons", "playtime", "pvp", "ice", "builders"];
+const CHANNEL_SETTINGS: Record<LeaderboardKind, string> = {
+  solaris: "LEADERBOARD_SOLARIS_CHANNEL_ID",
+  dungeons: "LEADERBOARD_DUNGEONS_CHANNEL_ID",
+  playtime: "LEADERBOARD_PLAYTIME_CHANNEL_ID",
+  pvp: "LEADERBOARD_PVP_CHANNEL_ID",
+  ice: "LEADERBOARD_ICE_CHANNEL_ID",
+  builders: "LEADERBOARD_BUILDERS_CHANNEL_ID",
+};
 const DEFAULT_REFRESH_MINUTES = 2;
 const TOP = 10;
 const LIVE_MARKER = "Live leaderboard";
-const TITLES: Record<LeaderboardKind, string> = { solaris: "## 💰 Solari Leaderboard", dungeons: "## 🏆 Dungeon Records", playtime: "## ⏱️ Playtime Leaderboard", pvp: "## ⚔️ PvP Leaderboard" };
+const TITLES: Record<LeaderboardKind, string> = {
+  solaris: "## 💰 Solari Leaderboard",
+  dungeons: "## 🏆 Dungeon Records",
+  playtime: "## ⏱️ Playtime Leaderboard",
+  pvp: "## ⚔️ PvP Leaderboard",
+  ice: "## 🧊 Processed Ice Leaderboard",
+  builders: "## 🏗️ Top Base Builders",
+};
+/** Bumped when the post's layout changes, so existing posts are redrawn once even if the standings did not move. */
+const LAYOUT_VERSION = 2;
 const UPDATED = "{updated}";
 const BANNERS: Record<LeaderboardKind, { title: string; detail: string; alt: string }> = {
   solaris: { title: "Solari Leaderboard", detail: "Banked Solari, coins carried and coins in owned bases", alt: "Solari leaderboard" },
   dungeons: { title: "Dungeon Records", detail: "Fastest run per dungeon and difficulty", alt: "Dungeon records" },
   playtime: { title: "Playtime Leaderboard", detail: "Total time played per character", alt: "Playtime leaderboard" },
   pvp: { title: "PvP Leaderboard", detail: "Player kills, deaths and K/D ratio", alt: "PvP leaderboard" },
+  ice: { title: "Processed Ice Leaderboard", detail: "Processed Ice carried and stored in owned bases", alt: "Processed Ice leaderboard" },
+  builders: { title: "Top Base Builders", detail: "Building pieces across the bases each player owns", alt: "Top base builders" },
 };
 const logger = createLogger("PLAYERS");
 
@@ -77,42 +99,61 @@ interface BoardView {
   weekly: string | null;
   heading: string;
   body: string;
+  /** How many pages `/leaderboard` has for this board (10 rows a page); page buttons show when there is more than one. */
+  pages: number;
 }
 
 const plural = (count: number, one: string, many: string): string => `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 
 export async function loadBoardView(client: Client, kind: LeaderboardKind): Promise<BoardView> {
+  if (kind === "ice" || kind === "builders") {
+    const snapshot = await getHoldingsSnapshot(client.duneApi);
+    if (kind === "ice") {
+      if (!snapshot.iceSupported) return { kind, summary: `-# Updated ${UPDATED}`, weekly: null, heading: "### Most Processed Ice", body: "This server cannot read Processed Ice yet. It arrives with game update 1.6.0 and a Console that reads it.", pages: 1 };
+      return { kind, summary: `-# ${plural(snapshot.ice.length, "player ranked", "players ranked")} · Updated ${UPDATED}`, weekly: null, heading: "### Most Processed Ice", body: formatIcePage(snapshot.ice, 1, TOP), pages: countPages(snapshot.ice.length, TOP) };
+    }
+    if (!snapshot.basesSupported) return { kind, summary: `-# Updated ${UPDATED}`, weekly: null, heading: "### Most building pieces", body: "This server cannot list bases yet. The ranking appears once the Console reads them.", pages: 1 };
+    return { kind, summary: `-# ${plural(snapshot.builders.length, "player ranked", "players ranked")} · Updated ${UPDATED}`, weekly: null, heading: "### Most building pieces", body: formatBuilderPage(snapshot.builders, 1, TOP), pages: countPages(snapshot.builders.length, TOP) };
+  }
   const weeklyFeed = (kind === "solaris" || kind === "dungeons") && client.dashboardWeekly ? await client.dashboardWeekly.getWeekly().catch(() => null) : null;
   if (kind === "dungeons") {
     const snapshot = await getDungeonSnapshot(client.duneApi);
     const weekly = formatWeeklySection(weeklyFeed?.dungeons ?? null, "dungeons");
     if (!snapshot.supported) {
-      return { kind, summary: `-# Updated ${UPDATED}`, weekly, heading: "### Fastest runs", body: "This server does not report dungeon completions yet. Records appear once the Console exposes them." };
+      return { kind, summary: `-# Updated ${UPDATED}`, weekly, heading: "### Fastest runs", body: "This server does not report dungeon completions yet. Records appear once the Console exposes them.", pages: 1 };
     }
-    return { kind, summary: `-# ${plural(snapshot.records.length, "dungeon record", "dungeon records")} · Updated ${UPDATED}`, weekly, heading: "### Fastest runs", body: formatDungeonPage(snapshot.records, 1, TOP) };
+    return { kind, summary: `-# ${plural(snapshot.records.length, "dungeon record", "dungeon records")} · Updated ${UPDATED}`, weekly, heading: "### Fastest runs", body: formatDungeonPage(snapshot.records, 1, TOP), pages: countPages(snapshot.records.length, TOP) };
   }
   if (kind === "pvp") {
     const snapshot = await getPvpSnapshot(client.duneApi);
-    if (!snapshot.supported) return { kind, summary: `-# Updated ${UPDATED}`, weekly: null, heading: "### Most PvP kills", body: "This server does not record PvP combat yet. Rankings appear once the Console records it." };
-    return { kind, summary: `-# ${plural(snapshot.entries.length, "player ranked", "players ranked")} · Updated ${UPDATED}`, weekly: null, heading: "### Most PvP kills", body: formatPvpPage(snapshot.entries, 1, TOP) };
+    if (!snapshot.supported) return { kind, summary: `-# Updated ${UPDATED}`, weekly: null, heading: "### Most PvP kills", body: "This server does not record PvP combat yet. Rankings appear once the Console records it.", pages: 1 };
+    return { kind, summary: `-# ${plural(snapshot.entries.length, "player ranked", "players ranked")} · Updated ${UPDATED}`, weekly: null, heading: "### Most PvP kills", body: formatPvpPage(snapshot.entries, 1, TOP), pages: countPages(snapshot.entries.length, TOP) };
   }
   if (kind === "playtime") {
     const snapshot = await getPlaytimeSnapshot(client.duneApi);
-    return { kind, summary: `-# ${plural(snapshot.entries.length, "player ranked", "players ranked")} · Updated ${UPDATED}`, weekly: null, heading: "### Most time played", body: formatPlaytimePage(snapshot.entries, 1, TOP) };
+    return { kind, summary: `-# ${plural(snapshot.entries.length, "player ranked", "players ranked")} · Updated ${UPDATED}`, weekly: null, heading: "### Most time played", body: formatPlaytimePage(snapshot.entries, 1, TOP), pages: countPages(snapshot.entries.length, TOP) };
   }
   const snapshot = await getSolariSnapshot(client.duneApi);
   const weekly = formatWeeklySection(weeklyFeed?.solaris ?? null, "solaris");
-  return { kind, summary: `-# ${plural(snapshot.entries.length, "player ranked", "players ranked")} · Updated ${UPDATED}`, weekly, heading: "### All-time top 10", body: formatLeaderboardPage(snapshot.entries, 1, TOP) };
+  return { kind, summary: `-# ${plural(snapshot.entries.length, "player ranked", "players ranked")} · Updated ${UPDATED}`, weekly, heading: "### All-time top 10", body: formatLeaderboardPage(snapshot.entries, 1, TOP), pages: countPages(snapshot.entries.length, TOP) };
 }
 
-function footer(kind: LeaderboardKind, refreshMinutes: number): string {
+function footer(view: BoardView, refreshMinutes: number): string {
   const every = refreshMinutes === 1 ? "Checked every minute" : `Checked every ${refreshMinutes} minutes`;
-  return `-# ${LIVE_MARKER} · ${every} · Use \`/leaderboard ${kind}\` to see every page`;
+  const more = view.pages > 1 ? `Page 1 of ${view.pages}` : `Use \`/leaderboard ${view.kind}\` to see every page`;
+  return `-# ${LIVE_MARKER} · ${every} · ${more}`;
+}
+
+/** Previous, Next and Last open the member's own private copy (session `live`); the shared post never moves. */
+function pageButtons(view: BoardView): ButtonBuilder[] {
+  const button = (action: string, label: string, disabled: boolean, style = ButtonStyle.Secondary): ButtonBuilder =>
+    new ButtonBuilder().setCustomId(`leaderboard-page:live:${action}:${view.kind}:1`).setLabel(label).setStyle(style).setDisabled(disabled);
+  return [button("previous", "Previous", true), button("next", "Next", false, ButtonStyle.Primary), button("last", "Last", false)];
 }
 
 /** Stable key for what the post shows; the post is only edited when it changes. */
 export function boardRenderKey(view: BoardView, refreshMinutes: number): string {
-  return createHash("sha256").update(JSON.stringify([view, refreshMinutes])).digest("base64url").slice(0, 24);
+  return createHash("sha256").update(JSON.stringify([view, refreshMinutes, LAYOUT_VERSION])).digest("base64url").slice(0, 24);
 }
 
 export function buildLeaderboardPanel(view: BoardView, refreshMinutes: number, updatedAt: number): MessageCreateOptions {
@@ -131,7 +172,8 @@ export function buildLeaderboardPanel(view: BoardView, refreshMinutes: number, u
   }
   card.addTextDisplayComponents((text) => text.setContent(truncateDiscordText(`${view.heading}\n${view.body}`, 2_000)))
     .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small))
-    .addTextDisplayComponents((text) => text.setContent(footer(view.kind, refreshMinutes)));
+    .addTextDisplayComponents((text) => text.setContent(footer(view, refreshMinutes)));
+  if (view.pages > 1) card.addActionRowComponents((row) => row.setComponents(...pageButtons(view)));
   return { components: [card], files: [banner], flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } };
 }
 

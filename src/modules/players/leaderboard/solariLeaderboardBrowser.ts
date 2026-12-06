@@ -18,6 +18,7 @@ import { truncateDiscordText } from "../../../shared/discord/discordLimits";
 import { createPanelBanner } from "../../../shared/discord/imageFactory";
 import { formatDungeonPage, getDungeonSnapshot, type DungeonSnapshot } from "./dungeonLeaderboard";
 import { formatPlaytimePage, getPlaytimeSnapshot } from "./playtimeLeaderboard";
+import { formatBuilderPage, formatIcePage, getHoldingsSnapshot } from "./holdingsLeaderboard";
 import { formatPvpPage, getPvpSnapshot } from "./pvpLeaderboard";
 import { countPages, formatLeaderboardPage, getSolariSnapshot, type SolariSnapshot } from "./solariLeaderboard";
 import type { LeaderboardKind, LeaderboardSession } from "./solariLeaderboardSessions";
@@ -28,8 +29,22 @@ const PAGE_SIZE = 10;
 const IMAGE_NAME = "solari-leaderboard.png";
 const ACCENT_COLOR = PANEL_COLORS.accent;
 const ERROR_COLOR = PANEL_COLORS.danger;
-const TITLES: Record<LeaderboardKind, string> = { solaris: "## 💰 Solari Leaderboard", dungeons: "## 🏆 Dungeon Records", playtime: "## ⏱️ Playtime Leaderboard", pvp: "## ⚔️ PvP Leaderboard" };
-const DESCRIPTIONS: Record<LeaderboardKind, string> = { solaris: "Solari leaderboard", dungeons: "Dungeon records", playtime: "Playtime leaderboard", pvp: "PvP leaderboard" };
+const TITLES: Record<LeaderboardKind, string> = {
+  solaris: "## 💰 Solari Leaderboard",
+  dungeons: "## 🏆 Dungeon Records",
+  playtime: "## ⏱️ Playtime Leaderboard",
+  pvp: "## ⚔️ PvP Leaderboard",
+  ice: "## 🧊 Processed Ice Leaderboard",
+  builders: "## 🏗️ Top Base Builders",
+};
+const DESCRIPTIONS: Record<LeaderboardKind, string> = {
+  solaris: "Solari leaderboard",
+  dungeons: "Dungeon records",
+  playtime: "Playtime leaderboard",
+  pvp: "PvP leaderboard",
+  ice: "Processed Ice leaderboard",
+  builders: "Top base builders",
+};
 const TITLE = TITLES.solaris;
 
 type LeaderboardInteraction = ChatInputCommandInteraction | ButtonInteraction;
@@ -57,7 +72,7 @@ function locatePlayer(session: LeaderboardSession, names: readonly string[]): st
 
 function createLeaderboardCard(content: string, summary: string, session: LeaderboardSession, weekly: string | null = null, notice: string | null = null): ContainerBuilder {
   const button = (action: string, label: string, disabled: boolean, style = ButtonStyle.Secondary): ButtonBuilder =>
-    new ButtonBuilder().setCustomId(`leaderboard-page:${session.id}:${action}`).setLabel(label).setStyle(style).setDisabled(disabled);
+    new ButtonBuilder().setCustomId(`leaderboard-page:${session.id}:${action}:${session.kind}:${session.page}`).setLabel(label).setStyle(style).setDisabled(disabled);
 
   const card = new ContainerBuilder()
     .setAccentColor(ACCENT_COLOR)
@@ -82,7 +97,7 @@ function createLeaderboardCard(content: string, summary: string, session: Leader
         button("last", "Last", session.page >= session.totalPages),
       ),
     )
-    .addTextDisplayComponents((text) => text.setContent(`-# Requested by ${truncateDiscordText(session.requestedBy, 60, "…")} · Controls expire after 15 minutes`));
+    .addTextDisplayComponents((text) => text.setContent(`-# Requested by ${truncateDiscordText(session.requestedBy, 60, "…")} · Anyone can page through it`));
 }
 
 function createErrorCard(message: string, kind: LeaderboardKind = "solaris"): ContainerBuilder {
@@ -205,7 +220,75 @@ async function renderPvpLeaderboard(interaction: LeaderboardInteraction, session
   await interaction.editReply({ content: null, embeds: [], components: [card], allowedMentions: { parse: [] } });
 }
 
+const HOLDINGS = {
+  ice: {
+    title: "Processed Ice Leaderboard",
+    detail: "Processed Ice carried and stored in owned bases",
+    unsupported: "This server cannot read Processed Ice yet. It arrives with game update 1.6.0 and a Console that reads it.",
+    failed: "The Processed Ice leaderboard could not be retrieved from the Dune server. Please try again shortly.",
+  },
+  builders: {
+    title: "Top Base Builders",
+    detail: "Building pieces across the bases each player owns",
+    unsupported: "This server cannot list bases yet. The ranking appears once the Console reads them.",
+    failed: "The base builder leaderboard could not be retrieved from the Dune server. Please try again shortly.",
+  },
+} as const;
+
+async function renderHoldingsLeaderboard(interaction: LeaderboardInteraction, session: LeaderboardSession, kind: "ice" | "builders", includeBanner: boolean): Promise<void> {
+  const snapshot = await getHoldingsSnapshot(container.client.duneApi);
+  const text = HOLDINGS[kind];
+  if (kind === "ice" ? !snapshot.iceSupported : !snapshot.basesSupported) {
+    await interaction.editReply({
+      content: null,
+      embeds: [],
+      components: [createErrorCard(text.unsupported, kind)],
+      flags: includeBanner ? MessageFlags.IsComponentsV2 : undefined,
+      allowedMentions: { parse: [] },
+    });
+    return;
+  }
+  const entries = kind === "ice" ? snapshot.ice : snapshot.builders;
+  const notice = locatePlayer(session, entries.map((entry) => entry.name));
+  session.totalPages = countPages(entries.length, PAGE_SIZE);
+  session.page = Math.min(Math.max(1, session.page), session.totalPages);
+  const parts = [`Page ${session.page} of ${session.totalPages}`, `${entries.length.toLocaleString()} player${entries.length === 1 ? "" : "s"} ranked`];
+  if (snapshot.failed > 0) parts.push(`${snapshot.failed.toLocaleString()} unavailable`);
+  if (snapshot.truncated) parts.push("player list capped");
+  parts.push(`updated <t:${Math.floor(snapshot.generatedAt / 1_000)}:R>`);
+  const body = kind === "ice" ? formatIcePage(snapshot.ice, session.page, PAGE_SIZE) : formatBuilderPage(snapshot.builders, session.page, PAGE_SIZE);
+  const card = createLeaderboardCard(body, parts.join(" · "), session, null, notice);
+  if (includeBanner) {
+    const banner = createPanelBanner({
+      artwork: "market",
+      filename: IMAGE_NAME,
+      title: text.title,
+      subtitle: `${entries.length.toLocaleString()} PLAYER${entries.length === 1 ? "" : "S"} RANKED`,
+      detail: text.detail,
+    });
+    await interaction.editReply({ ...createV2Response([card], [banner]), allowedMentions: { parse: [] } });
+    return;
+  }
+  await interaction.editReply({ content: null, embeds: [], components: [card], allowedMentions: { parse: [] } });
+}
+
 async function renderSolariLeaderboard(interaction: LeaderboardInteraction, session: LeaderboardSession, includeBanner = false): Promise<void> {
+  if (session.kind === "ice" || session.kind === "builders") {
+    const kind = session.kind;
+    try {
+      await renderHoldingsLeaderboard(interaction, session, kind, includeBanner);
+    } catch (error: unknown) {
+      scopedLogger(container.logger, "PLAYERS").error(`Unable to build the ${kind === "ice" ? "Processed Ice" : "base builder"} leaderboard.`, error);
+      await interaction.editReply({
+        content: null,
+        embeds: [],
+        components: [createErrorCard(HOLDINGS[kind].failed, kind)],
+        flags: includeBanner ? MessageFlags.IsComponentsV2 : undefined,
+        allowedMentions: { parse: [] },
+      });
+    }
+    return;
+  }
   if (session.kind === "pvp") {
     try {
       await renderPvpLeaderboard(interaction, session, includeBanner);
@@ -288,4 +371,4 @@ async function renderSolariLeaderboard(interaction: LeaderboardInteraction, sess
   }
 }
 
-export { PAGE_SIZE, createLeaderboardCard, locatePlayer, renderSolariLeaderboard };
+export { HOLDINGS, PAGE_SIZE, TITLES, createLeaderboardCard, locatePlayer, renderSolariLeaderboard };

@@ -178,7 +178,7 @@ function formatLeaderboardPage(entries: SolariEntry[], page: number, pageSize: n
     .join("\n");
 }
 
-async function listPlayers(api: DuneCaller): Promise<{ players: Map<string, string>; truncated: boolean }> {
+export async function listPlayers(api: DuneCaller): Promise<{ players: Map<string, string>; truncated: boolean }> {
   const players = new Map<string, string>();
   let truncated = false;
   let listed = 0;

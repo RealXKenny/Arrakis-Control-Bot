@@ -359,6 +359,26 @@
       "field_type": "text"
     },
     {
+      "name": "Leaderboard Ice Channel ID",
+      "description": "Optional channel for the live Processed Ice leaderboard post (carried plus stored in owned bases). Empty turns it off.",
+      "env_variable": "LEADERBOARD_ICE_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Leaderboard Builders Channel ID",
+      "description": "Optional channel for the live top base builders post (most building pieces across owned bases). Empty turns it off.",
+      "env_variable": "LEADERBOARD_BUILDERS_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Leaderboard Refresh Minutes",
       "description": "Minutes between live leaderboard checks (1-60). Empty uses 2.",
       "env_variable": "LEADERBOARD_REFRESH_MINUTES",
