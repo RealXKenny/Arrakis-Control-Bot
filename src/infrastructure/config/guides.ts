@@ -4,7 +4,7 @@
  * the guide scout on, the bot also looks for new Dune: Awakening guides on the web and posts a write-up
  * of each one in the forum that fits its topic.
  */
-type GuideTopic = "guides" | "game-tips" | "builds" | "crafting" | "resources";
+type GuideTopic = "guides" | "game-tips" | "builds" | "crafting" | "resources" | "how-to";
 
 interface GuideForum {
   topic: GuideTopic;
@@ -20,8 +20,17 @@ interface GuideScoutConfig {
   ai: boolean;
 }
 
+/** What `{dashboard}` and `{#SETTING|text}` in a guide turn into (see `fillGuideLinks`). */
+interface GuideLinks {
+  /** The dashboard's HTTPS origin (`DASHBOARD_URL`), without a trailing slash. */
+  dashboardUrl?: string;
+  /** Every `*_CHANNEL_ID` setting that holds a channel ID, by setting name. */
+  channels: Readonly<Record<string, string>>;
+}
+
 interface GuidesConfig {
   forums: readonly GuideForum[];
+  links: GuideLinks;
   /** Whether posts end with a line crediting the sites the guide is based on. */
   showSources: boolean;
   scout?: GuideScoutConfig;
@@ -33,6 +42,8 @@ const GUIDE_TOPICS: readonly { topic: GuideTopic; setting: string }[] = [
   { topic: "builds", setting: "BUILDS_CHANNEL_ID" },
   { topic: "crafting", setting: "CRAFTING_CHANNEL_ID" },
   { topic: "resources", setting: "RESOURCES_CHANNEL_ID" },
+  // How to use the bot and the dashboard, written for members. Only the written guides go here, never the scout's.
+  { topic: "how-to", setting: "HOW_TO_CHANNEL_ID" },
 ];
 
 function loadGuidesConfig(env: NodeJS.ProcessEnv): GuidesConfig | undefined {
@@ -48,6 +59,7 @@ function loadGuidesConfig(env: NodeJS.ProcessEnv): GuidesConfig | undefined {
   const scoutOn = toggle("GUIDE_SCOUT", env.GUIDE_SCOUT);
   return Object.freeze({
     forums: Object.freeze(forums),
+    links: Object.freeze(guideLinks(env)),
     showSources: toggle("GUIDE_SOURCES", env.GUIDE_SOURCES),
     ...(scoutOn
       ? {
@@ -59,6 +71,17 @@ function loadGuidesConfig(env: NodeJS.ProcessEnv): GuidesConfig | undefined {
       }
       : {}),
   });
+}
+
+function guideLinks(env: NodeJS.ProcessEnv): GuideLinks {
+  const channels: Record<string, string> = {};
+  for (const [name, value] of Object.entries(env)) {
+    if (!/^[A-Z0-9_]+_CHANNEL_ID$/.test(name)) continue;
+    const id = clean(value);
+    if (/^\d{17,20}$/.test(id)) channels[name] = id;
+  }
+  const dashboard = clean(env.DASHBOARD_URL).replace(/\/+$/, "");
+  return { ...(/^https:\/\/[^\s<>()]+$/.test(dashboard) ? { dashboardUrl: dashboard } : {}), channels: Object.freeze(channels) };
 }
 
 /** An on/off setting that is on unless turned off. */
@@ -81,4 +104,4 @@ function clean(value: string | undefined): string {
 }
 
 export { GUIDE_TOPICS, loadGuidesConfig };
-export type { GuideForum, GuideScoutConfig, GuidesConfig, GuideTopic };
+export type { GuideForum, GuideLinks, GuideScoutConfig, GuidesConfig, GuideTopic };

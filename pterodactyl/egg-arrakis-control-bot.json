@@ -439,6 +439,16 @@
       "field_type": "text"
     },
     {
+      "name": "How To Channel ID",
+      "description": "Optional bot setting (HOW_TO_CHANNEL_ID). See .env.example in the repository.",
+      "env_variable": "HOW_TO_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Guide Scout",
       "description": "on (default) to have the bot find new Dune: Awakening guides on the web and post them in the guide forums; off to stop it.",
       "env_variable": "GUIDE_SCOUT",

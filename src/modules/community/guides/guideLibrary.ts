@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
-import type { GuideTopic } from "../../../infrastructure/config/guides";
+import type { GuideLinks, GuideTopic } from "../../../infrastructure/config/guides";
 
 /**
  * The written guides the bot posts in its guide forums. Each guide is one Markdown file in
@@ -18,6 +18,7 @@ import type { GuideTopic } from "../../../infrastructure/config/guides";
  * source: https://example.com/guide-one
  * source: https://example.com/guide-two
  * updated: 2026-12-06
+ * pinned: yes
  * ---
  * ```
  */
@@ -29,6 +30,8 @@ interface Guide {
   tags: readonly string[];
   sources: readonly string[];
   updated?: string;
+  /** Pin the post at the top of its forum when it is made (`pinned: yes`). */
+  pinned?: boolean;
   body: string;
 }
 
@@ -77,8 +80,27 @@ function parseGuide(topic: GuideTopic, file: string, text: string): Guide {
     tags: (header.get("tags")?.[0] ?? "").split(",").map((tag) => tag.trim()).filter(Boolean).slice(0, MAX_POST_TAGS),
     sources,
     ...(header.get("updated")?.[0] ? { updated: header.get("updated")![0] } : {}),
+    ...(/^(yes|true|on)$/i.test(header.get("pinned")?.[0] ?? "") ? { pinned: true } : {}),
     body,
   };
+}
+
+/**
+ * Fills in the server-specific parts of a guide, so the same file works on any server:
+ * - `[text]({dashboard}/path)` becomes a link to that dashboard page, or just `text` when `DASHBOARD_URL` isn't set;
+ *   a bare `{dashboard}` becomes the dashboard's address, or "the dashboard".
+ * - `{#SETTING|text}` becomes a mention of the channel in that `*_CHANNEL_ID` setting, or `text` when it isn't set.
+ */
+function fillGuideLinks<T extends Pick<Guide, "title" | "body">>(guide: T, links: GuideLinks): T {
+  const fill = (text: string) =>
+    text
+      .replace(/\[([^\]\n]+)\]\(\{dashboard\}([^)\s]*)\)/g, (_match, label: string, path: string) => (links.dashboardUrl ? `[${label}](<${links.dashboardUrl}${path}>)` : label))
+      .replace(/\{dashboard\}/g, () => links.dashboardUrl ?? "the dashboard")
+      .replace(/\{#([A-Z0-9_]+)\|([^}\n]*)\}/g, (_match, setting: string, fallback: string) => {
+        const id = links.channels[setting];
+        return id ? `<#${id}>` : fallback;
+      });
+  return { ...guide, title: fill(guide.title).slice(0, TITLE_LIMIT), body: fill(guide.body) };
 }
 
 interface MessageOptions {
@@ -150,5 +172,5 @@ function guideHash(guide: Pick<Guide, "title" | "tags" | "body" | "sources" | "u
   return createHash("sha256").update(JSON.stringify([guide.title, guide.tags, guideMessages(guide, options)])).digest("hex").slice(0, 32);
 }
 
-export { GUIDES_DIRECTORY, MESSAGE_LIMIT, guideFooter, guideHash, guideMessages, loadGuides, parseGuide, splitMarkdown };
+export { GUIDES_DIRECTORY, MESSAGE_LIMIT, fillGuideLinks, guideFooter, guideHash, guideMessages, loadGuides, parseGuide, splitMarkdown };
 export type { Guide, MessageOptions };

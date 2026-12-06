@@ -8,7 +8,7 @@ import { GUIDE_TOPICS, loadGuidesConfig } from "../../../../src/infrastructure/c
 import type { GuidePostStorage, GuideSource } from "../../../../src/infrastructure/database/guides/GuidePostRepository";
 import { GuideForumService } from "../../../../src/modules/community/guides/GuideForumService";
 import { GuideScout } from "../../../../src/modules/community/guides/GuideScout";
-import { MESSAGE_LIMIT, guideFooter, guideHash, guideMessages, loadGuides, parseGuide, splitMarkdown } from "../../../../src/modules/community/guides/guideLibrary";
+import { MESSAGE_LIMIT, fillGuideLinks, guideFooter, guideHash, guideMessages, loadGuides, parseGuide, splitMarkdown } from "../../../../src/modules/community/guides/guideLibrary";
 import { GUIDE_SITES, classifyGuide, guideUrls, titleFromUrl } from "../../../../src/modules/community/guides/guideSources";
 import { extractArticle, outlineWriteUp, writeUpGuide } from "../../../../src/modules/community/guides/guideWriter";
 
@@ -92,7 +92,8 @@ describe("guide files", () => {
         expect(slugs.has(guide.slug), `${topic}/${guide.slug} is duplicated`).toBe(false);
         slugs.add(guide.slug);
         expect(guide.title.length).toBeLessThanOrEqual(100);
-        expect(guide.sources.length, `${topic}/${guide.slug} credits no source`).toBeGreaterThan(0);
+        // Game guides credit the sites they're based on; the how-to guides describe our own bot and dashboard.
+        if (topic !== "how-to") expect(guide.sources.length, `${topic}/${guide.slug} credits no source`).toBeGreaterThan(0);
         expect(guide.tags.length).toBeLessThanOrEqual(4);
         for (const tag of guide.tags) {
           expect(tag.length).toBeLessThanOrEqual(20);
@@ -289,7 +290,7 @@ describe("guide forum service", () => {
   it("syncs written guides at start but lets the scout wait before its first check", async () => {
     vi.useFakeTimers();
     try {
-      const service = new GuideForumService({ user: null } as never, { forums: [], showSources: true, scout: { intervalHours: 6, postsPerRun: 3, ai: true } }, storage(), log);
+      const service = new GuideForumService({ user: null } as never, { forums: [], showSources: true, links: { channels: {} }, scout: { intervalHours: 6, postsPerRun: 3, ai: true } }, storage(), log);
       const run = vi.spyOn(service, "run").mockResolvedValue();
       service.start();
       expect(run).toHaveBeenCalledWith(false);
@@ -311,7 +312,7 @@ describe("guide forum service", () => {
     const { channel } = forumChannel();
     const client = { user: { id: "bot" }, channels: { fetch: vi.fn().mockResolvedValue(channel) } };
     const store = storage();
-    const service = new GuideForumService(client as never, { forums: [{ topic: "builds", channelId: ID }], showSources: true }, store, log);
+    const service = new GuideForumService(client as never, { forums: [{ topic: "builds", channelId: ID }], showSources: true, links: { channels: {} } }, store, log);
     const guides = await loadGuides("builds");
     const result = await service.syncForum({ topic: "builds", channelId: ID });
     expect(result).toEqual({ created: guides.length, updated: 0 });
@@ -320,7 +321,7 @@ describe("guide forum service", () => {
 
     const records = vi.mocked(store.savePost).mock.calls.map(([record]) => record);
     channel.threads.create.mockClear();
-    const again = new GuideForumService(client as never, { forums: [{ topic: "builds", channelId: ID }], showSources: true }, storage({ posts: vi.fn().mockResolvedValue(records) }), log);
+    const again = new GuideForumService(client as never, { forums: [{ topic: "builds", channelId: ID }], showSources: true, links: { channels: {} } }, storage({ posts: vi.fn().mockResolvedValue(records) }), log);
     expect(await again.syncForum({ topic: "builds", channelId: ID })).toEqual({ created: 0, updated: 0 });
     expect(channel.threads.create).not.toHaveBeenCalled();
   });
@@ -331,7 +332,7 @@ describe("guide forum service", () => {
     const client = { user: { id: "bot" }, channels: { fetch: vi.fn().mockResolvedValue(channel) } };
     const guides = await loadGuides("crafting");
     const store = storage({ posts: vi.fn().mockResolvedValue(guides.map((guide) => ({ channelId: ID, slug: guide.slug, threadId: "gone", contentHash: "old" }))) });
-    const service = new GuideForumService(client as never, { forums: [{ topic: "crafting", channelId: ID }], showSources: true }, store, log);
+    const service = new GuideForumService(client as never, { forums: [{ topic: "crafting", channelId: ID }], showSources: true, links: { channels: {} } }, store, log);
     expect(await service.syncForum({ topic: "crafting", channelId: ID })).toEqual({ created: 0, updated: 0 });
     expect(channel.threads.create).not.toHaveBeenCalled();
     expect(store.savePost).toHaveBeenCalledTimes(guides.length);
@@ -340,11 +341,52 @@ describe("guide forum service", () => {
   it("posts a scout write-up in its topic's forum, or the guides forum when that topic has none", async () => {
     const { channel } = forumChannel();
     const client = { user: { id: "bot" }, channels: { fetch: vi.fn().mockResolvedValue(channel) } };
-    const service = new GuideForumService(client as never, { forums: [{ topic: "guides", channelId: ID }], showSources: true }, storage(), log);
+    const service = new GuideForumService(client as never, { forums: [{ topic: "guides", channelId: ID }], showSources: true, links: { channels: {} } }, storage(), log);
     const guide = { topic: "crafting" as const, slug: "web-1", title: "New guide", tags: ["New"], sources: ["https://www.method.gg/a"], updated: "2026-12-06", body: "Body" };
     expect(await service.publishWriteUp("crafting", guide)).toBe(true);
     expect(channel.availableTags.map((tag) => tag.name)).toEqual(["Guide", "New"]);
-    const posted = new GuideForumService(client as never, { forums: [{ topic: "guides", channelId: ID }], showSources: true }, storage({ posts: vi.fn().mockResolvedValue([{ channelId: ID, slug: "web-1", threadId: "t", contentHash: "h" }]) }), log);
+    const posted = new GuideForumService(client as never, { forums: [{ topic: "guides", channelId: ID }], showSources: true, links: { channels: {} } }, storage({ posts: vi.fn().mockResolvedValue([{ channelId: ID, slug: "web-1", threadId: "t", contentHash: "h" }]) }), log);
     expect(await posted.publishWriteUp("crafting", guide)).toBe(false);
+  });
+  it("fills dashboard links and channel mentions, with plain text when they aren't set", () => {
+    const guide = { title: "Open {dashboard}", body: "See [Solaris]({dashboard}/solaris) and {#TICKET_PANEL_CHANNEL_ID|the tickets channel}, or {#OTHER_CHANNEL_ID|elsewhere}." };
+    expect(fillGuideLinks(guide, { dashboardUrl: "https://dash.example", channels: { TICKET_PANEL_CHANNEL_ID: ID } })).toEqual({
+      title: "Open https://dash.example",
+      body: `See [Solaris](<https://dash.example/solaris>) and <#${ID}>, or elsewhere.`,
+    });
+    expect(fillGuideLinks(guide, { channels: {} })).toEqual({ title: "Open the dashboard", body: "See Solaris and the tickets channel, or elsewhere." });
+  });
+
+  it("reads link settings from the environment and adds the how-to forum", () => {
+    const config = loadGuidesConfig({ HOW_TO_CHANNEL_ID: ID, TICKET_PANEL_CHANNEL_ID: ` ${ID} `, STORM_CHANNEL_ID: "replace_me", DASHBOARD_URL: "https://dash.example/" });
+    expect(config?.forums).toEqual([{ topic: "how-to", channelId: ID }]);
+    expect(config?.links).toEqual({ dashboardUrl: "https://dash.example", channels: { HOW_TO_CHANNEL_ID: ID, TICKET_PANEL_CHANNEL_ID: ID } });
+    expect(loadGuidesConfig({ HOW_TO_CHANNEL_ID: ID, DASHBOARD_URL: "http://dash.example" })?.links.dashboardUrl).toBeUndefined();
+  });
+
+  it("how-to guides only use placeholders that resolve, and the start post is pinned", async () => {
+    const guides = await loadGuides("how-to");
+    expect(guides.length).toBeGreaterThanOrEqual(15);
+    expect(guides.filter((guide) => guide.pinned).map((guide) => guide.slug)).toEqual(["start-here"]);
+    for (const guide of guides) {
+      const plain = fillGuideLinks(guide, { channels: {} });
+      expect(plain.body, guide.slug).not.toMatch(/\{dashboard\}|\{#/);
+      expect(plain.body, `${guide.slug} links to the dashboard without DASHBOARD_URL`).not.toMatch(/\]\(/);
+      const filled = fillGuideLinks(guide, { dashboardUrl: "https://dash.example", channels: {} });
+      for (const message of guideMessages(filled)) expect(message.length, guide.slug).toBeLessThanOrEqual(2_000);
+    }
+  });
+
+  it("pins a pinned guide when it is posted and never puts web write-ups in the how-to forum", async () => {
+    const { channel, thread } = forumChannel();
+    const pin = vi.fn().mockResolvedValue(undefined);
+    Object.assign(thread, { pin });
+    const client = { user: { id: "bot" }, channels: { fetch: vi.fn().mockResolvedValue(channel) } };
+    const service = new GuideForumService(client as never, { forums: [{ topic: "how-to", channelId: ID }], showSources: true, links: { channels: {} } }, storage(), log);
+    await service.syncForum({ topic: "how-to", channelId: ID });
+    expect(pin).toHaveBeenCalledTimes(1);
+    expect(channel.availableTags.map((tag) => tag.name)).toContain("How-to");
+    const guide = { topic: "crafting" as const, slug: "web-2", title: "New guide", tags: ["New"], sources: ["https://www.method.gg/a"], body: "Body" };
+    expect(await service.publishWriteUp("crafting", guide)).toBe(false);
   });
 });

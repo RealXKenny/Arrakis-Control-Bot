@@ -95,8 +95,11 @@ The bot fills your guide forums with full Dune: Awakening guides, written for th
 | `BUILDS_CHANNEL_ID` | builds | character builds, specializations and base building (where to build, power, circuits, moving, Deep Desert bases, building sets) |
 | `CRAFTING_CHANNEL_ID` | crafting | augments, best weapons, armor and tools, recycling and every vehicle |
 | `RESOURCES_CHANNEL_ID` | resources | water, spice, every ore, Polar Sink materials and where to farm each crafting component |
+| `HOW_TO_CHANNEL_ID` | how-to | for members: how to use the bot and the dashboard (start here, linking your character, signing in, profile, leaderboards and prizes, Solaris and the casino, map, chat, the chatbot, reminders and storms, events, poker, levels, voice and music, tickets, suggestions, languages, a dashboard tour and every member command) |
 
 Each guide is one forum post with steps, locations and numbers, split over several messages when it is long, and tagged (a topic tag such as **Guide** or **Resource** plus tags like **Quests** or **Farming**). The bot creates missing tags when it has Manage Channels; without it, posts are made untagged. A small line at the end credits the guide sites each post is based on; `GUIDE_SOURCES=off` hides it.
+
+The how-to guides are written for members, not admins. They don't credit outside sites, and the guide scout never posts in that forum. `[text]({dashboard}/path)` in a guide links to that page of `DASHBOARD_URL` (plain text when it isn't set), and `{#SETTING|text}` mentions the channel in that `*_CHANNEL_ID` setting (such as `{#LINK_PANEL_CHANNEL_ID|the link-account channel}`), or shows the text when it isn't set; changing those settings edits the posts on the next start. A guide with `pinned: yes` in its header (the how-to "Start here") is pinned when it's posted, which needs Manage Threads.
 
 The guides live in `data/forum-guides/<topic>/` as Markdown files, one per post, posted in file-name order. Edit a file and the bot edits its post on the next start; add a file and it posts it. A post a moderator deletes is never posted again. Needs `DATABASE_URL`, and the bot needs View Channel, Send Messages, Create Posts and Send Messages in Threads in each forum. Only shard 0 posts.
 

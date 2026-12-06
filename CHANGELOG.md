@@ -4,6 +4,10 @@ All notable changes to Arrakis Control Bot are documented here.
 
 ## [2.0.20] - 2026-12-06
 
+### Added
+
+- How-to guides for members. Set `HOW_TO_CHANNEL_ID` to a forum channel and the bot posts 19 guides on using the bot and the dashboard, tagged **How-to** and kept up to date like the game guides: start here (pinned at the top when the bot has Manage Threads), linking your game character with the Link Account button, signing in to the dashboard, your profile, leaderboards and weekly prizes, moving Solaris and the casino, the live map, live chat and the in-game AI, talking to the bot, reminders and storm alerts, giveaways, the advent calendar and seasons, poker, levels, voice rooms and music, tickets, suggestions and the roadmap, languages and Translate, a dashboard tour and a cheat sheet of every member command. Links to dashboard pages use `DASHBOARD_URL`, and channels such as the link-account, tickets and roles channels are mentioned by the channel settings you already have, so the guides point at your own server; anything not set up reads as plain text. The guide scout never posts in this forum.
+
 ### Fixed
 
 - The bot no longer sits at its CPU limit. The guide scout from 2.0.19 had the AI model (`CHATBOT_AI`) write up to 3 long guides right after every start and every check, each taking up to 10 minutes of full CPU, and the model used 8 CPU threads even on a server limited to 2 cores (Pterodactyl's "CPU limit 200%"), where the extra threads only wait on each other and keep the CPU pegged. Now the model's threads follow the server's CPU limit (`CHATBOT_AI_THREADS=auto`, the new default: one less than the cores the server may use, at most 8; a higher number is lowered to the limit), the AI writes one guide per check with a shorter job (5-minute cap), the first check waits 20 minutes after the bot starts, and a guide that was written but failed to post is posted next time instead of being written again. `GUIDE_SCOUT_AI=off` keeps the scout but posts summaries with a link instead of AI write-ups.
