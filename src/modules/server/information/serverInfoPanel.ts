@@ -1,14 +1,19 @@
 import { publishPersistentPanel } from "../../panels/persistentPanel";
-import { ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, type Client, type MessageCreateOptions } from "discord.js";
+import { ContainerBuilder, FileBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, type Client, type MessageCreateOptions } from "discord.js";
 
 import { createPanelBanner } from "../../../shared/discord/imageFactory";
 import { createV2Response } from "../../../shared/discord/componentFactory";
 import { containsText } from "../../../shared/discord/containsText";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { BUILDING_AND_INVENTORY_SECTIONS, CONFIG_SCRIPT_NAME, LANDSRAAD_SECTION, buildConfigScript } from "./playerConfig";
 
 const PANEL_MARKER = "# 🩸 CRIMSON SKIES";
 const PANEL_CONTINUATION_MARKER = "-# CRIMSON SKIES SERVER INFO PART 2";
 const PANEL_IMAGE_NAME = "crimson-skies-info.png";
+const SETTINGS_AT_A_GLANCE = "### 📋 SERVER SETTINGS AT A GLANCE\n\n⚔️ **PvP:** on in the Deep Desert\n🏗️ **Building:** up to 9 landclaim segments, building restriction limits off\n🧰 **Base Backup Tool:** 30-minute time restriction\n🎒 **Inventory:** 80 slots, 500 volume\n🏛️ **Landsraad:** 7-day cycle, 3 decrees to nominate, player voting and territory control on, 2 control points per cycle, top 5 guilds on the highscore list, terms kept for 4 weeks\n📜 **Landsraad contracts:** up to 3 active, daily bonus of 70, task goal of 56,000\n🚙 **Vehicles:** the game's default limit";
+const ONE_CLICK_SETUP = "### ⚡ ONE-CLICK SETUP\n\nDon't want to edit files by hand? Download `crimson-skies-config.ps1` below, close Dune: Awakening, then right-click the file and choose **Run with PowerShell**.\n\nIt backs up your `Game.ini` and `Engine.ini`, adds the settings above, and removes lines the server no longer uses (like the old vehicle limit).\n\nIf Windows blocks it, open PowerShell in your Downloads folder and run `powershell -ExecutionPolicy Bypass -File .\\crimson-skies-config.ps1`.";
+
+const iniBlock = (ini: string): string => `\`\`\`ini\n${ini}\n\`\`\``;
 
 async function ensureServerInfoPanel(client: Client, channelId?: string | null): Promise<void> {
   if (!channelId) {
@@ -41,32 +46,31 @@ async function ensureServerInfoPanel(client: Client, channelId?: string | null):
       .addTextDisplayComponents((text) => text.setContent("### ⚙️ CONFIGURATION 01 • GAME SETTINGS"))
       .addTextDisplayComponents((text) => text.setContent("**Path:** `%LOCALAPPDATA%\\DuneSandbox\\Saved\\Config\\Windows\\Game.ini`\n\nPress **Windows Key + R**, paste the path, open `Game.ini`, and add:"))
       .addTextDisplayComponents((text) =>
-        text.setContent(
-          '```ini\n[/Script/DuneSandbox.BuildingSettings]\nm_BaseBackupToolMapRestriction=((Name="HaggaBasin"), (Name="Editor_Default"), (Name="IGW_Test_Small"), (Name="DeepDesert"))\nm_BaseBackupToolTimeRestrictionInSeconds=60\nm_bEnableBuildingNearServerBorders=True\nm_StakingUnitVerticalExtensionDefaultTimes=0.100000\nm_StakingUnitExtensionDefaultTimes=0.100000\nm_bBuildingRestrictionLimitsEnabled=False\nm_BuildingBlueprintMaxExtensions=16\nm_BaseBackupMaxExtensions=20\nm_TimeToAutomaticallyCloseDoor=20\nm_DefaultRepairCostMultiplier=0.125\n\n[/Script/DuneSandbox.CoriolisSubsystem]\nm_CycleStartHour=10\nm_CycleStartDay=3\n\n[/Script/DuneSandbox.DuneGameMode]\nm_ItemDurabilityLossMultiplier=0.5\nSellOrderPricePercentageFee=1.0\nm_WaterConsumptionRate=0.5\nm_WaterConsumptionInStormMultiplier=2.0\nm_InventoryWeightMultiplier=0.5\n\n[/Script/DuneSandbox.DuneSandboxGameModeBase]\nm_bShouldPlayersDropLootOnDefeat=False\nm_bShouldPlayersLoseItemsOnDeath=False\n\n[/Script/DuneSandbox.FlourSandSubsystem]\nm_FlourSandFieldsActivePercentage=3\n\n[/Script/DuneSandbox.GuildSettings]\nm_MaxGuildsAllowed=6\n\n[/Script/DuneSandbox.InventorySystemSettings]\nPlayerInventoryStartingSize=80\nPlayerInventoryStartingVolumeCapacity=450\n```',
-        ),
+        text.setContent(iniBlock(BUILDING_AND_INVENTORY_SECTIONS)),
       ),
+
+    new ContainerBuilder()
+      .setAccentColor(PANEL_COLORS.accent)
+      .addTextDisplayComponents((text) => text.setContent(SETTINGS_AT_A_GLANCE)),
 
     new ContainerBuilder()
       .setAccentColor(PANEL_COLORS.accent)
       .addTextDisplayComponents((text) => text.setContent(PANEL_CONTINUATION_MARKER))
       .addTextDisplayComponents((text) => text.setContent("### ⚙️ CONFIGURATION 01 • GAME SETTINGS CONTINUED"))
       .addTextDisplayComponents((text) =>
-        text.setContent(
-          '```ini\n[/Script/DuneSandbox.LandsraadSettings]\nData=(m_NumberOfWeeksTermRetention=4,m_NumberOfDecreesToNominate=3,m_NumberOfGuildsInHighscoreList=5,m_TermStartedMessage=(Name="LandsraadTermStarted"),m_VotingStartedMessage=(Name="LandsraadVotingStarted"),m_TaskProgressedMessage=(Name="LandsraadProgressNotification"),m_DecreeActivatedMessage=(Name="LandsraadDecreeActivated"),m_bIsPlayerVotingEnabled=True,m_bIsTerritoryControlEnabled=True,m_BoardLayouts=(/Script/DuneSandbox.BoardLayoutDataAsset\'"/Game/Dune/Systems/Landsraad/BoardLayouts/DefaultLandsraadBoardLayout.DefaultLandsraadBoardLayout"\'),m_LandsraadVotingPeriodDurationInSec=118500,m_VotingPeriodStartBeforeCoriolisCycleInSec=118800,m_LandsraadCycleDurationInSeconds=604800,m_LandsraadSuspendedPeriodDurationInSeconds=300,m_FirstTaskRevealDelayFromCompetitionStartInSeconds=0.000000,m_LandsraadRevealedTaskTimestampMinuteDifference=1,m_LandsraadTaskProgressUpdateFrequency=15.000000,m_LandsraadTaskDailyRevealFrequency=25.000000,m_LandsraadProgressFactionBalanceCurve=/Script/Engine.CurveFloat\'"/Game/Dune/Systems/Landsraad/Curve_LandsraadProgressFactionBalanceCurve.Curve_LandsraadProgressFactionBalanceCurve"\',m_LandsraadContractsPerVotingBlock=3,m_LandsraadContractsRepeatCooldownSeconds=900,m_LandsraadContractsMaxActiveAmount=3,m_LandsraadContractsAbandonCooldownSeconds=2,m_LandsraadContractsDailyBonusPerDay=70,m_LandsraadContractsDailyBonusMax=70,m_LandsraadContractsDailyBonusReferenceTimestamp=1760572800,m_LandsraadContractsDailyBonusRefreshCycleLength=900,m_LandsraadContractsTimeToShowRewardInteractiveNotification=30.000000,m_LandsraadContractsTimeToShowErrorNotification=70.000000,m_LandsraadContractsTimeToShowPendingClaimRewardTutorial=300,m_LandsraadTaskRewardsData="/Game/Dune/Systems/Landsraad/DA_TaskRewardsDataAsset.DA_TaskRewardsDataAsset",m_LandsraadHouseSelectContractDialogContentWidget="/Game/Dune/GUI/Widgets/Menus/Gameplay/PlayerMenu/Landsraad/W_LandsraadHouseSelectContractDialog.W_LandsraadHouseSelectContractDialog_C",m_LandsraadContractReportDialogContentWidget="/Game/Dune/GUI/Widgets/Menus/Gameplay/PlayerMenu/Landsraad/W_LandsraadContractReportDialog.W_LandsraadContractReportDialog_C",m_LandsraadClaimHouseRewardDialogWidget="/Game/Dune/GUI/Widgets/Menus/Gameplay/PlayerMenu/Landsraad/W_LandsraadHouseRewardClaimDialog.W_LandsraadHouseRewardClaimDialog_C",m_TaskGoalAmount=56000,m_ControlPointsPerCycle=2,m_LandsraadContractsUnlockGameplayTag=(TagName="Journey.LandsraadContractsUnlocked"),m_LandsraadContractsNewMarkerGameplayTags=(GameplayTags=((TagName="DialogueFlags.Factions.LandsraadOnboardingActive"))),m_ControlPointAreaMaterial="/Game/Dune/Systems/Landsraad/Materials/M_LandsRaadControlPointCapsule.M_LandsRaadControlPointCapsule")\n\n[/Script/DuneSandbox.RespawnSettings]\nm_bCrossMapRespawnDropItems=False\n```',
-        ),
+        text.setContent(iniBlock(LANDSRAAD_SECTION)),
       ),
 
     new ContainerBuilder()
       .setAccentColor(PANEL_COLORS.accent)
-      .addTextDisplayComponents((text) => text.setContent("### CONFIGURATION 02 • ENGINE SETTINGS"))
-      .addTextDisplayComponents((text) => text.setContent("**Path:** `%LOCALAPPDATA%\\DuneSandbox\\Saved\\Config\\Windows\\Engine.ini`\n\nOpen `Engine.ini` and add:"))
-      .addTextDisplayComponents((text) => text.setContent("```ini\n[ConsoleVariables]\nVehicle.MaxVehiclesPerPlayer=50\n```")),
+      .addTextDisplayComponents((text) => text.setContent(ONE_CLICK_SETUP))
+      .addFileComponents(new FileBuilder().setURL(`attachment://${CONFIG_SCRIPT_NAME}`)),
 
     new ContainerBuilder()
       .setAccentColor(PANEL_COLORS.accent)
       .addTextDisplayComponents((text) =>
         text.setContent(
-          "### ✅ FINAL CHECK\n\n☑️ The game was closed while editing.\n☑️ Both files contain the correct configuration.\n☑️ Settings were added to the bottom of each file.\n☑️ Both files were saved before launching.\n\n🏜️ **Crimson Skies** • PvE • Guilds & Alliances • Trading & Economy • Guides & Builds\n\n*Walk without rhythm.*",
+          "### ✅ FINAL CHECK\n\n☑️ The game was closed while editing.\n☑️ `Game.ini` contains the correct configuration.\n☑️ Settings were added to the bottom of the file.\n☑️ If you added `Vehicle.MaxVehiclesPerPlayer` to `Engine.ini` before, it has been removed.\n☑️ The file was saved before launching.\n\n🏜️ **Crimson Skies** • PvE • Deep Desert PvP • Guilds & Alliances • Trading & Economy • Guides & Builds\n\n*Walk without rhythm.*",
         ),
       ),
   ];
@@ -82,14 +86,14 @@ async function ensureServerInfoPanel(client: Client, channelId?: string | null):
   const bannerName = banner.name ?? PANEL_IMAGE_NAME;
 
   // Dev note: Two panels share the load because Discord also fears a wall of text.
-  const primaryResponse = createV2Response(containers.slice(0, 2), [
+  const primaryResponse = createV2Response(containers.slice(0, 3), [
     {
       attachment: banner.attachment,
       name: bannerName,
       description: banner.description ?? undefined,
     },
   ]);
-  const continuationResponse = createV2Response(containers.slice(2));
+  const continuationResponse = createV2Response(containers.slice(3), [{ attachment: Buffer.from(buildConfigScript(), "utf8"), name: CONFIG_SCRIPT_NAME, description: "One-click Crimson Skies settings script for Windows PowerShell" }]);
 
   const primaryPayload: MessageCreateOptions = {
     components: primaryResponse.components,

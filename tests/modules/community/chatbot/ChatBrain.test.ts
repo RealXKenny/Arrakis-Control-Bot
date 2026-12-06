@@ -30,7 +30,7 @@ describe("ChatBrain", () => {
   it("answers FAQ questions in the member's own words", async () => {
     const reply = await brain().reply(input("is this server pvp?"));
     expect(reply.content).toMatch(/^\*\*Is crimson skies PvP or PvE\?\*\*\n/);
-    expect(reply.content).toContain("PvE-focused");
+    expect(reply.content).toContain("PvP in the Deep Desert");
   });
 
   it("prefers a taught answer and fills in the asker's name", async () => {
@@ -130,7 +130,7 @@ describe("ChatBrain feelings", () => {
     const smallTalk = await brain().autoReply(input("how are you?"), 0.5);
     expect(smallTalk).toBeNull();
     const faq = await brain().autoReply(input("Is crimson skies PvP or PvE?"), 0.5);
-    expect(faq?.content).toContain("PvE-focused");
+    expect(faq?.content).toContain("PvP in the Deep Desert");
   });
 });
 

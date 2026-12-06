@@ -107,7 +107,7 @@ function faqEntries(containers: readonly ContainerBuilder[]): KnowledgeEntry[] {
     const body = texts.filter((text) => text !== heading && !text.startsWith("-# ")).join("\n\n").trim();
     if (!heading || !body) return;
     const title = index === 0 ? "About the server" : sentenceCase(heading.replace(/^#{1,3} /, "").replace(/[^\p{L}\p{N}?'’ :—-]+/gu, " ").replace(/\s+/g, " ").trim());
-    entries.push({ id: `faq:${index}`, source: "faq", title, answer: body, keywords: index === 0 ? "about server what is this region playstyle pve rules start welcome" : undefined });
+    entries.push({ id: `faq:${index}`, source: "faq", title, answer: body, keywords: index === 0 ? "about server what is this region playstyle pve rules start welcome" : /\bPVP\b/i.test(title) ? "pvp pve server playstyle" : undefined });
   });
   return entries;
 }
