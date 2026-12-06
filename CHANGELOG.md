@@ -4,6 +4,15 @@ All notable changes to Arrakis Control Bot are documented here.
 
 ## [2.0.19] - 2026-12-06
 
+### Added
+
+- One-click setup for the server settings. The server info panel has a `crimson-skies-config.ps1` file: close the game, right-click it and choose **Run with PowerShell**. It backs up `Game.ini` and `Engine.ini` (as `.bak` files next to them), puts the server's sections into `Game.ini` (replacing older copies), removes lines earlier versions of the panel asked for, and removes `Vehicle.MaxVehiclesPerPlayer` from `Engine.ini`. It is built from the same settings the panel shows, so the two always match.
+
+### Changed
+
+- Crimson Skies now has PvP in the Deep Desert. The FAQ panel says so ("PvE + Deep Desert PvP"), the "Is Crimson Skies PvP or PvE?" answer explains that other players can attack you in the Deep Desert, and the chatbot answers "is this server PvP?" from it.
+- The server info panel shows the new player settings: `Game.ini` now holds only the BuildingSettings (9 landclaim segments, 30-minute Base Backup Tool restriction, building restriction limits off), InventorySystemSettings (80 slots, 500 volume) and LandsraadSettings sections. The `Engine.ini` step is gone, and with it the old 50-vehicle line, so the game's default vehicle limit applies. A new "Server settings at a glance" section sums the settings up in plain words, including the Landsraad (7-day cycle, 3 decrees, player voting and territory control on, 2 control points per cycle, top 5 guilds, contracts up to 3 active with a daily bonus of 70 and a task goal of 56,000).
+
 ### Fixed
 
 - The storm countdown channel no longer floods the activity log. Each time the bot renamed the `STORM_COUNTDOWN_CHANNEL_ID` channel, a "ChannelUpdate" entry was forwarded from Discord's audit log to the activity log channel. The bot now skips its own renames of that channel; changes anyone else makes to it, and every other channel update, are still logged.
