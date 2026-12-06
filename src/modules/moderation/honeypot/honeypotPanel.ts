@@ -6,29 +6,33 @@ import { createPanelBanner } from "../../../shared/discord/imageFactory";
 import { containsText } from "../../../shared/discord/containsText";
 import { createLogger } from "../../../client/logger";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { counterLabel, warningConsequence, WARNING_FOOTER } from "./honeypotCopy";
 
 const PANEL_MARKER = "## Honeypot — Do Not Post";
 const PANEL_IMAGE_NAME = "honeypot-warning.png";
 const activePublications = new WeakMap<Client, Promise<void>>();
 const logger = createLogger("HONEYPOT");
 
-function buildHoneypotPanel(config: Readonly<HoneypotConfig>, includeBanner = true): ContainerBuilder {
-  const consequence = config.action === "ban"
-    ? "**Posting here results in an automatic ban from this server.**"
-    : config.action === "timeout"
-      ? `**Posting here results in an automatic timeout for ${config.timeoutMinutes} minutes.**`
-      : "**Messages posted here are removed and logged for staff review. No automatic ban or timeout is applied in the current mode.**";
+/** `caught` is the number of successful catches shown on the counter button; leave it out when stats are unavailable. */
+function buildHoneypotPanel(config: Readonly<HoneypotConfig>, includeBanner = true, caught?: string): ContainerBuilder {
   const panel = new ContainerBuilder().setAccentColor(PANEL_COLORS.danger);
   if (includeBanner) panel.addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(`attachment://${PANEL_IMAGE_NAME}`).setDescription("Honeypot channel warning")));
   return panel
     .addTextDisplayComponents((text) => text.setContent(PANEL_MARKER))
-    .addTextDisplayComponents((text) => text.setContent([
-      "This channel is a spam trap used to detect automated spam and compromised accounts. **Do not send messages, attachments, or test posts here.**",
-      consequence,
-      "Messages are removed and incidents are logged for the moderation team. Use the appropriate community or support channel instead. If you posted here by mistake, contact staff through the server's support process.",
-      "Server owners, configured staff, and members with server management or moderation permissions are exempt. This warning is posted by the bot.",
-    ].join("\n\n")))
-    .addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder().setCustomId("honeypot:status").setLabel("Status").setStyle(ButtonStyle.Secondary)));
+    .addTextDisplayComponents((text) => text.setContent(warningConsequence(config)))
+    .addTextDisplayComponents((text) => text.setContent(WARNING_FOOTER))
+    .addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder().setCustomId("honeypot:status").setLabel(counterLabel(config.action, caught)).setStyle(ButtonStyle.Secondary)));
+}
+
+/** Successful catches (kicks, bans, timeouts, log-only removals), as a decimal string. */
+async function caughtCount(client: Client): Promise<string | undefined> {
+  try {
+    const stats = await client.honeypot!.stats();
+    return [stats.softbans, stats.bans, stats.timeouts, stats.logged].reduce((sum, value) => sum + BigInt(value), 0n).toString();
+  } catch (error: unknown) {
+    logger.warn(`Honeypot counter unavailable; the warning shows a plain Status button. ${error instanceof Error ? error.message : String(error)}`);
+    return undefined;
+  }
 }
 
 function ensureHoneypotPanel(client: Client): Promise<void> {
@@ -61,11 +65,31 @@ async function publishHoneypotPanel(client: Client, config: Readonly<HoneypotCon
     try { files.push(createPanelBanner({ artwork: "rules", filename: PANEL_IMAGE_NAME, title: "Do Not Post", subtitle: "Honeypot • Spam protection", detail: "Read the warning • Use community channels" })); }
     catch (error: unknown) { logger.error("Unable to create honeypot artwork; publishing the warning without an image.", error); }
   }
-  const payload = { components: [buildHoneypotPanel(config, files.length > 0)], files, flags: MessageFlags.IsComponentsV2 as const, allowedMentions: { parse: [] as const } };
+  const payload = { components: [buildHoneypotPanel(config, files.length > 0, await caughtCount(client))], files, flags: MessageFlags.IsComponentsV2 as const, allowedMentions: { parse: [] as const } };
   await publishPersistentPanel(client, channel, "honeypot", {
     matches: (message) => containsText(message.components, PANEL_MARKER), payload,
   });
   logger.info(`Honeypot warning panel synchronized in channel ${channelLabel("name" in channel ? channel : undefined, config.channelId)}.`);
 }
 
-export { buildHoneypotPanel, ensureHoneypotPanel };
+const COUNTER_REFRESH_MS = 10_000;
+const pendingRefreshes = new WeakMap<Client, ReturnType<typeof setTimeout>>();
+const lastRefresh = new WeakMap<Client, number>();
+
+/**
+ * Updates the counter on the warning after a catch. A raid catches many accounts at once, so updates are
+ * coalesced to at most one every ten seconds.
+ */
+function scheduleHoneypotPanelRefresh(client: Client): void {
+  if (pendingRefreshes.has(client)) return;
+  const wait = Math.max(0, (lastRefresh.get(client) ?? 0) + COUNTER_REFRESH_MS - Date.now());
+  const timer = setTimeout(() => {
+    pendingRefreshes.delete(client);
+    lastRefresh.set(client, Date.now());
+    ensureHoneypotPanel(client).catch((error: unknown) => logger.warn(`Unable to update the honeypot counter: ${error instanceof Error ? error.message : String(error)}`));
+  }, wait);
+  timer.unref?.();
+  pendingRefreshes.set(client, timer);
+}
+
+export { buildHoneypotPanel, ensureHoneypotPanel, scheduleHoneypotPanelRefresh };

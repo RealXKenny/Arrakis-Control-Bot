@@ -85,7 +85,7 @@ All guides are listed in [guides/README.md](guides/README.md).
 
 ### Moderation and records
 
-- **Honeypot channels** that ban, time out or only log spam bots, with a warning panel and status counters.
+- **Honeypot channels** that kick (softban), ban, time out or only log spam bots and hacked accounts, delete their recent messages, DM them how to secure their account, and keep a live counter on the warning.
 - **Message archive** with edit history, deletions and bulk-delete logs to an activity channel.
 - **Audit log forwarding** and Convoy resource graphs.
 

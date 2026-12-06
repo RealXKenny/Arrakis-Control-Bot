@@ -4,7 +4,7 @@ import { handleHoneypotStatus } from "../../../../src/modules/moderation/honeypo
 
 function fixture(persistentStats = true) {
   const config = { guildId: "123456789012345678", channelId: "223456789012345678" };
-  const stats = vi.fn().mockResolvedValue({ members: "12", messages: "15", bans: "10", timeouts: "2", logged: "1", failed: "2" });
+  const stats = vi.fn().mockResolvedValue({ members: "12", messages: "15", softbans: "3", bans: "7", timeouts: "2", logged: "1", failed: "2" });
   const editReply = vi.fn().mockResolvedValue(undefined);
   const deferReply = vi.fn().mockResolvedValue(undefined);
   const interaction = { guildId: config.guildId, channelId: config.channelId, message: { author: { id: "bot" } }, client: { user: { id: "bot" }, honeypot: { config, stats, persistentStats } }, deferReply, editReply };
@@ -16,7 +16,7 @@ describe("honeypot status button", () => {
     expect(f.deferReply).toHaveBeenCalledWith({ flags: MessageFlags.Ephemeral });
     expect(f.deferReply.mock.invocationCallOrder[0]).toBeLessThan(f.stats.mock.invocationCallOrder[0]);
     const content = f.editReply.mock.calls[0][0].content as string;
-    expect(content).toContain("Members caught:** 12"); expect(content).toContain("Successful bans:** 10"); expect(content).toContain("Failed moderation actions:** 2"); expect(content).toContain("preserved across restarts");
+    expect(content).toContain("Members caught:** 12"); expect(content).toContain("Kicks (softbans):** 3"); expect(content).toContain("Successful bans:** 7"); expect(content).toContain("Failed moderation actions:** 2"); expect(content).toContain("preserved across restarts");
     expect(f.editReply).toHaveBeenCalledWith(expect.objectContaining({ allowedMentions: { parse: [] } }));
   });
   it("labels session-only counters when no database is configured", async () => {

@@ -23,6 +23,7 @@ describe("Sapphire interaction routing", () => {
     expect(isKnownComponentInteraction(fakeButton("expired-control"))).toBe(false);
     expect(isKnownComponentInteraction(fakeButton("honeypot:status"))).toBe(true);
     expect(isKnownComponentInteraction(fakeButton("honeypot:status-extra"))).toBe(false);
+    expect(isKnownComponentInteraction(fakeButton("honeypot-unban:423456789012345678"))).toBe(true);
   });
 
   it("returns the exact stale-control fallback ephemerally", async () => {

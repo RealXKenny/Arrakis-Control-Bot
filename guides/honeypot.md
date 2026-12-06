@@ -1,22 +1,47 @@
 # Discord honeypot
 
-The honeypot detects ordinary user messages in a dedicated trap channel, removes the triggering message, and bans the sender by default. It is disabled until both honeypot channel IDs are configured. It needs no database or new slash command.
+The honeypot is a trap channel. Real members leave it alone because the warning tells them to; spam bots and hacked accounts post in every channel they can see, so whoever posts there is removed automatically, and Discord deletes what they posted elsewhere too. It is disabled until both honeypot channel IDs are configured. It needs no slash command.
 
-1. Create a dedicated text channel in the server selected by `GUILD_ID`. Name it clearly, such as `do-not-post`, and put an explicit warning in its topic: **Do not send messages here. Posting here results in an automatic ban.** The bot posts its own warning panel on startup explaining the trap and the configured action. Allow members to view and send messages so the trap can detect automated spam.
-2. Create a separate private staff log channel in the same server. Give the bot View Channel and Send Messages there.
-3. Set `HONEYPOT_CHANNEL_ID` to the trap channel and `HONEYPOT_LOG_CHANNEL_ID` to the staff log channel. Keep `HONEYPOT_ACTION=ban` for automatic bans. The bot needs Ban Members and a role above members it should ban, plus View Channel, Send Messages, Attach Files, Read Message History, and Manage Messages in the trap channel. Existing Guild Messages and Guild Members gateway intents are used.
-4. Restart the bot. First verify the setup with `HONEYPOT_ACTION=log` and a disposable non-staff test account. Log mode deletes the message but applies no member sanction. Then select `ban` and restart.
+## Setup
 
-`HONEYPOT_ACTION=timeout` applies a timeout instead; `HONEYPOT_TIMEOUT_MINUTES` defaults to 1440 and accepts 1 through 40320. Timeouts require Moderate Members permission and do not shorten an existing longer timeout. To disable the feature, clear both channel IDs and restart. Partial channel configuration, invalid IDs or actions, and identical trap/log channels fail startup validation.
+1. Create a text channel in the server selected by `GUILD_ID`. Put it near the top of the channel list (spam bots often post in the first channels they find) and give it a name that doesn't say "honeypot", such as `do-not-post` or `pls-dont-chat-here`, since some spam tools skip channels named honeypot. Members must be able to view it and send messages, or the trap can't catch anything.
+2. Create a private staff log channel in the same server. Give the bot View Channel and Send Messages there.
+3. Set `HONEYPOT_CHANNEL_ID` to the trap channel and `HONEYPOT_LOG_CHANNEL_ID` to the log channel.
+4. Give the bot **Ban Members** and put its role above any roles members can give themselves (colour or ping roles), or it can't remove them. In the trap channel it needs View Channel, Send Messages, Read Message History and Manage Messages (Attach Files is optional, for the banner).
+5. Restart the bot. Test with `HONEYPOT_ACTION=log` and a spare non-staff account first, then pick the action you want and restart again.
 
-The public warning panel describes the trap, asks members not to post or test it, states the actual ban, timeout duration, or log-only consequence, and directs accidental posters to staff through the server's support process. With `DATABASE_URL` configured, startup and the owner's Refresh Panels control import an existing bot warning once (up to 10,000 messages) and save its ID in `bot_persistent_panels`. Subsequent updates fetch that saved ID directly; only a confirmed deletion permits recreation. Missing persistence or failed database/history/Discord access pauses panel publication without disabling moderation. Only the shard hosting the configured guild publishes it. Posting failures appear in startup or refresh results; moderation remains enabled.
+## Actions
 
-If the panel is missing, check the separate `Honeypot enabled`/`Honeypot disabled` startup line, confirm both honeypot channel variables and `GUILD_ID`, and give the bot View Channel, Send Messages, and Read Message History in the trap channel. The owning shard reports unavailable guilds and missing permissions explicitly. Attach Files is optional for the warning: without it, or if artwork generation fails, the bot publishes the text and Status button without an image. Publication runs before voice recovery and release checks, and a successful send or update is logged. An older Pterodactyl egg may need to be re-imported before its Startup tab exposes these settings.
+| `HONEYPOT_ACTION` | What happens |
+|---|---|
+| `softban` (default; `kick` also works) | Banned and unbanned at once: a kick that also makes Discord delete their messages from the last `HONEYPOT_DELETE_MINUTES` in every channel. They can rejoin once their account is safe. |
+| `ban` | Banned, and their recent messages deleted the same way. The log entry has an **Unban** button. |
+| `timeout` | Timed out for `HONEYPOT_TIMEOUT_MINUTES` (default 1440, 1 to 40320). An existing longer timeout is never shortened. The message is deleted. |
+| `log` | The message is deleted and logged; nothing happens to the member. |
 
-The panel's **Status** button is safe for anyone to click and responds privately with distinct members caught, triggering messages, successful bans/timeouts, log-only incidents, and failed moderation actions. Only verified non-exempt members count; failed sanctions count as catches but are identified separately. Duplicate message IDs do not increase totals. Stats are scoped to the current guild and trap channel and begin when statistics support is installed; older log messages are not backfilled. With `DATABASE_URL`, counts persist in PostgreSQL using the bot's shared pool. Without a database, counts are labeled as totals since this restart. A statistics write failure is logged and may omit that incident from totals; it does not prevent moderation.
+`HONEYPOT_DELETE_MINUTES` (default 60, 0 to 10080) is how far back Discord deletes their messages on softban/ban. With 0, only the trap message itself is deleted.
 
-Guild owners, configured staff roles, and members with Administrator, Manage Server, Ban Members, Kick Members, or Moderate Members permission are exempt. The service fetches current membership before taking action. Bots, webhooks, system messages, DMs, other guilds, and other channels are ignored. Only the exact configured channel is monitored; threads and forum posts are not included. Do not reuse verification, music, chat bridge, ticket, or command channels as the trap. Honeypot messages do not earn XP or trigger music replies.
+## Options
 
-Incident logs include guild, channel, message and user IDs, configured action, and separate deletion and sanction outcomes. They contain no message body and generate no mentions. Bans preserve other messages (`deleteMessageSeconds: 0`). A deletion failure does not prevent the member sanction. A membership lookup failure prevents deletion and sanction; role hierarchy or permission failures are reported without claiming success. If Discord logging fails, the incident remains in the bot's process logs. Duplicate message IDs and concurrent sanctions for one member are suppressed within a process; the recent message cache is bounded to 1000 IDs and is cleared on restart.
+| Setting | Default | What it does |
+|---|---|---|
+| `HONEYPOT_DM` | `true` | DMs the member that they were caught, in which server, and how to secure an account that was likely hacked (change password, turn on two-factor authentication, sign out of other devices, scan for malware). It is sent before the action, because Discord won't let the bot DM someone who shares no server with it, and never holds the action up for more than 2 seconds. |
+| `HONEYPOT_REINVITE_URL` | empty | A Discord invite link added to the DM on softbans, so a member whose account was hacked can come back. |
+| `HONEYPOT_TIMEOUT_FIRST` | `false` | Times them out for an hour before a softban/ban. The timeout stays if they rejoin straight away. Needs Timeout Members. |
+| `HONEYPOT_FORWARD_MESSAGE` | `false` | Forwards what they posted to the log channel before it is deleted, so staff can see it. Needs Read Message History in the trap channel. |
 
-Local tests use mocked Discord boundaries. Validate actual channel access, staff exemptions, permissions, and ban behavior in your server before relying on the feature.
+## The warning and the counter
+
+On startup the bot posts a warning in the trap channel: a banner, one line saying what posting there does in the configured action, and a note that staff are exempt and that anyone who posted by mistake should contact staff. Below it a counter button (**Kicks: 12**, **Bans: 3**, **Timeouts: 1** or **Caught: 5** in log mode) counts successful catches and updates within about 10 seconds of each one. Pressing it is safe for anyone and shows the full status privately: members caught, triggering messages, kicks, bans, timeouts, log-only catches and failed actions. With `DATABASE_URL` the counts live in PostgreSQL and survive restarts; without it they count since the last restart. With `DATABASE_URL`, startup and the owner's Refresh Panels control reuse the existing warning instead of posting a new one. Only the shard hosting the guild posts it.
+
+## Log entries
+
+Each catch is logged in the log channel. The entry names the member (as a mention that doesn't ping), says what was done, and shows their user ID, when their account was created and when they joined. Anything that went wrong is listed underneath, such as a DM that couldn't be delivered or a message that couldn't be deleted. Bans (and a softban whose unban step failed) get an **Unban** button: it works for 24 hours, for staff with Ban Members, and posts who unbanned them in the log. If the bot couldn't act, the entry says which permission to check.
+
+## Who is exempt
+
+The server owner, configured staff roles and members with Administrator, Manage Server, Ban Members, Kick Members or Timeout Members are never acted on. When one of them posts in the trap the log says so, and they get the member DM marked as a preview. Bots, webhooks and system messages (joins, boosts, pins) are ignored, but when a member runs another bot's slash command in the trap, the member who ran it is caught. Only the exact configured channel is watched, not threads. Do not reuse verification, music, chat bridge, ticket or command channels as the trap. Trap messages earn no XP and get no music or chatbot replies.
+
+## Notes
+
+The bot fetches the member's current roles before acting; if the membership can't be loaded, nothing is done and the log says so. Duplicate deliveries and simultaneous catches of the same member are suppressed. A statistics write failure is logged and never stops the action. If the log channel can't be reached, the catch still shows in the bot's own logs. Local tests use mocked Discord calls; check the permissions and actions in your own server before relying on it.
