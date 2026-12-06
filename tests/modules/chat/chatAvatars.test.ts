@@ -26,4 +26,41 @@ describe("ChatAvatars", () => {
     expect(await avatars.urlFor("Keane#1")).toBeUndefined();
     expect(await avatars.urlFor("Keane#1")).toBe("https://dash.example.com/api/assets/chat-avatars/012.png");
   });
+
+  it("warns once about a database error instead of failing silently", async () => {
+    const warn = vi.fn();
+    const avatars = new ChatAvatars({ initialize: vi.fn(), assign: vi.fn().mockRejectedValue(new Error("permission denied")) }, "https://dash.example.com", warn);
+    await avatars.urlFor("A#1");
+    await avatars.urlFor("B#1");
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0]![0]).toContain("permission denied");
+  });
+
+  describe("selfCheck", () => {
+    const avatars = new ChatAvatars({ initialize: vi.fn(), assign: vi.fn() }, "https://dash.example.com");
+    const respond = (status: number, type: string, location?: string) => vi.fn().mockResolvedValue(new Response(status === 200 ? "png" : null, { status, headers: { "content-type": type, ...(location ? { location } : {}) } }));
+
+    it("passes when the dashboard serves the PNG", async () => {
+      const fetchImpl = respond(200, "image/png");
+      expect(await avatars.selfCheck(fetchImpl as unknown as typeof fetch)).toMatchObject({ ok: true });
+      expect(fetchImpl.mock.calls[0]![0]).toBe("https://dash.example.com/api/assets/chat-avatars/001.png");
+    });
+
+    it.each([
+      [404, "text/html", undefined, "older than 2.0.19"],
+      [403, "text/html", undefined, "Cloudflare"],
+      [302, "text/html", "https://login.example.com/", "https://login.example.com/"],
+      [200, "text/html", undefined, "instead of a PNG"],
+    ])("explains HTTP %s", async (status, type, location, hint) => {
+      const check = await avatars.selfCheck(respond(status, type, location) as unknown as typeof fetch);
+      expect(check.ok).toBe(false);
+      expect(check.message).toContain(hint);
+    });
+
+    it("explains an unreachable dashboard", async () => {
+      const check = await avatars.selfCheck(vi.fn().mockRejectedValue(new Error("getaddrinfo ENOTFOUND")) as unknown as typeof fetch);
+      expect(check).toMatchObject({ ok: false });
+      expect(check.message).toContain("ENOTFOUND");
+    });
+  });
 });

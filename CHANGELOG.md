@@ -17,6 +17,7 @@ All notable changes to Arrakis Control Bot are documented here.
 
 ### Fixed
 
+- Player icons in relayed game chat no longer fail silently. At startup the bot now checks that the dashboard serves the icons (`<DASHBOARD_URL>/api/assets/chat-avatars/001.png`) and logs either "Player icons are on" or exactly why they aren't loading: a 404 (dashboard older than 2.0.19 or the wrong `DASHBOARD_URL`), a redirect, a block by something in front of the dashboard such as Cloudflare, or no connection. It also says when icons are off because `DASHBOARD_URL`, PostgreSQL or webhooks are missing, and warns when PostgreSQL can't save a player's icon.
 - The bot no longer sits at its CPU limit. The guide scout from 2.0.19 had the AI model (`CHATBOT_AI`) write up to 3 long guides right after every start and every check, each taking up to 10 minutes of full CPU, and the model used 8 CPU threads even on a server limited to 2 cores (Pterodactyl's "CPU limit 200%"), where the extra threads only wait on each other and keep the CPU pegged. Now the model's threads follow the server's CPU limit (`CHATBOT_AI_THREADS=auto`, the new default: one less than the cores the server may use, at most 8; a higher number is lowered to the limit), the AI writes one guide per check with a shorter job (5-minute cap), the first check waits 20 minutes after the bot starts, and a guide that was written but failed to post is posted next time instead of being written again. `GUIDE_SCOUT_AI=off` keeps the scout but posts summaries with a link instead of AI write-ups.
 
 ## [2.0.19] - 2026-12-06

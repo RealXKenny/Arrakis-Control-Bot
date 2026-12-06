@@ -202,6 +202,10 @@ function createBotApplication(config: BotConfig) {
     });
     const archiveLogger = createLogger("MESSAGE ARCHIVE", config.logLevel);
     client.messageArchive?.start((message, error) => archiveLogger.error(message, error), config.messageArchiveRetentionDays ?? 0);
+    if (client.chatAvatars) {
+      const avatarLogger = createLogger("CHAT BRIDGE", config.logLevel);
+      void client.chatAvatars.selfCheck().then((check) => (check.ok ? avatarLogger.info(check.message) : avatarLogger.warn(check.message)));
+    }
     await client.honeypot?.initialize();
 
     storageLogger.info(`${client.tickets ? "PostgreSQL initialized" : "Not configured"}.`);
@@ -371,6 +375,9 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     const avatarLogger = createLogger("CHAT BRIDGE", config.logLevel);
     client.chatAvatars = new ChatAvatars(new ChatAvatarRepository(client.tickets.pool), config.dashboardUrl, (message) => avatarLogger.warn(message));
     client.chatBridge.attachAvatars(client.chatAvatars);
+  } else if (client.chatBridge) {
+    const reason = config.chatBridge?.webhooks === false ? "CHAT_BRIDGE_WEBHOOKS is off" : !client.tickets ? "PostgreSQL (DATABASE_URL) is not set" : "DASHBOARD_URL is not set";
+    createLogger("CHAT BRIDGE", config.logLevel).info(`Player icons are off because ${reason}; relayed game chat uses plain avatars.`);
   }
   // Discord reminders from the dashboard (#29): guild operations, polls and community events.
   client.dashboardReminders = client.tickets && config.dashboardUrl && config.dashboardApiToken

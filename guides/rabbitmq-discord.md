@@ -239,6 +239,8 @@ Each game line is posted under the player's name and the chat it came from, such
 
 Each player gets one of 120 icons, picked at random from the unused ones the first time they speak and stored in the `bot_chat_avatars` table (one row per Funcom ID; an icon belongs to one player only). The pictures are served by the dashboard at `<DASHBOARD_URL>/api/assets/chat-avatars/001.png` to `120.png`, so this needs `DASHBOARD_URL`, PostgreSQL and webhooks. Without them, or once all 120 are taken (logged once), players get one of Discord's default avatars. Deleting a row frees that icon.
 
+At startup the bot logs `Player icons are on` when the dashboard serves the icons, or `Player icons are not loading` with the reason (HTTP status, redirect or connection error). Open `<DASHBOARD_URL>/api/assets/chat-avatars/001.png` in a private browser window: if it doesn't show the icon there, Discord can't load it either. Common causes are a dashboard older than 2.0.19, a `DASHBOARD_URL` that is not the public address, and a firewall or Cloudflare bot protection in front of the dashboard (allow `/api/assets/*`).
+
 ### In-game character names in Discord
 
 The bridge reads paginated `GET /api/players` using the existing `CONSOLE_URL` and `CONSOLE_API_KEY` (`players:read` scope). It matches `funcom_id` exactly and displays `character_name`; Discord linking and Adapter authentication are not required. See the [Console API reference](https://github.com/Red-Blink/dune-awakening-selfhost-docker/blob/main/docs/console/API-REFERENCE.md#players).
