@@ -8,6 +8,10 @@ The bot answers each member in their own Discord language: English, German or Fr
 
 Posts the bot makes on its own (persistent panels such as rules, FAQ, roles, tickets, music and voice, storm alerts, and welcome and leave messages) are posted once in English with a **Translate · Übersetzen · Traduire** button. Pressing it shows that member a private copy of the post in their Discord language; text without a translation stays English. The bot control panel has no button, and a post that is already at Discord's component or text limit is left without one. Release posts, direct messages, picture cards (level, leaderboard and resource graphs) and the chatbot's own answers stay English. Set `BOT_TRANSLATIONS=false` to keep every reply in English.
 
+### Translate any message
+
+Every message has a **Translate** entry in Discord's Apps menu (right-click or long-press the message → **Apps** → **Translate**; the entry shows as Übersetzen, Traduire and so on in the member's Discord language). It shows that member a private copy of the message in their Discord language, and nobody else sees it. Posts the bot wrote come from the translation catalog straight away. Other members' messages are translated by the chatbot's AI model (`CHATBOT_AI`), which can take a few seconds and may get some wording off; the same message in the same language is kept in memory, so the next member gets it at once. When the AI model is off, busy or still starting, the member gets a short note and an **Open in Google Translate** link instead (left out when the message is too long for a link). The bot never pings anyone in a translation. It works on messages, embeds and panels, but not on pictures or attachments.
+
 Translations live in `src/shared/i18n/phrases/botPhraseRows.ts`, one row per English text with its German and French. Text that has no row is shown in English, so a missing row never breaks a reply.
 
 ## Support tickets
@@ -217,6 +221,22 @@ Set `SUGGESTIONS_FORUM_CHANNEL_ID` (PostgreSQL required) to let the bot manage a
 ## Chatbot
 
 The bot has its own homemade chatbot with no outside AI. Ping the bot, reply to one of its answers or use `/chat ask`. It answers from the FAQ panel, the `/help` command list, live levels, the level and Solari leaderboards, the Coriolis storm schedule, game server status and the latest release notes, does quick math and dice, and says so when it doesn't know. It learns questions and answers from public chat, answers questions by itself when it is confident (after giving members a head start), looks unknown topics up online (game wiki, DuckDuckGo instant answers and Wikipedia, with a source link), answers definitions, weather, news headlines, Steam prices and player counts and currency conversions, can run its own optional AI model inside the bot (`CHATBOT_AI`), and has a mood and per-member rapport that change with how it is treated. Learned answers, taught answers (`/chat teach`) and its mood are kept in PostgreSQL. Members can opt out with `/chat optout`, deleted messages are forgotten, and staff manage what it learned with `/chat learned`, `/chat unlearn` and `/chat purge`. See [the chatbot guide](chatbot.md).
+
+## Discord AutoMod rules
+
+Set `AUTOMOD_RULES=on` and the bot writes Discord AutoMod rules in your server at every start (Server Settings → AutoMod shows them, named `Arrakis Control: …`). Discord itself checks every message against them before it is posted, so they work even while the bot is offline. The rules are:
+
+- **Slurs and sexual content**: Discord's own word lists for slurs and sexual content.
+- **Suspected spam**: Discord's spam detection.
+- **Mention spam**: blocks a message with more than `AUTOMOD_MENTION_LIMIT` (default 6) unique mentions and turns on Discord's mention raid protection.
+- **Invites to other servers** (`AUTOMOD_BLOCK_INVITES`, on by default): blocks `discord.gg` and `discord.com/invite` links. Your server's vanity link and the invites the bot can see at startup stay allowed, plus any codes in `AUTOMOD_INVITE_ALLOW`.
+- **Blocked words**: only when `AUTOMOD_BLOCKED_WORDS` lists words (comma-separated, `*` as a wildcard).
+
+Blocked members see "Blocked by this server's AutoMod. If this was a mistake, open a ticket or ask a staff member." Set `AUTOMOD_ALERT_CHANNEL_ID` to get Discord's alert for each blocked message in a staff channel. The staff roles (or `AUTOMOD_EXEMPT_ROLE_IDS`) are exempt. The bot needs the **Manage Server** permission.
+
+The bot only manages rules it made itself. A rule staff created by hand is never edited or deleted, and because a server can have only one spam, one word-list and one mention spam rule, the bot leaves out its own when you already have one (it logs which). Changing a setting updates the rules at the next start; clearing `AUTOMOD_BLOCKED_WORDS` or turning `AUTOMOD_BLOCK_INVITES` off deletes that rule. `AUTOMOD_RULES=off` leaves the rules as they are, and `AUTOMOD_RULES=remove` deletes every rule the bot made.
+
+About the "Uses AutoMod" badge: Discord gives it to apps that have at least 100 active AutoMod rules across all the servers they are in. One server holds at most about 10 rules (up to 6 word rules and one of each other kind), and this bot stays in its own server only, so the badge is out of reach. The rules are still worth having for the protection they give.
 
 ## Honeypot moderation
 

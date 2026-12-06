@@ -70,6 +70,7 @@ import { WebLookupClient } from "../infrastructure/http/web/WebLookupClient";
 import { WebDataClient } from "../infrastructure/http/web/WebDataClient";
 import { LocalLanguageModel } from "../infrastructure/ai/LocalLanguageModel";
 import { AiReleaseTranslator } from "../modules/changelog/aiReleaseTranslator";
+import { AiMessageTranslator } from "../modules/community/translation/aiMessageTranslator";
 
 type BotClient = ArrakisClient;
 
@@ -406,6 +407,8 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   }) : undefined, config.chatbot.web ? new WebDataClient({ perMinute: config.chatbot.webPerMinute, userAgent: chatbotUserAgent }) : undefined, chatbotModel) : undefined;
   // Release notes the dashboard hasn't translated yet are translated by the same model, when it is on.
   client.releaseTranslator = client.chatbot && chatbotModel ? new AiReleaseTranslator(chatbotModel) : undefined;
+  // Members' messages (right-click → Apps → Translate) go through the same model.
+  client.messageTranslator = client.chatbot && chatbotModel ? new AiMessageTranslator(chatbotModel) : undefined;
   const guideLogger = createLogger("GUIDES", config.logLevel);
   if (config.guides && !client.tickets) guideLogger.warn("Guide forums are set, but they need DATABASE_URL to remember their posts, so they are off.");
   if (config.guides && client.tickets) {

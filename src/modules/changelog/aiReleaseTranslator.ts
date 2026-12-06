@@ -89,4 +89,4 @@ class AiReleaseTranslator implements ReleaseTextTranslator {
   }
 }
 
-export { AiReleaseTranslator, parseSection };
+export { AiReleaseTranslator, LANGUAGE_NAMES, parseSection, type TranslationModel };

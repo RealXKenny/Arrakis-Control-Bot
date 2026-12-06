@@ -38,7 +38,7 @@ async function registeredCommands(): Promise<CommandJson[]> {
       await client.stores.get('commands').loadAll();
       const commands = [];
       for (const command of client.stores.get('commands').values()) {
-        command.registerApplicationCommands({ registerChatInputCommand: (definition) => commands.push(definition) });
+        command.registerApplicationCommands({ registerChatInputCommand: (definition) => commands.push(definition), registerContextMenuCommand: () => undefined });
       }
       console.log(JSON.stringify(commands));
       await client.destroy();

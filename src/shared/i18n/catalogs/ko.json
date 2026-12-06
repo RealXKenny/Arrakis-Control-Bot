@@ -1509,5 +1509,9 @@
   "You're in! Good luck. Press Enter again to leave.": "참여했습니다! 행운을 빕니다. 참여를 다시 누르면 취소됩니다.",
   "You left the giveaway.": "경품 추첨 참여를 취소했습니다.",
   "{0} — wins: **{1}** · podiums: {2}": "{0} — 우승: **{1}** · 시상대: {2}",
-  "Giveaway #{0} · Press Enter again to leave.": "경품 추첨 #{0} · 참여를 다시 누르면 취소됩니다."
+  "Giveaway #{0} · Press Enter again to leave.": "경품 추첨 #{0} · 참여를 다시 누르면 취소됩니다.",
+  "This message has no text to translate.": "이 메시지에는 번역할 텍스트가 없습니다.",
+  "Translating members' messages needs the bot's AI model (CHATBOT_AI), which is off on this server.": "멤버의 메시지를 번역하려면 봇의 AI 모델(CHATBOT_AI)이 필요하지만, 이 서버에서는 꺼져 있습니다.",
+  "The bot's AI model is busy or still starting, so this message can't be translated right now. Please try again in a minute.": "봇의 AI 모델이 사용 중이거나 아직 시작 중이라 지금은 이 메시지를 번역할 수 없습니다. 1분 후에 다시 시도해 주세요.",
+  "Open in Google Translate": "Google 번역에서 열기"
 }

@@ -1,9 +1,15 @@
 import { isPrimaryShard } from "../../shared/process/shardIdentity";
 import { RegisterBehavior, type Command } from "@sapphire/framework";
-import { ApplicationIntegrationType, InteractionContextType } from "discord.js";
+import { ApplicationCommandType, ApplicationIntegrationType, InteractionContextType, type MessageApplicationCommandData } from "discord.js";
 import { localizeCommandData } from "../i18n/commandLocalizations";
 
 type ChatInputCommandDefinition = Parameters<Command.Registry["registerChatInputCommand"]>[0];
+
+/** A right-click "Apps" command on a message, as plain Discord JSON so tests can read it. */
+interface MessageContextMenuDefinition {
+  name: string;
+  name_localizations?: Record<string, string>;
+}
 
 interface ContextConfigurable {
   setContexts(...contexts: InteractionContextType[]): unknown;
@@ -59,4 +65,20 @@ function registerApplicationCommand(registry: Command.Registry, command: ChatInp
   });
 }
 
-export { registerApplicationCommand, restrictToGuilds, withLocalizations };
+/**
+ * Registers a message "Apps" command (right-click a message → Apps). Discord shows these by name only, with no
+ * description, so unlike slash commands their names carry the translations. Guild-only, like every other command.
+ */
+function registerMessageContextMenuCommand(registry: Command.Registry, command: MessageContextMenuDefinition): void {
+  if (!isPrimaryShard()) return;
+  const data: MessageApplicationCommandData = {
+    name: command.name,
+    type: ApplicationCommandType.Message,
+    contexts: [InteractionContextType.Guild],
+    integrationTypes: [ApplicationIntegrationType.GuildInstall],
+    ...(command.name_localizations ? { nameLocalizations: command.name_localizations } : {}),
+  };
+  registry.registerContextMenuCommand(data, { behaviorWhenNotIdentical: RegisterBehavior.Overwrite });
+}
+
+export { registerApplicationCommand, registerMessageContextMenuCommand, restrictToGuilds, withLocalizations, type MessageContextMenuDefinition };

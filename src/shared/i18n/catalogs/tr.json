@@ -1509,5 +1509,9 @@
   "You're in! Good luck. Press Enter again to leave.": "Katıldın! Bol şans. Ayrılmak için Katıl'a tekrar bas.",
   "You left the giveaway.": "Çekilişten ayrıldın.",
   "{0} — wins: **{1}** · podiums: {2}": "{0} — galibiyet: **{1}** · kürsü: {2}",
-  "Giveaway #{0} · Press Enter again to leave.": "Çekiliş #{0} · Ayrılmak için Katıl'a tekrar bas."
+  "Giveaway #{0} · Press Enter again to leave.": "Çekiliş #{0} · Ayrılmak için Katıl'a tekrar bas.",
+  "This message has no text to translate.": "Bu mesajda çevrilecek metin yok.",
+  "Translating members' messages needs the bot's AI model (CHATBOT_AI), which is off on this server.": "Üyelerin mesajlarını çevirmek için botun yapay zekâ modeli (CHATBOT_AI) gerekir, ancak bu sunucuda kapalı.",
+  "The bot's AI model is busy or still starting, so this message can't be translated right now. Please try again in a minute.": "Botun yapay zekâ modeli meşgul ya da hâlâ başlatılıyor, bu yüzden bu mesaj şu anda çevrilemiyor. Lütfen bir dakika sonra tekrar dene.",
+  "Open in Google Translate": "Google Çeviri'de aç"
 }

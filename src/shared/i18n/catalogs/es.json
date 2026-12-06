@@ -1509,5 +1509,9 @@
   "You're in! Good luck. Press Enter again to leave.": "¡Ya participas! Buena suerte. Pulsa Participar otra vez para salir.",
   "You left the giveaway.": "Has salido del sorteo.",
   "{0} — wins: **{1}** · podiums: {2}": "{0} — victorias: **{1}** · podios: {2}",
-  "Giveaway #{0} · Press Enter again to leave.": "Sorteo #{0} · Pulsa Participar otra vez para salir."
+  "Giveaway #{0} · Press Enter again to leave.": "Sorteo #{0} · Pulsa Participar otra vez para salir.",
+  "This message has no text to translate.": "Este mensaje no tiene texto para traducir.",
+  "Translating members' messages needs the bot's AI model (CHATBOT_AI), which is off on this server.": "Para traducir los mensajes de los miembros, el bot necesita su modelo de IA (CHATBOT_AI), que está desactivado en este servidor.",
+  "The bot's AI model is busy or still starting, so this message can't be translated right now. Please try again in a minute.": "El modelo de IA del bot está ocupado o aún se está iniciando, así que este mensaje no se puede traducir ahora. Inténtalo de nuevo en un minuto.",
+  "Open in Google Translate": "Abrir en Google Traductor"
 }

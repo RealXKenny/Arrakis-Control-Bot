@@ -1509,5 +1509,9 @@
   "You're in! Good luck. Press Enter again to leave.": "参加しました！幸運を。もう一度参加を押すと取り消せます。",
   "You left the giveaway.": "プレゼント企画への参加を取り消しました。",
   "{0} — wins: **{1}** · podiums: {2}": "{0} — 優勝：**{1}** · 表彰台：{2}",
-  "Giveaway #{0} · Press Enter again to leave.": "プレゼント企画 #{0} · もう一度参加を押すと取り消せます。"
+  "Giveaway #{0} · Press Enter again to leave.": "プレゼント企画 #{0} · もう一度参加を押すと取り消せます。",
+  "This message has no text to translate.": "このメッセージには翻訳するテキストがありません。",
+  "Translating members' messages needs the bot's AI model (CHATBOT_AI), which is off on this server.": "メンバーのメッセージを翻訳するにはボットのAIモデル（CHATBOT_AI）が必要ですが、このサーバーではオフになっています。",
+  "The bot's AI model is busy or still starting, so this message can't be translated right now. Please try again in a minute.": "ボットのAIモデルが混み合っているか起動中のため、今はこのメッセージを翻訳できません。1分後にもう一度お試しください。",
+  "Open in Google Translate": "Google 翻訳で開く"
 }

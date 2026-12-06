@@ -1459,6 +1459,76 @@
       "field_type": "text"
     },
     {
+      "name": "Automod Rules",
+      "description": "off (default) leaves Discord AutoMod alone; on creates and updates the bot's AutoMod rules at startup (slurs, spam, mention spam, invites, blocked words); remove deletes the rules the bot made. Needs Manage Server.",
+      "env_variable": "AUTOMOD_RULES",
+      "default_value": "off",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Automod Alert Channel ID",
+      "description": "Optional channel that gets Discord's AutoMod alert for every blocked message. Empty sends no alerts.",
+      "env_variable": "AUTOMOD_ALERT_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Automod Blocked Words",
+      "description": "Optional comma-separated words or phrases AutoMod blocks (* is a wildcard). Empty adds no word rule.",
+      "env_variable": "AUTOMOD_BLOCKED_WORDS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Automod Block Invites",
+      "description": "on (default) blocks invite links to other Discord servers; links to this server stay allowed. off allows them.",
+      "env_variable": "AUTOMOD_BLOCK_INVITES",
+      "default_value": "on",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Automod Invite Allow",
+      "description": "Optional comma-separated invite codes that may always be posted, such as a partner server's.",
+      "env_variable": "AUTOMOD_INVITE_ALLOW",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Automod Mention Limit",
+      "description": "Most unique mentions in one message before AutoMod blocks it (1-50). Empty uses 6.",
+      "env_variable": "AUTOMOD_MENTION_LIMIT",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Automod Exempt Role Ids",
+      "description": "Optional comma-separated role IDs the AutoMod rules ignore (up to 20). Empty uses the staff roles.",
+      "env_variable": "AUTOMOD_EXEMPT_ROLE_IDS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Auto Update Enabled",
       "description": "Check GitHub for verified releases and install them safely. Custom files are never overwritten.",
       "env_variable": "AUTO_UPDATE_ENABLED",

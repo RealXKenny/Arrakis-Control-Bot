@@ -54,6 +54,7 @@ function safeJson(value: unknown): string {
 function describeInteraction(interaction: Interaction): string {
   if (interaction.isChatInputCommand()) return `/${interaction.commandName}`;
   if (interaction.isAutocomplete()) return `/${interaction.commandName} autocomplete`;
+  if (interaction.isContextMenuCommand()) return `Apps > ${interaction.commandName}`;
   if (interaction.isButton() || interaction.isAnySelectMenu() || interaction.isModalSubmit()) return interaction.customId;
   return "unknown";
 }

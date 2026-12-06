@@ -1509,5 +1509,9 @@
   "You're in! Good luck. Press Enter again to leave.": "你已参加！祝你好运。再次点击参加即可退出。",
   "You left the giveaway.": "你已退出抽奖。",
   "{0} — wins: **{1}** · podiums: {2}": "{0} — 夺冠：**{1}** · 领奖台：{2}",
-  "Giveaway #{0} · Press Enter again to leave.": "抽奖 #{0} · 再次点击参加即可退出。"
+  "Giveaway #{0} · Press Enter again to leave.": "抽奖 #{0} · 再次点击参加即可退出。",
+  "This message has no text to translate.": "这条消息没有可翻译的文本。",
+  "Translating members' messages needs the bot's AI model (CHATBOT_AI), which is off on this server.": "翻译成员的消息需要机器人的 AI 模型（CHATBOT_AI），但此服务器已将其关闭。",
+  "The bot's AI model is busy or still starting, so this message can't be translated right now. Please try again in a minute.": "机器人的 AI 模型正忙或仍在启动，目前无法翻译这条消息。请一分钟后再试。",
+  "Open in Google Translate": "在 Google 翻译中打开"
 }

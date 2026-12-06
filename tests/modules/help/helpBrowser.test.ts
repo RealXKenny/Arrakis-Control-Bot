@@ -10,7 +10,7 @@ import { getStoreSnapshot } from "../../helpers/storeSnapshot";
 
 describe("interactive help browser", () => {
   it("catalogs every command exactly once across professional categories", async () => {
-    const { commands } = await getStoreSnapshot();
+    const { slashCommands: commands } = await getStoreSnapshot();
     const catalogNames = HELP_CATEGORIES.flatMap((category) => category.commands.map((command) => command.name));
 
     expect(HELP_CATEGORIES).toHaveLength(14);

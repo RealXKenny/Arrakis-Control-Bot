@@ -30,6 +30,7 @@ import type { RateLimiter } from "../infrastructure/rate-limit/InMemoryRateLimit
 import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger";
 
 import type { ReleaseTextTranslator } from "../modules/changelog/releaseTranslation";
+import type { AiMessageTranslator } from "../modules/community/translation/aiMessageTranslator";
 
 const PIECES_DIRECTORY = path.join(__dirname, "..");
 
@@ -38,6 +39,7 @@ type ArrakisClientOptions = ClientOptions & { baseUserDirectory?: string };
 class ArrakisClient extends SapphireClient {
   public dashboardChangelog?: DashboardChangelogClient;
   public releaseTranslator?: ReleaseTextTranslator;
+  public messageTranslator?: AiMessageTranslator;
   public panelStorage?: PanelStorage;
   public releaseAnnouncements?: ReleaseAnnouncementStorage;
   public honeypot?: HoneypotService;

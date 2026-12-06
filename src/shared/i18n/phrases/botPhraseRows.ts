@@ -1518,6 +1518,10 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["You left the giveaway.", "Du hast das Gewinnspiel verlassen.", "Vous vous êtes retiré du concours."],
   ["{0} — wins: **{1}** · podiums: {2}", "{0} — Siege: **{1}** · Podestplätze: {2}", "{0} — victoires : **{1}** · podiums : {2}"],
   ["Giveaway #{0} · Press Enter again to leave.", "Gewinnspiel #{0} · Drück erneut auf Teilnehmen, um auszusteigen.", "Concours n°{0} · Appuyez de nouveau sur Participer pour vous retirer."],
+  ["This message has no text to translate.", "Diese Nachricht enthält keinen Text zum Übersetzen.", "Ce message ne contient aucun texte à traduire."],
+  ["Translating members' messages needs the bot's AI model (CHATBOT_AI), which is off on this server.", "Zum Übersetzen von Mitgliedernachrichten braucht der Bot sein KI-Modell (CHATBOT_AI), das auf diesem Server ausgeschaltet ist.", "La traduction des messages des membres nécessite le modèle d'IA du bot (CHATBOT_AI), qui est désactivé sur ce serveur."],
+  ["The bot's AI model is busy or still starting, so this message can't be translated right now. Please try again in a minute.", "Das KI-Modell des Bots ist gerade beschäftigt oder startet noch, daher kann diese Nachricht gerade nicht übersetzt werden. Versuch es in einer Minute noch einmal.", "Le modèle d'IA du bot est occupé ou encore en cours de démarrage, ce message ne peut donc pas être traduit pour le moment. Veuillez réessayer dans une minute."],
+  ["Open in Google Translate", "In Google Übersetzer öffnen", "Ouvrir dans Google Traduction"],
 ];
 
 export { BOT_PHRASE_ROWS };
