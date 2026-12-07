@@ -8,7 +8,11 @@ interface GuidePost {
   contentHash: string;
 }
 
-type GuideSourceState = "queued" | "posted" | "covered" | "skipped";
+/**
+ * `posted`: posted by an older release, possibly as a link-only outline; `written`: posted as a full guide;
+ * `covered`: a written guide is based on it; `skipped`: not posted (too short, left out, or no full guide came out).
+ */
+type GuideSourceState = "queued" | "posted" | "written" | "covered" | "skipped";
 
 /** A guide page the scout found on the web. */
 interface GuideSource {
@@ -22,9 +26,12 @@ interface GuidePostStorage {
   initialize(): Promise<void>;
   posts(channelId: string): Promise<GuidePost[]>;
   savePost(post: GuidePost): Promise<void>;
+  deletePost(channelId: string, slug: string): Promise<void>;
   /** Sources already known, whatever their state, so a page is only ever looked at once. */
   knownSources(): Promise<Set<string>>;
   addSources(sources: readonly GuideSource[]): Promise<void>;
+  /** Every source with its state. */
+  sourceStates(): Promise<Map<string, GuideSourceState>>;
   queuedSources(limit: number): Promise<GuideSource[]>;
   setSourceState(url: string, state: GuideSourceState): Promise<void>;
 }
@@ -72,6 +79,15 @@ class GuidePostRepository implements GuidePostStorage {
        ON CONFLICT (channel_id, slug) DO UPDATE SET thread_id = EXCLUDED.thread_id, content_hash = EXCLUDED.content_hash, updated_at = NOW()`,
       [post.channelId, post.slug, post.threadId, post.contentHash],
     );
+  }
+
+  public async deletePost(channelId: string, slug: string): Promise<void> {
+    await this.pool.query("DELETE FROM bot_guide_posts WHERE channel_id = $1 AND slug = $2", [channelId, slug]);
+  }
+
+  public async sourceStates(): Promise<Map<string, GuideSourceState>> {
+    const result = await this.pool.query<{ url: string; state: GuideSourceState }>("SELECT url, state FROM bot_guide_sources");
+    return new Map(result.rows.map((row) => [row.url, row.state]));
   }
 
   public async knownSources(): Promise<Set<string>> {

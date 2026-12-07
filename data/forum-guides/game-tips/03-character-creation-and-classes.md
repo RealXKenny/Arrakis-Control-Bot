@@ -4,7 +4,8 @@ tags: Beginner, Classes
 source: https://www.method.gg/dune-awakening/dune-awakening-best-character-creation-options-for-caste-mentor-and-homeworld
 source: https://www.method.gg/dune-awakening/can-you-respec-in-dune-awakening-and-change-your-classes
 source: https://www.method.gg/dune-awakening/dune-awakening-all-trainer-locations-how-to-unlock-each-secondary-class-fast
-updated: 2026-12-06 (game version 1.6.0)
+source: https://www.method.gg/dune-awakening/dune-awakening-classes-explained-pick-the-best-role-for-you
+updated: 2026-12-07 (game version 1.6.0)
 ---
 You make three choices at the start. **None of them can be changed later**, but only the last one really matters.
 
@@ -28,6 +29,21 @@ Dialogue traits only change some conversation options and how certain factions r
 - The **Planetologist** can't be a starting class; everyone learns it later as a second class.
 
 **Recommendation:** Trooper or Swordmaster. You can learn every other class later from its trainer, so your start only decides which tree is open on day one.
+
+## Another way to pick your start
+Since Trooper's trainer is right at **Griffin's Reach Tradepost**, some players start with a class that is harder to unlock later:
+- **Mentat:** its **turret** makes many early areas easy and is like a companion for solo players, and its trainer is one of the later ones to reach.
+- **Bene Gesserit:** **Bindu Sprint** gives you speed before you have a bike.
+- **Swordmaster:** **Knee Charge** is a great early gap closer.
+- **Trooper:** still a fine start, but you could get it as a second class within hours.
+
+## Each class's three trees
+- **Trooper:** Gunnery, Suspensor Training, Tactical Tech
+- **Swordmaster:** The Blade, The Will, The Way
+- **Mentat:** Mental Calculus, Assassination, Tactician
+- **Bene Gesserit:** Weirding Way, The Voice, Body Control
+- **Planetologist:** Scientist, Explorer, Mechanic
+You can put points in any tree you have unlocked; you don't pick one sub-class. The class guide in {#BUILDS_CHANNEL_ID|the builds forum} goes through each tree.
 
 ## You're not locked into a build
 - Your **starting class can't be changed**, but you can learn the other four and spend points anywhere.

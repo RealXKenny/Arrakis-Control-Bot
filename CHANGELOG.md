@@ -2,6 +2,14 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.21] - 2026-12-07
+
+### Changed
+
+- Every guide the guide scout posts is now a full written guide, like the bot's own guides: `##` sections, numbered steps, bullets and **bold** names and numbers, instead of a list of the page's headings and a "Read the full guide" link. The AI model (`CHATBOT_AI`) writes each guide a few sections at a time, so long pages are covered completely, and a guide is only posted when every part came out (a page that fails three times is left out). Without the AI model, or with `GUIDE_SCOUT_AI=off`, the scout no longer posts link-only summaries; new guides wait until the AI can write them. CPU use stays as in 2.0.20: one write-up per check, the first check 20 minutes after start.
+- 17 new written guides cover every Method guide the scout had found, for 74 game guides in total: best builds for Testing Stations 136 (Fire), 195 (Poison), 24 (Dark), 89 (Radiation), 152 (Electric) and The Old Quarry, a class guide for all five classes, the main story Act 2 (A Sign From Above, Water Fat, The Jackal, Searching for Answers) and The Great Convention Acts 3, 4 and 5 with puzzle answers as spoilers, every Lost Harvest DLC quest, the Arrakeen and Harko Village social hub contracts, where to farm every Landsraad kill task, the Gun Parts, Blade Parts and Sinkcharts delivery tasks, The Old Quarry weapons and armor ranked and the best unique vehicle parts. The character creation, fast travel (now with the world map) and Trials of Aql guides were extended.
+- The link-only posts the scout made in 2.0.19 and 2.0.20 are replaced on the next start. A post whose page a written guide now covers becomes that guide in place (same thread, same forum), or is deleted when the guide lives in another forum; posts of event guides that are over (the Scourge event, CHOAM salvage rights) are deleted; any other link-only post is queued and rewritten in place by the AI. Deleting needs Manage Threads in the guide forums; without it the bot logs it and tries again on the next start.
+
 ## [2.0.20] - 2026-12-06
 
 ### Added

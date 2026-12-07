@@ -3,8 +3,10 @@ import { MessageFlags, type Client, type ForumChannel, type MediaChannel, type M
 import type { GuideForum, GuidesConfig, GuideTopic } from "../../../infrastructure/config/guides";
 import type { GuidePostStorage } from "../../../infrastructure/database/guides/GuidePostRepository";
 import { isPrimaryShard } from "../../../shared/process/shardIdentity";
-import { fillGuideLinks, guideHash, guideMessages, loadGuides, type Guide, type MessageOptions } from "./guideLibrary";
+import { fillGuideLinks, guideHash, guideMessages, loadGuides, normalizeSource, writtenGuideSources, type Guide, type MessageOptions } from "./guideLibrary";
 import type { GuideScout } from "./GuideScout";
+import { isLeftOut } from "./guideSources";
+import { isOutlineStub, webGuideSlug } from "./guideWriter";
 
 interface GuideLog {
   info(message: string): void;
@@ -90,6 +92,7 @@ class GuideForumService {
           this.log.error(`Could not update the ${forum.topic} forum (${forum.channelId}). The bot needs View Channel, Send Messages, Create Posts and Send Messages in Threads there.`, error);
         }
       }
+      await this.replaceStubs().catch((error: unknown) => this.log.warn(`Could not check the guide scout's older posts; they are checked again next time. ${describe(error)}`));
       if (scout && this.scout) await this.scout.run().catch((error: unknown) => this.log.warn(`Guide scout check failed; it tries again next time. ${describe(error)}`));
     } finally {
       this.running = false;
@@ -108,13 +111,26 @@ class GuideForumService {
       const hash = guideHash(guide, this.messageOptions);
       const record = records.get(guide.slug);
       if (!record) {
+        // A link-only post the scout made of a page this guide is based on becomes this guide, in place.
+        const stub = guide.sources.map((url) => records.get(webGuideSlug(url))).find(Boolean);
+        if (stub) {
+          await this.storage.deletePost(forum.channelId, stub.slug);
+          records.delete(stub.slug);
+          const thread = await this.fetchThread(channel, stub.threadId);
+          if (thread) {
+            await this.updatePost(thread, forum.topic, guide);
+            await this.storage.savePost({ channelId: forum.channelId, slug: guide.slug, threadId: thread.id, contentHash: hash });
+            updated++;
+            continue;
+          }
+        }
         const thread = await this.createPost(channel, forum.topic, guide);
         await this.storage.savePost({ channelId: forum.channelId, slug: guide.slug, threadId: thread.id, contentHash: hash });
         created++;
         continue;
       }
       if (record.contentHash === hash) continue;
-      const thread = await channel.threads.fetch(record.threadId).catch((error: unknown) => (isUnknown(error) ? null : Promise.reject(error)));
+      const thread = await this.fetchThread(channel, record.threadId);
       // Deleted by a moderator: remember the new version so it isn't checked again, and never repost it.
       if (thread) await this.updatePost(thread, forum.topic, guide);
       await this.storage.savePost({ ...record, contentHash: hash });
@@ -124,17 +140,100 @@ class GuideForumService {
     return { created, updated };
   }
 
-  /** Posts one guide the scout wrote up. The slug is how the post is remembered. */
+  /**
+   * Posts one guide the scout wrote up. The slug is how the post is remembered: a page posted before (as a link-only
+   * outline by an older release) has its post rewritten in place, and a post a moderator deleted is not made again.
+   */
   public async publishWriteUp(topic: GuideTopic, guide: Guide): Promise<boolean> {
-    // The how-to forum is only for the written guides about the bot and the dashboard, never for web write-ups.
-    const forum = this.forumFor(topic) ?? this.forumFor("guides") ?? this.config.forums.find((candidate) => candidate.topic !== "how-to");
+    const forum = this.writeUpForum(topic);
     if (!forum) return false;
     const channel = await this.forumChannel(forum);
-    if ((await this.storage.posts(forum.channelId)).some((record) => record.slug === guide.slug)) return false;
     await this.ensureTags(channel, [TOPIC_TAGS[forum.topic], ...guide.tags]);
+    const record = (await this.storage.posts(forum.channelId)).find((candidate) => candidate.slug === guide.slug);
+    if (record) {
+      const thread = await this.fetchThread(channel, record.threadId);
+      if (!thread) return false;
+      await this.updatePost(thread, forum.topic, guide);
+      await this.storage.savePost({ ...record, contentHash: guideHash(guide, this.messageOptions) });
+      return true;
+    }
     const thread = await this.createPost(channel, forum.topic, guide);
     await this.storage.savePost({ channelId: forum.channelId, slug: guide.slug, threadId: thread.id, contentHash: guideHash(guide, this.messageOptions) });
     return true;
+  }
+
+  /** The forum a web write-up goes in. The how-to forum is only for the guides about the bot and the dashboard. */
+  private writeUpForum(topic: GuideTopic): GuideForum | undefined {
+    return this.forumFor(topic) ?? this.forumFor("guides") ?? this.config.forums.find((candidate) => candidate.topic !== "how-to");
+  }
+
+  /**
+   * Older releases posted a table of contents with a link when no AI model wrote the guide. Each of those posts is
+   * replaced: a written guide based on the same page already took it over in its own forum (see `syncForum`), or
+   * the post is deleted when that guide lives in another forum or the page is left out now; any other one is put
+   * back in the scout's queue, and its next write-up rewrites the post in place.
+   */
+  public async replaceStubs(): Promise<number> {
+    const states = await this.storage.sourceStates();
+    const legacy = [...states].filter(([, state]) => state === "posted").map(([url]) => url);
+    if (!legacy.length) return 0;
+    const written = await writtenGuideSources();
+    const bySlug = new Map(legacy.map((url) => [webGuideSlug(url), url]));
+    let replaced = 0;
+    const checked = new Set<string>();
+    for (const forum of this.config.forums) {
+      if (forum.topic === "how-to") continue;
+      const channel = await this.forumChannel(forum);
+      for (const record of await this.storage.posts(forum.channelId)) {
+        const url = bySlug.get(record.slug);
+        if (!url) continue;
+        checked.add(url);
+        const guide = written.get(normalizeSource(url));
+        if (guide && this.forumFor(guide.topic)) {
+          // The written guide is in another forum (in this one it took the post over already).
+          if (await this.deletePost(channel, record, "Replaced by a full guide")) await this.storage.setSourceState(url, "covered");
+          replaced++;
+          continue;
+        }
+        if (isLeftOut(url)) {
+          if (await this.deletePost(channel, record, "Guide to an event that is over")) await this.storage.setSourceState(url, "skipped");
+          replaced++;
+          continue;
+        }
+        const thread = await this.fetchThread(channel, record.threadId);
+        const starter = thread ? await thread.fetchStarterMessage().catch(() => null) : null;
+        if (thread && starter && isOutlineStub(starter.content)) {
+          await this.storage.setSourceState(url, "queued");
+          replaced++;
+        } else {
+          // A full write-up already, or deleted by a moderator: nothing to replace.
+          await this.storage.setSourceState(url, "written");
+        }
+      }
+    }
+    // Remembered as posted but no post is kept for it (its forum setting was removed): a written guide covers it or it waits.
+    for (const url of legacy) if (!checked.has(url) && written.has(normalizeSource(url))) await this.storage.setSourceState(url, "covered");
+    if (replaced) this.log.info(`Guide forums: ${replaced} link-only guide post(s) replaced or queued to be written in full.`);
+    return replaced;
+  }
+
+  /** Deletes a post the bot made and forgets it; false (kept, retried next start) without Manage Threads. */
+  private async deletePost(channel: ForumChannel | MediaChannel, record: { channelId: string; slug: string; threadId: string }, reason: string): Promise<boolean> {
+    const thread = await this.fetchThread(channel, record.threadId);
+    try {
+      if (thread) await thread.delete(reason);
+    } catch (error: unknown) {
+      if (!isUnknown(error)) {
+        this.log.warn(`Could not delete the old guide post "${thread?.name ?? record.threadId}" (the bot needs Manage Threads); it is tried again next start. ${describe(error)}`);
+        return false;
+      }
+    }
+    await this.storage.deletePost(record.channelId, record.slug);
+    return true;
+  }
+
+  private async fetchThread(channel: ForumChannel | MediaChannel, threadId: string): Promise<ThreadChannel | null> {
+    return channel.threads.fetch(threadId).catch((error: unknown) => (isUnknown(error) ? null : Promise.reject(error)));
   }
 
   private async forumChannel(forum: GuideForum): Promise<ForumChannel | MediaChannel> {

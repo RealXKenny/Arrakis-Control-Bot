@@ -85,6 +85,21 @@ function parseGuide(topic: GuideTopic, file: string, text: string): Guide {
   };
 }
 
+/** The game guide topics (every topic but the how-to guides about the bot and the dashboard). */
+const GAME_TOPICS: readonly GuideTopic[] = ["guides", "game-tips", "builds", "crafting", "resources"];
+
+/** A web address in the form used to compare sources: no scheme, `www.`, query, fragment or trailing slash. */
+function normalizeSource(url: string): string {
+  return url.toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/[#?].*$/, "").replace(/\/$/, "");
+}
+
+/** Every page a written game guide is based on (normalized), with the guide that cites it. */
+async function writtenGuideSources(directory = GUIDES_DIRECTORY): Promise<Map<string, Guide>> {
+  const sources = new Map<string, Guide>();
+  for (const topic of GAME_TOPICS) for (const guide of await loadGuides(topic, directory)) for (const url of guide.sources) if (!sources.has(normalizeSource(url))) sources.set(normalizeSource(url), guide);
+  return sources;
+}
+
 /**
  * Fills in the server-specific parts of a guide, so the same file works on any server:
  * - `[text]({dashboard}/path)` becomes a link to that dashboard page, or just `text` when `DASHBOARD_URL` isn't set;
@@ -172,5 +187,5 @@ function guideHash(guide: Pick<Guide, "title" | "tags" | "body" | "sources" | "u
   return createHash("sha256").update(JSON.stringify([guide.title, guide.tags, guideMessages(guide, options)])).digest("hex").slice(0, 32);
 }
 
-export { GUIDES_DIRECTORY, MESSAGE_LIMIT, fillGuideLinks, guideFooter, guideHash, guideMessages, loadGuides, parseGuide, splitMarkdown };
+export { GAME_TOPICS, GUIDES_DIRECTORY, MESSAGE_LIMIT, fillGuideLinks, guideFooter, guideHash, guideMessages, loadGuides, normalizeSource, parseGuide, splitMarkdown, writtenGuideSources };
 export type { Guide, MessageOptions };
