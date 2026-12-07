@@ -9,7 +9,8 @@ source: https://www.method.gg/dune-awakening/where-is-the-fifth-trial-of-aql-in-
 source: https://www.method.gg/dune-awakening/where-is-the-sixth-trial-of-aql-in-dune-awakening
 source: https://www.method.gg/dune-awakening/where-is-the-seventh-trial-of-aql-in-dune-awakening
 source: https://www.method.gg/dune-awakening/where-is-the-footsteps-of-the-freeman-eighth-trial-of-aql-in-dune-awakening
-updated: 2026-12-06 (game version 1.6.0)
+source: https://www.method.gg/dune-awakening/trials-of-the-aql
+updated: 2026-12-07 (game version 1.6.0)
 ---
 The Trials of Aql are the Fremen trial chain of the main story. Do them in order: they hand out the Static Compactor, your third ability slot, the Thumper, the Stilltent and, at the end, the **Fremen Deathstill**, the best early water source in the game.
 

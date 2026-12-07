@@ -9,16 +9,16 @@ import type { GuidePostStorage, GuideSource } from "../../../../src/infrastructu
 import { GuideForumService } from "../../../../src/modules/community/guides/GuideForumService";
 import { GuideScout } from "../../../../src/modules/community/guides/GuideScout";
 import { MESSAGE_LIMIT, fillGuideLinks, guideFooter, guideHash, guideMessages, loadGuides, parseGuide, splitMarkdown } from "../../../../src/modules/community/guides/guideLibrary";
-import { GUIDE_SITES, classifyGuide, guideUrls, titleFromUrl } from "../../../../src/modules/community/guides/guideSources";
-import { extractArticle, outlineWriteUp, writeUpGuide } from "../../../../src/modules/community/guides/guideWriter";
+import { GUIDE_SITES, classifyGuide, guideUrls, isLeftOut, titleFromUrl } from "../../../../src/modules/community/guides/guideSources";
+import { articleParts, extractArticle, isOutlineStub, webGuideSlug, writeUpGuide } from "../../../../src/modules/community/guides/guideWriter";
 
 const ID = "123456789012345678";
 const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
 
 function storage(overrides: Partial<GuidePostStorage> = {}): GuidePostStorage {
   return {
-    initialize: vi.fn(), posts: vi.fn().mockResolvedValue([]), savePost: vi.fn(), knownSources: vi.fn().mockResolvedValue(new Set()),
-    addSources: vi.fn(), queuedSources: vi.fn().mockResolvedValue([]), setSourceState: vi.fn(),
+    initialize: vi.fn(), posts: vi.fn().mockResolvedValue([]), savePost: vi.fn(), deletePost: vi.fn(), knownSources: vi.fn().mockResolvedValue(new Set()),
+    sourceStates: vi.fn().mockResolvedValue(new Map()), addSources: vi.fn(), queuedSources: vi.fn().mockResolvedValue([]), setSourceState: vi.fn(),
     ...overrides,
   };
 }
@@ -149,6 +149,14 @@ describe("guide sources", () => {
     expect(classifyGuide(`${base}dune-awakening-trials-of-aql-locations-and-rewards`)).toBe("guides");
   });
 
+  it("leaves out guides to events that are over", () => {
+    const base = "https://www.method.gg/dune-awakening/";
+    expect(isLeftOut(`${base}dune-awakening-scourge-event-how-to-start-it-how-to-earn-blood-marks-and-all-rewards`)).toBe(true);
+    expect(isLeftOut(`${base}what-to-do-with-choam-cargo-in-dune-awakening-choam-salvage-rights`)).toBe(true);
+    expect(isLeftOut(`${base}testing-station-no-136-fire-best-build-guide`)).toBe(false);
+    expect(guideUrls(GUIDE_SITES[0]!, `<loc>${base}dune-awakening-scourge-event-how-to-start-it</loc>`)).toEqual([]);
+  });
+
   it("makes a readable title from the address", () => {
     expect(titleFromUrl("https://www.method.gg/dune-awakening/where-to-find-aluminum-ore-in-dune-awakening-best-farming-route")).toBe("Where to Find Aluminum Ore Best Farming Route");
   });
@@ -168,23 +176,45 @@ describe("guide write-ups", () => {
     expect(article.headings).toEqual(["Where to farm", "Using a buggy"]);
   });
 
-  it("without the AI model posts an outline that links the guide", async () => {
+  it("never makes a link-only outline: no AI model, no guide", async () => {
     const url = "https://www.method.gg/dune-awakening/aluminum-guide-for-everyone";
-    const article = extractArticle(page);
-    expect(outlineWriteUp(article, url)).toContain(`Read the full guide: <${url}>`);
-    const guide = await writeUpGuide(undefined, "resources", url, article, "Fallback", "2026-12-06");
-    expect(guide.title).toBe("Aluminum & You");
-    expect(guide.slug).toMatch(/^web-[0-9a-f]{16}$/);
-    expect(guide.sources).toEqual([url]);
-    expect(guide.tags).toEqual(["New"]);
+    expect(await writeUpGuide(undefined, "resources", url, extractArticle(page), "Fallback", "2026-12-06")).toBeNull();
+    expect(isOutlineStub("Intro\n\n## What this guide covers\n- Video Guide\n\nRead the full guide: <https://www.method.gg/x>")).toBe(true);
+    expect(isOutlineStub("## How to unlock\n1. Reach **Faction Level 5**.")).toBe(false);
   });
 
-  it("uses the AI model's own write-up when it is ready, without links", async () => {
-    const model = { ready: true, generate: vi.fn().mockResolvedValue(`# Title line\n## Where to farm\n${"Ride to the Eastern Shield Wall. ".repeat(20)} https://example.com`) };
-    const guide = await writeUpGuide(model, "resources", "https://www.method.gg/dune-awakening/x-y-z-w", extractArticle(page), "F", "2026-12-06");
-    expect(guide.body.startsWith("## Where to farm")).toBe(true);
-    expect(guide.body).not.toContain("https://");
-    expect(model.generate).toHaveBeenCalledOnce();
+  it("writes a full guide part by part with the AI model, without links", async () => {
+    const section = (name: string) => `## ${name}\n1. Ride to the **Eastern Shield Wall**.\n${"- Bring a **Cutteray Mk4**; each node gives **30 ore**. ".repeat(8)} https://example.com`;
+    const model = { ready: true, generate: vi.fn().mockResolvedValueOnce(`# Title line\nWhere to farm aluminum.\n\n${section("Where to farm")}`).mockResolvedValue(section("Using a buggy")) };
+    const long = page.replace("<h3>Using a buggy</h3><p>Faster.</p>", `<h2>Using a buggy</h2><p>${"Load the buggy with 400 ore per trip. ".repeat(70)}</p>`);
+    const article = extractArticle(long);
+    expect(articleParts(article).length).toBe(2);
+    const url = "https://www.method.gg/dune-awakening/x-y-z-w";
+    const guide = await writeUpGuide(model, "resources", url, article, "F", "2026-12-06");
+    expect(guide?.title).toBe("Aluminum & You");
+    expect(guide?.slug).toBe(webGuideSlug(url));
+    expect(guide?.slug).toMatch(/^web-[0-9a-f]{16}$/);
+    expect(guide?.sources).toEqual([url]);
+    expect(guide?.body.startsWith("Where to farm aluminum.")).toBe(true);
+    expect(guide?.body).toContain("## Using a buggy");
+    expect(guide?.body).not.toContain("https://");
+    expect(model.generate).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(model.generate).mock.calls[0]![0].system).toContain("**bold**");
+  });
+
+  it("posts nothing when a part comes back empty or the guide has no sections", async () => {
+    const partial = { ready: true, generate: vi.fn().mockResolvedValue("Too short.") };
+    expect(await writeUpGuide(partial, "resources", "https://www.method.gg/dune-awakening/x-y-z-w", extractArticle(page), "F", "2026-12-06")).toBeNull();
+    const flat = { ready: true, generate: vi.fn().mockResolvedValue("Just one long paragraph about farming ore. ".repeat(30)) };
+    expect(await writeUpGuide(flat, "resources", "https://www.method.gg/dune-awakening/x-y-z-w", extractArticle(page), "F", "2026-12-06")).toBeNull();
+  });
+
+  it("leaves the table of contents and video sections out of what the model reads", () => {
+    const article = extractArticle(`<article><p>${"Intro text about the build. ".repeat(5)}</p><p>Quick Links:</p><ul><li>Video Guide</li><li>Weapons</li></ul><h2>Video Guide</h2><p>Watch it.</p><h2>Weapons</h2><p>${"Use the Perforator with Heavy Caliber Upgrade. ".repeat(5)}</p></article>`);
+    const text = articleParts(article).join("\n");
+    expect(text).not.toContain("Video Guide");
+    expect(text).toContain("## Weapons");
+    expect(text).toContain("Intro text");
   });
 });
 
@@ -207,17 +237,20 @@ describe("guide scout", () => {
     expect(added.find((source) => source.url === fresh)?.state).toBe("queued");
   });
 
-  it("posts queued guides and keeps failures queued", async () => {
+  const writer = () => ({ ready: true, generate: vi.fn().mockResolvedValue(`## Steps\n1. Walk to the **Shield Wall**.\n${"- Look around for **30 seconds** before you climb. ".repeat(14)}`) });
+
+  it("posts queued guides as full write-ups and keeps failures queued", async () => {
     const queued: GuideSource[] = [{ url: fresh, title: "A Brand New Guide", topic: "game-tips", state: "queued" }];
     const store = storage({ knownSources: vi.fn().mockResolvedValue(new Set([known, fresh])), queuedSources: vi.fn().mockResolvedValue(queued) });
     const publishWriteUp = vi.fn().mockResolvedValue(true);
     const fetcher = vi.fn((url: string) => Promise.resolve(response(url.endsWith("sitemap.xml") ? sitemap : page)));
-    const scout = new GuideScout(config, store, { publishWriteUp }, log, "test", undefined, fetcher as unknown as typeof fetch);
+    const scout = new GuideScout(config, store, { publishWriteUp }, log, "test", writer(), fetcher as unknown as typeof fetch);
     expect(await scout.run()).toBe(1);
     expect(publishWriteUp).toHaveBeenCalledWith("game-tips", expect.objectContaining({ sources: [fresh] }));
-    expect(store.setSourceState).toHaveBeenCalledWith(fresh, "posted");
+    expect(publishWriteUp.mock.calls[0]![1].body).not.toContain("Read the full guide");
+    expect(store.setSourceState).toHaveBeenCalledWith(fresh, "written");
 
-    const failing = new GuideScout(config, storage({ queuedSources: vi.fn().mockResolvedValue(queued) }), { publishWriteUp }, log, "test", undefined, vi.fn((url: string) => Promise.resolve(response(url.endsWith("sitemap.xml") ? sitemap : "", url.endsWith("sitemap.xml") ? 200 : 503))) as unknown as typeof fetch);
+    const failing = new GuideScout(config, storage({ queuedSources: vi.fn().mockResolvedValue(queued) }), { publishWriteUp }, log, "test", writer(), vi.fn((url: string) => Promise.resolve(response(url.endsWith("sitemap.xml") ? sitemap : "", url.endsWith("sitemap.xml") ? 200 : 503))) as unknown as typeof fetch);
     expect(await failing.run()).toBe(0);
     expect(log.warn).toHaveBeenCalledWith(expect.stringContaining("tried again"));
   });
@@ -225,7 +258,7 @@ describe("guide scout", () => {
   it("keeps a write-up whose post failed, so the AI model doesn't write it again", async () => {
     const queued: GuideSource[] = [{ url: fresh, title: "A Brand New Guide", topic: "guides", state: "queued" }];
     const store = storage({ knownSources: vi.fn().mockResolvedValue(new Set([known, fresh])), queuedSources: vi.fn().mockResolvedValue(queued) });
-    const model = { ready: true, generate: vi.fn().mockResolvedValue(`## Steps\n${"Walk to the Shield Wall and look around. ".repeat(20)}`) };
+    const model = writer();
     const publishWriteUp = vi.fn().mockRejectedValueOnce(new Error("Discord said no")).mockResolvedValue(true);
     const fetcher = vi.fn((url: string) => Promise.resolve(response(url.endsWith("sitemap.xml") ? sitemap : page)));
     const scout = new GuideScout(config, store, { publishWriteUp }, log, "test", model, fetcher as unknown as typeof fetch);
@@ -233,23 +266,40 @@ describe("guide scout", () => {
     expect(await scout.run()).toBe(1);
     expect(model.generate).toHaveBeenCalledOnce();
     expect(fetcher.mock.calls.filter(([url]) => url === fresh)).toHaveLength(1);
-    expect(store.setSourceState).toHaveBeenCalledWith(fresh, "posted");
+    expect(store.setSourceState).toHaveBeenCalledWith(fresh, "written");
   });
 
-  it("has the AI model write one guide per check, and none with GUIDE_SCOUT_AI off", async () => {
-    const model = { ready: true, generate: vi.fn().mockResolvedValue(null) };
-    const store = storage({ knownSources: vi.fn().mockResolvedValue(new Set([known, fresh])) });
-    await new GuideScout(config, store, { publishWriteUp: vi.fn() }, log, "test", model, vi.fn().mockResolvedValue(response(sitemap))).run();
-    expect(store.queuedSources).toHaveBeenCalledWith(1);
-
-    const queued: GuideSource[] = [{ url: fresh, title: "A Brand New Guide", topic: "guides", state: "queued" }];
-    const quiet = storage({ knownSources: vi.fn().mockResolvedValue(new Set([known, fresh])), queuedSources: vi.fn().mockResolvedValue(queued) });
+  it("has the AI model write one guide per check, and posts nothing without it", async () => {
+    const other = "https://www.method.gg/dune-awakening/another-brand-new-guide-here";
+    const queued: GuideSource[] = [{ url: fresh, title: "A", topic: "guides", state: "queued" }, { url: other, title: "B", topic: "guides", state: "queued" }];
     const fetcher = vi.fn((url: string) => Promise.resolve(response(url.endsWith("sitemap.xml") ? sitemap : page)));
+    const model = writer();
     const publishWriteUp = vi.fn().mockResolvedValue(true);
-    expect(await new GuideScout({ ...config, ai: false }, quiet, { publishWriteUp }, log, "test", model, fetcher as unknown as typeof fetch).run()).toBe(1);
-    expect(quiet.queuedSources).toHaveBeenCalledWith(3);
-    expect(model.generate).not.toHaveBeenCalled();
-    expect(publishWriteUp.mock.calls[0]![1].body).toContain("Read the full guide");
+    const store = storage({ knownSources: vi.fn().mockResolvedValue(new Set([known, fresh, other])), queuedSources: vi.fn().mockResolvedValue(queued) });
+    expect(await new GuideScout(config, store, { publishWriteUp }, log, "test", model, fetcher as unknown as typeof fetch).run()).toBe(1);
+    expect(model.generate).toHaveBeenCalledTimes(1);
+
+    for (const scout of [
+      new GuideScout({ ...config, ai: false }, store, { publishWriteUp: vi.fn() }, log, "test", model, fetcher as unknown as typeof fetch),
+      new GuideScout(config, store, { publishWriteUp: vi.fn() }, log, "test", undefined, fetcher as unknown as typeof fetch),
+    ]) expect(await scout.run()).toBe(0);
+    expect(model.generate).toHaveBeenCalledTimes(1);
+    expect(log.info).toHaveBeenCalledWith(expect.stringContaining("needs the chatbot's AI model"));
+  });
+
+  it("skips covered and left-out pages, and gives up on a page after three empty write-ups", async () => {
+    const covered = "https://www.method.gg/dune-awakening/testing-station-no-136-fire-best-build-guide";
+    const over = "https://www.method.gg/dune-awakening/dune-awakening-scourge-event-how-to-start-it";
+    const queued: GuideSource[] = [covered, over, fresh].map((url) => ({ url, title: "x", topic: "builds", state: "queued" }));
+    const store = storage({ knownSources: vi.fn().mockResolvedValue(new Set([known, ...queued.map((source) => source.url)])), queuedSources: vi.fn().mockResolvedValue(queued) });
+    const model = { ready: true, generate: vi.fn().mockResolvedValue(null) };
+    const fetcher = vi.fn((url: string) => Promise.resolve(response(url.endsWith("sitemap.xml") ? sitemap : page)));
+    const scout = new GuideScout(config, store, { publishWriteUp: vi.fn() }, log, "test", model, fetcher as unknown as typeof fetch);
+    for (let check = 0; check < 3; check++) expect(await scout.run()).toBe(0);
+    expect(store.setSourceState).toHaveBeenCalledWith(covered, "covered");
+    expect(store.setSourceState).toHaveBeenCalledWith(over, "skipped");
+    expect(store.setSourceState).toHaveBeenCalledWith(fresh, "skipped");
+    expect(vi.mocked(store.setSourceState).mock.calls.filter(([url]) => url === fresh)).toHaveLength(1);
   });
 
   it("waits for the AI model to load before writing", async () => {
@@ -281,7 +331,7 @@ function forumChannel() {
       channel.availableTags = tags.map((tag, index) => ({ id: `tag${index}`, name: tag.name }));
       return Promise.resolve(channel);
     }),
-    threads: { create: vi.fn(({ message }: { message: { content: string } }) => { sent.push(message.content); return Promise.resolve(thread); }), fetch: vi.fn() },
+    threads: { create: vi.fn(({ message }: { message: { content: string } }) => { sent.push(message.content); return Promise.resolve(thread); }), fetch: vi.fn().mockResolvedValue(null) },
   };
   return { channel, thread, sent };
 }
@@ -348,6 +398,67 @@ describe("guide forum service", () => {
     const posted = new GuideForumService(client as never, { forums: [{ topic: "guides", channelId: ID }], showSources: true, links: { channels: {} } }, storage({ posts: vi.fn().mockResolvedValue([{ channelId: ID, slug: "web-1", threadId: "t", contentHash: "h" }]) }), log);
     expect(await posted.publishWriteUp("crafting", guide)).toBe(false);
   });
+  it("rewrites an earlier post of the same page in place instead of posting it again", async () => {
+    const { channel } = forumChannel();
+    const starter = { content: "old", edit: vi.fn().mockResolvedValue({}) };
+    const old = { id: "t9", name: "Old", archived: false, appliedTags: [], parent: channel, setName: vi.fn(), setAppliedTags: vi.fn(), fetchStarterMessage: vi.fn().mockResolvedValue(starter), messages: { fetch: vi.fn().mockResolvedValue(new Map()) }, send: vi.fn() };
+    channel.threads.fetch.mockResolvedValue(old);
+    const client = { user: { id: "bot" }, channels: { fetch: vi.fn().mockResolvedValue(channel) } };
+    const store = storage({ posts: vi.fn().mockResolvedValue([{ channelId: ID, slug: "web-1", threadId: "t9", contentHash: "h" }]) });
+    const service = new GuideForumService(client as never, { forums: [{ topic: "guides", channelId: ID }], showSources: true, links: { channels: {} } }, store, log);
+    const guide = { topic: "guides" as const, slug: "web-1", title: "Full guide", tags: ["New"], sources: ["https://www.method.gg/a"], body: "## Steps\n1. Go." };
+    expect(await service.publishWriteUp("guides", guide)).toBe(true);
+    expect(channel.threads.create).not.toHaveBeenCalled();
+    expect(old.setName).toHaveBeenCalledWith("Full guide", expect.any(String));
+    expect(starter.edit).toHaveBeenCalledWith(expect.objectContaining({ content: expect.stringContaining("1. Go.") }));
+    expect(store.savePost).toHaveBeenCalledWith(expect.objectContaining({ slug: "web-1", threadId: "t9" }));
+  });
+
+  it("turns a link-only post of a page a written guide covers into that guide", async () => {
+    const { channel } = forumChannel();
+    const url = "https://www.method.gg/dune-awakening/testing-station-no-136-fire-best-build-guide";
+    const starter = { content: "## What this guide covers\n- Video Guide\n\nRead the full guide: <x>", edit: vi.fn().mockResolvedValue({}) };
+    const stub = { id: "stub", name: "Testing Station No. 136 (Fire) Best Build Guide", archived: false, appliedTags: [], parent: channel, setName: vi.fn(), setAppliedTags: vi.fn(), fetchStarterMessage: vi.fn().mockResolvedValue(starter), messages: { fetch: vi.fn().mockResolvedValue(new Map()) }, send: vi.fn() };
+    channel.threads.fetch.mockResolvedValue(stub);
+    const client = { user: { id: "bot" }, channels: { fetch: vi.fn().mockResolvedValue(channel) } };
+    const store = storage({ posts: vi.fn().mockResolvedValue([{ channelId: ID, slug: webGuideSlug(url), threadId: "stub", contentHash: "h" }]) });
+    const service = new GuideForumService(client as never, { forums: [{ topic: "builds", channelId: ID }], showSources: true, links: { channels: {} } }, store, log);
+    const guides = await loadGuides("builds");
+    const fire = guides.find((guide) => guide.sources.includes(url))!;
+    const result = await service.syncForum({ topic: "builds", channelId: ID });
+    expect(result).toEqual({ created: guides.length - 1, updated: 1 });
+    expect(store.deletePost).toHaveBeenCalledWith(ID, webGuideSlug(url));
+    expect(store.savePost).toHaveBeenCalledWith(expect.objectContaining({ slug: fire.slug, threadId: "stub" }));
+    expect(starter.edit).toHaveBeenCalledWith(expect.objectContaining({ content: expect.not.stringContaining("Read the full guide") }));
+  });
+
+  it("deletes stubs of pages covered elsewhere or left out, and queues the rest to be written in full", async () => {
+    const { channel } = forumChannel();
+    const coveredUrl = "https://www.method.gg/dune-awakening/testing-station-no-136-fire-best-build-guide";
+    const overUrl = "https://www.method.gg/dune-awakening/dune-awakening-scourge-event-how-to-start-it";
+    const stubUrl = "https://www.method.gg/dune-awakening/a-brand-new-guide-about-something";
+    const fullUrl = "https://www.method.gg/dune-awakening/an-older-full-write-up-here";
+    const threads: Record<string, unknown> = {};
+    for (const [id, content] of [["covered", "x"], ["over", "x"], ["stub", "## What this guide covers\n- A\n\nRead the full guide: <x>"], ["full", "## Steps\n1. Go."]] as const) {
+      threads[id] = { id, name: id, delete: vi.fn().mockResolvedValue(undefined), fetchStarterMessage: vi.fn().mockResolvedValue({ content }) };
+    }
+    channel.threads.fetch.mockImplementation((id: string) => Promise.resolve(threads[id]));
+    const client = { user: { id: "bot" }, channels: { fetch: vi.fn().mockResolvedValue(channel) } };
+    const records = [["covered", coveredUrl], ["over", overUrl], ["stub", stubUrl], ["full", fullUrl]].map(([threadId, url]) => ({ channelId: ID, slug: webGuideSlug(url!), threadId: threadId!, contentHash: "h" }));
+    const store = storage({ posts: vi.fn().mockResolvedValue(records), sourceStates: vi.fn().mockResolvedValue(new Map([coveredUrl, overUrl, stubUrl, fullUrl].map((url) => [url, "posted"]))) });
+    const service = new GuideForumService(client as never, { forums: [{ topic: "guides", channelId: ID }, { topic: "builds", channelId: "223456789012345678" }], showSources: true, links: { channels: {} } }, store, log);
+    vi.mocked(store.posts).mockImplementation((channelId: string) => Promise.resolve(channelId === ID ? records : []));
+    expect(await service.replaceStubs()).toBe(3);
+    expect((threads.covered as { delete: ReturnType<typeof vi.fn> }).delete).toHaveBeenCalled();
+    expect((threads.over as { delete: ReturnType<typeof vi.fn> }).delete).toHaveBeenCalled();
+    expect((threads.stub as { delete: ReturnType<typeof vi.fn> }).delete).not.toHaveBeenCalled();
+    expect(store.setSourceState).toHaveBeenCalledWith(coveredUrl, "covered");
+    expect(store.setSourceState).toHaveBeenCalledWith(overUrl, "skipped");
+    expect(store.setSourceState).toHaveBeenCalledWith(stubUrl, "queued");
+    expect(store.setSourceState).toHaveBeenCalledWith(fullUrl, "written");
+    expect(store.deletePost).toHaveBeenCalledTimes(2);
+  });
+
   it("fills dashboard links and channel mentions, with plain text when they aren't set", () => {
     const guide = { title: "Open {dashboard}", body: "See [Solaris]({dashboard}/solaris) and {#TICKET_PANEL_CHANNEL_ID|the tickets channel}, or {#OTHER_CHANNEL_ID|elsewhere}." };
     expect(fillGuideLinks(guide, { dashboardUrl: "https://dash.example", channels: { TICKET_PANEL_CHANNEL_ID: ID } })).toEqual({

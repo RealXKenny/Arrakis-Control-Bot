@@ -17,8 +17,11 @@ const GUIDE_SITES: readonly GuideSite[] = [
   { name: "Method", sitemap: "https://www.method.gg/sitemap.xml", origin: "https://www.method.gg", prefix: "/dune-awakening/" },
 ];
 
-/** Pages that are not guides: cosmetics catalogs, patch-note summaries, tech support and news. */
-const NOT_A_GUIDE = /(swatches|variants|skins|customize-your-appearance|known-issues|frame-stutter|patch-notes|patch-\d|roadmap|everything-we-know|companion|calculator|database)/;
+/**
+ * Pages that are not guides (cosmetics catalogs, patch-note summaries, tech support and news) and guides to
+ * events that are over (the Scourge event, CHOAM salvage rights).
+ */
+const NOT_A_GUIDE = /(scourge-event|choam-salvage|swatches|variants|skins|customize-your-appearance|known-issues|frame-stutter|patch-notes|patch-\d|roadmap|everything-we-know|companion|calculator|database)/;
 
 /** Guide page URLs listed in a sitemap for this site: one path segment of at least four words, so section pages are left out. */
 function guideUrls(site: GuideSite, sitemapXml: string): string[] {
@@ -31,6 +34,11 @@ function guideUrls(site: GuideSite, sitemapXml: string): string[] {
     urls.add(`${site.origin}${site.prefix}${slug}`);
   }
   return [...urls];
+}
+
+/** Whether a page the scout found earlier is one it now leaves out (not a guide, or an event that is over). */
+function isLeftOut(url: string): boolean {
+  return NOT_A_GUIDE.test(url.replace(/\/$/, "").split("/").pop() ?? url);
 }
 
 /** A readable title from the page address, used until the page itself is read. */
@@ -65,5 +73,5 @@ function classifyGuide(url: string): GuideTopic {
   return TOPIC_RULES.find((rule) => rule.words.some((word) => matchesWord(slug, word)))?.topic ?? "guides";
 }
 
-export { GUIDE_SITES, classifyGuide, guideUrls, titleFromUrl };
+export { GUIDE_SITES, classifyGuide, guideUrls, isLeftOut, titleFromUrl };
 export type { GuideSite };

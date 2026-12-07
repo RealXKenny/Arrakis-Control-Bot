@@ -4,7 +4,8 @@ tags: Beginner, Travel
 source: https://www.method.gg/dune-awakening/how-to-fast-travel-in-dune-awakening
 source: https://www.method.gg/dune-awakening/how-to-get-to-arrakeen-and-harko-village-in-dune-awakening
 source: https://www.method.gg/dune-awakening/dune-awakening-where-is-griffins-reach-tradepost
-updated: 2026-12-06 (game version 1.6.0)
+source: https://www.method.gg/dune-awakening/what-is-the-world-map-in-dune-awakening
+updated: 2026-12-07 (game version 1.6.0)
 ---
 ## Unlocking fast travel
 1. Reach **Griffin's Reach** tradepost in the main quest *A Touch of Civilisation*.
@@ -17,6 +18,13 @@ Fast travel isn't from the map: you always talk to a pilot in person.
 - **Arrakeen or Harko Village:** 2,500 Solari, and the **trip back is free**.
 - From the Polar Sink, the pilot at **Breaker's Yard** flies you to Hagga Basin, Arrakeen or Harko Village.
 Later your own **ornithopter** is free travel through the world map.
+
+## The world map (free travel by ornithopter)
+1. Fly your ornithopter into the **shimmering blue wall** at any edge of Hagga Basin and confirm **travel to World Map**.
+2. Press **M** to see every destination: **Hagga Basin** (**12** entry points), the **Deep Desert** (**3** entry points), **Arrakeen**, **Harko Village** and story locations.
+3. Pick a place in the list on the left and press **Track** (**Space**). An arrow on your ornithopter's HUD points the way; fly into the location to enter.
+- Your **Hagga Basin entry point** decides where you land: the tile at about **8 o'clock** (south-west) drops you in **Sheol**.
+- It saves the **2,500 Solari** city fare and is often faster inside Hagga Basin too: near an edge, hop out and re-enter on the side you want.
 
 ## What's in Arrakeen (Atreides) and Harko Village (Harkonnen)
 Both cities have:
