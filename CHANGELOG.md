@@ -2,6 +2,16 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.22] - 2026-12-07
+
+### Added
+
+- `/profile` shows more of your character from the game server: each specialization track with its level and how many of its keystones you own, your Frostbite stacks next to the other vitals, and a new **Collection** section with how much research you have done, how many customizations you have unlocked and how many of your vehicles are in Vehicle Backup or Stored for Recovery. It needs a RedBlink Console from December 2026 (v1.4.75 or later); anything an older Console doesn't report is left out.
+
+### Fixed
+
+- Translated replies no longer leave the end of a line in English: a line that joins several parts with " · ", such as the activity line on `/profile`, is now translated part by part.
+
 ## [2.0.21] - 2026-12-07
 
 ### Changed

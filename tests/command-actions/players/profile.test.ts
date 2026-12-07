@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@sapphire/framework", () => ({ container: { logger: { debug: vi.fn(), warn: vi.fn(), error: vi.fn() } } }));
 
-import { formatActivity, formatProfile, formatVitals } from "../../../src/command-actions/players/directory/profile";
+import { formatActivity, formatCollection, formatProfile, formatSpecs, formatVitals } from "../../../src/command-actions/players/directory/profile";
 import { translate } from "../../../src/shared/i18n/botPhrases";
 
 const player = { linked: true, pawnId: "11", controllerId: "99", characterName: "Paul", onlineStatus: "Online" };
@@ -34,5 +34,33 @@ describe("/profile character stats", () => {
     expect(german).toContain("Verarbeitetes Eis: **12**");
     expect(german).toContain("### Kampf & Aktivität");
     expect(german).toContain("Dungeon-Läufe **2**");
+  });
+
+  it("shows keystones per track, Frostbite stacks and the character's collection", () => {
+    expect(formatVitals({ frostbiteStacks: 2 })).toContain("Frostbite stacks **2**");
+    expect(formatVitals({ frostbiteStacks: null })).not.toContain("Frostbite stacks");
+    const specs = formatSpecs({
+      unspentPoints: 1,
+      rows: [
+        { track_type: "Combat", level: 3, keystones: [{ name: "Combat_A", owned: true }, { name: "Combat_B", owned: false }] },
+        { track_type: "Sabotage", level: 0, keystone_count: 0, keystone_total: 4 },
+      ],
+    });
+    expect(specs).toContain("Combat: level **3**, keystones **1/2**");
+    expect(specs).toContain("Sabotage: level **0**, keystones **0/4**");
+    const collection = formatCollection({
+      "research-items": { rows: [{ unlocked: true }, { unlocked: false }] },
+      customizations: { libraryAvailable: true, rows: [{ status: "Unlocked" }, { status: "Available" }, { status: "Pending" }] },
+      vehicles: {
+        rows: [
+          { lifecycle_state: "VehicleBackup", relationship: "Owner" },
+          { lifecycle_state: "Travel", relationship: "Owner" },
+          { lifecycle_state: "VehicleRecovery", relationship: "Co-Owner" },
+        ],
+      },
+    });
+    expect(collection).toBe("Research **1 / 2** · Customizations unlocked **1 / 3** · Stored vehicles **1**");
+    expect(translate("de", collection)).toBe("Forschung **1 / 2** · Freigeschaltete Anpassungen **1 / 3** · Eingelagerte Fahrzeuge **1**");
+    expect(translate("de", "Combat: level **3**, keystones **1/2**")).toBe("Combat: Stufe **3**, Schlusssteine **1/2**");
   });
 });

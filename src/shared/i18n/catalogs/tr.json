@@ -1565,5 +1565,10 @@
   "{0} characters, counted by faction reputation · updated {1}": "{0} karakter, hizip itibarına göre sayıldı · güncellendi {1}",
   "{0} characters could not be read.": "{0} karakter okunamadı.",
   "The faction count is not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "Hizip sayımı bu botta kurulu değil (`DASHBOARD_URL` ve `DASHBOARD_API_TOKEN` gerekir).",
-  "The faction count is unavailable right now. Please try again shortly.": "Hizip sayımı şu anda kullanılamıyor. Lütfen birazdan tekrar dene."
+  "The faction count is unavailable right now. Please try again shortly.": "Hizip sayımı şu anda kullanılamıyor. Lütfen birazdan tekrar dene.",
+  "Frostbite stacks **{0}**": "Donma yığınları **{0}**",
+  "{0}: level **{1}**, keystones **{2}/{3}**": "{0}: seviye **{1}**, kilit taşları **{2}/{3}**",
+  "Research **{0} / {1}**": "Araştırma **{0} / {1}**",
+  "Customizations unlocked **{0} / {1}**": "Açılan özelleştirmeler **{0} / {1}**",
+  "Stored vehicles **{0}**": "Saklanan araçlar **{0}**"
 }
