@@ -1565,5 +1565,10 @@
   "{0} characters, counted by faction reputation · updated {1}": "캐릭터 {0}명, 진영 평판 기준 · 업데이트 {1}",
   "{0} characters could not be read.": "캐릭터 {0}명을 읽지 못했어요.",
   "The faction count is not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "이 봇에는 진영 집계가 설정되지 않았어요 (`DASHBOARD_URL`와 `DASHBOARD_API_TOKEN`이 필요해요).",
-  "The faction count is unavailable right now. Please try again shortly.": "지금은 진영 집계를 볼 수 없어요. 잠시 후 다시 시도해 주세요."
+  "The faction count is unavailable right now. Please try again shortly.": "지금은 진영 집계를 볼 수 없어요. 잠시 후 다시 시도해 주세요.",
+  "Frostbite stacks **{0}**": "동상 중첩 **{0}**",
+  "{0}: level **{1}**, keystones **{2}/{3}**": "{0}: 레벨 **{1}**, 키스톤 **{2}/{3}**",
+  "Research **{0} / {1}**": "연구 **{0} / {1}**",
+  "Customizations unlocked **{0} / {1}**": "해금된 커스터마이징 **{0} / {1}**",
+  "Stored vehicles **{0}**": "보관 중인 차량 **{0}**"
 }

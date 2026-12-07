@@ -1565,5 +1565,10 @@
   "{0} characters, counted by faction reputation · updated {1}": "{0} personajes, contados por reputación de facción · actualizado {1}",
   "{0} characters could not be read.": "No se pudieron leer {0} personajes.",
   "The faction count is not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "El recuento de facciones no está configurado en este bot (necesita `DASHBOARD_URL` y `DASHBOARD_API_TOKEN`).",
-  "The faction count is unavailable right now. Please try again shortly.": "El recuento de facciones no está disponible ahora mismo. Vuelve a intentarlo en breve."
+  "The faction count is unavailable right now. Please try again shortly.": "El recuento de facciones no está disponible ahora mismo. Vuelve a intentarlo en breve.",
+  "Frostbite stacks **{0}**": "Acumulaciones de congelación **{0}**",
+  "{0}: level **{1}**, keystones **{2}/{3}**": "{0}: nivel **{1}**, piedras angulares **{2}/{3}**",
+  "Research **{0} / {1}**": "Investigación **{0} / {1}**",
+  "Customizations unlocked **{0} / {1}**": "Personalizaciones desbloqueadas **{0} / {1}**",
+  "Stored vehicles **{0}**": "Vehículos guardados **{0}**"
 }

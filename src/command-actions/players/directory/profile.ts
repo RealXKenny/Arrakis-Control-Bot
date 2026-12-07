@@ -85,6 +85,7 @@ interface VitalsData {
   coldLevel?: number | string | null;
   maxColdLevel?: number | string | null;
   frostbiteStageName?: string | null;
+  frostbiteStacks?: number | string | null;
 }
 
 interface ProcessedIceData {
@@ -123,9 +124,31 @@ interface FactionsData {
   rows?: FactionRow[];
 }
 
+interface SpecTrackRow {
+  track_type?: string;
+  level?: number | string;
+  keystone_count?: number | string;
+  keystone_total?: number | string;
+  keystones?: Array<{ name?: string; owned?: boolean }>;
+}
+
 interface SpecsData {
   unspentPoints?: number | string;
   skillModules?: unknown[];
+  rows?: SpecTrackRow[];
+}
+
+interface ResearchData {
+  rows?: Array<{ unlocked?: boolean; researchPurchased?: boolean }>;
+}
+
+interface CustomizationsData {
+  libraryAvailable?: boolean;
+  rows?: Array<{ status?: string }>;
+}
+
+interface VehiclesData {
+  rows?: Array<{ lifecycle_state?: string; relationship?: string }>;
 }
 
 interface ProfileData {
@@ -140,6 +163,9 @@ interface ProfileData {
   dungeons?: DungeonsData | null;
   combat?: CombatData | null;
   players?: PlayerListData | null;
+  "research-items"?: ResearchData | null;
+  customizations?: CustomizationsData | null;
+  vehicles?: VehiclesData | null;
 }
 
 const getPlayerId = (player: PlayerData): string | number | null => {
@@ -256,7 +282,7 @@ async function loadExtraData(player: PlayerData): Promise<Pick<ProfileData, "com
 }
 
 async function loadProfileData(playerId: string | number): Promise<ProfileData> {
-  const endpoints = ["currency", "solaris-coin", "processed-ice", "factions", "intel", "specs", "progression", "vitals", "dungeons"] as const;
+  const endpoints = ["currency", "solaris-coin", "processed-ice", "factions", "intel", "specs", "progression", "vitals", "dungeons", "research-items", "customizations", "vehicles"] as const;
 
   const responses = await Promise.all(
     endpoints.map(async (endpoint) => {
@@ -267,7 +293,8 @@ async function loadProfileData(playerId: string | number): Promise<ProfileData> 
           },
         });
 
-        scopedLogger(container.logger, "PLAYERS").debug(`Profile response ${endpoint}:`, JSON.stringify(response, null, 2));
+        // The research list and the cosmetic catalog are hundreds of rows each; their counts are what the card shows.
+        if (endpoint !== "research-items" && endpoint !== "customizations") scopedLogger(container.logger, "PLAYERS").debug(`Profile response ${endpoint}:`, JSON.stringify(response, null, 2));
 
         return [endpoint, response] as const;
       } catch (error: unknown) {
@@ -319,6 +346,7 @@ const formatVitals = (value: VitalsData | null | undefined): string => {
     ...(value.sunstroke === true ? ["**Sunstroke**"] : []),
     ...(value.coldLevel == null ? [] : [`Cold **${formatNumber(value.coldLevel)} / ${formatNumber(value.maxColdLevel)}**`]),
     ...(value.frostbiteStageName && value.frostbiteStageName !== "None" ? [`**${value.frostbiteStageName}**`] : []),
+    ...(value.frostbiteStacks == null || value.frostbiteStacks === "" || !Number.isFinite(Number(value.frostbiteStacks)) ? [] : [`Frostbite stacks **${formatNumber(value.frostbiteStacks)}**`]),
   ].join(" · ");
 };
 
@@ -366,7 +394,30 @@ const formatSpecs = (value: SpecsData | null | undefined): string => {
     return UNAVAILABLE;
   }
 
-  return [`Unspent points: **${formatNumber(value.unspentPoints)}**`, `Skill modules: **${value.skillModules?.length ?? 0}**`].join(" · ");
+  const summary = [`Unspent points: **${formatNumber(value.unspentPoints)}**`, `Skill modules: **${value.skillModules?.length ?? 0}**`].join(" · ");
+  const tracks = (value.rows ?? [])
+    .filter((row) => row.track_type)
+    .map((row) => {
+      const listed = Array.isArray(row.keystones) ? row.keystones : null;
+      const owned = listed ? listed.filter((keystone) => keystone.owned === true).length : Number(row.keystone_count) || 0;
+      const total = listed?.length || Number(row.keystone_total) || 0;
+      return `${row.track_type}: level **${formatNumber(row.level ?? 0)}**, keystones **${owned}/${total}**`;
+    });
+  return [summary, ...tracks].join("\n");
+};
+
+const isStored = (state: unknown): boolean => state === "VehicleBackup" || state === "VehicleRecovery";
+
+/** Research progress, unlocked cosmetics and the character's own vehicles in Vehicle Backup or Stored for Recovery. */
+const formatCollection = (data: ProfileData): string => {
+  const parts: string[] = [];
+  const research = data["research-items"]?.rows;
+  if (Array.isArray(research)) parts.push(`Research **${formatNumber(research.filter((row) => row.unlocked === true || row.researchPurchased === true).length)} / ${formatNumber(research.length)}**`);
+  const cosmetics = data.customizations;
+  if (cosmetics && Array.isArray(cosmetics.rows) && cosmetics.libraryAvailable !== false) parts.push(`Customizations unlocked **${formatNumber(cosmetics.rows.filter((row) => row.status === "Unlocked").length)} / ${formatNumber(cosmetics.rows.length)}**`);
+  const vehicles = data.vehicles?.rows;
+  if (Array.isArray(vehicles)) parts.push(`Stored vehicles **${formatNumber(vehicles.filter((row) => isStored(row.lifecycle_state) && String(row.relationship ?? "").toLowerCase() === "owner").length)}**`);
+  return parts.join(" · ") || UNAVAILABLE;
 };
 
 const formatProfile = (player: PlayerData, data: ProfileData, guild: GuildRow | null): string => {
@@ -382,6 +433,7 @@ const formatProfile = (player: PlayerData, data: ProfileData, guild: GuildRow | 
     `### Combat & activity\n${formatActivity(player, data)}`,
     `### Factions\n${formatFactions(data.factions)}`,
     `### Specializations\n${formatSpecs(data.specs)}`,
+    `### Collection\n${formatCollection(data)}`,
   ].join("\n");
 };
 
@@ -470,4 +522,4 @@ const command = {
 
 
 export const groupedAction = command;
-export { formatActivity, formatProfile, formatVitals };
+export { formatActivity, formatCollection, formatProfile, formatSpecs, formatVitals };

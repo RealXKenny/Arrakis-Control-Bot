@@ -68,7 +68,9 @@ function compileTemplate(english: string): RegExp | null {
   const source = english.split(PLACEHOLDER).map((piece, index) => {
     if (index % 2 === 0) return escapeRegExp(piece);
     order.push(Number(piece));
-    return "([\\s\\S]+?)";
+    // A value never spans a " · " joint the template itself does not have: "Research **{0} / {1}**" must not swallow
+    // "Research **1 / 2** · Stored vehicles **1**" whole, or the second part would stay English.
+    return english.includes(" · ") ? "([\\s\\S]+?)" : "((?:(?! · )[\\s\\S])+?)";
   }).join("");
   // Dev note: Repeated or skipped placeholders would scramble values, so those rows stay exact-match only.
   if (new Set(order).size !== order.length || order.some((value) => value >= order.length)) return null;

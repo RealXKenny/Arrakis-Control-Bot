@@ -1565,5 +1565,10 @@
   "{0} characters, counted by faction reputation · updated {1}": "Персонажей: {0}, по репутации у фракций · обновлено {1}",
   "{0} characters could not be read.": "Не удалось прочитать персонажей: {0}.",
   "The faction count is not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "Подсчёт фракций не настроен в этом боте (нужны `DASHBOARD_URL` и `DASHBOARD_API_TOKEN`).",
-  "The faction count is unavailable right now. Please try again shortly.": "Подсчёт фракций сейчас недоступен. Попробуйте чуть позже."
+  "The faction count is unavailable right now. Please try again shortly.": "Подсчёт фракций сейчас недоступен. Попробуйте чуть позже.",
+  "Frostbite stacks **{0}**": "Стаки обморожения **{0}**",
+  "{0}: level **{1}**, keystones **{2}/{3}**": "{0}: уровень **{1}**, ключевые навыки **{2}/{3}**",
+  "Research **{0} / {1}**": "Исследования **{0} / {1}**",
+  "Customizations unlocked **{0} / {1}**": "Открыто элементов внешнего вида **{0} / {1}**",
+  "Stored vehicles **{0}**": "Транспорт на хранении **{0}**"
 }
