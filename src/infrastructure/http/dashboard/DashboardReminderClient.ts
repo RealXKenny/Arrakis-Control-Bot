@@ -42,16 +42,29 @@ export interface DashboardReminder {
   url: string;
   upkeep?: DashboardUpkeepAlert;
   market?: DashboardMarketAlert;
+  /** Dashboard language each recipient picked (dashboard 2.0.24+), by Discord user id. */
+  locales?: Record<string, string>;
 }
 
 const KINDS = new Set<DashboardReminderKind>([
   "operation-reminder", "operation-changed", "operation-cancelled", "poll-opened", "poll-closed", "event-reminder", "upkeep-low", "market-price",
 ]);
 const SNOWFLAKE = /^\d{15,25}$/;
+const LOCALE = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$/;
 const MAX_RESPONSE_BYTES = 1_000_000;
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function parseLocales(value: unknown, recipients: readonly string[]): Record<string, string> | null {
+  if (!record(value)) return null;
+  const locales: Record<string, string> = {};
+  for (const id of recipients) {
+    const locale = value[id];
+    if (typeof locale === "string" && LOCALE.test(locale)) locales[id] = locale;
+  }
+  return Object.keys(locales).length ? locales : null;
 }
 
 function parseUpkeep(value: unknown): DashboardUpkeepAlert | null {
@@ -104,16 +117,19 @@ export function parseReminderFeed(value: unknown, origin: string): DashboardRemi
     // Market price alerts likewise: written from their values, and only ever sent to the member who set them.
     const market = entry.kind === "market-price" ? parseMarket(entry.market) : null;
     if (entry.kind === "market-price" && (!market || entry.delivery.mode !== "dm" || entry.recipients.length !== 1)) continue;
+    const recipients = [...new Set(entry.recipients as string[])];
+    const locales = parseLocales(entry.locales, recipients);
     items.push({
       id: entry.id,
       kind: entry.kind as DashboardReminderKind,
       delivery: { mode: entry.delivery.mode, channelId: entry.delivery.mode === "channel" ? channelId as string : null },
-      recipients: [...new Set(entry.recipients as string[])],
+      recipients,
       title: entry.title,
       text: entry.text,
       url: url.toString(),
       ...(upkeep ? { upkeep } : {}),
       ...(market ? { market } : {}),
+      ...(locales ? { locales } : {}),
     });
   }
   return items;

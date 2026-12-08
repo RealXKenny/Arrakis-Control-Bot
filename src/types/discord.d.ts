@@ -30,6 +30,8 @@ import type { ChatAvatars } from "../modules/chat/ChatAvatars";
 import type { ChatChannelCleanup } from "../modules/chat/ChatChannelCleanup";
 import type { GuideForumService } from "../modules/community/guides/GuideForumService";
 import type { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService";
+import type { MemberLanguages } from "../modules/community/language/MemberLanguages";
+import type { ModerationFeed } from "../modules/moderation/feed/ModerationFeed";
 
 import type { ReleaseTextTranslator } from "../modules/changelog/releaseTranslation";
 import type { AiMessageTranslator } from "../modules/community/translation/aiMessageTranslator";
@@ -68,6 +70,10 @@ declare module "discord.js" {
     /** Game guide forums (GUIDES_CHANNEL_ID and the other guide forum settings). */
     guideForums?: GuideForumService;
     dashboardReminders?: DashboardReminderService;
+    /** Each member's last Discord language, for DMs the bot sends on its own. */
+    memberLanguages?: MemberLanguages;
+    /** Sends Discord moderation actions to the dashboard's member timelines (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
+    moderationFeed?: ModerationFeed;
     messageArchive?: MessageArchiveService;
     voiceRooms?: VoiceService;
     chatBridge?: DiscordGameChatBridge;

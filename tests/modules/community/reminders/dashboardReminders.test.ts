@@ -1,6 +1,7 @@
 import type { Client } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 import { parseReminderFeed, type DashboardReminder } from "../../../../src/infrastructure/http/dashboard/DashboardReminderClient";
+import { MemberLanguages } from "../../../../src/modules/community/language/MemberLanguages";
 import { DashboardReminderService, formatDashboardReminder, formatMarketAlert, formatUpkeepAlert } from "../../../../src/modules/community/reminders/DashboardReminderService";
 
 const origin = "https://dash.example";
@@ -202,5 +203,38 @@ describe("dashboard reminder delivery", () => {
     const service = new DashboardReminderService(client, { fetchDue: vi.fn().mockRejectedValue(new Error("down")) }, storage(), { warn: vi.fn(), error });
     for (let index = 0; index < 5; index++) await service.run();
     expect(error).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("DMs in each member's language", () => {
+  it("prefers the dashboard language, then the member's Discord language, then the server's", async () => {
+    const { client, dm } = fakeClient();
+    (client as unknown as { guilds: unknown }).guilds = { cache: new Map([["900000000000000001", { preferredLocale: "fr" }]]) };
+    const languages = new MemberLanguages(null);
+    (client as unknown as { memberLanguages: unknown }).memberLanguages = languages;
+    const [alert] = parseReminderFeed({ ok: true, apiVersion: "1", items: [upkeepItem({})] }, origin);
+
+    languages.remember(member, "de");
+    await new DashboardReminderService(client, { fetchDue: () => Promise.resolve([alert]) }, storage(), { warn: vi.fn(), error: vi.fn() }).run();
+    expect(dm.mock.calls[0][0].content).toContain("Unterhalt knapp bei Home");
+
+    const [picked] = parseReminderFeed({ ok: true, apiVersion: "1", items: [{ ...upkeepItem({}, { id: "picked" }), locales: { [member]: "es", "999999999999999999": "de" } }] }, origin);
+    expect(picked.locales).toEqual({ [member]: "es" });
+    await new DashboardReminderService(client, { fetchDue: () => Promise.resolve([picked]) }, storage(), { warn: vi.fn(), error: vi.fn() }).run();
+    expect(dm.mock.calls[1][0].content).not.toContain("Unterhalt");
+    expect(dm.mock.calls[1][0].content).not.toContain("Upkeep is low");
+  });
+
+  it("remembers locales without writing unchanged ones again", async () => {
+    const save = vi.fn().mockResolvedValue(undefined);
+    const languages = new MemberLanguages({ initialize: vi.fn(), read: vi.fn().mockResolvedValue("pt-BR"), save });
+    languages.remember(member, "de");
+    languages.remember(member, "de");
+    languages.remember("not-a-user", "de");
+    languages.remember(member, "<script>");
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(await languages.languageFor(member)).toBe("de");
+    expect(await languages.languageFor("223456789012345678")).toBe("pt-BR");
+    expect(await languages.languageFor("323456789012345678", { dashboardLocale: "ja" })).toBe("ja");
   });
 });

@@ -20,6 +20,7 @@ import { getConfiguredStaffRoleIds, hasStaffRole } from "../../support/access/st
 import { truncateDiscordText } from "../../shared/discord/discordLimits";
 import { escapeDiscordText, publishTicketArchive } from "./ticketArchive";
 import { PANEL_COLORS } from "../../shared/discord/panelStyle";
+import { sendMemberDm } from "../../shared/discord/memberDm";
 
 const logger = createLogger("TICKETS");
 const MAX_TRANSCRIPT_MESSAGES = 10_000;
@@ -180,7 +181,7 @@ async function sendClosureDm(ticketChannel: TextChannel, ticket: TicketRecord, t
       .addTextDisplayComponents((text) => text.setContent("### How did we do?\nPlease leave a quick review. Your rating and comments help the staff team improve future support."))
       .addActionRowComponents((row) => row.setComponents(new ButtonBuilder().setCustomId(`ticket-review:${ticket.id}`).setLabel("Leave a Review").setEmoji("⭐").setStyle(ButtonStyle.Primary)));
 
-    await recipient.send({
+    await sendMemberDm(ticketChannel.client, recipient, {
       ...createV2Response([summary], [new AttachmentBuilder(Buffer.from(transcript, "utf8"), { name: `ticket-${ticket.id}-transcript.txt` })]),
       allowedMentions: { users: [] },
     });

@@ -1,7 +1,9 @@
 import type { Client } from "discord.js";
 import type { DashboardReminder } from "../../../infrastructure/http/dashboard/DashboardReminderClient";
 import { translate } from "../../../shared/i18n/botPhrases";
-import { resolveLanguage, type BotLanguage } from "../../../shared/i18n/languages";
+import type { BotLanguage } from "../../../shared/i18n/languages";
+import { memberLanguage } from "../../../shared/discord/memberDm";
+import { localizeMessagePayload } from "../../../support/i18n/localizePayload";
 import type { DashboardNoticeStorage } from "../../../infrastructure/database/reminders/DashboardNoticeRepository";
 
 const POLL_INTERVAL_MS = 60_000;
@@ -138,13 +140,6 @@ class DashboardReminderService {
     return sent;
   }
 
-  /** DMs carry no member locale, so they follow the community server's language. */
-  private serverLanguage(): BotLanguage {
-    const guildId = this.client.allowedGuildIds?.[0];
-    const guild = guildId ? this.client.guilds?.cache.get(guildId) : undefined;
-    return resolveLanguage(null, guild?.preferredLocale);
-  }
-
   private async deliver(item: DashboardReminder): Promise<boolean> {
     if (item.delivery.mode === "channel" && item.delivery.channelId) {
       try {
@@ -165,12 +160,14 @@ class DashboardReminderService {
     for (const userId of item.recipients) {
       try {
         const user = await this.client.users.fetch(userId);
+        // Each member's own language: picked on the dashboard, else their Discord language, else the server's.
+        const language = await memberLanguage(this.client, userId, item.locales?.[userId]);
         const content = item.kind === "upkeep-low"
-          ? formatUpkeepAlert(item, this.serverLanguage())
+          ? formatUpkeepAlert(item, language)
           : item.kind === "market-price"
-            ? formatMarketAlert(item, this.serverLanguage())
+            ? formatMarketAlert(item, language)
             : formatDashboardReminder(item);
-        await user.send({ content, allowedMentions: { parse: [] } });
+        await user.send(localizeMessagePayload(language, { content, allowedMentions: { parse: [] } }));
         delivered += 1;
       } catch {
         // Closed DMs are normal; the member can still check the dashboard.

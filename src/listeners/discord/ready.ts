@@ -1,6 +1,6 @@
 import { guildListLabel } from "../../shared/discord/logLabels";
 import { Events, Listener, container } from "@sapphire/framework";
-import { ActivityType } from "discord.js";
+import { ActivityType, PermissionFlagsBits } from "discord.js";
 
 import { startAuditLogForwarder } from "../../modules/audit/DiscordAuditLogForwarder";
 import { persistentPanelTasks } from "../../modules/administration/control/panelRefresh";
@@ -80,6 +80,10 @@ class Ready extends Listener<typeof Events.ClientReady> {
     client.giveaways?.start();
     client.guideForums?.start();
     client.dashboardReminders?.start();
+    if (client.moderationFeed) {
+      const missing = client.guilds.cache.filter((guild) => !guild.members.me?.permissions.has(PermissionFlagsBits.ViewAuditLog));
+      if (missing.size > 0) scopedLogger(this.container.logger, "MODERATION").warn(`Member histories on the dashboard need the View Audit Log permission, which the bot lacks in ${missing.map((guild) => guild.name).join(", ")}.`);
+    }
     const serverName = process.env.SERVER_NAME || DEFAULT_SERVER_NAME;
     const presenceStatuses = statuses(serverName);
 

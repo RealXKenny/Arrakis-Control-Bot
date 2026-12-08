@@ -6,6 +6,7 @@ import { withDeadline } from "../../../shared/async/withDeadline";
 import { InMemoryHoneypotStorage, type HoneypotStorage, type HoneypotOutcome, type HoneypotStats } from "../../../infrastructure/database/honeypot/HoneypotRepository";
 import { honeypotDm, honeypotLog, type LogKind } from "./honeypotCopy";
 import { scheduleHoneypotPanelRefresh } from "./honeypotPanel";
+import { sendMemberDm } from "../../../shared/discord/memberDm";
 
 const logger = createLogger("HONEYPOT");
 const MODERATION_PERMISSIONS = [PermissionFlagsBits.Administrator, PermissionFlagsBits.ManageGuild, PermissionFlagsBits.BanMembers, PermissionFlagsBits.KickMembers, PermissionFlagsBits.ModerateMembers];
@@ -164,7 +165,7 @@ class HoneypotService {
   private async sendDm(member: GuildMember, message: Message<true>, preview: boolean, notes: string[]): Promise<void> {
     const payload = honeypotDm(this.config, { guildName: message.guild.name, messageUrl: message.url, preview });
     try {
-      await withDeadline(member.send(payload), DM_DEADLINE_MS);
+      await withDeadline(sendMemberDm(this.client, member, payload), DM_DEADLINE_MS);
     } catch (error: unknown) {
       logger.debug(`Honeypot DM was not delivered: ${describe(error)}`);
       if (!preview) notes.push("Could not DM them (DMs closed or too slow).");
