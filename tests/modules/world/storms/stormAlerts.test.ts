@@ -3,11 +3,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildStormAlertContent, buildStormPanel, createStormAnnouncer, readStormAlertConfig, safeStormAlertConfig, sendStormAlertIfDue, STORM_ALERT_TOGGLE_ID } from "../../../../src/modules/world/storms/stormAnnouncement";
 import { toggleStormAlertRole } from "../../../../src/modules/world/storms/stormAlertToggle";
 import { createPanelStorage } from "../../../helpers/panelStorage";
+import { timelineFromWipe } from "../../../../src/modules/world/storms/stormTimeline";
 
 const roleId = "223456789012345678";
 const channelId = "123456789012345678";
 const end = Date.parse("2026-09-15T11:00:00Z");
-const start = end - 24 * 60 * 60 * 1000;
+const start = end - (9 * 60 + 61) * 60 * 1000;
 const config = { roleId, minutes: 60, leads: [60] };
 afterEach(() => vi.unstubAllEnvs());
 
@@ -59,7 +60,7 @@ describe("storm alert pings", () => {
     expect(await sendStormAlertIfDue(client, channel as never, config, { start, end }, start - 29 * 60_000)).toBe(false);
     expect(await sendStormAlertIfDue(client, channel as never, config, { start, end }, start)).toBe(false);
     expect(send).toHaveBeenCalledOnce();
-    expect(send).toHaveBeenCalledWith(expect.objectContaining({ content: buildStormAlertContent(roleId, start, 60), allowedMentions: { parse: [], roles: [roleId] } }));
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ content: buildStormAlertContent(roleId, start, 60, end), allowedMentions: { parse: [], roles: [roleId] } }));
     expect(JSON.stringify(send.mock.calls[0]![0].components)).toContain("translate-post");
   });
 
@@ -70,12 +71,12 @@ describe("storm alert pings", () => {
     await sendStormAlertIfDue(client, channel as never, twoStage, { start, end }, start - 40 * 60_000);
     await sendStormAlertIfDue(client, channel as never, twoStage, { start, end }, start - 9 * 60_000);
     await sendStormAlertIfDue(client, channel as never, twoStage, { start, end }, start - 5 * 60_000);
-    expect(send.mock.calls.map(([payload]) => (payload as { content: string }).content)).toEqual([buildStormAlertContent(roleId, start, 60), buildStormAlertContent(roleId, start, 10)]);
-    expect([...history.values()].map((message) => message.content)).toEqual([buildStormAlertContent(roleId, start, 10)]);
+    expect(send.mock.calls.map(([payload]) => (payload as { content: string }).content)).toEqual([buildStormAlertContent(roleId, start, 60, end), buildStormAlertContent(roleId, start, 10, end)]);
+    expect([...history.values()].map((message) => message.content)).toEqual([buildStormAlertContent(roleId, start, 10, end)]);
     const late = fakeChannel();
     await sendStormAlertIfDue(client, late.channel as never, twoStage, { start, end }, start - 5 * 60_000);
     expect(late.send).toHaveBeenCalledOnce();
-    expect(late.send.mock.calls[0][0]).toMatchObject({ content: buildStormAlertContent(roleId, start, 10) });
+    expect(late.send.mock.calls[0][0]).toMatchObject({ content: buildStormAlertContent(roleId, start, 10, end) });
   });
 
   it("removes its previous alert when the next storm is pinged, and leaves other messages alone", async () => {
@@ -85,13 +86,13 @@ describe("storm alert pings", () => {
     history.set("human", human);
     const week = 7 * 86_400_000;
     await sendStormAlertIfDue(client, channel as never, config, { start: start + week, end: end + week }, start + week - 10 * 60_000);
-    expect([...history.values()].filter((message) => message.author.id === "bot").map((message) => message.content)).toEqual([buildStormAlertContent(roleId, start + week, 60)]);
+    expect([...history.values()].filter((message) => message.author.id === "bot").map((message) => message.content)).toEqual([buildStormAlertContent(roleId, start + week, 60, end + week)]);
     expect(human.delete).not.toHaveBeenCalled();
   });
 
   it("adds the alert button to the panel only when alerts are on", () => {
-    expect(JSON.stringify(buildStormPanel(start, end, start - 1).components)).not.toContain(STORM_ALERT_TOGGLE_ID);
-    expect(JSON.stringify(buildStormPanel(start, end, start - 1, roleId).components)).toContain(STORM_ALERT_TOGGLE_ID);
+    expect(JSON.stringify(buildStormPanel(timelineFromWipe(end, "console", start), start - 1).components)).not.toContain(STORM_ALERT_TOGGLE_ID);
+    expect(JSON.stringify(buildStormPanel(timelineFromWipe(end, "console", start), start - 1, roleId).components)).toContain(STORM_ALERT_TOGGLE_ID);
   });
 
   it("posts the panel and the alert from the announcer", async () => {
@@ -101,7 +102,7 @@ describe("storm alert pings", () => {
     await createStormAnnouncer(announcerClient, channelId, false, config)(start - 5 * 60_000);
     expect(send).toHaveBeenCalledTimes(2);
     expect(JSON.stringify(send.mock.calls[0])).toContain(STORM_ALERT_TOGGLE_ID);
-    expect(send.mock.calls[1][0]).toMatchObject({ content: buildStormAlertContent(roleId, start, 60) });
+    expect(send.mock.calls[1][0]).toMatchObject({ content: buildStormAlertContent(roleId, start, 60, end) });
   });
 });
 

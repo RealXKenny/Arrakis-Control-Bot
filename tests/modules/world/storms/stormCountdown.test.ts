@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { timelineFromWipe } from "../../../../src/modules/world/storms/stormTimeline";
 import { readStormCountdownChannelId, shortDuration, stormCountdownName } from "../../../../src/modules/world/storms/stormCountdown";
 
 const HOUR = 3_600_000;
@@ -20,11 +21,15 @@ describe("storm countdown channel", () => {
   });
 
   it("names the channel for the storm window, in the server's language", () => {
-    const window = { start: 10 * HOUR, end: 34 * HOUR };
-    expect(stormCountdownName(window, 0)).toBe("🌪️ Storm in 10h");
-    expect(stormCountdownName(window, 12 * HOUR)).toBe("🌪️ Storm now, clears in 22h");
-    expect(stormCountdownName(window, 40 * HOUR)).toBe("🌪️ Storm: waiting for schedule");
-    expect(stormCountdownName(window, 0, "de")).not.toBe("🌪️ Storm in 10h");
-    expect(stormCountdownName(window, 0, "de")).toContain("10h");
+    const wipe = Date.parse("2026-12-15T10:00:00Z");
+    const timeline = timelineFromWipe(wipe, "console", wipe - 30 * HOUR);
+    const buildUp = timeline.buildUpAt;
+    expect(stormCountdownName(timeline, buildUp - 10 * HOUR)).toBe("🌪️ Storm in 10h");
+    expect(stormCountdownName(timeline, wipe - 6 * HOUR)).toBe("🌪️ Storm now, wipe in 6h");
+    expect(stormCountdownName(timeline, wipe + HOUR)).toBe("🌪️ Storm: waiting for schedule");
+    const after = timelineFromWipe(wipe + 7 * 24 * HOUR, "console", wipe + HOUR);
+    expect(stormCountdownName(after, wipe + HOUR)).toBe("🌪️ Deep Desert reset");
+    expect(stormCountdownName(timeline, buildUp - 10 * HOUR, "de")).toBe("🌪️ Sturm in 10h");
+    expect(stormCountdownName(timeline, wipe - 6 * HOUR, "de")).toBe("🌪️ Sturm jetzt, Löschung in 6h");
   });
 });

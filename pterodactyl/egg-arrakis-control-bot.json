@@ -319,6 +319,16 @@
       "field_type": "text"
     },
     {
+      "name": "Storm Fallback Schedule",
+      "description": "Optional bot setting (STORM_FALLBACK_SCHEDULE). See .env.example in the repository.",
+      "env_variable": "STORM_FALLBACK_SCHEDULE",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Leaderboard Solaris Channel ID",
       "description": "Optional channel for the live Solari leaderboard post (weekly race and all-time top 10), edited when the standings change. Empty turns it off.",
       "env_variable": "LEADERBOARD_SOLARIS_CHANNEL_ID",

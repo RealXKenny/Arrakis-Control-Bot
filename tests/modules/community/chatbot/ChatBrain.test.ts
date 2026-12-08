@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { buildFaqPanel } from "../../../../src/modules/community/faq/faqPanel";
 import { ChatBrain, type ChatInput, type ChatSkills } from "../../../../src/modules/community/chatbot/ChatBrain";
-import { ChatKnowledge, commandEntries, faqEntries, taughtEntry } from "../../../../src/modules/community/chatbot/chatbotKnowledge";
+import { ChatKnowledge, commandEntries, faqEntries, joinNumbered, taughtEntry } from "../../../../src/modules/community/chatbot/chatbotKnowledge";
+import { gameWikiEntries, wikiPages } from "../../../../src/modules/community/chatbot/gameWikiSnapshot";
 import { duneAwakeningEntries } from "../../../../src/modules/community/chatbot/duneAwakeningKnowledge";
+import { timelineFromWipe } from "../../../../src/modules/world/storms/stormTimeline";
 
 const NOW = Date.UTC(2026, 10, 27, 18, 0, 0);
 const USER = "300000000000000003";
@@ -76,12 +78,20 @@ describe("ChatBrain", () => {
     expect(reply.content).toBe("I couldn't reach that information right now. Try again in a minute.");
   });
 
-  it("describes the storm window with Discord timestamps", async () => {
-    const start = NOW + 3_600_000;
-    const reply = await brain({ storm: () => Promise.resolve({ start, end: start + 86_400_000 }) }).reply(input("storm?"));
-    expect(reply.content).toContain(`<t:${start / 1_000}:R>`);
-    const active = await brain({ storm: () => Promise.resolve({ start: NOW - 1_000, end: NOW + 60_000 }) }).reply(input("storm?"));
+  it("describes the storm stages with Discord timestamps", async () => {
+    const H = 3_600_000;
+    const timeline = (wipeAt: number, source: "console" | "schedule" = "console") => timelineFromWipe(wipeAt, source, NOW);
+    const calm = timeline(NOW + 48 * H);
+    const reply = await brain({ storm: () => Promise.resolve(calm) }).reply(input("storm?"));
+    expect(reply.content).toContain(`<t:${calm.warningAt / 1_000}:R>`);
+    expect(reply.content).toContain("wipes the Deep Desert");
+    const warning = await brain({ storm: () => Promise.resolve(timeline(NOW + 12 * H)) }).reply(input("storm?"));
+    expect(warning.content).toContain("Storm warning");
+    const active = await brain({ storm: () => Promise.resolve(timeline(NOW + H, "schedule")) }).reply(input("storm?"));
     expect(active.content).toContain("raging right now");
+    expect(active.content).toContain("weekly reset schedule");
+    const after = await brain({ storm: () => Promise.resolve(timeline(NOW + 7 * 24 * H - H)) }).reply(input("storm?"));
+    expect(after.content).toContain("Deep Desert was reset");
   });
 
   it("does math, dice and time without any outside service", async () => {
@@ -283,5 +293,45 @@ describe("ChatBrain grounding its model in sources", () => {
     const research = vi.fn(() => Promise.resolve([]));
     await brain({ think: () => Promise.resolve("Hey!"), research }).reply(input("thanks so much for helping me today friend"));
     expect(research).not.toHaveBeenCalled();
+  });
+});
+
+describe("ChatBrain game release questions", () => {
+  it("knows when each chapter and update came out, telling Chapter 2 from Chapter 3", async () => {
+    expect(joinNumbered("When was Chapter two out? Update 1.2!")).toBe("When was chapter2 out? update1x2!");
+    const chapter2 = await brain().reply(input("Arrakis, when was Chapter 2 for Dune: Awakening released?", { source: "game" }));
+    expect(chapter2.usedEntryId).toBe("game:chapter-2");
+    expect(chapter2.content).toContain("11 September 2025");
+    expect((await brain().reply(input("when did chapter 3 come out?"))).usedEntryId).toBe("game:chapter-3");
+    expect((await brain().reply(input("when did dune awakening release?"))).content).toContain("10 June 2025");
+  });
+
+  it("never tells players to check the wiki themselves", async () => {
+    const think = vi.fn(() => Promise.resolve("ok"));
+    const research = vi.fn(() => Promise.resolve([{ title: "Spice", summary: "Spice is harvested from spice blows across the desert.", url: "https://example.test/s", source: "Dune: Awakening Wiki" }]));
+    await brain({ think, research }).reply(input("how many spice blows spawn per hour in the hagga basin?", { source: "game" }));
+    const system = (think.mock.calls[0] as unknown as [{ system: string }])[0].system;
+    expect(system).toContain("never tell anyone to check the wiki");
+    expect(system).not.toMatch(/suggest the game wiki/);
+  });
+});
+
+describe("Game wiki snapshot", () => {
+  it("reads only well-formed pages and answers from them when asked, but never unasked", async () => {
+    expect(wikiPages({ pages: [{ title: "Sietch", text: "A sietch is a Fremen community hidden in the rocks." }, { title: 5 }, { title: "Short", text: "tiny" }, { title: "Sietch", text: "duplicate page text that is long enough" }] })).toEqual([{ title: "Sietch", text: "A sietch is a Fremen community hidden in the rocks." }]);
+    expect(wikiPages(null)).toEqual([]);
+    expect(gameWikiEntries("/nonexistent/awakening-wiki.json")).toEqual([]);
+
+    const entries = [{ id: "wiki:Mysa Tarill", source: "wiki" as const, title: "Mysa Tarill", answer: "Mysa Tarill is a location in the Hagga Basin where players find old research stations.", keywords: "dune awakening" }];
+    const local = new ChatKnowledge(entries);
+    const wikiBrain = new ChatBrain(() => local, { botInfo: () => ({ version: "2.0.23", uptimeMs: 1, pingMs: null }) }, () => NOW);
+    expect((await wikiBrain.reply(input("what is mysa tarill?"))).content).toContain("old research stations");
+    expect(await wikiBrain.autoReply(input("what is mysa tarill?"), 0.2)).toBeNull();
+  });
+
+  it("ships a snapshot with well over 150 game wiki pages", () => {
+    const entries = gameWikiEntries();
+    expect(entries.length).toBeGreaterThan(150);
+    expect(entries.some((entry) => entry.title === "Update 1.2")).toBe(true);
   });
 });

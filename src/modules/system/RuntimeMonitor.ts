@@ -196,4 +196,4 @@ async function writeHealthFile(path: string, snapshot: RuntimeSnapshot): Promise
 }
 
 export { formatSnapshot, RuntimeMonitor, snapshotWarnings };
-export type { RuntimeProbes };
+export type { RuntimeProbes, RuntimeSnapshot };

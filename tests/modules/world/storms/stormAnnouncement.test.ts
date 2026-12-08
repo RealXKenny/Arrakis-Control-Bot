@@ -1,11 +1,14 @@
 import { createPanelStorage } from "../../../helpers/panelStorage";
 import { Collection, type Client, type MessageCreateOptions } from "discord.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildStormPanel, createStormAnnouncer, parseCoriolisEnd, readStormChannelId, stormWindowFromEnd } from "../../../../src/modules/world/storms/stormAnnouncement";
+import { buildStormPanel, createStormAnnouncer, loadStormTimeline, parseCoriolisEnd, readStormChannelId, stormWindowFromEnd } from "../../../../src/modules/world/storms/stormAnnouncement";
+import { timelineFromWipe } from "../../../../src/modules/world/storms/stormTimeline";
 
 const channelId = "123456789012345678";
 const end = Date.parse("2026-09-15T11:00:00Z");
-const start = end - 24 * 60 * 60 * 1000;
+// The storm builds up 9 hours and peaks about an hour before the wipe at the cycle boundary.
+const start = end - (9 * 60 + 61) * 60 * 1000;
+const timeline = timelineFromWipe(end, "console", start - 1);
 afterEach(() => vi.unstubAllEnvs());
 
 function setup(apiEnd = end) {
@@ -25,7 +28,7 @@ function setup(apiEnd = end) {
 }
 
 describe("API-backed Coriolis storm announcements", () => {
-  it("calculates the start exactly 24 hours before the API end", () => {
+  it("starts the storm window at the build-up, 10 hours 1 minute before the API cycle boundary", () => {
     expect(stormWindowFromEnd(end)).toEqual({ start, end });
     expect(parseCoriolisEnd({ coriolisNextCycleAt: new Date(end).toISOString() })).toBe(end);
     expect(parseCoriolisEnd({ coriolisNextCycleAt: end / 1000 })).toBe(end);
@@ -40,11 +43,14 @@ describe("API-backed Coriolis storm announcements", () => {
   });
 
   it("includes the live API window, banner, and countdowns", () => {
-    const panel = buildStormPanel(start, end, start - 1);
+    const panel = buildStormPanel(timeline, start - 1);
     const json = JSON.stringify(panel.components);
     expect(json).toContain("attachment://coriolis-storm.png");
-    expect(json).toContain(`<t:${start / 1000}:F>`);
+    expect(json).toContain(`<t:${start / 1000}:f>`);
     expect(json).toContain(`<t:${end / 1000}:F>`);
+    expect(json).toContain("Storm stages");
+    expect(json).toContain("What stays safe");
+    expect(json).toContain("Times from this server's Console.");
     expect(json).not.toContain("API cycle end");
     expect(json).not.toContain("Live Console schedule");
     expect(json).not.toContain("Coriolis end");
@@ -60,7 +66,7 @@ describe("API-backed Coriolis storm announcements", () => {
     expect(send).toHaveBeenCalledTimes(1);
   });
 
-  it("restores a missing panel during the cycle and stops after it ends", async () => {
+  it("restores a missing panel during the cycle", async () => {
     const { client, history, send } = setup();
     const announce = createStormAnnouncer(client, channelId);
     await announce(start);
@@ -68,8 +74,20 @@ describe("API-backed Coriolis storm announcements", () => {
     history.clear();
     await announce(start + 60_000);
     expect(send).toHaveBeenCalledTimes(2);
-    await announce(end);
-    expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it("falls back to the weekly schedule when the Console has no cycle or can't be reached", async () => {
+    const now = Date.parse("2026-12-08T08:00:00Z");
+    const offline = { duneApi: { call: vi.fn().mockRejectedValue(new Error("offline")) } } as unknown as Client;
+    const fallback = await loadStormTimeline(offline, now);
+    expect(fallback.source).toBe("schedule");
+    expect(new Date(fallback.wipeAt).toISOString()).toBe("2026-12-08T10:00:00.000Z");
+    const stale = { duneApi: { call: vi.fn().mockResolvedValue({ coriolisNextCycleAt: new Date(now - 60_000).toISOString() }) } } as unknown as Client;
+    expect((await loadStormTimeline(stale, now)).source).toBe("schedule");
+    vi.stubEnv("STORM_FALLBACK_SCHEDULE", "off");
+    await expect(loadStormTimeline(offline, now)).rejects.toThrow("offline");
+    const live = { duneApi: { call: vi.fn().mockResolvedValue({ coriolisNextCycleAt: new Date(end).toISOString() }) } } as unknown as Client;
+    expect(await loadStormTimeline(live, start)).toMatchObject({ source: "console", wipeAt: end, buildUpAt: start });
   });
 
   it("recognizes its own prior panel after restart", async () => {
@@ -80,11 +98,9 @@ describe("API-backed Coriolis storm announcements", () => {
     expect(edit).toHaveBeenCalledOnce();
   });
 
-  it("retries API, history, and send failures", async () => {
-    const { client, call, fetchHistory, send } = setup();
+  it("retries history and send failures", async () => {
+    const { client, fetchHistory, send } = setup();
     const announce = createStormAnnouncer(client, channelId);
-    call.mockRejectedValueOnce(new Error("api unavailable"));
-    await expect(announce(start - 60_000)).rejects.toThrow("api unavailable");
     fetchHistory.mockRejectedValueOnce(new Error("history unavailable"));
     await expect(announce(start - 60_000)).rejects.toThrow("history unavailable");
     send.mockRejectedValueOnce(new Error("send unavailable"));
@@ -97,12 +113,15 @@ describe("API-backed Coriolis storm announcements", () => {
     const { client, call, send, edit } = setup();
     const announce = createStormAnnouncer(client, channelId);
     await announce(start - 1);
+    expect(JSON.stringify(send.mock.lastCall)).toContain("Storm warning: leave the Deep Desert");
     await announce(start);
-    expect(JSON.stringify(edit.mock.lastCall)).toContain("Storm underway");
-    await announce(end);
-    expect(JSON.stringify(edit.mock.lastCall)).toContain("Awaiting the next cycle");
+    expect(JSON.stringify(edit.mock.lastCall)).toContain("Storm building up");
+    await announce(end - 30 * 60_000);
+    expect(JSON.stringify(edit.mock.lastCall)).toContain("Storm peak");
     call.mockResolvedValue({ coriolisNextCycleAt: end + 7 * 86400000 });
     await announce(end + 1);
+    expect(JSON.stringify(edit.mock.lastCall)).toContain("Deep Desert reset: new layout");
+    await announce(end + 7 * 3_600_000);
     expect(JSON.stringify(edit.mock.lastCall)).toContain("Next storm approaching");
     expect(send).toHaveBeenCalledOnce();
   });
@@ -111,7 +130,7 @@ describe("API-backed Coriolis storm announcements", () => {
     const { client, history, send, edit } = setup();
     const remove = vi.fn();
     const unrelated = vi.fn();
-    const old = { id: "old", createdTimestamp: start, author: { id: "bot" }, components: buildStormPanel(start, end).components, edit, delete: vi.fn() };
+    const old = { id: "old", createdTimestamp: start, author: { id: "bot" }, components: buildStormPanel(timeline).components, edit, delete: vi.fn() };
     history.set("new", { ...old, id: "new", delete: remove });
     history.set("human", { ...old, id: "human", author: { id: "human" }, delete: unrelated });
     history.set("old", old);

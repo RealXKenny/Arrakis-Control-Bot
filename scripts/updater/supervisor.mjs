@@ -54,12 +54,17 @@ function colourEnabled(env = process.env) {
   return Boolean(process.stdout.isTTY || env.P_SERVER_UUID?.trim());
 }
 
-/** Control characters become spaces, so a message can never forge lines or terminal escapes. */
+/**
+ * Control characters become spaces, so a message can never forge lines or terminal escapes. The trailing newline strip
+ * changes nothing (newlines are already spaces by then); it is the form CodeQL's log-injection check recognises.
+ */
 function printable(message) {
   return Array.from(String(message), (character) => {
     const code = character.charCodeAt(0);
     return code < 32 || (code >= 127 && code < 160) ? ' ' : character;
-  }).join('');
+  })
+    .join('')
+    .replace(/\n/g, '');
 }
 
 /** One line in the Arrakis console style: `date time  ● LEVEL UPDATES      │ message`. */

@@ -7,6 +7,7 @@ import { evaluateExpression, formatNumber } from "./chatbotMath";
 import { moodLabel, type FeelingEvent } from "./chatbotMood";
 import { EIGHT_BALL, HURT_REPLIES, LIFTED, MOOD_LINES, SMALL_TALK, UNKNOWN, WARM_GREETINGS, fill, pick, seededRandom } from "./chatbotPhrases";
 import type { SmallTalk } from "./chatbotIntents";
+import { stormStage, type StormTimeline } from "../../world/storms/stormTimeline";
 
 /**
  * The homemade chatbot. It reads the message with simple rules, answers live questions through
@@ -26,7 +27,7 @@ interface ChatSkills {
   level?(userId: string): Promise<LevelInfo | null>;
   levelTop?(): Promise<{ userId: string; level: number; xp: number }[]>;
   solariTop?(): Promise<{ name: string; balance: string }[]>;
-  storm?(): Promise<{ start: number; end: number }>;
+  storm?(): Promise<StormTimeline>;
   serverStatus?(): Promise<{ overall: string; population: string; region: string }>;
   changelog?(): Promise<{ version: string; highlights: string[] } | null>;
   items?(query: string): { name: string; id: string; detail?: string }[];
@@ -105,7 +106,7 @@ const MEMORY_TTL_MS = 10 * 60_000;
 const STRONG_MATCH = 0.6;
 /** Exchanges kept for the language model. */
 const HISTORY_TURNS = 4;
-const SOURCE_LABEL: Readonly<Record<KnowledgeEntry["source"], string>> = Object.freeze({ faq: "[Server FAQ]", taught: "[Staff answer]", game: "[Dune: Awakening game facts]", learned: "[Member answer]", command: "[Bot command]" });
+const SOURCE_LABEL: Readonly<Record<KnowledgeEntry["source"], string>> = Object.freeze({ faq: "[Server FAQ]", taught: "[Staff answer]", game: "[Dune: Awakening game facts]", wiki: "[Dune: Awakening wiki]", learned: "[Member answer]", command: "[Bot command]" });
 const MOOD_WORDS: Readonly<Record<ReturnType<typeof moodLabel>, string>> = Object.freeze({ thrilled: "cheerful and upbeat", happy: "happy", content: "relaxed", meh: "a bit flat", down: "a bit low", hurt: "hurt and quiet" });
 const FEELINGS: Partial<Record<SmallTalk, FeelingEvent>> = Object.freeze({ compliment: "compliment", thanks: "thanks", greeting: "greeting", insult: "insult", farewell: "farewell" });
 
@@ -191,6 +192,8 @@ class ChatBrain {
       return found ? { content: formatWeb(found), memory: { lastKind: "webSearch", at } } : null;
     }
     if (!best || best.score < threshold) return null;
+    // Wiki pages are long and many: they help when someone asks the bot, but are too loose to answer unasked.
+    if (best.entry.source === "wiki") return null;
     // A close second means the question is ambiguous; better to stay quiet.
     const second = matches[1];
     if (second && second.entry.answer !== best.entry.answer && best.score - second.score < 0.05 && best.score < 0.9) return null;
@@ -278,7 +281,7 @@ class ChatBrain {
     const system = [
       `You are Arrakis Control, the friendly Discord bot of the ${input.serverName} community for the game Dune: Awakening. You are chatting with ${input.displayName}${input.source === "game" ? " inside the game's chat" : ""}.${warmth}`,
       "Dune: Awakening is Funcom's open-world survival MMO set on the desert planet Arrakis from Frank Herbert's Dune. Unless a question is clearly about something else, it is about this game: ornithopters, sandbikes, buggies, spice, sandworms, stillsuits, shields, Solari, the Hagga Basin, the Deep Desert and so on are the game's (and Dune's) things. Never say they come from Star Wars or any other franchise.",
-      "For game questions, trust notes marked Dune: Awakening over everything else. If the notes don't cover a game question, say you're not sure and suggest the game wiki instead of inventing details.",
+      "For game questions, trust notes marked Dune: Awakening over everything else. You are the one who looks things up: never tell anyone to check the wiki, a website, Google or anywhere else, and never ask them to search for you. If the notes really don't cover a game question, say in one short sentence that you couldn't find that detail, without inventing it.",
       `Your mood right now is ${mood} (${MOOD_WORDS[mood]}); let it colour your tone a little, but always be kind and helpful and never rude.`,
       "Reply like a person in a chat: short and natural, one to three sentences, under 80 words, plain Discord markdown, no headings, no lists unless asked.",
       "Your own knowledge is out of date. The notes below were looked up just now, so trust them over your memory: when they contain the answer (a date, a name, a number), give it plainly and don't say you couldn't find it. A date after today means it is upcoming or scheduled.",
@@ -392,14 +395,19 @@ class ChatBrain {
 
   private async storm(): Promise<string> {
     if (!this.skills.storm) return "I can't see the storm schedule right now.";
-    const { start, end } = await this.skills.storm();
+    const timeline = await this.skills.storm();
     const now = this.now();
-    const s = Math.floor(start / 1_000);
-    const e = Math.floor(end / 1_000);
-    if (now < start) return `The next Coriolis storm starts <t:${s}:R> (<t:${s}:f>) and lasts until <t:${e}:f>.`;
-    if (now < end) return `A Coriolis storm is raging right now. It ends <t:${e}:R> (<t:${e}:f>).`;
-    return "The last Coriolis storm has passed. The next schedule will show up once the server publishes it.";
+    const t = (ms: number): number => Math.floor(ms / 1_000);
+    const [w, b, wipe] = [t(timeline.warningAt), t(timeline.buildUpAt), t(timeline.wipeAt)];
+    const source = timeline.source === "schedule" ? "\n-# The server hasn't reported its next cycle, so this is the weekly reset schedule." : "";
+    switch (stormStage(timeline, now)) {
+      case "postStorm": return `The Deep Desert was reset <t:${t(timeline.lastWipeAt ?? timeline.wipeAt)}:R>: new spice fields, resource nodes and outposts are out. The next storm warning comes <t:${w}:R>.${source}`;
+      case "calm": return `The next Coriolis storm warning comes <t:${w}:R> (<t:${w}:f>). The storm builds up from <t:${b}:f> and wipes the Deep Desert at <t:${wipe}:f>.${source}`;
+      case "warning": return `Storm warning: the Coriolis storm starts building <t:${b}:R> and wipes the Deep Desert <t:${wipe}:R> (<t:${wipe}:f>). Get your vehicles and loot out now.${source}`;
+      default: return `A Coriolis storm is raging right now. The Deep Desert is wiped <t:${wipe}:R> (<t:${wipe}:f>); leave at least an hour or two before that.${source}`;
+    }
   }
+
 
   private async serverStatus(): Promise<string> {
     if (!this.skills.serverStatus) return "I can't check the game server from here.";
@@ -435,6 +443,8 @@ function formatAnswer(match: KnowledgeMatch, say: (template: string) => string):
   if (entry.source === "faq") return `**${entry.title}**\n${entry.answer}`;
   // Learned answers are members' own words: shown as said, never filled in.
   if (entry.source === "learned") return entry.answer;
+  // Wiki snapshot text is never a template.
+  if (entry.source === "wiki") return entry.answer;
   return say(entry.answer);
 }
 

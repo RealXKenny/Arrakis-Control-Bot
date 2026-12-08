@@ -10,12 +10,13 @@ import { HELP_CATEGORIES } from "../../help/helpCatalog";
 import { levelForXp, xpForLevel } from "../leveling/levelProgress";
 import { searchCatalog } from "../../players/administration/gameCatalogs";
 import { formatSolari, getSolariSnapshot } from "../../players/leaderboard/solariLeaderboard";
-import { parseCoriolisEnd, stormWindowFromEnd } from "../../world/storms/stormAnnouncement";
+import { loadStormTimeline } from "../../world/storms/stormAnnouncement";
 import { ChatBrain, type ChatMemory, type ChatSkills } from "./ChatBrain";
 import { parseReminderRequest } from "../reminders/reminderTime";
 import { ReminderLimitError } from "../reminders/ReminderService";
 import { ChatKnowledge, commandEntries, faqEntries, learnedEntry, taughtEntry, type KnowledgeEntry } from "./chatbotKnowledge";
 import { duneAwakeningEntries } from "./duneAwakeningKnowledge";
+import { gameWikiEntries } from "./gameWikiSnapshot";
 import { isQuestion, learnableAnswer, learnableQuestion } from "./chatbotLearning";
 import type { WebLookupClient } from "../../../infrastructure/http/web/WebLookupClient";
 import type { WebDataClient } from "../../../infrastructure/http/web/WebDataClient";
@@ -102,7 +103,7 @@ class ChatbotService {
 
   /** FAQ and command entries, built on first use so every command piece is loaded by then. */
   private get base(): readonly KnowledgeEntry[] {
-    this.baseEntries ??= Object.freeze([...faqEntries(buildFaqPanel()), ...duneAwakeningEntries(), ...commandEntries(helpCommands(this.client))]);
+    this.baseEntries ??= Object.freeze([...faqEntries(buildFaqPanel()), ...duneAwakeningEntries(), ...gameWikiEntries(), ...commandEntries(helpCommands(this.client))]);
     return this.baseEntries;
   }
 
@@ -494,7 +495,7 @@ class ChatbotService {
       } : undefined,
       levelTop: leveling ? async () => (await leveling.leaderboard(guildId, 5)).map((profile) => ({ userId: profile.userId, level: levelForXp(profile.xp), xp: profile.xp })) : undefined,
       solariTop: client.duneApi ? async () => (await getSolariSnapshot(client.duneApi)).entries.slice(0, 5).map((entry) => ({ name: entry.name, balance: formatSolari(entry.balance) })) : undefined,
-      storm: client.duneApi ? async () => stormWindowFromEnd(parseCoriolisEnd(await client.duneApi.call("GET", "/api/map/markers", { query: { static: 0 }, cacheTtlMs: 60_000 }))) : undefined,
+      storm: client.duneApi ? () => loadStormTimeline(client, Date.now(), 60_000) : undefined,
       serverStatus: client.duneApi ? async () => parseStatus(await client.duneApi.call("GET", "/api/server/status", { cacheTtlMs: 15_000 })) : undefined,
       changelog: client.dashboardChangelog ? async () => {
         const snapshot = await client.dashboardChangelog!.getReleases();

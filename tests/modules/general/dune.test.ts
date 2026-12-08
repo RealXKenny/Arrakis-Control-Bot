@@ -28,6 +28,6 @@ describe("/dune", () => {
     expect(reply.mock.calls[1]![0].flags & 64).toBe(64);
     const respond = vi.fn().mockResolvedValue(undefined);
     await autocomplete({ options: { getFocused: () => "storm" }, respond } as never);
-    expect(respond.mock.calls[0]![0]).toEqual([{ name: "Coriolis storm", value: "coriolis-storm" }]);
+    expect(respond.mock.calls[0]![0]).toEqual([{ name: "Coriolis storm", value: "coriolis-storm" }, { name: "What the Coriolis storm wipes", value: "coriolis-wipe" }]);
   });
 });

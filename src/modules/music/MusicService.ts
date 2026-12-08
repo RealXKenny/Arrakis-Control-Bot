@@ -114,6 +114,11 @@ export class MusicService {
     }, 5_000);
   }
 
+  /** True when a Lavalink node is connected, for the dashboard's Service status. */
+  public nodeAvailable(): boolean {
+    return this.backend.available();
+  }
+
   public initialize(): Promise<void> {
     if (!this.initialization) this.initialization = (async () => {
       await this.storage.initialize();

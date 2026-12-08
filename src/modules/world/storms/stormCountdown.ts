@@ -4,11 +4,12 @@ import { createLogger } from "../../../client/logger";
 import { translate } from "../../../shared/i18n/botPhrases";
 import { resolveLanguage, type BotLanguage } from "../../../shared/i18n/languages";
 import { isPrimaryShard } from "../../../shared/process/shardIdentity";
-import { parseCoriolisEnd, stormWindowFromEnd } from "./stormAnnouncement";
+import { loadStormTimeline } from "./stormAnnouncement";
+import { stormStage, type StormTimeline } from "./stormTimeline";
 
 /**
  * Optional storm countdown in a channel name (`STORM_COUNTDOWN_CHANNEL_ID`, usually a locked voice channel at the top
- * of the server), such as "🌪️ Storm in 2d 4h", so everyone sees the next Coriolis storm in the channel list. Discord
+ * of the server), such as "🌪️ Storm in 2d 4h" or "🌪️ Storm now, wipe in 6h", so everyone sees the next Coriolis storm in the channel list. Discord
  * lets a bot rename a channel only twice every 10 minutes, so the name is checked every 10 minutes and only changed
  * when the text is different. The name follows the server's language (Server Settings → Community → Server Primary
  * Language).
@@ -38,10 +39,15 @@ function shortDuration(ms: number): string {
   return `${Math.round(total / MINUTE)}m`;
 }
 
-/** The channel name for the storm window at `now`, in `language`. Kept under Discord's 100-character limit. */
-function stormCountdownName(window: { start: number; end: number }, now: number, language: BotLanguage = "en"): string {
-  if (now < window.start) return `🌪️ ${translate(language, `Storm in ${shortDuration(window.start - now)}`)}`.slice(0, 100);
-  if (now < window.end) return `🌪️ ${translate(language, `Storm now, clears in ${shortDuration(window.end - now)}`)}`.slice(0, 100);
+/**
+ * The channel name for the storm at `now`, in `language`: "Storm in 2d 4h" until the build-up starts, "Storm now,
+ * wipe in 6h" until the Deep Desert is wiped, then "Deep Desert reset" for a few hours. Under Discord's 100-character limit.
+ */
+function stormCountdownName(timeline: StormTimeline, now: number, language: BotLanguage = "en"): string {
+  const stage = stormStage(timeline, now);
+  if (stage === "postStorm") return `🌪️ ${translate(language, "Deep Desert reset")}`.slice(0, 100);
+  if (now < timeline.buildUpAt) return `🌪️ ${translate(language, `Storm in ${shortDuration(timeline.buildUpAt - now)}`)}`.slice(0, 100);
+  if (now < timeline.wipeAt) return `🌪️ ${translate(language, `Storm now, wipe in ${shortDuration(timeline.wipeAt - now)}`)}`.slice(0, 100);
   return `🌪️ ${translate(language, "Storm: waiting for schedule")}`.slice(0, 100);
 }
 
@@ -53,9 +59,7 @@ function createStormCountdown(client: Client, channelId: string): (now?: number)
     try {
       const channel = await client.channels.fetch(channelId);
       if (!channel || channel.isDMBased() || !("setName" in channel)) throw new Error(`Storm countdown channel ${channelId} can't be renamed.`);
-      const response = await client.duneApi.call("GET", "/api/map/markers", { query: { static: 0 }, cacheTtlMs: 15_000 });
-      const window = stormWindowFromEnd(parseCoriolisEnd(response));
-      const name = stormCountdownName(window, now, resolveLanguage(channel.guild.preferredLocale));
+      const name = stormCountdownName(await loadStormTimeline(client, now), now, resolveLanguage(channel.guild.preferredLocale));
       if (channel.name !== name) await channel.setName(name, "Coriolis storm countdown");
     } finally {
       busy = false;

@@ -1,0 +1,153 @@
+import { ContainerBuilder, MessageFlags, SeparatorSpacingSize, type Client, type Message, type MessageCreateOptions } from "discord.js";
+
+import { withTranslateButton } from "../../../shared/discord/translateButton";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { ENGINE_SECTION, FAST_BUILD_LINES, GAME_MODE_AND_INVENTORY_SECTIONS, GAME_SECTIONS, LANDSRAAD_SECTION } from "./playerConfig";
+
+/**
+ * Tells players in the server info channel when the client settings in `playerConfig.ts` change, so they know to
+ * update `Game.ini`/`Engine.ini` or run the one-click script again. The last announced settings are kept as JSON in the
+ * persistent-panel row (`client-config-notice`), so the next change is compared setting by setting. Only the newest
+ * notice is kept: the old one is deleted and a new message is sent (an edit would not notify anyone).
+ */
+
+const NOTICE_KEY = "client-config-notice";
+const NOTICE_HEADING =
+  "## 🔔 PLAYER SETTINGS UPDATED\n\nThe server's player settings changed. Close Dune: Awakening, then update your `Game.ini` and `Engine.ini` from the server information above, or download `crimson-skies-config.ps1` again and run it.";
+const MAX_LINES = 30;
+const MAX_VALUE = 90;
+
+/** What players were asked to use before this notice existed (2.0.19 to 2.0.22), so the first notice lists real changes. */
+const BASELINE_CONFIG = [
+  "[/Script/DuneSandbox.BuildingSettings]",
+  "m_MaxNumLandclaimSegments=9",
+  "m_BaseBackupToolTimeRestrictionInSeconds=1800",
+  "m_bBuildingRestrictionLimitsEnabled=False",
+  "",
+  "[/Script/DuneSandbox.InventorySystemSettings]",
+  "PlayerInventoryStartingSize=80",
+  "PlayerInventoryStartingVolumeCapacity=500.0",
+  "",
+  LANDSRAAD_SECTION,
+].join("\n");
+
+type ConfigEntries = Record<string, string>;
+
+/** Splits `a=1,b=(x,y),c="z"` on top-level commas only. */
+function splitTopLevel(value: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let quoted = false;
+  let start = 0;
+  for (let index = 0; index < value.length; index++) {
+    const char = value[index];
+    if (char === "\"") quoted = !quoted;
+    else if (!quoted && char === "(") depth++;
+    else if (!quoted && char === ")") depth--;
+    else if (!quoted && depth === 0 && char === ",") {
+      parts.push(value.slice(start, index));
+      start = index + 1;
+    }
+  }
+  parts.push(value.slice(start));
+  return parts.map((part) => part.trim()).filter(Boolean);
+}
+
+/** `File › Section › key` → value. The Landsraad `Data=(...)` line is split into its own settings. */
+function parseIni(file: string, ini: string, label = ""): ConfigEntries {
+  const entries: ConfigEntries = {};
+  let section = "";
+  for (const raw of ini.split("\n")) {
+    const line = raw.trim();
+    const header = /^\[(.+)\]$/.exec(line);
+    if (header) {
+      section = header[1]!.replace(/^\/Script\/DuneSandbox\./, "");
+      continue;
+    }
+    const pair = /^([^=;#]+?)\s*=(.*)$/.exec(line);
+    if (!pair) continue;
+    const key = pair[1]!.trim();
+    const value = pair[2]!.trim();
+    const prefix = `${file} › ${section}${label}`;
+    if (key === "Data" && value.startsWith("(") && value.endsWith(")")) {
+      for (const part of splitTopLevel(value.slice(1, -1))) {
+        const inner = /^([^=]+)=(.*)$/.exec(part);
+        if (inner) entries[`${prefix} › ${inner[1]!.trim()}`] = inner[2]!.trim();
+      }
+    } else entries[`${prefix} › ${key}`] = value;
+  }
+  return entries;
+}
+
+function currentEntries(): ConfigEntries {
+  const building = GAME_SECTIONS.slice(0, GAME_SECTIONS.indexOf(GAME_MODE_AND_INVENTORY_SECTIONS)).trim();
+  return {
+    ...parseIni("Game.ini", GAME_SECTIONS),
+    ...parseIni("Game.ini", `${building.split("\n")[0]}\n${FAST_BUILD_LINES}`, " (optional fast build)"),
+    ...parseIni("Game.ini", LANDSRAAD_SECTION),
+    ...parseIni("Engine.ini", ENGINE_SECTION),
+  };
+}
+
+function short(value: string): string {
+  return value.length > MAX_VALUE ? `${value.slice(0, MAX_VALUE - 1)}…` : value;
+}
+
+/** Plain list of what changed between two snapshots; empty when nothing did. */
+function describeChanges(before: ConfigEntries, after: ConfigEntries): string[] {
+  const lines: string[] = [];
+  for (const [key, value] of Object.entries(after)) {
+    if (!(key in before)) lines.push(`➕ \`${key}\` = \`${short(value)}\``);
+    else if (before[key] !== value) lines.push(`✏️ \`${key}\`: \`${short(before[key]!)}\` → \`${short(value)}\``);
+  }
+  for (const key of Object.keys(before)) {
+    if (!(key in after)) lines.push(`➖ \`${key}\` (remove it)`);
+  }
+  if (lines.length > MAX_LINES) return [...lines.slice(0, MAX_LINES), `…and ${lines.length - MAX_LINES} more.`];
+  return lines;
+}
+
+function readSnapshot(stored: string | null | undefined): ConfigEntries | null {
+  if (!stored) return null;
+  try {
+    const parsed = JSON.parse(stored) as { entries?: unknown };
+    return parsed.entries && typeof parsed.entries === "object" ? parsed.entries as ConfigEntries : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Posts a notice in the server info channel when the player settings differ from the last ones announced there. */
+async function announceClientConfigChange(client: Client, channelId?: string | null): Promise<void> {
+  if (!channelId || !client.user || !client.panelStorage) return;
+  const channel = await client.channels.fetch(channelId);
+  if (!channel?.isSendable()) throw new Error(`Server info channel ${channelId} is not a sendable channel.`);
+  const entries = currentEntries();
+  const snapshot = JSON.stringify({ version: 1, entries });
+
+  await client.panelStorage.withPanel(channelId, NOTICE_KEY, async (session) => {
+    const stored = await session.get();
+    if (stored?.renderKey === snapshot) return;
+    const changes = describeChanges(readSnapshot(stored?.renderKey) ?? parseIni("Game.ini", BASELINE_CONFIG), entries);
+    if (changes.length === 0) {
+      await session.save(stored?.messageId ?? null, snapshot);
+      return;
+    }
+
+    const container = new ContainerBuilder()
+      .setAccentColor(PANEL_COLORS.accent)
+      .addTextDisplayComponents((text) => text.setContent(NOTICE_HEADING))
+      .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small))
+      .addTextDisplayComponents((text) => text.setContent(`### What changed\n${changes.join("\n")}`))
+      .addTextDisplayComponents((text) => text.setContent(`-# Updated <t:${Math.floor(Date.now() / 1000)}:f>`));
+    const message = await channel.send(withTranslateButton<MessageCreateOptions>({ components: [container], flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } }));
+    await session.save(message.id, snapshot);
+
+    if (stored?.messageId) {
+      const old: Message | undefined = await channel.messages.fetch(stored.messageId).catch(() => undefined);
+      if (old?.author.id === client.user!.id) await old.delete().catch(() => undefined);
+    }
+  });
+}
+
+export { BASELINE_CONFIG, NOTICE_HEADING, announceClientConfigChange, currentEntries, describeChanges, parseIni };

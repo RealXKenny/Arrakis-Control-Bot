@@ -68,21 +68,31 @@ Set `DATABASE_URL` and the optional `LAVALINK_URL`, `LAVALINK_PASSWORD`, and mus
 
 ## Weekly Coriolis storm panel
 
-Set `STORM_CHANNEL_ID` in `.env` to enable one persistent Coriolis storm panel with a modern banner, clear status, start/end dates, and live Discord countdowns. Every minute, the bot reads `coriolisNextCycleAt` from `GET /api/map/markers`, uses it as the storm end, and calculates the start as exactly 24 hours earlier. It edits the same message when the cycle or storm phase changes, and recreates the panel if deleted.
+Set `STORM_CHANNEL_ID` in `.env` to enable one persistent Coriolis storm panel with a modern banner, the current stage, every stage's time, and live Discord countdowns. Every minute, the bot reads `coriolisNextCycleAt` from `GET /api/map/markers`: that is the cycle boundary, when the Deep Desert is wiped and re-rolled. The stages are worked back from it with the game's own default lengths (`SandStormConfig` in UserGame.ini):
 
-The Console API key needs read access to the `map` namespace. The bot accepts an ISO timestamp, Unix seconds, or Unix milliseconds from the API. When the reported cycle expires, the scheduled panel displays an awaiting-next-cycle state until a new schedule arrives.
+| Stage | Starts | What happens |
+|---|---|---|
+| Warning | 16 h 1 min before the wipe | Communinet alert and strong winds; last chance to evacuate (6 hours) |
+| Build-up | 10 h 1 min before the wipe | The storm forms and the map starts to reshape (about 9 hours) |
+| Peak | 1 h 1 min before the wipe | The storm sweeps the Deep Desert |
+| Wipe and reset | The cycle boundary | Deep Desert structures, vehicles, containers and loot are wiped; spice fields, resource nodes and points of interest move |
+| Post-storm | Up to 6 hours after the wipe | The panel says the Deep Desert is fresh, then counts down to the next storm |
 
-Users can also run `/storm` at any time to retrieve the current API-backed storm panel. This command works independently of `STORM_CHANNEL_ID`.
+The panel also lists what the storm wipes and what stays safe (character, skills, Hagga Basin bases and anything stored outside the Deep Desert). When the Console reports no cycle, can't be reached, or reports one that has passed, the bot uses the weekly schedule in `STORM_FALLBACK_SCHEDULE` (default `tue 10:00` UTC, official North America; Europe is `tue 05:00`; `off` turns the fallback off) and says so on the panel. The panel is edited in place whenever the cycle or stage changes.
+
+The Console API key needs read access to the `map` namespace. The bot accepts an ISO timestamp, Unix seconds, or Unix milliseconds from the API. When the reported cycle has passed, the panel shows the post-storm stage and the fallback schedule until the Console reports the next cycle.
+
+Users can also run `/storm` at any time to see the same panel with its stages. This command works independently of `STORM_CHANNEL_ID`.
 
 ### Storm alerts
 
-Set `STORM_ALERT_ROLE_ID` to a role and the bot pings it once in the storm channel `STORM_ALERT_MINUTES` before each storm starts (default 60, from 5 to 720). Give up to three times separated by commas, such as `60,10`, for a first and a last warning; a bot that starts late only sends the latest warning that is due. The storm panel and `/storm` then show a **Storm alerts** button that gives or removes the role, so members choose for themselves. Each warning is sent once, even across restarts, and the previous alert message is removed when a new one is posted. The bot needs Manage Roles with its own role above the alert role. A wrong value in either setting turns only the alerts off, with a warning in the console; the panel keeps working. This is the only mention the storm feature ever sends.
+Set `STORM_ALERT_ROLE_ID` to a role and the bot pings it once in the storm channel `STORM_ALERT_MINUTES` before each storm starts building up (default 60, from 5 to 720). Give up to three times separated by commas, such as `60,10`, for a first and a last warning; a bot that starts late only sends the latest warning that is due. The storm panel and `/storm` then show a **Storm alerts** button that gives or removes the role, so members choose for themselves. Each warning is sent once, even across restarts, and the previous alert message is removed when a new one is posted. The bot needs Manage Roles with its own role above the alert role. A wrong value in either setting turns only the alerts off, with a warning in the console; the panel keeps working. This is the only mention the storm feature ever sends.
 
 Configure `DATABASE_URL` and grant View Channel, Read Message History, Send Messages, Attach Files, and Embed Links in the destination. The first publication imports the oldest recognized bot storm panel and removes duplicate bot storm announcements; subsequent checks fetch its saved PostgreSQL message ID directly. Other messages are preserved. Initial discovery is limited to 10,000 messages and pauses publication if that limit is exceeded. Failed database access, reads, edits, or sends retry on the next minute. Only shard 0 publishes, and a database lock prevents concurrent panel publication across deployments sharing the same database. No everyone mentions are sent, and the only role mention is the optional storm alert below. Restart after changing configuration. Leaving `STORM_CHANNEL_ID` unset disables the feature.
 
 ### Storm countdown channel
 
-Set `STORM_COUNTDOWN_CHANNEL_ID` to a channel (a locked voice channel at the top of the server works well) and the bot renames it to the time left before the next Coriolis storm, such as "🌪️ Storm in 2d 4h", "🌪️ Storm now, clears in 5h", or "🌪️ Storm: waiting for schedule" between cycles. Discord allows a bot two renames per channel every 10 minutes, so the name is checked every 10 minutes, rounded up to the next 10 minutes, and only changed when the text is different. The name follows the server's primary language. The bot needs Manage Channels on that channel. Only shard 0 renames it, and a wrong value turns only this feature off, with a warning in the console.
+Set `STORM_COUNTDOWN_CHANNEL_ID` to a channel (a locked voice channel at the top of the server works well) and the bot renames it to the time left before the next Coriolis storm, such as "🌪️ Storm in 2d 4h" until the build-up starts, "🌪️ Storm now, wipe in 5h" until the Deep Desert is wiped, and "🌪️ Deep Desert reset" for a few hours after it. Discord allows a bot two renames per channel every 10 minutes, so the name is checked every 10 minutes, rounded up to the next 10 minutes, and only changed when the text is different. The name follows the server's primary language. The bot needs Manage Channels on that channel. Only shard 0 renames it, and a wrong value turns only this feature off, with a warning in the console.
 
 ## Game guide forums
 

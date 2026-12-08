@@ -7,7 +7,7 @@ import { TfIdfIndex, normalizeText, tokenize } from "../suggestions/textAnalysis
  * suggestion assistant uses, so it runs in memory with no model and no network.
  */
 
-type KnowledgeSource = "faq" | "command" | "taught" | "learned" | "game";
+type KnowledgeSource = "faq" | "command" | "taught" | "learned" | "game" | "wiki";
 
 interface KnowledgeEntry {
   id: string;
@@ -41,7 +41,8 @@ const SUGGEST_SCORE = 0.14;
  * Taught answers are what staff explicitly want said, so they win close calls; FAQ answers
  * beat a command whose name merely shares a word ("get started" is not `/server start`).
  */
-const SOURCE_WEIGHT: Readonly<Record<KnowledgeSource, number>> = Object.freeze({ taught: 1.25, faq: 1.15, game: 1.1, learned: 0.95, command: 0.8 });
+/** Wiki snapshot pages are many, so they rank below the hand-written game facts and the server's own answers. */
+const SOURCE_WEIGHT: Readonly<Record<KnowledgeSource, number>> = Object.freeze({ taught: 1.25, faq: 1.15, game: 1.1, wiki: 0.8, learned: 0.95, command: 0.8 });
 const MAX_WEIGHT = 1.25;
 
 class ChatKnowledge {
@@ -60,7 +61,7 @@ class ChatKnowledge {
   public add(entry: KnowledgeEntry): void {
     this.entries.set(entry.id, entry);
     // The title counts twice: it is what members are most likely to ask in their own words.
-    const tokens = tokenize(`${entry.title} ${entry.title} ${entry.keywords ?? ""} ${entry.source === "taught" ? entry.title : entry.answer}`);
+    const tokens = tokenize(joinNumbered(`${entry.title} ${entry.title} ${entry.keywords ?? ""} ${entry.source === "taught" ? entry.title : entry.answer}`));
     this.index.set(entry.id, tokens);
     // Asking exactly an FAQ heading or a taught question always gets that answer.
     if ((entry.source === "faq" || entry.source === "taught") && (entry.source === "taught" || !this.exact.has(exactKey(entry.title)))) this.exact.set(exactKey(entry.title), entry.id);
@@ -82,16 +83,47 @@ class ChatKnowledge {
   public search(question: string, limit = 5): KnowledgeMatch[] {
     const exactId = this.exact.get(exactKey(question));
     const exactEntry = exactId ? this.entries.get(exactId) : undefined;
-    const tokens = tokenize(question);
-    const results = tokens.length === 0 ? [] : this.index.similar(tokens, { limit: limit * 4, minScore: SUGGEST_SCORE / MAX_WEIGHT });
+    const tokens = tokenize(joinNumbered(question));
+    const results = tokens.length === 0 ? [] : this.index.similar(tokens, { limit: Math.max(limit * 4, 60), minScore: SUGGEST_SCORE / MAX_WEIGHT });
     const matches = results
       .map(({ id, score }) => ({ entry: this.entries.get(id)!, score }))
       .filter((match) => match.entry && match.entry.id !== exactId)
-      .map((match) => ({ ...match, score: Math.min(1, match.score * (match.entry.weight ?? SOURCE_WEIGHT[match.entry.source])) }))
+      .map((match) => ({ ...match, score: Math.min(1, match.score * (match.entry.weight ?? SOURCE_WEIGHT[match.entry.source]) * titleFit(match.entry, tokens)) }))
       .filter((match) => match.score >= SUGGEST_SCORE)
       .sort((left, right) => right.score - left.score || left.entry.id.localeCompare(right.entry.id));
     return [...(exactEntry ? [{ entry: exactEntry, score: 1 }] : []), ...matches].slice(0, limit);
   }
+}
+
+const NUMBER_WORDS: Readonly<Record<string, string>> = Object.freeze({ one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", ten: "10" });
+
+/**
+ * The search drops bare numbers, which would make "Chapter 2" and "Chapter 3" the same question.
+ * Numbered names are joined into one word first: "chapter 2" and "chapter two" both become
+ * "chapter2", and "update 1.2" becomes "update1_2".
+ */
+function joinNumbered(value: string): string {
+  return value.replace(/\b(chapter|update|patch|version|season|part|act|tier|mk|mark|hotfix)\s*#?\s*(\d+(?:\.\d+)*|one|two|three|four|five|six|seven|eight|nine|ten)\b/gi, (_, name: string, number: string) => {
+    const digits = NUMBER_WORDS[number.toLowerCase()] ?? number;
+    return `${name.toLowerCase()}${digits.replace(/\./g, "x")}`;
+  });
+}
+
+/**
+ * Game pages are named after what they are, so the question should name the page. "What is a
+ * scout ornithopter" fits "Scout Ornithopter" fully (a small boost) but "Scout Ornithopter Engine
+ * Mk6" only in part (a cut for each title word the question doesn't have). Other sources keep
+ * their plain score.
+ */
+function titleFit(entry: KnowledgeEntry, question: readonly string[]): number {
+  if (entry.source !== "game" && entry.source !== "wiki") return 1;
+  const title = [...new Set(tokenize(joinNumbered(entry.title)))];
+  if (title.length === 0) return 1;
+  const asked = new Set(question);
+  const covered = title.filter((token) => asked.has(token)).length / title.length;
+  // Hand-written game facts are few and broad, so they only lose a little for a partial fit and never gain.
+  if (entry.source === "game") return covered === 1 ? 1 : 0.7 + 0.3 * covered;
+  return covered === 1 ? 1.2 : 0.4 + 0.6 * covered;
 }
 
 function exactKey(value: string): string {
@@ -154,5 +186,5 @@ function lowerFirst(value: string): string {
   return /^[A-Z][a-z]/.test(value) ? value.charAt(0).toLowerCase() + value.slice(1) : value;
 }
 
-export { ANSWER_SCORE, ChatKnowledge, SUGGEST_SCORE, commandEntries, faqEntries, learnedEntry, taughtEntry };
+export { ANSWER_SCORE, ChatKnowledge, SUGGEST_SCORE, commandEntries, faqEntries, joinNumbered, learnedEntry, taughtEntry };
 export type { HelpCommand, KnowledgeEntry, KnowledgeMatch, KnowledgeSource };

@@ -6,6 +6,7 @@ import { DashboardAdventClient } from "../infrastructure/http/dashboard/Dashboar
 import { DashboardWeeklyClient } from "../infrastructure/http/dashboard/DashboardWeeklyClient";
 import { DashboardHallOfFameClient } from "../infrastructure/http/dashboard/DashboardHallOfFameClient";
 import { DashboardFactionsClient } from "../infrastructure/http/dashboard/DashboardFactionsClient";
+import { DashboardHeartbeatClient } from "../infrastructure/http/dashboard/DashboardHeartbeatClient";
 import { cleanupResources } from "../shared/process/cleanupResources";
 import { GatewayIntentBits, Options, Partials } from "discord.js";
 import { DuneApi } from "../infrastructure/http/dune-console/DuneApi";
@@ -57,6 +58,7 @@ import { DashboardReminderService } from "../modules/community/reminders/Dashboa
 import { DashboardNoticeRepository } from "../infrastructure/database/reminders/DashboardNoticeRepository";
 import { DashboardReminderClient } from "../infrastructure/http/dashboard/DashboardReminderClient";
 import { RuntimeMonitor } from "../modules/system/RuntimeMonitor";
+import { DashboardHeartbeat } from "../modules/system/DashboardHeartbeat";
 import { retryWithBackoff } from "../shared/async/retryWithBackoff";
 import { runMigrations, SchemaTooNewError } from "../infrastructure/database/migrations/MigrationRunner";
 import { MIGRATIONS } from "../infrastructure/database/migrations/migrations";
@@ -165,6 +167,22 @@ function createBotApplication(config: BotConfig) {
     storageLogger.warn(`A ${pool} PostgreSQL connection failed and was dropped; the next query reconnects. ${error.message}`);
   });
   client.rest.on("rateLimited", () => runtimeMonitor.recordRateLimit());
+  // The dashboard's Service status page shows the bot from this once-a-minute check-in.
+  const startedAt = new Date();
+  const heartbeat = config.dashboardUrl && config.dashboardApiToken
+    ? new DashboardHeartbeat(new DashboardHeartbeatClient(config.dashboardUrl, config.dashboardApiToken), {
+      intervalMs: 60_000,
+      snapshot: () => runtimeMonitor.snapshot(),
+      extras: () => ({
+        version: getBotVersion(),
+        startedAt,
+        chatBridge: { configured: Boolean(client.chatBridge), connected: client.chatBridge?.isConnected() ?? false },
+        music: { configured: Boolean(client.music), connected: client.music?.nodeAvailable() ?? false },
+      }),
+      warn: (message) => metricsLogger.warn(message),
+      info: (message) => metricsLogger.info(message),
+    })
+    : undefined;
 
   systemLogger.info("[01] Loading commands, events and integrations.");
 
@@ -218,6 +236,7 @@ function createBotApplication(config: BotConfig) {
 
     await client.login(config.discordToken);
     runtimeMonitor.start();
+    heartbeat?.start();
 
     discordLogger.debug("Discord login request completed.");
   }
@@ -232,6 +251,7 @@ function createBotApplication(config: BotConfig) {
     systemLogger.debug(`Received ${signal}; starting graceful shutdown.`);
 
     runtimeMonitor.stop();
+    heartbeat?.stop();
     if (client.auditLogInterval) clearInterval(client.auditLogInterval);
     if (client.presenceInterval) clearInterval(client.presenceInterval);
     if (client.versionAnnouncementInterval) clearInterval(client.versionAnnouncementInterval);
