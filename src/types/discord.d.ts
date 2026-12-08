@@ -7,6 +7,7 @@ import type { DashboardWeeklyClient } from "../infrastructure/http/dashboard/Das
 import type { DashboardHallOfFameClient } from "../infrastructure/http/dashboard/DashboardHallOfFameClient";
 import type { DashboardFactionsClient } from "../infrastructure/http/dashboard/DashboardFactionsClient";
 import type { DashboardServerConfigClient } from "../infrastructure/http/dashboard/DashboardServerConfigClient";
+import type { DashboardBasesClient } from "../infrastructure/http/dashboard/DashboardBasesClient";
 import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger";
 import type { HoneypotService } from "../modules/moderation/honeypot/HoneypotService";
 import type { DiscordAdapterClient } from "../infrastructure/http/discord-adapter/DiscordAdapterClient";
@@ -51,6 +52,8 @@ declare module "discord.js" {
     dashboardFactions?: DashboardFactionsClient;
     /** The server's live settings for the server info panel (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardServerConfig?: DashboardServerConfigClient;
+    /** A member's own bases for `/base` (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
+    dashboardBases?: DashboardBasesClient;
     panelStorage?: PanelStorage;
     releaseAnnouncements?: ReleaseAnnouncementStorage;
     honeypot?: HoneypotService;

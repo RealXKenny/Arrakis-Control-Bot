@@ -9,7 +9,8 @@ export type DashboardReminderKind =
   | "poll-opened"
   | "poll-closed"
   | "event-reminder"
-  | "upkeep-low";
+  | "upkeep-low"
+  | "market-price";
 
 /** Values of a low-upkeep DM (`upkeep-low`), so the bot can write it in the server's language. */
 export interface DashboardUpkeepAlert {
@@ -21,6 +22,16 @@ export interface DashboardUpkeepAlert {
   runsOutAt: string | null;
 }
 
+/** Values of a market price alert DM (`market-price`): a watched item's lowest asking price crossed the member's alert. */
+export interface DashboardMarketAlert {
+  item: string;
+  grade: number | null;
+  condition: "below" | "above";
+  /** Whole Solari amounts as decimal strings. */
+  lowest: string;
+  threshold: string;
+}
+
 export interface DashboardReminder {
   id: string;
   kind: DashboardReminderKind;
@@ -30,10 +41,11 @@ export interface DashboardReminder {
   text: string;
   url: string;
   upkeep?: DashboardUpkeepAlert;
+  market?: DashboardMarketAlert;
 }
 
 const KINDS = new Set<DashboardReminderKind>([
-  "operation-reminder", "operation-changed", "operation-cancelled", "poll-opened", "poll-closed", "event-reminder", "upkeep-low",
+  "operation-reminder", "operation-changed", "operation-cancelled", "poll-opened", "poll-closed", "event-reminder", "upkeep-low", "market-price",
 ]);
 const SNOWFLAKE = /^\d{15,25}$/;
 const MAX_RESPONSE_BYTES = 1_000_000;
@@ -50,6 +62,17 @@ function parseUpkeep(value: unknown): DashboardUpkeepAlert | null {
   const runsOutAt = typeof value.runsOutAt === "string" && Number.isFinite(Date.parse(value.runsOutAt)) ? value.runsOutAt : null;
   if (value.resource === "water" ? percent === null : runsOutAt === null) return null;
   return { resource: value.resource, urgent: value.urgent, base: value.base, percent, runsOutAt };
+}
+
+const SOLARI = /^(0|[1-9][0-9]{0,29})$/;
+
+function parseMarket(value: unknown): DashboardMarketAlert | null {
+  if (!record(value) || (value.condition !== "below" && value.condition !== "above") ||
+      typeof value.item !== "string" || value.item.length < 1 || value.item.length > 120 ||
+      typeof value.lowest !== "string" || !SOLARI.test(value.lowest) ||
+      typeof value.threshold !== "string" || !SOLARI.test(value.threshold)) return null;
+  const grade = Number.isSafeInteger(value.grade) && (value.grade as number) >= 0 && (value.grade as number) <= 99 ? value.grade as number : null;
+  return { item: value.item, grade, condition: value.condition, lowest: value.lowest, threshold: value.threshold };
 }
 
 export function parseReminderFeed(value: unknown, origin: string): DashboardReminder[] {
@@ -78,6 +101,9 @@ export function parseReminderFeed(value: unknown, origin: string): DashboardRemi
     // Low-upkeep DMs are written from their values, and only ever go to members directly.
     const upkeep = entry.kind === "upkeep-low" ? parseUpkeep(entry.upkeep) : null;
     if (entry.kind === "upkeep-low" && (!upkeep || entry.delivery.mode !== "dm")) continue;
+    // Market price alerts likewise: written from their values, and only ever sent to the member who set them.
+    const market = entry.kind === "market-price" ? parseMarket(entry.market) : null;
+    if (entry.kind === "market-price" && (!market || entry.delivery.mode !== "dm" || entry.recipients.length !== 1)) continue;
     items.push({
       id: entry.id,
       kind: entry.kind as DashboardReminderKind,
@@ -87,6 +113,7 @@ export function parseReminderFeed(value: unknown, origin: string): DashboardRemi
       text: entry.text,
       url: url.toString(),
       ...(upkeep ? { upkeep } : {}),
+      ...(market ? { market } : {}),
     });
   }
   return items;

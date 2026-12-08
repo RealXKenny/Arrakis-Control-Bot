@@ -1,7 +1,7 @@
 import type { Client } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 import { parseReminderFeed, type DashboardReminder } from "../../../../src/infrastructure/http/dashboard/DashboardReminderClient";
-import { DashboardReminderService, formatDashboardReminder, formatUpkeepAlert } from "../../../../src/modules/community/reminders/DashboardReminderService";
+import { DashboardReminderService, formatDashboardReminder, formatMarketAlert, formatUpkeepAlert } from "../../../../src/modules/community/reminders/DashboardReminderService";
 
 const origin = "https://dash.example";
 const member = "123456789012345678";
@@ -86,6 +86,51 @@ describe("low-upkeep DMs", () => {
   });
 });
 
+const marketItem = (market: Record<string, unknown>, overrides: Record<string, unknown> = {}) => ({
+  ...item({ id: "market-price:abc:w:below:1", kind: "market-price", url: `${origin}/market/planner` }),
+  title: "Spice Melange is at or below your alert price",
+  text: "Lowest asking price: 90 Solari (your alert: 100 Solari).",
+  ...overrides,
+  market: { item: "Spice Melange", grade: null, condition: "below", lowest: "9000", threshold: "12500", ...market },
+});
+
+describe("market price alert DMs", () => {
+  it("keeps only well-formed price alerts sent to one member by DM", () => {
+    const parsed = parseReminderFeed({
+      ok: true,
+      apiVersion: "1",
+      items: [
+        marketItem({}),
+        marketItem({ condition: "above", grade: 3 }, { id: "high" }),
+        marketItem({ lowest: "-1" }, { id: "bad-price" }),
+        marketItem({ condition: "sideways" }, { id: "bad-condition" }),
+        marketItem({}, { id: "channel", delivery: { mode: "channel", channelId: "800000000000000001" } }),
+        marketItem({}, { id: "many", recipients: [member, "223456789012345678"] }),
+        { ...marketItem({}, { id: "missing" }), market: undefined },
+      ],
+    }, origin);
+    expect(parsed.map((entry) => entry.id)).toEqual(["market-price:abc:w:below:1", "high"]);
+    expect(parsed[1].market).toEqual({ item: "Spice Melange", grade: 3, condition: "above", lowest: "9000", threshold: "12500" });
+  });
+
+  it("writes the DM from its values, in the server's language", () => {
+    const [low, high] = parseReminderFeed({
+      ok: true,
+      apiVersion: "1",
+      items: [marketItem({ item: "Spice *Melange*" }), marketItem({ condition: "above", grade: 3, lowest: "15000" }, { id: "high" })],
+    }, origin);
+    const english = formatMarketAlert(low);
+    expect(english).toContain("**Spice \\*Melange\\* dropped to your alert price**");
+    expect(english).toContain("Lowest asking price: 9,000 Solari (your alert: 12,500 Solari).");
+    expect(english).toContain(`${origin}/market/planner`);
+    expect(formatMarketAlert(high)).toContain("Spice Melange (Grade 3) rose to your alert price");
+    const german = formatMarketAlert(low, "de");
+    expect(german).toContain("ist auf deinen Alarmpreis gefallen");
+    expect(german).toContain("Niedrigster Angebotspreis: 9,000 Solari");
+    expect(formatMarketAlert(high, "fr")).toContain("Spice Melange (Qualité 3) est monté à votre prix d'alerte");
+  });
+});
+
 function fakeClient(options: { channelGuild?: string } = {}) {
   const dm = vi.fn().mockResolvedValue(undefined);
   const channelSend = vi.fn().mockResolvedValue(undefined);
@@ -139,6 +184,15 @@ describe("dashboard reminder delivery", () => {
     const [alert] = parseReminderFeed({ ok: true, apiVersion: "1", items: [upkeepItem({})] }, origin);
     await new DashboardReminderService(client, { fetchDue: () => Promise.resolve([alert]) }, storage(), { warn: vi.fn(), error: vi.fn() }).run();
     expect(dm.mock.calls[0][0].content).toContain("Entretien faible à Home");
+    expect(dm.mock.calls[0][0]).toMatchObject({ allowedMentions: { parse: [] } });
+  });
+
+  it("sends market price DMs in the community server's language", async () => {
+    const { client, dm } = fakeClient();
+    (client as unknown as { guilds: unknown }).guilds = { cache: new Map([["900000000000000001", { preferredLocale: "es-ES" }]]) };
+    const [alert] = parseReminderFeed({ ok: true, apiVersion: "1", items: [marketItem({})] }, origin);
+    await new DashboardReminderService(client, { fetchDue: () => Promise.resolve([alert]) }, storage(), { warn: vi.fn(), error: vi.fn() }).run();
+    expect(dm.mock.calls[0][0].content).toContain("Spice Melange bajó a tu precio de alerta");
     expect(dm.mock.calls[0][0]).toMatchObject({ allowedMentions: { parse: [] } });
   });
 

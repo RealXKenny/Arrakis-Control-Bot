@@ -14,6 +14,7 @@ const ICONS: Record<DashboardReminder["kind"], string> = {
   "poll-closed": "🗳️",
   "event-reminder": "🏁",
   "upkeep-low": "⚠️",
+  "market-price": "📈",
 };
 
 interface ReminderFeed { fetchDue(): Promise<DashboardReminder[]> }
@@ -38,6 +39,32 @@ export function formatUpkeepAlert(item: DashboardReminder, language: BotLanguage
   }
   lines.push(translate(language, "Refill water or fuel in game soon so your base keeps running."));
   lines.push(`-# ${translate(language, "Turn these DMs off on the dashboard's Upkeep page.")} ${item.url}`);
+  return lines.join("\n").slice(0, 2000);
+}
+
+/** Whole Solari with thousands separators, e.g. "12,500". */
+function solari(value: string): string {
+  return value.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+/**
+ * A market price alert DM from the dashboard's market planner watchlist, in the given language. The item name comes
+ * from the game's item list and is never translated; prices are whole Solari.
+ */
+export function formatMarketAlert(item: DashboardReminder, language: BotLanguage = "en"): string {
+  const alert = item.market;
+  if (!alert) return formatDashboardReminder(item);
+  const name = (alert.grade === null ? alert.item : `${alert.item} (${translate(language, `Grade ${alert.grade}`)})`).replace(/[*_`~|>\\]/g, "\\$&");
+  const lines = [
+    alert.condition === "below"
+      ? `📉 **${translate(language, `${name} dropped to your alert price`)}**`
+      : `📈 **${translate(language, `${name} rose to your alert price`)}**`,
+    translate(language, `Lowest asking price: ${solari(alert.lowest)} Solari (your alert: ${solari(alert.threshold)} Solari).`),
+    alert.condition === "below"
+      ? translate(language, "Buy it on the CHOAM Exchange in game before someone else does.")
+      : translate(language, "A good moment to sell on the CHOAM Exchange in game."),
+    `-# ${translate(language, "Change or turn off price alerts on the dashboard's Market planner.")} ${item.url}`,
+  ];
   return lines.join("\n").slice(0, 2000);
 }
 
@@ -138,7 +165,11 @@ class DashboardReminderService {
     for (const userId of item.recipients) {
       try {
         const user = await this.client.users.fetch(userId);
-        const content = item.kind === "upkeep-low" ? formatUpkeepAlert(item, this.serverLanguage()) : formatDashboardReminder(item);
+        const content = item.kind === "upkeep-low"
+          ? formatUpkeepAlert(item, this.serverLanguage())
+          : item.kind === "market-price"
+            ? formatMarketAlert(item, this.serverLanguage())
+            : formatDashboardReminder(item);
         await user.send({ content, allowedMentions: { parse: [] } });
         delivered += 1;
       } catch {
