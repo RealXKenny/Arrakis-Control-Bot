@@ -6,6 +6,7 @@ import type { DashboardRoadmapClient } from "../infrastructure/http/dashboard/Da
 import type { DashboardWeeklyClient } from "../infrastructure/http/dashboard/DashboardWeeklyClient";
 import type { DashboardHallOfFameClient } from "../infrastructure/http/dashboard/DashboardHallOfFameClient";
 import type { DashboardFactionsClient } from "../infrastructure/http/dashboard/DashboardFactionsClient";
+import type { DashboardServerConfigClient } from "../infrastructure/http/dashboard/DashboardServerConfigClient";
 import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger";
 import type { HoneypotService } from "../modules/moderation/honeypot/HoneypotService";
 import type { DiscordAdapterClient } from "../infrastructure/http/discord-adapter/DiscordAdapterClient";
@@ -48,6 +49,8 @@ declare module "discord.js" {
     dashboardHallOfFame?: DashboardHallOfFameClient;
     /** Atreides vs Harkonnen counts from the dashboard (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardFactions?: DashboardFactionsClient;
+    /** The server's live settings for the server info panel (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
+    dashboardServerConfig?: DashboardServerConfigClient;
     panelStorage?: PanelStorage;
     releaseAnnouncements?: ReleaseAnnouncementStorage;
     honeypot?: HoneypotService;
@@ -75,6 +78,7 @@ declare module "discord.js" {
     leaderboardPanelInterval?: NodeJS.Timeout;
     stormCountdownInterval?: NodeJS.Timeout;
     weeklyRecapInterval?: NodeJS.Timeout;
+    serverInfoRefreshInterval?: NodeJS.Timeout;
     discordAdapter: DiscordAdapterClient | null;
     discordAdapterLinkPanelChannelId?: string;
     discordAdapterBlueprintPanelChannelId?: string;

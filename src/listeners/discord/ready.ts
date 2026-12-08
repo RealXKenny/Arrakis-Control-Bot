@@ -9,6 +9,7 @@ import { startStormAnnouncements } from "../../modules/world/storms/stormAnnounc
 import { startStormCountdown } from "../../modules/world/storms/stormCountdown";
 import { startWeeklyRecaps } from "../../modules/players/leaderboard/weeklyRecap";
 import { startLeaderboardPanels } from "../../modules/players/leaderboard/leaderboardPanel";
+import { startServerInfoRefresh } from "../../modules/server/information/serverInfoRefresh";
 import { scopedLogger } from "../../client/logger";
 import { discordValidationIssues } from "../../shared/discord/discordValidation";
 import { ensureHoneypotPanel } from "../../modules/moderation/honeypot/honeypotPanel";
@@ -133,6 +134,10 @@ class Ready extends Listener<typeof Events.ClientReady> {
 
     await runReadyTask("configure version announcements", setupVersionAnnouncements);
     await ensurePanels();
+    await runReadyTask("configure server info updates", () => {
+      client.serverInfoRefreshInterval = startServerInfoRefresh(client);
+      return Promise.resolve();
+    });
     await runReadyTask("check the game console adapter token", () => checkAdapterCredential(client.discordAdapter, scopedLogger(this.container.logger, "PLAYERS")));
     systemLogger.info("[WATCH ACTIVE] Startup tasks finished. Check any service warnings above.");
   }

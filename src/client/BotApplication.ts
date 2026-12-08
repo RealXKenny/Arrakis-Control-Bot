@@ -6,6 +6,7 @@ import { DashboardAdventClient } from "../infrastructure/http/dashboard/Dashboar
 import { DashboardWeeklyClient } from "../infrastructure/http/dashboard/DashboardWeeklyClient";
 import { DashboardHallOfFameClient } from "../infrastructure/http/dashboard/DashboardHallOfFameClient";
 import { DashboardFactionsClient } from "../infrastructure/http/dashboard/DashboardFactionsClient";
+import { DashboardServerConfigClient } from "../infrastructure/http/dashboard/DashboardServerConfigClient";
 import { DashboardHeartbeatClient } from "../infrastructure/http/dashboard/DashboardHeartbeatClient";
 import { cleanupResources } from "../shared/process/cleanupResources";
 import { GatewayIntentBits, Options, Partials } from "discord.js";
@@ -259,6 +260,7 @@ function createBotApplication(config: BotConfig) {
     if (client.leaderboardPanelInterval) clearInterval(client.leaderboardPanelInterval);
     if (client.stormCountdownInterval) clearInterval(client.stormCountdownInterval);
     if (client.weeklyRecapInterval) clearInterval(client.weeklyRecapInterval);
+    if (client.serverInfoRefreshInterval) clearInterval(client.serverInfoRefreshInterval);
 
     // Dev note: Share one stop promise; asking the DJ twice does not make teardown a duet.
     const stopMusic = client.music?.stop() ?? Promise.resolve();
@@ -387,6 +389,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.dashboardWeekly = config.dashboardUrl && config.dashboardApiToken ? new DashboardWeeklyClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardHallOfFame = config.dashboardUrl && config.dashboardApiToken ? new DashboardHallOfFameClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardFactions = config.dashboardUrl && config.dashboardApiToken ? new DashboardFactionsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardServerConfig = config.dashboardUrl && config.dashboardApiToken ? new DashboardServerConfigClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.panelStorage = client.tickets ? new PanelRepository(client.tickets.pool) : undefined;
   client.releaseAnnouncements = client.tickets ? new ReleaseAnnouncementRepository(client.tickets.pool) : undefined;
   client.honeypot = config.honeypot ? new HoneypotService(client, config.honeypot, client.tickets ? new HoneypotRepository(client.tickets.pool) : undefined) : undefined;

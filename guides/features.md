@@ -230,6 +230,8 @@ The bot reads the dashboard's `GET /api/v1/bot/reminders` feed once a minute fro
 
 ## Persistent panels
 
+The server information panel follows the server's live settings when `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` are set: every 5 minutes the bot reads the dashboard's `GET /api/v1/bot/server-config` (the RedBlink Console's settings, secrets removed), lays the client settings the server reports over the ones written in `playerConfig.ts`, rewrites "Server settings at a glance" and lists other changed server settings. The messages are edited only when what they show changes.
+
 Persistent public panels require `DATABASE_URL`. The bot creates `bot_persistent_panels` automatically using its shared PostgreSQL pool. Rules, roles, verification, FAQ, tickets, staff applications, account links, blueprints, control center, both server-information messages, music controls, now-playing, and storm panels save their message IDs by channel and stable panel key. Each panel imports existing bot-authored history once (up to 10,000 messages), then fetches its saved ID directly after restarts and during refreshes. Only a confirmed deleted message permits recreation; permission, network, history-import, or database errors pause publication. Locks prevent overlapping publishers sharing that database. Voice panels, ticket archives, and application reviews retain their existing database IDs. As with release announcements, sending and saving are separate operations, so an abrupt crash or failed database write immediately after a successful send can leave an unrecorded post. Back up the registry with the rest of PostgreSQL.
 
 ## Panel artwork
