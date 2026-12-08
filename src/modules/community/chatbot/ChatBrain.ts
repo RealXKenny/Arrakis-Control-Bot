@@ -7,6 +7,7 @@ import { evaluateExpression, formatNumber } from "./chatbotMath";
 import { moodLabel, type FeelingEvent } from "./chatbotMood";
 import { EIGHT_BALL, HURT_REPLIES, LIFTED, MOOD_LINES, SMALL_TALK, UNKNOWN, WARM_GREETINGS, fill, pick, seededRandom } from "./chatbotPhrases";
 import type { SmallTalk } from "./chatbotIntents";
+import { stormStage, type StormTimeline } from "../../world/storms/stormTimeline";
 
 /**
  * The homemade chatbot. It reads the message with simple rules, answers live questions through
@@ -26,7 +27,7 @@ interface ChatSkills {
   level?(userId: string): Promise<LevelInfo | null>;
   levelTop?(): Promise<{ userId: string; level: number; xp: number }[]>;
   solariTop?(): Promise<{ name: string; balance: string }[]>;
-  storm?(): Promise<{ start: number; end: number }>;
+  storm?(): Promise<StormTimeline>;
   serverStatus?(): Promise<{ overall: string; population: string; region: string }>;
   changelog?(): Promise<{ version: string; highlights: string[] } | null>;
   items?(query: string): { name: string; id: string; detail?: string }[];
@@ -394,14 +395,19 @@ class ChatBrain {
 
   private async storm(): Promise<string> {
     if (!this.skills.storm) return "I can't see the storm schedule right now.";
-    const { start, end } = await this.skills.storm();
+    const timeline = await this.skills.storm();
     const now = this.now();
-    const s = Math.floor(start / 1_000);
-    const e = Math.floor(end / 1_000);
-    if (now < start) return `The next Coriolis storm starts <t:${s}:R> (<t:${s}:f>) and lasts until <t:${e}:f>.`;
-    if (now < end) return `A Coriolis storm is raging right now. It ends <t:${e}:R> (<t:${e}:f>).`;
-    return "The last Coriolis storm has passed. The next schedule will show up once the server publishes it.";
+    const t = (ms: number): number => Math.floor(ms / 1_000);
+    const [w, b, wipe] = [t(timeline.warningAt), t(timeline.buildUpAt), t(timeline.wipeAt)];
+    const source = timeline.source === "schedule" ? "\n-# The server hasn't reported its next cycle, so this is the weekly reset schedule." : "";
+    switch (stormStage(timeline, now)) {
+      case "postStorm": return `The Deep Desert was reset <t:${t(timeline.lastWipeAt ?? timeline.wipeAt)}:R>: new spice fields, resource nodes and outposts are out. The next storm warning comes <t:${w}:R>.${source}`;
+      case "calm": return `The next Coriolis storm warning comes <t:${w}:R> (<t:${w}:f>). The storm builds up from <t:${b}:f> and wipes the Deep Desert at <t:${wipe}:f>.${source}`;
+      case "warning": return `Storm warning: the Coriolis storm starts building <t:${b}:R> and wipes the Deep Desert <t:${wipe}:R> (<t:${wipe}:f>). Get your vehicles and loot out now.${source}`;
+      default: return `A Coriolis storm is raging right now. The Deep Desert is wiped <t:${wipe}:R> (<t:${wipe}:f>); leave at least an hour or two before that.${source}`;
+    }
   }
+
 
   private async serverStatus(): Promise<string> {
     if (!this.skills.serverStatus) return "I can't check the game server from here.";

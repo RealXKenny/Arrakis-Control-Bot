@@ -4,6 +4,7 @@ import { ChatBrain, type ChatInput, type ChatSkills } from "../../../../src/modu
 import { ChatKnowledge, commandEntries, faqEntries, joinNumbered, taughtEntry } from "../../../../src/modules/community/chatbot/chatbotKnowledge";
 import { gameWikiEntries, wikiPages } from "../../../../src/modules/community/chatbot/gameWikiSnapshot";
 import { duneAwakeningEntries } from "../../../../src/modules/community/chatbot/duneAwakeningKnowledge";
+import { timelineFromWipe } from "../../../../src/modules/world/storms/stormTimeline";
 
 const NOW = Date.UTC(2026, 10, 27, 18, 0, 0);
 const USER = "300000000000000003";
@@ -77,12 +78,20 @@ describe("ChatBrain", () => {
     expect(reply.content).toBe("I couldn't reach that information right now. Try again in a minute.");
   });
 
-  it("describes the storm window with Discord timestamps", async () => {
-    const start = NOW + 3_600_000;
-    const reply = await brain({ storm: () => Promise.resolve({ start, end: start + 86_400_000 }) }).reply(input("storm?"));
-    expect(reply.content).toContain(`<t:${start / 1_000}:R>`);
-    const active = await brain({ storm: () => Promise.resolve({ start: NOW - 1_000, end: NOW + 60_000 }) }).reply(input("storm?"));
+  it("describes the storm stages with Discord timestamps", async () => {
+    const H = 3_600_000;
+    const timeline = (wipeAt: number, source: "console" | "schedule" = "console") => timelineFromWipe(wipeAt, source, NOW);
+    const calm = timeline(NOW + 48 * H);
+    const reply = await brain({ storm: () => Promise.resolve(calm) }).reply(input("storm?"));
+    expect(reply.content).toContain(`<t:${calm.warningAt / 1_000}:R>`);
+    expect(reply.content).toContain("wipes the Deep Desert");
+    const warning = await brain({ storm: () => Promise.resolve(timeline(NOW + 12 * H)) }).reply(input("storm?"));
+    expect(warning.content).toContain("Storm warning");
+    const active = await brain({ storm: () => Promise.resolve(timeline(NOW + H, "schedule")) }).reply(input("storm?"));
     expect(active.content).toContain("raging right now");
+    expect(active.content).toContain("weekly reset schedule");
+    const after = await brain({ storm: () => Promise.resolve(timeline(NOW + 7 * 24 * H - H)) }).reply(input("storm?"));
+    expect(after.content).toContain("Deep Desert was reset");
   });
 
   it("does math, dice and time without any outside service", async () => {

@@ -5,8 +5,8 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGa
 import { createPanelBanner } from "../../../shared/discord/imageFactory";
 import { createLogger } from "../../../client/logger";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { resolveStormTimeline, safeStormFallbackSchedule, stormStage, timelineFromWipe, type StormStage, type StormTimeline } from "./stormTimeline";
 
-const STORM_DURATION_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_ALERT_MINUTES = 60;
 const ALERT_HISTORY_LIMIT = 25;
 export const STORM_ALERT_TOGGLE_ID = "storm:alerts";
@@ -50,9 +50,12 @@ export function safeStormAlertConfig(env: NodeJS.ProcessEnv = process.env): Stor
   }
 }
 
-export function buildStormAlertContent(roleId: string, start: number, lead: number): string {
+/** The ping before a storm. With `wipe` it also says when the Deep Desert is wiped, so members know how long they have. */
+export function buildStormAlertContent(roleId: string, start: number, lead: number, wipe?: number): string {
   const starts = Math.floor(start / 1000);
-  return `🌪️ <@&${roleId}> **The Coriolis storm arrives <t:${starts}:R>** (<t:${starts}:t>). Head for shelter and secure your vehicles.\n-# ${lead}-minute storm warning`;
+  if (wipe === undefined) return `🌪️ <@&${roleId}> **The Coriolis storm arrives <t:${starts}:R>** (<t:${starts}:t>). Head for shelter and secure your vehicles.\n-# ${lead}-minute storm warning`;
+  const wipes = Math.floor(wipe / 1000);
+  return `🌪️ <@&${roleId}> **The Coriolis storm arrives <t:${starts}:R>** (<t:${starts}:t>). The Deep Desert is wiped <t:${wipes}:R> (<t:${wipes}:t>): get your vehicles and loot out.\n-# ${lead}-minute storm warning`;
 }
 
 /** Which warning an earlier alert was; alerts from 2.0.6 have no tag and count as the first warning. */
@@ -79,7 +82,7 @@ export async function sendStormAlertIfDue(client: Client, channel: SendableChann
   const marker = `<t:${Math.floor(window.start / 1000)}:R>`;
   const ownAlerts = [...history.values()].filter((message) => message.author.id === client.user?.id && isStormAlert(message.content, config.roleId));
   if (ownAlerts.some((message) => message.content.includes(marker) && alertLead(message.content, config.minutes) <= lead)) return false;
-  await channel.send(withTranslateButton<MessageCreateOptions>({ content: buildStormAlertContent(config.roleId, window.start, lead), allowedMentions: { parse: [], roles: [config.roleId] } }));
+  await channel.send(withTranslateButton<MessageCreateOptions>({ content: buildStormAlertContent(config.roleId, window.start, lead, window.end), allowedMentions: { parse: [], roles: [config.roleId] } }));
   for (const stale of ownAlerts) await stale.delete().catch(() => undefined);
   return true;
 }
@@ -95,26 +98,89 @@ export function parseCoriolisEnd(response: unknown): number {
   return end;
 }
 
+/** The storm window used for alerts and the countdown: from the start of the build-up to the Deep Desert wipe. */
 export function stormWindowFromEnd(end: number): { start: number; end: number } {
-  return { start: end - STORM_DURATION_MS, end };
+  const timeline = timelineFromWipe(end, "console", end);
+  return { start: timeline.buildUpAt, end: timeline.wipeAt };
 }
 
-export function buildStormPanel(start: number, end: number, now = Date.now(), alertRoleId?: string | null): MessageCreateOptions {
-  const starts = Math.floor(start / 1000);
-  const ends = Math.floor(end / 1000);
-  const active = now >= start && now < end;
-  const ended = now >= end;
+/**
+ * The storm to show now: this server's Console cycle boundary when it reports one, otherwise the weekly schedule
+ * (`STORM_FALLBACK_SCHEDULE`). A Console that can't be reached falls back too, so the panel and pings keep working;
+ * the error is only thrown when there is no fallback.
+ */
+export async function loadStormTimeline(client: Pick<Client, "duneApi">, now = Date.now(), cacheTtlMs = 15_000): Promise<StormTimeline> {
+  let consoleWipe: number | null = null;
+  let failure: unknown = null;
+  try {
+    consoleWipe = parseCoriolisEnd(await client.duneApi.call("GET", "/api/map/markers", { query: { static: 0 }, cacheTtlMs }));
+  } catch (error: unknown) {
+    failure = error;
+  }
+  const timeline = resolveStormTimeline(consoleWipe, now, safeStormFallbackSchedule(process.env, (message) => logger.warn(message)));
+  if (!timeline) throw failure instanceof Error ? failure : new Error("The Console has not published the next Coriolis cycle yet.");
+  return timeline;
+}
+
+export function stormWindow(timeline: StormTimeline): { start: number; end: number } {
+  return { start: timeline.buildUpAt, end: timeline.wipeAt };
+}
+
+const STAGE_STATUS: Record<StormStage, string> = {
+  calm: "🟡 **Next storm approaching**",
+  warning: "⚠️ **Storm warning: leave the Deep Desert**",
+  buildUp: "🟠 **Storm building up**",
+  peak: "🔴 **Storm peak: Deep Desert wipe incoming**",
+  postStorm: "🟢 **Deep Desert reset: new layout**",
+};
+
+function stageHeadline(stage: StormStage, timeline: StormTimeline): string {
+  const at = (ms: number): number => Math.floor(ms / 1000);
+  switch (stage) {
+    case "calm": return `### Storm warning <t:${at(timeline.warningAt)}:R>\nFinish your expedition and plan around the storm.`;
+    case "warning": return `### Storm builds up <t:${at(timeline.buildUpAt)}:R>\nCommuninet has sent the alert. Get your vehicles and loot out of the Deep Desert.`;
+    case "buildUp": return `### Deep Desert wipe <t:${at(timeline.wipeAt)}:R>\nWinds are rising and sandstorms spread across the Deep Desert. Leave at least 1–2 hours before the wipe.`;
+    case "peak": return `### Deep Desert wipe <t:${at(timeline.wipeAt)}:R>\nThe storm is sweeping the Deep Desert. Anything left there is lost at the wipe.`;
+    case "postStorm": return `### Deep Desert reset <t:${at(timeline.lastWipeAt ?? timeline.wipeAt)}:R>\nNew spice fields, resource nodes and outposts are out. The Deep Desert is fresh for the week.`;
+  }
+}
+
+function stageLines(stage: StormStage, timeline: StormTimeline): string {
+  const at = (ms: number, style: string): string => `<t:${Math.floor(ms / 1000)}:${style}>`;
+  const now = (current: boolean): string => (current ? " · **Now**" : "");
+  return [
+    "### Storm stages",
+    `- **Warning** · ${at(timeline.warningAt, "f")}${now(stage === "warning")}`,
+    "-# Communinet alert and strong winds, 6 hours before the storm forms. Last chance to evacuate.",
+    `- **Build-up** · ${at(timeline.buildUpAt, "f")}${now(stage === "buildUp")}`,
+    "-# About 9 hours of rising winds while the storm forms and the map starts to reshape.",
+    `- **Peak** · ${at(timeline.peakAt, "f")}${now(stage === "peak")}`,
+    "-# The storm sweeps the Deep Desert for about an hour.",
+    `- **Wipe and reset** · ${at(timeline.wipeAt, "F")}`,
+    "-# The Deep Desert is wiped and re-rolled for the new Landsraad cycle.",
+  ].join("\n");
+}
+
+export function buildStormPanel(timeline: StormTimeline, now = Date.now(), alertRoleId?: string | null): MessageCreateOptions {
+  const stage = stormStage(timeline, now);
   const filename = "coriolis-storm.png";
   const banner = createPanelBanner({ artwork: "storm", filename, title: "Coriolis Storm", subtitle: "Deep Desert watch", detail: "Plan ahead. Know the storm." });
   const card = new ContainerBuilder()
-    .setAccentColor(active ? PANEL_COLORS.danger : PANEL_COLORS.accent)
+    .setAccentColor(stage === "peak" || stage === "buildUp" ? PANEL_COLORS.danger : stage === "warning" ? PANEL_COLORS.warning : PANEL_COLORS.accent)
     .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(`attachment://${filename}`).setDescription("Coriolis Storm — Dune: Awakening storm announcement")))
-    .addTextDisplayComponents((text) => text.setContent(`## Coriolis Storm Schedule\n${ended ? "◌ **Awaiting the next cycle**" : active ? "🔴 **Storm underway**" : "🟡 **Next storm approaching**"}`))
+    .addTextDisplayComponents((text) => text.setContent(`## Coriolis Storm Schedule\n${STAGE_STATUS[stage]}`))
     .addSeparatorComponents((separator) => separator)
-    .addTextDisplayComponents((text) => text.setContent(ended ? "The last scheduled storm has ended. The next schedule will appear here automatically." :
-      active ? `### Storm clears <t:${ends}:R>\nTake shelter and plan your next expedition.` : `### Arrives <t:${starts}:R>\nFinish your expedition and prepare for the storm.`))
+    .addTextDisplayComponents((text) => text.setContent(stageHeadline(stage, timeline)))
     .addSeparatorComponents((separator) => separator)
-    .addTextDisplayComponents((text) => text.setContent(`### ${ended ? "Last storm" : "Your storm window"}\n**Begins**\n<t:${starts}:F>\n\n**Clears**\n<t:${ends}:F>`));
+    .addTextDisplayComponents((text) => text.setContent(stageLines(stage, timeline)))
+    .addSeparatorComponents((separator) => separator)
+    .addTextDisplayComponents((text) => text.setContent([
+      "### What the storm wipes",
+      "Deep Desert structures, vehicles, containers and loot. Spice fields, resource nodes and points of interest move.",
+      "### What stays safe",
+      "Your character, skills, Hagga Basin bases and anything stored outside the Deep Desert.",
+      timeline.source === "console" ? "-# Times from this server's Console." : "-# The Console hasn't reported the next cycle, so these times follow the weekly reset schedule.",
+    ].join("\n")));
   if (alertRoleId) {
     card.addSeparatorComponents((separator) => separator)
       .addTextDisplayComponents((text) => text.setContent("-# Want a ping before the next storm? Use the button to turn storm alerts on or off."))
@@ -129,20 +195,19 @@ export function createStormAnnouncer(client: Client, channelId: string, forceRef
     if (busy || !client.user || !isPrimaryShard()) return;
     busy = true;
     try {
-      const response = await client.duneApi.call("GET", "/api/map/markers", { query: { static: 0 }, cacheTtlMs: 15_000 });
-      const window = stormWindowFromEnd(parseCoriolisEnd(response));
+      const timeline = await loadStormTimeline(client, now);
       const channel = await client.channels.fetch(channelId);
       if (!channel?.isSendable()) throw new Error(`Storm announcement channel ${channelId} is not sendable.`);
-      const key = `${window.end}:${now < window.start ? "upcoming" : now < window.end ? "active" : "ended"}${alerts ? ":alerts" : ""}`;
+      const key = `${timeline.wipeAt}:${stormStage(timeline, now)}:${timeline.source}${alerts ? ":alerts" : ""}`;
       await publishPersistentPanel(client, channel, "coriolis-storm", {
         matches: (message) => /Coriolis Storm Schedule|Coriolis end \d+/.test(JSON.stringify(message.components)),
-        payload: () => buildStormPanel(window.start, window.end, now, alerts?.roleId),
+        payload: () => buildStormPanel(timeline, now, alerts?.roleId),
         renderKey: key,
         forceRefresh,
         keepOldest: true,
         removeDuplicates: true,
       });
-      if (alerts) await sendStormAlertIfDue(client, channel, alerts, window, now);
+      if (alerts) await sendStormAlertIfDue(client, channel, alerts, stormWindow(timeline), now);
     } finally {
       busy = false;
     }
