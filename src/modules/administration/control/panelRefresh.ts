@@ -8,6 +8,7 @@ import { ensureRulesPanel } from "../../community/rules/rulesPanel";
 import { ensureVerificationPanel } from "../../community/verification/verificationPanel";
 import { ensureBlueprintUploadPanel } from "../../players/blueprints/blueprintUploadPanel";
 import { ensurePlayerLinkPanel } from "../../players/linking/playerLinkPanel";
+import { announceClientConfigChange } from "../../server/information/clientConfigNotice";
 import { ensureServerInfoPanel } from "../../server/information/serverInfoPanel";
 import { ensureTicketPanel } from "../../tickets/ticketPanel";
 import { ensureStaffApplicationPanel } from "../../community/applications/staffApplicationPanel";
@@ -38,7 +39,11 @@ function persistentPanelTasks(client: Client, guild?: Guild): PersistentPanelTas
   configured(client.discordRolePanelChannelId, "role panel", () => ensureRolePanel(client, client.discordRolePanelChannelId));
   configured(client.discordVerifyChannelId, "verification panel", () => ensureVerificationPanel(client, client.discordVerifyChannelId));
   configured(client.discordRulesChannelId, "rules panel", () => ensureRulesPanel(client, client.discordRulesChannelId));
-  configured(client.discordServerInfoChannelId, "server information panel", () => ensureServerInfoPanel(client, client.discordServerInfoChannelId));
+  configured(client.discordServerInfoChannelId, "server information panel", async () => {
+    await ensureServerInfoPanel(client, client.discordServerInfoChannelId);
+    // Dev note: Posted after the panel so the "update from above" line points at the new settings, not the old ones.
+    await announceClientConfigChange(client, client.discordServerInfoChannelId);
+  });
   configured(client.discordFaqPanelChannelId, "FAQ panel", () => ensureFaqPanel(client, client.discordFaqPanelChannelId));
   configured(client.discordTicketPanelChannelId, "ticket panel", () => ensureTicketPanel(client, client.discordTicketPanelChannelId));
   configured(client.discordAnnouncementChannelId, "release announcement cards", () => refreshReleaseAnnouncements(client, client.discordAnnouncementChannelId));
