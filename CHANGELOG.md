@@ -8,6 +8,7 @@ All notable changes to Arrakis Control Bot are documented here.
 
 - Optional fast build. The server info panel has a new "Optional • Fast build" block with the three lines that make building and filling much quicker (`m_DefaultBuildAndFillTimeInSeconds`, `m_BuildAndFillStartThresholdTimerInSeconds`, `m_BuildableBuildAndFillHoldTimes`). The one-click `crimson-skies-config.ps1` script now asks "Do you want fast build? (y/n)" and only adds them if you answer yes.
 - Players hear about new settings. Whenever the player settings in the server info panel change, the bot posts a "Player settings updated" notice in the server info channel listing exactly what changed (new, changed and removed lines, such as `Vehicle.MaxVehiclesPerPlayer`: `50` → `100`) and how to update: edit `Game.ini`/`Engine.ini` from the panel or run `crimson-skies-config.ps1` again. Only the newest notice is kept; the old one is deleted when a new one is posted. The first start of 2.0.23 posts one for this release's changes.
+- Service status check-in. With `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` set, the bot checks in with the dashboard once a minute, so the dashboard's new Service status page can show whether the bot is connected to Discord (and its ping), whether its database answers, whether the Discord chat bridge is connected to the game's RabbitMQ and whether the music player has a music server. Only health flags and numbers are sent. A failed check-in is logged once until it works again.
 
 ### Changed
 

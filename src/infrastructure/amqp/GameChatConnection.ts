@@ -38,6 +38,11 @@ export class GameChatConnection {
     private readonly subscription: GameChatSubscription = { kind: "map", maps: [...new Set(config.routes.map((route) => route.map))] },
   ) {}
 
+  /** True while the AMQP channel is open, for the dashboard's Service status. */
+  public get connected(): boolean {
+    return Boolean(this.channel);
+  }
+
   public start(): void {
     if (!this.stopped) return;
     this.stopped = false;

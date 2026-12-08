@@ -87,6 +87,11 @@ export class DiscordGameChatBridge {
   }
 
   /** Re-reads the game's guild list and, when it changed, restarts the guild chat listener with exactly those guilds. */
+  /** True when at least one of the bridge's RabbitMQ connections is open. */
+  public isConnected(): boolean {
+    return Boolean(this.connection?.connected || this.interceptConnection?.connected || this.guildConnection?.connected);
+  }
+
   public refreshGuilds(): Promise<void> {
     this.guildRefresh ??= (async () => {
       const source = this.guildSource;
