@@ -2,6 +2,17 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.23] - 2026-12-08
+
+### Added
+
+- Optional fast build. The server info panel has a new "Optional • Fast build" block with the three lines that make building and filling much quicker (`m_DefaultBuildAndFillTimeInSeconds`, `m_BuildAndFillStartThresholdTimerInSeconds`, `m_BuildableBuildAndFillHoldTimes`). The one-click `crimson-skies-config.ps1` script now asks "Do you want fast build? (y/n)" and only adds them if you answer yes.
+
+### Changed
+
+- New client settings in the server info panel. `Game.ini` now also has the Base Backup Tool map restriction (including the Polar Sink, `PolarCap_1`) and a DuneGameMode section (half durability loss, half water use, double water use in storms), next to the landclaim, inventory and Landsraad settings.
+- The `Engine.ini` step is back: `[ConsoleVariables]` with `Vehicle.MaxVehiclesPerPlayer=100`, so players can own up to 100 vehicles. The one-click script sets it (replacing any older value) instead of removing it, and "Server settings at a glance" lists the vehicle limit, the survival settings and the optional fast build.
+
 ## [2.0.22] - 2026-12-07
 
 ### Added

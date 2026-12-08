@@ -43,8 +43,10 @@ describe("server information panel", () => {
     expect(combined).toContain("PlayerInventoryStartingVolumeCapacity=500.0");
     expect(combined).toContain("DuneSandbox.LandsraadSettings");
     expect(combined).toContain("m_TaskGoalAmount=56000");
-    expect(combined).not.toContain("Vehicle.MaxVehiclesPerPlayer=50");
-    expect(combined).not.toContain("m_BaseBackupToolMapRestriction");
+    expect(combined).toContain("Vehicle.MaxVehiclesPerPlayer=100");
+    expect(combined).toContain("PolarCap_1");
+    expect(combined).toContain("m_WaterConsumptionInStormMultiplier=2.0");
+    expect(combined).toContain("m_DefaultBuildAndFillTimeInSeconds=0.100000");
     expect(combined).toContain(`attachment://${CONFIG_SCRIPT_NAME}`);
     expect(messages[1].files?.some((file) => typeof file === "object" && file !== null && "name" in file && file.name === CONFIG_SCRIPT_NAME)).toBe(true);
   });
@@ -55,8 +57,11 @@ describe("server information panel", () => {
     expect(script).toContain("\r\n");
     expect(script).toContain("m_MaxNumLandclaimSegments=9");
     expect(script).toContain("m_ControlPointsPerCycle=2");
-    expect(script).toContain("'Vehicle.MaxVehiclesPerPlayer'");
+    expect(script).toContain("Vehicle.MaxVehiclesPerPlayer=100");
+    expect(script).toContain("Do you want fast build? (y/n)");
+    expect(script).toContain("if ($wantFast) { $gameText = $gameText + \"`r`n\" + $fastBuild }");
+    expect(script).toContain("'/Script/DuneSandbox.DuneGameMode'");
     expect(script).toContain("'/Script/DuneSandbox.LandsraadSettings'");
-    expect(script).toMatch(/\r\n'@\r\n/);
+    expect(script.match(/\r\n'@\r\n/g)).toHaveLength(4);
   });
 });

@@ -5,13 +5,18 @@ import { createPanelBanner } from "../../../shared/discord/imageFactory";
 import { createV2Response } from "../../../shared/discord/componentFactory";
 import { containsText } from "../../../shared/discord/containsText";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { BUILDING_AND_INVENTORY_SECTIONS, CONFIG_SCRIPT_NAME, LANDSRAAD_SECTION, buildConfigScript } from "./playerConfig";
+import { CONFIG_SCRIPT_NAME, ENGINE_SECTION, FAST_BUILD_LINES, GAME_SECTIONS, LANDSRAAD_SECTION, buildConfigScript } from "./playerConfig";
 
 const PANEL_MARKER = "# 🩸 CRIMSON SKIES";
 const PANEL_CONTINUATION_MARKER = "-# CRIMSON SKIES SERVER INFO PART 2";
 const PANEL_IMAGE_NAME = "crimson-skies-info.png";
-const SETTINGS_AT_A_GLANCE = "### 📋 SERVER SETTINGS AT A GLANCE\n\n⚔️ **PvP:** on in the Deep Desert\n🏗️ **Building:** up to 9 landclaim segments, building restriction limits off\n🧰 **Base Backup Tool:** 30-minute time restriction\n🎒 **Inventory:** 80 slots, 500 volume\n🏛️ **Landsraad:** 7-day cycle, 3 decrees to nominate, player voting and territory control on, 2 control points per cycle, top 5 guilds on the highscore list, terms kept for 4 weeks\n📜 **Landsraad contracts:** up to 3 active, daily bonus of 70, task goal of 56,000\n🚙 **Vehicles:** the game's default limit";
-const ONE_CLICK_SETUP = "### ⚡ ONE-CLICK SETUP\n\nDon't want to edit files by hand? Download `crimson-skies-config.ps1` below, close Dune: Awakening, then right-click the file and choose **Run with PowerShell**.\n\nIt backs up your `Game.ini` and `Engine.ini`, adds the settings above, and removes lines the server no longer uses (like the old vehicle limit).\n\nIf Windows blocks it, open PowerShell in your Downloads folder and run `powershell -ExecutionPolicy Bypass -File .\\crimson-skies-config.ps1`.";
+const SETTINGS_AT_A_GLANCE = "### 📋 SERVER SETTINGS AT A GLANCE\n\n⚔️ **PvP:** on in the Deep Desert\n🏗️ **Building:** up to 9 landclaim segments, building restriction limits off, fast build optional\n🧰 **Base Backup Tool:** 30-minute time restriction\n🎒 **Inventory:** 80 slots, 500 volume\n🛠️ **Survival:** half durability loss, half water use (double in storms)\n🏛️ **Landsraad:** 7-day cycle, 3 decrees to nominate, player voting and territory control on, 2 control points per cycle, top 5 guilds on the highscore list, terms kept for 4 weeks\n📜 **Landsraad contracts:** up to 3 active, daily bonus of 70, task goal of 56,000\n🚙 **Vehicles:** up to 100 per player";
+const ONE_CLICK_SETUP = "### ⚡ ONE-CLICK SETUP\n\nDon't want to edit files by hand? Download `crimson-skies-config.ps1` below, close Dune: Awakening, then right-click the file and choose **Run with PowerShell**.\n\nIt backs up your `Game.ini` and `Engine.ini`, adds the settings above to both, and asks whether you want fast build.\n\nIf Windows blocks it, open PowerShell in your Downloads folder and run `powershell -ExecutionPolicy Bypass -File .\\crimson-skies-config.ps1`.";
+
+const FAST_BUILD = "### 🔨 OPTIONAL • FAST BUILD\n\nWant faster building and filling? Also add these lines under `[/Script/DuneSandbox.BuildingSettings]` in `Game.ini`. Skip them to keep the normal speed. The one-click script asks you.";
+
+/** Header, Game.ini, fast build and the summary go in the first message; Landsraad, Engine.ini, the script and the final check in the second. */
+const PRIMARY_CONTAINERS = 4;
 
 const iniBlock = (ini: string): string => `\`\`\`ini\n${ini}\n\`\`\``;
 
@@ -46,8 +51,13 @@ async function ensureServerInfoPanel(client: Client, channelId?: string | null):
       .addTextDisplayComponents((text) => text.setContent("### ⚙️ CONFIGURATION 01 • GAME SETTINGS"))
       .addTextDisplayComponents((text) => text.setContent("**Path:** `%LOCALAPPDATA%\\DuneSandbox\\Saved\\Config\\Windows\\Game.ini`\n\nPress **Windows Key + R**, paste the path, open `Game.ini`, and add:"))
       .addTextDisplayComponents((text) =>
-        text.setContent(iniBlock(BUILDING_AND_INVENTORY_SECTIONS)),
+        text.setContent(iniBlock(GAME_SECTIONS)),
       ),
+
+    new ContainerBuilder()
+      .setAccentColor(PANEL_COLORS.accent)
+      .addTextDisplayComponents((text) => text.setContent(FAST_BUILD))
+      .addTextDisplayComponents((text) => text.setContent(iniBlock(FAST_BUILD_LINES))),
 
     new ContainerBuilder()
       .setAccentColor(PANEL_COLORS.accent)
@@ -63,6 +73,12 @@ async function ensureServerInfoPanel(client: Client, channelId?: string | null):
 
     new ContainerBuilder()
       .setAccentColor(PANEL_COLORS.accent)
+      .addTextDisplayComponents((text) => text.setContent("### CONFIGURATION 02 • ENGINE SETTINGS"))
+      .addTextDisplayComponents((text) => text.setContent("**Path:** `%LOCALAPPDATA%\\DuneSandbox\\Saved\\Config\\Windows\\Engine.ini`\n\nOpen `Engine.ini` and add:"))
+      .addTextDisplayComponents((text) => text.setContent(iniBlock(ENGINE_SECTION))),
+
+    new ContainerBuilder()
+      .setAccentColor(PANEL_COLORS.accent)
       .addTextDisplayComponents((text) => text.setContent(ONE_CLICK_SETUP))
       .addFileComponents(new FileBuilder().setURL(`attachment://${CONFIG_SCRIPT_NAME}`)),
 
@@ -70,7 +86,7 @@ async function ensureServerInfoPanel(client: Client, channelId?: string | null):
       .setAccentColor(PANEL_COLORS.accent)
       .addTextDisplayComponents((text) =>
         text.setContent(
-          "### ✅ FINAL CHECK\n\n☑️ The game was closed while editing.\n☑️ `Game.ini` contains the correct configuration.\n☑️ Settings were added to the bottom of the file.\n☑️ If you added `Vehicle.MaxVehiclesPerPlayer` to `Engine.ini` before, it has been removed.\n☑️ The file was saved before launching.\n\n🏜️ **Crimson Skies** • PvE • Deep Desert PvP • Guilds & Alliances • Trading & Economy • Guides & Builds\n\n*Walk without rhythm.*",
+          "### ✅ FINAL CHECK\n\n☑️ The game was closed while editing.\n☑️ `Game.ini` and `Engine.ini` contain the correct configuration.\n☑️ Settings were added to the bottom of each file.\n☑️ The fast build lines are only there if you want fast build.\n☑️ Both files were saved before launching.\n\n🏜️ **Crimson Skies** • PvE • Deep Desert PvP • Guilds & Alliances • Trading & Economy • Guides & Builds\n\n*Walk without rhythm.*",
         ),
       ),
   ];
@@ -86,14 +102,14 @@ async function ensureServerInfoPanel(client: Client, channelId?: string | null):
   const bannerName = banner.name ?? PANEL_IMAGE_NAME;
 
   // Dev note: Two panels share the load because Discord also fears a wall of text.
-  const primaryResponse = createV2Response(containers.slice(0, 3), [
+  const primaryResponse = createV2Response(containers.slice(0, PRIMARY_CONTAINERS), [
     {
       attachment: banner.attachment,
       name: bannerName,
       description: banner.description ?? undefined,
     },
   ]);
-  const continuationResponse = createV2Response(containers.slice(3), [{ attachment: Buffer.from(buildConfigScript(), "utf8"), name: CONFIG_SCRIPT_NAME, description: "One-click Crimson Skies settings script for Windows PowerShell" }]);
+  const continuationResponse = createV2Response(containers.slice(PRIMARY_CONTAINERS), [{ attachment: Buffer.from(buildConfigScript(), "utf8"), name: CONFIG_SCRIPT_NAME, description: "One-click Crimson Skies settings script for Windows PowerShell" }]);
 
   const primaryPayload: MessageCreateOptions = {
     components: primaryResponse.components,
