@@ -86,8 +86,8 @@ async function decideTicketReply(input: TicketTurnInput, advisor: TicketAdvisor)
     if (thought) return thought;
   }
 
-  // No model, or it failed: only a strong FAQ, taught or command answer that wasn't given yet.
-  const best = matches.find((match) => match.entry.source !== "learned" && !input.usedEntryIds.has(match.entry.id));
+  // No model, or it failed: only a strong FAQ, taught, game fact or command answer that wasn't given yet.
+  const best = matches.find((match) => match.entry.source !== "learned" && match.entry.source !== "wiki" && !input.usedEntryIds.has(match.entry.id));
   if (!best || best.score < RULE_ANSWER_SCORE) return { kind: "handoff", reason: "unsure" };
   const intro = input.text === undefined ? "While you wait for staff, this might already help:" : "This might help:";
   return { kind: "answer", content: `${intro}\n**${best.entry.title}**\n${clip(best.entry.answer, 1_400)}`, usedEntryId: best.entry.id };

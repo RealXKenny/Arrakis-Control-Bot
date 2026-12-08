@@ -40,7 +40,9 @@ Every lookup is read-only. The chatbot can't run commands, change settings, or a
 
 ## Dune: Awakening knowledge
 
-The bot knows the game out of the box: vehicles (the Sandbike, Treadwheel, Buggy, Sandcrawler and the Scout, Assault and Carrier Ornithopters), regions (Hagga Basin, Deep Desert, Polar Sink, Arrakeen, Harko Village), the Coriolis storm, sandworms, spice, water and stillsuits, heat, shields, Solari, factions, the Landsraad and the five disciplines. These answers are given as written, in Discord and in game chat. The AI model is told that every question is about Dune: Awakening unless it is clearly about something else, and when it has nothing to go on for a question it says it doesn't know instead of guessing.
+The bot knows the game out of the box: vehicles (the Sandbike, Treadwheel, Buggy, Sandcrawler and the Scout, Assault and Carrier Ornithopters), regions (Hagga Basin, Deep Desert, Polar Sink, Arrakeen, Harko Village), the Coriolis storm, sandworms, spice, water and stillsuits, heat, shields, Solari, factions, the Landsraad and the five disciplines, plus when the game and each update came out: launch, Chapters 1 to 3, Updates 1.4, 1.5 (console launch) and 1.6 (Blood and Ice), character transfers and every DLC pack. These answers are given as written, in Discord and in game chat. The AI model is told that every question is about Dune: Awakening unless it is clearly about something else, that it is the one who looks things up (it never tells players to check the wiki or search themselves), and when it has nothing to go on for a question it says it couldn't find that detail instead of guessing.
+
+On top of that it carries a snapshot of the whole Dune: Awakening wiki: the opening text of every article on awakening.wiki (over 1,500 pages: locations, items, weapons, vehicles, NPCs, contracts, journeys, updates and more) in `data/game-knowledge/awakening-wiki.json`. It works offline, so a question still finds its page when the live wiki is slow or its search misses. Snapshot pages answer when someone asks the bot; they never trigger automatic answers. Refresh the snapshot after a big game update with `node scripts/build-game-wiki-snapshot.mjs` (wiki text is CC BY-NC-SA 4.0, see `data/game-knowledge/README.md`).
 
 ## Internet lookups
 
@@ -48,7 +50,7 @@ When someone asks the bot a question it can't answer from its own memory, it loo
 
 It first works out what you're actually asking about: "who is IShowSpeed from youtube google it" searches for IShowSpeed, and words like "google", "search for", "who is" and "the youtuber" are dropped. It only answers when the page it finds is really about that subject; otherwise it says it couldn't find anything clear.
 
-It checks, in order: the Dune: Awakening game wiki (`CHATBOT_GAME_WIKI_URL`, awakening.wiki by default), the Dune lore wiki (`CHATBOT_WEB_WIKI_URL`, the Dune wiki by default), DuckDuckGo instant answers (with strict safe search), and Wikipedia. These are free and need no API key.
+It checks, in order: the Dune: Awakening game wiki (`CHATBOT_GAME_WIKI_URL`, awakening.wiki by default), the game's official Steam news (patch notes, hotfixes and update announcements), the Dune lore wiki (`CHATBOT_WEB_WIKI_URL`, the Dune wiki by default), DuckDuckGo instant answers (with strict safe search), and Wikipedia. These are free and need no API key. The game wiki's search needs every word on the page, so when a whole question finds nothing the bot tries again with the game's name and words like "released" removed, then with just the numbered name ("Chapter 2", "Update 1.6") or the first two words.
 
 It is careful about it:
 
@@ -80,7 +82,7 @@ Reply times are estimates and depend on the host. The bot shows "typing…" whil
 How it answers with the model:
 
 - Staff-written answers (the FAQ and `/chat teach`) are still given word for word, and live lookups (levels, leaderboards, storms, server status, weather, Steam, currency) still come from the real sources, so the model can't make those up.
-- For everything else, the bot searches first: it reads the opening of the best few Wikipedia articles and the game wiki's best hits for your message, and gives them to the model together with close FAQ, taught and learned answers, the last few messages of your conversation, its mood and how it gets on with you. The model is told its own knowledge is out of date and to answer from those sources, and the sources are listed under its reply. It only says it doesn't know when the sources don't have the answer, but a model can still be wrong.
+- For everything else, the bot searches first: it reads the game wiki's best hits, matching official Steam news posts and the opening of a Wikipedia article or two for your message, and gives them to the model together with close FAQ, taught and learned answers, the last few messages of your conversation, its mood and how it gets on with you. The model is told its own knowledge is out of date and to answer from those sources, and the sources are listed under its reply. It only says it doesn't know when the sources don't have the answer, but a model can still be wrong.
 - It answers one message at a time. If several people are waiting, or an answer takes longer than `CHATBOT_AI_TIMEOUT_SECONDS`, the chatbot answers with its rules instead.
 - Answers to questions nobody asked the bot (automatic answers) never use the model.
 - The model stays fully in memory while the bot runs, so it is never slow to wake up. A message that arrives while it is still loading waits up to 45 seconds for it.

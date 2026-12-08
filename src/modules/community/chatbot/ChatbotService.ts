@@ -16,6 +16,7 @@ import { parseReminderRequest } from "../reminders/reminderTime";
 import { ReminderLimitError } from "../reminders/ReminderService";
 import { ChatKnowledge, commandEntries, faqEntries, learnedEntry, taughtEntry, type KnowledgeEntry } from "./chatbotKnowledge";
 import { duneAwakeningEntries } from "./duneAwakeningKnowledge";
+import { gameWikiEntries } from "./gameWikiSnapshot";
 import { isQuestion, learnableAnswer, learnableQuestion } from "./chatbotLearning";
 import type { WebLookupClient } from "../../../infrastructure/http/web/WebLookupClient";
 import type { WebDataClient } from "../../../infrastructure/http/web/WebDataClient";
@@ -102,7 +103,7 @@ class ChatbotService {
 
   /** FAQ and command entries, built on first use so every command piece is loaded by then. */
   private get base(): readonly KnowledgeEntry[] {
-    this.baseEntries ??= Object.freeze([...faqEntries(buildFaqPanel()), ...duneAwakeningEntries(), ...commandEntries(helpCommands(this.client))]);
+    this.baseEntries ??= Object.freeze([...faqEntries(buildFaqPanel()), ...duneAwakeningEntries(), ...gameWikiEntries(), ...commandEntries(helpCommands(this.client))]);
     return this.baseEntries;
   }
 

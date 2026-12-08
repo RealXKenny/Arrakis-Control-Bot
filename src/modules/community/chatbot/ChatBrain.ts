@@ -105,7 +105,7 @@ const MEMORY_TTL_MS = 10 * 60_000;
 const STRONG_MATCH = 0.6;
 /** Exchanges kept for the language model. */
 const HISTORY_TURNS = 4;
-const SOURCE_LABEL: Readonly<Record<KnowledgeEntry["source"], string>> = Object.freeze({ faq: "[Server FAQ]", taught: "[Staff answer]", game: "[Dune: Awakening game facts]", learned: "[Member answer]", command: "[Bot command]" });
+const SOURCE_LABEL: Readonly<Record<KnowledgeEntry["source"], string>> = Object.freeze({ faq: "[Server FAQ]", taught: "[Staff answer]", game: "[Dune: Awakening game facts]", wiki: "[Dune: Awakening wiki]", learned: "[Member answer]", command: "[Bot command]" });
 const MOOD_WORDS: Readonly<Record<ReturnType<typeof moodLabel>, string>> = Object.freeze({ thrilled: "cheerful and upbeat", happy: "happy", content: "relaxed", meh: "a bit flat", down: "a bit low", hurt: "hurt and quiet" });
 const FEELINGS: Partial<Record<SmallTalk, FeelingEvent>> = Object.freeze({ compliment: "compliment", thanks: "thanks", greeting: "greeting", insult: "insult", farewell: "farewell" });
 
@@ -191,6 +191,8 @@ class ChatBrain {
       return found ? { content: formatWeb(found), memory: { lastKind: "webSearch", at } } : null;
     }
     if (!best || best.score < threshold) return null;
+    // Wiki pages are long and many: they help when someone asks the bot, but are too loose to answer unasked.
+    if (best.entry.source === "wiki") return null;
     // A close second means the question is ambiguous; better to stay quiet.
     const second = matches[1];
     if (second && second.entry.answer !== best.entry.answer && best.score - second.score < 0.05 && best.score < 0.9) return null;
@@ -278,7 +280,7 @@ class ChatBrain {
     const system = [
       `You are Arrakis Control, the friendly Discord bot of the ${input.serverName} community for the game Dune: Awakening. You are chatting with ${input.displayName}${input.source === "game" ? " inside the game's chat" : ""}.${warmth}`,
       "Dune: Awakening is Funcom's open-world survival MMO set on the desert planet Arrakis from Frank Herbert's Dune. Unless a question is clearly about something else, it is about this game: ornithopters, sandbikes, buggies, spice, sandworms, stillsuits, shields, Solari, the Hagga Basin, the Deep Desert and so on are the game's (and Dune's) things. Never say they come from Star Wars or any other franchise.",
-      "For game questions, trust notes marked Dune: Awakening over everything else. If the notes don't cover a game question, say you're not sure and suggest the game wiki instead of inventing details.",
+      "For game questions, trust notes marked Dune: Awakening over everything else. You are the one who looks things up: never tell anyone to check the wiki, a website, Google or anywhere else, and never ask them to search for you. If the notes really don't cover a game question, say in one short sentence that you couldn't find that detail, without inventing it.",
       `Your mood right now is ${mood} (${MOOD_WORDS[mood]}); let it colour your tone a little, but always be kind and helpful and never rude.`,
       "Reply like a person in a chat: short and natural, one to three sentences, under 80 words, plain Discord markdown, no headings, no lists unless asked.",
       "Your own knowledge is out of date. The notes below were looked up just now, so trust them over your memory: when they contain the answer (a date, a name, a number), give it plainly and don't say you couldn't find it. A date after today means it is upcoming or scheduled.",
@@ -435,6 +437,8 @@ function formatAnswer(match: KnowledgeMatch, say: (template: string) => string):
   if (entry.source === "faq") return `**${entry.title}**\n${entry.answer}`;
   // Learned answers are members' own words: shown as said, never filled in.
   if (entry.source === "learned") return entry.answer;
+  // Wiki snapshot text is never a template.
+  if (entry.source === "wiki") return entry.answer;
   return say(entry.answer);
 }
 

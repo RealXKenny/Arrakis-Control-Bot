@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { WebLookupBusyError, WebLookupClient, firstParagraph, matchScore, researchQuery } from "../../../../src/infrastructure/http/web/WebLookupClient";
+import { WebLookupBusyError, WebLookupClient, firstParagraph, gameSearchPhrases, matchScore, researchQuery, steamText } from "../../../../src/infrastructure/http/web/WebLookupClient";
 
 function json(value: unknown, url: string): Response {
   const response = new Response(JSON.stringify(value), { status: 200, headers: { "Content-Type": "application/json" } });
@@ -161,5 +161,54 @@ describe("WebLookupClient research", () => {
     const client = new WebLookupClient({ gameWikiUrl: GAME, wikiUrl: WIKI, perMinute: 10, userAgent: "test", fetcher });
     expect(await client.lookup("sandbike")).toMatchObject({ title: "Sandbike", source: "Dune: Awakening Wiki", summary: "The Sandbike is a speedy ground vehicle, and the first vehicle players get access to." });
     expect(fetcher.mock.calls.every(([request]) => new URL(String(request)).origin === GAME)).toBe(true);
+  });
+});
+
+describe("WebLookupClient game questions", () => {
+  const GAME = "https://game.example";
+
+  it("tries shorter searches on the game wiki when the whole question finds nothing", async () => {
+    expect(gameSearchPhrases("Chapter 2 Dune: Awakening released")).toEqual(["Chapter 2 Dune: Awakening released", "Chapter 2"]);
+    expect(gameSearchPhrases("best spice farming spots hagga basin")).toEqual(["best spice farming spots hagga basin", "best spice"]);
+    const searched: string[] = [];
+    const fetcher = fakeFetch((url) => {
+      if (url.origin !== GAME || url.searchParams.get("generator") !== "search") return undefined;
+      const phrase = url.searchParams.get("gsrsearch")!;
+      searched.push(phrase);
+      if (phrase !== "Chapter 2") return { batchcomplete: true };
+      return { query: { pages: [{ title: "Update 1.2", index: 1, extract: "Update 1.2 was released on 11 September 2025 as the first major content update for Dune: Awakening." }] } };
+    });
+    const client = new WebLookupClient({ gameWikiUrl: GAME, steamNewsAppId: 0, perMinute: 10, userAgent: "test", fetcher });
+    const found = await client.research("when was Chapter 2 for Dune: Awakening released?");
+    expect(searched).toEqual(["Chapter 2 Dune Awakening released", "Chapter 2"]);
+    expect(found[0]).toMatchObject({ title: "Update 1.2", summary: expect.stringContaining("11 September 2025") });
+  });
+
+  it("finds the game wiki page for a question that names the game", async () => {
+    const fetcher = fakeFetch((url) => {
+      if (url.origin !== GAME) return undefined;
+      if (url.searchParams.get("list") === "search") return url.searchParams.get("srsearch") === "Chapter 2" ? { query: { search: [{ title: "Chapter 2" }] } } : { query: { search: [] } };
+      if (url.searchParams.get("prop") === "extracts") return { query: { pages: [{ title: "Update 1.2", extract: "Update 1.2 was released on 11 September 2025 as the first major content update." }] } };
+      return undefined;
+    });
+    const client = new WebLookupClient({ gameWikiUrl: GAME, steamNewsAppId: 0, perMinute: 10, userAgent: "test", fetcher });
+    expect(await client.lookup("Chapter 2 for Dune: Awakening released")).toMatchObject({ title: "Chapter 2", summary: expect.stringContaining("11 September 2025") });
+  });
+
+  it("reads the game's official Steam news for patch questions, English posts only", async () => {
+    const fetcher = fakeFetch((url) => {
+      if (url.origin !== "https://api.steampowered.com") return undefined;
+      expect(url.searchParams.get("appid")).toBe("1172710");
+      return { appnews: { newsitems: [
+        { title: "Dune: Awakening - Hotfix 1.6.0.1 Patch Notes", contents: "[h2]FIXES[/h2] Fixed a crash when entering the [b]Polar Sink[/b]. https://example.test/x", date: Date.UTC(2026, 11, 3) / 1_000, url: "https://store.steampowered.com/news/1" },
+        { title: "Создатели Dune", contents: "Обновление для Polar Sink уже доступно для всех.", date: Date.UTC(2026, 11, 4) / 1_000, url: "https://store.steampowered.com/news/2" },
+        { title: "Community Spotlight", contents: "Look at these amazing player bases built this month.", date: Date.UTC(2026, 10, 20) / 1_000, url: "https://store.steampowered.com/news/3" },
+      ] } };
+    });
+    const client = new WebLookupClient({ perMinute: 10, userAgent: "test", fetcher });
+    const found = await client.research("what did the latest hotfix fix?");
+    expect(found[0]).toEqual({ title: "Dune: Awakening - Hotfix 1.6.0.1 Patch Notes", summary: "Posted 2026-12-03. FIXES Fixed a crash when entering the Polar Sink.", url: "https://store.steampowered.com/news/1", source: "Dune: Awakening news on Steam" });
+    expect(found.some((entry) => entry.title.startsWith("Создатели"))).toBe(false);
+    expect(steamText("[img]{STEAM_CLAN_IMAGE}/a.png[/img][list][*]One &amp; two[/list]")).toBe("One & two");
   });
 });
