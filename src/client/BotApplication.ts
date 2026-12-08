@@ -8,6 +8,8 @@ import { DashboardHallOfFameClient } from "../infrastructure/http/dashboard/Dash
 import { DashboardFactionsClient } from "../infrastructure/http/dashboard/DashboardFactionsClient";
 import { DashboardServerConfigClient } from "../infrastructure/http/dashboard/DashboardServerConfigClient";
 import { DashboardHeartbeatClient } from "../infrastructure/http/dashboard/DashboardHeartbeatClient";
+import { DashboardStatsClient } from "../infrastructure/http/dashboard/DashboardStatsClient";
+import { BotStatsRepository, type BotStatsSection } from "../infrastructure/database/stats/BotStatsRepository";
 import { cleanupResources } from "../shared/process/cleanupResources";
 import { GatewayIntentBits, Options, Partials } from "discord.js";
 import { DuneApi } from "../infrastructure/http/dune-console/DuneApi";
@@ -60,6 +62,7 @@ import { DashboardNoticeRepository } from "../infrastructure/database/reminders/
 import { DashboardReminderClient } from "../infrastructure/http/dashboard/DashboardReminderClient";
 import { RuntimeMonitor } from "../modules/system/RuntimeMonitor";
 import { DashboardHeartbeat } from "../modules/system/DashboardHeartbeat";
+import { DashboardStatsFeed } from "../modules/system/DashboardStatsFeed";
 import { retryWithBackoff } from "../shared/async/retryWithBackoff";
 import { runMigrations, SchemaTooNewError } from "../infrastructure/database/migrations/MigrationRunner";
 import { MIGRATIONS } from "../infrastructure/database/migrations/migrations";
@@ -185,6 +188,41 @@ function createBotApplication(config: BotConfig) {
     })
     : undefined;
 
+  // The dashboard's moderator, admin and owner dashboards show these counts (numbers only, every five minutes).
+  const statsFeed = config.dashboardUrl && config.dashboardApiToken
+    ? new DashboardStatsFeed(new DashboardStatsClient(config.dashboardUrl, config.dashboardApiToken), {
+      intervalMs: 5 * 60_000,
+      firstDelayMs: 90_000,
+      version: () => getBotVersion(),
+      members: async () => {
+        const guilds = [...client.guilds.cache.values()];
+        if (guilds.length === 0) return null;
+        const total = guilds.reduce((sum, guild) => sum + (guild.memberCount ?? 0), 0);
+        let online: number | null = null;
+        if (guilds.length <= 3) {
+          const counted = await Promise.all(guilds.map((guild) => client.guilds.fetch({ guild: guild.id, withCounts: true, force: true }).then((fresh) => fresh.approximatePresenceCount ?? null).catch(() => null)));
+          online = counted.every((value) => value !== null) ? counted.reduce<number>((sum, value) => sum + (value ?? 0), 0) : null;
+        }
+        return { total, online };
+      },
+      sections: () => {
+        if (!client.tickets) return Promise.reject(new Error("no database"));
+        const on = new Set<BotStatsSection>(["tickets"]);
+        if (client.suggestions) on.add("suggestions");
+        if (client.giveaways) on.add("giveaways");
+        if (client.honeypot) on.add("honeypot");
+        if (client.staffApplications) on.add("applications");
+        if (client.reminders) on.add("reminders");
+        if (client.leveling) on.add("levels");
+        if (client.messageArchive) on.add("messages");
+        if (client.voiceRooms) on.add("voiceRooms");
+        return new BotStatsRepository(client.tickets.backgroundPool).read(on, (section, error) => metricsLogger.debug(`Bot stats: ${section} could not be read: ${error instanceof Error ? error.message : String(error)}`));
+      },
+      warn: (message) => metricsLogger.warn(message),
+      info: (message) => metricsLogger.info(message),
+    })
+    : undefined;
+
   systemLogger.info("[01] Loading commands, events and integrations.");
 
   configLogger.info(
@@ -238,6 +276,7 @@ function createBotApplication(config: BotConfig) {
     await client.login(config.discordToken);
     runtimeMonitor.start();
     heartbeat?.start();
+    statsFeed?.start();
 
     discordLogger.debug("Discord login request completed.");
   }
@@ -253,6 +292,7 @@ function createBotApplication(config: BotConfig) {
 
     runtimeMonitor.stop();
     heartbeat?.stop();
+    statsFeed?.stop();
     if (client.auditLogInterval) clearInterval(client.auditLogInterval);
     if (client.presenceInterval) clearInterval(client.presenceInterval);
     if (client.versionAnnouncementInterval) clearInterval(client.versionAnnouncementInterval);
