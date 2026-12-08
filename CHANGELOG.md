@@ -2,6 +2,12 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.24] - 2026-12-08
+
+### Added
+
+- Low upkeep DMs. The dashboard now checks every member's bases on its own about every 30 minutes, and when a base's water or generator runtime drops to the member's alert level (10% water and 24 hours of generator time unless they changed it on the dashboard's Upkeep page), the bot sends them one DM saying which base needs water or fuel and, for generators, when it is expected to run out. One more DM follows if it gets critical (empty water, or about 2 hours of generator time left); nothing repeats until the base has been refilled. Members turn these DMs off on the Upkeep page. The DM is written in the server's language and needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`, like the other dashboard reminders.
+
 ## [2.0.23] - 2026-12-08
 
 ### Added

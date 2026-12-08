@@ -1616,6 +1616,12 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Deep Desert reset", "Tiefe Wüste zurückgesetzt", "Désert profond réinitialisé"],
   ["{0}-minute storm warning", "Sturmwarnung {0} Minuten vorher", "Alerte tempête {0} minutes avant"],
   ["🌪️ <@&{0}> **The Coriolis storm arrives <t:{1}:R>** (<t:{2}:t>). The Deep Desert is wiped <t:{3}:R> (<t:{4}:t>): get your vehicles and loot out.", "🌪️ <@&{0}> **Der Coriolis-Sturm kommt <t:{1}:R>** (<t:{2}:t>). Die Tiefe Wüste wird <t:{3}:R> gelöscht (<t:{4}:t>): Bring deine Fahrzeuge und Beute raus.", "🌪️ <@&{0}> **La tempête de Coriolis arrive <t:{1}:R>** (<t:{2}:t>). Le Désert profond est effacé <t:{3}:R> (<t:{4}:t>) : sortez vos véhicules et votre butin."],
+  ["Upkeep is low at {0}", "Unterhalt knapp bei {0}", "Entretien faible à {0}"],
+  ["Upkeep is critical at {0}", "Unterhalt kritisch bei {0}", "Entretien critique à {0}"],
+  ["Water is at {0}%.", "Das Wasser steht bei {0} %.", "L'eau est à {0} %."],
+  ["The generator is expected to run out {0}.", "Der Generator läuft voraussichtlich {0} leer.", "Le générateur devrait s'arrêter {0}."],
+  ["Refill water or fuel in game soon so your base keeps running.", "Füll Wasser oder Treibstoff bald im Spiel nach, damit deine Basis weiterläuft.", "Remettez de l'eau ou du carburant en jeu bientôt pour que votre base continue de fonctionner."],
+  ["Turn these DMs off on the dashboard's Upkeep page.", "Schalte diese DMs auf der Upkeep-Seite im Dashboard aus.", "Désactivez ces MP sur la page Entretien du tableau de bord."],
 ];
 
 export { BOT_PHRASE_ROWS };

@@ -1607,5 +1607,11 @@
   "Storm now, wipe in {0}": "Буря идёт, вайп через {0}",
   "Deep Desert reset": "Глубокая пустыня сброшена",
   "{0}-minute storm warning": "Штормовое предупреждение за {0} мин",
-  "🌪️ <@&{0}> **The Coriolis storm arrives <t:{1}:R>** (<t:{2}:t>). The Deep Desert is wiped <t:{3}:R> (<t:{4}:t>): get your vehicles and loot out.": "🌪️ <@&{0}> **Буря Кориолиса начнётся <t:{1}:R>** (<t:{2}:t>). Вайп Глубокой пустыни <t:{3}:R> (<t:{4}:t>): выводите технику и вывозите добычу."
+  "🌪️ <@&{0}> **The Coriolis storm arrives <t:{1}:R>** (<t:{2}:t>). The Deep Desert is wiped <t:{3}:R> (<t:{4}:t>): get your vehicles and loot out.": "🌪️ <@&{0}> **Буря Кориолиса начнётся <t:{1}:R>** (<t:{2}:t>). Вайп Глубокой пустыни <t:{3}:R> (<t:{4}:t>): выводите технику и вывозите добычу.",
+  "Upkeep is low at {0}": "Мало ресурсов на базе {0}",
+  "Upkeep is critical at {0}": "Критически мало ресурсов на базе {0}",
+  "Water is at {0}%.": "Вода: {0}%.",
+  "The generator is expected to run out {0}.": "Генератор, по оценке, остановится {0}.",
+  "Refill water or fuel in game soon so your base keeps running.": "Скоро пополните воду или топливо в игре, чтобы база продолжала работать.",
+  "Turn these DMs off on the dashboard's Upkeep page.": "Отключить эти ЛС можно на странице обслуживания в панели."
 }

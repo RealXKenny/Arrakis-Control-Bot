@@ -1,5 +1,7 @@
 import type { Client } from "discord.js";
 import type { DashboardReminder } from "../../../infrastructure/http/dashboard/DashboardReminderClient";
+import { translate } from "../../../shared/i18n/botPhrases";
+import { resolveLanguage, type BotLanguage } from "../../../shared/i18n/languages";
 import type { DashboardNoticeStorage } from "../../../infrastructure/database/reminders/DashboardNoticeRepository";
 
 const POLL_INTERVAL_MS = 60_000;
@@ -11,10 +13,33 @@ const ICONS: Record<DashboardReminder["kind"], string> = {
   "poll-opened": "🗳️",
   "poll-closed": "🗳️",
   "event-reminder": "🏁",
+  "upkeep-low": "⚠️",
 };
 
 interface ReminderFeed { fetchDue(): Promise<DashboardReminder[]> }
 interface DashboardReminderLog { warn(message: string): void; error(message: string, error?: unknown): void }
+
+/**
+ * A low-upkeep DM from the dashboard's automatic base checks, in the given language. The base name is the player's own
+ * text and is never translated; the run-out time is a Discord timestamp, so every member sees it in their own time.
+ */
+export function formatUpkeepAlert(item: DashboardReminder, language: BotLanguage = "en"): string {
+  const alert = item.upkeep;
+  if (!alert) return formatDashboardReminder(item);
+  const base = alert.base.replace(/[*_`~|>\\]/g, "\\$&");
+  const lines = [
+    alert.urgent
+      ? `🚨 **${translate(language, `Upkeep is critical at ${base}`)}**`
+      : `⚠️ **${translate(language, `Upkeep is low at ${base}`)}**`,
+  ];
+  if (alert.resource === "water" && alert.percent !== null) lines.push(`💧 ${translate(language, `Water is at ${alert.percent}%.`)}`);
+  if (alert.resource === "generator" && alert.runsOutAt) {
+    lines.push(`⚡ ${translate(language, `The generator is expected to run out <t:${Math.floor(Date.parse(alert.runsOutAt) / 1000)}:R>.`)}`);
+  }
+  lines.push(translate(language, "Refill water or fuel in game soon so your base keeps running."));
+  lines.push(`-# ${translate(language, "Turn these DMs off on the dashboard's Upkeep page.")} ${item.url}`);
+  return lines.join("\n").slice(0, 2000);
+}
 
 export function formatDashboardReminder(item: DashboardReminder, mentions = false): string {
   const lines = [`${ICONS[item.kind]} **${item.title}**`];
@@ -86,6 +111,13 @@ class DashboardReminderService {
     return sent;
   }
 
+  /** DMs carry no member locale, so they follow the community server's language. */
+  private serverLanguage(): BotLanguage {
+    const guildId = this.client.allowedGuildIds?.[0];
+    const guild = guildId ? this.client.guilds?.cache.get(guildId) : undefined;
+    return resolveLanguage(null, guild?.preferredLocale);
+  }
+
   private async deliver(item: DashboardReminder): Promise<boolean> {
     if (item.delivery.mode === "channel" && item.delivery.channelId) {
       try {
@@ -106,7 +138,8 @@ class DashboardReminderService {
     for (const userId of item.recipients) {
       try {
         const user = await this.client.users.fetch(userId);
-        await user.send({ content: formatDashboardReminder(item), allowedMentions: { parse: [] } });
+        const content = item.kind === "upkeep-low" ? formatUpkeepAlert(item, this.serverLanguage()) : formatDashboardReminder(item);
+        await user.send({ content, allowedMentions: { parse: [] } });
         delivered += 1;
       } catch {
         // Closed DMs are normal; the member can still check the dashboard.

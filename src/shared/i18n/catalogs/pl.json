@@ -1607,5 +1607,11 @@
   "Storm now, wipe in {0}": "Burza trwa, wyczyszczenie za {0}",
   "Deep Desert reset": "Głęboka Pustynia zresetowana",
   "{0}-minute storm warning": "Ostrzeżenie przed burzą na {0} min",
-  "🌪️ <@&{0}> **The Coriolis storm arrives <t:{1}:R>** (<t:{2}:t>). The Deep Desert is wiped <t:{3}:R> (<t:{4}:t>): get your vehicles and loot out.": "🌪️ <@&{0}> **Burza Coriolisa nadejdzie <t:{1}:R>** (<t:{2}:t>). Głęboka Pustynia zostanie wyczyszczona <t:{3}:R> (<t:{4}:t>): wywieź pojazdy i łupy."
+  "🌪️ <@&{0}> **The Coriolis storm arrives <t:{1}:R>** (<t:{2}:t>). The Deep Desert is wiped <t:{3}:R> (<t:{4}:t>): get your vehicles and loot out.": "🌪️ <@&{0}> **Burza Coriolisa nadejdzie <t:{1}:R>** (<t:{2}:t>). Głęboka Pustynia zostanie wyczyszczona <t:{3}:R> (<t:{4}:t>): wywieź pojazdy i łupy.",
+  "Upkeep is low at {0}": "Niskie utrzymanie w {0}",
+  "Upkeep is critical at {0}": "Krytyczne utrzymanie w {0}",
+  "Water is at {0}%.": "Woda jest na poziomie {0}%.",
+  "The generator is expected to run out {0}.": "Generator prawdopodobnie się wyczerpie {0}.",
+  "Refill water or fuel in game soon so your base keeps running.": "Wkrótce uzupełnij wodę lub paliwo w grze, aby baza dalej działała.",
+  "Turn these DMs off on the dashboard's Upkeep page.": "Wyłącz te wiadomości na stronie Utrzymanie w panelu."
 }

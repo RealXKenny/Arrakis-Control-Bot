@@ -1607,5 +1607,11 @@
   "Storm now, wipe in {0}": "폭풍 중, 초기화까지 {0}",
   "Deep Desert reset": "딥 데저트 초기화됨",
   "{0}-minute storm warning": "{0}분 전 폭풍 경보",
-  "🌪️ <@&{0}> **The Coriolis storm arrives <t:{1}:R>** (<t:{2}:t>). The Deep Desert is wiped <t:{3}:R> (<t:{4}:t>): get your vehicles and loot out.": "🌪️ <@&{0}> **코리올리 폭풍이 <t:{1}:R> 도착합니다** (<t:{2}:t>). 딥 데저트는 <t:{3}:R> 초기화됩니다 (<t:{4}:t>). 차량과 전리품을 옮기세요."
+  "🌪️ <@&{0}> **The Coriolis storm arrives <t:{1}:R>** (<t:{2}:t>). The Deep Desert is wiped <t:{3}:R> (<t:{4}:t>): get your vehicles and loot out.": "🌪️ <@&{0}> **코리올리 폭풍이 <t:{1}:R> 도착합니다** (<t:{2}:t>). 딥 데저트는 <t:{3}:R> 초기화됩니다 (<t:{4}:t>). 차량과 전리품을 옮기세요.",
+  "Upkeep is low at {0}": "{0} 유지 관리 부족",
+  "Upkeep is critical at {0}": "{0} 유지 관리 위험",
+  "Water is at {0}%.": "물이 {0}%입니다.",
+  "The generator is expected to run out {0}.": "발전기가 {0} 멈출 것으로 예상됩니다.",
+  "Refill water or fuel in game soon so your base keeps running.": "기지가 계속 돌아가도록 곧 게임에서 물이나 연료를 채우세요.",
+  "Turn these DMs off on the dashboard's Upkeep page.": "대시보드의 유지 관리 페이지에서 이 DM을 끌 수 있습니다."
 }

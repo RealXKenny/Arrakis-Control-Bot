@@ -1607,5 +1607,11 @@
   "Storm now, wipe in {0}": "嵐発生中、ワイプまで {0}",
   "Deep Desert reset": "ディープデザートがリセット",
   "{0}-minute storm warning": "{0}分前の嵐警報",
-  "🌪️ <@&{0}> **The Coriolis storm arrives <t:{1}:R>** (<t:{2}:t>). The Deep Desert is wiped <t:{3}:R> (<t:{4}:t>): get your vehicles and loot out.": "🌪️ <@&{0}> **コリオリの嵐が <t:{1}:R> に到来**（<t:{2}:t>）。ディープデザートは <t:{3}:R> にワイプされます（<t:{4}:t>）。車両と戦利品を運び出しましょう。"
+  "🌪️ <@&{0}> **The Coriolis storm arrives <t:{1}:R>** (<t:{2}:t>). The Deep Desert is wiped <t:{3}:R> (<t:{4}:t>): get your vehicles and loot out.": "🌪️ <@&{0}> **コリオリの嵐が <t:{1}:R> に到来**（<t:{2}:t>）。ディープデザートは <t:{3}:R> にワイプされます（<t:{4}:t>）。車両と戦利品を運び出しましょう。",
+  "Upkeep is low at {0}": "{0} の維持が不足しています",
+  "Upkeep is critical at {0}": "{0} の維持が危険な状態です",
+  "Water is at {0}%.": "水は {0}% です。",
+  "The generator is expected to run out {0}.": "発電機は {0} に停止する見込みです。",
+  "Refill water or fuel in game soon so your base keeps running.": "拠点が止まらないよう、早めにゲーム内で水か燃料を補充してください。",
+  "Turn these DMs off on the dashboard's Upkeep page.": "このDMはダッシュボードの維持管理ページでオフにできます。"
 }

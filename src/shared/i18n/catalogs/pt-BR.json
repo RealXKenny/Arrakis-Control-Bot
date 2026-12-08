@@ -1607,5 +1607,11 @@
   "Storm now, wipe in {0}": "Tempestade agora, limpeza em {0}",
   "Deep Desert reset": "Deserto Profundo reiniciado",
   "{0}-minute storm warning": "Alerta de tempestade com {0} minutos de antecedência",
-  "🌪️ <@&{0}> **The Coriolis storm arrives <t:{1}:R>** (<t:{2}:t>). The Deep Desert is wiped <t:{3}:R> (<t:{4}:t>): get your vehicles and loot out.": "🌪️ <@&{0}> **A tempestade de Coriolis chega <t:{1}:R>** (<t:{2}:t>). O Deserto Profundo será limpo <t:{3}:R> (<t:{4}:t>): tire seus veículos e saques."
+  "🌪️ <@&{0}> **The Coriolis storm arrives <t:{1}:R>** (<t:{2}:t>). The Deep Desert is wiped <t:{3}:R> (<t:{4}:t>): get your vehicles and loot out.": "🌪️ <@&{0}> **A tempestade de Coriolis chega <t:{1}:R>** (<t:{2}:t>). O Deserto Profundo será limpo <t:{3}:R> (<t:{4}:t>): tire seus veículos e saques.",
+  "Upkeep is low at {0}": "Manutenção baixa em {0}",
+  "Upkeep is critical at {0}": "Manutenção crítica em {0}",
+  "Water is at {0}%.": "A água está em {0}%.",
+  "The generator is expected to run out {0}.": "O gerador deve acabar {0}.",
+  "Refill water or fuel in game soon so your base keeps running.": "Reabasteça água ou combustível no jogo em breve para sua base continuar funcionando.",
+  "Turn these DMs off on the dashboard's Upkeep page.": "Desative estas DMs na página de Manutenção do painel."
 }

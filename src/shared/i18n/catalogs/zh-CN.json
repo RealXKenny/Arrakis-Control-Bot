@@ -1607,5 +1607,11 @@
   "Storm now, wipe in {0}": "风暴进行中，{0} 后清空",
   "Deep Desert reset": "深漠已重置",
   "{0}-minute storm warning": "提前 {0} 分钟的风暴警报",
-  "🌪️ <@&{0}> **The Coriolis storm arrives <t:{1}:R>** (<t:{2}:t>). The Deep Desert is wiped <t:{3}:R> (<t:{4}:t>): get your vehicles and loot out.": "🌪️ <@&{0}> **科里奥利风暴将于 <t:{1}:R> 到来**（<t:{2}:t>）。深漠将于 <t:{3}:R> 清空（<t:{4}:t>）：把你的载具和战利品撤出来。"
+  "🌪️ <@&{0}> **The Coriolis storm arrives <t:{1}:R>** (<t:{2}:t>). The Deep Desert is wiped <t:{3}:R> (<t:{4}:t>): get your vehicles and loot out.": "🌪️ <@&{0}> **科里奥利风暴将于 <t:{1}:R> 到来**（<t:{2}:t>）。深漠将于 <t:{3}:R> 清空（<t:{4}:t>）：把你的载具和战利品撤出来。",
+  "Upkeep is low at {0}": "{0} 的维护不足",
+  "Upkeep is critical at {0}": "{0} 的维护告急",
+  "Water is at {0}%.": "水量为 {0}%。",
+  "The generator is expected to run out {0}.": "发电机预计将在 {0} 耗尽。",
+  "Refill water or fuel in game soon so your base keeps running.": "请尽快在游戏中补充水或燃料，让基地继续运转。",
+  "Turn these DMs off on the dashboard's Upkeep page.": "可以在控制面板的维护页面关闭这些私信。"
 }

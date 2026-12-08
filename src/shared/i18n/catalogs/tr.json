@@ -1607,5 +1607,11 @@
   "Storm now, wipe in {0}": "Fırtına sürüyor, sıfırlamaya {0}",
   "Deep Desert reset": "Derin Çöl sıfırlandı",
   "{0}-minute storm warning": "{0} dakika önceden fırtına uyarısı",
-  "🌪️ <@&{0}> **The Coriolis storm arrives <t:{1}:R>** (<t:{2}:t>). The Deep Desert is wiped <t:{3}:R> (<t:{4}:t>): get your vehicles and loot out.": "🌪️ <@&{0}> **Coriolis fırtınası <t:{1}:R> geliyor** (<t:{2}:t>). Derin Çöl <t:{3}:R> silinecek (<t:{4}:t>): araçlarını ve ganimetini çıkar."
+  "🌪️ <@&{0}> **The Coriolis storm arrives <t:{1}:R>** (<t:{2}:t>). The Deep Desert is wiped <t:{3}:R> (<t:{4}:t>): get your vehicles and loot out.": "🌪️ <@&{0}> **Coriolis fırtınası <t:{1}:R> geliyor** (<t:{2}:t>). Derin Çöl <t:{3}:R> silinecek (<t:{4}:t>): araçlarını ve ganimetini çıkar.",
+  "Upkeep is low at {0}": "{0} bakımı düşük",
+  "Upkeep is critical at {0}": "{0} bakımı kritik",
+  "Water is at {0}%.": "Su %{0} seviyesinde.",
+  "The generator is expected to run out {0}.": "Jeneratörün {0} bitmesi bekleniyor.",
+  "Refill water or fuel in game soon so your base keeps running.": "Üssünüz çalışmaya devam etsin diye yakında oyunda su veya yakıt ekleyin.",
+  "Turn these DMs off on the dashboard's Upkeep page.": "Bu DM'leri panodaki Bakım sayfasından kapatabilirsiniz."
 }

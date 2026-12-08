@@ -8,7 +8,18 @@ export type DashboardReminderKind =
   | "operation-cancelled"
   | "poll-opened"
   | "poll-closed"
-  | "event-reminder";
+  | "event-reminder"
+  | "upkeep-low";
+
+/** Values of a low-upkeep DM (`upkeep-low`), so the bot can write it in the server's language. */
+export interface DashboardUpkeepAlert {
+  resource: "water" | "generator";
+  urgent: boolean;
+  base: string;
+  percent: number | null;
+  /** ISO time the generator is estimated to run out, for `generator` alerts. */
+  runsOutAt: string | null;
+}
 
 export interface DashboardReminder {
   id: string;
@@ -18,16 +29,27 @@ export interface DashboardReminder {
   title: string;
   text: string;
   url: string;
+  upkeep?: DashboardUpkeepAlert;
 }
 
 const KINDS = new Set<DashboardReminderKind>([
-  "operation-reminder", "operation-changed", "operation-cancelled", "poll-opened", "poll-closed", "event-reminder",
+  "operation-reminder", "operation-changed", "operation-cancelled", "poll-opened", "poll-closed", "event-reminder", "upkeep-low",
 ]);
 const SNOWFLAKE = /^\d{15,25}$/;
 const MAX_RESPONSE_BYTES = 1_000_000;
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function parseUpkeep(value: unknown): DashboardUpkeepAlert | null {
+  if (!record(value) || (value.resource !== "water" && value.resource !== "generator") || typeof value.urgent !== "boolean" ||
+      typeof value.base !== "string" || value.base.length < 1 || value.base.length > 120) return null;
+  const percent = typeof value.percent === "number" && Number.isFinite(value.percent) && value.percent >= 0 && value.percent <= 100
+    ? Math.round(value.percent) : null;
+  const runsOutAt = typeof value.runsOutAt === "string" && Number.isFinite(Date.parse(value.runsOutAt)) ? value.runsOutAt : null;
+  if (value.resource === "water" ? percent === null : runsOutAt === null) return null;
+  return { resource: value.resource, urgent: value.urgent, base: value.base, percent, runsOutAt };
 }
 
 export function parseReminderFeed(value: unknown, origin: string): DashboardReminder[] {
@@ -53,6 +75,9 @@ export function parseReminderFeed(value: unknown, origin: string): DashboardRemi
     }
     // Links only ever point back at the dashboard the bot is configured for.
     if (url.origin !== origin) continue;
+    // Low-upkeep DMs are written from their values, and only ever go to members directly.
+    const upkeep = entry.kind === "upkeep-low" ? parseUpkeep(entry.upkeep) : null;
+    if (entry.kind === "upkeep-low" && (!upkeep || entry.delivery.mode !== "dm")) continue;
     items.push({
       id: entry.id,
       kind: entry.kind as DashboardReminderKind,
@@ -61,6 +86,7 @@ export function parseReminderFeed(value: unknown, origin: string): DashboardRemi
       title: entry.title,
       text: entry.text,
       url: url.toString(),
+      ...(upkeep ? { upkeep } : {}),
     });
   }
   return items;
