@@ -2,7 +2,7 @@ import type { Client } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 import { parseReminderFeed, type DashboardReminder } from "../../../../src/infrastructure/http/dashboard/DashboardReminderClient";
 import { MemberLanguages } from "../../../../src/modules/community/language/MemberLanguages";
-import { DashboardReminderService, formatDashboardReminder, formatMarketAlert, formatUpkeepAlert } from "../../../../src/modules/community/reminders/DashboardReminderService";
+import { DashboardReminderService, eventReminderComponents, formatDashboardReminder, formatMarketAlert, formatUpkeepAlert } from "../../../../src/modules/community/reminders/DashboardReminderService";
 
 const origin = "https://dash.example";
 const member = "123456789012345678";
@@ -236,5 +236,33 @@ describe("DMs in each member's language", () => {
     expect(await languages.languageFor(member)).toBe("de");
     expect(await languages.languageFor("223456789012345678")).toBe("pt-BR");
     expect(await languages.languageFor("323456789012345678", { dashboardLocale: "ja" })).toBe("ja");
+  });
+});
+
+describe("community event reminder DMs", () => {
+  const eventItem = item({
+    id: "event-reminder:spice-race:2026-12-20T18:00:00.000Z:60",
+    kind: "event-reminder",
+    title: "Community event: Spice race",
+    url: `${origin}/events#spice-race`,
+    eventId: "spice-race",
+  });
+
+  it("keeps a valid event ID from the feed and drops a bad one", () => {
+    const parsed = parseReminderFeed({ ok: true, apiVersion: "1", items: [eventItem, { ...eventItem, id: "b", eventId: "Bad ID!" }] }, origin);
+    expect(parsed[0]!.eventId).toBe("spice-race");
+    expect(parsed[1]!.eventId).toBeUndefined();
+  });
+
+  it("adds a Leave button that frees the seat, and nothing to other reminders", async () => {
+    expect(eventReminderComponents(item())).toEqual([]);
+    const row = eventReminderComponents(eventItem)[0]!.toJSON();
+    expect(row.components).toEqual(expect.arrayContaining([
+      expect.objectContaining({ custom_id: "event-rsvp:leave:spice-race" }),
+      expect.objectContaining({ url: `${origin}/events#spice-race` }),
+    ]));
+    const { client, dm } = fakeClient();
+    await new DashboardReminderService(client, { fetchDue: () => Promise.resolve([eventItem]) }, storage(), { warn: vi.fn(), error: vi.fn() }).run();
+    expect(dm.mock.calls[0][0].components).toHaveLength(1);
   });
 });

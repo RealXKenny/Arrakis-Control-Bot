@@ -134,8 +134,9 @@ describe("Sapphire interaction-handler store", () => {
         "reminder-snooze-button",
         "translate-post-button",
         "translate-release-button",
+        "event-rsvp-button",
       ]),
     );
-    expect(handlers).toHaveLength(46);
+    expect(handlers).toHaveLength(47);
   });
 });

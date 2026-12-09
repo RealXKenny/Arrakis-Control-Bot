@@ -42,6 +42,8 @@ export interface DashboardReminder {
   url: string;
   upkeep?: DashboardUpkeepAlert;
   market?: DashboardMarketAlert;
+  /** Community event reminders name their event, for the Leave button on the DM. */
+  eventId?: string;
   /** Dashboard language each recipient picked (dashboard 2.0.24+), by Discord user id. */
   locales?: Record<string, string>;
 }
@@ -129,6 +131,9 @@ export function parseReminderFeed(value: unknown, origin: string): DashboardRemi
       url: url.toString(),
       ...(upkeep ? { upkeep } : {}),
       ...(market ? { market } : {}),
+      ...(entry.kind === "event-reminder" && typeof entry.eventId === "string" && /^[a-z0-9][a-z0-9-]{0,79}$/.test(entry.eventId)
+        ? { eventId: entry.eventId }
+        : {}),
       ...(locales ? { locales } : {}),
     });
   }

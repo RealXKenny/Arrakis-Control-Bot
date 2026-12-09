@@ -1,4 +1,5 @@
-import type { Client } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, type Client } from "discord.js";
+import { rsvpButtonId } from "../events/eventRsvp";
 import type { DashboardReminder } from "../../../infrastructure/http/dashboard/DashboardReminderClient";
 import { translate } from "../../../shared/i18n/botPhrases";
 import type { BotLanguage } from "../../../shared/i18n/languages";
@@ -68,6 +69,15 @@ export function formatMarketAlert(item: DashboardReminder, language: BotLanguage
     `-# ${translate(language, "Change or turn off price alerts on the dashboard's Market planner.")} ${item.url}`,
   ];
   return lines.join("\n").slice(0, 2000);
+}
+
+/** An "I can't make it" button (and a link to the event) under a community event reminder DM; labels are localized with the DM. */
+export function eventReminderComponents(item: DashboardReminder): ActionRowBuilder<ButtonBuilder>[] {
+  if (item.kind !== "event-reminder" || !item.eventId) return [];
+  return [new ActionRowBuilder<ButtonBuilder>().addComponents(
+    new ButtonBuilder().setCustomId(rsvpButtonId("leave", item.eventId)).setStyle(ButtonStyle.Secondary).setEmoji("👋").setLabel("I can't make it"),
+    new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel("View event").setURL(item.url),
+  )];
 }
 
 export function formatDashboardReminder(item: DashboardReminder, mentions = false): string {
@@ -167,7 +177,7 @@ class DashboardReminderService {
           : item.kind === "market-price"
             ? formatMarketAlert(item, language)
             : formatDashboardReminder(item);
-        await user.send(localizeMessagePayload(language, { content, allowedMentions: { parse: [] } }));
+        await user.send(localizeMessagePayload(language, { content, components: eventReminderComponents(item), allowedMentions: { parse: [] } }));
         delivered += 1;
       } catch {
         // Closed DMs are normal; the member can still check the dashboard.
