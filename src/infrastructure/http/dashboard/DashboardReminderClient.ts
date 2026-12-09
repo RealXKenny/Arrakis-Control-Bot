@@ -8,7 +8,29 @@ export type DashboardReminderKind =
   | "operation-cancelled"
   | "poll-opened"
   | "poll-closed"
-  | "event-reminder";
+  | "event-reminder"
+  | "upkeep-low"
+  | "market-price";
+
+/** Values of a low-upkeep DM (`upkeep-low`), so the bot can write it in the server's language. */
+export interface DashboardUpkeepAlert {
+  resource: "water" | "generator";
+  urgent: boolean;
+  base: string;
+  percent: number | null;
+  /** ISO time the generator is estimated to run out, for `generator` alerts. */
+  runsOutAt: string | null;
+}
+
+/** Values of a market price alert DM (`market-price`): a watched item's lowest asking price crossed the member's alert. */
+export interface DashboardMarketAlert {
+  item: string;
+  grade: number | null;
+  condition: "below" | "above";
+  /** Whole Solari amounts as decimal strings. */
+  lowest: string;
+  threshold: string;
+}
 
 export interface DashboardReminder {
   id: string;
@@ -18,16 +40,54 @@ export interface DashboardReminder {
   title: string;
   text: string;
   url: string;
+  upkeep?: DashboardUpkeepAlert;
+  market?: DashboardMarketAlert;
+  /** Community event reminders name their event, for the Leave button on the DM. */
+  eventId?: string;
+  /** Dashboard language each recipient picked (dashboard 2.0.24+), by Discord user id. */
+  locales?: Record<string, string>;
 }
 
 const KINDS = new Set<DashboardReminderKind>([
-  "operation-reminder", "operation-changed", "operation-cancelled", "poll-opened", "poll-closed", "event-reminder",
+  "operation-reminder", "operation-changed", "operation-cancelled", "poll-opened", "poll-closed", "event-reminder", "upkeep-low", "market-price",
 ]);
 const SNOWFLAKE = /^\d{15,25}$/;
+const LOCALE = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$/;
 const MAX_RESPONSE_BYTES = 1_000_000;
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function parseLocales(value: unknown, recipients: readonly string[]): Record<string, string> | null {
+  if (!record(value)) return null;
+  const locales: Record<string, string> = {};
+  for (const id of recipients) {
+    const locale = value[id];
+    if (typeof locale === "string" && LOCALE.test(locale)) locales[id] = locale;
+  }
+  return Object.keys(locales).length ? locales : null;
+}
+
+function parseUpkeep(value: unknown): DashboardUpkeepAlert | null {
+  if (!record(value) || (value.resource !== "water" && value.resource !== "generator") || typeof value.urgent !== "boolean" ||
+      typeof value.base !== "string" || value.base.length < 1 || value.base.length > 120) return null;
+  const percent = typeof value.percent === "number" && Number.isFinite(value.percent) && value.percent >= 0 && value.percent <= 100
+    ? Math.round(value.percent) : null;
+  const runsOutAt = typeof value.runsOutAt === "string" && Number.isFinite(Date.parse(value.runsOutAt)) ? value.runsOutAt : null;
+  if (value.resource === "water" ? percent === null : runsOutAt === null) return null;
+  return { resource: value.resource, urgent: value.urgent, base: value.base, percent, runsOutAt };
+}
+
+const SOLARI = /^(0|[1-9][0-9]{0,29})$/;
+
+function parseMarket(value: unknown): DashboardMarketAlert | null {
+  if (!record(value) || (value.condition !== "below" && value.condition !== "above") ||
+      typeof value.item !== "string" || value.item.length < 1 || value.item.length > 120 ||
+      typeof value.lowest !== "string" || !SOLARI.test(value.lowest) ||
+      typeof value.threshold !== "string" || !SOLARI.test(value.threshold)) return null;
+  const grade = Number.isSafeInteger(value.grade) && (value.grade as number) >= 0 && (value.grade as number) <= 99 ? value.grade as number : null;
+  return { item: value.item, grade, condition: value.condition, lowest: value.lowest, threshold: value.threshold };
 }
 
 export function parseReminderFeed(value: unknown, origin: string): DashboardReminder[] {
@@ -53,14 +113,28 @@ export function parseReminderFeed(value: unknown, origin: string): DashboardRemi
     }
     // Links only ever point back at the dashboard the bot is configured for.
     if (url.origin !== origin) continue;
+    // Low-upkeep DMs are written from their values, and only ever go to members directly.
+    const upkeep = entry.kind === "upkeep-low" ? parseUpkeep(entry.upkeep) : null;
+    if (entry.kind === "upkeep-low" && (!upkeep || entry.delivery.mode !== "dm")) continue;
+    // Market price alerts likewise: written from their values, and only ever sent to the member who set them.
+    const market = entry.kind === "market-price" ? parseMarket(entry.market) : null;
+    if (entry.kind === "market-price" && (!market || entry.delivery.mode !== "dm" || entry.recipients.length !== 1)) continue;
+    const recipients = [...new Set(entry.recipients as string[])];
+    const locales = parseLocales(entry.locales, recipients);
     items.push({
       id: entry.id,
       kind: entry.kind as DashboardReminderKind,
       delivery: { mode: entry.delivery.mode, channelId: entry.delivery.mode === "channel" ? channelId as string : null },
-      recipients: [...new Set(entry.recipients as string[])],
+      recipients,
       title: entry.title,
       text: entry.text,
       url: url.toString(),
+      ...(upkeep ? { upkeep } : {}),
+      ...(market ? { market } : {}),
+      ...(entry.kind === "event-reminder" && typeof entry.eventId === "string" && /^[a-z0-9][a-z0-9-]{0,79}$/.test(entry.eventId)
+        ? { eventId: entry.eventId }
+        : {}),
+      ...(locales ? { locales } : {}),
     });
   }
   return items;

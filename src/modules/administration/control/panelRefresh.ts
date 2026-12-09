@@ -8,8 +8,7 @@ import { ensureRulesPanel } from "../../community/rules/rulesPanel";
 import { ensureVerificationPanel } from "../../community/verification/verificationPanel";
 import { ensureBlueprintUploadPanel } from "../../players/blueprints/blueprintUploadPanel";
 import { ensurePlayerLinkPanel } from "../../players/linking/playerLinkPanel";
-import { announceClientConfigChange } from "../../server/information/clientConfigNotice";
-import { ensureServerInfoPanel } from "../../server/information/serverInfoPanel";
+import { refreshServerInfo } from "../../server/information/serverInfoRefresh";
 import { ensureTicketPanel } from "../../tickets/ticketPanel";
 import { ensureStaffApplicationPanel } from "../../community/applications/staffApplicationPanel";
 import { refreshReleaseAnnouncements } from "../../changelog/changelogAnnouncements";
@@ -39,11 +38,8 @@ function persistentPanelTasks(client: Client, guild?: Guild): PersistentPanelTas
   configured(client.discordRolePanelChannelId, "role panel", () => ensureRolePanel(client, client.discordRolePanelChannelId));
   configured(client.discordVerifyChannelId, "verification panel", () => ensureVerificationPanel(client, client.discordVerifyChannelId));
   configured(client.discordRulesChannelId, "rules panel", () => ensureRulesPanel(client, client.discordRulesChannelId));
-  configured(client.discordServerInfoChannelId, "server information panel", async () => {
-    await ensureServerInfoPanel(client, client.discordServerInfoChannelId);
-    // Dev note: Posted after the panel so the "update from above" line points at the new settings, not the old ones.
-    await announceClientConfigChange(client, client.discordServerInfoChannelId);
-  });
+  // Reads the server's live settings from the dashboard when it is set up; the change notice follows the panel.
+  configured(client.discordServerInfoChannelId, "server information panel", () => refreshServerInfo(client, client.discordServerInfoChannelId));
   configured(client.discordFaqPanelChannelId, "FAQ panel", () => ensureFaqPanel(client, client.discordFaqPanelChannelId));
   configured(client.discordTicketPanelChannelId, "ticket panel", () => ensureTicketPanel(client, client.discordTicketPanelChannelId));
   configured(client.discordAnnouncementChannelId, "release announcement cards", () => refreshReleaseAnnouncements(client, client.discordAnnouncementChannelId));

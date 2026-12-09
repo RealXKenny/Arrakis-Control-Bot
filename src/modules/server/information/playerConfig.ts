@@ -52,16 +52,133 @@ const RETIRED_GAME_KEYS = [
 /** Engine.ini keys the script sets; any older value is replaced. */
 const ENGINE_KEYS = ["Vehicle.MaxVehiclesPerPlayer"] as const;
 
+const FAST_BUILD_KEYS = FAST_BUILD_LINES.split("\n").map((line) => line.slice(0, line.indexOf("=")));
+const BUILDING_HEADER = "/Script/DuneSandbox.BuildingSettings";
+const LANDSRAAD_HEADER = "/Script/DuneSandbox.LandsraadSettings";
+const ENGINE_HEADER = "ConsoleVariables";
+const MAX_LIVE_LINE = 400;
+
+/** The client settings live from the server (the RedBlink Console's generated `Game.ini` / `Engine.ini` lines). */
+interface LiveClientConfig { clientGame: string | null; clientEngine: string | null }
+
+/** The settings players are asked to use: the lines above with the server's live client settings laid over them. */
+interface PlayerConfig {
+  /** `[BuildingSettings]` without the optional fast build lines. */
+  building: string;
+  fastBuild: string;
+  /** Every other Game.ini section except Landsraad (DuneGameMode, inventory and any the server adds). */
+  rest: string;
+  landsraad: string;
+  /** Game.ini as the panel shows it, without fast build and Landsraad. */
+  gameSections: string;
+  engine: string;
+  /** Game.ini sections the script replaces. */
+  sections: string[];
+  /** Engine.ini keys the script sets. */
+  engineKeys: string[];
+  /** Keys older panels asked for that the current settings no longer use. */
+  retiredGameKeys: string[];
+}
+
+interface IniSection { name: string; lines: string[] }
+
+/** `key` of an ini line, without Unreal's `+`/`-`/`.`/`!` array prefix; null for comments and junk. */
+function iniKey(line: string): { op: string; key: string } | null {
+  const match = /^([+\-.!]?)([A-Za-z0-9_.:/]+)\s*=/.exec(line);
+  return match ? { op: match[1]!, key: match[2]! } : null;
+}
+
+/**
+ * Sections of an ini text. Live text only keeps plain printable ASCII setting lines (no backticks, no PowerShell
+ * here-string ends), so it can sit inside the panel's code blocks and the script as it is.
+ */
+function iniSections(text: string, live = false): IniSection[] {
+  const sections: IniSection[] = [];
+  let current: IniSection | undefined;
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith(";") || line.startsWith("#")) continue;
+    if (live && (line.length > MAX_LIVE_LINE || !/^[\x20-\x7E]+$/.test(line) || line.includes("`") || line.startsWith("'@"))) continue;
+    const header = /^\[([^\]]+)\]$/.exec(line);
+    if (header) {
+      current = sections.find((section) => section.name === header[1]!) ?? { name: header[1]!, lines: [] };
+      if (!sections.includes(current)) sections.push(current);
+      continue;
+    }
+    if (!current || (live && !iniKey(line))) continue;
+    current.lines.push(line);
+  }
+  return sections;
+}
+
+/** Sets each live line in the matching section: a key is replaced in place, an array entry (`+key=`) added once. */
+function overlay(sections: IniSection[], live: IniSection[], fastBuild: string[]): void {
+  for (const liveSection of live) {
+    for (const line of liveSection.lines) {
+      const key = iniKey(line)!;
+      if (liveSection.name === BUILDING_HEADER && key.op === "" && FAST_BUILD_KEYS.includes(key.key)) {
+        const index = fastBuild.findIndex((existing) => iniKey(existing)?.key === key.key);
+        fastBuild[index] = line;
+        continue;
+      }
+      let target = sections.find((section) => section.name === liveSection.name);
+      if (!target) {
+        target = { name: liveSection.name, lines: [] };
+        sections.push(target);
+      }
+      if (key.op === "+") {
+        if (!target.lines.includes(line)) target.lines.push(line);
+        continue;
+      }
+      const index = target.lines.findIndex((existing) => { const other = iniKey(existing); return other?.op === key.op && other.key === key.key; });
+      if (index >= 0) target.lines[index] = line;
+      else target.lines.push(line);
+    }
+  }
+}
+
+const renderSections = (sections: IniSection[]): string => sections.filter((section) => section.lines.length > 0).map((section) => [`[${section.name}]`, ...section.lines].join("\n")).join("\n\n");
+
+/**
+ * The player settings to show and script. Without a live reading these are exactly the lines above. With one, every
+ * client setting the server reports replaces the line with the same key (or is added), so a change on the server
+ * reaches the panel, the script and the change notice without editing this file. Lines the server does not report
+ * (such as the Landsraad table or the optional fast build) stay as written here.
+ */
+function resolvePlayerConfig(live?: LiveClientConfig | null): PlayerConfig {
+  const game = iniSections(`${BUILDING_SECTION}\n\n${GAME_MODE_AND_INVENTORY_SECTIONS}\n\n${LANDSRAAD_SECTION}`);
+  const engine = iniSections(ENGINE_SECTION);
+  const fastBuild = FAST_BUILD_LINES.split("\n");
+  if (live?.clientGame) overlay(game, iniSections(live.clientGame, true), fastBuild);
+  // Dev note: Engine.ini only takes console variables; anything else from the server is left in the sand.
+  if (live?.clientEngine) overlay(engine, iniSections(live.clientEngine, true).filter((section) => section.name === ENGINE_HEADER), fastBuild);
+
+  const building = renderSections(game.filter((section) => section.name === BUILDING_HEADER));
+  const rest = renderSections(game.filter((section) => section.name !== BUILDING_HEADER && section.name !== LANDSRAAD_HEADER));
+  const used = new Set([...game, ...engine].flatMap((section) => section.lines.map((line) => iniKey(line)?.key)));
+  return {
+    building,
+    fastBuild: fastBuild.join("\n"),
+    rest,
+    landsraad: renderSections(game.filter((section) => section.name === LANDSRAAD_HEADER)),
+    gameSections: [building, rest].filter(Boolean).join("\n\n"),
+    engine: renderSections(engine),
+    sections: game.filter((section) => section.lines.length > 0).map((section) => section.name),
+    engineKeys: [...new Set(engine.flatMap((section) => section.lines.map((line) => iniKey(line)?.key ?? "")).filter(Boolean))],
+    retiredGameKeys: RETIRED_GAME_KEYS.filter((key) => !used.has(key)),
+  };
+}
+
 const CONFIG_SCRIPT_NAME = "crimson-skies-config.ps1";
 
-const psList = (values: readonly string[]): string => values.map((value) => `'${value}'`).join(", ");
+const psList = (values: readonly string[]): string => values.map((value) => `'${value.replaceAll("'", "''")}'`).join(", ");
 
 /**
  * PowerShell 5.1+ script (ASCII only, CRLF) that backs up the player's Game.ini and Engine.ini, replaces the
  * Crimson Skies sections in Game.ini (asking whether to add fast build), drops retired keys, and sets the
  * vehicle limit under [ConsoleVariables] in Engine.ini.
  */
-function buildConfigScript(): string {
+function buildConfigScript(config: PlayerConfig = resolvePlayerConfig()): string {
   const lines = [
     "# Crimson Skies - Dune: Awakening player settings",
     "# Backs up Game.ini and Engine.ini, adds the server's settings to both and asks whether you want fast build.",
@@ -74,22 +191,20 @@ function buildConfigScript(): string {
     "  New-Item -ItemType Directory -Force -Path $dir | Out-Null",
     "  $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'",
     "  $building = @'",
-    BUILDING_SECTION,
+    config.building,
     "'@",
     "  $fastBuild = @'",
-    FAST_BUILD_LINES,
+    config.fastBuild,
     "'@",
     "  $rest = @'",
-    GAME_MODE_AND_INVENTORY_SECTIONS,
-    "",
-    LANDSRAAD_SECTION,
+    [config.rest, config.landsraad].filter(Boolean).join("\n\n"),
     "'@",
     "  $engineSettings = @'",
-    ENGINE_SECTION,
+    config.engine,
     "'@",
-    `  $sections = @(${psList(CONFIG_SECTIONS)})`,
-    `  $retiredGame = @(${psList(RETIRED_GAME_KEYS)})`,
-    `  $engineKeys = @(${psList(ENGINE_KEYS)})`,
+    `  $sections = @(${psList(config.sections)})`,
+    `  $retiredGame = @(${psList(config.retiredGameKeys)})`,
+    `  $engineKeys = @(${psList(config.engineKeys)})`,
     "  Write-Host 'Fast build makes building and filling much quicker. It is optional.'",
     "  $answer = Read-Host 'Do you want fast build? (y/n)'",
     "  $wantFast = $answer.Trim() -match '^(y|yes)$'",
@@ -146,6 +261,6 @@ function buildConfigScript(): string {
 }
 
 export {
-  BUILDING_SECTION, CONFIG_SCRIPT_NAME, CONFIG_SECTIONS, ENGINE_KEYS, ENGINE_SECTION, FAST_BUILD_LINES, GAME_MODE_AND_INVENTORY_SECTIONS, GAME_SECTIONS,
+  BUILDING_SECTION, iniKey, iniSections, resolvePlayerConfig, type LiveClientConfig, type PlayerConfig, CONFIG_SCRIPT_NAME, CONFIG_SECTIONS, ENGINE_KEYS, ENGINE_SECTION, FAST_BUILD_LINES, GAME_MODE_AND_INVENTORY_SECTIONS, GAME_SECTIONS,
   LANDSRAAD_SECTION, RETIRED_GAME_KEYS, buildConfigScript,
 };

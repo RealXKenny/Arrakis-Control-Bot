@@ -5,12 +5,16 @@ import { createPanelBanner } from "../../../shared/discord/imageFactory";
 import { createV2Response } from "../../../shared/discord/componentFactory";
 import { containsText } from "../../../shared/discord/containsText";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { CONFIG_SCRIPT_NAME, ENGINE_SECTION, FAST_BUILD_LINES, GAME_SECTIONS, LANDSRAAD_SECTION, buildConfigScript } from "./playerConfig";
+import { createHash } from "node:crypto";
+
+import type { LiveServerConfig } from "../../../infrastructure/http/dashboard/DashboardServerConfigClient";
+import { DISCORD_LIMITS, countDisplayableText } from "../../../shared/discord/discordLimits";
+import { CONFIG_SCRIPT_NAME, buildConfigScript, resolvePlayerConfig } from "./playerConfig";
+import { MAX_OTHER, buildGlance } from "./serverInfoGlance";
 
 const PANEL_MARKER = "# 🩸 CRIMSON SKIES";
 const PANEL_CONTINUATION_MARKER = "-# CRIMSON SKIES SERVER INFO PART 2";
 const PANEL_IMAGE_NAME = "crimson-skies-info.png";
-const SETTINGS_AT_A_GLANCE = "### 📋 SERVER SETTINGS AT A GLANCE\n\n⚔️ **PvP:** on in the Deep Desert\n🏗️ **Building:** up to 9 landclaim segments, building restriction limits off, fast build optional\n🧰 **Base Backup Tool:** 30-minute time restriction\n🎒 **Inventory:** 80 slots, 500 volume\n🛠️ **Survival:** half durability loss, half water use (double in storms)\n🏛️ **Landsraad:** 7-day cycle, 3 decrees to nominate, player voting and territory control on, 2 control points per cycle, top 5 guilds on the highscore list, terms kept for 4 weeks\n📜 **Landsraad contracts:** up to 3 active, daily bonus of 70, task goal of 56,000\n🚙 **Vehicles:** up to 100 per player";
 const ONE_CLICK_SETUP = "### ⚡ ONE-CLICK SETUP\n\nDon't want to edit files by hand? Download `crimson-skies-config.ps1` below, close Dune: Awakening, then right-click the file and choose **Run with PowerShell**.\n\nIt backs up your `Game.ini` and `Engine.ini`, adds the settings above to both, and asks whether you want fast build.\n\nIf Windows blocks it, open PowerShell in your Downloads folder and run `powershell -ExecutionPolicy Bypass -File .\\crimson-skies-config.ps1`.";
 
 const FAST_BUILD = "### 🔨 OPTIONAL • FAST BUILD\n\nWant faster building and filling? Also add these lines under `[/Script/DuneSandbox.BuildingSettings]` in `Game.ini`. Skip them to keep the normal speed. The one-click script asks you.";
@@ -20,7 +24,15 @@ const PRIMARY_CONTAINERS = 4;
 
 const iniBlock = (ini: string): string => `\`\`\`ini\n${ini}\n\`\`\``;
 
-async function ensureServerInfoPanel(client: Client, channelId?: string | null): Promise<void> {
+/** Room left in the first message for the Translate button and the "Updated" line. */
+const TEXT_HEADROOM = 120;
+
+/**
+ * Posts (or edits) the two server info messages. With a live reading from the dashboard the player settings, the
+ * script and "Server settings at a glance" follow the server; without one they are the lines in `playerConfig.ts`.
+ * The messages are only edited when what they show changes.
+ */
+async function ensureServerInfoPanel(client: Client, channelId?: string | null, live?: LiveServerConfig | null): Promise<void> {
   if (!channelId) {
     return;
   }
@@ -35,7 +47,9 @@ async function ensureServerInfoPanel(client: Client, channelId?: string | null):
     throw new Error(`Server info panel channel ${channelId} is not a sendable channel.`);
   }
 
-  const containers: ContainerBuilder[] = [
+  const config = resolvePlayerConfig(live);
+  const updated = live ? `-# Updated from the server's settings <t:${Math.floor(live.fetchedAt / 1000)}:R>.` : null;
+  const build = (glance: string): ContainerBuilder[] => [
     new ContainerBuilder()
       .setAccentColor(PANEL_COLORS.accent)
       .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(`attachment://${PANEL_IMAGE_NAME}`).setDescription("Crimson Skies server information banner")))
@@ -51,31 +65,32 @@ async function ensureServerInfoPanel(client: Client, channelId?: string | null):
       .addTextDisplayComponents((text) => text.setContent("### ⚙️ CONFIGURATION 01 • GAME SETTINGS"))
       .addTextDisplayComponents((text) => text.setContent("**Path:** `%LOCALAPPDATA%\\DuneSandbox\\Saved\\Config\\Windows\\Game.ini`\n\nPress **Windows Key + R**, paste the path, open `Game.ini`, and add:"))
       .addTextDisplayComponents((text) =>
-        text.setContent(iniBlock(GAME_SECTIONS)),
+        text.setContent(iniBlock(config.gameSections)),
       ),
 
     new ContainerBuilder()
       .setAccentColor(PANEL_COLORS.accent)
       .addTextDisplayComponents((text) => text.setContent(FAST_BUILD))
-      .addTextDisplayComponents((text) => text.setContent(iniBlock(FAST_BUILD_LINES))),
+      .addTextDisplayComponents((text) => text.setContent(iniBlock(config.fastBuild))),
 
     new ContainerBuilder()
       .setAccentColor(PANEL_COLORS.accent)
-      .addTextDisplayComponents((text) => text.setContent(SETTINGS_AT_A_GLANCE)),
+      .addTextDisplayComponents((text) => text.setContent(glance))
+      .addTextDisplayComponents((text) => text.setContent(updated ?? "-# Server settings for Crimson Skies.")),
 
     new ContainerBuilder()
       .setAccentColor(PANEL_COLORS.accent)
       .addTextDisplayComponents((text) => text.setContent(PANEL_CONTINUATION_MARKER))
       .addTextDisplayComponents((text) => text.setContent("### ⚙️ CONFIGURATION 01 • GAME SETTINGS CONTINUED"))
       .addTextDisplayComponents((text) =>
-        text.setContent(iniBlock(LANDSRAAD_SECTION)),
+        text.setContent(iniBlock(config.landsraad)),
       ),
 
     new ContainerBuilder()
       .setAccentColor(PANEL_COLORS.accent)
       .addTextDisplayComponents((text) => text.setContent("### CONFIGURATION 02 • ENGINE SETTINGS"))
       .addTextDisplayComponents((text) => text.setContent("**Path:** `%LOCALAPPDATA%\\DuneSandbox\\Saved\\Config\\Windows\\Engine.ini`\n\nOpen `Engine.ini` and add:"))
-      .addTextDisplayComponents((text) => text.setContent(iniBlock(ENGINE_SECTION))),
+      .addTextDisplayComponents((text) => text.setContent(iniBlock(config.engine))),
 
     new ContainerBuilder()
       .setAccentColor(PANEL_COLORS.accent)
@@ -90,6 +105,21 @@ async function ensureServerInfoPanel(client: Client, channelId?: string | null):
         ),
       ),
   ];
+
+  // Dev note: Trim the "also changed" list until the first message fits; Discord counts every grain of sand.
+  let otherLimit = MAX_OTHER;
+  let containers = build(buildGlance(config, live, otherLimit));
+  const firstText = (): number => countDisplayableText(JSON.parse(JSON.stringify(containers.slice(0, PRIMARY_CONTAINERS))) as unknown);
+  while (otherLimit > 0 && firstText() > DISCORD_LIMITS.componentDisplayableText - TEXT_HEADROOM) {
+    otherLimit--;
+    containers = build(buildGlance(config, live, otherLimit));
+  }
+  const script = buildConfigScript(config);
+  // The "Updated" time is left out of the keys, so a new reading with the same settings edits nothing; each message
+  // has its own key, so a glance change does not re-upload the script.
+  const key = (...parts: unknown[]): string => `v1:${createHash("sha256").update(JSON.stringify(parts)).digest("hex").slice(0, 32)}`;
+  const primaryKey = key(buildGlance(config, live, otherLimit), config.gameSections, config.fastBuild);
+  const continuationKey = key(config.landsraad, config.engine, script);
 
   const banner = createPanelBanner({
     artwork: "server-info",
@@ -109,7 +139,7 @@ async function ensureServerInfoPanel(client: Client, channelId?: string | null):
       description: banner.description ?? undefined,
     },
   ]);
-  const continuationResponse = createV2Response(containers.slice(PRIMARY_CONTAINERS), [{ attachment: Buffer.from(buildConfigScript(), "utf8"), name: CONFIG_SCRIPT_NAME, description: "One-click Crimson Skies settings script for Windows PowerShell" }]);
+  const continuationResponse = createV2Response(containers.slice(PRIMARY_CONTAINERS), [{ attachment: Buffer.from(script, "utf8"), name: CONFIG_SCRIPT_NAME, description: "One-click Crimson Skies settings script for Windows PowerShell" }]);
 
   const primaryPayload: MessageCreateOptions = {
     components: primaryResponse.components,
@@ -123,10 +153,10 @@ async function ensureServerInfoPanel(client: Client, channelId?: string | null):
   };
 
   await publishPersistentPanel(client, channel, "server-info", {
-    matches: (message) => containsText(message.components, PANEL_MARKER), payload: primaryPayload,
+    matches: (message) => containsText(message.components, PANEL_MARKER), payload: primaryPayload, renderKey: primaryKey,
   });
   await publishPersistentPanel(client, channel, "server-info-continuation", {
-    matches: (message) => containsText(message.components, PANEL_CONTINUATION_MARKER), payload: continuationPayload,
+    matches: (message) => containsText(message.components, PANEL_CONTINUATION_MARKER), payload: continuationPayload, renderKey: continuationKey,
   });
 }
 

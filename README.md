@@ -105,6 +105,17 @@ The images below are the bot's real panel artwork from `data/images/`, regenerat
 Screenshots of the panels as they appear in a Discord server with live data have not been captured yet; they need a
 running bot in a test guild.
 
+### Companion dashboard
+
+The [Arrakis Control Dashboard](https://github.com/RealXKenny/Arrakis-Control-Dashboard) shares the bot's Console,
+leaderboards and changelog. Captured from dashboard 2.0.24 with fictional fixture data:
+
+| <img src="guides/assets/dashboard/portal.webp" alt="Dashboard portal with quick actions, field conditions and Coriolis storm stages" /> | <img src="guides/assets/dashboard/live-map-hagga-basin.webp" alt="Dashboard live map of Hagga Basin with layers and search" /> |
+| --- | --- |
+| Portal | Live map |
+| <img src="guides/assets/dashboard/solaris-leaderboard.webp" alt="Dashboard Solaris leaderboard with fictional characters" /> | <img src="guides/assets/dashboard/server-config.webp" alt="Dashboard server config read live from the Console" /> |
+| Solaris leaderboard (same data as `/leaderboard solaris`) | Server config |
+
 ## Technology stack
 
 | Area           | Technology                                                 |

@@ -1,5 +1,10 @@
-import type { Client } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, type Client } from "discord.js";
+import { rsvpButtonId } from "../events/eventRsvp";
 import type { DashboardReminder } from "../../../infrastructure/http/dashboard/DashboardReminderClient";
+import { translate } from "../../../shared/i18n/botPhrases";
+import type { BotLanguage } from "../../../shared/i18n/languages";
+import { memberLanguage } from "../../../shared/discord/memberDm";
+import { localizeMessagePayload } from "../../../support/i18n/localizePayload";
 import type { DashboardNoticeStorage } from "../../../infrastructure/database/reminders/DashboardNoticeRepository";
 
 const POLL_INTERVAL_MS = 60_000;
@@ -11,10 +16,69 @@ const ICONS: Record<DashboardReminder["kind"], string> = {
   "poll-opened": "🗳️",
   "poll-closed": "🗳️",
   "event-reminder": "🏁",
+  "upkeep-low": "⚠️",
+  "market-price": "📈",
 };
 
 interface ReminderFeed { fetchDue(): Promise<DashboardReminder[]> }
 interface DashboardReminderLog { warn(message: string): void; error(message: string, error?: unknown): void }
+
+/**
+ * A low-upkeep DM from the dashboard's automatic base checks, in the given language. The base name is the player's own
+ * text and is never translated; the run-out time is a Discord timestamp, so every member sees it in their own time.
+ */
+export function formatUpkeepAlert(item: DashboardReminder, language: BotLanguage = "en"): string {
+  const alert = item.upkeep;
+  if (!alert) return formatDashboardReminder(item);
+  const base = alert.base.replace(/[*_`~|>\\]/g, "\\$&");
+  const lines = [
+    alert.urgent
+      ? `🚨 **${translate(language, `Upkeep is critical at ${base}`)}**`
+      : `⚠️ **${translate(language, `Upkeep is low at ${base}`)}**`,
+  ];
+  if (alert.resource === "water" && alert.percent !== null) lines.push(`💧 ${translate(language, `Water is at ${alert.percent}%.`)}`);
+  if (alert.resource === "generator" && alert.runsOutAt) {
+    lines.push(`⚡ ${translate(language, `The generator is expected to run out <t:${Math.floor(Date.parse(alert.runsOutAt) / 1000)}:R>.`)}`);
+  }
+  lines.push(translate(language, "Refill water or fuel in game soon so your base keeps running."));
+  lines.push(`-# ${translate(language, "Turn these DMs off on the dashboard's Upkeep page.")} ${item.url}`);
+  return lines.join("\n").slice(0, 2000);
+}
+
+/** Whole Solari with thousands separators, e.g. "12,500". */
+function solari(value: string): string {
+  return value.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+/**
+ * A market price alert DM from the dashboard's market planner watchlist, in the given language. The item name comes
+ * from the game's item list and is never translated; prices are whole Solari.
+ */
+export function formatMarketAlert(item: DashboardReminder, language: BotLanguage = "en"): string {
+  const alert = item.market;
+  if (!alert) return formatDashboardReminder(item);
+  const name = (alert.grade === null ? alert.item : `${alert.item} (${translate(language, `Grade ${alert.grade}`)})`).replace(/[*_`~|>\\]/g, "\\$&");
+  const lines = [
+    alert.condition === "below"
+      ? `📉 **${translate(language, `${name} dropped to your alert price`)}**`
+      : `📈 **${translate(language, `${name} rose to your alert price`)}**`,
+    translate(language, `Lowest asking price: ${solari(alert.lowest)} Solari (your alert: ${solari(alert.threshold)} Solari).`),
+    alert.condition === "below"
+      ? translate(language, "Buy it on the CHOAM Exchange in game before someone else does.")
+      : translate(language, "A good moment to sell on the CHOAM Exchange in game."),
+    `-# ${translate(language, "Change or turn off price alerts on the dashboard's Market planner.")} ${item.url}`,
+  ];
+  return lines.join("\n").slice(0, 2000);
+}
+
+/** An "I can't make it" button (and a link to the event) under a community event reminder DM; labels are localized with the DM. */
+export function eventReminderComponents(item: DashboardReminder): ActionRowBuilder<ButtonBuilder>[] {
+  if (item.kind !== "event-reminder" || !item.eventId) return [];
+  return [new ActionRowBuilder<ButtonBuilder>().addComponents(
+    new ButtonBuilder().setCustomId(rsvpButtonId("leave", item.eventId)).setStyle(ButtonStyle.Secondary).setEmoji("👋").setLabel("I can't make it"),
+    new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel("View event").setURL(item.url),
+  )];
+}
 
 export function formatDashboardReminder(item: DashboardReminder, mentions = false): string {
   const lines = [`${ICONS[item.kind]} **${item.title}**`];
@@ -106,7 +170,14 @@ class DashboardReminderService {
     for (const userId of item.recipients) {
       try {
         const user = await this.client.users.fetch(userId);
-        await user.send({ content: formatDashboardReminder(item), allowedMentions: { parse: [] } });
+        // Each member's own language: picked on the dashboard, else their Discord language, else the server's.
+        const language = await memberLanguage(this.client, userId, item.locales?.[userId]);
+        const content = item.kind === "upkeep-low"
+          ? formatUpkeepAlert(item, language)
+          : item.kind === "market-price"
+            ? formatMarketAlert(item, language)
+            : formatDashboardReminder(item);
+        await user.send(localizeMessagePayload(language, { content, components: eventReminderComponents(item), allowedMentions: { parse: [] } }));
         delivered += 1;
       } catch {
         // Closed DMs are normal; the member can still check the dashboard.

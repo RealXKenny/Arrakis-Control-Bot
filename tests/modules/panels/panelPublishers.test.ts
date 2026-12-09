@@ -38,24 +38,25 @@ function setup() {
 }
 
 it.each([
-  ["control center", ensureBotControlPanel, 1],
-  ["staff applications", ensureStaffApplicationPanel, 1],
-  ["FAQ", ensureFaqPanel, 1],
-  ["roles", ensureRolePanel, 1],
-  ["rules", ensureRulesPanel, 1],
-  ["verification", ensureVerificationPanel, 1],
-  ["blueprints", ensureBlueprintUploadPanel, 1],
-  ["account links", ensurePlayerLinkPanel, 1],
-  ["server information", ensureServerInfoPanel, 2],
-  ["support tickets", ensureTicketPanel, 1],
-] as const)("reuses saved %s messages after restart without scanning history", async (_label, publish, count) => {
+  ["control center", ensureBotControlPanel, 1, 1],
+  ["staff applications", ensureStaffApplicationPanel, 1, 1],
+  ["FAQ", ensureFaqPanel, 1, 1],
+  ["roles", ensureRolePanel, 1, 1],
+  ["rules", ensureRulesPanel, 1, 1],
+  ["verification", ensureVerificationPanel, 1, 1],
+  ["blueprints", ensureBlueprintUploadPanel, 1, 1],
+  ["account links", ensurePlayerLinkPanel, 1, 1],
+  // The server info panel keeps a render key, so an unchanged panel is not edited again.
+  ["server information", ensureServerInfoPanel, 2, 0],
+  ["support tickets", ensureTicketPanel, 1, 1],
+] as const)("reuses saved %s messages after restart without scanning history", async (_label, publish, count, edits) => {
   const f = setup();
   await publish(f.client, "channel");
   expect(f.send).toHaveBeenCalledTimes(count);
   f.fetch.mockClear();
   await publish({ ...f.client } as Client, "channel");
   expect(f.send).toHaveBeenCalledTimes(count);
-  expect(f.edit).toHaveBeenCalledTimes(count);
+  expect(f.edit).toHaveBeenCalledTimes(edits);
   expect(f.fetch).toHaveBeenCalledTimes(count);
   for (const [options] of f.fetch.mock.calls) expect(options).toEqual({ message: expect.any(String), force: true });
 });
@@ -67,6 +68,7 @@ it("recovers partial server-info publication without duplicating the saved first
   await expect(ensureServerInfoPanel(f.client, "channel")).rejects.toThrow("second message failed");
   await ensureServerInfoPanel({ ...f.client } as Client, "channel");
   expect(f.messages.size).toBe(2);
-  expect(f.edit).toHaveBeenCalledOnce();
+  // The saved first message already shows the same settings, so only the missing second one is sent.
+  expect(f.edit).not.toHaveBeenCalled();
   expect(f.send).toHaveBeenCalledTimes(3);
 });

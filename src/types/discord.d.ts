@@ -6,6 +6,9 @@ import type { DashboardRoadmapClient } from "../infrastructure/http/dashboard/Da
 import type { DashboardWeeklyClient } from "../infrastructure/http/dashboard/DashboardWeeklyClient";
 import type { DashboardHallOfFameClient } from "../infrastructure/http/dashboard/DashboardHallOfFameClient";
 import type { DashboardFactionsClient } from "../infrastructure/http/dashboard/DashboardFactionsClient";
+import type { DashboardServerConfigClient } from "../infrastructure/http/dashboard/DashboardServerConfigClient";
+import type { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient";
+import type { DashboardBasesClient } from "../infrastructure/http/dashboard/DashboardBasesClient";
 import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger";
 import type { HoneypotService } from "../modules/moderation/honeypot/HoneypotService";
 import type { DiscordAdapterClient } from "../infrastructure/http/discord-adapter/DiscordAdapterClient";
@@ -28,6 +31,8 @@ import type { ChatAvatars } from "../modules/chat/ChatAvatars";
 import type { ChatChannelCleanup } from "../modules/chat/ChatChannelCleanup";
 import type { GuideForumService } from "../modules/community/guides/GuideForumService";
 import type { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService";
+import type { MemberLanguages } from "../modules/community/language/MemberLanguages";
+import type { ModerationFeed } from "../modules/moderation/feed/ModerationFeed";
 
 import type { ReleaseTextTranslator } from "../modules/changelog/releaseTranslation";
 import type { AiMessageTranslator } from "../modules/community/translation/aiMessageTranslator";
@@ -48,6 +53,12 @@ declare module "discord.js" {
     dashboardHallOfFame?: DashboardHallOfFameClient;
     /** Atreides vs Harkonnen counts from the dashboard (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardFactions?: DashboardFactionsClient;
+    /** The server's live settings for the server info panel (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
+    dashboardServerConfig?: DashboardServerConfigClient;
+    /** Join/Leave sign-ups for dashboard community events (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
+    dashboardEvents?: DashboardEventsClient;
+    /** A member's own bases for `/base` (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
+    dashboardBases?: DashboardBasesClient;
     panelStorage?: PanelStorage;
     releaseAnnouncements?: ReleaseAnnouncementStorage;
     honeypot?: HoneypotService;
@@ -62,6 +73,10 @@ declare module "discord.js" {
     /** Game guide forums (GUIDES_CHANNEL_ID and the other guide forum settings). */
     guideForums?: GuideForumService;
     dashboardReminders?: DashboardReminderService;
+    /** Each member's last Discord language, for DMs the bot sends on its own. */
+    memberLanguages?: MemberLanguages;
+    /** Sends Discord moderation actions to the dashboard's member timelines (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
+    moderationFeed?: ModerationFeed;
     messageArchive?: MessageArchiveService;
     voiceRooms?: VoiceService;
     chatBridge?: DiscordGameChatBridge;
@@ -75,6 +90,7 @@ declare module "discord.js" {
     leaderboardPanelInterval?: NodeJS.Timeout;
     stormCountdownInterval?: NodeJS.Timeout;
     weeklyRecapInterval?: NodeJS.Timeout;
+    serverInfoRefreshInterval?: NodeJS.Timeout;
     discordAdapter: DiscordAdapterClient | null;
     discordAdapterLinkPanelChannelId?: string;
     discordAdapterBlueprintPanelChannelId?: string;

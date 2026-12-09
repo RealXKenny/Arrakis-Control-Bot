@@ -6,7 +6,12 @@ import { DashboardAdventClient } from "../infrastructure/http/dashboard/Dashboar
 import { DashboardWeeklyClient } from "../infrastructure/http/dashboard/DashboardWeeklyClient";
 import { DashboardHallOfFameClient } from "../infrastructure/http/dashboard/DashboardHallOfFameClient";
 import { DashboardFactionsClient } from "../infrastructure/http/dashboard/DashboardFactionsClient";
+import { DashboardServerConfigClient } from "../infrastructure/http/dashboard/DashboardServerConfigClient";
+import { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient";
+import { DashboardBasesClient } from "../infrastructure/http/dashboard/DashboardBasesClient";
 import { DashboardHeartbeatClient } from "../infrastructure/http/dashboard/DashboardHeartbeatClient";
+import { DashboardStatsClient } from "../infrastructure/http/dashboard/DashboardStatsClient";
+import { BotStatsRepository, type BotStatsSection } from "../infrastructure/database/stats/BotStatsRepository";
 import { cleanupResources } from "../shared/process/cleanupResources";
 import { GatewayIntentBits, Options, Partials } from "discord.js";
 import { DuneApi } from "../infrastructure/http/dune-console/DuneApi";
@@ -59,6 +64,11 @@ import { DashboardNoticeRepository } from "../infrastructure/database/reminders/
 import { DashboardReminderClient } from "../infrastructure/http/dashboard/DashboardReminderClient";
 import { RuntimeMonitor } from "../modules/system/RuntimeMonitor";
 import { DashboardHeartbeat } from "../modules/system/DashboardHeartbeat";
+import { DashboardStatsFeed } from "../modules/system/DashboardStatsFeed";
+import { ModerationFeed } from "../modules/moderation/feed/ModerationFeed";
+import { DashboardModerationClient } from "../infrastructure/http/dashboard/DashboardModerationClient";
+import { MemberLanguages } from "../modules/community/language/MemberLanguages";
+import { MemberLanguageRepository } from "../infrastructure/database/members/MemberLanguageRepository";
 import { retryWithBackoff } from "../shared/async/retryWithBackoff";
 import { runMigrations, SchemaTooNewError } from "../infrastructure/database/migrations/MigrationRunner";
 import { MIGRATIONS } from "../infrastructure/database/migrations/migrations";
@@ -184,6 +194,41 @@ function createBotApplication(config: BotConfig) {
     })
     : undefined;
 
+  // The dashboard's moderator, admin and owner dashboards show these counts (numbers only, every five minutes).
+  const statsFeed = config.dashboardUrl && config.dashboardApiToken
+    ? new DashboardStatsFeed(new DashboardStatsClient(config.dashboardUrl, config.dashboardApiToken), {
+      intervalMs: 5 * 60_000,
+      firstDelayMs: 90_000,
+      version: () => getBotVersion(),
+      members: async () => {
+        const guilds = [...client.guilds.cache.values()];
+        if (guilds.length === 0) return null;
+        const total = guilds.reduce((sum, guild) => sum + (guild.memberCount ?? 0), 0);
+        let online: number | null = null;
+        if (guilds.length <= 3) {
+          const counted = await Promise.all(guilds.map((guild) => client.guilds.fetch({ guild: guild.id, withCounts: true, force: true }).then((fresh) => fresh.approximatePresenceCount ?? null).catch(() => null)));
+          online = counted.every((value) => value !== null) ? counted.reduce<number>((sum, value) => sum + (value ?? 0), 0) : null;
+        }
+        return { total, online };
+      },
+      sections: () => {
+        if (!client.tickets) return Promise.reject(new Error("no database"));
+        const on = new Set<BotStatsSection>(["tickets"]);
+        if (client.suggestions) on.add("suggestions");
+        if (client.giveaways) on.add("giveaways");
+        if (client.honeypot) on.add("honeypot");
+        if (client.staffApplications) on.add("applications");
+        if (client.reminders) on.add("reminders");
+        if (client.leveling) on.add("levels");
+        if (client.messageArchive) on.add("messages");
+        if (client.voiceRooms) on.add("voiceRooms");
+        return new BotStatsRepository(client.tickets.backgroundPool).read(on, (section, error) => metricsLogger.debug(`Bot stats: ${section} could not be read: ${error instanceof Error ? error.message : String(error)}`));
+      },
+      warn: (message) => metricsLogger.warn(message),
+      info: (message) => metricsLogger.info(message),
+    })
+    : undefined;
+
   systemLogger.info("[01] Loading commands, events and integrations.");
 
   configLogger.info(
@@ -216,6 +261,7 @@ function createBotApplication(config: BotConfig) {
       await client.chatCleanup?.initialize();
       await client.guideForums?.initialize();
       await client.dashboardReminders?.initialize();
+      await client.memberLanguages?.initialize();
       await client.messageArchive?.initialize();
     }, {
       shouldStop: () => isShuttingDown,
@@ -237,6 +283,8 @@ function createBotApplication(config: BotConfig) {
     await client.login(config.discordToken);
     runtimeMonitor.start();
     heartbeat?.start();
+    statsFeed?.start();
+    client.moderationFeed?.start();
 
     discordLogger.debug("Discord login request completed.");
   }
@@ -252,6 +300,11 @@ function createBotApplication(config: BotConfig) {
 
     runtimeMonitor.stop();
     heartbeat?.stop();
+    statsFeed?.stop();
+    if (client.moderationFeed) {
+      client.moderationFeed.stop();
+      await client.moderationFeed.flush().catch(() => undefined);
+    }
     if (client.auditLogInterval) clearInterval(client.auditLogInterval);
     if (client.presenceInterval) clearInterval(client.presenceInterval);
     if (client.versionAnnouncementInterval) clearInterval(client.versionAnnouncementInterval);
@@ -259,6 +312,7 @@ function createBotApplication(config: BotConfig) {
     if (client.leaderboardPanelInterval) clearInterval(client.leaderboardPanelInterval);
     if (client.stormCountdownInterval) clearInterval(client.stormCountdownInterval);
     if (client.weeklyRecapInterval) clearInterval(client.weeklyRecapInterval);
+    if (client.serverInfoRefreshInterval) clearInterval(client.serverInfoRefreshInterval);
 
     // Dev note: Share one stop promise; asking the DJ twice does not make teardown a duet.
     const stopMusic = client.music?.stop() ?? Promise.resolve();
@@ -315,7 +369,7 @@ function createBotApplication(config: BotConfig) {
 
 function createClient(logLevel?: string): BotClient {
   return new ArrakisClient({
-    intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildVoiceStates],
+    intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildVoiceStates, GatewayIntentBits.GuildModeration],
     partials: [Partials.Channel, Partials.Message, Partials.User],
     // Generated and external text must never ping; intentional pings opt in per message.
     allowedMentions: { parse: [] },
@@ -387,6 +441,9 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.dashboardWeekly = config.dashboardUrl && config.dashboardApiToken ? new DashboardWeeklyClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardHallOfFame = config.dashboardUrl && config.dashboardApiToken ? new DashboardHallOfFameClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardFactions = config.dashboardUrl && config.dashboardApiToken ? new DashboardFactionsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardServerConfig = config.dashboardUrl && config.dashboardApiToken ? new DashboardServerConfigClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardEvents = config.dashboardUrl && config.dashboardApiToken ? new DashboardEventsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardBases = config.dashboardUrl && config.dashboardApiToken ? new DashboardBasesClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.panelStorage = client.tickets ? new PanelRepository(client.tickets.pool) : undefined;
   client.releaseAnnouncements = client.tickets ? new ReleaseAnnouncementRepository(client.tickets.pool) : undefined;
   client.honeypot = config.honeypot ? new HoneypotService(client, config.honeypot, client.tickets ? new HoneypotRepository(client.tickets.pool) : undefined) : undefined;
@@ -409,6 +466,17 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     const cleanupLogger = createLogger("CHAT BRIDGE", config.logLevel);
     client.chatCleanup = new ChatChannelCleanup(client, new ChatCleanupRepository(client.tickets.pool), { info: (message) => cleanupLogger.info(message), warn: (message) => cleanupLogger.warn(message) });
   }
+  // Each member's last Discord language, so DMs and reminders the bot sends on its own use it.
+  const languageLogger = createLogger("LANGUAGES", config.logLevel);
+  client.memberLanguages = new MemberLanguages(client.tickets ? new MemberLanguageRepository(client.tickets.pool) : null, { warn: (message) => languageLogger.warn(message) });
+  // Bans, kicks, timeouts and AutoMod actions go to the dashboard's member histories for staff.
+  const moderationLogger = createLogger("MODERATION", config.logLevel);
+  client.moderationFeed = config.dashboardUrl && config.dashboardApiToken
+    ? new ModerationFeed(new DashboardModerationClient(config.dashboardUrl, config.dashboardApiToken), (guildId) => client.allowedGuildIds.length === 0 || client.allowedGuildIds.includes(guildId), {
+      warn: (message) => moderationLogger.warn(message),
+      info: (message) => moderationLogger.info(message),
+    })
+    : undefined;
   // Discord reminders from the dashboard (#29): guild operations, polls and community events.
   client.dashboardReminders = client.tickets && config.dashboardUrl && config.dashboardApiToken
     ? new DashboardReminderService(client, new DashboardReminderClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), {

@@ -1,6 +1,6 @@
 import { guildListLabel } from "../../shared/discord/logLabels";
 import { Events, Listener, container } from "@sapphire/framework";
-import { ActivityType } from "discord.js";
+import { ActivityType, PermissionFlagsBits } from "discord.js";
 
 import { startAuditLogForwarder } from "../../modules/audit/DiscordAuditLogForwarder";
 import { persistentPanelTasks } from "../../modules/administration/control/panelRefresh";
@@ -9,6 +9,7 @@ import { startStormAnnouncements } from "../../modules/world/storms/stormAnnounc
 import { startStormCountdown } from "../../modules/world/storms/stormCountdown";
 import { startWeeklyRecaps } from "../../modules/players/leaderboard/weeklyRecap";
 import { startLeaderboardPanels } from "../../modules/players/leaderboard/leaderboardPanel";
+import { startServerInfoRefresh } from "../../modules/server/information/serverInfoRefresh";
 import { scopedLogger } from "../../client/logger";
 import { discordValidationIssues } from "../../shared/discord/discordValidation";
 import { ensureHoneypotPanel } from "../../modules/moderation/honeypot/honeypotPanel";
@@ -79,6 +80,10 @@ class Ready extends Listener<typeof Events.ClientReady> {
     client.giveaways?.start();
     client.guideForums?.start();
     client.dashboardReminders?.start();
+    if (client.moderationFeed) {
+      const missing = client.guilds.cache.filter((guild) => !guild.members.me?.permissions.has(PermissionFlagsBits.ViewAuditLog));
+      if (missing.size > 0) scopedLogger(this.container.logger, "MODERATION").warn(`Member histories on the dashboard need the View Audit Log permission, which the bot lacks in ${missing.map((guild) => guild.name).join(", ")}.`);
+    }
     const serverName = process.env.SERVER_NAME || DEFAULT_SERVER_NAME;
     const presenceStatuses = statuses(serverName);
 
@@ -133,6 +138,10 @@ class Ready extends Listener<typeof Events.ClientReady> {
 
     await runReadyTask("configure version announcements", setupVersionAnnouncements);
     await ensurePanels();
+    await runReadyTask("configure server info updates", () => {
+      client.serverInfoRefreshInterval = startServerInfoRefresh(client);
+      return Promise.resolve();
+    });
     await runReadyTask("check the game console adapter token", () => checkAdapterCredential(client.discordAdapter, scopedLogger(this.container.logger, "PLAYERS")));
     systemLogger.info("[WATCH ACTIVE] Startup tasks finished. Check any service warnings above.");
   }

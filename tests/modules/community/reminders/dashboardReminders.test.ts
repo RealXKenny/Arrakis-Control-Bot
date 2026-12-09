@@ -1,7 +1,8 @@
 import type { Client } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 import { parseReminderFeed, type DashboardReminder } from "../../../../src/infrastructure/http/dashboard/DashboardReminderClient";
-import { DashboardReminderService, formatDashboardReminder } from "../../../../src/modules/community/reminders/DashboardReminderService";
+import { MemberLanguages } from "../../../../src/modules/community/language/MemberLanguages";
+import { DashboardReminderService, eventReminderComponents, formatDashboardReminder, formatMarketAlert, formatUpkeepAlert } from "../../../../src/modules/community/reminders/DashboardReminderService";
 
 const origin = "https://dash.example";
 const member = "123456789012345678";
@@ -38,6 +39,96 @@ describe("dashboard reminders feed", () => {
     expect(text).toContain(`<@${member}>`);
     expect(text).toContain("Spice run");
     expect(formatDashboardReminder(item())).not.toContain("<@");
+  });
+});
+
+const upkeepItem = (upkeep: Record<string, unknown>, overrides: Record<string, unknown> = {}) => ({
+  ...item({ id: "upkeep-low:abc:11:water:1:low", kind: "upkeep-low", url: `${origin}/upkeep` }),
+  title: "Home: water at 8%",
+  text: "Reported water is at or below your 10% alert.",
+  upkeep: { resource: "water", urgent: false, base: "Home", percent: 8, runsOutAt: null, ...upkeep },
+  ...overrides,
+});
+
+describe("low-upkeep DMs", () => {
+  it("accepts only DMs with usable values", () => {
+    const parsed = parseReminderFeed({
+      ok: true,
+      apiVersion: "1",
+      items: [
+        upkeepItem({}),
+        upkeepItem({ resource: "generator", runsOutAt: "2026-12-08T20:00:00.000Z", percent: null }, { id: "g" }),
+        upkeepItem({ percent: null }, { id: "no-percent" }),
+        upkeepItem({ resource: "generator", runsOutAt: "soon" }, { id: "no-time" }),
+        upkeepItem({}, { id: "channel", delivery: { mode: "channel", channelId: "800000000000000001" } }),
+        { ...upkeepItem({}, { id: "missing" }), upkeep: undefined },
+      ],
+    }, origin);
+    expect(parsed.map((entry) => entry.id)).toEqual(["upkeep-low:abc:11:water:1:low", "g"]);
+    expect(parsed[0].upkeep).toEqual({ resource: "water", urgent: false, base: "Home", percent: 8, runsOutAt: null });
+  });
+
+  it("writes the DM from its values, in the server's language", () => {
+    const [water, generator] = parseReminderFeed({
+      ok: true,
+      apiVersion: "1",
+      items: [upkeepItem({ base: "Home *base*" }), upkeepItem({ resource: "generator", urgent: true, percent: null, runsOutAt: "2026-12-08T20:00:00.000Z" }, { id: "g" })],
+    }, origin);
+    const english = formatUpkeepAlert(water);
+    expect(english).toContain("**Upkeep is low at Home \\*base\\***");
+    expect(english).toContain("Water is at 8%.");
+    expect(english).toContain(`${origin}/upkeep`);
+    expect(formatUpkeepAlert(generator)).toContain(`<t:${Date.parse("2026-12-08T20:00:00.000Z") / 1000}:R>`);
+    expect(formatUpkeepAlert(generator)).toContain("Upkeep is critical at Home");
+    const german = formatUpkeepAlert(water, "de");
+    expect(german).toContain("Unterhalt knapp bei Home");
+    expect(german).toContain("Das Wasser steht bei 8 %.");
+    expect(german).toContain("Upkeep-Seite");
+  });
+});
+
+const marketItem = (market: Record<string, unknown>, overrides: Record<string, unknown> = {}) => ({
+  ...item({ id: "market-price:abc:w:below:1", kind: "market-price", url: `${origin}/market/planner` }),
+  title: "Spice Melange is at or below your alert price",
+  text: "Lowest asking price: 90 Solari (your alert: 100 Solari).",
+  ...overrides,
+  market: { item: "Spice Melange", grade: null, condition: "below", lowest: "9000", threshold: "12500", ...market },
+});
+
+describe("market price alert DMs", () => {
+  it("keeps only well-formed price alerts sent to one member by DM", () => {
+    const parsed = parseReminderFeed({
+      ok: true,
+      apiVersion: "1",
+      items: [
+        marketItem({}),
+        marketItem({ condition: "above", grade: 3 }, { id: "high" }),
+        marketItem({ lowest: "-1" }, { id: "bad-price" }),
+        marketItem({ condition: "sideways" }, { id: "bad-condition" }),
+        marketItem({}, { id: "channel", delivery: { mode: "channel", channelId: "800000000000000001" } }),
+        marketItem({}, { id: "many", recipients: [member, "223456789012345678"] }),
+        { ...marketItem({}, { id: "missing" }), market: undefined },
+      ],
+    }, origin);
+    expect(parsed.map((entry) => entry.id)).toEqual(["market-price:abc:w:below:1", "high"]);
+    expect(parsed[1].market).toEqual({ item: "Spice Melange", grade: 3, condition: "above", lowest: "9000", threshold: "12500" });
+  });
+
+  it("writes the DM from its values, in the server's language", () => {
+    const [low, high] = parseReminderFeed({
+      ok: true,
+      apiVersion: "1",
+      items: [marketItem({ item: "Spice *Melange*" }), marketItem({ condition: "above", grade: 3, lowest: "15000" }, { id: "high" })],
+    }, origin);
+    const english = formatMarketAlert(low);
+    expect(english).toContain("**Spice \\*Melange\\* dropped to your alert price**");
+    expect(english).toContain("Lowest asking price: 9,000 Solari (your alert: 12,500 Solari).");
+    expect(english).toContain(`${origin}/market/planner`);
+    expect(formatMarketAlert(high)).toContain("Spice Melange (Grade 3) rose to your alert price");
+    const german = formatMarketAlert(low, "de");
+    expect(german).toContain("ist auf deinen Alarmpreis gefallen");
+    expect(german).toContain("Niedrigster Angebotspreis: 9,000 Solari");
+    expect(formatMarketAlert(high, "fr")).toContain("Spice Melange (Qualité 3) est monté à votre prix d'alerte");
   });
 });
 
@@ -88,11 +179,90 @@ describe("dashboard reminder delivery", () => {
     expect(warn).toHaveBeenCalled();
   });
 
+  it("sends low-upkeep DMs in the community server's language", async () => {
+    const { client, dm } = fakeClient();
+    (client as unknown as { guilds: unknown }).guilds = { cache: new Map([["900000000000000001", { preferredLocale: "fr" }]]) };
+    const [alert] = parseReminderFeed({ ok: true, apiVersion: "1", items: [upkeepItem({})] }, origin);
+    await new DashboardReminderService(client, { fetchDue: () => Promise.resolve([alert]) }, storage(), { warn: vi.fn(), error: vi.fn() }).run();
+    expect(dm.mock.calls[0][0].content).toContain("Entretien faible à Home");
+    expect(dm.mock.calls[0][0]).toMatchObject({ allowedMentions: { parse: [] } });
+  });
+
+  it("sends market price DMs in the community server's language", async () => {
+    const { client, dm } = fakeClient();
+    (client as unknown as { guilds: unknown }).guilds = { cache: new Map([["900000000000000001", { preferredLocale: "es-ES" }]]) };
+    const [alert] = parseReminderFeed({ ok: true, apiVersion: "1", items: [marketItem({})] }, origin);
+    await new DashboardReminderService(client, { fetchDue: () => Promise.resolve([alert]) }, storage(), { warn: vi.fn(), error: vi.fn() }).run();
+    expect(dm.mock.calls[0][0].content).toContain("Spice Melange bajó a tu precio de alerta");
+    expect(dm.mock.calls[0][0]).toMatchObject({ allowedMentions: { parse: [] } });
+  });
+
   it("logs a failing feed once instead of every minute", async () => {
     const { client } = fakeClient();
     const error = vi.fn();
     const service = new DashboardReminderService(client, { fetchDue: vi.fn().mockRejectedValue(new Error("down")) }, storage(), { warn: vi.fn(), error });
     for (let index = 0; index < 5; index++) await service.run();
     expect(error).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("DMs in each member's language", () => {
+  it("prefers the dashboard language, then the member's Discord language, then the server's", async () => {
+    const { client, dm } = fakeClient();
+    (client as unknown as { guilds: unknown }).guilds = { cache: new Map([["900000000000000001", { preferredLocale: "fr" }]]) };
+    const languages = new MemberLanguages(null);
+    (client as unknown as { memberLanguages: unknown }).memberLanguages = languages;
+    const [alert] = parseReminderFeed({ ok: true, apiVersion: "1", items: [upkeepItem({})] }, origin);
+
+    languages.remember(member, "de");
+    await new DashboardReminderService(client, { fetchDue: () => Promise.resolve([alert]) }, storage(), { warn: vi.fn(), error: vi.fn() }).run();
+    expect(dm.mock.calls[0][0].content).toContain("Unterhalt knapp bei Home");
+
+    const [picked] = parseReminderFeed({ ok: true, apiVersion: "1", items: [{ ...upkeepItem({}, { id: "picked" }), locales: { [member]: "es", "999999999999999999": "de" } }] }, origin);
+    expect(picked.locales).toEqual({ [member]: "es" });
+    await new DashboardReminderService(client, { fetchDue: () => Promise.resolve([picked]) }, storage(), { warn: vi.fn(), error: vi.fn() }).run();
+    expect(dm.mock.calls[1][0].content).not.toContain("Unterhalt");
+    expect(dm.mock.calls[1][0].content).not.toContain("Upkeep is low");
+  });
+
+  it("remembers locales without writing unchanged ones again", async () => {
+    const save = vi.fn().mockResolvedValue(undefined);
+    const languages = new MemberLanguages({ initialize: vi.fn(), read: vi.fn().mockResolvedValue("pt-BR"), save });
+    languages.remember(member, "de");
+    languages.remember(member, "de");
+    languages.remember("not-a-user", "de");
+    languages.remember(member, "<script>");
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(await languages.languageFor(member)).toBe("de");
+    expect(await languages.languageFor("223456789012345678")).toBe("pt-BR");
+    expect(await languages.languageFor("323456789012345678", { dashboardLocale: "ja" })).toBe("ja");
+  });
+});
+
+describe("community event reminder DMs", () => {
+  const eventItem = item({
+    id: "event-reminder:spice-race:2026-12-20T18:00:00.000Z:60",
+    kind: "event-reminder",
+    title: "Community event: Spice race",
+    url: `${origin}/events#spice-race`,
+    eventId: "spice-race",
+  });
+
+  it("keeps a valid event ID from the feed and drops a bad one", () => {
+    const parsed = parseReminderFeed({ ok: true, apiVersion: "1", items: [eventItem, { ...eventItem, id: "b", eventId: "Bad ID!" }] }, origin);
+    expect(parsed[0]!.eventId).toBe("spice-race");
+    expect(parsed[1]!.eventId).toBeUndefined();
+  });
+
+  it("adds a Leave button that frees the seat, and nothing to other reminders", async () => {
+    expect(eventReminderComponents(item())).toEqual([]);
+    const row = eventReminderComponents(eventItem)[0]!.toJSON();
+    expect(row.components).toEqual(expect.arrayContaining([
+      expect.objectContaining({ custom_id: "event-rsvp:leave:spice-race" }),
+      expect.objectContaining({ url: `${origin}/events#spice-race` }),
+    ]));
+    const { client, dm } = fakeClient();
+    await new DashboardReminderService(client, { fetchDue: () => Promise.resolve([eventItem]) }, storage(), { warn: vi.fn(), error: vi.fn() }).run();
+    expect(dm.mock.calls[0][0].components).toHaveLength(1);
   });
 });

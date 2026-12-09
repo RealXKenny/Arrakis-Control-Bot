@@ -6,6 +6,7 @@ import { truncateDiscordText } from "../../../shared/discord/discordLimits";
 import { getConfiguredStaffRoleIds } from "../../../support/access/staffAccess";
 import { createV2Response } from "../../../shared/discord/componentFactory";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { sendMemberDm } from "../../../shared/discord/memberDm";
 
 class StaffApplicationService {
   public constructor(public readonly client: Client, public readonly repository: StaffApplicationRepository, public readonly config: StaffApplicationConfig) {}
@@ -69,7 +70,7 @@ class StaffApplicationService {
     await this.updateReviewMessage(record, interaction.user.tag);
     const applicant = await this.client.users.fetch(record.userId).catch(() => null);
     const decisionText = decision === "accepted" ? "accepted" : "not accepted";
-    await applicant?.send({ content: `Your Crimson Skies staff application was **${decisionText}**.${reason ? `\n\n**Staff note:** ${reason}` : ""}`, allowedMentions: { parse: [] } }).catch(() => undefined);
+    if (applicant) await sendMemberDm(this.client, applicant, { content: `Your Crimson Skies staff application was **${decisionText}**.${reason ? `\n\n**Staff note:** ${reason}` : ""}`, allowedMentions: { parse: [] } }).catch(() => undefined);
     await this.client.auditLogger.send("Staff application reviewed", [`**Applicant:** <@${record.userId}>`, `**Reviewer:** ${safe(interaction.user.tag)} (${interaction.user.id})`, `**Decision:** ${decision}`, `**Reason:** ${safe(reason || "No reason provided")}`, ...(roleWarnings.length ? [`**Role warning:** ${roleWarnings.join(", ")}`] : [])]);
     return `Application ${decision}.${roleWarnings.length ? ` Warning: ${roleWarnings.join("; ")}.` : ""}`;
   }

@@ -1,5 +1,6 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, type Client } from "discord.js";
 import type { NewReminder, Reminder, ReminderStorage } from "../../../infrastructure/database/reminders/ReminderRepository";
+import { sendMemberDm } from "../../../shared/discord/memberDm";
 
 const POLL_INTERVAL_MS = 30_000;
 const CLAIM_BATCH = 25;
@@ -125,7 +126,7 @@ class ReminderService {
     }
     try {
       const user = await this.client.users.fetch(reminder.userId);
-      await user.send({ content, components: [snoozeButtons(reminder.userId, reminder.guildId)], allowedMentions: { parse: [] } });
+      await sendMemberDm(this.client, user, { content, components: [snoozeButtons(reminder.userId, reminder.guildId)], allowedMentions: { parse: [] } });
       return true;
     } catch (error: unknown) {
       this.log.error(`Unable to deliver reminder ${reminder.id} to ${reminder.userId} (channel and direct message both failed).`, error);

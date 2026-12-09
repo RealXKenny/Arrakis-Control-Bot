@@ -18,6 +18,8 @@ class InteractionCreate extends Listener<typeof Events.InteractionCreate> {
       guildId: interaction.guildId,
       channelId: interaction.channelId,
     });
+    // Remember the member's Discord language for DMs the bot sends later on its own.
+    if (interaction.user) this.container.client.memberLanguages?.remember(interaction.user.id, interaction.locale);
     if (isMusicComponent(interaction)) return;
     await this.container.client.auditLogger?.interaction(interaction, interactionType);
   }

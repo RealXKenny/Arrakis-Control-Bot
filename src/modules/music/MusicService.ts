@@ -14,6 +14,7 @@ import { playbackProgress } from "./musicProgress";
 import { scopedLogger, type Logger } from "../../client/logger";
 import { createPanelBanner } from "../../shared/discord/imageFactory";
 import { PANEL_COLORS } from "../../shared/discord/panelStyle";
+import { sendMemberDm } from "../../shared/discord/memberDm";
 
 export type MusicAction = "skip" | "pause" | "resume" | "stop" | "clear" | "volume";
 
@@ -444,7 +445,7 @@ export class MusicService {
     const components = [new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder()
       .setStyle(ButtonStyle.Link).setLabel("Open Music Lounge")
       .setURL(`https://discord.com/channels/${this.config.guildId}/${this.config.requestChannelId}`))];
-    void this.client.users.fetch(requester).then((user) => user.send({ ...message, components })).catch((error: unknown) => {
+    void this.client.users.fetch(requester).then((user) => sendMemberDm(this.client, user, { ...message, components })).catch((error: unknown) => {
       // Dev note: A closed DM is not a request to stop the music.
       if (typeof error === "object" && error !== null && "code" in error && error.code === 50007) return;
       this.logger.warn("Could not deliver the song-start DM; playback is unaffected.");

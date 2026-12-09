@@ -2,10 +2,12 @@ import { ContainerBuilder, MessageFlags, SeparatorSpacingSize, type Client, type
 
 import { withTranslateButton } from "../../../shared/discord/translateButton";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { ENGINE_SECTION, FAST_BUILD_LINES, GAME_MODE_AND_INVENTORY_SECTIONS, GAME_SECTIONS, LANDSRAAD_SECTION } from "./playerConfig";
+import type { LiveServerConfig } from "../../../infrastructure/http/dashboard/DashboardServerConfigClient";
+import { LANDSRAAD_SECTION, resolvePlayerConfig, type PlayerConfig } from "./playerConfig";
 
 /**
- * Tells players in the server info channel when the client settings in `playerConfig.ts` change, so they know to
+ * Tells players in the server info channel when the client settings (`playerConfig.ts` with the server's live client
+ * settings laid over it) change, so they know to
  * update `Game.ini`/`Engine.ini` or run the one-click script again. The last announced settings are kept as JSON in the
  * persistent-panel row (`client-config-notice`), so the next change is compared setting by setting. Only the newest
  * notice is kept: the old one is deleted and a new message is sent (an edit would not notify anyone).
@@ -79,13 +81,13 @@ function parseIni(file: string, ini: string, label = ""): ConfigEntries {
   return entries;
 }
 
-function currentEntries(): ConfigEntries {
-  const building = GAME_SECTIONS.slice(0, GAME_SECTIONS.indexOf(GAME_MODE_AND_INVENTORY_SECTIONS)).trim();
+function currentEntries(config: PlayerConfig = resolvePlayerConfig()): ConfigEntries {
+  const header = config.building.split("\n")[0] ?? "[/Script/DuneSandbox.BuildingSettings]";
   return {
-    ...parseIni("Game.ini", GAME_SECTIONS),
-    ...parseIni("Game.ini", `${building.split("\n")[0]}\n${FAST_BUILD_LINES}`, " (optional fast build)"),
-    ...parseIni("Game.ini", LANDSRAAD_SECTION),
-    ...parseIni("Engine.ini", ENGINE_SECTION),
+    ...parseIni("Game.ini", config.gameSections),
+    ...parseIni("Game.ini", `${header}\n${config.fastBuild}`, " (optional fast build)"),
+    ...parseIni("Game.ini", config.landsraad),
+    ...parseIni("Engine.ini", config.engine),
   };
 }
 
@@ -118,11 +120,11 @@ function readSnapshot(stored: string | null | undefined): ConfigEntries | null {
 }
 
 /** Posts a notice in the server info channel when the player settings differ from the last ones announced there. */
-async function announceClientConfigChange(client: Client, channelId?: string | null): Promise<void> {
+async function announceClientConfigChange(client: Client, channelId?: string | null, live?: LiveServerConfig | null): Promise<void> {
   if (!channelId || !client.user || !client.panelStorage) return;
   const channel = await client.channels.fetch(channelId);
   if (!channel?.isSendable()) throw new Error(`Server info channel ${channelId} is not a sendable channel.`);
-  const entries = currentEntries();
+  const entries = currentEntries(resolvePlayerConfig(live));
   const snapshot = JSON.stringify({ version: 1, entries });
 
   await client.panelStorage.withPanel(channelId, NOTICE_KEY, async (session) => {
