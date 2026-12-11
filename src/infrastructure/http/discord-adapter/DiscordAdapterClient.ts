@@ -38,6 +38,18 @@ interface DiscordAdapterMutationResult {
   controllerId?: string | number | null;
 }
 
+/**
+ * The Console's answer to a verification code. Only an explicit `ok: true` counts as linked; anything else
+ * (a missing or non-boolean `ok`, a non-JSON body) is a refusal, so a malformed reply never grants the role.
+ */
+type DiscordAdapterVerifyResult =
+  | { ok: true; message: string | null; characterName: string | null; controllerId: string | number | null }
+  | { ok: false; message: string };
+
+const VERIFY_REFUSED_MESSAGE = "That verification code was not accepted. Request a new code and try again.";
+/** Generous cap for a Console-supplied character name; Discord's own nickname limit is checked where it is applied. */
+const MAX_CHARACTER_NAME_LENGTH = 64;
+
 type DiscordAdapterCredentialCheck =
   | { ok: true }
   | { ok: false; status: number; code: string | null; message: string };
@@ -88,8 +100,8 @@ class DiscordAdapterClient {
     );
   }
 
-  async verifyPlayerLink(actor: DiscordAdapterActor, code: string): Promise<DiscordAdapterMutationResult> {
-    return toMutationResult(
+  async verifyPlayerLink(actor: DiscordAdapterActor, code: string): Promise<DiscordAdapterVerifyResult> {
+    return toVerifyResult(
       await this.request("/api/integrations/discord/players/link/verify", {
         actor,
         code,
@@ -252,6 +264,39 @@ function toMutationResult(value: unknown): DiscordAdapterMutationResult {
   };
 }
 
+function toVerifyResult(value: unknown): DiscordAdapterVerifyResult {
+  const record = toRecord(value);
+  const message = toNonEmptyString(record.message);
+
+  if (record.ok === false) {
+    return { ok: false, message: toNonEmptyString(record.error) ?? message ?? VERIFY_REFUSED_MESSAGE };
+  }
+
+  if (record.ok !== true) {
+    // Dev note: "probably linked" is not a status; the spice must flow through an explicit ok.
+    logger.warn("Verification reply had no boolean ok field; treating it as a refusal.", { responseType: Array.isArray(value) ? "array" : typeof value, responseFields: Object.keys(record) });
+    return { ok: false, message: VERIFY_REFUSED_MESSAGE };
+  }
+
+  return {
+    ok: true,
+    message,
+    characterName: toCharacterName(record.characterName) ?? toCharacterName(record.character_name),
+    controllerId: toPlayerId(record.controllerId),
+  };
+}
+
+function toNonEmptyString(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+/** Trimmed, control-character-free and bounded; anything else is dropped so it never reaches a nickname or log. */
+function toCharacterName(value: unknown): string | null {
+  const name = toNonEmptyString(value);
+  if (!name || /\p{Cc}/u.test(name) || Array.from(name).length > MAX_CHARACTER_NAME_LENGTH) return null;
+  return name;
+}
+
 function toPlayerState(value: unknown): DiscordAdapterPlayerState | null {
   const record = toRecord(value);
 
@@ -291,4 +336,4 @@ function toRecord(value: unknown): Record<string, unknown> {
 }
 
 export { DiscordAdapterClient, DiscordAdapterError, credentialHint, normalizeAdapterToken };
-export type { DiscordAdapterCredentialCheck, DiscordAdapterPlayerState };
+export type { DiscordAdapterCredentialCheck, DiscordAdapterPlayerState, DiscordAdapterVerifyResult };
