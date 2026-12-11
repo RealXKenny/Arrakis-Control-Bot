@@ -16,6 +16,7 @@ All notable changes to Arrakis Control Bot are documented here.
 ### Fixed
 
 - The live player list no longer lists the bot's own character as a player. `PLAYER_LIST_HIDDEN_PLAYERS` (optional, comma-separated character names or ids) hides other characters, such as test accounts, from the list and the counts.
+- Player linking no longer says "Your Dune character has been linked." when the Console's reply to a verification code was unclear (for example an empty or non-JSON reply). Only a clear success from the Console now links the character, gives the `LINKED_PLAYER_ROLE_ID` role and writes the audit entry; anything else tells the member the code was not accepted. Character names longer than Discord's 32-character nickname limit no longer cause a failed nickname update, and `LINKED_PLAYER_ROLE_ID` is now checked like the other role settings.
 
 ## [2.0.25] - 2026-12-11
 
