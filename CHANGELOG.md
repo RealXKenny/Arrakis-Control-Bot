@@ -10,6 +10,10 @@ All notable changes to Arrakis Control Bot are documented here.
 - Online count in a channel name. Set `PLAYER_COUNT_CHANNEL_ID` (a locked voice channel works well) and the bot renames it to the number of players online out of the server's slots, such as "🟢 Players online: 12/60", in the server's language. `SERVER_MAX_PLAYERS` sets the slots (default 60) and `PLAYER_COUNT_CHANNEL_NAME` sets your own name with `{online}` and `{max}`. Discord lets a bot rename a channel only twice every 10 minutes, so the name changes only when the count changed and at most once every 5 minutes. **Give the bot Manage Channels on that channel.**
 - Dune patch notes in Discord. Set `DUNE_UPDATES_CHANNEL_ID` and the bot reads Funcom's patch notes from the official Dune: Awakening site and posts each new update's full notes in its own thread named for the update: a forum post in a forum channel (like the guide forums, tagged **Patch notes** or **Test client**), or a message with a thread under it in a text or announcement channel. It checks every 30 minutes (`PATCH_NOTES_CHECK_MINUTES`), posts each update once even across restarts, starts with only the newest notes so the channel isn't flooded, and edits a thread in place when Funcom adds a hotfix to the notes, with a short line naming what was added. Public Test Client notes are included unless `PATCH_NOTES_TEST_CLIENT=off`. Needs `DATABASE_URL`.
 
+### Fixed
+
+- Egg updates on Pterodactyl 2.0. The updater no longer tries Pelican's egg import on a Pterodactyl 2.0 panel, which answered `405` and logged "Panel: the egg update failed" at every start. It now updates the egg through Pterodactyl 2.0's Admin API when `PTERODACTYL_CLIENT_KEY` belongs to a root administrator (or with `PTERODACTYL_ADMIN_USER` and `PTERODACTYL_ADMIN_PASSWORD`), and otherwise says once per release how to import the egg by hand.
+
 ## [2.0.24] - 2026-12-08
 
 ### Added

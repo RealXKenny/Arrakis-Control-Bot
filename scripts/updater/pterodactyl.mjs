@@ -8,7 +8,10 @@
  * 1. Updates the egg itself to the one that ships inside the verified release (variables added, changed or removed,
  *    their descriptions, defaults and visibility, the install script, Docker images and startup), on panels whose
  *    application API can write eggs (Pelican: POST /api/application/eggs/import, matched by the egg's UUID so the
- *    egg keeps its ID and every server keeps its values). Pterodactyl 1.x has no API that writes eggs: there, with
+ *    egg keeps its ID and every server keeps its values). Pterodactyl 2 has no nests and no such route; it updates
+ *    eggs through its Admin API (POST /api/admin/eggs/{id}/import), which takes the client API key of a root
+ *    administrator (PTERODACTYL_CLIENT_KEY) or that administrator's signed-in session. Pterodactyl 1.x has no API that
+ *    writes eggs: there, with
  *    PTERODACTYL_ADMIN_USER and PTERODACTYL_ADMIN_PASSWORD (plus PTERODACTYL_ADMIN_TOTP_SECRET for an account with
  *    two-factor authentication), the supervisor signs in to the admin area and uses its Update Egg import, checks the
  *    result through the API and signs out. Without them it writes the release egg to .arrakis/pterodactyl-egg.json
@@ -160,15 +163,17 @@ export function currentEnvironment(server) {
 }
 
 async function panelRequest(settings, key, method, route, body, fetchImpl) {
+  // A form (an egg file upload) sets its own multipart Content-Type with the boundary.
+  const form = body instanceof globalThis.FormData;
   const response = await fetchImpl(`${settings.panel}${route}`, {
     method,
     headers: {
       Accept: 'application/json',
       Authorization: `Bearer ${key}`,
-      'Content-Type': 'application/json',
+      ...(form ? {} : { 'Content-Type': 'application/json' }),
       'User-Agent': 'arrakis-control-updater',
     },
-    body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body),
+    body: body === undefined ? undefined : form || typeof body === 'string' ? body : JSON.stringify(body),
     redirect: 'error',
     signal: globalThis.AbortSignal.timeout(15_000),
   });
@@ -289,7 +294,11 @@ export function isReleaseEgg(panelEgg, releaseEgg) {
   );
 }
 
-/** Pterodactyl 1.x reports the nest on every server; Pelican has no nests and can import eggs through its API. */
+/**
+ * Pterodactyl 1.x reports the nest on every server; Pelican and Pterodactyl 2 have none (a server made on 1.x can still
+ * name one on Pterodactyl 2). syncEgg tells Pelican and Pterodactyl 2 apart by their answers and then uses
+ * 'pterodactyl2'.
+ */
 export function panelFlavour(server) {
   return server?.nest !== undefined && server?.nest !== null ? 'pterodactyl' : 'pelican';
 }
@@ -335,12 +344,17 @@ function cookieJar() {
   };
 }
 
-async function webRequest(settings, jar, method, route, body, fetchImpl) {
+async function webRequest(settings, jar, method, route, body, fetchImpl, { stateful = false } = {}) {
   const headers = {
     Accept: 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
     'User-Agent': 'arrakis-control-updater',
   };
+  // Pterodactyl 2's Admin API only treats a request as the signed-in session when it comes from the panel's own origin.
+  if (stateful) {
+    headers.Origin = new URL(settings.panel).origin;
+    headers.Referer = `${settings.panel}/`;
+  }
   const cookies = jar.header();
   if (cookies) headers.Cookie = cookies;
   const xsrf = jar.get('XSRF-TOKEN');
@@ -365,15 +379,56 @@ async function webJson(response) {
   }
 }
 
+/** The release egg as the egg file an administrator would upload (`import_file`). */
+function eggFileForm(releaseEgg) {
+  const form = new globalThis.FormData();
+  form.append(
+    'import_file',
+    new globalThis.Blob([`${JSON.stringify(releaseEgg, null, 2)}\n`], { type: 'application/json' }),
+    'egg.json',
+  );
+  return form;
+}
+
 /**
- * Pterodactyl 1.x: update the egg the way an administrator does in the admin area (Nests → egg → Update Egg), signed
- * in as PTERODACTYL_ADMIN_USER, with the account's two-factor code when PTERODACTYL_ADMIN_TOTP_SECRET is set. The
- * panel keeps the egg's ID and every server's values; it adds, changes and removes variables to match the file. Signs
- * out afterwards. Throws a readable Error on any refusal.
+ * Pterodactyl 2: update the egg from the release egg file through the Admin API with a root administrator's client API
+ * key. The panel keeps the egg's ID and every server's values. Throws the panel's answer (with `status`) on a refusal.
  */
-export async function importEggAsAdmin({ settings, eggId, releaseEgg, fetchImpl = globalThis.fetch }) {
+export async function importEggThroughAdminApi({ settings, eggId, releaseEgg, fetchImpl = globalThis.fetch }) {
+  await panelRequest(
+    settings,
+    settings.clientKey,
+    'POST',
+    `/api/admin/eggs/${encodeURIComponent(eggId)}/import`,
+    eggFileForm(releaseEgg),
+    fetchImpl,
+  );
+}
+
+/**
+ * Update the egg the way an administrator does, signed in as PTERODACTYL_ADMIN_USER, with the account's two-factor code
+ * when PTERODACTYL_ADMIN_TOTP_SECRET is set. Pterodactyl 1.x: the admin area's Update Egg (Nests → egg). Pterodactyl 2
+ * (`flavour: 'pterodactyl2'`): the Admin API's egg import, which the admin area itself uses with the signed-in session.
+ * The panel keeps the egg's ID and every server's values; it adds, changes and removes variables to match the file.
+ * Signs out afterwards. Throws a readable Error on any refusal.
+ */
+export async function importEggAsAdmin({
+  settings,
+  eggId,
+  releaseEgg,
+  flavour = 'pterodactyl',
+  fetchImpl = globalThis.fetch,
+}) {
+  const two = flavour === 'pterodactyl2';
+  const options = { stateful: two };
   const jar = cookieJar();
-  await (await webRequest(settings, jar, 'GET', '/auth/login', undefined, fetchImpl)).text();
+  const loginPage = await webRequest(settings, jar, 'GET', '/auth/login', undefined, fetchImpl, options);
+  await loginPage.text().catch(() => '');
+  // Pterodactyl 2's sign-in page is part of its single-page app; Sanctum hands out the CSRF cookie on its own route.
+  if (two && !jar.get('XSRF-TOKEN')) {
+    const csrf = await webRequest(settings, jar, 'GET', '/sanctum/csrf-cookie', undefined, fetchImpl, options);
+    await csrf.text().catch(() => '');
+  }
   if (!jar.get('XSRF-TOKEN')) throw new Error('the panel sign-in page set no CSRF cookie; is PTERODACTYL_URL right?');
   let response = await webRequest(
     settings,
@@ -382,6 +437,7 @@ export async function importEggAsAdmin({ settings, eggId, releaseEgg, fetchImpl 
     '/auth/login',
     JSON.stringify({ user: settings.admin.user, password: settings.admin.password }),
     fetchImpl,
+    options,
   );
   let answer = await webJson(response);
   if (!response.ok) {
@@ -404,6 +460,7 @@ export async function importEggAsAdmin({ settings, eggId, releaseEgg, fetchImpl 
         authentication_code: totpCode(settings.admin.totpSecret),
       }),
       fetchImpl,
+      options,
     );
     answer = await webJson(response);
     if (!response.ok)
@@ -413,32 +470,34 @@ export async function importEggAsAdmin({ settings, eggId, releaseEgg, fetchImpl 
   }
   if (answer?.data?.complete !== true) throw new Error('the panel did not complete the admin sign-in');
   try {
-    const form = new globalThis.FormData();
-    form.append('_method', 'PUT');
-    form.append(
-      'import_file',
-      new globalThis.Blob([`${JSON.stringify(releaseEgg, null, 2)}\n`], { type: 'application/json' }),
-      'egg.json',
-    );
+    const form = eggFileForm(releaseEgg);
+    if (!two) form.append('_method', 'PUT');
     response = await webRequest(
       settings,
       jar,
       'POST',
-      `/admin/nests/egg/${encodeURIComponent(eggId)}`,
+      two ? `/api/admin/eggs/${encodeURIComponent(eggId)}/import` : `/admin/nests/egg/${encodeURIComponent(eggId)}`,
       form,
       fetchImpl,
+      options,
     );
     const location = response.headers.get('location') ?? '';
     await response.text().catch(() => '');
-    if (response.status === 403) throw new Error('the admin user is not a panel administrator');
+    if (response.status === 403) throw new Error('the admin user is not a panel (root) administrator');
+    if (two && (response.status === 401 || response.status === 419))
+      throw new Error(`the panel's Admin API did not accept the signed-in session (${response.status})`);
     if (response.status >= 400 || /\/auth\/login/.test(location))
       throw new Error(`the panel refused the egg update (${response.status})`);
   } finally {
-    await webRequest(settings, jar, 'POST', '/auth/logout', undefined, fetchImpl)
+    await webRequest(settings, jar, 'POST', '/auth/logout', undefined, fetchImpl, options)
       .then((done) => done.text())
       .catch(() => undefined);
   }
 }
+
+const describeError = (error) => (error instanceof Error ? error.message : String(error));
+const eggVariables = (egg) =>
+  (egg?.relationships?.variables?.data ?? []).map((entry) => entry?.attributes).filter(Boolean);
 
 /**
  * Update the server's egg to the release egg. Returns `{ updated }`. Never throws for a panel that refuses: a key
@@ -446,30 +505,35 @@ export async function importEggAsAdmin({ settings, eggId, releaseEgg, fetchImpl 
  */
 export async function syncEgg({ root, settings, server, releaseEgg, version, log, fetchImpl = globalThis.fetch }) {
   if (!settings.eggSync || !releaseEgg) return { updated: false };
-  const flavour = panelFlavour(server);
-  const eggRoute =
+  let flavour = panelFlavour(server);
+  const flatRoute = `/api/application/eggs/${encodeURIComponent(server.egg)}`;
+  let eggRoute =
     flavour === 'pterodactyl'
       ? `/api/application/nests/${encodeURIComponent(server.nest)}/eggs/${encodeURIComponent(server.egg)}`
-      : `/api/application/eggs/${encodeURIComponent(server.egg)}`;
+      : flatRoute;
+  const readEgg = async () => {
+    const route = `${eggRoute}?include=variables`;
+    const answer = await panelRequest(settings, settings.applicationKey, 'GET', route, undefined, fetchImpl);
+    return answer?.attributes;
+  };
   let panelEgg;
   try {
-    panelEgg = (
-      await panelRequest(
-        settings,
-        settings.applicationKey,
-        'GET',
-        `${eggRoute}?include=variables`,
-        undefined,
-        fetchImpl,
-      )
-    )?.attributes;
+    try {
+      panelEgg = await readEgg();
+    } catch (error) {
+      // Pterodactyl 2 removed the nest routes (they answer 404), yet a server made on 1.x can still name its nest.
+      if (flavour !== 'pterodactyl' || error?.status !== 404) throw error;
+      flavour = 'pterodactyl2';
+      eggRoute = flatRoute;
+      panelEgg = await readEgg();
+    }
   } catch (error) {
     if (error?.status === 403 || error?.status === 401)
       log(
         'Panel: the application API key cannot read eggs, so the egg is not updated. Give the key read access to ' +
-          (flavour === 'pterodactyl' ? 'Nests and Eggs.' : 'Eggs (and write access to update them).'),
+          (flavour === 'pterodactyl' ? 'Nests and Eggs.' : 'Eggs (and write access to update them on Pelican).'),
       );
-    else log(`Panel: could not read the server's egg (${error instanceof Error ? error.message : String(error)}).`);
+    else log(`Panel: could not read the server's egg (${describeError(error)}).`);
     return { updated: false };
   }
   if (!panelEgg) return { updated: false };
@@ -484,12 +548,23 @@ export async function syncEgg({ root, settings, server, releaseEgg, version, log
     }
     return { updated: false };
   }
-  const variables = (panelEgg.relationships?.variables?.data ?? []).map((entry) => entry?.attributes).filter(Boolean);
-  const canWrite = flavour === 'pelican';
-  const changes = eggChanges(releaseEgg, panelEgg, variables, { description: canWrite });
+  const variables = eggVariables(panelEgg);
+  // The description carries the release number: compare it only where the API itself can write the egg, so a new
+  // number alone never asks anyone to import an egg by hand or sign in to the admin area.
+  const apiWrites = flavour === 'pelican' || (flavour === 'pterodactyl2' && Boolean(settings.clientKey));
+  const changes = eggChanges(releaseEgg, panelEgg, variables, { description: apiWrites });
   if (!changes.length) return { updated: false };
+  const updated = () => {
+    log(`Panel: egg "${panelEgg.name}" updated to ${version} (${changes.join('; ')}).`);
+    return { updated: true };
+  };
+  const confirm = async () => {
+    const after = await readEgg();
+    const left = after ? eggChanges(releaseEgg, after, eggVariables(after)) : [];
+    if (left.length) throw new Error(`the panel still differs afterwards (${left.join('; ')})`);
+  };
 
-  if (canWrite) {
+  if (flavour === 'pelican') {
     try {
       // Compact JSON on one line: Pelican reads the body as YAML, of which single-line JSON is a valid subset.
       await panelRequest(
@@ -500,52 +575,63 @@ export async function syncEgg({ root, settings, server, releaseEgg, version, log
         JSON.stringify({ ...releaseEgg, uuid: panelEgg.uuid }),
         fetchImpl,
       );
-      log(`Panel: egg "${panelEgg.name}" updated to ${version} (${changes.join('; ')}).`);
-      return { updated: true };
+      return updated();
     } catch (error) {
-      if (error?.status === 403 || error?.status === 401)
-        log('Panel: the application API key cannot write eggs; give it Eggs read and write to update the egg.');
-      else log(`Panel: the egg update failed (${error instanceof Error ? error.message : String(error)}).`);
-      return { updated: false };
+      // Pterodactyl 2 has no nests either, but no such route: its GET-only /eggs/{egg} answers the POST with 405.
+      if (error?.status === 405 || error?.status === 404) flavour = 'pterodactyl2';
+      else {
+        if (error?.status === 403 || error?.status === 401)
+          log('Panel: the application API key cannot write eggs; give it Eggs read and write to update the egg.');
+        else log(`Panel: the egg update failed (${describeError(error)}).`);
+        return { updated: false };
+      }
     }
   }
 
-  // Pterodactyl: no API writes eggs. Leave the release egg ready to import, and update it through the admin area
-  // when an administrator sign-in is configured.
+  const two = flavour === 'pterodactyl2';
+  const handChanges = eggChanges(releaseEgg, panelEgg, variables);
+  const report = `${version}|${handChanges.join(';')}`;
+  if (two && settings.clientKey) {
+    try {
+      await importEggThroughAdminApi({
+        settings,
+        eggId: panelEgg.id,
+        releaseEgg: panelEgg.uuid ? { ...releaseEgg, uuid: panelEgg.uuid } : releaseEgg,
+        fetchImpl,
+      });
+      await confirm();
+      return updated();
+    } catch (error) {
+      if (state.adminApiFailed !== report) {
+        let message = `Panel: the egg update through the Admin API failed (${describeError(error)}).`;
+        if (error?.status === 401 || error?.status === 403)
+          message =
+            'Panel: Pterodactyl 2 updates eggs only through its Admin API, which refused PTERODACTYL_CLIENT_KEY ' +
+            `(${describeError(error)}). The key must be a client API key of a root administrator.`;
+        log(message);
+        await writeState(root, { ...(await readState(root)), adminApiFailed: report });
+      }
+    }
+  }
+  if (!handChanges.length) return { updated: false };
+
+  // Leave the release egg ready to import, and update it as an administrator when a sign-in is configured.
   await fs.mkdir(path.join(root, '.arrakis'), { recursive: true });
   await fs.writeFile(path.join(root, EGG_FILE), `${JSON.stringify(releaseEgg, null, 2)}\n`, { mode: 0o644 });
-  const report = `${version}|${changes.join(';')}`;
+  const latest = await readState(root);
   if (settings.admin) {
-    const lastFailure = state.adminFailed?.report === report ? Date.parse(state.adminFailed.at) : Number.NaN;
+    const lastFailure = latest.adminFailed?.report === report ? Date.parse(latest.adminFailed.at) : Number.NaN;
     if (!(Date.now() - lastFailure < ADMIN_RETRY_MS)) {
       try {
-        await importEggAsAdmin({ settings, eggId: panelEgg.id, releaseEgg, fetchImpl });
-        const after = (
-          await panelRequest(
-            settings,
-            settings.applicationKey,
-            'GET',
-            `${eggRoute}?include=variables`,
-            undefined,
-            fetchImpl,
-          )
-        )?.attributes;
-        const left = after
-          ? eggChanges(
-              releaseEgg,
-              after,
-              (after.relationships?.variables?.data ?? []).map((entry) => entry?.attributes).filter(Boolean),
-            )
-          : [];
-        if (left.length) throw new Error(`the panel still differs afterwards (${left.join('; ')})`);
-        log(`Panel: egg "${panelEgg.name}" updated to ${version} (${changes.join('; ')}).`);
+        await importEggAsAdmin({ settings, eggId: panelEgg.id, releaseEgg, flavour, fetchImpl });
+        await confirm();
         const saved = await readState(root);
         delete saved.adminFailed;
         await writeState(root, saved);
-        return { updated: true };
+        return updated();
       } catch (error) {
         log(
-          `Panel: the egg update through the admin area failed: ${error instanceof Error ? error.message : String(error)}. ` +
+          `Panel: the egg update through the admin area failed: ${describeError(error)}. ` +
             'It is tried again in 6 hours or with the next release.',
         );
         await writeState(root, { ...(await readState(root)), adminFailed: { report, at: new Date().toISOString() } });
@@ -554,14 +640,19 @@ export async function syncEgg({ root, settings, server, releaseEgg, version, log
     }
     return { updated: false };
   }
-  if (state.eggReportedFor !== report) {
-    log(
-      `Panel: the egg "${panelEgg.name}" differs from ${version} (${changes.join('; ')}). Pterodactyl's API cannot ` +
-        'edit eggs: set PTERODACTYL_ADMIN_USER and PTERODACTYL_ADMIN_PASSWORD to have updates do it, or import ' +
-        `${EGG_FILE.split(path.sep).join('/')} (File Manager → download) under Admin → Nests → the egg → Update Egg. ` +
-        'Values already set on this server stay as they are.',
-    );
-    await writeState(root, { ...state, eggReportedFor: report });
+  if (latest.eggReportedFor !== report) {
+    const file = EGG_FILE.split(path.sep).join('/');
+    const differs = `Panel: the egg "${panelEgg.name}" differs from ${version} (${handChanges.join('; ')}).`;
+    let advice =
+      "Pterodactyl's API cannot edit eggs: set PTERODACTYL_ADMIN_USER and PTERODACTYL_ADMIN_PASSWORD to have updates " +
+      `do it, or import ${file} (File Manager → download) under Admin → Nests → the egg → Update Egg.`;
+    if (two)
+      advice =
+        'Pterodactyl 2 updates eggs only through its Admin API: set PTERODACTYL_CLIENT_KEY to a client API key of a ' +
+        'root administrator (or PTERODACTYL_ADMIN_USER and PTERODACTYL_ADMIN_PASSWORD) to have updates do it, or ' +
+        `import ${file} (File Manager → download) over this egg in the panel's admin area (Eggs → the egg → import).`;
+    log(`${differs} ${advice} Values already set on this server stay as they are.`);
+    await writeState(root, { ...latest, eggReportedFor: report });
   }
   return { updated: false };
 }
