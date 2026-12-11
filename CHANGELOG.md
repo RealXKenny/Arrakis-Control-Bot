@@ -13,6 +13,8 @@ All notable changes to Arrakis Control Bot are documented here.
 
 - Clearer live player list. The summary now shows players online, players offline and the server's player slots as separate numbers, so "3 of 60 online" next to "47 offline" no longer looks like a wrong total. Under Offline, the 10 characters who logged out most recently come first with a live "last seen" time, then everyone else by name. The time comes from the Console when it reports a logout time, otherwise from when the bot saw the character leave (kept in memory, so it starts empty after a restart). Existing posts redraw once after the update.
 
+- The activity log shows what people do. Discord audit log entries made by this bot (panel updates, storm countdown renames, threads it opens) or by any other bot account are no longer forwarded to the activity log channel; before, only the bot's storm countdown renames were skipped. Edits and deletions of bot and webhook messages are still archived but no longer posted, and bulk-delete logs list only member messages.
+
 ### Fixed
 
 - The live player list no longer lists the bot's own character as a player. `PLAYER_LIST_HIDDEN_PLAYERS` (optional, comma-separated character names or ids) hides other characters, such as test accounts, from the list and the counts.
