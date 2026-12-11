@@ -1,0 +1,67 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/stats",
+  "examples": {
+    "ok": {
+      "request": {
+        "version": "2.0.25",
+        "collectedAt": "2026-12-08T20:00:00.000Z",
+        "members": {
+          "total": 812,
+          "online": 120
+        },
+        "tickets": {
+          "open": 4,
+          "unclaimed": 1,
+          "opened24h": 2,
+          "opened7d": 9,
+          "closed7d": 8,
+          "medianCloseHours7d": 5.5,
+          "openedPerDay": [0, 1, 0, 2, 3, 1, 0, 0, 4, 2, 1, 0, 1, 2],
+          "byCategory": [
+            {
+              "label": "Bug",
+              "value": 3
+            }
+          ]
+        },
+        "suggestions": {
+          "posts": 40,
+          "new7d": 3,
+          "inProgress": 2,
+          "implemented": 11
+        },
+        "giveaways": null,
+        "honeypot": {
+          "caught24h": 1,
+          "caught7d": 4,
+          "caught30d": 9
+        },
+        "applications": {
+          "pending": 2,
+          "decided30d": 5
+        },
+        "reminders": {
+          "pending": 7
+        },
+        "levels": {
+          "members": 300,
+          "active7d": 90
+        },
+        "messages": {
+          "archived24h": 1500,
+          "deleted24h": 12,
+          "perDay": [0, 1, 0, 2, 3, 1, 0, 0, 4, 2, 1, 0, 1, 2]
+        },
+        "voiceRooms": {
+          "active": 3
+        }
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1"
+      }
+    }
+  }
+}

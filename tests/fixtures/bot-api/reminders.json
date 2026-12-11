@@ -1,0 +1,91 @@
+{
+  "method": "GET",
+  "path": "/api/v1/bot/reminders",
+  "examples": {
+    "ok": {
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "generatedAt": "2026-12-08T20:00:00.000Z",
+        "reminderWindowSeconds": 900,
+        "announceWindowSeconds": 7200,
+        "items": [
+          {
+            "id": "operation-reminder:200000000000000001:op-1:2026-12-08T21:00:00.000Z:60",
+            "kind": "operation-reminder",
+            "delivery": {
+              "mode": "channel",
+              "channelId": "300000000000000001"
+            },
+            "recipients": ["100000000000000001", "100000000000000002"],
+            "title": "Guild operation: Spice run",
+            "text": "Starts <t:1796763600:F> (<t:1796763600:R>). Meeting point: Arrakeen.",
+            "startsAt": "2026-12-08T21:00:00.000Z",
+            "url": "https://dashboard.example.com/guild?tab=operations"
+          },
+          {
+            "id": "event-reminder:base-building-competition:2027-01-09T18:00:00.000Z:60",
+            "kind": "event-reminder",
+            "delivery": {
+              "mode": "dm",
+              "channelId": null
+            },
+            "recipients": ["100000000000000001"],
+            "title": "Community event: Base building competition",
+            "text": "Starts <t:1799517600:F> (<t:1799517600:R>). You signed up for this event.",
+            "startsAt": "2027-01-09T18:00:00.000Z",
+            "url": "https://dashboard.example.com/events#base-building-competition",
+            "eventId": "base-building-competition",
+            "locales": {
+              "100000000000000001": "de"
+            }
+          },
+          {
+            "id": "upkeep-low:100000000000000001:water-11:1796680000000:low",
+            "kind": "upkeep-low",
+            "delivery": {
+              "mode": "dm",
+              "channelId": null
+            },
+            "recipients": ["100000000000000001"],
+            "title": "Sietch Home is low on water",
+            "text": "Water is at 9%.",
+            "startsAt": null,
+            "url": "https://dashboard.example.com/upkeep",
+            "upkeep": {
+              "resource": "water",
+              "urgent": false,
+              "base": "Sietch Home",
+              "percent": 9,
+              "runsOutAt": null
+            },
+            "locales": {
+              "100000000000000001": "de"
+            }
+          },
+          {
+            "id": "market-price:100000000000000002:watch-1:1796680000000",
+            "kind": "market-price",
+            "delivery": {
+              "mode": "dm",
+              "channelId": null
+            },
+            "recipients": ["100000000000000002"],
+            "title": "Spice Melange is below your alert",
+            "text": "Lowest asking price: 900 Solari.",
+            "startsAt": null,
+            "url": "https://dashboard.example.com/market",
+            "market": {
+              "item": "Spice Melange",
+              "grade": null,
+              "condition": "below",
+              "lowest": "900",
+              "threshold": "1000"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/events/rsvp",
+  "examples": {
+    "joined": {
+      "request": {
+        "eventId": "base-building-competition",
+        "userId": "100000000000000001",
+        "action": "join"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "outcome": "joined",
+        "event": {
+          "id": "base-building-competition",
+          "title": "Base Building Competition",
+          "startsAt": "2027-01-09T18:00:00.000Z",
+          "url": "https://dashboard.example.com/events#base-building-competition",
+          "calendar": {
+            "google": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Base+Building+Competition&dates=20270109T180000Z%2F20270109T200000Z&details=Our+first+community+event.+Bring+your+best+base+design+to+Arrakis.%0A%0APrizes%3A+500%2C000+Solaris+coins+%C2%B7+A+couple+of+new+in-game+items.+Item+details+to+be+announced.%0A%0AHow+to+enter%3A+Entry+details+and+judging+criteria+will+be+announced+here.%0A%0ADetails+and+sign-up%3A+https%3A%2F%2Fdashboard.example.com%2Fevents%23base-building-competition",
+            "ics": "https://dashboard.example.com/api/v2/events/base-building-competition/calendar.ics"
+          }
+        },
+        "registration": {
+          "status": "registered",
+          "waitlistPosition": null,
+          "registered": 4,
+          "capacity": 100,
+          "waiting": 0,
+          "open": true
+        }
+      }
+    },
+    "missing": {
+      "request": {
+        "eventId": "retired-event",
+        "userId": "100000000000000001",
+        "action": "status"
+      },
+      "status": 404,
+      "response": {
+        "ok": false,
+        "outcome": "missing",
+        "error": "Request failed",
+        "code": "NOT_FOUND"
+      }
+    }
+  }
+}

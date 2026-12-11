@@ -1,0 +1,44 @@
+{
+  "method": "GET",
+  "path": "/api/v1/bot/server-config",
+  "examples": {
+    "ok": {
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "fetchedAt": "2026-12-08T19:58:00.000Z",
+        "server": [
+          {
+            "id": "vehicle_max_per_player",
+            "label": "Vehicles per player",
+            "category": "Vehicles",
+            "value": "100",
+            "defaultValue": "10",
+            "changed": true
+          }
+        ],
+        "gameplay": [
+          {
+            "id": "pvp_mode",
+            "label": "PvP mode",
+            "category": "Combat",
+            "value": "Limited",
+            "defaultValue": "Limited",
+            "changed": false
+          }
+        ],
+        "clientGame": "[/Script/DuneSandbox.BuildingSettings]\nm_MaxNumLandclaimSegments=9",
+        "clientEngine": null
+      }
+    },
+    "unavailable": {
+      "status": 503,
+      "response": {
+        "ok": false,
+        "error": "Server settings are unavailable.",
+        "code": "SERVER_CONFIG_UNAVAILABLE"
+      }
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "method": "GET",
+  "path": "/api/v1/bot/weekly-leaderboards",
+  "examples": {
+    "ok": {
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "generatedAt": "2026-12-08T20:00:00.000Z",
+        "solaris": {
+          "week": {
+            "id": "2026-12-07",
+            "startsAt": 1796601600000,
+            "endsAt": 1797206400000,
+            "updatedAt": 1796687880000,
+            "standings": [
+              {
+                "rank": 1,
+                "name": "Vox",
+                "gain": "120000"
+              },
+              {
+                "rank": 2,
+                "name": "Chani",
+                "gain": "90000"
+              }
+            ]
+          },
+          "prizes": ["500000", "250000"],
+          "last": {
+            "id": "2026-11-30",
+            "winners": [
+              {
+                "place": 1,
+                "name": "Vox",
+                "gain": "447216",
+                "prize": "500000",
+                "payment": "paid"
+              },
+              {
+                "place": 2,
+                "name": "Chani",
+                "gain": "301000",
+                "prize": "250000",
+                "payment": "waiting"
+              }
+            ]
+          }
+        },
+        "dungeons": {
+          "week": {
+            "id": "2026-12-07",
+            "startsAt": 1796601600000,
+            "endsAt": 1797206400000,
+            "updatedAt": null,
+            "standings": [
+              {
+                "rank": 1,
+                "name": "Stilgar",
+                "runs": 5
+              }
+            ]
+          },
+          "prizes": ["100000"],
+          "last": null
+        }
+      }
+    }
+  }
+}

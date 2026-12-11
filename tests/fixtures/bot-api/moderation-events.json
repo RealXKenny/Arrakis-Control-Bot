@@ -1,0 +1,42 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/moderation-events",
+  "examples": {
+    "ok": {
+      "request": {
+        "events": [
+          {
+            "id": "600000000000000001",
+            "action": "timeout",
+            "targetId": "100000000000000001",
+            "targetName": "Paul",
+            "moderatorId": "400000000000000001",
+            "moderatorName": "Gurney",
+            "viaBot": false,
+            "reason": "Spam in trade chat",
+            "until": "2026-12-09T20:00:00.000Z",
+            "at": "2026-12-08T20:00:00.000Z"
+          },
+          {
+            "id": "600000000000000002",
+            "action": "automod-block",
+            "targetId": "100000000000000002",
+            "targetName": null,
+            "moderatorId": null,
+            "moderatorName": "AutoMod",
+            "viaBot": false,
+            "reason": null,
+            "until": null,
+            "at": "2026-12-08T20:00:00.000Z"
+          }
+        ]
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "saved": 2
+      }
+    }
+  }
+}
