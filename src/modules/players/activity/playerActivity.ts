@@ -12,6 +12,8 @@ import { readId } from "../leaderboard/solariLeaderboard";
 interface ActivityPlayer {
   key: string;
   name: string;
+  /** When the character last logged out (epoch ms), if the Console reports it or the bot saw it leave. */
+  lastSeen?: number;
 }
 
 interface PlayerActivitySnapshot {
@@ -44,6 +46,25 @@ function saysOffline(row: unknown): boolean {
   return typeof status === "string" && status.trim().toLowerCase() === "offline";
 }
 
+const LAST_SEEN_FIELDS = ["last_logout_time", "lastLogoutTime", "last_offline_time", "lastOfflineTime", "last_seen", "lastSeen"] as const;
+/** Anything before this is a placeholder date (such as 0 or 1970), not a real logout. */
+const EARLIEST_LAST_SEEN = Date.UTC(2020, 0, 1);
+
+/**
+ * The character's last logout from the first field the Console fills in: an ISO date, or epoch seconds or
+ * milliseconds. Placeholder and future dates are ignored so a bad clock never shows "in 3 hours".
+ */
+function readLastSeen(row: Record<string, unknown>, now: number): number | undefined {
+  for (const key of LAST_SEEN_FIELDS) {
+    const value = row[key];
+    if (value === undefined || value === null || value === "") continue;
+    const numeric = typeof value === "number" ? value : typeof value === "string" && /^\d+(\.\d+)?$/.test(value.trim()) ? Number(value) : NaN;
+    const time = Number.isFinite(numeric) ? (numeric < 1e12 ? numeric * 1_000 : numeric) : typeof value === "string" ? Date.parse(value) : NaN;
+    if (Number.isFinite(time) && time >= EARLIEST_LAST_SEEN && time <= now + 5 * 60_000) return Math.min(Math.floor(time), now);
+  }
+  return undefined;
+}
+
 /** One key per character: its id, otherwise its account and name, so two unnamed rows never merge by accident. */
 function playerKey(row: Record<string, unknown>, name: string): string {
   const id = readId(row);
@@ -52,14 +73,17 @@ function playerKey(row: Record<string, unknown>, name: string): string {
   return `name:${account}|${name}`;
 }
 
-/** Directory rows → one entry per character, sorted by name. */
-function toPlayers(rows: unknown[]): ActivityPlayer[] {
+/** Directory rows → one entry per character, sorted by name; a character listed twice keeps its latest logout. */
+function toPlayers(rows: unknown[], now = Date.now()): ActivityPlayer[] {
   const players = new Map<string, ActivityPlayer>();
   for (const row of rows) {
     if (!isRecord(row)) continue;
     const name = readName(row);
     const key = playerKey(row, name);
-    if (!players.has(key)) players.set(key, { key, name });
+    const lastSeen = readLastSeen(row, now);
+    const existing = players.get(key);
+    if (!existing) players.set(key, lastSeen === undefined ? { key, name } : { key, name, lastSeen });
+    else if (lastSeen !== undefined && lastSeen > (existing.lastSeen ?? 0)) existing.lastSeen = lastSeen;
   }
   return [...players.values()].sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }) || a.key.localeCompare(b.key));
 }
@@ -81,11 +105,12 @@ async function fetchPlayerActivity(api: DuneCaller, now = Date.now()): Promise<P
   const [online, offline] = await Promise.allSettled([readDirectory(api, "online"), readDirectory(api, "offline")]);
   if (online.status === "rejected") throw online.reason;
   const listedOffline = online.value.rows.filter(saysOffline);
-  const onlinePlayers = toPlayers(online.value.rows.filter((row) => !saysOffline(row)));
+  // Online characters never show a last-seen time.
+  const onlinePlayers = toPlayers(online.value.rows.filter((row) => !saysOffline(row)), now).map(({ key, name }) => ({ key, name }));
   if (offline.status === "rejected") return { online: onlinePlayers, offline: null, offlineTruncated: false, generatedAt: now };
   const onlineKeys = new Set(onlinePlayers.map((player) => player.key));
   // Dev note: Schrödinger's Fremen logged in between two reads; we open the box and call them online.
-  const offlinePlayers = toPlayers([...offline.value.rows, ...listedOffline]).filter((player) => !onlineKeys.has(player.key));
+  const offlinePlayers = toPlayers([...offline.value.rows, ...listedOffline], now).filter((player) => !onlineKeys.has(player.key));
   return { online: onlinePlayers, offline: offlinePlayers, offlineTruncated: offline.value.truncated, generatedAt: now };
 }
 

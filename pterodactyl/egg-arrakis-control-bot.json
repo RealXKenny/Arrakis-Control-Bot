@@ -449,6 +449,16 @@
       "field_type": "text"
     },
     {
+      "name": "Player List Hidden Players",
+      "description": "Optional bot setting (PLAYER_LIST_HIDDEN_PLAYERS). See .env.example in the repository.",
+      "env_variable": "PLAYER_LIST_HIDDEN_PLAYERS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Stat Counters",
       "description": "Optional bot setting (STAT_COUNTERS). See .env.example in the repository.",
       "env_variable": "STAT_COUNTERS",
