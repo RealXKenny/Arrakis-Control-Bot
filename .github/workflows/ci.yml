@@ -2,10 +2,14 @@ name: CI
 
 on:
   pull_request:
+  # Release branches are checked by their pull request only; a push trigger
+  # for them ran the same CI twice for every push. Run CI by hand from the
+  # Actions tab for a branch that has no pull request yet.
   push:
-    branches: [main, v2, 'release/*']
+    branches: [main, v2]
   merge_group:
     types: [checks_requested]
+  workflow_dispatch:
 
 permissions:
   contents: read

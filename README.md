@@ -224,8 +224,8 @@ npm run test:load    # 30-second soak with latency budgets (also run in CI)
 npm audit --omit=dev
 ```
 
-Stop `npm run dev` with `Ctrl+C` so Discord and PostgreSQL close cleanly. Pull requests and pushes to `main`, `v2` and
-`release/*` run CI. After a successful push to `main`, the release workflow publishes a GitHub Release only when
+Stop `npm run dev` with `Ctrl+C` so Discord and PostgreSQL close cleanly. Pull requests and pushes to `main` and `v2` run CI
+(release branches through their pull request, or by hand from the Actions tab). After a successful push to `main`, the release workflow publishes a GitHub Release only when
 `package.json` carries a new stable version with a matching `CHANGELOG.md` section; it attaches the checksummed source
 archive, a per-file manifest and the generated Pterodactyl egg (`node scripts/generate-pterodactyl-egg.mjs`).
 

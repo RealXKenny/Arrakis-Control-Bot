@@ -7,7 +7,10 @@ describe("source archive release", () => {
     const ci = readFileSync(resolve(".github/workflows/ci.yml"), "utf8");
     const release = readFileSync(resolve(".github/workflows/release.yml"), "utf8");
     expect(ci).toContain("merge_group:");
-    expect(ci).toContain("branches: [main, v2, 'release/*']");
+    // Release branches run CI through their pull request only, so each push runs it once.
+    expect(ci).toContain("branches: [main, v2]");
+    expect(ci).not.toContain("'release/*'");
+    expect(ci).toContain("workflow_dispatch:");
     expect(ci).toContain("needs: [checks, workflow-validation]");
     expect(ci).toContain("persist-credentials: false");
     for (const workflow of [ci, release]) {
