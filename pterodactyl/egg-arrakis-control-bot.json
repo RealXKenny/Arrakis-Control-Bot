@@ -689,6 +689,16 @@
       "field_type": "text"
     },
     {
+      "name": "Patch Notes Backfill",
+      "description": "Optional bot setting (PATCH_NOTES_BACKFILL). See the notes beside it in .env.example.",
+      "env_variable": "PATCH_NOTES_BACKFILL",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Welcome Channel ID",
       "description": "Optional bot setting (WELCOME_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "WELCOME_CHANNEL_ID",

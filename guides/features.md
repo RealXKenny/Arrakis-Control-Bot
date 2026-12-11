@@ -132,12 +132,12 @@ Set `DUNE_UPDATES_CHANNEL_ID` and the bot posts Funcom's patch notes for every n
 
 The notes come from Funcom's own site, duneawakening.com: its articles tagged Patch Notes, read through the site's standard WordPress API every `PATCH_NOTES_CHECK_MINUTES` (5 to 1440, default 30; the first check is a minute after the bot starts). Headings, lists, bold text and links carry over; pictures and embedded video are left out, and long notes are split over several messages. The last message says when Funcom posted them and links to the article. The bot only ever reads that site.
 
-- **First start:** the bot posts only Funcom's newest patch notes and marks the older ones as seen, so the channel isn't flooded with the game's whole history.
-- **Each update once:** every article the bot has seen is remembered in PostgreSQL, so a restart never posts one twice, and a thread a moderator deletes is not posted again. After a long outage the backlog is posted oldest first, at most three per check.
+- **Every past update:** a minute after each start the bot reads Funcom's whole patch notes history and posts every update it has not posted yet, oldest first, one thread every five seconds, so the channel holds the game's full history in order. That includes updates an older version of the bot skipped on its first start. So the channel still reads oldest to newest, a newer thread the bot posted earlier is posted again after the older ones and its old thread deleted, but only when nobody but the bot has written or reacted in it; a thread members replied to stays where it is. Set `PATCH_NOTES_BACKFILL=off` to post only Funcom's newest notes on the first start and only new updates after that (at most three per check).
+- **Each update once:** every article the bot has seen is remembered in PostgreSQL, so a restart never posts one twice, and a thread a moderator deletes is not posted again.
 - **Hotfixes:** Funcom adds hotfixes to the same article, so when an article changes the bot edits its thread in place and adds one short "Funcom updated these patch notes" line naming the new sections (such as **1.6.0.2 Hotfix**).
 - **Public Test Client** notes are posted too; `PATCH_NOTES_TEST_CLIENT=off` leaves them out.
 
-Needs `DATABASE_URL`. The bot needs View Channel, Send Messages and Send Messages in Threads, plus Create Posts in a forum or Create Public Threads in a text channel.
+Needs `DATABASE_URL`. The bot needs View Channel, Send Messages and Send Messages in Threads, plus Create Posts in a forum or Create Public Threads in a text channel. Moving an older thread after the history needs Manage Threads (and Manage Messages in a text channel); without it the bot posts the update again and logs that the old thread must be deleted by hand.
 
 ## Dune: Awakening quick reference
 

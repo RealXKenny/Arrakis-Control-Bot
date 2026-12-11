@@ -11,6 +11,8 @@ All notable changes to Arrakis Control Bot are documented here.
 
 ### Changed
 
+- Dune patch notes now post every past update. A minute after each start the bot reads Funcom's whole patch notes history and posts every update the channel does not have yet, oldest first, one thread every five seconds, including the older updates the first start of 2.0.25 marked as seen. A newer thread the bot posted earlier is posted again after the older ones (and the old one deleted) so the channel reads oldest to newest, unless members wrote or reacted in it. Nothing is posted twice and a thread a moderator deleted is not posted again. `PATCH_NOTES_BACKFILL=off` keeps the old behavior (newest only on the first start, then new updates).
+
 - Clearer live player list. The summary now shows players online, players offline and the server's player slots as separate numbers, so "3 of 60 online" next to "47 offline" no longer looks like a wrong total. Under Offline, the 10 characters who logged out most recently come first with a live "last seen" time, then everyone else by name. The time comes from the Console when it reports a logout time, otherwise from when the bot saw the character leave (kept in memory, so it starts empty after a restart). Existing posts redraw once after the update.
 
 - The activity log shows what people do. Discord audit log entries made by this bot (panel updates, storm countdown renames, threads it opens) or by any other bot account are no longer forwarded to the activity log channel; before, only the bot's storm countdown renames were skipped. Edits and deletions of bot and webhook messages are still archived but no longer posted, and bulk-delete logs list only member messages.

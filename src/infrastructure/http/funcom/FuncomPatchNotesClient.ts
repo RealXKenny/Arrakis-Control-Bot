@@ -18,6 +18,8 @@ interface FuncomPatchNotesPost {
 
 interface PatchNotesSource {
   latest(count: number): Promise<FuncomPatchNotesPost[]>;
+  /** Every patch notes article Funcom has published, newest first. */
+  all(): Promise<FuncomPatchNotesPost[]>;
 }
 
 /**
@@ -31,6 +33,10 @@ const REQUEST_TIMEOUT_MS = 20_000;
 const MAX_TAG_BYTES = 100_000;
 /** Ten long articles (an expansion's notes run to about 35,000 characters) fit well within this. */
 const MAX_POSTS_BYTES = 5_000_000;
+/** Articles per page when reading the whole history; twenty long articles still fit within `MAX_POSTS_BYTES`. */
+const HISTORY_PAGE_SIZE = 20;
+/** At most this many pages (1,000 articles), so a site that never stops paging cannot keep the bot reading. */
+const MAX_HISTORY_PAGES = 50;
 
 class FuncomPatchNotesClient implements PatchNotesSource {
   private tagId?: number;
@@ -42,20 +48,44 @@ class FuncomPatchNotesClient implements PatchNotesSource {
 
   /** The newest patch notes articles, newest first. */
   public async latest(count: number): Promise<FuncomPatchNotesPost[]> {
+    return (await this.page(Math.max(1, Math.min(20, count)), 1)).posts;
+  }
+
+  /**
+   * Every patch notes article, newest first, read page by page until the site's last page. An article that moves to
+   * the next page while the pages are read (because Funcom just published one) is listed once.
+   */
+  public async all(): Promise<FuncomPatchNotesPost[]> {
+    const posts = new Map<string, FuncomPatchNotesPost>();
+    for (let page = 1; page <= MAX_HISTORY_PAGES; page++) {
+      const { posts: found, items, totalPages } = await this.page(HISTORY_PAGE_SIZE, page);
+      for (const post of found) if (!posts.has(post.id)) posts.set(post.id, post);
+      if (items < HISTORY_PAGE_SIZE || (totalPages !== null && page >= totalPages)) break;
+    }
+    return [...posts.values()];
+  }
+
+  private async page(size: number, page: number): Promise<{ posts: FuncomPatchNotesPost[]; items: number; totalPages: number | null }> {
     const tag = await this.patchNotesTag();
     const query = new URLSearchParams({
       tags: String(tag),
-      per_page: String(Math.max(1, Math.min(20, count))),
+      per_page: String(size),
+      page: String(page),
       orderby: "date",
       order: "desc",
       _fields: "id,date_gmt,modified_gmt,link,title,content",
     });
-    const body = await this.get(`/wp-json/wp/v2/posts?${query.toString()}`, MAX_POSTS_BYTES);
+    const { body, headers } = await this.request(`/wp-json/wp/v2/posts?${query.toString()}`, MAX_POSTS_BYTES);
     if (!Array.isArray(body)) throw new Error("Funcom's site did not answer with a list of patch notes.");
-    return body.flatMap((item) => {
-      const post = parsePost(item);
-      return post ? [post] : [];
-    });
+    const total = Number(headers.get("X-WP-TotalPages"));
+    return {
+      posts: body.flatMap((item) => {
+        const post = parsePost(item);
+        return post ? [post] : [];
+      }),
+      items: body.length,
+      totalPages: Number.isSafeInteger(total) && total > 0 ? total : null,
+    };
   }
 
   private async patchNotesTag(): Promise<number> {
@@ -69,6 +99,10 @@ class FuncomPatchNotesClient implements PatchNotesSource {
   }
 
   private async get(path: string, limit: number): Promise<unknown> {
+    return (await this.request(path, limit)).body;
+  }
+
+  private async request(path: string, limit: number): Promise<{ body: unknown; headers: Headers }> {
     const url = `${FUNCOM_SITE}${path}`;
     const response = await this.fetcher(url, {
       headers: { "User-Agent": this.userAgent, Accept: "application/json" },
@@ -78,7 +112,7 @@ class FuncomPatchNotesClient implements PatchNotesSource {
     if (!response.ok) throw new Error(`Funcom's site answered ${response.status}.`);
     const text = (await readBoundedBody(response, limit, `Funcom's answer is larger than ${limit} bytes.`)).toString("utf8");
     try {
-      return JSON.parse(text) as unknown;
+      return { body: JSON.parse(text) as unknown, headers: response.headers };
     } catch {
       throw new Error("Funcom's site did not answer with JSON.");
     }
