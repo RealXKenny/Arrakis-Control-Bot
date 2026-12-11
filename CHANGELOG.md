@@ -2,6 +2,13 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.26] - 2026-12-11
+
+### Added
+
+- Staff role check against the dashboard. When `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` are set, the bot reads the dashboard's staff tiers once at start and logs a warning for each staff role that gives no dashboard access, naming the dashboard setting to add it to (`OWNER_DISCORD_ROLE_IDS`, `ADMINISTRATOR_DISCORD_ROLE_IDS` or `MODERATOR_DISCORD_ROLE_IDS`). It never blocks start-up or changes roles. Trial staff are not checked. Needs dashboard 2.0.29; an older dashboard skips the check quietly.
+- Staff roles guide. `guides/staff-roles.md` shows how the bot's six staff roles map to the dashboard's three tiers, with an example for both `.env` files.
+
 ## [2.0.25] - 2026-12-11
 
 ### Added

@@ -225,6 +225,8 @@ Handler filenames state their role with `-button`, `-menu`, or `-modal`. Service
 
 ## Feature-Specific Invariants
 
+- Staff roles: the six single-ID tiers map to the dashboard's three role-list tiers as in `guides/staff-roles.md` (copy of the dashboard's `docs/administration/staff-roles.md`; keep both in step, and `BOT_STAFF_TIERS` in `modules/system/staffRoleMapping.ts` with them). Shard 0 reads `GET /api/v1/bot/staff-roles` once after login and only logs: a warning for unmapped tiers, info for a different tier, debug when the dashboard is older or unreachable. It never blocks startup or changes roles; trial staff are not checked.
+
 - Honeypot Status uses the exact `honeypot:status` button route (its label is the catch counter, such as `Kicks: 12`) and responds ephemerally after checking the bot author and configured guild/channel. Count distinct verified non-exempt members, deduplicate incidents by message ID, and separate successful sanctions from failures. Use the shared PostgreSQL pool for persistent statistics; label the optional in-memory fallback as counts since restart. Never let a statistics write failure prevent moderation.
 
 - The honeypot warning panel uses Components V2 and existing rules artwork, states the configured consequence, and joins `persistentPanelTasks` for startup and owner refresh. Publish only on the shard hosting its guild and reuse the recognized bot message; suppress simultaneous publications.

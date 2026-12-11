@@ -12,6 +12,7 @@ import { buildHeartbeat, DashboardHeartbeatClient } from "../../../../src/infras
 import { DashboardModerationClient, type ModerationEvent } from "../../../../src/infrastructure/http/dashboard/DashboardModerationClient";
 import { DashboardReminderClient } from "../../../../src/infrastructure/http/dashboard/DashboardReminderClient";
 import { DashboardServerConfigClient } from "../../../../src/infrastructure/http/dashboard/DashboardServerConfigClient";
+import { DashboardStaffRolesClient } from "../../../../src/infrastructure/http/dashboard/DashboardStaffRolesClient";
 import { DashboardStatsClient, type BotStats } from "../../../../src/infrastructure/http/dashboard/DashboardStatsClient";
 import { DashboardWeeklyClient } from "../../../../src/infrastructure/http/dashboard/DashboardWeeklyClient";
 import { moderationEvent } from "../../../../src/modules/moderation/feed/ModerationFeed";
@@ -157,6 +158,11 @@ describe("GET feeds", () => {
     });
     const unavailable = answering(botApiExample("server-config.json", "unavailable")).fetcher;
     await expect(new DashboardServerConfigClient(ORIGIN, "token", () => NOW, unavailable).getServerConfig()).rejects.toThrow("HTTP 503");
+  });
+
+  it("staff-roles, every tier's role IDs", async () => {
+    const example = botApiExample("staff-roles.json", "ok");
+    expect(await new DashboardStaffRolesClient(ORIGIN, "token", answering(example).fetcher).getStaffRoles()).toEqual(example.response.tiers);
   });
 
   it("weekly-leaderboards, both races", async () => {
