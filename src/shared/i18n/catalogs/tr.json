@@ -1672,5 +1672,16 @@
   "I can't make it": "Katılamıyorum",
   "Event sign-ups aren't available right now. Use the dashboard's Community events page instead.": "Etkinlik kayıtları şu anda kullanılamıyor. Bunun yerine paneldeki Topluluk etkinlikleri sayfasını kullan.",
   "This event is no longer published.": "Bu etkinlik artık yayında değil.",
-  "Lots of sign-ups right now. Wait a few seconds and press the button again.": "Şu anda çok fazla kayıt var. Birkaç saniye bekleyip düğmeye tekrar bas."
+  "Lots of sign-ups right now. Wait a few seconds and press the button again.": "Şu anda çok fazla kayıt var. Birkaç saniye bekleyip düğmeye tekrar bas.",
+  "Player activity": "Oyuncu etkinliği",
+  "Players online: {0}": "Çevrimiçi oyuncular: {0}",
+  "{0} of {1} players online": "{1} oyuncudan {0} çevrimiçi",
+  "{0} players offline": "{0} oyuncu çevrimdışı",
+  "Last change {0}": "Son değişiklik {0}",
+  "Online now ({0})": "Şu an çevrimiçi ({0})",
+  "Offline ({0})": "Çevrimdışı ({0})",
+  "Nobody is online right now.": "Şu anda kimse çevrimiçi değil.",
+  "No offline players.": "Çevrimdışı oyuncu yok.",
+  "{0} more not shown": "{0} kişi daha gösterilmiyor",
+  "Live player list": "Canlı oyuncu listesi"
 }

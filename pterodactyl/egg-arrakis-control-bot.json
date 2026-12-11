@@ -399,6 +399,56 @@
       "field_type": "text"
     },
     {
+      "name": "Player List Channel ID",
+      "description": "Optional bot setting (PLAYER_LIST_CHANNEL_ID). See .env.example in the repository.",
+      "env_variable": "PLAYER_LIST_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Player Count Channel ID",
+      "description": "Optional bot setting (PLAYER_COUNT_CHANNEL_ID). See .env.example in the repository.",
+      "env_variable": "PLAYER_COUNT_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Player List Refresh Minutes",
+      "description": "Optional bot setting (PLAYER_LIST_REFRESH_MINUTES). See .env.example in the repository.",
+      "env_variable": "PLAYER_LIST_REFRESH_MINUTES",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Server Max Players",
+      "description": "Optional bot setting (SERVER_MAX_PLAYERS). See .env.example in the repository.",
+      "env_variable": "SERVER_MAX_PLAYERS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Player Count Channel Name",
+      "description": "Optional bot setting (PLAYER_COUNT_CHANNEL_NAME). See .env.example in the repository.",
+      "env_variable": "PLAYER_COUNT_CHANNEL_NAME",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Weekly Recap Channel ID",
       "description": "Optional channel where the bot posts each closed week's Solaris race and dungeon runs race winners once. Needs the dashboard. Empty turns it off.",
       "env_variable": "WEEKLY_RECAP_CHANNEL_ID",

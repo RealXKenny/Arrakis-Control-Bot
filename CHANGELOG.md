@@ -2,6 +2,13 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.25] - 2026-12-11
+
+### Added
+
+- Live player list. Set `PLAYER_LIST_CHANNEL_ID` and the bot keeps one post there showing how many players are online out of the server's slots, who is online now and who is offline, by character name. It checks the game server every 2 minutes (`PLAYER_LIST_REFRESH_MINUTES`) and edits the post only when someone logs in or out; the post says when that last happened. Online and offline come from the Console's player directory, so "offline" means every other character the server knows. The post has the Translate button and needs `DATABASE_URL`, like the other live posts.
+- Online count in a channel name. Set `PLAYER_COUNT_CHANNEL_ID` (a locked voice channel works well) and the bot renames it to the number of players online out of the server's slots, such as "🟢 Players online: 12/60", in the server's language. `SERVER_MAX_PLAYERS` sets the slots (default 60) and `PLAYER_COUNT_CHANNEL_NAME` sets your own name with `{online}` and `{max}`. Discord lets a bot rename a channel only twice every 10 minutes, so the name changes only when the count changed and at most once every 5 minutes. **Give the bot Manage Channels on that channel.**
+
 ## [2.0.24] - 2026-12-08
 
 ### Added

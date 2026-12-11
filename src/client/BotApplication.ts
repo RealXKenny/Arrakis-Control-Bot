@@ -310,6 +310,7 @@ function createBotApplication(config: BotConfig) {
     if (client.versionAnnouncementInterval) clearInterval(client.versionAnnouncementInterval);
     if (client.stormAnnouncementInterval) clearInterval(client.stormAnnouncementInterval);
     if (client.leaderboardPanelInterval) clearInterval(client.leaderboardPanelInterval);
+    if (client.playerActivityInterval) clearInterval(client.playerActivityInterval);
     if (client.stormCountdownInterval) clearInterval(client.stormCountdownInterval);
     if (client.weeklyRecapInterval) clearInterval(client.weeklyRecapInterval);
     if (client.serverInfoRefreshInterval) clearInterval(client.serverInfoRefreshInterval);

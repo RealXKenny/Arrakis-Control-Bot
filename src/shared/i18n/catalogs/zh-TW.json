@@ -1672,5 +1672,16 @@
   "I can't make it": "我去不了",
   "Event sign-ups aren't available right now. Use the dashboard's Community events page instead.": "活動報名暫時無法使用。請改用控制面板的社群活動頁面。",
   "This event is no longer published.": "此活動已不再發布。",
-  "Lots of sign-ups right now. Wait a few seconds and press the button again.": "目前報名人數較多。請等幾秒後再按一次按鈕。"
+  "Lots of sign-ups right now. Wait a few seconds and press the button again.": "目前報名人數較多。請等幾秒後再按一次按鈕。",
+  "Player activity": "玩家動態",
+  "Players online: {0}": "線上玩家：{0}",
+  "{0} of {1} players online": "{1} 名玩家中 {0} 名在線",
+  "{0} players offline": "{0} 名玩家離線",
+  "Last change {0}": "最近變更 {0}",
+  "Online now ({0})": "目前在線（{0}）",
+  "Offline ({0})": "離線（{0}）",
+  "Nobody is online right now.": "目前沒有人在線。",
+  "No offline players.": "沒有離線玩家。",
+  "{0} more not shown": "另有 {0} 名未顯示",
+  "Live player list": "即時玩家列表"
 }

@@ -9,6 +9,7 @@ import { startStormAnnouncements } from "../../modules/world/storms/stormAnnounc
 import { startStormCountdown } from "../../modules/world/storms/stormCountdown";
 import { startWeeklyRecaps } from "../../modules/players/leaderboard/weeklyRecap";
 import { startLeaderboardPanels } from "../../modules/players/leaderboard/leaderboardPanel";
+import { startPlayerActivity } from "../../modules/players/activity/playerListPanel";
 import { startServerInfoRefresh } from "../../modules/server/information/serverInfoRefresh";
 import { scopedLogger } from "../../client/logger";
 import { discordValidationIssues } from "../../shared/discord/discordValidation";
@@ -128,6 +129,11 @@ class Ready extends Listener<typeof Events.ClientReady> {
 
     await runReadyTask("configure live leaderboard posts", () => {
       client.leaderboardPanelInterval = startLeaderboardPanels(client);
+      return Promise.resolve();
+    });
+
+    await runReadyTask("configure the live player list", () => {
+      client.playerActivityInterval = startPlayerActivity(client);
       return Promise.resolve();
     });
 

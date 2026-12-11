@@ -76,6 +76,7 @@ class ArrakisClient extends SapphireClient {
   public versionAnnouncementInterval?: NodeJS.Timeout;
   public stormAnnouncementInterval?: NodeJS.Timeout;
   public leaderboardPanelInterval?: NodeJS.Timeout;
+  public playerActivityInterval?: NodeJS.Timeout;
   public stormCountdownInterval?: NodeJS.Timeout;
   public weeklyRecapInterval?: NodeJS.Timeout;
   public serverInfoRefreshInterval?: NodeJS.Timeout;

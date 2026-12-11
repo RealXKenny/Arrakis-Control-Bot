@@ -14,6 +14,7 @@ import { ensureStaffApplicationPanel } from "../../community/applications/staffA
 import { refreshReleaseAnnouncements } from "../../changelog/changelogAnnouncements";
 import { readStormChannelId, refreshStormAnnouncement } from "../../world/storms/stormAnnouncement";
 import { readLeaderboardPanelConfig, refreshLeaderboardPanels } from "../../players/leaderboard/leaderboardPanel";
+import { hasPlayerListPanel, refreshPlayerListPanel } from "../../players/activity/playerListPanel";
 
 interface PersistentPanelTask {
   label: string;
@@ -54,6 +55,7 @@ function persistentPanelTasks(client: Client, guild?: Guild): PersistentPanelTas
   if (client.voiceRooms) tasks.push({ label: "voice panel", run: () => guild ? client.voiceRooms!.panel(guild) : client.voiceRooms!.panels() });
   if (readStormChannelId()) tasks.push({ label: "storm panel", run: () => refreshStormAnnouncement(client) });
   if (hasLeaderboardPanels()) tasks.push({ label: "live leaderboard posts", run: () => refreshLeaderboardPanels(client) });
+  if (hasPlayerListPanel()) tasks.push({ label: "live player list", run: () => refreshPlayerListPanel(client) });
 
   return tasks;
 }

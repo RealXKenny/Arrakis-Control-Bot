@@ -67,7 +67,7 @@ All guides are listed in [guides/README.md](guides/README.md).
 - **Staff applications, self-assignable roles, verification, rules and FAQ panels.**
 - **Join-to-create voice rooms** and a **Lavalink music lounge** with Spotify, Apple Music and Deezer links.
 - **Game chat bridge** between Discord and up to seven maps over RabbitMQ with verified TLS.
-- **Weekly Coriolis storm panel**, **Solari, dungeon, playtime and PvP leaderboards** (with optional live, self-updating posts) and read-only **CHOAM market** browser.
+- **Weekly Coriolis storm panel**, **Solari, dungeon, playtime and PvP leaderboards** (with optional live, self-updating posts), a **live player list** with an online count channel, and read-only **CHOAM market** browser.
 - **Poker Activity:** `/poker` launches the dashboard's play-money Hold'em table inside Discord.
 - **Release announcements** for the bot and the dashboard, bot first, from the dashboard's changelog API, plus
   `/changelog` for any release's notes and `/roadmap` for what's coming.

@@ -1672,5 +1672,16 @@
   "I can't make it": "Non posso esserci",
   "Event sign-ups aren't available right now. Use the dashboard's Community events page instead.": "Le iscrizioni agli eventi non sono disponibili ora. Usa la pagina Eventi della community nella dashboard.",
   "This event is no longer published.": "Questo evento non è più pubblicato.",
-  "Lots of sign-ups right now. Wait a few seconds and press the button again.": "Molte iscrizioni in questo momento. Attendi qualche secondo e premi di nuovo il pulsante."
+  "Lots of sign-ups right now. Wait a few seconds and press the button again.": "Molte iscrizioni in questo momento. Attendi qualche secondo e premi di nuovo il pulsante.",
+  "Player activity": "Attività dei giocatori",
+  "Players online: {0}": "Giocatori online: {0}",
+  "{0} of {1} players online": "{0} di {1} giocatori online",
+  "{0} players offline": "{0} giocatori offline",
+  "Last change {0}": "Ultima modifica {0}",
+  "Online now ({0})": "Online ora ({0})",
+  "Offline ({0})": "Offline ({0})",
+  "Nobody is online right now.": "Al momento non c'è nessuno online.",
+  "No offline players.": "Nessun giocatore offline.",
+  "{0} more not shown": "Altri {0} non mostrati",
+  "Live player list": "Elenco giocatori in tempo reale"
 }

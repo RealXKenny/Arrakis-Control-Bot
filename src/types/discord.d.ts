@@ -88,6 +88,7 @@ declare module "discord.js" {
     versionAnnouncementInterval?: NodeJS.Timeout;
     stormAnnouncementInterval?: NodeJS.Timeout;
     leaderboardPanelInterval?: NodeJS.Timeout;
+    playerActivityInterval?: NodeJS.Timeout;
     stormCountdownInterval?: NodeJS.Timeout;
     weeklyRecapInterval?: NodeJS.Timeout;
     serverInfoRefreshInterval?: NodeJS.Timeout;

@@ -1672,5 +1672,16 @@
   "I can't make it": "Не смогу",
   "Event sign-ups aren't available right now. Use the dashboard's Community events page instead.": "Запись на события сейчас недоступна. Воспользуйтесь страницей событий сообщества на панели.",
   "This event is no longer published.": "Это событие больше не опубликовано.",
-  "Lots of sign-ups right now. Wait a few seconds and press the button again.": "Сейчас много записей. Подождите несколько секунд и нажмите кнопку ещё раз."
+  "Lots of sign-ups right now. Wait a few seconds and press the button again.": "Сейчас много записей. Подождите несколько секунд и нажмите кнопку ещё раз.",
+  "Player activity": "Активность игроков",
+  "Players online: {0}": "Игроков онлайн: {0}",
+  "{0} of {1} players online": "Онлайн {0} из {1} игроков",
+  "{0} players offline": "Не в сети: {0}",
+  "Last change {0}": "Последнее изменение {0}",
+  "Online now ({0})": "Сейчас онлайн ({0})",
+  "Offline ({0})": "Не в сети ({0})",
+  "Nobody is online right now.": "Сейчас никого нет в сети.",
+  "No offline players.": "Нет игроков не в сети.",
+  "{0} more not shown": "Ещё {0} не показано",
+  "Live player list": "Список игроков в реальном времени"
 }

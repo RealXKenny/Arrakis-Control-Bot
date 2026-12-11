@@ -1672,5 +1672,16 @@
   "I can't make it": "참석할 수 없어요",
   "Event sign-ups aren't available right now. Use the dashboard's Community events page instead.": "지금은 이벤트 신청을 할 수 없습니다. 대신 대시보드의 커뮤니티 이벤트 페이지를 이용하세요.",
   "This event is no longer published.": "이 이벤트는 더 이상 게시되지 않습니다.",
-  "Lots of sign-ups right now. Wait a few seconds and press the button again.": "지금 신청이 많습니다. 몇 초 후에 버튼을 다시 누르세요."
+  "Lots of sign-ups right now. Wait a few seconds and press the button again.": "지금 신청이 많습니다. 몇 초 후에 버튼을 다시 누르세요.",
+  "Player activity": "플레이어 활동",
+  "Players online: {0}": "접속 중인 플레이어: {0}",
+  "{0} of {1} players online": "{1}명 중 {0}명 접속 중",
+  "{0} players offline": "{0}명 오프라인",
+  "Last change {0}": "마지막 변경 {0}",
+  "Online now ({0})": "현재 접속 중 ({0})",
+  "Offline ({0})": "오프라인 ({0})",
+  "Nobody is online right now.": "지금은 접속 중인 사람이 없습니다.",
+  "No offline players.": "오프라인 플레이어가 없습니다.",
+  "{0} more not shown": "{0}명 더 있음(표시 안 됨)",
+  "Live player list": "실시간 플레이어 목록"
 }
