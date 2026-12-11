@@ -1683,5 +1683,14 @@
   "Nobody is online right now.": "Ninguém está online agora.",
   "No offline players.": "Nenhum jogador offline.",
   "{0} more not shown": "Mais {0} não exibidos",
-  "Live player list": "Lista de jogadores ao vivo"
+  "Live player list": "Lista de jogadores ao vivo",
+  "Server online": "Servidor online",
+  "Server starting": "Servidor iniciando",
+  "Server offline": "Servidor offline",
+  "Server status unknown": "Status do servidor desconhecido",
+  "Members: {0}": "Membros: {0}",
+  "{0} members until {1}": "{0} membros até {1}",
+  "Members online: {0}": "Membros online: {0}",
+  "Messages (7 days): {0}": "Mensagens (7 dias): {0}",
+  "Boosts: {0}": "Impulsos: {0}"
 }

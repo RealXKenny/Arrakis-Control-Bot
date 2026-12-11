@@ -1692,6 +1692,15 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["No offline players.", "Keine Offline-Spieler.", "Aucun joueur hors ligne."],
   ["{0} more not shown", "{0} weitere nicht angezeigt", "{0} autres non affichés"],
   ["Live player list", "Live-Spielerliste", "Liste des joueurs en direct"],
+  ["Server online", "Server online", "Serveur en ligne"],
+  ["Server starting", "Server startet", "Serveur en démarrage"],
+  ["Server offline", "Server offline", "Serveur hors ligne"],
+  ["Server status unknown", "Serverstatus unbekannt", "État du serveur inconnu"],
+  ["Members: {0}", "Mitglieder: {0}", "Membres : {0}"],
+  ["{0} members until {1}", "{0} Mitglieder bis {1}", "{0} membres avant {1}"],
+  ["Members online: {0}", "Mitglieder online: {0}", "Membres en ligne : {0}"],
+  ["Messages (7 days): {0}", "Nachrichten (7 Tage): {0}", "Messages (7 jours) : {0}"],
+  ["Boosts: {0}", "Boosts: {0}", "Boosts : {0}"],
 ];
 
 export { BOT_PHRASE_ROWS };

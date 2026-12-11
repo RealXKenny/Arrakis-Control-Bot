@@ -1683,5 +1683,14 @@
   "Nobody is online right now.": "Şu anda kimse çevrimiçi değil.",
   "No offline players.": "Çevrimdışı oyuncu yok.",
   "{0} more not shown": "{0} kişi daha gösterilmiyor",
-  "Live player list": "Canlı oyuncu listesi"
+  "Live player list": "Canlı oyuncu listesi",
+  "Server online": "Sunucu çevrimiçi",
+  "Server starting": "Sunucu başlatılıyor",
+  "Server offline": "Sunucu çevrimdışı",
+  "Server status unknown": "Sunucu durumu bilinmiyor",
+  "Members: {0}": "Üyeler: {0}",
+  "{0} members until {1}": "{1} için {0} üye kaldı",
+  "Members online: {0}": "Çevrimiçi üyeler: {0}",
+  "Messages (7 days): {0}": "Mesajlar (7 gün): {0}",
+  "Boosts: {0}": "Takviyeler: {0}"
 }

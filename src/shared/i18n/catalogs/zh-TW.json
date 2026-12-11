@@ -1683,5 +1683,14 @@
   "Nobody is online right now.": "目前沒有人在線。",
   "No offline players.": "沒有離線玩家。",
   "{0} more not shown": "另有 {0} 名未顯示",
-  "Live player list": "即時玩家列表"
+  "Live player list": "即時玩家列表",
+  "Server online": "伺服器上線",
+  "Server starting": "伺服器啟動中",
+  "Server offline": "伺服器離線",
+  "Server status unknown": "伺服器狀態未知",
+  "Members: {0}": "成員：{0}",
+  "{0} members until {1}": "距離{1}還差{0}位成員",
+  "Members online: {0}": "線上成員：{0}",
+  "Messages (7 days): {0}": "訊息（7天）：{0}",
+  "Boosts: {0}": "加成：{0}"
 }

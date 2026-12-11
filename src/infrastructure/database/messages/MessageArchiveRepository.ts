@@ -151,6 +151,18 @@ class MessageArchiveRepository {
   }
 
   /** Removes archived messages and edit history older than the retention period, in bounded batches. Returns rows removed. */
+  /**
+   * Messages members sent in a guild over the last `days` days, for the stat counter channels. Bots, webhooks (relayed
+   * game chat) and deleted messages (spam the honeypot or moderators removed) are left out.
+   */
+  public async countMemberMessages(guildId: string, days: number): Promise<number> {
+    if (!Number.isInteger(days) || days < 1) throw new Error("The message count window must be a positive number of days.");
+    const result = await this.pool.query<{ count: string | number }>(`SELECT COUNT(*) AS count FROM bot_discord_messages
+      WHERE guild_id=$1 AND created_at >= NOW() - $2 * INTERVAL '1 day' AND is_bot = false AND webhook_id IS NULL AND deleted_at IS NULL`, [guildId, days]);
+    const count = Number(result.rows[0]?.count);
+    return Number.isFinite(count) && count > 0 ? count : 0;
+  }
+
   public async purgeOlderThan(days: number): Promise<number> {
     if (!Number.isInteger(days) || days < 1) throw new Error("Message archive retention must be a positive number of days.");
     let removed = 0;

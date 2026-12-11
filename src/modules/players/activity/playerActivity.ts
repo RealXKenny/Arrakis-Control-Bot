@@ -89,5 +89,14 @@ async function fetchPlayerActivity(api: DuneCaller, now = Date.now()): Promise<P
   return { online: onlinePlayers, offline: offlinePlayers, offlineTruncated: offline.value.truncated, generatedAt: now };
 }
 
-export { fetchPlayerActivity, toPlayers };
+/**
+ * Only the online count, for the stat counter channels: one read of the online list with the same rules as
+ * `fetchPlayerActivity`, so both show the same number without reading every offline character.
+ */
+async function fetchOnlinePlayerCount(api: DuneCaller): Promise<number> {
+  const { rows } = await readDirectory(api, "online");
+  return toPlayers(rows.filter((row) => !saysOffline(row))).length;
+}
+
+export { fetchOnlinePlayerCount, fetchPlayerActivity, toPlayers };
 export type { ActivityPlayer, PlayerActivitySnapshot };

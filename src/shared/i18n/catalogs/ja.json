@@ -1683,5 +1683,14 @@
   "Nobody is online right now.": "現在オンラインのプレイヤーはいません。",
   "No offline players.": "オフラインのプレイヤーはいません。",
   "{0} more not shown": "ほか{0}人は表示されていません",
-  "Live player list": "ライブプレイヤーリスト"
+  "Live player list": "ライブプレイヤーリスト",
+  "Server online": "サーバー稼働中",
+  "Server starting": "サーバー起動中",
+  "Server offline": "サーバー停止中",
+  "Server status unknown": "サーバー状態不明",
+  "Members: {0}": "メンバー: {0}",
+  "{0} members until {1}": "{1}まであと{0}人",
+  "Members online: {0}": "オンラインのメンバー: {0}",
+  "Messages (7 days): {0}": "メッセージ（7日間）: {0}",
+  "Boosts: {0}": "ブースト: {0}"
 }

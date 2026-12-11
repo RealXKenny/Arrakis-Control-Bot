@@ -196,6 +196,25 @@ Both come from the same read of the Dune Console's player directory every `PLAYE
 
 The post is edited only when someone moves between the lists, and its "Last change" time is the last time that happened. Discord allows a bot two renames per channel every 10 minutes, so the count channel is renamed only when the count changed and at most once every 5 minutes; a change inside that gap waits for the next check, which writes the newest count. A rename never waits behind another one, so the checks cannot pile up. The bot needs Manage Channels on the count channel, and View Channel, Read Message History, Send Messages, Attach Files and Embed Links in the list channel; the post needs `DATABASE_URL` like every persistent panel, carries the Translate button and never mentions anyone. If the Console can't be read, the post and the channel name keep their last state and the bot retries on the next check (one warning per outage); if only the offline list fails, the count channel still updates and the post waits. Only shard 0 publishes, the owner panel refresh re-publishes the post, and a wrong setting turns only this feature off, with a warning in the console.
 
+## Stat counter channels
+
+Set `STAT_COUNTERS` to a comma-separated list of counters and the bot makes a category of locked voice channels at the top of the server whose names show live numbers, one channel per counter in the order listed. Members can see them but not join them. The counters are:
+
+| Counter | Example name | Comes from |
+|---|---|---|
+| `time` | 🕘 9:00 AM UTC | The clock in `STAT_COUNTERS_TIME_ZONE` (default UTC), in 10-minute steps |
+| `status` | 🟢 Server online | The Console's `GET /api/server/status` summary: READY is online, starting or updating is starting, anything else offline. Two failed reads in a row show "Server status unknown" |
+| `players` | 🎮 Players online: 12/60 | The Console's online player list, counted like the live player list, out of `SERVER_MAX_PLAYERS` |
+| `members` | 👥 Members: 1,234 | Discord's member count for the server |
+| `goal` | 📈 266 members until 1.5K | `STAT_COUNTERS_MEMBER_GOAL`, or the next round number once that goal is reached or when it is empty |
+| `online` | 💬 Members online: 87 | Discord's count of members online right now |
+| `messages` | ✉️ Messages (7 days): 806 | The bot's message archive: members' messages in the last 7 days, without bots, webhooks (relayed game chat) or deleted messages |
+| `boosts` | 💎 Boosts: 7 | The server's boost count |
+
+Names follow the server's primary language. The bot creates the category (named `STAT_COUNTERS_CATEGORY_NAME`, default "📊 Server stats") or uses `STAT_COUNTERS_CATEGORY_ID`, then one voice channel per counter, each denying Connect to @everyone. It remembers the channels in the database (`DATABASE_URL` is required, so a restart reuses them and never makes duplicates) and only makes a channel again when Discord says it was deleted. Removing a counter from the list leaves its channel for you to delete; adding it back reuses it. The counters are read every `STAT_COUNTERS_REFRESH_MINUTES` (1 to 60, default 5). Discord allows a bot two renames per channel every 10 minutes, so each channel is renamed only when its name changed and at most once every 5 minutes, and a rename never waits behind another one. A source that can't be read leaves its channels on their last names (one warning per outage). The bot needs Manage Channels in the server. Only shard 0 updates them, and a wrong setting turns only this feature off, with a warning in the console.
+
+The `players` counter shows the same number as `PLAYER_COUNT_CHANNEL_ID`, so use one or the other. The `messages` counter needs `DATABASE_URL` and counts from when the message archive started, and the `status` and `players` counters need the game console; a counter whose source isn't set up is left out with a warning. Discord's breakdown of online, idle and do-not-disturb members needs the privileged presence intent, which the bot does not ask for, so `online` is one total.
+
 ## CHOAM market command
 
 Users can run `/market` to browse active CHOAM Exchange sell orders grouped by item and grade. Results show each item's lowest asking price, total stock, listing count, and a recommended listing price calculated from the Market Bot's saved buyback percentage. The interactive panel provides an All Categories/category menu and First, Previous, Next, and Last page buttons. Optional `search`, `category`, `seller`, and `page` arguments set the initial view; `seller` defaults to all sellers. Controls are bound to the requesting member and expire after 15 minutes.

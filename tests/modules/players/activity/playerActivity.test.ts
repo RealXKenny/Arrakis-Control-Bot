@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { fetchPlayerActivity, toPlayers } from "../../../../src/modules/players/activity/playerActivity";
+import { fetchOnlinePlayerCount, fetchPlayerActivity, toPlayers } from "../../../../src/modules/players/activity/playerActivity";
 
 const page = (rows: unknown[], totalCount = rows.length) => ({ rows, totalCount });
 
@@ -67,5 +67,17 @@ describe("player activity", () => {
     expect(snapshot.online).toHaveLength(1);
     expect(snapshot.offline).toBeNull();
     await expect(fetchPlayerActivity({ call: vi.fn().mockResolvedValue({}) })).rejects.toThrow("Invalid player directory response.");
+  });
+
+  it("counts only the online list for the stat counters, with the same Offline rule and no offline read", async () => {
+    const call = vi.fn().mockResolvedValue(page([
+      { actor_id: 1, character_name: "Paul" },
+      { actor_id: 1, character_name: "Paul" },
+      { actor_id: 2, character_name: "Chani", actual_online_status: "Offline" },
+      { actor_id: 3, character_name: "Gurney" },
+    ]));
+    await expect(fetchOnlinePlayerCount({ call })).resolves.toBe(2);
+    expect(call).toHaveBeenCalledTimes(1);
+    expect(call.mock.calls[0]?.[2]).toEqual({ query: { status: "online", page: 0, pageSize: 100 } });
   });
 });
