@@ -100,3 +100,77 @@ describe("egg secrets and configuration sync", () => {
     expect(documented.filter((key) => key.startsWith("AUTO_UPDATE_"))).toHaveLength(11);
   });
 });
+
+describe("egg variables pass the panel rules", () => {
+  // Names the panel reserves (in any letter case) or that Wings sets itself and skips in an egg.
+  const reserved = ["SERVER_MEMORY", "SERVER_IP", "SERVER_PORT", "ENV", "HOME", "USER", "STARTUP", "SERVER_UUID", "UUID", "TZ"];
+  const knownRules = new Set(["required", "nullable", "string", "integer", "numeric", "url", "in", "min", "max", "between", "size", "regex", "gt"]);
+  /** Settings the bot cannot start without: they stay required, so the panel asks for them. */
+  const requiredEmpty = new Set(["TOKEN", "CONSOLE_URL", "CONSOLE_API_KEY"]);
+  const split = (rule: string): [string, string] => {
+    const separator = rule.indexOf(":");
+    return separator === -1 ? [rule, ""] : [rule.slice(0, separator), rule.slice(separator + 1)];
+  };
+  const pattern = (rules: string): RegExp => {
+    const argument = split(rules.split("|").find((rule) => rule.startsWith("regex:"))!)[1];
+    return new RegExp(argument.slice(1, argument.lastIndexOf("/")));
+  };
+
+  it("uses valid, unreserved, upper-case environment names", () => {
+    for (const { env_variable: name } of egg.variables) {
+      expect(name, name).toMatch(/^[A-Z][A-Z0-9_]*$/);
+      expect(reserved, name).not.toContain(name.toUpperCase());
+    }
+  });
+
+  it("only uses known rules, so no regular expression is cut at a | and every rule parses", () => {
+    for (const { env_variable: name, rules } of egg.variables) {
+      for (const rule of rules.split("|")) expect(knownRules.has(split(rule)[0]), `${name}: ${rule}`).toBe(true);
+      expect(rules.length, name).toBeLessThanOrEqual(191);
+    }
+  });
+
+  it("gives every variable a default that passes its own rules", () => {
+    for (const { env_variable: name, default_value: raw, rules } of egg.variables) {
+      const value = raw.trim();
+      const parts = rules.split("|");
+      const names = parts.map((rule) => split(rule)[0]);
+      if (!value) {
+        // The panel turns an empty value into null: it needs nullable, unless the setting is deliberately required.
+        expect(names, name).toContain(requiredEmpty.has(name) ? "required" : "nullable");
+        continue;
+      }
+      const numeric = names.includes("integer") || names.includes("numeric");
+      for (const rule of parts) {
+        const [ruleName, argument] = split(rule);
+        if (ruleName === "integer") expect(value, name).toMatch(/^-?\d+$/);
+        if (ruleName === "numeric") expect(Number.isFinite(Number(value)), name).toBe(true);
+        if (ruleName === "gt") expect(Number(value), name).toBeGreaterThan(Number(argument));
+        if (ruleName === "in") expect(argument.split(","), name).toContain(value);
+        if (ruleName === "regex") expect(pattern(rules).test(value), name).toBe(true);
+        if (["min", "max", "between"].includes(ruleName)) {
+          const measured = numeric ? Number(value) : value.length;
+          const [low, high] = argument.split(",").map(Number);
+          if (ruleName === "min") expect(measured, name).toBeGreaterThanOrEqual(low);
+          if (ruleName === "max") expect(measured, name).toBeLessThanOrEqual(low);
+          if (ruleName === "between") expect(measured >= low && measured <= high, name).toBe(true);
+        }
+      }
+    }
+  });
+
+  it("accepts update windows from 00:00 to 23:59 and rejects hours past 23", () => {
+    const window = pattern(egg.variables.find((variable) => variable.env_variable === "AUTO_UPDATE_WINDOW_UTC")!.rules);
+    for (const value of ["00:00-23:59", "03:00-05:00", "19:30-20:15", "22:00-02:00"]) expect(window.test(value), value).toBe(true);
+    for (const value of ["24:00-01:00", "03:00-29:00", "3:00-05:00", "03:60-05:00", "03:00-05:00 "]) expect(window.test(value), value).toBe(false);
+  });
+
+  it("types switches and numbers the way the bot reads them", () => {
+    const rules = (key: string) => egg.variables.find((variable) => variable.env_variable === key)?.rules;
+    expect(rules("CHATBOT_WEB")).toBe("nullable|string|in:true,false");
+    // The bot also accepts 1/0, yes/no and on/off here, so every spelling it reads stays valid in the panel.
+    expect(rules("DATABASE_SSL")).toBe("nullable|string|in:true,false,1,0,yes,no,on,off");
+    expect(rules("MUSIC_VOLUME")).toBe("nullable|integer|min:0|max:100");
+    expect(rules("INTERACTION_COOLDOWN_MS")).toBe("required|numeric|gt:0");
+  });
+});

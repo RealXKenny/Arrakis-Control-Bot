@@ -60,7 +60,7 @@
     },
     {
       "name": "Discord Application ID",
-      "description": "Optional bot setting (CLIENT_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (CLIENT_ID). See the notes beside it in .env.example.",
       "env_variable": "CLIENT_ID",
       "default_value": "",
       "user_viewable": true,
@@ -70,7 +70,7 @@
     },
     {
       "name": "Discord Server ID",
-      "description": "Optional bot setting (GUILD_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (GUILD_ID). See the notes beside it in .env.example.",
       "env_variable": "GUILD_ID",
       "default_value": "",
       "user_viewable": true,
@@ -120,7 +120,7 @@
     },
     {
       "name": "Console Timeout Ms",
-      "description": "Optional bot setting (CONSOLE_TIMEOUT_MS). See .env.example in the repository.",
+      "description": "Optional bot setting (CONSOLE_TIMEOUT_MS). See the notes beside it in .env.example.",
       "env_variable": "CONSOLE_TIMEOUT_MS",
       "default_value": "30000",
       "user_viewable": true,
@@ -130,7 +130,7 @@
     },
     {
       "name": "Adapter Token",
-      "description": "Optional bot setting (ADAPTER_TOKEN). See .env.example in the repository.",
+      "description": "Optional bot setting (ADAPTER_TOKEN). See the notes beside it in .env.example.",
       "env_variable": "ADAPTER_TOKEN",
       "default_value": "",
       "user_viewable": true,
@@ -140,7 +140,7 @@
     },
     {
       "name": "Api Url",
-      "description": "Optional bot setting (API_URL). See .env.example in the repository.",
+      "description": "Optional bot setting (API_URL). See the notes beside it in .env.example.",
       "env_variable": "API_URL",
       "default_value": "",
       "user_viewable": true,
@@ -150,7 +150,7 @@
     },
     {
       "name": "Api Key",
-      "description": "Optional bot setting (API_KEY). See .env.example in the repository.",
+      "description": "Optional bot setting (API_KEY). See the notes beside it in .env.example.",
       "env_variable": "API_KEY",
       "default_value": "",
       "user_viewable": true,
@@ -160,7 +160,7 @@
     },
     {
       "name": "Link Panel Channel ID",
-      "description": "Optional bot setting (LINK_PANEL_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (LINK_PANEL_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "LINK_PANEL_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -170,7 +170,7 @@
     },
     {
       "name": "Blueprint Panel Channel ID",
-      "description": "Optional bot setting (BLUEPRINT_PANEL_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (BLUEPRINT_PANEL_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "BLUEPRINT_PANEL_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -180,7 +180,7 @@
     },
     {
       "name": "Role Panel Channel ID",
-      "description": "Optional bot setting (ROLE_PANEL_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (ROLE_PANEL_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "ROLE_PANEL_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -190,7 +190,7 @@
     },
     {
       "name": "Verify Channel ID",
-      "description": "Optional bot setting (VERIFY_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (VERIFY_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "VERIFY_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -200,7 +200,7 @@
     },
     {
       "name": "Rules Channel ID",
-      "description": "Optional bot setting (RULES_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (RULES_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "RULES_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -210,7 +210,7 @@
     },
     {
       "name": "Server Info Channel ID",
-      "description": "Optional bot setting (SERVER_INFO_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (SERVER_INFO_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "SERVER_INFO_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -220,7 +220,7 @@
     },
     {
       "name": "Faq Panel Channel ID",
-      "description": "Optional bot setting (FAQ_PANEL_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (FAQ_PANEL_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "FAQ_PANEL_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -240,7 +240,7 @@
     },
     {
       "name": "Ticket Panel Channel ID",
-      "description": "Optional bot setting (TICKET_PANEL_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (TICKET_PANEL_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "TICKET_PANEL_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -250,7 +250,7 @@
     },
     {
       "name": "Bot Control Channel ID",
-      "description": "Optional bot setting (BOT_CONTROL_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (BOT_CONTROL_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "BOT_CONTROL_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -260,7 +260,7 @@
     },
     {
       "name": "Ticket Category ID",
-      "description": "Optional bot setting (TICKET_CATEGORY_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (TICKET_CATEGORY_ID). See the notes beside it in .env.example.",
       "env_variable": "TICKET_CATEGORY_ID",
       "default_value": "",
       "user_viewable": true,
@@ -270,7 +270,7 @@
     },
     {
       "name": "Ticket Transcript Channel ID",
-      "description": "Optional bot setting (TICKET_TRANSCRIPT_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (TICKET_TRANSCRIPT_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "TICKET_TRANSCRIPT_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -280,7 +280,7 @@
     },
     {
       "name": "Storm Channel ID",
-      "description": "Optional bot setting (STORM_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (STORM_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "STORM_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -320,7 +320,7 @@
     },
     {
       "name": "Storm Fallback Schedule",
-      "description": "Optional bot setting (STORM_FALLBACK_SCHEDULE). See .env.example in the repository.",
+      "description": "Weekly Deep Desert reset used when the Console doesn't report its Coriolis cycle, as \"<day> HH:MM\" in UTC. Default \"tue 10:00\" (official North America servers; Europe is \"tue 05:00\"). \"off\" shows nothing instead.",
       "env_variable": "STORM_FALLBACK_SCHEDULE",
       "default_value": "",
       "user_viewable": true,
@@ -395,12 +395,12 @@
       "default_value": "",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:1|max:60",
       "field_type": "text"
     },
     {
       "name": "Player List Channel ID",
-      "description": "Optional bot setting (PLAYER_LIST_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional live player list: one post that lists who is online and who is offline on the game server, edited when someone logs in or out. Empty turns it off.",
       "env_variable": "PLAYER_LIST_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -410,7 +410,7 @@
     },
     {
       "name": "Player Count Channel ID",
-      "description": "Optional bot setting (PLAYER_COUNT_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional player count in a channel name, such as \"🟢 Players online: 12/60\" (a locked voice channel works well). The bot needs Manage Channels on it. Discord allows two renames every 10 minutes, so the name changes at most once every 5 minutes and only when the count changed. Empty turns it off.",
       "env_variable": "PLAYER_COUNT_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -420,7 +420,7 @@
     },
     {
       "name": "Player List Refresh Minutes",
-      "description": "Optional bot setting (PLAYER_LIST_REFRESH_MINUTES). See .env.example in the repository.",
+      "description": "Minutes between player list and count checks (1-60, default 2).",
       "env_variable": "PLAYER_LIST_REFRESH_MINUTES",
       "default_value": "",
       "user_viewable": true,
@@ -430,7 +430,7 @@
     },
     {
       "name": "Server Max Players",
-      "description": "Optional bot setting (SERVER_MAX_PLAYERS). See .env.example in the repository.",
+      "description": "The server's player slots, shown as the second number of the count (1-1000, default 60).",
       "env_variable": "SERVER_MAX_PLAYERS",
       "default_value": "",
       "user_viewable": true,
@@ -440,7 +440,7 @@
     },
     {
       "name": "Player Count Channel Name",
-      "description": "Optional bot setting (PLAYER_COUNT_CHANNEL_NAME). See .env.example in the repository.",
+      "description": "Optional custom channel name: {online} is the online count and {max} is SERVER_MAX_PLAYERS, such as \"Online {online}/{max}\". Empty uses \"🟢 Players online: {online}/{max}\" in the server's language.",
       "env_variable": "PLAYER_COUNT_CHANNEL_NAME",
       "default_value": "",
       "user_viewable": true,
@@ -450,7 +450,7 @@
     },
     {
       "name": "Player List Hidden Players",
-      "description": "Optional bot setting (PLAYER_LIST_HIDDEN_PLAYERS). See .env.example in the repository.",
+      "description": "Optional characters to leave out of the live player list and its counts, such as a bot or test account: comma-separated character names or ids, any case. The bot's own Discord name is always left out.",
       "env_variable": "PLAYER_LIST_HIDDEN_PLAYERS",
       "default_value": "",
       "user_viewable": true,
@@ -460,7 +460,7 @@
     },
     {
       "name": "Stat Counters",
-      "description": "Optional bot setting (STAT_COUNTERS). See .env.example in the repository.",
+      "description": "Optional stat counter channels: the bot makes a category of locked voice channels (nobody can join them) whose names show live numbers. List the counters in the order you want them, comma-separated; empty turns it off: time     the time, such as \"🕘 9:00 AM UTC\" (10-minute steps) status   the game server, such as \"🟢 Server online\" players  players online, such as \"🎮 Players online: 12/60\" (needs the game console) members  Discord members, such as \"👥 Members: 1,234\" goal     members until a goal, such as \"📈 266 members until 1.5K\" online   Discord members online right now messages members' messages in the last 7 days (needs DATABASE_URL; counts from when the archive started) boosts   the server's boosts Example: STAT_COUNTERS=time,status,players,members,goal,online,messages Needs DATABASE_URL (to remember its channels) and Manage Channels. Discord allows two renames per channel every 10 minutes, so each name changes at most once every 5 minutes and only when its number changed.",
       "env_variable": "STAT_COUNTERS",
       "default_value": "",
       "user_viewable": true,
@@ -470,7 +470,7 @@
     },
     {
       "name": "Stat Counters Guild ID",
-      "description": "Optional bot setting (STAT_COUNTERS_GUILD_ID). See .env.example in the repository.",
+      "description": "Discord server for the counters (default GUILD_ID).",
       "env_variable": "STAT_COUNTERS_GUILD_ID",
       "default_value": "",
       "user_viewable": true,
@@ -480,7 +480,7 @@
     },
     {
       "name": "Stat Counters Category ID",
-      "description": "Optional bot setting (STAT_COUNTERS_CATEGORY_ID). See .env.example in the repository.",
+      "description": "Use your own category instead of letting the bot create one.",
       "env_variable": "STAT_COUNTERS_CATEGORY_ID",
       "default_value": "",
       "user_viewable": true,
@@ -490,7 +490,7 @@
     },
     {
       "name": "Stat Counters Category Name",
-      "description": "Optional bot setting (STAT_COUNTERS_CATEGORY_NAME). See .env.example in the repository.",
+      "description": "Name of the category the bot creates (default \"📊 Server stats\").",
       "env_variable": "STAT_COUNTERS_CATEGORY_NAME",
       "default_value": "",
       "user_viewable": true,
@@ -500,7 +500,7 @@
     },
     {
       "name": "Stat Counters Member Goal",
-      "description": "Optional bot setting (STAT_COUNTERS_MEMBER_GOAL). See .env.example in the repository.",
+      "description": "Members goal for the goal counter. Empty, or a goal already reached, aims at the next round number.",
       "env_variable": "STAT_COUNTERS_MEMBER_GOAL",
       "default_value": "",
       "user_viewable": true,
@@ -510,7 +510,7 @@
     },
     {
       "name": "Stat Counters Time Zone",
-      "description": "Optional bot setting (STAT_COUNTERS_TIME_ZONE). See .env.example in the repository.",
+      "description": "Time zone for the time counter, such as UTC or America/New_York (default UTC).",
       "env_variable": "STAT_COUNTERS_TIME_ZONE",
       "default_value": "",
       "user_viewable": true,
@@ -520,7 +520,7 @@
     },
     {
       "name": "Stat Counters Refresh Minutes",
-      "description": "Optional bot setting (STAT_COUNTERS_REFRESH_MINUTES). See .env.example in the repository.",
+      "description": "Minutes between checks (1-60, default 5).",
       "env_variable": "STAT_COUNTERS_REFRESH_MINUTES",
       "default_value": "",
       "user_viewable": true,
@@ -600,7 +600,7 @@
     },
     {
       "name": "How To Channel ID",
-      "description": "Optional bot setting (HOW_TO_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional how-to forum for members: guides on using the bot and the dashboard (data/forum-guides/how-to/), such as linking a game character and signing in. Dashboard links use DASHBOARD_URL; channel mentions use the *_CHANNEL_ID settings above. Manage Threads lets the bot pin the \"Start here\" post.",
       "env_variable": "HOW_TO_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -620,7 +620,7 @@
     },
     {
       "name": "Guide Scout Ai",
-      "description": "Optional bot setting (GUIDE_SCOUT_AI). See .env.example in the repository.",
+      "description": "Optional bot setting (GUIDE_SCOUT_AI). See the notes beside it in .env.example.",
       "env_variable": "GUIDE_SCOUT_AI",
       "default_value": "",
       "user_viewable": true,
@@ -635,7 +635,7 @@
       "default_value": "",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:1|max:168",
       "field_type": "text"
     },
     {
@@ -645,7 +645,7 @@
       "default_value": "",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:1|max:20",
       "field_type": "text"
     },
     {
@@ -660,7 +660,7 @@
     },
     {
       "name": "Dune Updates Channel ID",
-      "description": "Optional bot setting (DUNE_UPDATES_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (DUNE_UPDATES_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "DUNE_UPDATES_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -670,7 +670,7 @@
     },
     {
       "name": "Patch Notes Check Minutes",
-      "description": "Optional bot setting (PATCH_NOTES_CHECK_MINUTES). See .env.example in the repository.",
+      "description": "Optional bot setting (PATCH_NOTES_CHECK_MINUTES). See the notes beside it in .env.example.",
       "env_variable": "PATCH_NOTES_CHECK_MINUTES",
       "default_value": "",
       "user_viewable": true,
@@ -680,7 +680,7 @@
     },
     {
       "name": "Patch Notes Test Client",
-      "description": "Optional bot setting (PATCH_NOTES_TEST_CLIENT). See .env.example in the repository.",
+      "description": "Optional bot setting (PATCH_NOTES_TEST_CLIENT). See the notes beside it in .env.example.",
       "env_variable": "PATCH_NOTES_TEST_CLIENT",
       "default_value": "",
       "user_viewable": true,
@@ -690,7 +690,7 @@
     },
     {
       "name": "Welcome Channel ID",
-      "description": "Optional bot setting (WELCOME_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (WELCOME_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "WELCOME_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -700,7 +700,7 @@
     },
     {
       "name": "Goodbye Channel ID",
-      "description": "Optional bot setting (GOODBYE_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (GOODBYE_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "GOODBYE_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -720,22 +720,22 @@
     },
     {
       "name": "Database Ssl",
-      "description": "Optional bot setting (DATABASE_SSL). See .env.example in the repository.",
+      "description": "Optional bot setting (DATABASE_SSL). See the notes beside it in .env.example.",
       "env_variable": "DATABASE_SSL",
       "default_value": "false",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|string|in:true,false,1,0,yes,no,on,off",
       "field_type": "text"
     },
     {
       "name": "Database Ssl Verify",
-      "description": "Optional bot setting (DATABASE_SSL_VERIFY). See .env.example in the repository.",
+      "description": "Certificates are verified when DATABASE_SSL=true. Set false only for a trusted self-signed server.",
       "env_variable": "DATABASE_SSL_VERIFY",
       "default_value": "true",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|string|in:true,false,1,0,yes,no,on,off",
       "field_type": "text"
     },
     {
@@ -745,7 +745,7 @@
       "default_value": "10",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:1",
       "field_type": "text"
     },
     {
@@ -755,7 +755,7 @@
       "default_value": "5",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:1",
       "field_type": "text"
     },
     {
@@ -765,7 +765,7 @@
       "default_value": "15000",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:1",
       "field_type": "text"
     },
     {
@@ -775,7 +775,7 @@
       "default_value": "0",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:0|max:3650",
       "field_type": "text"
     },
     {
@@ -785,7 +785,7 @@
       "default_value": "60",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:0|max:3600",
       "field_type": "text"
     },
     {
@@ -800,7 +800,7 @@
     },
     {
       "name": "Leveling Enabled",
-      "description": "Optional bot setting (LEVELING_ENABLED). See .env.example in the repository.",
+      "description": "Optional bot setting (LEVELING_ENABLED). See the notes beside it in .env.example.",
       "env_variable": "LEVELING_ENABLED",
       "default_value": "",
       "user_viewable": true,
@@ -810,7 +810,7 @@
     },
     {
       "name": "Audit Channel ID",
-      "description": "Optional bot setting (AUDIT_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (AUDIT_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "AUDIT_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -820,7 +820,7 @@
     },
     {
       "name": "Activity Log Channel ID",
-      "description": "Optional bot setting (ACTIVITY_LOG_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (ACTIVITY_LOG_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "ACTIVITY_LOG_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -830,7 +830,7 @@
     },
     {
       "name": "Linked Player Role ID",
-      "description": "Optional bot setting (LINKED_PLAYER_ROLE_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (LINKED_PLAYER_ROLE_ID). See the notes beside it in .env.example.",
       "env_variable": "LINKED_PLAYER_ROLE_ID",
       "default_value": "",
       "user_viewable": true,
@@ -840,7 +840,7 @@
     },
     {
       "name": "Verified Member Role ID",
-      "description": "Optional bot setting (VERIFIED_MEMBER_ROLE_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (VERIFIED_MEMBER_ROLE_ID). See the notes beside it in .env.example.",
       "env_variable": "VERIFIED_MEMBER_ROLE_ID",
       "default_value": "",
       "user_viewable": true,
@@ -850,7 +850,7 @@
     },
     {
       "name": "Trial Staff Role ID",
-      "description": "Optional bot setting (TRIAL_STAFF_ROLE_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (TRIAL_STAFF_ROLE_ID). See the notes beside it in .env.example.",
       "env_variable": "TRIAL_STAFF_ROLE_ID",
       "default_value": "",
       "user_viewable": true,
@@ -860,7 +860,7 @@
     },
     {
       "name": "Moderator Role ID",
-      "description": "Optional bot setting (MODERATOR_ROLE_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (MODERATOR_ROLE_ID). See the notes beside it in .env.example.",
       "env_variable": "MODERATOR_ROLE_ID",
       "default_value": "",
       "user_viewable": true,
@@ -870,7 +870,7 @@
     },
     {
       "name": "Senior Moderator Role ID",
-      "description": "Optional bot setting (SENIOR_MODERATOR_ROLE_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (SENIOR_MODERATOR_ROLE_ID). See the notes beside it in .env.example.",
       "env_variable": "SENIOR_MODERATOR_ROLE_ID",
       "default_value": "",
       "user_viewable": true,
@@ -880,7 +880,7 @@
     },
     {
       "name": "Administrator Role ID",
-      "description": "Optional bot setting (ADMINISTRATOR_ROLE_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (ADMINISTRATOR_ROLE_ID). See the notes beside it in .env.example.",
       "env_variable": "ADMINISTRATOR_ROLE_ID",
       "default_value": "",
       "user_viewable": true,
@@ -890,7 +890,7 @@
     },
     {
       "name": "Head Administrator Role ID",
-      "description": "Optional bot setting (HEAD_ADMINISTRATOR_ROLE_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (HEAD_ADMINISTRATOR_ROLE_ID). See the notes beside it in .env.example.",
       "env_variable": "HEAD_ADMINISTRATOR_ROLE_ID",
       "default_value": "",
       "user_viewable": true,
@@ -900,7 +900,7 @@
     },
     {
       "name": "Owner Role ID",
-      "description": "Optional bot setting (OWNER_ROLE_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (OWNER_ROLE_ID). See the notes beside it in .env.example.",
       "env_variable": "OWNER_ROLE_ID",
       "default_value": "",
       "user_viewable": true,
@@ -910,7 +910,7 @@
     },
     {
       "name": "Staff Application Panel Channel ID",
-      "description": "Optional bot setting (STAFF_APPLICATION_PANEL_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (STAFF_APPLICATION_PANEL_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "STAFF_APPLICATION_PANEL_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -920,7 +920,7 @@
     },
     {
       "name": "Staff Application Review Channel ID",
-      "description": "Optional bot setting (STAFF_APPLICATION_REVIEW_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (STAFF_APPLICATION_REVIEW_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "STAFF_APPLICATION_REVIEW_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -930,7 +930,7 @@
     },
     {
       "name": "Staff Application Reviewer Role ID",
-      "description": "Optional bot setting (STAFF_APPLICATION_REVIEWER_ROLE_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (STAFF_APPLICATION_REVIEWER_ROLE_ID). See the notes beside it in .env.example.",
       "env_variable": "STAFF_APPLICATION_REVIEWER_ROLE_ID",
       "default_value": "",
       "user_viewable": true,
@@ -940,7 +940,7 @@
     },
     {
       "name": "Staff Application Pending Role ID",
-      "description": "Optional bot setting (STAFF_APPLICATION_PENDING_ROLE_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (STAFF_APPLICATION_PENDING_ROLE_ID). See the notes beside it in .env.example.",
       "env_variable": "STAFF_APPLICATION_PENDING_ROLE_ID",
       "default_value": "",
       "user_viewable": true,
@@ -950,7 +950,7 @@
     },
     {
       "name": "Staff Application Accepted Role ID",
-      "description": "Optional bot setting (STAFF_APPLICATION_ACCEPTED_ROLE_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (STAFF_APPLICATION_ACCEPTED_ROLE_ID). See the notes beside it in .env.example.",
       "env_variable": "STAFF_APPLICATION_ACCEPTED_ROLE_ID",
       "default_value": "",
       "user_viewable": true,
@@ -960,17 +960,17 @@
     },
     {
       "name": "Staff Application Cooldown Days",
-      "description": "Optional bot setting (STAFF_APPLICATION_COOLDOWN_DAYS). See .env.example in the repository.",
+      "description": "Optional bot setting (STAFF_APPLICATION_COOLDOWN_DAYS). See the notes beside it in .env.example.",
       "env_variable": "STAFF_APPLICATION_COOLDOWN_DAYS",
       "default_value": "7",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:0|max:365",
       "field_type": "text"
     },
     {
       "name": "Level Announcement Channel ID",
-      "description": "Optional bot setting (LEVEL_ANNOUNCEMENT_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (LEVEL_ANNOUNCEMENT_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "LEVEL_ANNOUNCEMENT_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -980,7 +980,7 @@
     },
     {
       "name": "Level Role Arrakis Wanderer ID",
-      "description": "Optional bot setting (LEVEL_ROLE_ARRAKIS_WANDERER_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (LEVEL_ROLE_ARRAKIS_WANDERER_ID). See the notes beside it in .env.example.",
       "env_variable": "LEVEL_ROLE_ARRAKIS_WANDERER_ID",
       "default_value": "",
       "user_viewable": true,
@@ -990,7 +990,7 @@
     },
     {
       "name": "Level Role Sietch Dweller ID",
-      "description": "Optional bot setting (LEVEL_ROLE_SIETCH_DWELLER_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (LEVEL_ROLE_SIETCH_DWELLER_ID). See the notes beside it in .env.example.",
       "env_variable": "LEVEL_ROLE_SIETCH_DWELLER_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1000,7 +1000,7 @@
     },
     {
       "name": "Level Role Desert Survivor ID",
-      "description": "Optional bot setting (LEVEL_ROLE_DESERT_SURVIVOR_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (LEVEL_ROLE_DESERT_SURVIVOR_ID). See the notes beside it in .env.example.",
       "env_variable": "LEVEL_ROLE_DESERT_SURVIVOR_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1010,7 +1010,7 @@
     },
     {
       "name": "Level Role Sand Warrior ID",
-      "description": "Optional bot setting (LEVEL_ROLE_SAND_WARRIOR_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (LEVEL_ROLE_SAND_WARRIOR_ID). See the notes beside it in .env.example.",
       "env_variable": "LEVEL_ROLE_SAND_WARRIOR_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1020,7 +1020,7 @@
     },
     {
       "name": "Level Role Spice Hunter ID",
-      "description": "Optional bot setting (LEVEL_ROLE_SPICE_HUNTER_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (LEVEL_ROLE_SPICE_HUNTER_ID). See the notes beside it in .env.example.",
       "env_variable": "LEVEL_ROLE_SPICE_HUNTER_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1030,7 +1030,7 @@
     },
     {
       "name": "Level Role Fremen Initiate ID",
-      "description": "Optional bot setting (LEVEL_ROLE_FREMEN_INITIATE_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (LEVEL_ROLE_FREMEN_INITIATE_ID). See the notes beside it in .env.example.",
       "env_variable": "LEVEL_ROLE_FREMEN_INITIATE_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1040,7 +1040,7 @@
     },
     {
       "name": "Level Role Desert Master ID",
-      "description": "Optional bot setting (LEVEL_ROLE_DESERT_MASTER_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (LEVEL_ROLE_DESERT_MASTER_ID). See the notes beside it in .env.example.",
       "env_variable": "LEVEL_ROLE_DESERT_MASTER_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1050,7 +1050,7 @@
     },
     {
       "name": "Level Role Chosen Of Arrakis ID",
-      "description": "Optional bot setting (LEVEL_ROLE_CHOSEN_OF_ARRAKIS_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (LEVEL_ROLE_CHOSEN_OF_ARRAKIS_ID). See the notes beside it in .env.example.",
       "env_variable": "LEVEL_ROLE_CHOSEN_OF_ARRAKIS_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1060,7 +1060,7 @@
     },
     {
       "name": "Role Pvp ID",
-      "description": "Optional bot setting (ROLE_PVP_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (ROLE_PVP_ID). See the notes beside it in .env.example.",
       "env_variable": "ROLE_PVP_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1070,7 +1070,7 @@
     },
     {
       "name": "Role Pve ID",
-      "description": "Optional bot setting (ROLE_PVE_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (ROLE_PVE_ID). See the notes beside it in .env.example.",
       "env_variable": "ROLE_PVE_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1080,7 +1080,7 @@
     },
     {
       "name": "Role Builder ID",
-      "description": "Optional bot setting (ROLE_BUILDER_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (ROLE_BUILDER_ID). See the notes beside it in .env.example.",
       "env_variable": "ROLE_BUILDER_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1090,7 +1090,7 @@
     },
     {
       "name": "Role Crafter ID",
-      "description": "Optional bot setting (ROLE_CRAFTER_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (ROLE_CRAFTER_ID). See the notes beside it in .env.example.",
       "env_variable": "ROLE_CRAFTER_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1100,7 +1100,7 @@
     },
     {
       "name": "Role Trader ID",
-      "description": "Optional bot setting (ROLE_TRADER_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (ROLE_TRADER_ID). See the notes beside it in .env.example.",
       "env_variable": "ROLE_TRADER_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1110,7 +1110,7 @@
     },
     {
       "name": "Role Explorer ID",
-      "description": "Optional bot setting (ROLE_EXPLORER_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (ROLE_EXPLORER_ID). See the notes beside it in .env.example.",
       "env_variable": "ROLE_EXPLORER_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1120,7 +1120,7 @@
     },
     {
       "name": "Role Endgame ID",
-      "description": "Optional bot setting (ROLE_ENDGAME_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (ROLE_ENDGAME_ID). See the notes beside it in .env.example.",
       "env_variable": "ROLE_ENDGAME_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1130,7 +1130,7 @@
     },
     {
       "name": "Role Atreides ID",
-      "description": "Optional bot setting (ROLE_ATREIDES_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (ROLE_ATREIDES_ID). See the notes beside it in .env.example.",
       "env_variable": "ROLE_ATREIDES_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1140,7 +1140,7 @@
     },
     {
       "name": "Role Harkonnen ID",
-      "description": "Optional bot setting (ROLE_HARKONNEN_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (ROLE_HARKONNEN_ID). See the notes beside it in .env.example.",
       "env_variable": "ROLE_HARKONNEN_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1150,7 +1150,7 @@
     },
     {
       "name": "Role Fremen ID",
-      "description": "Optional bot setting (ROLE_FREMEN_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (ROLE_FREMEN_ID). See the notes beside it in .env.example.",
       "env_variable": "ROLE_FREMEN_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1160,7 +1160,7 @@
     },
     {
       "name": "Role Neutral ID",
-      "description": "Optional bot setting (ROLE_NEUTRAL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (ROLE_NEUTRAL_ID). See the notes beside it in .env.example.",
       "env_variable": "ROLE_NEUTRAL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1170,7 +1170,7 @@
     },
     {
       "name": "Role Announcements ID",
-      "description": "Optional bot setting (ROLE_ANNOUNCEMENTS_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (ROLE_ANNOUNCEMENTS_ID). See the notes beside it in .env.example.",
       "env_variable": "ROLE_ANNOUNCEMENTS_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1180,7 +1180,7 @@
     },
     {
       "name": "Role Events ID",
-      "description": "Optional bot setting (ROLE_EVENTS_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (ROLE_EVENTS_ID). See the notes beside it in .env.example.",
       "env_variable": "ROLE_EVENTS_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1190,7 +1190,7 @@
     },
     {
       "name": "Role Pvp Alerts ID",
-      "description": "Optional bot setting (ROLE_PVP_ALERTS_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (ROLE_PVP_ALERTS_ID). See the notes beside it in .env.example.",
       "env_variable": "ROLE_PVP_ALERTS_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1200,7 +1200,7 @@
     },
     {
       "name": "Role Market Alerts ID",
-      "description": "Optional bot setting (ROLE_MARKET_ALERTS_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (ROLE_MARKET_ALERTS_ID). See the notes beside it in .env.example.",
       "env_variable": "ROLE_MARKET_ALERTS_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1210,7 +1210,7 @@
     },
     {
       "name": "Role Lfg Alerts ID",
-      "description": "Optional bot setting (ROLE_LFG_ALERTS_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (ROLE_LFG_ALERTS_ID). See the notes beside it in .env.example.",
       "env_variable": "ROLE_LFG_ALERTS_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1220,7 +1220,7 @@
     },
     {
       "name": "Server Name",
-      "description": "Optional bot setting (SERVER_NAME). See .env.example in the repository.",
+      "description": "Optional bot setting (SERVER_NAME). See the notes beside it in .env.example.",
       "env_variable": "SERVER_NAME",
       "default_value": "Arrakis Community Server",
       "user_viewable": true,
@@ -1230,7 +1230,7 @@
     },
     {
       "name": "Log Level",
-      "description": "Optional bot setting (LOG_LEVEL). See .env.example in the repository.",
+      "description": "Optional bot setting (LOG_LEVEL). See the notes beside it in .env.example.",
       "env_variable": "LOG_LEVEL",
       "default_value": "INFO",
       "user_viewable": true,
@@ -1250,12 +1250,12 @@
     },
     {
       "name": "Bot Translations",
-      "description": "Optional bot setting (BOT_TRANSLATIONS). See .env.example in the repository.",
+      "description": "Answer each member in their Discord language (13 languages; others get the server language, then English). false keeps English.",
       "env_variable": "BOT_TRANSLATIONS",
       "default_value": "true",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|string|in:true,false,1,0,yes,no,on,off",
       "field_type": "text"
     },
     {
@@ -1280,32 +1280,32 @@
     },
     {
       "name": "Version Announcement Interval Minutes",
-      "description": "Optional bot setting (VERSION_ANNOUNCEMENT_INTERVAL_MINUTES). See .env.example in the repository.",
+      "description": "Optional bot setting (VERSION_ANNOUNCEMENT_INTERVAL_MINUTES). See the notes beside it in .env.example.",
       "env_variable": "VERSION_ANNOUNCEMENT_INTERVAL_MINUTES",
       "default_value": "5",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "required|numeric|gt:0",
       "field_type": "text"
     },
     {
       "name": "Interaction Cooldown Ms",
-      "description": "Optional bot setting (INTERACTION_COOLDOWN_MS). See .env.example in the repository.",
+      "description": "Optional bot setting (INTERACTION_COOLDOWN_MS). See the notes beside it in .env.example.",
       "env_variable": "INTERACTION_COOLDOWN_MS",
       "default_value": "2000",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "required|numeric|gt:0",
       "field_type": "text"
     },
     {
       "name": "Rate Limit Max Entries",
-      "description": "Optional bot setting (RATE_LIMIT_MAX_ENTRIES). See .env.example in the repository.",
+      "description": "Optional bot setting (RATE_LIMIT_MAX_ENTRIES). See the notes beside it in .env.example.",
       "env_variable": "RATE_LIMIT_MAX_ENTRIES",
       "default_value": "10000",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:1",
       "field_type": "text"
     },
     {
@@ -1320,7 +1320,7 @@
     },
     {
       "name": "Chat Bridge Funcom ID",
-      "description": "Optional bot setting (CHAT_BRIDGE_FUNCOM_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (CHAT_BRIDGE_FUNCOM_ID). See the notes beside it in .env.example.",
       "env_variable": "CHAT_BRIDGE_FUNCOM_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1330,7 +1330,7 @@
     },
     {
       "name": "Chat Bridge Display Name",
-      "description": "Optional bot setting (CHAT_BRIDGE_DISPLAY_NAME). See .env.example in the repository.",
+      "description": "Optional bot setting (CHAT_BRIDGE_DISPLAY_NAME). See the notes beside it in .env.example.",
       "env_variable": "CHAT_BRIDGE_DISPLAY_NAME",
       "default_value": "",
       "user_viewable": true,
@@ -1350,7 +1350,7 @@
     },
     {
       "name": "Chat Bridge Webhooks",
-      "description": "Optional bot setting (CHAT_BRIDGE_WEBHOOKS). See .env.example in the repository.",
+      "description": "Relayed game chat shows under each player's name (\"Keane · Hagga Basin\") through one webhook per channel. On by default; needs Manage Webhooks in the bridge channel(s), else plain bot lines. Set off for plain bot lines.",
       "env_variable": "CHAT_BRIDGE_WEBHOOKS",
       "default_value": "",
       "user_viewable": true,
@@ -1360,7 +1360,7 @@
     },
     {
       "name": "Chat Bridge Cleanup",
-      "description": "Optional bot setting (CHAT_BRIDGE_CLEANUP). See .env.example in the repository.",
+      "description": "Once per bridge channel, removes the bot's old-style \"**[Hagga Basin] Player:**\" relay lines so only the new look remains (needs PostgreSQL; Manage Messages makes it faster). Member messages are never touched. Set off to skip it.",
       "env_variable": "CHAT_BRIDGE_CLEANUP",
       "default_value": "",
       "user_viewable": true,
@@ -1435,7 +1435,7 @@
       "default_value": "15",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:0|max:3600",
       "field_type": "text"
     },
     {
@@ -1445,7 +1445,7 @@
       "default_value": "6",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:1|max:60",
       "field_type": "text"
     },
     {
@@ -1455,7 +1455,7 @@
       "default_value": "400",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:80|max:2000",
       "field_type": "text"
     },
     {
@@ -1490,7 +1490,7 @@
     },
     {
       "name": "Rabbitmq Tls Servername",
-      "description": "Optional bot setting (RABBITMQ_TLS_SERVERNAME). See .env.example in the repository.",
+      "description": "Optional bot setting (RABBITMQ_TLS_SERVERNAME). See the notes beside it in .env.example.",
       "env_variable": "RABBITMQ_TLS_SERVERNAME",
       "default_value": "",
       "user_viewable": true,
@@ -1510,7 +1510,7 @@
     },
     {
       "name": "Voice Join Channel ID",
-      "description": "Optional bot setting (VOICE_JOIN_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (VOICE_JOIN_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "VOICE_JOIN_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1520,7 +1520,7 @@
     },
     {
       "name": "Voice Category ID",
-      "description": "Optional bot setting (VOICE_CATEGORY_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (VOICE_CATEGORY_ID). See the notes beside it in .env.example.",
       "env_variable": "VOICE_CATEGORY_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1530,7 +1530,7 @@
     },
     {
       "name": "Voice Panel Channel ID",
-      "description": "Optional bot setting (VOICE_PANEL_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (VOICE_PANEL_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "VOICE_PANEL_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1540,12 +1540,12 @@
     },
     {
       "name": "Voice Panel Public",
-      "description": "Optional bot setting (VOICE_PANEL_PUBLIC). See .env.example in the repository.",
+      "description": "Optional bot setting (VOICE_PANEL_PUBLIC). See the notes beside it in .env.example.",
       "env_variable": "VOICE_PANEL_PUBLIC",
       "default_value": "true",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|string|in:true,false,1,0,yes,no,on,off",
       "field_type": "text"
     },
     {
@@ -1560,7 +1560,7 @@
     },
     {
       "name": "Lavalink URL",
-      "description": "Optional bot setting (LAVALINK_URL). See .env.example in the repository.",
+      "description": "Optional bot setting (LAVALINK_URL). See the notes beside it in .env.example.",
       "env_variable": "LAVALINK_URL",
       "default_value": "",
       "user_viewable": true,
@@ -1570,7 +1570,7 @@
     },
     {
       "name": "Lavalink Password",
-      "description": "Optional bot setting (LAVALINK_PASSWORD). See .env.example in the repository.",
+      "description": "Optional bot setting (LAVALINK_PASSWORD). See the notes beside it in .env.example.",
       "env_variable": "LAVALINK_PASSWORD",
       "default_value": "",
       "user_viewable": true,
@@ -1580,7 +1580,7 @@
     },
     {
       "name": "Music Voice Channel ID",
-      "description": "Optional bot setting (MUSIC_VOICE_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (MUSIC_VOICE_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "MUSIC_VOICE_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1590,7 +1590,7 @@
     },
     {
       "name": "Music Request Channel ID",
-      "description": "Optional bot setting (MUSIC_REQUEST_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (MUSIC_REQUEST_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "MUSIC_REQUEST_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1600,7 +1600,7 @@
     },
     {
       "name": "Music Idle Playlist Url",
-      "description": "Optional bot setting (MUSIC_IDLE_PLAYLIST_URL). See .env.example in the repository.",
+      "description": "Optional bot setting (MUSIC_IDLE_PLAYLIST_URL). See the notes beside it in .env.example.",
       "env_variable": "MUSIC_IDLE_PLAYLIST_URL",
       "default_value": "https://open.spotify.com/album/1LwWQxFI1bS42McjRrQlRw",
       "user_viewable": true,
@@ -1610,7 +1610,7 @@
     },
     {
       "name": "Music Search Source",
-      "description": "Optional bot setting (MUSIC_SEARCH_SOURCE). See .env.example in the repository.",
+      "description": "Optional bot setting (MUSIC_SEARCH_SOURCE). See the notes beside it in .env.example.",
       "env_variable": "MUSIC_SEARCH_SOURCE",
       "default_value": "spsearch",
       "user_viewable": true,
@@ -1620,27 +1620,27 @@
     },
     {
       "name": "Music Volume",
-      "description": "Optional bot setting (MUSIC_VOLUME). See .env.example in the repository.",
+      "description": "Optional bot setting (MUSIC_VOLUME). See the notes beside it in .env.example.",
       "env_variable": "MUSIC_VOLUME",
       "default_value": "100",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:0|max:100",
       "field_type": "text"
     },
     {
       "name": "Music Max Queue",
-      "description": "Optional bot setting (MUSIC_MAX_QUEUE). See .env.example in the repository.",
+      "description": "Optional bot setting (MUSIC_MAX_QUEUE). See the notes beside it in .env.example.",
       "env_variable": "MUSIC_MAX_QUEUE",
       "default_value": "100",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:1|max:500",
       "field_type": "text"
     },
     {
       "name": "Honeypot Channel ID",
-      "description": "Optional bot setting (HONEYPOT_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (HONEYPOT_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "HONEYPOT_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1650,7 +1650,7 @@
     },
     {
       "name": "Honeypot Log Channel ID",
-      "description": "Optional bot setting (HONEYPOT_LOG_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional bot setting (HONEYPOT_LOG_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "HONEYPOT_LOG_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1660,7 +1660,7 @@
     },
     {
       "name": "Honeypot Action",
-      "description": "Optional bot setting (HONEYPOT_ACTION). See .env.example in the repository.",
+      "description": "Optional bot setting (HONEYPOT_ACTION). See the notes beside it in .env.example.",
       "env_variable": "HONEYPOT_ACTION",
       "default_value": "softban",
       "user_viewable": true,
@@ -1670,37 +1670,37 @@
     },
     {
       "name": "Honeypot Timeout Minutes",
-      "description": "Optional bot setting (HONEYPOT_TIMEOUT_MINUTES). See .env.example in the repository.",
+      "description": "Optional bot setting (HONEYPOT_TIMEOUT_MINUTES). See the notes beside it in .env.example.",
       "env_variable": "HONEYPOT_TIMEOUT_MINUTES",
       "default_value": "1440",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:1|max:40320",
       "field_type": "text"
     },
     {
       "name": "Honeypot Delete Minutes",
-      "description": "Optional bot setting (HONEYPOT_DELETE_MINUTES). See .env.example in the repository.",
+      "description": "Minutes of their messages Discord deletes on softban/ban (0-10080, 0 keeps them).",
       "env_variable": "HONEYPOT_DELETE_MINUTES",
       "default_value": "60",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:0|max:10080",
       "field_type": "text"
     },
     {
       "name": "Honeypot Dm",
-      "description": "Optional bot setting (HONEYPOT_DM). See .env.example in the repository.",
+      "description": "DM the caught member what happened and how to secure their account.",
       "env_variable": "HONEYPOT_DM",
       "default_value": "true",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|string|in:true,false,1,0,yes,no,on,off",
       "field_type": "text"
     },
     {
       "name": "Honeypot Reinvite Url",
-      "description": "Optional bot setting (HONEYPOT_REINVITE_URL). See .env.example in the repository.",
+      "description": "Optional invite link added to kick DMs so recovered members can rejoin.",
       "env_variable": "HONEYPOT_REINVITE_URL",
       "default_value": "",
       "user_viewable": true,
@@ -1710,22 +1710,22 @@
     },
     {
       "name": "Honeypot Timeout First",
-      "description": "Optional bot setting (HONEYPOT_TIMEOUT_FIRST). See .env.example in the repository.",
+      "description": "Time them out for an hour before a softban/ban; the timeout stays if they rejoin.",
       "env_variable": "HONEYPOT_TIMEOUT_FIRST",
       "default_value": "false",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|string|in:true,false,1,0,yes,no,on,off",
       "field_type": "text"
     },
     {
       "name": "Honeypot Forward Message",
-      "description": "Optional bot setting (HONEYPOT_FORWARD_MESSAGE). See .env.example in the repository.",
+      "description": "Forward what they posted to the log channel (needs Read Message History in the trap).",
       "env_variable": "HONEYPOT_FORWARD_MESSAGE",
       "default_value": "false",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|string|in:true,false,1,0,yes,no,on,off",
       "field_type": "text"
     },
     {
@@ -1785,7 +1785,7 @@
       "default_value": "",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:1|max:50",
       "field_type": "text"
     },
     {
@@ -1845,7 +1845,7 @@
       "default_value": "",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string|regex:/^([01][0-9]|2[0-3]):[0-5][0-9]-([01][0-9]|2[0-3]):[0-5][0-9]$/",
+      "rules": "nullable|string|regex:/^(?!2[4-9])[0-2][0-9]:[0-5][0-9]-(?!2[4-9])[0-2][0-9]:[0-5][0-9]$/",
       "field_type": "text"
     },
     {
@@ -2000,7 +2000,7 @@
     },
     {
       "name": "Suggestions Forum Channel ID",
-      "description": "Optional bot setting (SUGGESTIONS_FORUM_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Forum channel to manage. Leave empty to turn the assistant off. Requires DATABASE_URL. See guides/suggestions.md.",
       "env_variable": "SUGGESTIONS_FORUM_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -2010,47 +2010,47 @@
     },
     {
       "name": "Suggestions Auto Tag",
-      "description": "Optional bot setting (SUGGESTIONS_AUTO_TAG). See .env.example in the repository.",
+      "description": "Add category and Under Review tags to new posts that have none.",
       "env_variable": "SUGGESTIONS_AUTO_TAG",
       "default_value": "true",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|string|in:true,false",
       "field_type": "text"
     },
     {
       "name": "Suggestions Status Panel",
-      "description": "Optional bot setting (SUGGESTIONS_STATUS_PANEL). See .env.example in the repository.",
+      "description": "Post the assistant reply with staff status buttons under each new post.",
       "env_variable": "SUGGESTIONS_STATUS_PANEL",
       "default_value": "true",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|string|in:true,false",
       "field_type": "text"
     },
     {
       "name": "Suggestions Notify Author",
-      "description": "Optional bot setting (SUGGESTIONS_NOTIFY_AUTHOR). See .env.example in the repository.",
+      "description": "Mention the suggester when staff change the status.",
       "env_variable": "SUGGESTIONS_NOTIFY_AUTHOR",
       "default_value": "true",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|string|in:true,false",
       "field_type": "text"
     },
     {
       "name": "Suggestions Create Tags",
-      "description": "Optional bot setting (SUGGESTIONS_CREATE_TAGS). See .env.example in the repository.",
+      "description": "Create missing status tags (Planned, In Progress, Back Burner, Not Doing, Implemented) at startup.",
       "env_variable": "SUGGESTIONS_CREATE_TAGS",
       "default_value": "true",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|string|in:true,false",
       "field_type": "text"
     },
     {
       "name": "Suggestions Duplicate Threshold",
-      "description": "Optional bot setting (SUGGESTIONS_DUPLICATE_THRESHOLD). See .env.example in the repository.",
+      "description": "How alike two posts must be (0.1 to 0.95) to be listed as possibly related.",
       "env_variable": "SUGGESTIONS_DUPLICATE_THRESHOLD",
       "default_value": "0.35",
       "user_viewable": true,
@@ -2060,47 +2060,47 @@
     },
     {
       "name": "Suggestions Auto Summary Messages",
-      "description": "Optional bot setting (SUGGESTIONS_AUTO_SUMMARY_MESSAGES). See .env.example in the repository.",
+      "description": "Post a discussion summary every N replies. 0 turns automatic summaries off.",
       "env_variable": "SUGGESTIONS_AUTO_SUMMARY_MESSAGES",
       "default_value": "50",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:0|max:1000",
       "field_type": "text"
     },
     {
       "name": "Suggestions Backfill Limit",
-      "description": "Optional bot setting (SUGGESTIONS_BACKFILL_LIMIT). See .env.example in the repository.",
+      "description": "Most older posts read into the similarity index at startup (0 to 5000).",
       "env_variable": "SUGGESTIONS_BACKFILL_LIMIT",
       "default_value": "500",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:0|max:5000",
       "field_type": "text"
     },
     {
       "name": "Suggestions Catchup",
-      "description": "Optional bot setting (SUGGESTIONS_CATCHUP). See .env.example in the repository.",
+      "description": "Once at startup, add tags and the assistant panel to older posts that have none. Nobody is pinged.",
       "env_variable": "SUGGESTIONS_CATCHUP",
       "default_value": "true",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|string|in:true,false",
       "field_type": "text"
     },
     {
       "name": "Suggestions Lock Added",
-      "description": "Optional bot setting (SUGGESTIONS_LOCK_ADDED). See .env.example in the repository.",
+      "description": "Lock and close a post once its suggestion is Added (with a note saying why). At startup, older Added posts are locked once too.",
       "env_variable": "SUGGESTIONS_LOCK_ADDED",
       "default_value": "true",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|string|in:true,false",
       "field_type": "text"
     },
     {
       "name": "Suggestions Staff Channel ID",
-      "description": "Optional bot setting (SUGGESTIONS_STAFF_CHANNEL_ID). See .env.example in the repository.",
+      "description": "Optional private staff channel: the bot posts one panel per suggestion there, with status buttons that change the post without opening it.",
       "env_variable": "SUGGESTIONS_STAFF_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -2115,7 +2115,7 @@
       "default_value": "true",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|string|in:true,false",
       "field_type": "text"
     },
     {
@@ -2140,17 +2140,17 @@
     },
     {
       "name": "Suggestions Github Interval Minutes",
-      "description": "Optional bot setting (SUGGESTIONS_GITHUB_INTERVAL_MINUTES). See .env.example in the repository.",
+      "description": "Minutes between GitHub checks (5 to 1440).",
       "env_variable": "SUGGESTIONS_GITHUB_INTERVAL_MINUTES",
       "default_value": "15",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:5|max:1440",
       "field_type": "text"
     },
     {
       "name": "Suggestions Autopilot Threshold",
-      "description": "Optional bot setting (SUGGESTIONS_AUTOPILOT_THRESHOLD). See .env.example in the repository.",
+      "description": "How alike GitHub work and a suggestion must be (0.1 to 0.95) before the autopilot moves it.",
       "env_variable": "SUGGESTIONS_AUTOPILOT_THRESHOLD",
       "default_value": "0.3",
       "user_viewable": true,
@@ -2160,17 +2160,17 @@
     },
     {
       "name": "Chatbot Enabled",
-      "description": "Optional bot setting (CHATBOT_ENABLED). See .env.example in the repository.",
+      "description": "Homemade chatbot: mention the bot, reply to its answers, or use /chat ask. It learns from chat and answers questions by itself. Runs inside the bot with no outside AI. Learning, taught answers and its mood need DATABASE_URL. See guides/chatbot.md.",
       "env_variable": "CHATBOT_ENABLED",
       "default_value": "true",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|string|in:true,false",
       "field_type": "text"
     },
     {
       "name": "Chatbot Access",
-      "description": "Optional bot setting (CHATBOT_ACCESS). See .env.example in the repository.",
+      "description": "Who can talk to it by mention or /chat ask: everyone, staff (owner, Manage Server, staff roles) or roles (staff plus CHATBOT_ROLE_IDS).",
       "env_variable": "CHATBOT_ACCESS",
       "default_value": "everyone",
       "user_viewable": true,
@@ -2180,7 +2180,7 @@
     },
     {
       "name": "Chatbot Role Ids",
-      "description": "Optional bot setting (CHATBOT_ROLE_IDS). See .env.example in the repository.",
+      "description": "Comma-separated role IDs allowed when CHATBOT_ACCESS=roles.",
       "env_variable": "CHATBOT_ROLE_IDS",
       "default_value": "",
       "user_viewable": true,
@@ -2190,7 +2190,7 @@
     },
     {
       "name": "Chatbot Channel Ids",
-      "description": "Optional bot setting (CHATBOT_CHANNEL_IDS). See .env.example in the repository.",
+      "description": "Comma-separated channel IDs where mentions are answered. Empty means every channel the bot can read. /chat ask works anywhere.",
       "env_variable": "CHATBOT_CHANNEL_IDS",
       "default_value": "",
       "user_viewable": true,
@@ -2200,27 +2200,27 @@
     },
     {
       "name": "Chatbot Cooldown Seconds",
-      "description": "Optional bot setting (CHATBOT_COOLDOWN_SECONDS). See .env.example in the repository.",
+      "description": "Seconds each member waits between answers (0 to 600).",
       "env_variable": "CHATBOT_COOLDOWN_SECONDS",
       "default_value": "3",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:0|max:600",
       "field_type": "text"
     },
     {
       "name": "Chatbot Learn",
-      "description": "Optional bot setting (CHATBOT_LEARN). See .env.example in the repository.",
+      "description": "Learn questions and the answers members give them. Only public channels (that @everyone can see) unless CHATBOT_LEARN_CHANNEL_IDS is set.",
       "env_variable": "CHATBOT_LEARN",
       "default_value": "true",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|string|in:true,false",
       "field_type": "text"
     },
     {
       "name": "Chatbot Learn Channel Ids",
-      "description": "Optional bot setting (CHATBOT_LEARN_CHANNEL_IDS). See .env.example in the repository.",
+      "description": "Optional bot setting (CHATBOT_LEARN_CHANNEL_IDS). See the notes beside it in .env.example.",
       "env_variable": "CHATBOT_LEARN_CHANNEL_IDS",
       "default_value": "",
       "user_viewable": true,
@@ -2230,27 +2230,27 @@
     },
     {
       "name": "Chatbot Learn Limit",
-      "description": "Optional bot setting (CHATBOT_LEARN_LIMIT). See .env.example in the repository.",
+      "description": "Most learned answers kept (100 to 50000); the least used and oldest go first.",
       "env_variable": "CHATBOT_LEARN_LIMIT",
       "default_value": "5000",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:100|max:50000",
       "field_type": "text"
     },
     {
       "name": "Chatbot Auto Reply",
-      "description": "Optional bot setting (CHATBOT_AUTO_REPLY). See .env.example in the repository.",
+      "description": "Optional bot setting (CHATBOT_AUTO_REPLY). See the notes beside it in .env.example.",
       "env_variable": "CHATBOT_AUTO_REPLY",
       "default_value": "true",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|string|in:true,false",
       "field_type": "text"
     },
     {
       "name": "Chatbot Auto Channel Ids",
-      "description": "Optional bot setting (CHATBOT_AUTO_CHANNEL_IDS). See .env.example in the repository.",
+      "description": "Optional bot setting (CHATBOT_AUTO_CHANNEL_IDS). See the notes beside it in .env.example.",
       "env_variable": "CHATBOT_AUTO_CHANNEL_IDS",
       "default_value": "",
       "user_viewable": true,
@@ -2260,7 +2260,7 @@
     },
     {
       "name": "Chatbot Auto Confidence",
-      "description": "Optional bot setting (CHATBOT_AUTO_CONFIDENCE). See .env.example in the repository.",
+      "description": "How sure it must be (0.2 to 1) before answering unasked. Higher means quieter.",
       "env_variable": "CHATBOT_AUTO_CONFIDENCE",
       "default_value": "0.5",
       "user_viewable": true,
@@ -2270,37 +2270,37 @@
     },
     {
       "name": "Chatbot Auto Delay Seconds",
-      "description": "Optional bot setting (CHATBOT_AUTO_DELAY_SECONDS). See .env.example in the repository.",
+      "description": "Seconds it waits so a member can answer first (0 to 300). Anyone else replying cancels its answer.",
       "env_variable": "CHATBOT_AUTO_DELAY_SECONDS",
       "default_value": "15",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:0|max:300",
       "field_type": "text"
     },
     {
       "name": "Chatbot Auto Cooldown Seconds",
-      "description": "Optional bot setting (CHATBOT_AUTO_COOLDOWN_SECONDS). See .env.example in the repository.",
+      "description": "Seconds between two unasked answers in the same channel (0 to 3600).",
       "env_variable": "CHATBOT_AUTO_COOLDOWN_SECONDS",
       "default_value": "60",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:0|max:3600",
       "field_type": "text"
     },
     {
       "name": "Chatbot Web",
-      "description": "Optional bot setting (CHATBOT_WEB). See .env.example in the repository.",
+      "description": "Look things up online when it doesn't know: the Dune: Awakening wiki first, then the lore wiki, DuckDuckGo instant answers, then Wikipedia. Free, no API key, read-only. It only sends a search phrase to these fixed sites and never opens links members post.",
       "env_variable": "CHATBOT_WEB",
       "default_value": "true",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|string|in:true,false",
       "field_type": "text"
     },
     {
       "name": "Chatbot Game Wiki Url",
-      "description": "Optional bot setting (CHATBOT_GAME_WIKI_URL). See .env.example in the repository.",
+      "description": "The Dune: Awakening game wiki, searched first so game questions get game answers (https only), or none to skip it.",
       "env_variable": "CHATBOT_GAME_WIKI_URL",
       "default_value": "https://awakening.wiki",
       "user_viewable": true,
@@ -2310,7 +2310,7 @@
     },
     {
       "name": "Chatbot Web Wiki Url",
-      "description": "Optional bot setting (CHATBOT_WEB_WIKI_URL). See .env.example in the repository.",
+      "description": "Dune lore wiki searched after the game wiki (https only), or none to skip it.",
       "env_variable": "CHATBOT_WEB_WIKI_URL",
       "default_value": "https://dune.fandom.com",
       "user_viewable": true,
@@ -2320,37 +2320,37 @@
     },
     {
       "name": "Chatbot Web Per Minute",
-      "description": "Optional bot setting (CHATBOT_WEB_PER_MINUTE). See .env.example in the repository.",
+      "description": "Most web lookups per minute for the whole bot (1 to 120).",
       "env_variable": "CHATBOT_WEB_PER_MINUTE",
       "default_value": "20",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:1|max:120",
       "field_type": "text"
     },
     {
       "name": "Chatbot Web Auto",
-      "description": "Optional bot setting (CHATBOT_WEB_AUTO). See .env.example in the repository.",
+      "description": "Also look things up online for unasked answers. Off by default so it only searches when someone talks to it.",
       "env_variable": "CHATBOT_WEB_AUTO",
       "default_value": "false",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|string|in:true,false",
       "field_type": "text"
     },
     {
       "name": "Chatbot Ai",
-      "description": "Optional bot setting (CHATBOT_AI). See .env.example in the repository.",
+      "description": "The chatbot's own AI model, run inside the bot on the CPU (llama.cpp). No outside AI service and no API key. Off by default. When on, the bot downloads the model once from Hugging Face (checked against its SHA-256) and falls back to its rule-based answers if the model can't load or is too slow.",
       "env_variable": "CHATBOT_AI",
       "default_value": "false",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|string|in:true,false,1,0,yes,no,on,off",
       "field_type": "text"
     },
     {
       "name": "Chatbot Ai Model",
-      "description": "Optional bot setting (CHATBOT_AI_MODEL). See .env.example in the repository.",
+      "description": "small (Llama 3.2 3B, about 2 GB: give the server 8 GB of memory) or large (Qwen 2.5 7B, about 4.7 GB: give it 12 GB), or a Hugging Face GGUF model such as hf:owner/repo/model-Q4_K_M.gguf or hf:owner/repo:Q4_K_M. A wrong AI setting only turns the AI model off (with a warning); it never stops the bot.",
       "env_variable": "CHATBOT_AI_MODEL",
       "default_value": "small",
       "user_viewable": true,
@@ -2360,7 +2360,7 @@
     },
     {
       "name": "Chatbot Ai Model Sha256",
-      "description": "Optional bot setting (CHATBOT_AI_MODEL_SHA256). See .env.example in the repository.",
+      "description": "SHA-256 a custom model download must match. The small and large presets already have theirs.",
       "env_variable": "CHATBOT_AI_MODEL_SHA256",
       "default_value": "",
       "user_viewable": true,
@@ -2370,7 +2370,7 @@
     },
     {
       "name": "Chatbot Ai Model Dir",
-      "description": "Optional bot setting (CHATBOT_AI_MODEL_DIR). See .env.example in the repository.",
+      "description": "Folder the model file is kept in (relative to the bot's folder).",
       "env_variable": "CHATBOT_AI_MODEL_DIR",
       "default_value": "models",
       "user_viewable": true,
@@ -2380,7 +2380,7 @@
     },
     {
       "name": "Chatbot Ai Threads",
-      "description": "Optional bot setting (CHATBOT_AI_THREADS). See .env.example in the repository.",
+      "description": "CPU threads the model may use (1 to 64), or auto (default): one less than the cores the server may use, at most 8. A number above the server's CPU limit (Pterodactyl \"CPU limit 200%\" = 2 cores) is lowered to it.",
       "env_variable": "CHATBOT_AI_THREADS",
       "default_value": "auto",
       "user_viewable": true,
@@ -2390,57 +2390,57 @@
     },
     {
       "name": "Chatbot Ai Context",
-      "description": "Optional bot setting (CHATBOT_AI_CONTEXT). See .env.example in the repository.",
+      "description": "Optional bot setting (CHATBOT_AI_CONTEXT). See the notes beside it in .env.example.",
       "env_variable": "CHATBOT_AI_CONTEXT",
       "default_value": "4096",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:1024|max:32768",
       "field_type": "text"
     },
     {
       "name": "Chatbot Ai Max Tokens",
-      "description": "Optional bot setting (CHATBOT_AI_MAX_TOKENS). See .env.example in the repository.",
+      "description": "Optional bot setting (CHATBOT_AI_MAX_TOKENS). See the notes beside it in .env.example.",
       "env_variable": "CHATBOT_AI_MAX_TOKENS",
       "default_value": "220",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:32|max:1024",
       "field_type": "text"
     },
     {
       "name": "Chatbot Ai Timeout Seconds",
-      "description": "Optional bot setting (CHATBOT_AI_TIMEOUT_SECONDS). See .env.example in the repository.",
+      "description": "Seconds before a slow answer is dropped for the rule-based one (5 to 600).",
       "env_variable": "CHATBOT_AI_TIMEOUT_SECONDS",
       "default_value": "60",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:5|max:600",
       "field_type": "text"
     },
     {
       "name": "Ticket Assistant",
-      "description": "Optional bot setting (TICKET_ASSISTANT). See .env.example in the repository.",
+      "description": "AI ticket helper: answers the member first in a new ticket, using the chatbot's FAQ, taught answers, command list, web lookups and (when CHATBOT_AI is on) its AI model. When it can't help, the member asks for a person or presses Talk to staff, or staff reply or claim the ticket, it pings staff once, marks the ticket as waiting for staff and stops answering in that ticket. Off by default. Without CHATBOT_AI it only answers from strong FAQ or taught matches.",
       "env_variable": "TICKET_ASSISTANT",
       "default_value": "false",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|string|in:true,false,1,0,yes,no,on,off",
       "field_type": "text"
     },
     {
       "name": "Ticket Assistant Max Replies",
-      "description": "Optional bot setting (TICKET_ASSISTANT_MAX_REPLIES). See .env.example in the repository.",
+      "description": "Most answers it gives in one ticket before it hands the ticket to staff (1 to 20).",
       "env_variable": "TICKET_ASSISTANT_MAX_REPLIES",
       "default_value": "4",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string",
+      "rules": "nullable|integer|min:1|max:20",
       "field_type": "text"
     },
     {
       "name": "Ticket Assistant Staff Role Ids",
-      "description": "Optional bot setting (TICKET_ASSISTANT_STAFF_ROLE_IDS). See .env.example in the repository.",
+      "description": "Roles pinged on a hand-off, comma-separated. Empty pings every configured staff role.",
       "env_variable": "TICKET_ASSISTANT_STAFF_ROLE_IDS",
       "default_value": "",
       "user_viewable": true,
@@ -2450,7 +2450,7 @@
     },
     {
       "name": "Ticket Assistant Skip Categories",
-      "description": "Optional bot setting (TICKET_ASSISTANT_SKIP_CATEGORIES). See .env.example in the repository.",
+      "description": "Ticket types that go straight to staff without the helper (account-linking, technical-support, player-report, guild-community, gameplay-server, general-other), comma-separated, or none.",
       "env_variable": "TICKET_ASSISTANT_SKIP_CATEGORIES",
       "default_value": "player-report",
       "user_viewable": true,
