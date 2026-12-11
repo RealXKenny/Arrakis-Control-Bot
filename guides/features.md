@@ -123,6 +123,22 @@ The guide scout keeps the forums growing. Every `GUIDE_SCOUT_HOURS` (default 6) 
 
 The scout only ever reads the guide site built into the bot, never a link someone posts. `GUIDE_SCOUT=off` turns it off and keeps the written guides.
 
+## Dune patch notes
+
+Set `DUNE_UPDATES_CHANNEL_ID` and the bot posts Funcom's patch notes for every new Dune: Awakening update there, in full, one thread per update named for it (such as "1.5.20.0 Patch Notes"):
+
+- In a **forum** channel each update is its own forum post, the way the guide forums work, tagged **Patch notes** or **Test client**. The bot creates those two tags when it has Manage Channels.
+- In a **text or announcement** channel the bot posts the update's name with a link to Funcom's article, then starts a thread on that message holding the full notes.
+
+The notes come from Funcom's own site, duneawakening.com: its articles tagged Patch Notes, read through the site's standard WordPress API every `PATCH_NOTES_CHECK_MINUTES` (5 to 1440, default 30; the first check is a minute after the bot starts). Headings, lists, bold text and links carry over; pictures and embedded video are left out, and long notes are split over several messages. The last message says when Funcom posted them and links to the article. The bot only ever reads that site.
+
+- **First start:** the bot posts only Funcom's newest patch notes and marks the older ones as seen, so the channel isn't flooded with the game's whole history.
+- **Each update once:** every article the bot has seen is remembered in PostgreSQL, so a restart never posts one twice, and a thread a moderator deletes is not posted again. After a long outage the backlog is posted oldest first, at most three per check.
+- **Hotfixes:** Funcom adds hotfixes to the same article, so when an article changes the bot edits its thread in place and adds one short "Funcom updated these patch notes" line naming the new sections (such as **1.6.0.2 Hotfix**).
+- **Public Test Client** notes are posted too; `PATCH_NOTES_TEST_CLIENT=off` leaves them out.
+
+Needs `DATABASE_URL`. The bot needs View Channel, Send Messages and Send Messages in Threads, plus Create Posts in a forum or Create Public Threads in a text channel.
+
 ## Dune: Awakening quick reference
 
 `/dune topic:` shows the bot's built-in Dune: Awakening facts, the same ones the chatbot and the in-game **Arrakis** AI use: vehicles, regions, the Coriolis storm, sandworms, spice, water and stillsuits, heat, shields, Solari, factions, the Landsraad and the five disciplines. Start typing to pick a topic, or type a few words and the closest topic is shown. The answer is public unless `private` is set. The facts are in English, like the chatbot's answers; the rest of the reply follows the member's language.

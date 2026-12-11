@@ -579,6 +579,36 @@
       "field_type": "text"
     },
     {
+      "name": "Dune Updates Channel ID",
+      "description": "Optional bot setting (DUNE_UPDATES_CHANNEL_ID). See .env.example in the repository.",
+      "env_variable": "DUNE_UPDATES_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Patch Notes Check Minutes",
+      "description": "Optional bot setting (PATCH_NOTES_CHECK_MINUTES). See .env.example in the repository.",
+      "env_variable": "PATCH_NOTES_CHECK_MINUTES",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Patch Notes Test Client",
+      "description": "Optional bot setting (PATCH_NOTES_TEST_CLIENT). See .env.example in the repository.",
+      "env_variable": "PATCH_NOTES_TEST_CLIENT",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Welcome Channel ID",
       "description": "Optional bot setting (WELCOME_CHANNEL_ID). See .env.example in the repository.",
       "env_variable": "WELCOME_CHANNEL_ID",

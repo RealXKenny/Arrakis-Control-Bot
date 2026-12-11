@@ -32,6 +32,10 @@ import type { GuidesConfig } from "../infrastructure/config/guides";
 import { GuidePostRepository } from "../infrastructure/database/guides/GuidePostRepository";
 import { GuideForumService } from "../modules/community/guides/GuideForumService";
 import { GuideScout } from "../modules/community/guides/GuideScout";
+import type { PatchNotesConfig } from "../infrastructure/config/patchNotes";
+import { PatchNotesRepository } from "../infrastructure/database/patch-notes/PatchNotesRepository";
+import { FuncomPatchNotesClient } from "../infrastructure/http/funcom/FuncomPatchNotesClient";
+import { PatchNotesService } from "../modules/updates/patch-notes/PatchNotesService";
 import { ChatPlayerNames } from "../modules/chat/ChatPlayerNames";
 import { VoiceRepository } from "../infrastructure/database/voice/VoiceRepository";
 import { VoiceService } from "../modules/voice/VoiceService";
@@ -106,6 +110,7 @@ interface BotConfig {
   ticketAssistant?: TicketAssistantConfig;
   gameChatAi?: GameChatAiConfig;
   guides?: GuidesConfig;
+  patchNotes?: PatchNotesConfig;
   logLevel?: string;
   duneConsoleApiKey: string;
   duneConsoleTimeoutMs?: number;
@@ -260,6 +265,7 @@ function createBotApplication(config: BotConfig) {
       await client.chatAvatars?.initialize();
       await client.chatCleanup?.initialize();
       await client.guideForums?.initialize();
+      await client.patchNotes?.initialize();
       await client.dashboardReminders?.initialize();
       await client.memberLanguages?.initialize();
       await client.messageArchive?.initialize();
@@ -324,6 +330,7 @@ function createBotApplication(config: BotConfig) {
     client.reminders?.stop();
     client.giveaways?.stop();
     client.guideForums?.stop();
+    client.patchNotes?.stop();
     client.dashboardReminders?.stop();
     await cleanupResources(
       [
@@ -536,6 +543,15 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     client.guideForums = new GuideForumService(client, config.guides, guideStorage, guideLog);
     // The scout writes full guides with the chatbot's AI model when CHATBOT_AI is on.
     if (config.guides.scout) client.guideForums.attach(new GuideScout(config.guides.scout, guideStorage, client.guideForums, guideLog, chatbotUserAgent, client.chatbot ? chatbotModel : undefined));
+  }
+  const patchNotesLogger = createLogger("PATCH NOTES", config.logLevel);
+  if (config.patchNotes && !client.tickets) patchNotesLogger.warn("DUNE_UPDATES_CHANNEL_ID is set, but the patch notes need DATABASE_URL to remember what they posted, so they are off.");
+  if (config.patchNotes && client.tickets) {
+    client.patchNotes = new PatchNotesService(client, config.patchNotes, new PatchNotesRepository(client.tickets.pool), new FuncomPatchNotesClient(chatbotUserAgent), {
+      info: (message: string) => patchNotesLogger.info(message),
+      warn: (message: string) => patchNotesLogger.warn(message),
+      error: (message: string, error?: unknown) => patchNotesLogger.error(message, error),
+    });
   }
   const ticketAssistantLogger = createLogger("TICKETS", config.logLevel);
   if (config.ticketAssistant && !client.tickets) ticketAssistantLogger.warn("TICKET_ASSISTANT is on, but tickets need DATABASE_URL, so the ticket helper is off.");

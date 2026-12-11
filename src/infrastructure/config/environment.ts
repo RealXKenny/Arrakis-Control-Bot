@@ -11,6 +11,7 @@ import { loadChatbotConfig, type ChatbotConfig } from "./chatbot";
 import { loadTicketAssistantConfig, type TicketAssistantConfig } from "./ticketAssistant";
 import { loadGameChatAiConfig, type GameChatAiConfig } from "./gameChatAi";
 import { loadGuidesConfig, type GuidesConfig } from "./guides";
+import { loadPatchNotesConfig, type PatchNotesConfig } from "./patchNotes";
 import { DashboardChangelogClient } from "../http/dashboard/DashboardChangelogClient";
 
 dotenv.config({
@@ -35,6 +36,8 @@ interface EnvironmentConfig {
   gameChatAi?: GameChatAiConfig;
   /** Game guide forums and the guide scout. */
   guides?: GuidesConfig;
+  /** Funcom's Dune: Awakening patch notes in the Dune updates channel. */
+  patchNotes?: PatchNotesConfig;
   /** Read-only token for the suggestion autopilot. Never logged. */
   suggestionsGitHubToken?: string;
   discordToken: string;
@@ -233,6 +236,7 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
     ticketAssistant: loadTicketAssistantConfig(process.env),
     gameChatAi: loadGameChatAiConfig(process.env),
     guides: loadGuidesConfig(process.env),
+    patchNotes: loadPatchNotesConfig(process.env),
     suggestionsGitHubToken: process.env.SUGGESTIONS_GITHUB_TOKEN?.trim() || undefined,
     discordToken,
     clientId: process.env.CLIENT_ID,
