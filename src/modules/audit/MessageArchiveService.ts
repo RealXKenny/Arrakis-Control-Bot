@@ -62,7 +62,7 @@ class MessageArchiveService {
     const before = snapshot(oldMessage, complete);
     // Dev note: The archives remember every "tiny typo" that somehow changed three paragraphs.
     const archivedBefore = await this.repository.recordEdit(before, after);
-    if (!archivedBefore) return;
+    if (!archivedBefore || isAutomatedAuthor(after)) return;
 
     await this.auditLogger.sendTo(this.auditLogger.activityChannelId, "Message edited", [
       ...messageContext(after),
@@ -76,6 +76,7 @@ class MessageArchiveService {
   public async deleted(message: Message | PartialMessage): Promise<void> {
     if (!message.guildId) return;
     const archived = await this.repository.markDeleted(snapshot(message));
+    if (isAutomatedAuthor(archived)) return;
     await this.auditLogger.sendTo(this.auditLogger.activityChannelId, "Message deleted", [
       ...messageContext(archived),
       `**Content:**\n${displayContent(archived.content)}`,
@@ -85,7 +86,8 @@ class MessageArchiveService {
   }
 
   public async bulkDeleted(messages: ReadonlyMap<Snowflake, Message | PartialMessage>): Promise<void> {
-    const archived = await Promise.all([...messages.values()].filter((message) => Boolean(message.guildId)).map((message) => this.repository.markDeleted(snapshot(message))));
+    const recovered = await Promise.all([...messages.values()].filter((message) => Boolean(message.guildId)).map((message) => this.repository.markDeleted(snapshot(message))));
+    const archived = recovered.filter((message) => !isAutomatedAuthor(message));
     if (archived.length === 0) return;
     const first = archived[0];
     const samples = archived.slice(0, 8).map((message) => `• ${message.messageId} · ${safe(message.authorTag)}: ${safe(truncateDiscordText(message.content || "[No text content]", 180)).replace(/\n/g, " ")}`);
@@ -116,6 +118,11 @@ function snapshot(message: Message | PartialMessage, fallback?: Message | Partia
     createdAt: source.createdAt,
     editedAt: source.editedAt,
   };
+}
+
+/** Bot and webhook messages are still archived, but their edits and deletions stay out of the activity log. */
+function isAutomatedAuthor(message: Pick<MessageArchiveInput, "isBot" | "webhookId">): boolean {
+  return message.isBot || Boolean(message.webhookId);
 }
 
 function metadata(message: Message | PartialMessage, fallback?: Message | PartialMessage): ArchivedMessageMetadata {
