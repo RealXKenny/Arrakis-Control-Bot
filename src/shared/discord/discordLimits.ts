@@ -2,6 +2,7 @@ const DISCORD_LIMITS = {
   messageContent: 2_000,
   componentDisplayableText: 4_000,
   componentCount: 40,
+  nickname: 32,
   defaultAttachmentBytes: 10 * 1024 * 1024,
   requestBytes: 25 * 1024 * 1024,
 } as const;
