@@ -9,6 +9,14 @@ All notable changes to Arrakis Control Bot are documented here.
 - Staff role check against the dashboard. When `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` are set, the bot reads the dashboard's staff tiers once at start and logs a warning for each staff role that gives no dashboard access, naming the dashboard setting to add it to (`OWNER_DISCORD_ROLE_IDS`, `ADMINISTRATOR_DISCORD_ROLE_IDS` or `MODERATOR_DISCORD_ROLE_IDS`). It never blocks start-up or changes roles. Trial staff are not checked. Needs dashboard 2.0.29; an older dashboard skips the check quietly.
 - Staff roles guide. `guides/staff-roles.md` shows how the bot's six staff roles map to the dashboard's three tiers, with an example for both `.env` files.
 
+### Changed
+
+- Clearer live player list. The summary now shows players online, players offline and the server's player slots as separate numbers, so "3 of 60 online" next to "47 offline" no longer looks like a wrong total. Under Offline, the 10 characters who logged out most recently come first with a live "last seen" time, then everyone else by name. The time comes from the Console when it reports a logout time, otherwise from when the bot saw the character leave (kept in memory, so it starts empty after a restart). Existing posts redraw once after the update.
+
+### Fixed
+
+- The live player list no longer lists the bot's own character as a player. `PLAYER_LIST_HIDDEN_PLAYERS` (optional, comma-separated character names or ids) hides other characters, such as test accounts, from the list and the counts.
+
 ## [2.0.25] - 2026-12-11
 
 ### Added
