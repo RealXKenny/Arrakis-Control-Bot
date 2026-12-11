@@ -32,6 +32,24 @@ describe("player activity", () => {
     ]);
   });
 
+  it("counts a row in the online list whose own status says Offline as offline, like the dashboard", async () => {
+    const call = vi.fn().mockImplementation((_method: string, _route: string, options: { query: { status: string } }) => Promise.resolve(options.query.status === "online"
+      ? page([
+        { actor_id: 1, character_name: "Paul", actual_online_status: "Online" },
+        { actor_id: 2, character_name: "Chani", online_status: " offline " },
+        { actor_id: 4, character_name: "Gurney" },
+      ])
+      : page([{ actor_id: 3, character_name: "Jessica" }])));
+    const snapshot = await fetchPlayerActivity({ call });
+    expect(snapshot.online.map((player) => player.name)).toEqual(["Gurney", "Paul"]);
+    expect(snapshot.offline?.map((player) => player.name)).toEqual(["Chani", "Jessica"]);
+
+    const offlineFails = vi.fn().mockImplementation((_method: string, _route: string, options: { query: { status: string } }) => options.query.status === "online"
+      ? Promise.resolve(page([{ actor_id: 2, character_name: "Chani", onlineStatus: "Offline" }]))
+      : Promise.reject(new Error("timeout")));
+    expect((await fetchPlayerActivity({ call: offlineFails })).online).toEqual([]);
+  });
+
   it("pages the offline list and marks a list longer than it reads", async () => {
     const full = page(Array.from({ length: 100 }, (_, index) => ({ actor_id: index + 10, character_name: `P${index}` })), 5_000);
     const call = vi.fn().mockImplementation((_method: string, _route: string, options: { query: { status: string } }) => Promise.resolve(options.query.status === "online" ? page([]) : full));
