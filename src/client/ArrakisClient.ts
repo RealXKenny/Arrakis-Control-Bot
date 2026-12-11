@@ -21,6 +21,7 @@ import type { ChatbotService } from "../modules/community/chatbot/ChatbotService
 import type { ReminderService } from "../modules/community/reminders/ReminderService";
 import type { GiveawayService } from "../modules/community/giveaways/GiveawayService";
 import type { GuideForumService } from "../modules/community/guides/GuideForumService";
+import type { PatchNotesService } from "../modules/updates/patch-notes/PatchNotesService";
 
 import type { ConvoyClient } from "../infrastructure/http/convoy/ConvoyClient";
 import type { DiscordAdapterClient } from "../infrastructure/http/discord-adapter/DiscordAdapterClient";
@@ -52,6 +53,7 @@ class ArrakisClient extends SapphireClient {
   public reminders?: ReminderService;
   public giveaways?: GiveawayService;
   public guideForums?: GuideForumService;
+  public patchNotes?: PatchNotesService;
   public messageArchive?: MessageArchiveService;
   public voiceRooms?: VoiceService;
   public chatBridge?: DiscordGameChatBridge;
@@ -76,6 +78,8 @@ class ArrakisClient extends SapphireClient {
   public versionAnnouncementInterval?: NodeJS.Timeout;
   public stormAnnouncementInterval?: NodeJS.Timeout;
   public leaderboardPanelInterval?: NodeJS.Timeout;
+  public playerActivityInterval?: NodeJS.Timeout;
+  public statCountersInterval?: NodeJS.Timeout;
   public stormCountdownInterval?: NodeJS.Timeout;
   public weeklyRecapInterval?: NodeJS.Timeout;
   public serverInfoRefreshInterval?: NodeJS.Timeout;

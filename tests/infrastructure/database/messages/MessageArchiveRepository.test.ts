@@ -103,4 +103,17 @@ describe("MessageArchiveRepository", () => {
     expect(query.mock.calls[0]?.[1]).toEqual([90, 5_000]);
     await expect(repository.purgeOlderThan(0)).rejects.toThrow("positive number of days");
   });
+
+  it("counts members' messages in a guild over a window, leaving out bots, webhooks and deleted messages", async () => {
+    query.mockResolvedValue({ rows: [{ count: "806" }] });
+    await expect(repository.countMemberMessages("guild", 7)).resolves.toBe(806);
+    const [sql, params] = query.mock.calls[0] as [string, unknown[]];
+    expect(sql).toContain("is_bot = false");
+    expect(sql).toContain("webhook_id IS NULL");
+    expect(sql).toContain("deleted_at IS NULL");
+    expect(params).toEqual(["guild", 7]);
+    query.mockResolvedValue({ rows: [] });
+    await expect(repository.countMemberMessages("guild", 7)).resolves.toBe(0);
+    await expect(repository.countMemberMessages("guild", 0)).rejects.toThrow("positive number of days");
+  });
 });

@@ -30,6 +30,7 @@ import type { GiveawayService } from "../modules/community/giveaways/GiveawaySer
 import type { ChatAvatars } from "../modules/chat/ChatAvatars";
 import type { ChatChannelCleanup } from "../modules/chat/ChatChannelCleanup";
 import type { GuideForumService } from "../modules/community/guides/GuideForumService";
+import type { PatchNotesService } from "../modules/updates/patch-notes/PatchNotesService";
 import type { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService";
 import type { MemberLanguages } from "../modules/community/language/MemberLanguages";
 import type { ModerationFeed } from "../modules/moderation/feed/ModerationFeed";
@@ -72,6 +73,8 @@ declare module "discord.js" {
     giveaways?: GiveawayService;
     /** Game guide forums (GUIDES_CHANNEL_ID and the other guide forum settings). */
     guideForums?: GuideForumService;
+    /** Funcom's Dune: Awakening patch notes in the Dune updates channel (DUNE_UPDATES_CHANNEL_ID). */
+    patchNotes?: PatchNotesService;
     dashboardReminders?: DashboardReminderService;
     /** Each member's last Discord language, for DMs the bot sends on its own. */
     memberLanguages?: MemberLanguages;
@@ -88,6 +91,8 @@ declare module "discord.js" {
     versionAnnouncementInterval?: NodeJS.Timeout;
     stormAnnouncementInterval?: NodeJS.Timeout;
     leaderboardPanelInterval?: NodeJS.Timeout;
+    playerActivityInterval?: NodeJS.Timeout;
+    statCountersInterval?: NodeJS.Timeout;
     stormCountdownInterval?: NodeJS.Timeout;
     weeklyRecapInterval?: NodeJS.Timeout;
     serverInfoRefreshInterval?: NodeJS.Timeout;

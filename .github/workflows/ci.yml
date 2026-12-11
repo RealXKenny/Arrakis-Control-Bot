@@ -2,17 +2,25 @@ name: CI
 
 on:
   pull_request:
+  # Release branches are checked by their pull request only; a push trigger
+  # for them ran the same CI twice for every push. Run CI by hand from the
+  # Actions tab for a branch that has no pull request yet.
   push:
-    branches: [main, v2, 'release/*']
+    branches: [main, v2]
   merge_group:
     types: [checks_requested]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+# A newer run replaces an older one for the same pull request or branch, so
+# several quick pushes to a release branch no longer run CI in full each time.
+# Pushes to main (which can lead to a release) and merge-queue entries keep a
+# group of their own and are never cancelled.
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ github.event.pull_request.number || (github.event_name == 'merge_group' || github.ref == 'refs/heads/main') && github.run_id || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   checks:

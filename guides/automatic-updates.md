@@ -140,27 +140,35 @@ changed or removed egg variables. With an application (admin) API key the superv
 server's startup command and its Docker image in line with every release:
 
 1. In the panel open _Admin → Application API_ and create a key with **Servers: Read & Write**, plus **Nests: Read** and
-   **Eggs: Read** (Pterodactyl) or **Eggs: Read & Write** (Pelican). Everything else can stay _None_. Set it as
-   `PTERODACTYL_APPLICATION_KEY` and the panel address as `PTERODACTYL_URL` (https, or http on a private network).
-2. Pterodactyl 1.x only: its API cannot write eggs, so give the supervisor a panel **administrator** sign-in:
+   **Eggs: Read** (Pterodactyl; 2.0 has no nests) or **Eggs: Read & Write** (Pelican). Everything else can stay _None_.
+   Set it as `PTERODACTYL_APPLICATION_KEY` and the panel address as `PTERODACTYL_URL` (https, or http on a private
+   network).
+2. Pterodactyl only (1.x, or 2.0 without the key of step 4): its Application API cannot write eggs, so give the
+   supervisor a panel **administrator** sign-in:
    `PTERODACTYL_ADMIN_USER` (user name or email) and `PTERODACTYL_ADMIN_PASSWORD`. If that account uses two-factor
    authentication, also set `PTERODACTYL_ADMIN_TOTP_SECRET` to its authenticator secret (the base32 text shown under the
    QR code when 2FA was turned on; re-enable 2FA to see a new one). The panel's reCAPTCHA must be off
    (_Admin → Settings → Advanced_), because a script cannot solve it.
 3. Optional: under _Account → API Credentials_ of an account that can restart the server, create a client key and set
    it as `PTERODACTYL_CLIENT_KEY`.
+4. Pterodactyl 2.0: it has no nests and its Application API cannot write eggs; eggs are updated through its Admin API,
+   which takes only the client key of a **root administrator**. Create the key of step 3 on a root administrator's
+   account and the supervisor uses it for both. Without such a key the administrator sign-in of step 2 works too.
 
 At every start and after every successful update the supervisor reads this server and its egg from the panel and
 compares them with the egg inside the installed (verified) release, with the release number added to its description:
 
 - **Egg.** When anything differs (variables added, changed or removed, their names, descriptions, defaults, rules or
   visibility, the install script, Docker images, startup or stop command), the egg is updated. On Pelican that is one
-  `POST /api/application/eggs/import` under the egg's own UUID. On Pterodactyl the supervisor signs in to the admin area,
-  uses _Nests → the egg → Update Egg_ with the release egg, signs out, and checks the result through the API. Either
+  `POST /api/application/eggs/import` under the egg's own UUID. On Pterodactyl 2.0 it is
+  `POST /api/admin/eggs/{id}/import` with the root administrator's client key, or the same request with the signed-in
+  administrator session. On Pterodactyl 1.x the supervisor signs in to the admin area, uses _Nests → the egg → Update
+  Egg_ with the release egg, signs out, and checks the result through the API. The supervisor tells Pelican and
+  Pterodactyl 2.0 apart by their answers, so nothing has to be configured for that. Either
   way the egg keeps its ID and every server keeps the values already set; new variables start at their defaults. Only
   an egg that is recognisably this bot's (same name or author) is ever changed: a server on another egg is left
   alone with one log line. A failed admin sign-in (wrong password, reCAPTCHA, 2FA code) is logged and tried again
-  after 6 hours or with the next release, never in a loop. Without the admin sign-in the release egg is written to
+  after 6 hours or with the next release, never in a loop. Without a way to write the egg the release egg is written to
   `.arrakis/pterodactyl-egg.json` and the differences are named once per release, so you can import it by hand.
   `PTERODACTYL_EGG_SYNC=false` leaves the egg alone.
 - **Startup and image.** If the server's Docker image is not one the egg offers, or its startup command differs, they

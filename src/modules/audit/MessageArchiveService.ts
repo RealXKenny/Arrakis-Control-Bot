@@ -45,6 +45,11 @@ class MessageArchiveService {
     await this.repository.stop();
   }
 
+  /** Messages members sent in `guildId` over the last `days` days (bots, webhooks and deleted messages left out). */
+  public countMemberMessages(guildId: string, days: number): Promise<number> {
+    return this.repository.countMemberMessages(guildId, days);
+  }
+
   public created(message: Message): Promise<void> {
     if (message.guildId) this.repository.enqueue(snapshot(message));
     return Promise.resolve();

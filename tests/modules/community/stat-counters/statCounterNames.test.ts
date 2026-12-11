@@ -1,0 +1,69 @@
+import { describe, expect, it } from "vitest";
+
+import { memberGoalFor, nextMilestone, serverStateFromOverall, statCounterName, timeName, type StatValues } from "../../../../src/modules/community/stat-counters/statCounterNames";
+
+const values: StatValues = { serverState: "online", playersOnline: 12, members: 1234, membersOnline: 87, messages7d: 806, boosts: 7 };
+const options = { language: "en" as const, timeZone: "UTC", maxPlayers: 60, memberGoal: null, now: Date.UTC(2026, 11, 11, 9, 7) };
+
+describe("stat counter names", () => {
+  it("names every counter from its number", () => {
+    expect(statCounterName("time", values, options)).toBe("🕘 9:00 AM UTC");
+    expect(statCounterName("status", values, options)).toBe("🟢 Server online");
+    expect(statCounterName("players", values, options)).toBe("🎮 Players online: 12/60");
+    expect(statCounterName("members", values, options)).toBe("👥 Members: 1,234");
+    expect(statCounterName("goal", values, options)).toBe("📈 266 members until 1.5K");
+    expect(statCounterName("online", values, options)).toBe("💬 Members online: 87");
+    expect(statCounterName("messages", values, options)).toBe("✉️ Messages (7 days): 806");
+    expect(statCounterName("boosts", values, options)).toBe("💎 Boosts: 7");
+  });
+
+  it("follows the server's language", () => {
+    expect(statCounterName("members", values, { ...options, language: "de" })).toBe("👥 Mitglieder: 1.234");
+    expect(statCounterName("status", { ...values, serverState: "offline" }, { ...options, language: "fr" })).toBe("🔴 Serveur hors ligne");
+    expect(statCounterName("players", values, { ...options, language: "es" })).toBe("🎮 Jugadores en línea: 12/60");
+  });
+
+  it("leaves a counter whose number hasn't been read without a name, so it keeps its last one", () => {
+    const empty: StatValues = { serverState: null, playersOnline: null, members: null, membersOnline: null, messages7d: null, boosts: null };
+    for (const key of ["status", "players", "members", "goal", "online", "messages", "boosts"] as const) expect(statCounterName(key, empty, options)).toBeNull();
+    expect(statCounterName("time", empty, options)).not.toBeNull();
+  });
+
+  it("shows the clock in 10-minute steps, in the configured time zone, with a matching clock face", () => {
+    expect(timeName(Date.UTC(2026, 11, 11, 9, 59), "UTC", "en")).toBe("🕤 9:50 AM UTC");
+    expect(timeName(Date.UTC(2026, 11, 11, 0, 5), "UTC", "en")).toBe("🕛 12:00 AM UTC");
+    expect(timeName(Date.UTC(2026, 11, 11, 14, 30), "America/New_York", "en")).toBe("🕤 9:30 AM EST");
+  });
+
+  it("aims the members goal at the next round number, or the configured goal while it is ahead", () => {
+    expect(nextMilestone(0)).toBe(10);
+    expect(nextMilestone(9)).toBe(10);
+    expect(nextMilestone(10)).toBe(20);
+    expect(nextMilestone(734)).toBe(750);
+    expect(nextMilestone(1234)).toBe(1500);
+    expect(nextMilestone(13_855)).toBe(15_000);
+    expect(memberGoalFor(300, 500)).toBe(500);
+    expect(memberGoalFor(500, 500)).toBe(550);
+    expect(statCounterName("goal", { ...values, members: 300 }, { ...options, memberGoal: 500 })).toBe("📈 200 members until 500");
+  });
+
+  it("reads the Console's overall word as a server state", () => {
+    expect(serverStateFromOverall("READY")).toBe("online");
+    expect(serverStateFromOverall(" running ")).toBe("online");
+    expect(serverStateFromOverall("STARTING")).toBe("starting");
+    expect(serverStateFromOverall("Updating")).toBe("starting");
+    expect(serverStateFromOverall("STOPPED")).toBe("offline");
+    expect(serverStateFromOverall("NOT READY")).toBe("offline");
+    expect(serverStateFromOverall("")).toBe("unknown");
+    expect(serverStateFromOverall(undefined)).toBe("unknown");
+  });
+
+  it("keeps every name under Discord's 100-character limit", () => {
+    const huge = { ...values, members: 99_999_999, membersOnline: 99_999_999, messages7d: 99_999_999 };
+    for (const key of ["time", "status", "players", "members", "goal", "online", "messages", "boosts"] as const) {
+      for (const language of ["en", "de", "ja", "ru"] as const) {
+        expect(Array.from(statCounterName(key, huge, { ...options, language }) ?? "").length).toBeLessThanOrEqual(100);
+      }
+    }
+  });
+});

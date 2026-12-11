@@ -123,6 +123,22 @@ The guide scout keeps the forums growing. Every `GUIDE_SCOUT_HOURS` (default 6) 
 
 The scout only ever reads the guide site built into the bot, never a link someone posts. `GUIDE_SCOUT=off` turns it off and keeps the written guides.
 
+## Dune patch notes
+
+Set `DUNE_UPDATES_CHANNEL_ID` and the bot posts Funcom's patch notes for every new Dune: Awakening update there, in full, one thread per update named for it (such as "1.5.20.0 Patch Notes"):
+
+- In a **forum** channel each update is its own forum post, the way the guide forums work, tagged **Patch notes** or **Test client**. The bot creates those two tags when it has Manage Channels.
+- In a **text or announcement** channel the bot posts the update's name with a link to Funcom's article, then starts a thread on that message holding the full notes.
+
+The notes come from Funcom's own site, duneawakening.com: its articles tagged Patch Notes, read through the site's standard WordPress API every `PATCH_NOTES_CHECK_MINUTES` (5 to 1440, default 30; the first check is a minute after the bot starts). Headings, lists, bold text and links carry over; pictures and embedded video are left out, and long notes are split over several messages. The last message says when Funcom posted them and links to the article. The bot only ever reads that site.
+
+- **First start:** the bot posts only Funcom's newest patch notes and marks the older ones as seen, so the channel isn't flooded with the game's whole history.
+- **Each update once:** every article the bot has seen is remembered in PostgreSQL, so a restart never posts one twice, and a thread a moderator deletes is not posted again. After a long outage the backlog is posted oldest first, at most three per check.
+- **Hotfixes:** Funcom adds hotfixes to the same article, so when an article changes the bot edits its thread in place and adds one short "Funcom updated these patch notes" line naming the new sections (such as **1.6.0.2 Hotfix**).
+- **Public Test Client** notes are posted too; `PATCH_NOTES_TEST_CLIENT=off` leaves them out.
+
+Needs `DATABASE_URL`. The bot needs View Channel, Send Messages and Send Messages in Threads, plus Create Posts in a forum or Create Public Threads in a text channel.
+
 ## Dune: Awakening quick reference
 
 `/dune topic:` shows the bot's built-in Dune: Awakening facts, the same ones the chatbot and the in-game **Arrakis** AI use: vehicles, regions, the Coriolis storm, sandworms, spice, water and stillsuits, heat, shields, Solari, factions, the Landsraad and the five disciplines. Start typing to pick a topic, or type a few words and the closest topic is shown. The answer is public unless `private` is set. The facts are in English, like the chatbot's answers; the rest of the reply follows the member's language.
@@ -171,6 +187,33 @@ Each board can have a post that the bot keeps up to date by editing it in place,
 | `LEADERBOARD_BUILDERS_CHANNEL_ID` | Top base builders: the ten players with the most building pieces across the bases they own, with base and placed-object counts |
 
 Every post shows the first page and, when a board has more than ten entries, Previous, Next and Last buttons. Those open a private copy of the full board for the member who pressed them, at the page they asked for, with its own page buttons, so everyone ranked can be seen without one member's paging moving the shared post. A board whose channel is empty is off, and two boards may share a channel. They use the same data as `/leaderboard`. The bot checks every `LEADERBOARD_REFRESH_MINUTES` (1 to 60, default 2) and edits a post only when what it shows changed; the post's "Updated" time is the last change. The all-time Solari and playtime boards are re-read from the Console at most every five minutes (their shared caches), and the weekly races follow the dashboard feed, which re-reads online players every 30 seconds. Moving a board to another channel leaves its old post behind for you to delete. Posts carry the Translate button, never mention anyone, and need `DATABASE_URL` like every persistent panel, plus View Channel, Read Message History, Send Messages, Attach Files and Embed Links in each channel. A board that cannot be read keeps its last post and retries on the next check. Only shard 0 publishes, the owner panel refresh re-publishes them, and a wrong setting turns only this feature off, with a warning in the console.
+
+## Live player list
+
+Set `PLAYER_LIST_CHANNEL_ID` and the bot keeps one post there that shows how many players are online out of the server's slots (`SERVER_MAX_PLAYERS`, default 60), then who is online now and who is offline, by character name in alphabetical order. Set `PLAYER_COUNT_CHANNEL_ID` to a channel (a locked voice channel works well) and the bot renames it to the online count, such as "🟢 Players online: 12/60", in the server's primary language; `PLAYER_COUNT_CHANNEL_NAME` replaces that name with your own, using `{online}` and `{max}`. Either can be used alone.
+
+Both come from the same read of the Dune Console's player directory every `PLAYER_LIST_REFRESH_MINUTES` (1 to 60, default 2): `GET /api/players?status=online` for who is online and `status=offline` for every other character the server knows, so the Console decides who counts as online. A character that appears in both reads (it logged in between them) counts as online, and a row in the online read whose own status says `Offline` counts as offline, the same rule the dashboard uses, so the bot and the dashboard name the same people. The offline list is read up to 2,000 characters; past that its count shows a "+". When a list is longer than the post has room for, the rest are counted under it as "more not shown".
+
+The post is edited only when someone moves between the lists, and its "Last change" time is the last time that happened. Discord allows a bot two renames per channel every 10 minutes, so the count channel is renamed only when the count changed and at most once every 5 minutes; a change inside that gap waits for the next check, which writes the newest count. A rename never waits behind another one, so the checks cannot pile up. The bot needs Manage Channels on the count channel, and View Channel, Read Message History, Send Messages, Attach Files and Embed Links in the list channel; the post needs `DATABASE_URL` like every persistent panel, carries the Translate button and never mentions anyone. If the Console can't be read, the post and the channel name keep their last state and the bot retries on the next check (one warning per outage); if only the offline list fails, the count channel still updates and the post waits. Only shard 0 publishes, the owner panel refresh re-publishes the post, and a wrong setting turns only this feature off, with a warning in the console.
+
+## Stat counter channels
+
+Set `STAT_COUNTERS` to a comma-separated list of counters and the bot makes a category of locked voice channels at the top of the server whose names show live numbers, one channel per counter in the order listed. Members can see them but not join them. The counters are:
+
+| Counter | Example name | Comes from |
+|---|---|---|
+| `time` | 🕘 9:00 AM UTC | The clock in `STAT_COUNTERS_TIME_ZONE` (default UTC), in 10-minute steps |
+| `status` | 🟢 Server online | The Console's `GET /api/server/status` summary: READY is online, starting or updating is starting, anything else offline. Two failed reads in a row show "Server status unknown" |
+| `players` | 🎮 Players online: 12/60 | The Console's online player list, counted like the live player list, out of `SERVER_MAX_PLAYERS` |
+| `members` | 👥 Members: 1,234 | Discord's member count for the server |
+| `goal` | 📈 266 members until 1.5K | `STAT_COUNTERS_MEMBER_GOAL`, or the next round number once that goal is reached or when it is empty |
+| `online` | 💬 Members online: 87 | Discord's count of members online right now |
+| `messages` | ✉️ Messages (7 days): 806 | The bot's message archive: members' messages in the last 7 days, without bots, webhooks (relayed game chat) or deleted messages |
+| `boosts` | 💎 Boosts: 7 | The server's boost count |
+
+Names follow the server's primary language. The bot creates the category (named `STAT_COUNTERS_CATEGORY_NAME`, default "📊 Server stats") or uses `STAT_COUNTERS_CATEGORY_ID`, then one voice channel per counter, each denying Connect to @everyone. It remembers the channels in the database (`DATABASE_URL` is required, so a restart reuses them and never makes duplicates) and only makes a channel again when Discord says it was deleted. Removing a counter from the list leaves its channel for you to delete; adding it back reuses it. The counters are read every `STAT_COUNTERS_REFRESH_MINUTES` (1 to 60, default 5). Discord allows a bot two renames per channel every 10 minutes, so each channel is renamed only when its name changed and at most once every 5 minutes, and a rename never waits behind another one. A source that can't be read leaves its channels on their last names (one warning per outage). The bot needs Manage Channels in the server. Only shard 0 updates them, and a wrong setting turns only this feature off, with a warning in the console.
+
+The `players` counter shows the same number as `PLAYER_COUNT_CHANNEL_ID`, so use one or the other. The `messages` counter needs `DATABASE_URL` and counts from when the message archive started, and the `status` and `players` counters need the game console; a counter whose source isn't set up is left out with a warning. Discord's breakdown of online, idle and do-not-disturb members needs the privileged presence intent, which the bot does not ask for, so `online` is one total.
 
 ## CHOAM market command
 

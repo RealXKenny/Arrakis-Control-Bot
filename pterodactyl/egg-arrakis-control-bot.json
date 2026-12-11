@@ -399,6 +399,126 @@
       "field_type": "text"
     },
     {
+      "name": "Player List Channel ID",
+      "description": "Optional bot setting (PLAYER_LIST_CHANNEL_ID). See .env.example in the repository.",
+      "env_variable": "PLAYER_LIST_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Player Count Channel ID",
+      "description": "Optional bot setting (PLAYER_COUNT_CHANNEL_ID). See .env.example in the repository.",
+      "env_variable": "PLAYER_COUNT_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Player List Refresh Minutes",
+      "description": "Optional bot setting (PLAYER_LIST_REFRESH_MINUTES). See .env.example in the repository.",
+      "env_variable": "PLAYER_LIST_REFRESH_MINUTES",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Server Max Players",
+      "description": "Optional bot setting (SERVER_MAX_PLAYERS). See .env.example in the repository.",
+      "env_variable": "SERVER_MAX_PLAYERS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Player Count Channel Name",
+      "description": "Optional bot setting (PLAYER_COUNT_CHANNEL_NAME). See .env.example in the repository.",
+      "env_variable": "PLAYER_COUNT_CHANNEL_NAME",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Stat Counters",
+      "description": "Optional bot setting (STAT_COUNTERS). See .env.example in the repository.",
+      "env_variable": "STAT_COUNTERS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Stat Counters Guild ID",
+      "description": "Optional bot setting (STAT_COUNTERS_GUILD_ID). See .env.example in the repository.",
+      "env_variable": "STAT_COUNTERS_GUILD_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Stat Counters Category ID",
+      "description": "Optional bot setting (STAT_COUNTERS_CATEGORY_ID). See .env.example in the repository.",
+      "env_variable": "STAT_COUNTERS_CATEGORY_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Stat Counters Category Name",
+      "description": "Optional bot setting (STAT_COUNTERS_CATEGORY_NAME). See .env.example in the repository.",
+      "env_variable": "STAT_COUNTERS_CATEGORY_NAME",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Stat Counters Member Goal",
+      "description": "Optional bot setting (STAT_COUNTERS_MEMBER_GOAL). See .env.example in the repository.",
+      "env_variable": "STAT_COUNTERS_MEMBER_GOAL",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Stat Counters Time Zone",
+      "description": "Optional bot setting (STAT_COUNTERS_TIME_ZONE). See .env.example in the repository.",
+      "env_variable": "STAT_COUNTERS_TIME_ZONE",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Stat Counters Refresh Minutes",
+      "description": "Optional bot setting (STAT_COUNTERS_REFRESH_MINUTES). See .env.example in the repository.",
+      "env_variable": "STAT_COUNTERS_REFRESH_MINUTES",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Weekly Recap Channel ID",
       "description": "Optional channel where the bot posts each closed week's Solaris race and dungeon runs race winners once. Needs the dashboard. Empty turns it off.",
       "env_variable": "WEEKLY_RECAP_CHANNEL_ID",
@@ -522,6 +642,36 @@
       "name": "Guide Sources",
       "description": "on (default) to end guide posts with a line crediting the sites they are based on; off hides it.",
       "env_variable": "GUIDE_SOURCES",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Dune Updates Channel ID",
+      "description": "Optional bot setting (DUNE_UPDATES_CHANNEL_ID). See .env.example in the repository.",
+      "env_variable": "DUNE_UPDATES_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Patch Notes Check Minutes",
+      "description": "Optional bot setting (PATCH_NOTES_CHECK_MINUTES). See .env.example in the repository.",
+      "env_variable": "PATCH_NOTES_CHECK_MINUTES",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Patch Notes Test Client",
+      "description": "Optional bot setting (PATCH_NOTES_TEST_CLIENT). See .env.example in the repository.",
+      "env_variable": "PATCH_NOTES_TEST_CLIENT",
       "default_value": "",
       "user_viewable": true,
       "user_editable": true,

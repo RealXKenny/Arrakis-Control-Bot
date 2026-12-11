@@ -406,6 +406,220 @@ describe('egg updates', () => {
     expect(lines.join('\n')).toContain('reCAPTCHA');
   });
 
+  it('on Pterodactyl 2 imports the egg through the Admin API with a root administrator client key', async () => {
+    const calls: { method: string; url: string; headers: Record<string, string>; body: unknown }[] = [];
+    let imported = false;
+    const fetchImpl = (url: string, init: RequestInit) => {
+      const route = url.replace('https://panel.example.com', '');
+      const method = init.method ?? 'GET';
+      calls.push({ method, url: route, headers: init.headers as Record<string, string>, body: init.body });
+      if (route === '/api/application/eggs/import')
+        return Promise.resolve(
+          Response.json(
+            {
+              errors: [
+                {
+                  detail:
+                    'The POST method is not supported for route api/application/eggs/import. Supported methods: GET, HEAD.',
+                },
+              ],
+            },
+            { status: 405 },
+          ),
+        );
+      if (route === '/api/admin/eggs/15/import') {
+        imported = true;
+        return Promise.resolve(Response.json({ object: 'egg', attributes: {} }));
+      }
+      const after = imported
+        ? panelEgg({
+            relationships: { variables: { data: releaseEgg.variables.map((attributes: unknown) => ({ attributes })) } },
+          })
+        : panelEgg();
+      return Promise.resolve(Response.json({ attributes: after }));
+    };
+    const lines: string[] = [];
+    const result = await syncEgg({
+      root,
+      settings: { ...base, clientKey },
+      server: { id: 7, uuid, egg: 15, nest: null },
+      releaseEgg,
+      version: '2.0.20',
+      log: (line: string) => lines.push(line),
+      fetchImpl,
+    });
+    expect(result).toEqual({ updated: true });
+    expect(calls.map((call) => `${call.method} ${call.url}`)).toEqual([
+      'GET /api/application/eggs/15?include=variables',
+      'POST /api/application/eggs/import',
+      'POST /api/admin/eggs/15/import',
+      'GET /api/application/eggs/15?include=variables',
+    ]);
+    expect(calls[2].headers.Authorization).toBe(`Bearer ${clientKey}`);
+    expect(calls[2].headers['Content-Type']).toBeUndefined();
+    const form = calls[2].body as FormData;
+    expect(JSON.parse(await (form.get('import_file') as Blob).text())).toMatchObject({
+      name: 'Arrakis Control',
+      uuid: panelEgg().uuid,
+      description: 'Arrakis Control app. Release 2.0.20.',
+    });
+    expect(lines).toEqual([expect.stringContaining('updated to 2.0.20')]);
+  });
+
+  it('on Pterodactyl 2 reads the egg without the removed nest routes and names a refused client key once', async () => {
+    const routes: string[] = [];
+    const fetchImpl = (url: string, init: RequestInit) => {
+      const route = url.replace('https://panel.example.com', '');
+      routes.push(`${init.method ?? 'GET'} ${route}`);
+      if (route.startsWith('/api/application/nests/'))
+        return Promise.resolve(Response.json({ errors: [{ detail: 'Not found' }] }, { status: 404 }));
+      if (route === '/api/admin/eggs/15/import')
+        return Promise.resolve(Response.json({ errors: [{ detail: 'Forbidden' }] }, { status: 403 }));
+      return Promise.resolve(Response.json({ attributes: panelEgg() }));
+    };
+    const lines: string[] = [];
+    const options = {
+      root,
+      settings: { ...base, clientKey },
+      // A server made on Pterodactyl 1.x still names its nest after the upgrade to 2.
+      server: { id: 7, uuid, egg: 15, nest: 5 },
+      releaseEgg,
+      version: '2.0.20',
+      log: (line: string) => lines.push(line),
+      fetchImpl,
+    };
+    expect(await syncEgg(options)).toEqual({ updated: false });
+    expect(routes).toEqual([
+      'GET /api/application/nests/5/eggs/15?include=variables',
+      'GET /api/application/eggs/15?include=variables',
+      'POST /api/admin/eggs/15/import',
+    ]);
+    expect(await syncEgg(options)).toEqual({ updated: false });
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toContain('root administrator');
+    expect(lines[1]).toContain('Pterodactyl 2 updates eggs only through its Admin API');
+    expect(
+      JSON.parse(await readFile(path.join(root, '.arrakis', 'pterodactyl-egg.json'), 'utf8')).description,
+    ).toContain('2.0.20');
+  });
+
+  it('on Pterodactyl 2 without keys for its Admin API explains the manual import once, as information', async () => {
+    const posts: string[] = [];
+    const fetchImpl = (url: string, init: RequestInit) => {
+      const route = url.replace('https://panel.example.com', '');
+      if (init.method === 'POST') {
+        posts.push(route);
+        return Promise.resolve(Response.json({}, { status: 405 }));
+      }
+      return Promise.resolve(Response.json({ attributes: panelEgg() }));
+    };
+    const lines: string[] = [];
+    const options = {
+      root,
+      settings: base,
+      server: { id: 7, uuid, egg: 15 },
+      releaseEgg,
+      version: '2.0.20',
+      log: (line: string) => lines.push(line),
+      fetchImpl,
+    };
+    expect(await syncEgg(options)).toEqual({ updated: false });
+    expect(await syncEgg(options)).toEqual({ updated: false });
+    expect(posts).toEqual(['/api/application/eggs/import', '/api/application/eggs/import']);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain('PTERODACTYL_CLIENT_KEY');
+    expect(lines[0]).toContain('.arrakis/pterodactyl-egg.json');
+    // The supervisor prints a line as a warning when it reads like trouble; this one is advice.
+    expect(lines[0]).not.toMatch(/\b(fail|failed|could not|did not|unavailable)\b/i);
+    // Only the release number differs: nothing to import by hand, so nothing to say.
+    const sameEgg = panelEgg({
+      relationships: { variables: { data: releaseEgg.variables.map((attributes: unknown) => ({ attributes })) } },
+    });
+    lines.length = 0;
+    expect(
+      await syncEgg({
+        ...options,
+        version: '2.0.21',
+        fetchImpl: (_url: string, init: RequestInit) =>
+          Promise.resolve(
+            init.method === 'POST' ? Response.json({}, { status: 405 }) : Response.json({ attributes: sameEgg }),
+          ),
+      }),
+    ).toEqual({ updated: false });
+    expect(lines).toEqual([]);
+  });
+
+  it('on Pterodactyl 2 signs in and imports the egg through the Admin API with the session', async () => {
+    const settings = { ...base, admin: { user: 'admin', password: 'hunter2-long-password', totpSecret: null } };
+    const calls: { method: string; url: string; headers: Record<string, string>; body: unknown }[] = [];
+    let imported = false;
+    const fetchImpl = (url: string, init: RequestInit) => {
+      const route = url.replace('https://panel.example.com', '');
+      calls.push({
+        method: init.method ?? 'GET',
+        url: route,
+        headers: init.headers as Record<string, string>,
+        body: init.body,
+      });
+      if (route === '/auth/login' && init.method === 'GET') return Promise.resolve(new Response('<html></html>'));
+      if (route === '/sanctum/csrf-cookie')
+        return Promise.resolve(
+          new Response(null, {
+            status: 204,
+            headers: { 'set-cookie': 'XSRF-TOKEN=abc%3D; path=/; secure; samesite=lax' },
+          }),
+        );
+      if (route === '/auth/login')
+        return Promise.resolve(
+          Response.json(
+            { data: { complete: true, intended: '/' } },
+            { headers: { 'set-cookie': 'pterodactyl_session=s2; path=/; secure' } },
+          ),
+        );
+      if (route === '/api/admin/eggs/15/import') {
+        imported = true;
+        return Promise.resolve(Response.json({ object: 'egg', attributes: {} }));
+      }
+      if (route === '/auth/logout') return Promise.resolve(new Response(null, { status: 204 }));
+      if (route === '/api/application/eggs/import') return Promise.resolve(Response.json({}, { status: 405 }));
+      const after = imported
+        ? panelEgg({
+            relationships: { variables: { data: releaseEgg.variables.map((attributes: unknown) => ({ attributes })) } },
+          })
+        : panelEgg();
+      return Promise.resolve(Response.json({ attributes: after }));
+    };
+    const lines: string[] = [];
+    const result = await syncEgg({
+      root,
+      settings,
+      server: { id: 7, uuid, egg: 15 },
+      releaseEgg,
+      version: '2.0.20',
+      log: (line: string) => lines.push(line),
+      fetchImpl,
+    });
+    expect(lines.join('\n')).toContain('updated to 2.0.20');
+    expect(result).toEqual({ updated: true });
+    expect(calls.map((call) => `${call.method} ${call.url}`)).toEqual([
+      'GET /api/application/eggs/15?include=variables',
+      'POST /api/application/eggs/import',
+      'GET /auth/login',
+      'GET /sanctum/csrf-cookie',
+      'POST /auth/login',
+      'POST /api/admin/eggs/15/import',
+      'POST /auth/logout',
+      'GET /api/application/eggs/15?include=variables',
+    ]);
+    const upload = calls[5];
+    expect(upload.headers['X-XSRF-TOKEN']).toBe('abc=');
+    expect(upload.headers.Origin).toBe('https://panel.example.com');
+    expect(upload.headers.Cookie).toBe('XSRF-TOKEN=abc%3D; pterodactyl_session=s2');
+    const form = upload.body as FormData;
+    expect(form.get('_method')).toBeNull();
+    expect(JSON.parse(await (form.get('import_file') as Blob).text())).toMatchObject({ name: 'Arrakis Control' });
+  });
+
   it('validates the admin settings and keeps them away from the application', () => {
     const env = { PTERODACTYL_URL: 'https://panel.example.com', PTERODACTYL_APPLICATION_KEY: appKey, P_SERVER_UUID: uuid };
     expect(pterodactylSettings(env)).toMatchObject({ eggSync: true, admin: null });
