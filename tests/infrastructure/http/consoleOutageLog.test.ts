@@ -91,6 +91,16 @@ describe("Console retry timing", () => {
     expect(timeout).toHaveBeenCalledWith(7_500);
   });
 
+  it("lets one long-running request use its own timeout", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ ok: true }));
+    vi.stubGlobal("fetch", fetchMock);
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    const client = new DuneConsoleClient("https://console.example.com", "scoped-key", { timeoutMs: 7_500 });
+    await client.request("POST", "/api/backups/system/a.tar.gz.enc/restore", { body: {}, timeoutMs: 300_000 });
+    expect(timeout).toHaveBeenCalledWith(300_000);
+    expect(timeout).not.toHaveBeenCalledWith(7_500);
+  });
+
   it("never retries a write that timed out", async () => {
     const fetchMock = vi.fn().mockRejectedValue(Object.assign(new Error("The operation was aborted due to timeout"), { name: "TimeoutError" }));
     vi.stubGlobal("fetch", fetchMock);

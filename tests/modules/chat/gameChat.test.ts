@@ -230,6 +230,9 @@ describe("Discord chat routing", () => {
     expect(decodeMapChat(channel.publish.mock.lastCall?.[2])?.text).toBe("[Discord] Kenny: hello");
     await bridge.sendToGame({ ...message, member: null } as unknown as Message);
     expect(decodeMapChat(channel.publish.mock.lastCall?.[2])?.text).toBe("[Discord] Kenny: hello");
+    // A colon in the display name must not end the name early when the line is read back.
+    await bridge.sendToGame({ ...message, content: "hello: there", member: { displayName: "Shai: Hulud", roles: { cache: roles } } } as unknown as Message);
+    expect(decodeMapChat(channel.publish.mock.lastCall?.[2])?.text).toBe("[Discord] Shai:Hulud: hello: there");
     await bridge.stop();
   });
 

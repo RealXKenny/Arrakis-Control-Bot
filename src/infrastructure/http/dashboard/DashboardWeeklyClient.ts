@@ -2,8 +2,8 @@ import { readBoundedBody } from "../readBoundedBody";
 
 /**
  * Reads the dashboard's weekly leaderboards (`GET /api/v1/bot/weekly-leaderboards`, Bearer `DASHBOARD_API_TOKEN`):
- * this week's top characters and last week's winners for the Solaris race and the dungeon runs race. The dashboard
- * runs both races and pays the prizes; the bot only shows them. Character names only, never ids.
+ * this week's top characters and last week's winners for the Solaris, dungeon runs, PvP kills and playtime races. The
+ * dashboard runs the races and pays the prizes; the bot only shows them. Character names only, never ids.
  */
 export type WeeklyPayment = "paid" | "waiting" | "checking";
 
@@ -14,6 +14,10 @@ export interface WeeklyStanding {
   gain?: string;
   /** Dungeon race: runs cleared. */
   runs?: number;
+  /** PvP race: player kills this week. */
+  kills?: number;
+  /** Playtime race: seconds played this week. */
+  seconds?: number;
 }
 
 export interface WeeklyWinner extends WeeklyStanding {
@@ -33,6 +37,9 @@ export interface WeeklyBoard {
 export interface WeeklySnapshot {
   solaris: WeeklyBoard | null;
   dungeons: WeeklyBoard | null;
+  /** Absent before dashboard 2.0.36. */
+  pvp: WeeklyBoard | null;
+  playtime: WeeklyBoard | null;
   fetchedAt: number;
 }
 
@@ -57,8 +64,10 @@ function standing(value: unknown, fallbackRank: number): WeeklyStanding | null {
   const rank = Number.isSafeInteger(value.rank) && (value.rank as number) > 0 ? (value.rank as number) : fallbackRank;
   const entry: WeeklyStanding = { rank, name: name(value.name) };
   if (typeof value.gain === "string" && AMOUNT.test(value.gain)) entry.gain = value.gain;
-  if (Number.isSafeInteger(value.runs) && (value.runs as number) >= 0) entry.runs = value.runs as number;
-  return entry.gain !== undefined || entry.runs !== undefined ? entry : null;
+  for (const key of ["runs", "kills", "seconds"] as const) {
+    if (Number.isSafeInteger(value[key]) && (value[key] as number) >= 0) entry[key] = value[key] as number;
+  }
+  return entry.gain !== undefined || entry.runs !== undefined || entry.kills !== undefined || entry.seconds !== undefined ? entry : null;
 }
 
 /** One board, validated. A malformed board is dropped (null) rather than half shown. */
@@ -86,10 +95,16 @@ export function parseWeeklyBoard(value: unknown): WeeklyBoard | null {
 
 export function parseWeeklyFeed(value: unknown, now = Date.now()): WeeklySnapshot {
   if (!record(value) || value.ok !== true || value.apiVersion !== "1") throw new Error("Invalid dashboard weekly leaderboards response");
-  return { solaris: parseWeeklyBoard(value.solaris), dungeons: parseWeeklyBoard(value.dungeons), fetchedAt: now };
+  return {
+    solaris: parseWeeklyBoard(value.solaris),
+    dungeons: parseWeeklyBoard(value.dungeons),
+    pvp: parseWeeklyBoard(value.pvp),
+    playtime: parseWeeklyBoard(value.playtime),
+    fetchedAt: now,
+  };
 }
 
-/** Shared one-minute snapshot of both weekly races; served stale for up to an hour when the dashboard is down. */
+/** Shared one-minute snapshot of every weekly race; served stale for up to an hour when the dashboard is down. */
 export class DashboardWeeklyClient {
   private cached?: WeeklySnapshot;
   private pending?: Promise<WeeklySnapshot>;

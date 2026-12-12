@@ -8,13 +8,14 @@ interface AlertMember {
   roles: { cache: { has(id: string): boolean }; add(id: string, reason?: string): Promise<unknown>; remove(id: string, reason?: string): Promise<unknown> };
 }
 
-/** Adds or removes the storm alert role for the member who pressed the button. */
-async function toggleStormAlertRole(member: AlertMember, roleId: string): Promise<"added" | "removed"> {
+/** Adds or removes an alert role (storm alerts by default, or reboot alerts) for the member who pressed the button. */
+async function toggleStormAlertRole(member: AlertMember, roleId: string, kind: "storm" | "reboot" = "storm"): Promise<"added" | "removed"> {
+  const name = kind === "storm" ? "Coriolis storm alerts" : "server reboot alerts";
   if (member.roles.cache.has(roleId)) {
-    await member.roles.remove(roleId, "Turned off Coriolis storm alerts");
+    await member.roles.remove(roleId, `Turned off ${name}`);
     return "removed";
   }
-  await member.roles.add(roleId, "Turned on Coriolis storm alerts");
+  await member.roles.add(roleId, `Turned on ${name}`);
   return "added";
 }
 

@@ -94,6 +94,10 @@ Configure `DATABASE_URL` and grant View Channel, Read Message History, Send Mess
 
 Set `STORM_COUNTDOWN_CHANNEL_ID` to a channel (a locked voice channel at the top of the server works well) and the bot renames it to the time left before the next Coriolis storm, such as "🌪️ Storm in 2d 4h" until the build-up starts, "🌪️ Storm now, wipe in 5h" until the Deep Desert is wiped, and "🌪️ Deep Desert reset" for a few hours after it. Discord allows a bot two renames per channel every 10 minutes, so the name is checked every 10 minutes, rounded up to the next 10 minutes, and only changed when the text is different. The name follows the server's primary language. The bot needs Manage Channels on that channel. Only shard 0 renames it, and a wrong value turns only this feature off, with a warning in the console.
 
+### Server reboot alerts
+
+Set `REBOOT_ALERT_ROLE_ID` to a role and the bot pings it before each daily server reboot, in `REBOOT_ALERT_CHANNEL_ID` (empty uses `STORM_CHANNEL_ID`). The reboot time comes from `REBOOT_SCHEDULE` as `HH:MM` and a time zone name (default `04:00 America/New_York`, daylight saving followed), because the Console's restart schedule endpoint only returns raw command output. Pings go out `REBOOT_ALERT_MINUTES` before the reboot (default `30,5`, up to three times from 1 to 720). The reboot on `REBOOT_WIPE_DAY` (default `tue`, `off` for none) also wipes the Deep Desert, so its ping tells members to get their vehicles and loot out; the weekly Coriolis wipe keeps its own storm alerts above. Each ping carries a **Reboot alerts** button that gives or removes the role, so members opt in or out themselves. Like storm alerts, each warning is sent once even across restarts, a bot that starts late only sends the latest warning due, and the previous reboot ping is removed when the next one is posted. The bot needs Manage Roles with its own role above the alert role, plus View Channel, Read Message History and Send Messages in the channel. Only shard 0 pings, and a wrong value turns only reboot alerts off, with a warning in the console.
+
 ## Game guide forums
 
 The bot fills your guide forums with full Dune: Awakening guides, written for this server and current to game version 1.6.0 (Blood and Ice). Set any of these to a **forum** channel:
@@ -161,7 +165,7 @@ Staff (Manage Server, or any configured staff role) run giveaways with `/giveawa
 
 `/leaderboard dungeons` shows the fastest run for every dungeon and difficulty from `GET /api/dungeons/leaderboard` (the same source as the dashboard's dungeon leaderboard): dungeon, difficulty, best time, party and how many runs were counted, cached for five minutes. Only character names are shown.
 
-With `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` set, both subcommands also show the dashboard's weekly race above the all-time board: the top three this week (most Solaris earned, or most dungeon runs cleared), the prize for each place, and last week's winners with their prize and whether it was paid. The dashboard runs both races and pays the prizes (`SOLARIS_WEEKLY_PRIZES`, `DUNGEON_WEEKLY_PRIZES`); the bot reads `GET /api/v1/bot/weekly-leaderboards`, cached for a minute. Without the dashboard the weekly section is simply left out.
+With `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` set, `/leaderboard solaris`, `dungeons`, `pvp` and `playtime` (and their live posts) also show the dashboard's weekly race above the all-time board: the top three this week (most Solaris earned, most dungeon runs cleared, most PvP kills, or most time played), the prize for each place, and last week's winners with their prize and whether it was paid. The dashboard runs the races and pays the prizes (`SOLARIS_WEEKLY_PRIZES`, `DUNGEON_WEEKLY_PRIZES` in the game once the winner logs out; `PVP_WEEKLY_PRIZES`, `PLAYTIME_WEEKLY_PRIZES` into the winner's player bank, collected on the dashboard's PvP or Playtime page, so their status reads "in their bank" or "not collected yet"); the bot reads `GET /api/v1/bot/weekly-leaderboards`, cached for a minute. Without the dashboard the weekly section is simply left out.
 
 Solari balances are kept as decimal strings and sorted without precision loss. Both boards are shown ten per page with First, Previous, Next, and Last buttons. The optional one-based `page` argument sets the initial page. The ranking is cached process-locally for five minutes (simultaneous requests share one crawl), players whose balance cannot be read are counted as unavailable rather than ranked, and controls are bound to the requesting member and expire after 15 minutes. The output is public, and live Console behavior should be confirmed on a real server.
 
@@ -171,7 +175,7 @@ Every board lists everyone ranked, ten to a page, with First, Previous, Next and
 
 ### Weekly race results post
 
-Set `WEEKLY_RECAP_CHANNEL_ID` and, each time the dashboard closes a week of the Solaris race or the dungeon runs race, the bot posts that week's podium and prizes in the channel once, with the Translate button. It checks every 15 minutes and uses the channel's recent history as the record, so a restart never posts a week twice; a week without a winner isn't posted. `WEEKLY_RECAP_ROLE_ID` optionally pings a role with each post. It needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`, and only shard 0 posts.
+Set `WEEKLY_RECAP_CHANNEL_ID` and, each time the dashboard closes a week of the Solaris, dungeon runs, PvP or playtime race, the bot posts that week's podium and prizes in the channel once, with the Translate button. It checks every 15 minutes and uses the channel's recent history as the record, so a restart never posts a week twice; a week without a winner isn't posted. `WEEKLY_RECAP_ROLE_ID` optionally pings a role with each post. It needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`, and only shard 0 posts.
 
 ### Live leaderboard posts
 
@@ -241,6 +245,8 @@ Owners can use `/update game check`, `/update game apply`, `/update runtime fix-
 
 `/backup list` remains the read-only overview for the backup list and automatic-backup status. Owners can use `/backup create`, `/backup restore`, `/backup download`, `/backup delete`, `/backup delete-all`, `/backup import`, and `/backup configure-auto` for the remaining Console backup operations. Restore and deletion commands require an explicit `confirm:true`; responses are ephemeral.
 
+`/backup restore-system backup:<archive>` restores an encrypted system backup (database, `.env`, `runtime/generated` and `runtime/secrets`) with the Console's preview-then-apply flow. It is Owner only, checked again on every button and form. The command opens a private form for the archive's passphrase and runs a preview, which changes nothing and shows the Console's report. **Apply restore** then asks you to type the archive name before the Console applies it; **Cancel** discards the preview. Only the member who ran the preview can apply it, and only for 14 minutes (the Console forgets a preview after 15). If the archive's Battlegroup identity differs from this server's, or both have an admin audit log, choose with the optional `identity` and `audit-log` options (adopt the backup's or keep this server's). The passphrase is kept in the bot's memory only while the preview is open; it is never logged, stored or shown, and the bot restarting ends every open preview. A failed apply can be retried from the same preview; a 409 from the Console (preview expired or archive changed) needs a fresh preview. After a restore the game services stay stopped: start them with `/server start`. The Console restarts itself to read the restored `.env`; if the restore changed the Console API key, give the bot the new `CONSOLE_API_KEY`. The bot's Console API key needs the `backups:restore-system` permission. Previews, applies, failures and cancels are written to the audit log channel without the passphrase.
+
 External imports require both the backup archive and its metadata as Discord attachments and are limited to 25 MB combined. Downloads are returned as ephemeral Discord attachments and are limited to 10 MB; larger archives must be retrieved directly through the Console.
 
 ## Owner player administration
@@ -252,6 +258,15 @@ Options ending in `-json` accept the documented structured value as JSON: `items
 ## Community FAQ panel
 
 Set `FAQ_PANEL_CHANNEL_ID` to publish the persistent Crimson Skies FAQ and banner. On startup, the bot updates its existing FAQ message in place or creates it when missing, keeping one current panel in the configured channel.
+
+## Player bank
+
+`/bank` gives members their dashboard player bank in Discord. It needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` (the dashboard's `BOT_API_TOKEN`), and the dashboard must have the bank switched on (`BANK_ENABLED=true`, egg "Player Bank Enabled"); while it is off, members can still see what they stored but cannot take anything out. Every answer is private.
+
+- `/bank balance` shows the member's stored Solaris, up to 15 stored items, their five newest transfers and a link to the dashboard's bank page.
+- `/bank withdraw solaris amount` and `/bank withdraw item item [quantity]` move Solaris or an item from the bank to the member's linked character. The item option suggests the member's own stored items as they type. Withdrawals work only while the character is logged out, exactly as on the dashboard, and are waiting in the inventory at the next login. Deposits stay on the dashboard, where the member picks the backpack item.
+
+The dashboard does all the work (`POST /api/v1/bot/bank`): the bot names only the member who ran the command, and the dashboard finds their character through the game link, checks it is offline, and moves the Solaris or item with the same rules as its own bank page (one record per transfer, never sent twice; a reply from the game server that cannot be confirmed waits for an administrator on the dashboard's Admin → Transfers page). Each `/bank withdraw` is keyed by its Discord interaction, so the bot never sends a second withdrawal for one command. The bank only answers on the dashboard's own Discord server (`DISCORD_GUILD_ID`) and refuses members whose dashboard access is restricted.
 
 ## Release announcements
 

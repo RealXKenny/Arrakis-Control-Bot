@@ -2,8 +2,24 @@ import { createHash, randomUUID } from "node:crypto";
 
 import { isRecord } from "../../shared/validation/isRecord";
 
-export function encodeMapChat(funcomId: string, message: string, displayName?: string): { id: string; body: Buffer } {
-  const id = randomUUID().replaceAll("-", "").toUpperCase();
+/** Longest Discord display name put into a relay line; the dashboard's parser accepts the same length. */
+const RELAY_NAME_LIMIT = 80;
+
+/**
+ * The line a Discord message becomes in game chat: `[Discord] [Owner] Name: text`. The first `": "` ends the name,
+ * which is how the dashboard (`features/chat/discord-relay.ts`) and players read it, so a colon in the name is
+ * written without the whitespace after it (`Shai: Hulud` becomes `Shai:Hulud`). Control characters become spaces.
+ */
+export function formatDiscordRelay(author: string, owner: boolean, content: string): string {
+  const name = [...author]
+    .map((c) => (c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127 ? " " : c))
+    .join("")
+    .replace(/:\s+/g, ":")
+    .slice(0, RELAY_NAME_LIMIT);
+  return `[Discord] ${owner ? "[Owner] " : ""}${name}: ${content}`;
+}
+
+export function encodeMapChat(funcomId: string, message: string, displayName?: string, id = randomUUID().replaceAll("-", "").toUpperCase(), now = new Date()): { id: string; body: Buffer } {
   const payload = {
     m_Id: id,
     m_ChannelType: "Map",
@@ -13,7 +29,7 @@ export function encodeMapChat(funcomId: string, message: string, displayName?: s
     m_FuncomIdFrom: funcomId,
     m_UserNameTo: "",
     m_Message: { m_UnlocalizedMessage: message, m_LocalizedMessage: { m_TableId: "", m_Key: "", m_FormatArgs: [] } },
-    m_Timestamp: new Date().toISOString().slice(0, 19).replaceAll("-", ".").replace("T", "-").replaceAll(":", "."),
+    m_Timestamp: now.toISOString().slice(0, 19).replaceAll("-", ".").replace("T", "-").replaceAll(":", "."),
     m_OriginLocation: { X: 0, Y: 0, Z: 0 },
     m_HasSeenMessage: false,
   };

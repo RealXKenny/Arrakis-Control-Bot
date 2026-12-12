@@ -19,6 +19,16 @@ const feed = {
     prizes: [],
     last: null,
   },
+  pvp: {
+    week: { id: "2026-11-30", endsAt: 1_765_152_000_000, standings: [{ rank: 1, name: "Feyd", kills: 12 }, { rank: 2, name: "Jamis", kills: 1 }] },
+    prizes: ["300000"],
+    last: { id: "2026-11-23", winners: [{ place: 1, name: "Feyd", kills: 31, prize: "300000", payment: "waiting" }] },
+  },
+  playtime: {
+    week: { id: "2026-11-30", endsAt: 1_765_152_000_000, standings: [{ rank: 1, name: "Chani", seconds: 45_300 }] },
+    prizes: [],
+    last: { id: "2026-11-23", winners: [{ place: 1, name: "Chani", seconds: 142_200, prize: "250000", payment: "paid" }] },
+  },
 };
 
 describe("weekly leaderboards", () => {
@@ -40,6 +50,20 @@ describe("weekly leaderboards", () => {
     expect(dungeons).toContain(String.raw`🥇 \*Chani\* — **7 runs**`);
     expect(dungeons).toContain("no prizes set");
     expect(formatWeeklySection(null, "dungeons")).toBeNull();
+  });
+
+  it("shows the PvP and playtime races with bank prizes", () => {
+    const snapshot = parseWeeklyFeed(feed);
+    const pvp = formatWeeklySection(snapshot.pvp, "pvp")!;
+    expect(pvp).toContain("### Most PvP kills this week");
+    expect(pvp).toContain("🥇 Feyd — **12 kills** · prize 300,000 Solaris");
+    expect(pvp).toContain("🥈 Jamis — **1 kill**");
+    expect(pvp).toContain("🥇 Feyd — 31 kills · won **300,000** Solaris (not collected yet)");
+    expect(pvp).toContain("player bank");
+    const playtime = formatWeeklySection(snapshot.playtime, "playtime")!;
+    expect(playtime).toContain("🥇 Chani — **12h 35m**");
+    expect(playtime).toContain("🥇 Chani — 39h 30m · won **250,000** Solaris (in their bank)");
+    expect(parseWeeklyFeed({ ok: true, apiVersion: "1", solaris: feed.solaris }).pvp).toBeNull();
   });
 
   it("keeps the card within Discord limits with the weekly section", () => {

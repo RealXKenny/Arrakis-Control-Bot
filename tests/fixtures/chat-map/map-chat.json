@@ -1,0 +1,107 @@
+{
+  "encode": {
+    "discord-relay": {
+      "funcomId": "ArrakisControl#0001",
+      "message": "[Discord] [Owner] Kenny: hello",
+      "displayName": "Arrakis Control",
+      "id": "0F1E2D3C4B5A69788796A5B4C3D2E1F0",
+      "now": "2026-12-12T18:30:05.000Z",
+      "body": "{\"Type\":\"TextChat\",\"content\":\"{\\\"m_Id\\\":\\\"0F1E2D3C4B5A69788796A5B4C3D2E1F0\\\",\\\"m_ChannelType\\\":\\\"Map\\\",\\\"m_SubChannelId\\\":\\\"\\\",\\\"m_bUseSpoofedUserName\\\":true,\\\"m_SpoofedUserNameFrom\\\":{\\\"m_TableId\\\":\\\"\\\",\\\"m_Key\\\":\\\"\\\",\\\"m_UnlocalizedName\\\":\\\"Arrakis Control\\\"},\\\"m_FuncomIdFrom\\\":\\\"ArrakisControl#0001\\\",\\\"m_UserNameTo\\\":\\\"\\\",\\\"m_Message\\\":{\\\"m_UnlocalizedMessage\\\":\\\"[Discord] [Owner] Kenny: hello\\\",\\\"m_LocalizedMessage\\\":{\\\"m_TableId\\\":\\\"\\\",\\\"m_Key\\\":\\\"\\\",\\\"m_FormatArgs\\\":[]}},\\\"m_Timestamp\\\":\\\"2026.12.12-18.30.05\\\",\\\"m_OriginLocation\\\":{\\\"X\\\":0.0,\\\"Y\\\":0.0,\\\"Z\\\":0.0},\\\"m_HasSeenMessage\\\":false}\"}"
+    },
+    "discord-relay-colon-name": {
+      "funcomId": "ArrakisControl#0001",
+      "message": "[Discord] Shai:Hulud: walk without rhythm: always",
+      "id": "A1B2C3D4E5F60718293A4B5C6D7E8F90",
+      "now": "2026-12-12T18:30:05.000Z",
+      "body": "{\"Type\":\"TextChat\",\"content\":\"{\\\"m_Id\\\":\\\"A1B2C3D4E5F60718293A4B5C6D7E8F90\\\",\\\"m_ChannelType\\\":\\\"Map\\\",\\\"m_SubChannelId\\\":\\\"\\\",\\\"m_bUseSpoofedUserName\\\":false,\\\"m_SpoofedUserNameFrom\\\":{\\\"m_TableId\\\":\\\"\\\",\\\"m_Key\\\":\\\"\\\",\\\"m_UnlocalizedName\\\":\\\"\\\"},\\\"m_FuncomIdFrom\\\":\\\"ArrakisControl#0001\\\",\\\"m_UserNameTo\\\":\\\"\\\",\\\"m_Message\\\":{\\\"m_UnlocalizedMessage\\\":\\\"[Discord] Shai:Hulud: walk without rhythm: always\\\",\\\"m_LocalizedMessage\\\":{\\\"m_TableId\\\":\\\"\\\",\\\"m_Key\\\":\\\"\\\",\\\"m_FormatArgs\\\":[]}},\\\"m_Timestamp\\\":\\\"2026.12.12-18.30.05\\\",\\\"m_OriginLocation\\\":{\\\"X\\\":0.0,\\\"Y\\\":0.0,\\\"Z\\\":0.0},\\\"m_HasSeenMessage\\\":false}\"}"
+    }
+  },
+  "decode": {
+    "player-map": {
+      "allowProximity": false,
+      "body": "{\"Type\":\"TextChat\",\"content\":\"{\\\"m_Id\\\":\\\"5C4B3A29180716F5E4D3C2B1A0998877\\\",\\\"m_ChannelType\\\":\\\"Map\\\",\\\"m_SubChannelId\\\":\\\"\\\",\\\"m_bUseSpoofedUserName\\\":false,\\\"m_SpoofedUserNameFrom\\\":{\\\"m_TableId\\\":\\\"\\\",\\\"m_Key\\\":\\\"\\\",\\\"m_UnlocalizedName\\\":\\\"\\\"},\\\"m_FuncomIdFrom\\\":\\\"Player#1234\\\",\\\"m_UserNameTo\\\":\\\"\\\",\\\"m_Message\\\":{\\\"m_UnlocalizedMessage\\\":\\\"Spice at the Shield Wall: north side\\\",\\\"m_LocalizedMessage\\\":{\\\"m_TableId\\\":\\\"\\\",\\\"m_Key\\\":\\\"\\\",\\\"m_FormatArgs\\\":[]}},\\\"m_Timestamp\\\":\\\"2026.12.12-18.29.59\\\",\\\"m_OriginLocation\\\":{\\\"X\\\":0,\\\"Y\\\":0,\\\"Z\\\":0},\\\"m_HasSeenMessage\\\":false}\"}",
+      "decoded": {
+        "id": "5C4B3A29180716F5E4D3C2B1A0998877",
+        "sender": "Player#1234",
+        "text": "Spice at the Shield Wall: north side",
+        "timestamp": "2026-12-12T18:29:59.000Z",
+        "channelType": "Map"
+      }
+    },
+    "player-map-capital-content": {
+      "allowProximity": false,
+      "body": "{\"Type\":\"TextChat\",\"Content\":\"{\\\"m_Id\\\":\\\"5C4B3A29180716F5E4D3C2B1A0998877\\\",\\\"m_ChannelType\\\":\\\"Map\\\",\\\"m_SubChannelId\\\":\\\"\\\",\\\"m_bUseSpoofedUserName\\\":false,\\\"m_SpoofedUserNameFrom\\\":{\\\"m_TableId\\\":\\\"\\\",\\\"m_Key\\\":\\\"\\\",\\\"m_UnlocalizedName\\\":\\\"\\\"},\\\"m_FuncomIdFrom\\\":\\\"Player#1234\\\",\\\"m_UserNameTo\\\":\\\"\\\",\\\"m_Message\\\":{\\\"m_UnlocalizedMessage\\\":\\\"Spice at the Shield Wall: north side\\\",\\\"m_LocalizedMessage\\\":{\\\"m_TableId\\\":\\\"\\\",\\\"m_Key\\\":\\\"\\\",\\\"m_FormatArgs\\\":[]}},\\\"m_Timestamp\\\":\\\"2026.12.12-18.29.59\\\",\\\"m_OriginLocation\\\":{\\\"X\\\":0,\\\"Y\\\":0,\\\"Z\\\":0},\\\"m_HasSeenMessage\\\":false}\"}",
+      "decoded": {
+        "id": "5C4B3A29180716F5E4D3C2B1A0998877",
+        "sender": "Player#1234",
+        "text": "Spice at the Shield Wall: north side",
+        "timestamp": "2026-12-12T18:29:59.000Z",
+        "channelType": "Map"
+      }
+    },
+    "discord-relay": {
+      "allowProximity": false,
+      "body": "{\"Type\":\"TextChat\",\"content\":\"{\\\"m_Id\\\":\\\"0F1E2D3C4B5A69788796A5B4C3D2E1F0\\\",\\\"m_ChannelType\\\":\\\"Map\\\",\\\"m_SubChannelId\\\":\\\"\\\",\\\"m_bUseSpoofedUserName\\\":true,\\\"m_SpoofedUserNameFrom\\\":{\\\"m_TableId\\\":\\\"\\\",\\\"m_Key\\\":\\\"\\\",\\\"m_UnlocalizedName\\\":\\\"Arrakis Control\\\"},\\\"m_FuncomIdFrom\\\":\\\"ArrakisControl#0001\\\",\\\"m_UserNameTo\\\":\\\"\\\",\\\"m_Message\\\":{\\\"m_UnlocalizedMessage\\\":\\\"[Discord] [Owner] Kenny: hello\\\",\\\"m_LocalizedMessage\\\":{\\\"m_TableId\\\":\\\"\\\",\\\"m_Key\\\":\\\"\\\",\\\"m_FormatArgs\\\":[]}},\\\"m_Timestamp\\\":\\\"2026.12.12-18.30.05\\\",\\\"m_OriginLocation\\\":{\\\"X\\\":0.0,\\\"Y\\\":0.0,\\\"Z\\\":0.0},\\\"m_HasSeenMessage\\\":false}\"}",
+      "decoded": {
+        "id": "0F1E2D3C4B5A69788796A5B4C3D2E1F0",
+        "sender": "ArrakisControl#0001",
+        "text": "[Discord] [Owner] Kenny: hello",
+        "channelType": "Map",
+        "displayName": "Arrakis Control",
+        "timestamp": "2026-12-12T18:30:05.000Z"
+      }
+    },
+    "discord-relay-colon-name": {
+      "allowProximity": false,
+      "body": "{\"Type\":\"TextChat\",\"content\":\"{\\\"m_Id\\\":\\\"A1B2C3D4E5F60718293A4B5C6D7E8F90\\\",\\\"m_ChannelType\\\":\\\"Map\\\",\\\"m_SubChannelId\\\":\\\"\\\",\\\"m_bUseSpoofedUserName\\\":false,\\\"m_SpoofedUserNameFrom\\\":{\\\"m_TableId\\\":\\\"\\\",\\\"m_Key\\\":\\\"\\\",\\\"m_UnlocalizedName\\\":\\\"\\\"},\\\"m_FuncomIdFrom\\\":\\\"ArrakisControl#0001\\\",\\\"m_UserNameTo\\\":\\\"\\\",\\\"m_Message\\\":{\\\"m_UnlocalizedMessage\\\":\\\"[Discord] Shai:Hulud: walk without rhythm: always\\\",\\\"m_LocalizedMessage\\\":{\\\"m_TableId\\\":\\\"\\\",\\\"m_Key\\\":\\\"\\\",\\\"m_FormatArgs\\\":[]}},\\\"m_Timestamp\\\":\\\"2026.12.12-18.30.05\\\",\\\"m_OriginLocation\\\":{\\\"X\\\":0.0,\\\"Y\\\":0.0,\\\"Z\\\":0.0},\\\"m_HasSeenMessage\\\":false}\"}",
+      "decoded": {
+        "id": "A1B2C3D4E5F60718293A4B5C6D7E8F90",
+        "sender": "ArrakisControl#0001",
+        "text": "[Discord] Shai:Hulud: walk without rhythm: always",
+        "channelType": "Map",
+        "timestamp": "2026-12-12T18:30:05.000Z"
+      }
+    },
+    "proximity-allowed": {
+      "allowProximity": true,
+      "body": "{\"Type\":\"TextChat\",\"content\":\"{\\\"m_Id\\\":\\\"5C4B3A29180716F5E4D3C2B1A0998877\\\",\\\"m_ChannelType\\\":\\\"Proximity\\\",\\\"m_SubChannelId\\\":\\\"\\\",\\\"m_bUseSpoofedUserName\\\":false,\\\"m_SpoofedUserNameFrom\\\":{\\\"m_TableId\\\":\\\"\\\",\\\"m_Key\\\":\\\"\\\",\\\"m_UnlocalizedName\\\":\\\"\\\"},\\\"m_FuncomIdFrom\\\":\\\"Player#1234\\\",\\\"m_UserNameTo\\\":\\\"\\\",\\\"m_Message\\\":{\\\"m_UnlocalizedMessage\\\":\\\"Spice at the Shield Wall: north side\\\",\\\"m_LocalizedMessage\\\":{\\\"m_TableId\\\":\\\"\\\",\\\"m_Key\\\":\\\"\\\",\\\"m_FormatArgs\\\":[]}},\\\"m_Timestamp\\\":\\\"2026.12.12-18.29.59\\\",\\\"m_OriginLocation\\\":{\\\"X\\\":0,\\\"Y\\\":0,\\\"Z\\\":0},\\\"m_HasSeenMessage\\\":false}\"}",
+      "decoded": {
+        "id": "5C4B3A29180716F5E4D3C2B1A0998877",
+        "sender": "Player#1234",
+        "text": "Spice at the Shield Wall: north side",
+        "timestamp": "2026-12-12T18:29:59.000Z",
+        "channelType": "Proximity"
+      }
+    },
+    "proximity-refused": {
+      "allowProximity": false,
+      "body": "{\"Type\":\"TextChat\",\"content\":\"{\\\"m_Id\\\":\\\"5C4B3A29180716F5E4D3C2B1A0998877\\\",\\\"m_ChannelType\\\":\\\"Proximity\\\",\\\"m_SubChannelId\\\":\\\"\\\",\\\"m_bUseSpoofedUserName\\\":false,\\\"m_SpoofedUserNameFrom\\\":{\\\"m_TableId\\\":\\\"\\\",\\\"m_Key\\\":\\\"\\\",\\\"m_UnlocalizedName\\\":\\\"\\\"},\\\"m_FuncomIdFrom\\\":\\\"Player#1234\\\",\\\"m_UserNameTo\\\":\\\"\\\",\\\"m_Message\\\":{\\\"m_UnlocalizedMessage\\\":\\\"Spice at the Shield Wall: north side\\\",\\\"m_LocalizedMessage\\\":{\\\"m_TableId\\\":\\\"\\\",\\\"m_Key\\\":\\\"\\\",\\\"m_FormatArgs\\\":[]}},\\\"m_Timestamp\\\":\\\"2026.12.12-18.29.59\\\",\\\"m_OriginLocation\\\":{\\\"X\\\":0,\\\"Y\\\":0,\\\"Z\\\":0},\\\"m_HasSeenMessage\\\":false}\"}",
+      "decoded": null
+    },
+    "whisper-refused": {
+      "allowProximity": true,
+      "body": "{\"Type\":\"TextChat\",\"content\":\"{\\\"m_Id\\\":\\\"5C4B3A29180716F5E4D3C2B1A0998877\\\",\\\"m_ChannelType\\\":\\\"Whisper\\\",\\\"m_SubChannelId\\\":\\\"\\\",\\\"m_bUseSpoofedUserName\\\":false,\\\"m_SpoofedUserNameFrom\\\":{\\\"m_TableId\\\":\\\"\\\",\\\"m_Key\\\":\\\"\\\",\\\"m_UnlocalizedName\\\":\\\"\\\"},\\\"m_FuncomIdFrom\\\":\\\"Player#1234\\\",\\\"m_UserNameTo\\\":\\\"Friend#5678\\\",\\\"m_Message\\\":{\\\"m_UnlocalizedMessage\\\":\\\"Spice at the Shield Wall: north side\\\",\\\"m_LocalizedMessage\\\":{\\\"m_TableId\\\":\\\"\\\",\\\"m_Key\\\":\\\"\\\",\\\"m_FormatArgs\\\":[]}},\\\"m_Timestamp\\\":\\\"2026.12.12-18.29.59\\\",\\\"m_OriginLocation\\\":{\\\"X\\\":0,\\\"Y\\\":0,\\\"Z\\\":0},\\\"m_HasSeenMessage\\\":false}\"}",
+      "decoded": null
+    },
+    "map-to-recipient-refused": {
+      "allowProximity": false,
+      "body": "{\"Type\":\"TextChat\",\"content\":\"{\\\"m_Id\\\":\\\"5C4B3A29180716F5E4D3C2B1A0998877\\\",\\\"m_ChannelType\\\":\\\"Map\\\",\\\"m_SubChannelId\\\":\\\"\\\",\\\"m_bUseSpoofedUserName\\\":false,\\\"m_SpoofedUserNameFrom\\\":{\\\"m_TableId\\\":\\\"\\\",\\\"m_Key\\\":\\\"\\\",\\\"m_UnlocalizedName\\\":\\\"\\\"},\\\"m_FuncomIdFrom\\\":\\\"Player#1234\\\",\\\"m_UserNameTo\\\":\\\"Friend#5678\\\",\\\"m_Message\\\":{\\\"m_UnlocalizedMessage\\\":\\\"Spice at the Shield Wall: north side\\\",\\\"m_LocalizedMessage\\\":{\\\"m_TableId\\\":\\\"\\\",\\\"m_Key\\\":\\\"\\\",\\\"m_FormatArgs\\\":[]}},\\\"m_Timestamp\\\":\\\"2026.12.12-18.29.59\\\",\\\"m_OriginLocation\\\":{\\\"X\\\":0,\\\"Y\\\":0,\\\"Z\\\":0},\\\"m_HasSeenMessage\\\":false}\"}",
+      "decoded": null
+    },
+    "guild-refused": {
+      "allowProximity": true,
+      "body": "{\"Type\":\"TextChat\",\"content\":\"{\\\"m_Id\\\":\\\"5C4B3A29180716F5E4D3C2B1A0998877\\\",\\\"m_ChannelType\\\":\\\"Guild\\\",\\\"m_SubChannelId\\\":\\\"\\\",\\\"m_bUseSpoofedUserName\\\":false,\\\"m_SpoofedUserNameFrom\\\":{\\\"m_TableId\\\":\\\"\\\",\\\"m_Key\\\":\\\"\\\",\\\"m_UnlocalizedName\\\":\\\"\\\"},\\\"m_FuncomIdFrom\\\":\\\"Player#1234\\\",\\\"m_UserNameTo\\\":\\\"\\\",\\\"m_Message\\\":{\\\"m_UnlocalizedMessage\\\":\\\"Spice at the Shield Wall: north side\\\",\\\"m_LocalizedMessage\\\":{\\\"m_TableId\\\":\\\"\\\",\\\"m_Key\\\":\\\"\\\",\\\"m_FormatArgs\\\":[]}},\\\"m_Timestamp\\\":\\\"2026.12.12-18.29.59\\\",\\\"m_OriginLocation\\\":{\\\"X\\\":0,\\\"Y\\\":0,\\\"Z\\\":0},\\\"m_HasSeenMessage\\\":false}\"}",
+      "decoded": null
+    },
+    "blank-text-refused": {
+      "allowProximity": false,
+      "body": "{\"Type\":\"TextChat\",\"content\":\"{\\\"m_Id\\\":\\\"5C4B3A29180716F5E4D3C2B1A0998877\\\",\\\"m_ChannelType\\\":\\\"Map\\\",\\\"m_SubChannelId\\\":\\\"\\\",\\\"m_bUseSpoofedUserName\\\":false,\\\"m_SpoofedUserNameFrom\\\":{\\\"m_TableId\\\":\\\"\\\",\\\"m_Key\\\":\\\"\\\",\\\"m_UnlocalizedName\\\":\\\"\\\"},\\\"m_FuncomIdFrom\\\":\\\"Player#1234\\\",\\\"m_UserNameTo\\\":\\\"\\\",\\\"m_Message\\\":{\\\"m_UnlocalizedMessage\\\":\\\"   \\\"},\\\"m_Timestamp\\\":\\\"2026.12.12-18.29.59\\\",\\\"m_OriginLocation\\\":{\\\"X\\\":0,\\\"Y\\\":0,\\\"Z\\\":0},\\\"m_HasSeenMessage\\\":false}\"}",
+      "decoded": null
+    },
+    "not-text-chat-refused": {
+      "allowProximity": false,
+      "body": "{\"Type\":\"Emote\",\"content\":\"{\\\"m_Id\\\":\\\"5C4B3A29180716F5E4D3C2B1A0998877\\\",\\\"m_ChannelType\\\":\\\"Map\\\",\\\"m_SubChannelId\\\":\\\"\\\",\\\"m_bUseSpoofedUserName\\\":false,\\\"m_SpoofedUserNameFrom\\\":{\\\"m_TableId\\\":\\\"\\\",\\\"m_Key\\\":\\\"\\\",\\\"m_UnlocalizedName\\\":\\\"\\\"},\\\"m_FuncomIdFrom\\\":\\\"Player#1234\\\",\\\"m_UserNameTo\\\":\\\"\\\",\\\"m_Message\\\":{\\\"m_UnlocalizedMessage\\\":\\\"Spice at the Shield Wall: north side\\\",\\\"m_LocalizedMessage\\\":{\\\"m_TableId\\\":\\\"\\\",\\\"m_Key\\\":\\\"\\\",\\\"m_FormatArgs\\\":[]}},\\\"m_Timestamp\\\":\\\"2026.12.12-18.29.59\\\",\\\"m_OriginLocation\\\":{\\\"X\\\":0,\\\"Y\\\":0,\\\"Z\\\":0},\\\"m_HasSeenMessage\\\":false}\"}",
+      "decoded": null
+    }
+  }
+}

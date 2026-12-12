@@ -329,6 +329,56 @@
       "field_type": "text"
     },
     {
+      "name": "Reboot Alert Role ID",
+      "description": "Optional role to ping before each daily server reboot; the ping has a Reboot alerts button to opt in or out. Empty turns reboot alerts off.",
+      "env_variable": "REBOOT_ALERT_ROLE_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Reboot Alert Channel ID",
+      "description": "Optional channel for the reboot pings. Empty uses STORM_CHANNEL_ID.",
+      "env_variable": "REBOOT_ALERT_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Reboot Alert Minutes",
+      "description": "Minutes before a reboot to ping REBOOT_ALERT_ROLE_ID (1-720), or up to 3 separated by commas such as 30,5. Empty uses 30,5.",
+      "env_variable": "REBOOT_ALERT_MINUTES",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Reboot Schedule",
+      "description": "Daily server reboot time as HH:MM and a time zone name, such as 04:00 America/New_York (the default). Daylight saving is followed.",
+      "env_variable": "REBOOT_SCHEDULE",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Reboot Wipe Day",
+      "description": "Weekday whose reboot also wipes the Deep Desert, such as tue (the default); its ping says so. off for none.",
+      "env_variable": "REBOOT_WIPE_DAY",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Leaderboard Solaris Channel ID",
       "description": "Optional channel for the live Solari leaderboard post (weekly race and all-time top 10), edited when the standings change. Empty turns it off.",
       "env_variable": "LEADERBOARD_SOLARIS_CHANNEL_ID",

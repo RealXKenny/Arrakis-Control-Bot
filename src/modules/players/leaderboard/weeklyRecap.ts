@@ -7,16 +7,22 @@ import { isPrimaryShard } from "../../../shared/process/shardIdentity";
 import { formatWinnerLine } from "./weeklyLeaderboard";
 
 /**
- * Weekly race results post (`WEEKLY_RECAP_CHANNEL_ID`): when the dashboard closes a week of the Solaris race or the
- * dungeon runs race, the bot posts that week's winners and prizes once in the channel, so the whole server sees who won.
+ * Weekly race results post (`WEEKLY_RECAP_CHANNEL_ID`): when the dashboard closes a week of the Solaris, dungeon runs,
+ * PvP kills or playtime race, the bot posts that week's winners and prizes once in the channel, so the whole server sees who won.
  * The channel's recent history is the record of what was posted, so a restart never posts the same week twice. A week
  * with no winners is not posted. `WEEKLY_RECAP_ROLE_ID` optionally pings a role with each post.
  */
 const REFRESH_MS = 15 * 60_000;
 const HISTORY_LIMIT = 50;
-const KINDS = ["solaris", "dungeons"] as const;
+const KINDS = ["solaris", "dungeons", "pvp", "playtime"] as const;
 type RaceKind = (typeof KINDS)[number];
-const TITLES: Record<RaceKind, string> = { solaris: "## 🏆 Weekly Solaris race results", dungeons: "## 🏆 Weekly dungeon runs race results" };
+const TITLES: Record<RaceKind, string> = {
+  solaris: "## 🏆 Weekly Solaris race results",
+  dungeons: "## 🏆 Weekly dungeon runs race results",
+  pvp: "## 🏆 Weekly PvP race results",
+  playtime: "## 🏆 Weekly playtime race results",
+};
+const MARKERS: Record<RaceKind, string> = { solaris: "Solaris race", dungeons: "Dungeon runs race", pvp: "PvP race", playtime: "Playtime race" };
 const logger = createLogger("PLAYERS");
 
 interface WeeklyRecapConfig { channelId: string; roleId: string | null }
@@ -31,7 +37,7 @@ function readWeeklyRecapConfig(env: NodeJS.ProcessEnv = process.env): WeeklyReca
 }
 
 /** The marker that identifies a posted recap: board and week, on the post's last line. */
-const recapMarker = (kind: RaceKind, weekId: string): string => `-# ${kind === "solaris" ? "Solaris race" : "Dungeon runs race"} · week of ${weekId}`;
+const recapMarker = (kind: RaceKind, weekId: string): string => `-# ${MARKERS[kind]} · week of ${weekId}`;
 
 /** The recap post for last week's results on one board, or null when that week had no winners. */
 function buildWeeklyRecap(board: WeeklyBoard | null, kind: RaceKind, roleId: string | null = null): { content: string; weekId: string } | null {
@@ -43,6 +49,7 @@ function buildWeeklyRecap(board: WeeklyBoard | null, kind: RaceKind, roleId: str
     ...winners.map((winner) => formatWinnerLine(winner, kind, false)),
     "",
     "Congratulations to the winners! A new week has started: see the standings with `/leaderboard`.",
+    ...(kind === "pvp" || kind === "playtime" ? ["Winners: collect your prize into your player bank on the dashboard's leaderboard page."] : []),
     recapMarker(kind, board.last.weekId),
   ];
   return { content: lines.join("\n"), weekId: board.last.weekId };
