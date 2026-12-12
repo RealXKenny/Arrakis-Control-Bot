@@ -1,23 +1,32 @@
-import type { ChatAvatarStorage } from "../../infrastructure/database/chat/ChatAvatarRepository";
+import { CHAT_AVATAR_IDLE_DAYS, type ChatAvatarStorage } from "../../infrastructure/database/chat/ChatAvatarRepository";
 
 /** Icons the dashboard serves at /api/assets/chat-avatars/001.png … 120.png. Raise it when the dashboard adds more. */
 export const CHAT_AVATAR_COUNT = 120;
 
 /**
- * Gives every game player their own Dune icon for relayed chat: picked at random the first time they speak,
- * remembered in PostgreSQL, and never handed to anyone else. Undefined means "use the default colour avatar".
+ * How long a player's icon is trusted from memory before PostgreSQL is asked again. Asking again marks the player
+ * as seen, so an active player is never idle long enough to lose their icon, and a player whose icon went to
+ * someone else on another shard picks up the change. Keep it far below `CHAT_AVATAR_IDLE_DAYS`.
+ */
+export const CHAT_AVATAR_RECHECK_MS = 60 * 60_000;
+
+/**
+ * Gives every game player their own Dune icon for relayed chat: picked at random the first time they speak and
+ * remembered in PostgreSQL. No two players share an icon. Once every icon is taken, a new player gets the icon of
+ * the player who has been quiet longest (at least `CHAT_AVATAR_IDLE_DAYS`). Undefined means "use the default colour avatar".
  */
 export class ChatAvatars {
-  private readonly known = new Map<string, number | null>();
+  private readonly known = new Map<string, { avatar: number | null; at: number }>();
   private readonly pending = new Map<string, Promise<number | undefined>>();
   private warnedFull = false;
-  private lastStorageWarning = 0;
+  private lastStorageWarning = Number.NEGATIVE_INFINITY;
 
   public constructor(
     private readonly storage: ChatAvatarStorage,
     private readonly dashboardUrl: string,
     private readonly warn: (message: string) => void = () => undefined,
     private readonly count = CHAT_AVATAR_COUNT,
+    private readonly now: () => number = Date.now,
   ) {}
 
   public initialize(): Promise<void> {
@@ -59,22 +68,23 @@ export class ChatAvatars {
 
   private async numberFor(playerKey: string): Promise<number | undefined> {
     const cached = this.known.get(playerKey);
-    if (cached !== undefined) return cached ?? undefined;
+    if (cached && this.now() - cached.at < CHAT_AVATAR_RECHECK_MS) return cached.avatar ?? undefined;
     let pending = this.pending.get(playerKey);
     if (!pending) {
       pending = this.storage.assign(playerKey, this.count).then((avatar) => {
         if (avatar === undefined && !this.warnedFull) {
           this.warnedFull = true;
-          this.warn(`All ${this.count} chat relay icons are taken; new players get a default avatar until more icons are added.`);
+          this.warn(`All ${this.count} chat relay icons belong to players who spoke in the last ${CHAT_AVATAR_IDLE_DAYS} days; new players get a default avatar until one of them has been quiet that long.`);
         }
-        // Dev note: A full roster is remembered for this run; a database hiccup is not, so it is asked again.
-        this.known.set(playerKey, avatar ?? null);
+        // Dev note: A full roster is remembered until the next recheck; a database hiccup is not, so it is asked again.
+        this.known.delete(playerKey);
+        this.known.set(playerKey, { avatar: avatar ?? null, at: this.now() });
         if (this.known.size > 10_000) this.known.delete(this.known.keys().next().value!);
         return avatar;
       }, (error: unknown) => {
         // Dev note: Say it once every ten minutes; a database outage needs no drumbeat.
-        if (Date.now() - this.lastStorageWarning > 10 * 60_000) {
-          this.lastStorageWarning = Date.now();
+        if (this.now() - this.lastStorageWarning > 10 * 60_000) {
+          this.lastStorageWarning = this.now();
           this.warn(`Could not read or save a player's chat icon in PostgreSQL, so they get a plain avatar for now: ${error instanceof Error ? error.message : String(error)}`);
         }
         return undefined;

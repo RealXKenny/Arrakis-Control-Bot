@@ -2,6 +2,12 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.28] - 2026-12-12
+
+### Changed
+
+- Player icons in relayed game chat are reused. Before, each of the 120 icons belonged to one player for good, so once 120 players had spoken, every new player got a plain default avatar. The bot now remembers when each player last spoke in game chat. Free icons are still handed out first; once all are taken, a new player gets the icon of the player who has been quiet longest, as long as they have not spoken for 30 days. If that player comes back, they get a new icon the same way. Two players still never share an icon, and active players keep theirs. Existing icon owners count as seen at the time of the update, so nobody loses an icon in the first 30 days. The new column is added on start-up without a numbered migration, so rolling back to 2.0.27 still works.
+
 ## [2.0.27] - 2026-12-12
 
 ### Added
