@@ -1698,5 +1698,11 @@
   "{0} members until {1}": "距離{1}還差{0}位成員",
   "Members online: {0}": "線上成員：{0}",
   "Messages (7 days): {0}": "訊息（7天）：{0}",
-  "Boosts: {0}": "加成：{0}"
+  "Boosts: {0}": "加成：{0}",
+  "Preview an encrypted system backup restore, then confirm it.": "預覽加密系統備份的還原，然後確認。",
+  "Exact system backup archive name.": "系統備份封存檔的確切名稱。",
+  "Battlegroup identity, when the archive's differs from this server's.": "當封存檔與本伺服器的 Battlegroup 身分不同時使用。",
+  "Admin audit log, when both the archive and this server have one.": "當封存檔與本伺服器都有管理稽核日誌時使用。",
+  "Adopt the backup's": "採用備份的",
+  "Keep this server's": "保留本伺服器的"
 }

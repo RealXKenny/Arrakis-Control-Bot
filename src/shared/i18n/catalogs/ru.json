@@ -1698,5 +1698,11 @@
   "{0} members until {1}": "{0} участников до {1}",
   "Members online: {0}": "Участники онлайн: {0}",
   "Messages (7 days): {0}": "Сообщения (7 дней): {0}",
-  "Boosts: {0}": "Бусты: {0}"
+  "Boosts: {0}": "Бусты: {0}",
+  "Preview an encrypted system backup restore, then confirm it.": "Предпросмотр восстановления зашифрованной системной копии и его подтверждение.",
+  "Exact system backup archive name.": "Точное имя архива системной резервной копии.",
+  "Battlegroup identity, when the archive's differs from this server's.": "Идентичность Battlegroup, если в архиве она отличается от этого сервера.",
+  "Admin audit log, when both the archive and this server have one.": "Журнал аудита администратора, если он есть и в архиве, и на сервере.",
+  "Adopt the backup's": "Взять из копии",
+  "Keep this server's": "Оставить текущие"
 }

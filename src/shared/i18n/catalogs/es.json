@@ -1698,5 +1698,11 @@
   "{0} members until {1}": "{0} miembros para {1}",
   "Members online: {0}": "Miembros en línea: {0}",
   "Messages (7 days): {0}": "Mensajes (7 días): {0}",
-  "Boosts: {0}": "Mejoras: {0}"
+  "Boosts: {0}": "Mejoras: {0}",
+  "Preview an encrypted system backup restore, then confirm it.": "Previsualiza la restauración de una copia de seguridad cifrada del sistema y luego confírmala.",
+  "Exact system backup archive name.": "Nombre exacto del archivo de la copia de seguridad del sistema.",
+  "Battlegroup identity, when the archive's differs from this server's.": "Identidad del Battlegroup, si la del archivo difiere de la de este servidor.",
+  "Admin audit log, when both the archive and this server have one.": "Registro de auditoría de administración, si el archivo y este servidor tienen uno.",
+  "Adopt the backup's": "Adoptar la de la copia",
+  "Keep this server's": "Mantener la de este servidor"
 }

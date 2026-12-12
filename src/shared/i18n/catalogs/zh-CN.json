@@ -1698,5 +1698,11 @@
   "{0} members until {1}": "距离{1}还差{0}名成员",
   "Members online: {0}": "在线成员：{0}",
   "Messages (7 days): {0}": "消息（7天）：{0}",
-  "Boosts: {0}": "助力：{0}"
+  "Boosts: {0}": "助力：{0}",
+  "Preview an encrypted system backup restore, then confirm it.": "预览加密系统备份的还原，然后确认。",
+  "Exact system backup archive name.": "系统备份归档的准确名称。",
+  "Battlegroup identity, when the archive's differs from this server's.": "当归档与本服务器的 Battlegroup 身份不同时使用。",
+  "Admin audit log, when both the archive and this server have one.": "当归档和本服务器都有管理审计日志时使用。",
+  "Adopt the backup's": "采用备份的",
+  "Keep this server's": "保留本服务器的"
 }

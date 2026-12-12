@@ -135,8 +135,10 @@ describe("Sapphire interaction-handler store", () => {
         "translate-post-button",
         "translate-release-button",
         "event-rsvp-button",
+        "system-restore-button",
+        "system-restore-modal",
       ]),
     );
-    expect(handlers).toHaveLength(47);
+    expect(handlers).toHaveLength(49);
   });
 });

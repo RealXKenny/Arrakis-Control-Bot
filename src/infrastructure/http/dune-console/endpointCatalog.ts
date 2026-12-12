@@ -67,6 +67,8 @@ const ENDPOINT_CATALOG = Object.freeze([
   { method: "POST", route: "/api/backups/import-external", description: "Import external backup" },
   { method: "GET", route: "/api/backups/auto", description: "Get auto-backup status" },
   { method: "POST", route: "/api/backups/auto", description: "Save auto-backup config" },
+  { method: "GET", route: "/api/backups/system", description: "List encrypted system backups" },
+  { method: "POST", route: "/api/backups/system/{name}/restore", description: "Preview (default) or apply a system backup restore; apply needs a successful preview by the same API key" },
   { method: "GET", route: "/api/players", description: "List players (paginated)" },
   { method: "GET", route: "/api/players/online", description: "List currently online players" },
   { method: "GET", route: "/api/players/search", description: "Search players by name/ID" },
