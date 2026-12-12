@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { answering, BOT_API_FIXTURES, omit, botApiContract, botApiContractFiles, botApiExample } from "../../../helpers/botApiContract";
 import { BankRefusedError, BankUnavailableError, DashboardBankClient } from "../../../../src/infrastructure/http/dashboard/DashboardBankClient";
 import { DashboardBasesClient } from "../../../../src/infrastructure/http/dashboard/DashboardBasesClient";
+import { DashboardMarketHistoryClient } from "../../../../src/infrastructure/http/dashboard/DashboardMarketHistoryClient";
 import { DashboardEventsClient, EventRsvpUnavailableError } from "../../../../src/infrastructure/http/dashboard/DashboardEventsClient";
 import { DashboardFactionsClient } from "../../../../src/infrastructure/http/dashboard/DashboardFactionsClient";
 import { DashboardHallOfFameClient } from "../../../../src/infrastructure/http/dashboard/DashboardHallOfFameClient";
@@ -91,6 +92,37 @@ describe("GET /api/v1/bot/bases", () => {
       const example = botApiExample("bases.json", name);
       const { fetcher } = answering(example);
       expect(await new DashboardBasesClient(ORIGIN, "token", fetcher).getBases(member(example.query!))).toEqual({ status });
+    }
+  });
+});
+
+describe("GET /api/v1/bot/market-history", () => {
+  const request = (query: Record<string, string>) => ({ userId: query.userId!, search: query.q!, grade: query.grade === undefined ? null : Number(query.grade) });
+
+  it("sends the example queries and reads the item, other matches, every hour and the summary", async () => {
+    for (const name of ["ok", "grade"]) {
+      const example = botApiExample("market-history.json", name);
+      const { fetcher, calls } = answering(example);
+      const result = await new DashboardMarketHistoryClient(ORIGIN, "token", fetcher).getHistory(request(example.query!));
+      expect(Object.fromEntries(calls[0]!.url.searchParams)).toEqual(example.query);
+      expect(calls[0]!.url.pathname).toBe(botApiContract("market-history.json").path);
+      const hours = example.response.hours as Array<{ at: string; lowest: string }>;
+      expect(result).toEqual({
+        status: "ok",
+        item: example.response.item,
+        others: example.response.others,
+        hours: hours.map((hour) => ({ at: at(hour.at), lowest: hour.lowest })),
+        summary: example.response.summary,
+        url: example.response.url,
+      });
+    }
+  });
+
+  it("reads a search with no match, an unavailable market and a refused lookup", async () => {
+    for (const name of ["not-found", "unavailable", "limited"] as const) {
+      const example = botApiExample("market-history.json", name);
+      const { fetcher } = answering(example);
+      expect(await new DashboardMarketHistoryClient(ORIGIN, "token", fetcher).getHistory(request(example.query!))).toEqual({ status: name });
     }
   });
 });

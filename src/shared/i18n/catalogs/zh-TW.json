@@ -1717,5 +1717,11 @@
   "Type a whole number of Solaris, for example `25000`.": "請輸入 Solaris 的整數數量，例如 `25000`。",
   "The dashboard does not have the bank yet. Ask staff to update it.": "儀表板還沒有銀行功能。請讓工作人員更新它。",
   "The bank did not answer. If you asked for a withdrawal, check your bank on the dashboard before trying again.": "銀行沒有回應。如果你申請了取出，請先在儀表板上查看你的銀行，再重試。",
-  "Your bank is unavailable right now. Please try again shortly.": "你的銀行暫時不可用。請稍後再試。"
+  "Your bank is unavailable right now. Please try again shortly.": "你的銀行暫時不可用。請稍後再試。",
+  "See how an item's lowest market price moved over the last five days.": "查看某個物品的市場最低價在過去五天內的變化。",
+  "Item name or template ID.": "物品名稱或範本 ID。",
+  "Only this grade.": "僅此等級。",
+  "Market price history": "市場價格歷史",
+  "Too many price lookups. Try again in a minute.": "價格查詢過多。請一分鐘後再試。",
+  "Market prices are unavailable right now. Please try again shortly.": "市場價格暫時無法取得。請稍後再試。"
 }

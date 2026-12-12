@@ -1,0 +1,120 @@
+{
+  "method": "GET",
+  "path": "/api/v1/bot/market-history",
+  "examples": {
+    "ok": {
+      "query": {
+        "userId": "100000000000000001",
+        "q": "spice melange"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "generatedAt": "2026-12-08T20:00:00.000Z",
+        "item": {
+          "templateId": "SpiceMelange",
+          "name": "Spice Melange",
+          "grade": null,
+          "lowestPrice": "118",
+          "listings": "42",
+          "units": "9500"
+        },
+        "others": [
+          {
+            "name": "Spice Residue",
+            "grade": 2
+          }
+        ],
+        "hours": [
+          {
+            "at": "2026-12-08T17:00:00.000Z",
+            "lowest": "100"
+          },
+          {
+            "at": "2026-12-08T18:00:00.000Z",
+            "lowest": "95"
+          },
+          {
+            "at": "2026-12-08T19:00:00.000Z",
+            "lowest": "118"
+          }
+        ],
+        "summary": {
+          "low": "95",
+          "high": "118",
+          "first": "100",
+          "last": "118",
+          "changePercent": 18
+        },
+        "url": "https://dashboard.example.com/market/planner?templateId=SpiceMelange&name=Spice+Melange"
+      }
+    },
+    "grade": {
+      "query": {
+        "userId": "100000000000000001",
+        "q": "spice residue",
+        "grade": "2"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "generatedAt": "2026-12-08T20:00:00.000Z",
+        "item": {
+          "templateId": "SpiceResidue",
+          "name": "Spice Residue",
+          "grade": 2,
+          "lowestPrice": null,
+          "listings": "0",
+          "units": "0"
+        },
+        "others": [],
+        "hours": [],
+        "summary": null,
+        "url": "https://dashboard.example.com/market/planner?templateId=SpiceResidue&name=Spice+Residue&grade=2"
+      }
+    },
+    "not-found": {
+      "query": {
+        "userId": "100000000000000001",
+        "q": "thumper of doom"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "not-found"
+      }
+    },
+    "unavailable": {
+      "query": {
+        "userId": "100000000000000001",
+        "q": "spice melange"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "unavailable"
+      }
+    },
+    "limited": {
+      "query": {
+        "userId": "100000000000000001",
+        "q": "spice melange"
+      },
+      "status": 429,
+      "response": {
+        "ok": false,
+        "apiVersion": "1",
+        "status": "limited",
+        "retryAfter": 30,
+        "error": "Request failed",
+        "code": "INTERNAL_ERROR"
+      }
+    }
+  }
+}
