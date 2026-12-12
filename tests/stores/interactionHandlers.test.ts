@@ -132,6 +132,7 @@ describe("Sapphire interaction-handler store", () => {
         "suggestion-feature-menu",
         "storm-alert-button",
         "reboot-alert-button",
+        "spice-alert-button",
         "reminder-snooze-button",
         "translate-post-button",
         "translate-release-button",
@@ -143,6 +144,6 @@ describe("Sapphire interaction-handler store", () => {
         "player-report-verdict-modal",
       ]),
     );
-    expect(handlers).toHaveLength(53);
+    expect(handlers).toHaveLength(54);
   });
 });

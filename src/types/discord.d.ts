@@ -6,6 +6,7 @@ import type { DashboardRoadmapClient } from "../infrastructure/http/dashboard/Da
 import type { DashboardWeeklyClient } from "../infrastructure/http/dashboard/DashboardWeeklyClient";
 import type { DashboardHallOfFameClient } from "../infrastructure/http/dashboard/DashboardHallOfFameClient";
 import type { DashboardFactionsClient } from "../infrastructure/http/dashboard/DashboardFactionsClient";
+import type { DashboardSpiceClient } from "../infrastructure/http/dashboard/DashboardSpiceClient";
 import type { DashboardServerConfigClient } from "../infrastructure/http/dashboard/DashboardServerConfigClient";
 import type { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient";
 import type { DashboardBankClient } from "../infrastructure/http/dashboard/DashboardBankClient";
@@ -57,6 +58,8 @@ declare module "discord.js" {
     dashboardHallOfFame?: DashboardHallOfFameClient;
     /** Atreides vs Harkonnen counts from the dashboard (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardFactions?: DashboardFactionsClient;
+    /** Active Deep Desert spice fields from the dashboard (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
+    dashboardSpice?: DashboardSpiceClient;
     /** The server's live settings for the server info panel (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardServerConfig?: DashboardServerConfigClient;
     /** Join/Leave sign-ups for dashboard community events (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
@@ -102,6 +105,7 @@ declare module "discord.js" {
     statCountersInterval?: NodeJS.Timeout;
     stormCountdownInterval?: NodeJS.Timeout;
     rebootAlertInterval?: NodeJS.Timeout;
+    spiceAlertInterval?: NodeJS.Timeout;
     healthAlertInterval?: NodeJS.Timeout;
     weeklyRecapInterval?: NodeJS.Timeout;
     serverInfoRefreshInterval?: NodeJS.Timeout;

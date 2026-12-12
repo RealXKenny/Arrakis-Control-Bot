@@ -8,6 +8,7 @@ import { announceCurrentVersion, repairReleaseAnnouncements } from "../../module
 import { startStormAnnouncements } from "../../modules/world/storms/stormAnnouncement";
 import { startStormCountdown } from "../../modules/world/storms/stormCountdown";
 import { startRebootAlerts } from "../../modules/world/reboots/rebootAlerts";
+import { startSpiceAlerts } from "../../modules/world/spice/spiceAlerts";
 import { startHealthAlerts } from "../../modules/server/health/healthAlerts";
 import { startWeeklyRecaps } from "../../modules/players/leaderboard/weeklyRecap";
 import { startLeaderboardPanels } from "../../modules/players/leaderboard/leaderboardPanel";
@@ -133,6 +134,11 @@ class Ready extends Listener<typeof Events.ClientReady> {
 
     await runReadyTask("configure server reboot alerts", () => {
       client.rebootAlertInterval = startRebootAlerts(client);
+      return Promise.resolve();
+    });
+
+    await runReadyTask("configure spice field alerts", () => {
+      client.spiceAlertInterval = startSpiceAlerts(client);
       return Promise.resolve();
     });
 
