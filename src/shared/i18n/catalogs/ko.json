@@ -1717,5 +1717,13 @@
   "Type a whole number of Solaris, for example `25000`.": "Solaris를 정수로 입력하세요. 예: `25000`.",
   "The dashboard does not have the bank yet. Ask staff to update it.": "대시보드에 아직 은행이 없습니다. 운영진에게 업데이트를 요청하세요.",
   "The bank did not answer. If you asked for a withdrawal, check your bank on the dashboard before trying again.": "은행이 응답하지 않았습니다. 인출을 요청했다면 다시 시도하기 전에 대시보드에서 은행을 확인하세요.",
-  "Your bank is unavailable right now. Please try again shortly.": "지금은 은행을 사용할 수 없습니다. 잠시 후 다시 시도하세요."
+  "Your bank is unavailable right now. Please try again shortly.": "지금은 은행을 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
+  "Get DMs when your bases run low on water or generator fuel.": "기지의 물이나 발전기 연료가 부족해지면 DM을 받습니다.",
+  "Turn on": "켜기",
+  "Turn off": "끄기",
+  "Turn off upkeep DMs": "유지 관리 DM 끄기",
+  "Upkeep DMs are on. You'll get a DM when a base's water or generator fuel runs low.": "유지 관리 DM이 켜졌습니다. 기지의 물이나 발전기 연료가 부족해지면 DM을 보내 드립니다.",
+  "Upkeep DMs are off. Turn them back on any time with /base alerts.": "유지 관리 DM이 꺼졌습니다. /base alerts 로 언제든지 다시 켤 수 있습니다.",
+  "Upkeep DMs can't be changed right now. Please try again shortly.": "지금은 유지 관리 DM을 변경할 수 없습니다. 잠시 후 다시 시도해 주세요.",
+  "Too many changes. Try again in a minute.": "변경이 너무 많습니다. 1분 후에 다시 시도해 주세요."
 }

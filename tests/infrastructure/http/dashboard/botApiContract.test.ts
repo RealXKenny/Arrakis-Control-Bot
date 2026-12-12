@@ -95,6 +95,33 @@ describe("GET /api/v1/bot/bases", () => {
   });
 });
 
+describe("POST /api/v1/bot/upkeep-alerts", () => {
+  type Sent = { userId: string; guildId: string; username: string; roles: string[]; action: "on" | "off" };
+  const member = (sent: Sent) => ({ userId: sent.userId, guildId: sent.guildId, username: sent.username, roleIds: sent.roles });
+
+  it("sends the example requests and reads the member's setting", async () => {
+    for (const [name, expected] of [["on", true], ["off", false]] as const) {
+      const example = botApiExample("upkeep-alerts.json", name);
+      const sent = example.request as Sent;
+      const { fetcher, calls } = answering(example);
+      const result = await new DashboardBasesClient(ORIGIN, "token", fetcher).upkeepAlerts(member(sent), sent.action);
+      expect(calls[0]!.init.method).toBe("POST");
+      expect(calls[0]!.url.pathname).toBe(botApiContract("upkeep-alerts.json").path);
+      expect(sentBody(calls[0]!.init)).toEqual(example.request);
+      expect(result).toEqual({ status: "ok", enabled: expected, url: example.response.url });
+    }
+  });
+
+  it("reads an unlinked member, and an older dashboard as unavailable", async () => {
+    const example = botApiExample("upkeep-alerts.json", "unlinked");
+    const sent = example.request as Sent;
+    const { fetcher } = answering(example);
+    expect(await new DashboardBasesClient(ORIGIN, "token", fetcher).upkeepAlerts(member(sent), sent.action)).toEqual({ status: "unlinked" });
+    const older = (() => Promise.resolve(new Response("<html>Not found</html>", { status: 404 }))) as typeof fetch;
+    expect(await new DashboardBasesClient(ORIGIN, "token", older).upkeepAlerts(member(sent), "on")).toEqual({ status: "unavailable" });
+  });
+});
+
 describe("POST /api/v1/bot/bank", () => {
   type Sent = { userId: string; guildId: string; username: string; roles: string[] };
   const member = (sent: Sent) => ({ userId: sent.userId, guildId: sent.guildId, username: sent.username, roleIds: sent.roles });

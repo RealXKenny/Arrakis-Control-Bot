@@ -1717,5 +1717,13 @@
   "Type a whole number of Solaris, for example `25000`.": "Solarisは整数で入力してください。例: `25000`。",
   "The dashboard does not have the bank yet. Ask staff to update it.": "ダッシュボードにはまだバンクがありません。スタッフに更新を依頼してください。",
   "The bank did not answer. If you asked for a withdrawal, check your bank on the dashboard before trying again.": "バンクから応答がありません。引き出しを依頼した場合は、再試行する前にダッシュボードでバンクを確認してください。",
-  "Your bank is unavailable right now. Please try again shortly.": "現在バンクを利用できません。しばらくしてからもう一度お試しください。"
+  "Your bank is unavailable right now. Please try again shortly.": "現在バンクを利用できません。しばらくしてからもう一度お試しください。",
+  "Get DMs when your bases run low on water or generator fuel.": "拠点の水や発電機の燃料が少なくなったらDMを受け取ります。",
+  "Turn on": "オンにする",
+  "Turn off": "オフにする",
+  "Turn off upkeep DMs": "維持管理DMをオフにする",
+  "Upkeep DMs are on. You'll get a DM when a base's water or generator fuel runs low.": "維持管理DMはオンです。拠点の水や発電機の燃料が少なくなるとDMが届きます。",
+  "Upkeep DMs are off. Turn them back on any time with /base alerts.": "維持管理DMはオフです。/base alerts でいつでもオンに戻せます。",
+  "Upkeep DMs can't be changed right now. Please try again shortly.": "現在、維持管理DMを変更できません。しばらくしてからもう一度お試しください。",
+  "Too many changes. Try again in a minute.": "変更が多すぎます。1分後にもう一度お試しください。"
 }

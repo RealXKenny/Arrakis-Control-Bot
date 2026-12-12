@@ -1717,5 +1717,13 @@
   "Type a whole number of Solaris, for example `25000`.": "Wpisz całkowitą liczbę Solaris, na przykład `25000`.",
   "The dashboard does not have the bank yet. Ask staff to update it.": "Panel nie ma jeszcze banku. Poproś ekipę o aktualizację.",
   "The bank did not answer. If you asked for a withdrawal, check your bank on the dashboard before trying again.": "Bank nie odpowiedział. Jeśli zleciłeś wypłatę, sprawdź bank w panelu, zanim spróbujesz ponownie.",
-  "Your bank is unavailable right now. Please try again shortly.": "Twój bank jest teraz niedostępny. Spróbuj ponownie za chwilę."
+  "Your bank is unavailable right now. Please try again shortly.": "Twój bank jest teraz niedostępny. Spróbuj ponownie za chwilę.",
+  "Get DMs when your bases run low on water or generator fuel.": "Otrzymuj wiadomości, gdy w twoich bazach kończy się woda lub paliwo generatora.",
+  "Turn on": "Włącz",
+  "Turn off": "Wyłącz",
+  "Turn off upkeep DMs": "Wyłącz wiadomości o utrzymaniu",
+  "Upkeep DMs are on. You'll get a DM when a base's water or generator fuel runs low.": "Wiadomości o utrzymaniu są włączone. Dostaniesz wiadomość, gdy w bazie zacznie brakować wody lub paliwa generatora.",
+  "Upkeep DMs are off. Turn them back on any time with /base alerts.": "Wiadomości o utrzymaniu są wyłączone. Włącz je ponownie w dowolnej chwili przez /base alerts.",
+  "Upkeep DMs can't be changed right now. Please try again shortly.": "Nie można teraz zmienić wiadomości o utrzymaniu. Spróbuj ponownie za chwilę.",
+  "Too many changes. Try again in a minute.": "Za dużo zmian. Spróbuj ponownie za minutę."
 }

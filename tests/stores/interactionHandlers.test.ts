@@ -138,8 +138,9 @@ describe("Sapphire interaction-handler store", () => {
         "event-rsvp-button",
         "system-restore-button",
         "system-restore-modal",
+        "upkeep-alerts-button",
       ]),
     );
-    expect(handlers).toHaveLength(50);
+    expect(handlers).toHaveLength(51);
   });
 });

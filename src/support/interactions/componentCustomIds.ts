@@ -22,6 +22,7 @@ const BUTTON_IDS = [
   "staff-application:open",
   "suggestion-summary", "suggestion-similar",
   "storm:alerts",
+  "upkeep-alerts:off",
   "translate-post",
 ] as const;
 const BUTTON_PREFIXES = ["voice-kick-page:", "voice-reset:", "voice-close:", "voice-cancel:", "help-page:", "market-page:", "leaderboard-page:", "ticket-claim:", "ticket-assistant:handoff:", "ticket-review:", "ticket-unclaim:", "staff-application:accept:", "staff-application:deny:", "suggestion-status:", "reminder-snooze:", "translate-release:", "honeypot-unban:", "giveaway-enter:", "event-rsvp:", "system-restore:"] as const;
