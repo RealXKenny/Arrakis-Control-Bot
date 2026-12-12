@@ -1704,5 +1704,18 @@
   "Battlegroup identity, when the archive's differs from this server's.": "当归档与本服务器的 Battlegroup 身份不同时使用。",
   "Admin audit log, when both the archive and this server have one.": "当归档和本服务器都有管理审计日志时使用。",
   "Adopt the backup's": "采用备份的",
-  "Keep this server's": "保留本服务器的"
+  "Keep this server's": "保留本服务器的",
+  "See your player bank and take Solaris or items out to your character.": "查看你的玩家银行，并将 Solaris 或物品取到你的角色身上。",
+  "See your stored Solaris, items and recent transfers.": "查看你存放的 Solaris、物品和最近的转账。",
+  "Move something from your bank to your character while you are logged out.": "在你离线时，把银行里的东西转到你的角色身上。",
+  "Move Solaris from your bank to your character while you are logged out.": "在你离线时，把银行里的 Solaris 转到你的角色身上。",
+  "How many Solaris, for example 25000.": "多少 Solaris，例如 25000。",
+  "Move an item from your bank to your character while you are logged out.": "在你离线时，把银行里的一件物品转到你的角色身上。",
+  "The stored item; start typing to pick one.": "存放的物品；开始输入以选择。",
+  "How many (default 1).": "数量（默认 1）。",
+  "The bank is not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "此机器人未设置银行（需要 `DASHBOARD_URL` 和 `DASHBOARD_API_TOKEN`）。",
+  "Type a whole number of Solaris, for example `25000`.": "请输入 Solaris 的整数数量，例如 `25000`。",
+  "The dashboard does not have the bank yet. Ask staff to update it.": "仪表板还没有银行功能。请让工作人员更新它。",
+  "The bank did not answer. If you asked for a withdrawal, check your bank on the dashboard before trying again.": "银行没有响应。如果你申请了取出，请先在仪表板上查看你的银行，再重试。",
+  "Your bank is unavailable right now. Please try again shortly.": "你的银行暂时不可用。请稍后再试。"
 }

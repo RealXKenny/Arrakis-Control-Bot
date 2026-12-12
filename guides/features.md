@@ -259,6 +259,15 @@ Options ending in `-json` accept the documented structured value as JSON: `items
 
 Set `FAQ_PANEL_CHANNEL_ID` to publish the persistent Crimson Skies FAQ and banner. On startup, the bot updates its existing FAQ message in place or creates it when missing, keeping one current panel in the configured channel.
 
+## Player bank
+
+`/bank` gives members their dashboard player bank in Discord. It needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` (the dashboard's `BOT_API_TOKEN`), and the dashboard must have the bank switched on (`BANK_ENABLED=true`, egg "Player Bank Enabled"); while it is off, members can still see what they stored but cannot take anything out. Every answer is private.
+
+- `/bank balance` shows the member's stored Solaris, up to 15 stored items, their five newest transfers and a link to the dashboard's bank page.
+- `/bank withdraw solaris amount` and `/bank withdraw item item [quantity]` move Solaris or an item from the bank to the member's linked character. The item option suggests the member's own stored items as they type. Withdrawals work only while the character is logged out, exactly as on the dashboard, and are waiting in the inventory at the next login. Deposits stay on the dashboard, where the member picks the backpack item.
+
+The dashboard does all the work (`POST /api/v1/bot/bank`): the bot names only the member who ran the command, and the dashboard finds their character through the game link, checks it is offline, and moves the Solaris or item with the same rules as its own bank page (one record per transfer, never sent twice; a reply from the game server that cannot be confirmed waits for an administrator on the dashboard's Admin → Transfers page). Each `/bank withdraw` is keyed by its Discord interaction, so the bot never sends a second withdrawal for one command. The bank only answers on the dashboard's own Discord server (`DISCORD_GUILD_ID`) and refuses members whose dashboard access is restricted.
+
 ## Release announcements
 
 Set `DASHBOARD_URL` to the HTTPS origin of the dashboard, `DATABASE_URL` for announcement receipts, and `ANNOUNCEMENT_CHANNEL_ID` to the changelog channel.

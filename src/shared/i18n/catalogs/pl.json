@@ -1704,5 +1704,18 @@
   "Battlegroup identity, when the archive's differs from this server's.": "Tożsamość Battlegroup, gdy archiwum ma inną niż ten serwer.",
   "Admin audit log, when both the archive and this server have one.": "Dziennik audytu administratora, gdy mają go archiwum i ten serwer.",
   "Adopt the backup's": "Przyjmij z kopii",
-  "Keep this server's": "Zachowaj z tego serwera"
+  "Keep this server's": "Zachowaj z tego serwera",
+  "See your player bank and take Solaris or items out to your character.": "Sprawdź swój bank gracza i wypłać Solaris lub przedmioty na swoją postać.",
+  "See your stored Solaris, items and recent transfers.": "Sprawdź przechowywane Solaris, przedmioty i ostatnie transfery.",
+  "Move something from your bank to your character while you are logged out.": "Przenieś coś z banku na postać, gdy jesteś wylogowany.",
+  "Move Solaris from your bank to your character while you are logged out.": "Przenieś Solaris z banku na postać, gdy jesteś wylogowany.",
+  "How many Solaris, for example 25000.": "Ile Solaris, na przykład 25000.",
+  "Move an item from your bank to your character while you are logged out.": "Przenieś przedmiot z banku na postać, gdy jesteś wylogowany.",
+  "The stored item; start typing to pick one.": "Przechowywany przedmiot; zacznij pisać, aby go wybrać.",
+  "How many (default 1).": "Ile (domyślnie 1).",
+  "The bank is not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "Bank nie jest skonfigurowany w tym bocie (potrzebuje `DASHBOARD_URL` i `DASHBOARD_API_TOKEN`).",
+  "Type a whole number of Solaris, for example `25000`.": "Wpisz całkowitą liczbę Solaris, na przykład `25000`.",
+  "The dashboard does not have the bank yet. Ask staff to update it.": "Panel nie ma jeszcze banku. Poproś ekipę o aktualizację.",
+  "The bank did not answer. If you asked for a withdrawal, check your bank on the dashboard before trying again.": "Bank nie odpowiedział. Jeśli zleciłeś wypłatę, sprawdź bank w panelu, zanim spróbujesz ponownie.",
+  "Your bank is unavailable right now. Please try again shortly.": "Twój bank jest teraz niedostępny. Spróbuj ponownie za chwilę."
 }

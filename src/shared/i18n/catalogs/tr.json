@@ -1704,5 +1704,18 @@
   "Battlegroup identity, when the archive's differs from this server's.": "Arşivinki bu sunucununkinden farklıysa Battlegroup kimliği.",
   "Admin audit log, when both the archive and this server have one.": "Hem arşivde hem bu sunucuda varsa yönetici denetim günlüğü.",
   "Adopt the backup's": "Yedeğinkini benimse",
-  "Keep this server's": "Bu sunucununkini koru"
+  "Keep this server's": "Bu sunucununkini koru",
+  "See your player bank and take Solaris or items out to your character.": "Oyuncu bankanı gör ve Solaris ya da eşyaları karakterine çek.",
+  "See your stored Solaris, items and recent transfers.": "Saklanan Solaris'ini, eşyalarını ve son transferlerini gör.",
+  "Move something from your bank to your character while you are logged out.": "Oyundan çıkmışken bankandan karakterine bir şey aktar.",
+  "Move Solaris from your bank to your character while you are logged out.": "Oyundan çıkmışken bankandan karakterine Solaris aktar.",
+  "How many Solaris, for example 25000.": "Kaç Solaris, örneğin 25000.",
+  "Move an item from your bank to your character while you are logged out.": "Oyundan çıkmışken bankandan karakterine bir eşya aktar.",
+  "The stored item; start typing to pick one.": "Saklanan eşya; seçmek için yazmaya başla.",
+  "How many (default 1).": "Kaç tane (varsayılan 1).",
+  "The bank is not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "Bu botta banka kurulu değil (`DASHBOARD_URL` ve `DASHBOARD_API_TOKEN` gerekiyor).",
+  "Type a whole number of Solaris, for example `25000`.": "Tam sayı olarak Solaris yaz, örneğin `25000`.",
+  "The dashboard does not have the bank yet. Ask staff to update it.": "Panelde henüz banka yok. Ekipten güncellemesini iste.",
+  "The bank did not answer. If you asked for a withdrawal, check your bank on the dashboard before trying again.": "Banka yanıt vermedi. Çekim istediysen, tekrar denemeden önce paneldeki bankanı kontrol et.",
+  "Your bank is unavailable right now. Please try again shortly.": "Bankan şu anda kullanılamıyor. Lütfen birazdan tekrar dene."
 }
