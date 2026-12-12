@@ -1717,5 +1717,11 @@
   "Type a whole number of Solaris, for example `25000`.": "Введите целое число Solaris, например `25000`.",
   "The dashboard does not have the bank yet. Ask staff to update it.": "В панели пока нет банка. Попросите команду обновить её.",
   "The bank did not answer. If you asked for a withdrawal, check your bank on the dashboard before trying again.": "Банк не ответил. Если вы запросили вывод, проверьте банк в панели, прежде чем пробовать снова.",
-  "Your bank is unavailable right now. Please try again shortly.": "Ваш банк сейчас недоступен. Попробуйте ещё раз чуть позже."
+  "Your bank is unavailable right now. Please try again shortly.": "Ваш банк сейчас недоступен. Попробуйте ещё раз чуть позже.",
+  "See how an item's lowest market price moved over the last five days.": "Посмотрите, как менялась минимальная рыночная цена предмета за последние пять дней.",
+  "Item name or template ID.": "Название предмета или ID шаблона.",
+  "Only this grade.": "Только этот грейд.",
+  "Market price history": "История рыночных цен",
+  "Too many price lookups. Try again in a minute.": "Слишком много запросов цен. Попробуйте через минуту.",
+  "Market prices are unavailable right now. Please try again shortly.": "Рыночные цены сейчас недоступны. Попробуйте чуть позже."
 }

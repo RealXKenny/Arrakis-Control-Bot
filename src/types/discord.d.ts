@@ -10,6 +10,7 @@ import type { DashboardServerConfigClient } from "../infrastructure/http/dashboa
 import type { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient";
 import type { DashboardBankClient } from "../infrastructure/http/dashboard/DashboardBankClient";
 import type { DashboardBasesClient } from "../infrastructure/http/dashboard/DashboardBasesClient";
+import type { DashboardMarketHistoryClient } from "../infrastructure/http/dashboard/DashboardMarketHistoryClient";
 import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger";
 import type { HoneypotService } from "../modules/moderation/honeypot/HoneypotService";
 import type { DiscordAdapterClient } from "../infrastructure/http/discord-adapter/DiscordAdapterClient";
@@ -62,6 +63,7 @@ declare module "discord.js" {
     dashboardEvents?: DashboardEventsClient;
     /** A member's own bases for `/base` (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardBases?: DashboardBasesClient;
+    dashboardMarketHistory?: DashboardMarketHistoryClient;
     /** A member's own player bank for `/bank` (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardBank?: DashboardBankClient;
     panelStorage?: PanelStorage;
@@ -100,6 +102,7 @@ declare module "discord.js" {
     statCountersInterval?: NodeJS.Timeout;
     stormCountdownInterval?: NodeJS.Timeout;
     rebootAlertInterval?: NodeJS.Timeout;
+    healthAlertInterval?: NodeJS.Timeout;
     weeklyRecapInterval?: NodeJS.Timeout;
     serverInfoRefreshInterval?: NodeJS.Timeout;
     discordAdapter: DiscordAdapterClient | null;

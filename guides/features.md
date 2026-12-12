@@ -109,6 +109,19 @@ Set `STORM_COUNTDOWN_CHANNEL_ID` to a channel (a locked voice channel at the top
 
 Set `REBOOT_ALERT_ROLE_ID` to a role and the bot pings it before each daily server reboot, in `REBOOT_ALERT_CHANNEL_ID` (empty uses `STORM_CHANNEL_ID`). The reboot time comes from `REBOOT_SCHEDULE` as `HH:MM` and a time zone name (default `04:00 America/New_York`, daylight saving followed), because the Console's restart schedule endpoint only returns raw command output. Pings go out `REBOOT_ALERT_MINUTES` before the reboot (default `30,5`, up to three times from 1 to 720). The reboot on `REBOOT_WIPE_DAY` (default `tue`, `off` for none) also wipes the Deep Desert, so its ping tells members to get their vehicles and loot out; the weekly Coriolis wipe keeps its own storm alerts above. Each ping carries a **Reboot alerts** button that gives or removes the role, so members opt in or out themselves. Like storm alerts, each warning is sent once even across restarts, a bot that starts late only sends the latest warning due, and the previous reboot ping is removed when the next one is posted. The bot needs Manage Roles with its own role above the alert role, plus View Channel, Read Message History and Send Messages in the channel. Only shard 0 pings, and a wrong value turns only reboot alerts off, with a warning in the console.
 
+### Server health alerts
+
+Set `HEALTH_ALERT_CHANNEL_ID` to a staff channel and the bot checks the Dune Console every minute (shard 0 only) and posts there when something is wrong, pinging `HEALTH_ALERT_ROLE_ID` if set. It reads `/api/server/status`, `/api/server/services` and `/api/server/performance` each minute and `/api/backups` every 15 minutes, so the bot's Console key needs read access to those routes. It reports:
+
+- **Server not ready**: the Console's overall status is not `READY` for `HEALTH_ALERT_DOWN_MINUTES` (default 4), with the maps that are not ready.
+- **Service down**: a service is exited, dead, restarting, paused or unhealthy for `HEALTH_ALERT_DOWN_MINUTES`. Names in `HEALTH_ALERT_IGNORE_SERVICES` (comma-separated) are never reported.
+- **Console not answering**: the status, services and performance reads all fail for `HEALTH_ALERT_DOWN_MINUTES`.
+- **High CPU** or **High memory**: at or above `HEALTH_ALERT_CPU_PERCENT` or `HEALTH_ALERT_MEMORY_PERCENT` (default 90) on every check for `HEALTH_ALERT_LOAD_MINUTES` (default 10), so short spikes are ignored.
+- **Disk almost full**: at or above `HEALTH_ALERT_DISK_PERCENT` (default 90), at once.
+- **Backups overdue**: the newest backup is older than `HEALTH_ALERT_BACKUP_HOURS` (default 26; `0` turns this off). The Console has no "backup failed" flag, so a missed scheduled backup shows up this way. An empty or unreadable backup list is not reported.
+
+Problems found in the same check share one message, each problem is pinged once while it lasts, and one **Server health recovered** line (no ping) follows when it clears. A check whose Console read failed never counts as a recovery. Each message ends with a small `health-open` or `health-clear` line that the bot reads back from the channel after a restart, so a restart neither pings again nor forgets an open problem. Checks pause from the daily reboot (`REBOOT_SCHEDULE`) until `HEALTH_ALERT_REBOOT_QUIET_MINUTES` after it (default 20; `0` never pauses), so the nightly reboot is not reported. The bot needs View Channel, Read Message History and Send Messages in the channel. A wrong value turns only health alerts off, with a warning in the console.
+
 ## Game guide forums
 
 The bot fills your guide forums with full Dune: Awakening guides, written for this server and current to game version 1.6.0 (Blood and Ice). Set any of these to a **forum** channel:
