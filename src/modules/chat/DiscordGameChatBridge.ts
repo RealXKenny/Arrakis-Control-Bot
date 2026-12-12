@@ -2,7 +2,7 @@ import { Events, type Client, type Message } from "discord.js";
 import type { ChatBridgeConfig } from "../../infrastructure/config/chatBridge";
 import { GameChatConnection } from "../../infrastructure/amqp/GameChatConnection";
 import type { MessageProperties } from "amqplib";
-import { decodeGameChat, decodeGuildChat, decodeProximityChat, encodeGuildChat, encodeMapChat, guildChatExchange, isProximityChannelType, peekChatChannelType, PROXIMITY_EXCHANGE, type GameChatMessage } from "./gameChatProtocol";
+import { decodeGameChat, decodeGuildChat, decodeProximityChat, encodeGuildChat, encodeMapChat, formatDiscordRelay, guildChatExchange, isProximityChannelType, peekChatChannelType, PROXIMITY_EXCHANGE, type GameChatMessage } from "./gameChatProtocol";
 import { mapChatLabel } from "./mapChatLabel";
 import { ChatRelayWebhooks } from "./ChatRelayWebhooks";
 import type { ChatAvatars } from "./ChatAvatars";
@@ -209,9 +209,8 @@ export class DiscordGameChatBridge {
       this.info(`Chat bridge skipped Discord message ${message.id}: no text content was available.`);
       return;
     }
-    const author = (message.member?.displayName ?? message.author.username).replace(/[\r\n]/g, " ").slice(0, 80);
-    const ownerTag = this.ownerRoleId && message.member?.roles.cache.has(this.ownerRoleId) ? "[Owner] " : "";
-    const text = `[Discord] ${ownerTag}${author}: ${message.cleanContent || message.content}`;
+    const owner = Boolean(this.ownerRoleId && message.member?.roles.cache.has(this.ownerRoleId));
+    const text = formatDiscordRelay(message.member?.displayName ?? message.author.username, owner, message.cleanContent || message.content);
     try {
       if (text.length > 2_000) throw new Error("Message too long.");
       if (!this.connection) throw new Error("Chat bridge offline.");

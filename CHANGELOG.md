@@ -7,10 +7,15 @@ All notable changes to Arrakis Control Bot are documented here.
 ### Added
 
 - Bot release notes reach the dashboard on their own. After each published bot release, the new Dashboard Changelog Sync workflow opens a dashboard pull request that copies the notes into the dashboard's `docs/changelog/bot.md` (which the release announcements read), formats them with the dashboard's Prettier, and moves the dashboard's two bot changelog tests to the new version with the new `scripts/update-dashboard-changelog-tests.mjs`. It checks the result with the dashboard's own bot changelog check, never merges, and skips a version that already has a sync pull request. It needs a `DASHBOARD_CHANGELOG_TOKEN` repository secret (a fine-grained token for the dashboard repository with Contents and Pull requests set to read and write); see [guides/changelog-synchronization.md](https://github.com/RealXKenny/Arrakis-Control-Bot/blob/main/guides/changelog-synchronization.md).
+- Shared game chat examples. `tests/fixtures/chat-map/`, byte-identical to the dashboard's copy, holds exact `chat.map` message bodies, messages the bridge must accept or refuse, and Discord relay lines with what the dashboard reads back from them. The bot's codec and relay line are tested against them; compare the two copies with `ARRAKIS_DASHBOARD_DIR=../Arrakis-Control-Dashboard npm test -- tests/modules/chat/chatMapContract.test.ts`.
 
 ### Changed
 
 - Player icons in relayed game chat are reused. Before, each of the 120 icons belonged to one player for good, so once 120 players had spoken, every new player got a plain default avatar. The bot now remembers when each player last spoke in game chat. Free icons are still handed out first; once all are taken, a new player gets the icon of the player who has been quiet longest, as long as they have not spoken for 30 days. If that player comes back, they get a new icon the same way. Two players still never share an icon, and active players keep theirs. Existing icon owners count as seen at the time of the update, so nobody loses an icon in the first 30 days. The new column is added on start-up without a numbered migration, so rolling back to 2.0.27 still works.
+
+### Fixed
+
+- Discord names with a colon are relayed to game chat in one piece. A Discord message from a member whose display name contains `: ` (for example `Shai: Hulud`) was written as `[Discord] Shai: Hulud: message`, so players and the dashboard's live chat read the name as `Shai` and the rest as part of the message. The colon is now written without the space after it (`[Discord] Shai:Hulud: message`), and line breaks or other control characters in a name become spaces. Names without a colon and the message text are unchanged.
 
 ## [2.0.27] - 2026-12-12
 

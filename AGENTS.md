@@ -277,6 +277,7 @@ Handler filenames state their role with `-button`, `-menu`, or `-modal`. Service
 - Mock only external boundaries. Prefer exercising real domain code and real Discord builder serialization.
 - When modifying a Components V2 panel, test both component count and aggregate displayable text.
 - The dashboard bot API (`/api/v1/bot/*`) has shared examples in `tests/fixtures/bot-api/`, byte-identical to the dashboard's copy and checked by `tests/infrastructure/http/dashboard/botApiContract.test.ts`. When a dashboard client's request or parsing changes, change the examples in the dashboard first and copy the folder here unchanged.
+- Game chat has shared examples in `tests/fixtures/chat-map/`, byte-identical to the dashboard's copy and checked by `tests/modules/chat/chatMapContract.test.ts`: the exact `chat.map` bodies `encodeMapChat` writes, what `decodeGameChat` accepts or refuses, and the `[Discord] Name: text` line `formatDiscordRelay` writes, which the dashboard parses back. Change them in the dashboard first and copy the folder here unchanged.
 - A focused test is useful while iterating, but repository-wide changes require the full suite.
 
 ## Documentation Rules
