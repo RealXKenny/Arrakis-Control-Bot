@@ -1,7 +1,7 @@
 ---
 title: Your profile and character: /player profile and the Character page
 tags: Account, Commands, Dashboard
-updated: 2026-12-06
+updated: 2026-12-12
 ---
 Once your character is linked (see *Link your game character to Discord*), you can show it off in Discord and see much more on the dashboard.
 
@@ -25,7 +25,7 @@ Shows a card for **your** linked character, visible to the channel:
 ## On the dashboard
 - [Character]({dashboard}/character): stats, gear, survival and PvP records, plus gear wear checks.
 - [Progression]({dashboard}/progression): goals, skill builds, journey pins, a journal and a notebook.
-- [Portal]({dashboard}/portal): your home page with the server's player activity graph ("Server rhythm") and quick links.
+- [Portal]({dashboard}/): your home page with the server's player activity graph ("Server rhythm") and quick links.
 - [Personal tasks]({dashboard}/tasks) and [Activity views]({dashboard}/activity-views): your own to-do lists and saved views.
 
 Everything personal on the dashboard is private to you unless you choose to share it (see *Dashboard tour*, Privacy).

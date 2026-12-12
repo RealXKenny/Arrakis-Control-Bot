@@ -1,0 +1,44 @@
+name: Updater Sync
+
+# scripts/updater/ must stay byte-identical to the dashboard repository's scripts/deployment/updater/.
+# This fails when the two copies drift apart. A pull request that changes the updater passes while an open dashboard
+# pull request carries the same copy, so a coordinated change can be reviewed in both repositories before merging.
+# It stays outside the required PR gate so a change in the dashboard repository never blocks unrelated bot pull requests.
+on:
+  schedule:
+    - cron: '47 6 * * *'
+  push:
+    branches:
+      - main
+    paths:
+      - scripts/updater/**
+  pull_request:
+    paths:
+      - scripts/updater/**
+      - scripts/check-updater-sync.mjs
+      - .github/workflows/updater-sync.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: updater-sync-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Updater Sync
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Compare the updater with the dashboard's copy
+        run: node scripts/check-updater-sync.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

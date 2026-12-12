@@ -1,12 +1,12 @@
 ---
 title: Dashboard tour: everything in the top bar
 tags: Dashboard
-updated: 2026-12-06
+updated: 2026-12-12
 ---
 The dashboard at {dashboard} has eight menus in the top bar. Most pages need you signed in with a linked character. On a phone, open the menu button and tap a heading to expand it.
 
 ## Portal
-[Portal]({dashboard}/portal) is your home page: your character at a glance, the server's player activity graph and shortcuts. The [inbox]({dashboard}/inbox) collects alerts about your bases, supplies and guild operations.
+[Portal]({dashboard}/) is your home page: your character at a glance, the server's player activity graph and shortcuts. The [inbox]({dashboard}/inbox) collects alerts about your bases, supplies and guild operations.
 
 ## Assets
 - **Bases**: [Holdings]({dashboard}/holdings) (bases you own or share), [Base upkeep]({dashboard}/upkeep) (water, power and supply alerts and checklists), [Base Storage]({dashboard}/storage) (browse your containers) and the [3D preview]({dashboard}/holdings/preview).

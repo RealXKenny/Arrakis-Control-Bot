@@ -1,6 +1,6 @@
 {
   "name": "Arrakis-Control-Bot",
-  "version": "2.0.26",
+  "version": "2.0.27",
   "description": "A modular Sapphire Framework and Discord.js v14 bot.",
   "main": "src/index.ts",
   "engines": {
@@ -17,7 +17,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "audit:prod": "npm audit --omit=dev",
-    "env:migrate": "node scripts/migrate-env.mjs"
+    "env:migrate": "node scripts/migrate-env.mjs",
+    "updater:sync:check": "node scripts/check-updater-sync.mjs"
   },
   "dependencies": {
     "@sapphire/framework": "^5.5.1",

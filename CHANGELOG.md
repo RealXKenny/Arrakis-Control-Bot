@@ -2,6 +2,16 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.27] - 2026-12-12
+
+### Added
+
+- The shared updater is checked against the dashboard's copy. A new Updater Sync workflow compares `scripts/updater/` file by file with the dashboard's `scripts/deployment/updater/` every day, on pushes to `main` that change it and on pull requests that touch it, and fails when they differ. A pull request passes while an open dashboard pull request carries the identical copy, so a change can be made in both repositories together. Run it locally with `npm run updater:sync:check` (or `npm run updater:sync:check -- <dashboard-worktree>` to compare with a checkout).
+
+### Changed
+
+- Dashboard guide links open the Portal at the dashboard's home address. The *Your profile and character* and *Dashboard tour* guides in the how-to forum now link the Portal at the dashboard's root instead of `/portal`, which dashboard 2.0.33 only redirects to the root. The guide posts are edited in place on the next start. Older dashboards still answer the root address.
+
 ## [2.0.26] - 2026-12-11
 
 ### Added

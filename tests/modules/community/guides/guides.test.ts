@@ -101,6 +101,8 @@ describe("guide files", () => {
         }
         for (const message of guideMessages(guide)) expect(message.length, `${topic}/${guide.slug}`).toBeLessThanOrEqual(2_000);
         expect(guide.body, `${topic}/${guide.slug} must not ping anyone`).not.toMatch(/@everyone|@here|<@/);
+        // The dashboard serves the Portal at its root; /portal only redirects there.
+        expect(guide.body, `${topic}/${guide.slug} links the old Portal address`).not.toMatch(/\{dashboard\}\/portal\b/);
       }
       // A forum holds 20 tags: the topic tag, the guides' tags and "New" for scout posts.
       expect(tags.size + 2, topic).toBeLessThanOrEqual(20);
