@@ -12,6 +12,7 @@ import { DashboardHallOfFameClient } from "../../../../src/infrastructure/http/d
 import { buildHeartbeat, DashboardHeartbeatClient } from "../../../../src/infrastructure/http/dashboard/DashboardHeartbeatClient";
 import { DashboardModerationClient, type ModerationEvent } from "../../../../src/infrastructure/http/dashboard/DashboardModerationClient";
 import { DashboardReminderClient } from "../../../../src/infrastructure/http/dashboard/DashboardReminderClient";
+import { DashboardSpiceClient } from "../../../../src/infrastructure/http/dashboard/DashboardSpiceClient";
 import { DashboardServerConfigClient } from "../../../../src/infrastructure/http/dashboard/DashboardServerConfigClient";
 import { DashboardStaffRolesClient } from "../../../../src/infrastructure/http/dashboard/DashboardStaffRolesClient";
 import { DashboardStatsClient, type BotStats } from "../../../../src/infrastructure/http/dashboard/DashboardStatsClient";
@@ -166,6 +167,18 @@ describe("GET feeds", () => {
       ...omit(example.response, "ok", "apiVersion"),
       fetchedAt: at(example.response.fetchedAt),
     });
+  });
+
+  it("spice", async () => {
+    for (const name of ["ok", "none"]) {
+      const example = botApiExample("spice.json", name);
+      const { fetcher } = answering(example);
+      const spice = example.response.spice as { fields: unknown[] } | null;
+      expect(await new DashboardSpiceClient(ORIGIN, "token", () => NOW, fetcher).getSpice()).toEqual({
+        observedAt: at(example.response.observedAt),
+        fields: spice ? spice.fields : [],
+      });
+    }
   });
 
   it("hall-of-fame", async () => {

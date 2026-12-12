@@ -132,6 +132,7 @@ describe("Sapphire interaction-handler store", () => {
         "suggestion-feature-menu",
         "storm-alert-button",
         "reboot-alert-button",
+        "spice-alert-button",
         "reminder-snooze-button",
         "translate-post-button",
         "translate-release-button",
@@ -140,6 +141,6 @@ describe("Sapphire interaction-handler store", () => {
         "system-restore-modal",
       ]),
     );
-    expect(handlers).toHaveLength(50);
+    expect(handlers).toHaveLength(51);
   });
 });

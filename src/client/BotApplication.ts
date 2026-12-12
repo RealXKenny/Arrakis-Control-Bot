@@ -6,6 +6,7 @@ import { DashboardAdventClient } from "../infrastructure/http/dashboard/Dashboar
 import { DashboardWeeklyClient } from "../infrastructure/http/dashboard/DashboardWeeklyClient";
 import { DashboardHallOfFameClient } from "../infrastructure/http/dashboard/DashboardHallOfFameClient";
 import { DashboardFactionsClient } from "../infrastructure/http/dashboard/DashboardFactionsClient";
+import { DashboardSpiceClient } from "../infrastructure/http/dashboard/DashboardSpiceClient";
 import { DashboardServerConfigClient } from "../infrastructure/http/dashboard/DashboardServerConfigClient";
 import { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient";
 import { DashboardBankClient } from "../infrastructure/http/dashboard/DashboardBankClient";
@@ -335,6 +336,7 @@ function createBotApplication(config: BotConfig) {
     if (client.statCountersInterval) clearInterval(client.statCountersInterval);
     if (client.stormCountdownInterval) clearInterval(client.stormCountdownInterval);
     if (client.rebootAlertInterval) clearInterval(client.rebootAlertInterval);
+    if (client.spiceAlertInterval) clearInterval(client.spiceAlertInterval);
     if (client.weeklyRecapInterval) clearInterval(client.weeklyRecapInterval);
     if (client.serverInfoRefreshInterval) clearInterval(client.serverInfoRefreshInterval);
 
@@ -466,6 +468,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.dashboardWeekly = config.dashboardUrl && config.dashboardApiToken ? new DashboardWeeklyClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardHallOfFame = config.dashboardUrl && config.dashboardApiToken ? new DashboardHallOfFameClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardFactions = config.dashboardUrl && config.dashboardApiToken ? new DashboardFactionsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardSpice = config.dashboardUrl && config.dashboardApiToken ? new DashboardSpiceClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardServerConfig = config.dashboardUrl && config.dashboardApiToken ? new DashboardServerConfigClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardEvents = config.dashboardUrl && config.dashboardApiToken ? new DashboardEventsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardBases = config.dashboardUrl && config.dashboardApiToken ? new DashboardBasesClient(config.dashboardUrl, config.dashboardApiToken) : undefined;

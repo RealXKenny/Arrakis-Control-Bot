@@ -1717,5 +1717,10 @@
   "Type a whole number of Solaris, for example `25000`.": "Tam sayı olarak Solaris yaz, örneğin `25000`.",
   "The dashboard does not have the bank yet. Ask staff to update it.": "Panelde henüz banka yok. Ekipten güncellemesini iste.",
   "The bank did not answer. If you asked for a withdrawal, check your bank on the dashboard before trying again.": "Banka yanıt vermedi. Çekim istediysen, tekrar denemeden önce paneldeki bankanı kontrol et.",
-  "Your bank is unavailable right now. Please try again shortly.": "Bankan şu anda kullanılamıyor. Lütfen birazdan tekrar dene."
+  "Your bank is unavailable right now. Please try again shortly.": "Bankan şu anda kullanılamıyor. Lütfen birazdan tekrar dene.",
+  "Spice alerts": "Baharat uyarıları",
+  "Spice alerts aren't set up on this server.": "Bu sunucuda baharat uyarıları ayarlanmamış.",
+  "🔔 Spice alerts are **on**. You'll be pinged when a new {0} spice field blooms in the Deep Desert. Press the button again to turn them off.": "🔔 Baharat uyarıları **açık**. Derin Çöl'de yeni bir baharat alanı ({0}) belirdiğinde etiketleneceksin. Kapatmak için düğmeye tekrar bas.",
+  "🔕 Spice alerts are **off**. Press the button again any time to turn them back on.": "🔕 Baharat uyarıları **kapalı**. Tekrar açmak için istediğin zaman düğmeye bas.",
+  "I couldn't change your spice alerts right now. Please let the staff know.": "Baharat uyarılarını şu anda değiştiremedim. Lütfen ekibe haber ver."
 }

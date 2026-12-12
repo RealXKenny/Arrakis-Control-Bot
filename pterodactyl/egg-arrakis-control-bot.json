@@ -379,6 +379,36 @@
       "field_type": "text"
     },
     {
+      "name": "Spice Alert Role ID",
+      "description": "Optional: ping this role when a new rich spice field blooms in the Deep Desert (read from the dashboard every 2 minutes; needs DASHBOARD_URL and DASHBOARD_API_TOKEN), with a \"Spice alerts\" button so members opt in or out.",
+      "env_variable": "SPICE_ALERT_ROLE_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Spice Alert Channel ID",
+      "description": "Channel for the spice pings. Empty uses STORM_CHANNEL_ID.",
+      "env_variable": "SPICE_ALERT_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Spice Alert Sizes",
+      "description": "Which field sizes ping: large, medium, small, comma-separated (default \"large\").",
+      "env_variable": "SPICE_ALERT_SIZES",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Leaderboard Solaris Channel ID",
       "description": "Optional channel for the live Solari leaderboard post (weekly race and all-time top 10), edited when the standings change. Empty turns it off.",
       "env_variable": "LEADERBOARD_SOLARIS_CHANNEL_ID",

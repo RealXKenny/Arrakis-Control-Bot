@@ -1717,5 +1717,10 @@
   "Type a whole number of Solaris, for example `25000`.": "Digite um número inteiro de Solaris, por exemplo `25000`.",
   "The dashboard does not have the bank yet. Ask staff to update it.": "O painel ainda não tem o banco. Peça à equipe para atualizá-lo.",
   "The bank did not answer. If you asked for a withdrawal, check your bank on the dashboard before trying again.": "O banco não respondeu. Se você pediu um saque, confira seu banco no painel antes de tentar de novo.",
-  "Your bank is unavailable right now. Please try again shortly.": "Seu banco está indisponível no momento. Tente novamente em breve."
+  "Your bank is unavailable right now. Please try again shortly.": "Seu banco está indisponível no momento. Tente novamente em breve.",
+  "Spice alerts": "Alertas de especiaria",
+  "Spice alerts aren't set up on this server.": "Os alertas de especiaria não estão configurados neste servidor.",
+  "🔔 Spice alerts are **on**. You'll be pinged when a new {0} spice field blooms in the Deep Desert. Press the button again to turn them off.": "🔔 Os alertas de especiaria estão **ativados**. Você será mencionado quando um novo campo de especiaria ({0}) surgir no Deserto Profundo. Pressione o botão de novo para desativá-los.",
+  "🔕 Spice alerts are **off**. Press the button again any time to turn them back on.": "🔕 Os alertas de especiaria estão **desativados**. Pressione o botão de novo quando quiser para ativá-los.",
+  "I couldn't change your spice alerts right now. Please let the staff know.": "Não consegui alterar seus alertas de especiaria agora. Avise a equipe."
 }
