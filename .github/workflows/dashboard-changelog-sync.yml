@@ -1,0 +1,222 @@
+name: Dashboard Changelog Sync
+
+# After a bot release is published, this opens a dashboard pull request that copies the released notes into the
+# dashboard's docs/changelog/bot.md (read by the bot's release announcements) and moves the dashboard's bot changelog
+# tests to the new version. The pull request is only opened, never merged: a person reviews the public notes.
+# It needs the DASHBOARD_CHANGELOG_TOKEN secret: a fine-grained token for the dashboard repository only, with
+# Contents and Pull requests set to "Read and write". See guides/changelog-synchronization.md.
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+    branches: [main]
+  # A manual run syncs the latest published release, for example after adding the token.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dashboard-changelog-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Dashboard Changelog Sync
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'workflow_run' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DASHBOARD_REPOSITORY: RealXKenny/Arrakis-Control-Dashboard
+    steps:
+      - name: Require the dashboard token
+        env:
+          DASHBOARD_TOKEN: ${{ secrets.DASHBOARD_CHANGELOG_TOKEN }}
+        run: |
+          if [ -z "$DASHBOARD_TOKEN" ]; then
+            echo "::error::Add the DASHBOARD_CHANGELOG_TOKEN secret (see guides/changelog-synchronization.md), then run this workflow again."
+            exit 1
+          fi
+
+      - name: Resolve the published bot release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # The dashboard snapshot must match the latest release (its nightly check enforces that), so sync only that.
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          if ! [[ "$tag" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::$tag is not a stable bot release tag."
+            exit 1
+          fi
+          # Only published notes may reach the dashboard: no drafts, no prereleases.
+          published=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq 'select(.draft == false and .prerelease == false) | .tag_name')
+          if [ "$published" != "$tag" ]; then
+            echo "::error::$tag is not a published stable release."
+            exit 1
+          fi
+          {
+            echo "tag=$tag"
+            echo "version=${tag#v}"
+            echo "branch=sync/bot-changelog-${tag#v}"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ steps.release.outputs.tag }}
+          path: bot
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.DASHBOARD_REPOSITORY }}
+          ref: main
+          path: dashboard
+          token: ${{ secrets.DASHBOARD_CHANGELOG_TOKEN }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Skip a version that already has a sync branch
+        id: existing
+        env:
+          GH_TOKEN: ${{ secrets.DASHBOARD_CHANGELOG_TOKEN }}
+          BRANCH: ${{ steps.release.outputs.branch }}
+        run: |
+          set -euo pipefail
+          owner=${DASHBOARD_REPOSITORY%%/*}
+          pull=$(gh api "repos/$DASHBOARD_REPOSITORY/pulls?state=open&head=$owner:$BRANCH" --jq '.[0].html_url // empty')
+          if [ -n "$pull" ]; then
+            echo "::notice::$pull already syncs this release; nothing to do."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if gh api "repos/$DASHBOARD_REPOSITORY/branches/$BRANCH" --silent 2>/dev/null; then
+            echo "::error::The dashboard branch $BRANCH exists without an open pull request. Open or delete it by hand; this workflow never overwrites a branch."
+            exit 1
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - name: Copy the released notes and update the dashboard tests
+        id: sync
+        if: steps.existing.outputs.skip == 'false'
+        working-directory: dashboard
+        run: |
+          set -euo pipefail
+          node ../bot/scripts/sync-dashboard-changelog.mjs .
+          node ../bot/scripts/update-dashboard-changelog-tests.mjs .
+          # Format with the dashboard's own Prettier version and settings, as its format check does.
+          prettier_version=$(node -p "require('./package-lock.json').packages['node_modules/prettier'].version")
+          npm exec --yes --package="prettier@$prettier_version" -- prettier --write \
+            docs/changelog/bot.md tests/unit/release/public-api.test.ts tests/browser/changelog.spec.ts
+          changed=$(git status --porcelain)
+          if [ -z "$changed" ]; then
+            echo "::notice::The dashboard already carries the bot's release notes; nothing to do."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          unexpected=$(git status --porcelain | cut -c4- | grep -vxE 'docs/changelog/bot\.md|tests/unit/release/public-api\.test\.ts|tests/browser/changelog\.spec\.ts' || true)
+          if [ -n "$unexpected" ]; then
+            echo "::error::The sync changed files it should not touch: $unexpected"
+            exit 1
+          fi
+          git diff --stat
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Check the snapshot against the published release
+        if: steps.sync.outputs.changed == 'true'
+        working-directory: dashboard
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/maintenance/check-bot-changelog.mjs
+
+      - name: Open the dashboard pull request
+        if: steps.sync.outputs.changed == 'true'
+        working-directory: dashboard
+        env:
+          GH_TOKEN: ${{ secrets.DASHBOARD_CHANGELOG_TOKEN }}
+          BRANCH: ${{ steps.release.outputs.branch }}
+          VERSION: ${{ steps.release.outputs.version }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          # Commit as the token's owner so the dashboard history shows the maintainer who owns the automation.
+          login=$(gh api user --jq .login)
+          id=$(gh api user --jq .id)
+          name=$(gh api user --jq '.name // .login')
+          git config user.name "$name"
+          git config user.email "$id+$login@users.noreply.github.com"
+          git switch --create "$BRANCH"
+          git add docs/changelog/bot.md tests/unit/release/public-api.test.ts tests/browser/changelog.spec.ts
+          git commit --quiet --message "Sync bot $VERSION release notes into the changelog snapshot" \
+            --message "Copies the published Arrakis Control Bot $TAG notes into docs/changelog/bot.md and moves the bot changelog tests to $VERSION."
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" \
+            push "https://github.com/$DASHBOARD_REPOSITORY.git" "HEAD:refs/heads/$BRANCH"
+
+          body="$RUNNER_TEMP/pull-request.md"
+          cat > "$body" <<EOF
+          ## Version
+
+          Bot $VERSION release notes. The dashboard version does not change; the notes go live with the next dashboard release.
+
+          ## Overview
+
+          Opened automatically by the bot repository's Dashboard Changelog Sync workflow after [bot $TAG]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG) was published. It copies the released notes with \`scripts/sync-dashboard-changelog.mjs\`, formats them with Prettier, and moves the bot changelog tests to $VERSION with \`scripts/update-dashboard-changelog-tests.mjs\`.
+
+          ## Features
+
+          - The bot release history snapshot (\`docs/changelog/bot.md\`) carries bot $VERSION, so the bot can announce it.
+
+          ## Bug Fixes
+
+          N/A
+
+          ## Security
+
+          N/A
+
+          ## Dependencies
+
+          N/A
+
+          ## Database
+
+          N/A
+
+          ## Configuration
+
+          N/A
+
+          ## Breaking Changes
+
+          None.
+
+          ## Testing
+
+          - \`tests/unit/release/public-api.test.ts\` and \`tests/browser/changelog.spec.ts\` now expect bot $VERSION; CI runs them on this pull request.
+          - \`scripts/maintenance/check-bot-changelog.mjs\` passed against the published release before this pull request was opened.
+
+          ## Deployment
+
+          Merge to \`main\` as usual. No dashboard release is published by this change alone.
+
+          ## Related Changes
+
+          Bot release: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG
+          Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+          EOF
+
+          number=$(gh api "repos/$DASHBOARD_REPOSITORY/pulls" \
+            -f title="Arrakis Control Dashboard — Bot release notes $VERSION" \
+            -f head="$BRANCH" -f base=main -F body=@"$body" --jq .number)
+          echo "::notice::Opened $GITHUB_SERVER_URL/$DASHBOARD_REPOSITORY/pull/$number"
+          # Labels and the assignee are a convenience; a missing label never fails the sync.
+          gh api "repos/$DASHBOARD_REPOSITORY/issues/$number/labels" -f 'labels[]=documentation' -f 'labels[]=area: integrations' \
+            -f 'labels[]=status: testing' --silent || echo "::warning::Could not label pull request #$number."
+          gh api "repos/$DASHBOARD_REPOSITORY/issues/$number/assignees" -f "assignees[]=$login" --silent \
+            || echo "::warning::Could not assign pull request #$number."
