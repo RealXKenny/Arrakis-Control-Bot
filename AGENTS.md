@@ -76,7 +76,7 @@ src/
 │   ├── music/
 │   ├── players/{administration,blueprints,directory,leaderboard,linking}/
 │   ├── releases/
-│   ├── server/{backups,information,operations,status,usage}/
+│   ├── server/{backups,health,information,operations,status,usage}/
 │   ├── tickets/
 │   ├── updates/
 │   ├── voice/
@@ -265,6 +265,7 @@ Handler filenames state their role with `-button`, `-menu`, or `-modal`. Service
 - Interactions: a modal cannot follow a defer, so any lookup before `showModal` must run under `withDeadline(..., PRE_ACKNOWLEDGEMENT_DEADLINE_MS)` from `shared/async/withDeadline.ts` and fall back safely. Grouped-command authorization uses `resolveActingMember` (roles from the interaction payload), not a forced REST fetch. Expensive grouped actions get per-user cooldowns in `support/commands/commandCooldowns.ts`, keyed by legacy name.
 - Upstream resilience lives in `infrastructure/http/resilience.ts`: Dune Console and Convoy calls go through a per-area circuit breaker and a concurrency limiter, and Dune GETs share identical in-flight requests. Pass `cacheTtlMs` only for read-only data that may be a few seconds old. Only network errors, 429 and 5xx count as upstream failures.
 - Database: pools register an `error` listener so a PostgreSQL restart never crashes the process; startup storage setup retries with `retryWithBackoff`. Schema changes after V2 go into `infrastructure/database/migrations/migrations.ts` as a new, never-edited version; the runner holds an advisory lock and refuses a newer schema. Keep repository initializers idempotent.
+- Staff health alerts (`modules/server/health/`: checks and settings in `healthChecks.ts`, posting in `healthAlerts.ts`, started from the ready listener, off unless `HEALTH_ALERT_CHANNEL_ID`) read the Console's status, services and performance each minute and backups every 15 minutes on shard 0. An issue pings once after it has lasted its sustain time and gets one unpinged recovery line; a failed read never clears its issues. The `-# health-open:` / `-# health-clear:` footer lines are the restart record read back from the channel, so keep their format. Checks pause from the daily reboot until `HEALTH_ALERT_REBOOT_QUIET_MINUTES` after it. See `guides/features.md`.
 - Runtime metrics come from `modules/system/RuntimeMonitor.ts`, fed by probes wired in `BotApplication`. It logs, optionally writes `HEALTH_FILE`, and opens no port.
 - Canvas: encode dynamic cards with `encodePng` (thread pool) and cache static banners with `RenderCache` (`shared/discord/canvasEncoding.ts`).
 - Operations, backups, the restore drill and rollback are in `guides/operations.md`. Load budgets are in `tests/load/`; `npm run test:load` runs the soak.
