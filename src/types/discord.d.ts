@@ -97,6 +97,7 @@ declare module "discord.js" {
     playerActivityInterval?: NodeJS.Timeout;
     statCountersInterval?: NodeJS.Timeout;
     stormCountdownInterval?: NodeJS.Timeout;
+    rebootAlertInterval?: NodeJS.Timeout;
     weeklyRecapInterval?: NodeJS.Timeout;
     serverInfoRefreshInterval?: NodeJS.Timeout;
     discordAdapter: DiscordAdapterClient | null;

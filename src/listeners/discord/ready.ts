@@ -7,6 +7,7 @@ import { persistentPanelTasks } from "../../modules/administration/control/panel
 import { announceCurrentVersion, repairReleaseAnnouncements } from "../../modules/changelog/changelogAnnouncements";
 import { startStormAnnouncements } from "../../modules/world/storms/stormAnnouncement";
 import { startStormCountdown } from "../../modules/world/storms/stormCountdown";
+import { startRebootAlerts } from "../../modules/world/reboots/rebootAlerts";
 import { startWeeklyRecaps } from "../../modules/players/leaderboard/weeklyRecap";
 import { startLeaderboardPanels } from "../../modules/players/leaderboard/leaderboardPanel";
 import { startPlayerActivity } from "../../modules/players/activity/playerListPanel";
@@ -126,6 +127,11 @@ class Ready extends Listener<typeof Events.ClientReady> {
 
     await runReadyTask("configure the storm countdown channel", () => {
       client.stormCountdownInterval = startStormCountdown(client);
+      return Promise.resolve();
+    });
+
+    await runReadyTask("configure server reboot alerts", () => {
+      client.rebootAlertInterval = startRebootAlerts(client);
       return Promise.resolve();
     });
 

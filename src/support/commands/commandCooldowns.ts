@@ -12,6 +12,7 @@ const COMMAND_COOLDOWNS_MS: Readonly<Record<string, number>> = {
   "download-backup": 60_000,
   "create-backup": 60_000,
   "import-backup": 60_000,
+  "restore-system-backup": 30_000,
   "check-game-update": 30_000,
   "check-stack-update": 30_000,
 };

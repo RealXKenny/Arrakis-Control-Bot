@@ -31,6 +31,9 @@ interface RequestOptions {
    * shared, so a burst of the same lookup makes one upstream call.
    */
   cacheTtlMs?: number;
+
+  /** Per-attempt timeout for this request instead of CONSOLE_TIMEOUT_MS, for long-running Console tasks such as a restore. */
+  timeoutMs?: number;
 }
 
 interface ApiResponseObject {
@@ -199,7 +202,7 @@ class DuneConsoleClient {
           body: body === undefined ? undefined : JSON.stringify(body),
           // Never follow a redirect with the Console API key attached.
           redirect: "error",
-          signal: AbortSignal.timeout(this.timeoutMs),
+          signal: AbortSignal.timeout(options.timeoutMs ?? this.timeoutMs),
         });
 
         if (!read || !RETRYABLE_STATUS_CODES.has(response.status) || attempt === 3) {
@@ -465,5 +468,5 @@ function getErrorCause(error: unknown): string {
   return error instanceof Error ? error.name : "UnknownError";
 }
 
-export { DuneConsoleClient, RequestOptions, HttpMethod };
+export { DuneConsoleApiError, DuneConsoleClient, RequestOptions, HttpMethod };
 export type { BinaryResponse, DuneConsoleClientOptions };

@@ -131,12 +131,15 @@ describe("Sapphire interaction-handler store", () => {
         "suggestion-tool-button",
         "suggestion-feature-menu",
         "storm-alert-button",
+        "reboot-alert-button",
         "reminder-snooze-button",
         "translate-post-button",
         "translate-release-button",
         "event-rsvp-button",
+        "system-restore-button",
+        "system-restore-modal",
       ]),
     );
-    expect(handlers).toHaveLength(47);
+    expect(handlers).toHaveLength(50);
   });
 });

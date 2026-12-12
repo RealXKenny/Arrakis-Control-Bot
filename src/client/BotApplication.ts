@@ -334,6 +334,7 @@ function createBotApplication(config: BotConfig) {
     if (client.playerActivityInterval) clearInterval(client.playerActivityInterval);
     if (client.statCountersInterval) clearInterval(client.statCountersInterval);
     if (client.stormCountdownInterval) clearInterval(client.stormCountdownInterval);
+    if (client.rebootAlertInterval) clearInterval(client.rebootAlertInterval);
     if (client.weeklyRecapInterval) clearInterval(client.weeklyRecapInterval);
     if (client.serverInfoRefreshInterval) clearInterval(client.serverInfoRefreshInterval);
 

@@ -60,6 +60,7 @@ The bot registers 14 top-level commands. Related actions are subcommands; option
 | `/download-backup` | `/backup download` | Owner |
 | `/import-backup` | `/backup import` | Owner |
 | `/restore-backup` | `/backup restore` | Owner |
+| `/restore-system-backup` | `/backup restore-system` | Owner |
 | `/restart-server` | `/server restart` | Owner |
 | `/start-server` | `/server start` | Owner |
 | `/stop-server` | `/server stop` | Owner |
