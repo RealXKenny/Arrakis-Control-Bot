@@ -169,7 +169,7 @@ const RULES = {
   AUTO_UPDATE_ON_STARTUP: "required|string|in:true,false",
   AUTO_UPDATE_CHANNEL: "required|string|in:stable,prerelease",
   AUTO_UPDATE_INTERVAL_MINUTES: "required|integer|min:2|max:10080",
-  AUTO_UPDATE_WINDOW_UTC: "nullable|string|regex:/^([01][0-9]|2[0-3]):[0-5][0-9]-([01][0-9]|2[0-3]):[0-5][0-9]$/",
+  AUTO_UPDATE_WINDOW_UTC: "nullable|string|regex:/^(?!2[4-9])[0-2][0-9]:[0-5][0-9]-(?!2[4-9])[0-2][0-9]:[0-5][0-9]$/",
   AUTO_UPDATE_HEALTH_SECONDS: "required|integer|min:30|max:900",
   AUTO_UPDATE_GITHUB_TOKEN: "nullable|string|max:255",
   SUGGESTIONS_GITHUB_TOKEN: "nullable|string|max:255",
@@ -187,10 +187,88 @@ const RULES = {
   PTERODACTYL_ADMIN_PASSWORD: "nullable|string|max:255",
   PTERODACTYL_ADMIN_TOTP_SECRET: "nullable|string|max:128",
   AUTO_UPDATE_ATTESTATION: "required|string|in:check,off",
+  // Switches whose parser takes only true or false: the panel shows a switch.
+  SUGGESTIONS_AUTO_TAG: "nullable|string|in:true,false",
+  SUGGESTIONS_STATUS_PANEL: "nullable|string|in:true,false",
+  SUGGESTIONS_NOTIFY_AUTHOR: "nullable|string|in:true,false",
+  SUGGESTIONS_CREATE_TAGS: "nullable|string|in:true,false",
+  SUGGESTIONS_CATCHUP: "nullable|string|in:true,false",
+  SUGGESTIONS_LOCK_ADDED: "nullable|string|in:true,false",
+  SUGGESTIONS_AUTOPILOT: "nullable|string|in:true,false",
+  CHATBOT_ENABLED: "nullable|string|in:true,false",
+  CHATBOT_LEARN: "nullable|string|in:true,false",
+  CHATBOT_AUTO_REPLY: "nullable|string|in:true,false",
+  CHATBOT_WEB: "nullable|string|in:true,false",
+  CHATBOT_WEB_AUTO: "nullable|string|in:true,false",
+  // Switches whose parser also takes 1/0, yes/no and on/off; every spelling the bot accepts stays valid.
+  DATABASE_SSL: "nullable|string|in:true,false,1,0,yes,no,on,off",
+  DATABASE_SSL_VERIFY: "nullable|string|in:true,false,1,0,yes,no,on,off",
+  VOICE_PANEL_PUBLIC: "nullable|string|in:true,false,1,0,yes,no,on,off",
+  HONEYPOT_DM: "nullable|string|in:true,false,1,0,yes,no,on,off",
+  HONEYPOT_TIMEOUT_FIRST: "nullable|string|in:true,false,1,0,yes,no,on,off",
+  HONEYPOT_FORWARD_MESSAGE: "nullable|string|in:true,false,1,0,yes,no,on,off",
+  BOT_TRANSLATIONS: "nullable|string|in:true,false,1,0,yes,no,on,off",
+  CHATBOT_AI: "nullable|string|in:true,false,1,0,yes,no,on,off",
+  TICKET_ASSISTANT: "nullable|string|in:true,false,1,0,yes,no,on,off",
+  // Whole numbers with the same bounds the bot enforces at startup. Empty keeps the bot's default.
+  DATABASE_POOL_MAX: "nullable|integer|min:1",
+  DATABASE_BACKGROUND_POOL_MAX: "nullable|integer|min:1",
+  DATABASE_STATEMENT_TIMEOUT_MS: "nullable|integer|min:1",
+  MESSAGE_ARCHIVE_RETENTION_DAYS: "nullable|integer|min:0|max:3650",
+  RUNTIME_METRICS_INTERVAL_SECONDS: "nullable|integer|min:0|max:3600",
+  STAFF_APPLICATION_COOLDOWN_DAYS: "nullable|integer|min:0|max:365",
+  RATE_LIMIT_MAX_ENTRIES: "nullable|integer|min:1",
+  GAME_CHAT_AI_COOLDOWN_SECONDS: "nullable|integer|min:0|max:3600",
+  GAME_CHAT_AI_PER_MAP_PER_MINUTE: "nullable|integer|min:1|max:60",
+  GAME_CHAT_AI_MAX_LENGTH: "nullable|integer|min:80|max:2000",
+  MUSIC_VOLUME: "nullable|integer|min:0|max:100",
+  MUSIC_MAX_QUEUE: "nullable|integer|min:1|max:500",
+  HONEYPOT_TIMEOUT_MINUTES: "nullable|integer|min:1|max:40320",
+  HONEYPOT_DELETE_MINUTES: "nullable|integer|min:0|max:10080",
+  SUGGESTIONS_AUTO_SUMMARY_MESSAGES: "nullable|integer|min:0|max:1000",
+  SUGGESTIONS_BACKFILL_LIMIT: "nullable|integer|min:0|max:5000",
+  SUGGESTIONS_GITHUB_INTERVAL_MINUTES: "nullable|integer|min:5|max:1440",
+  CHATBOT_COOLDOWN_SECONDS: "nullable|integer|min:0|max:600",
+  CHATBOT_LEARN_LIMIT: "nullable|integer|min:100|max:50000",
+  CHATBOT_AUTO_DELAY_SECONDS: "nullable|integer|min:0|max:300",
+  CHATBOT_AUTO_COOLDOWN_SECONDS: "nullable|integer|min:0|max:3600",
+  CHATBOT_WEB_PER_MINUTE: "nullable|integer|min:1|max:120",
+  CHATBOT_AI_CONTEXT: "nullable|integer|min:1024|max:32768",
+  CHATBOT_AI_MAX_TOKENS: "nullable|integer|min:32|max:1024",
+  CHATBOT_AI_TIMEOUT_SECONDS: "nullable|integer|min:5|max:600",
+  TICKET_ASSISTANT_MAX_REPLIES: "nullable|integer|min:1|max:20",
+  AUTOMOD_MENTION_LIMIT: "nullable|integer|min:1|max:50",
+  GUIDE_SCOUT_HOURS: "nullable|integer|min:1|max:168",
+  GUIDE_SCOUT_POSTS_PER_RUN: "nullable|integer|min:1|max:20",
+  LEADERBOARD_REFRESH_MINUTES: "nullable|integer|min:1|max:60",
+  // Positive numbers (decimals allowed) that the bot reads without a fallback for an empty value.
+  VERSION_ANNOUNCEMENT_INTERVAL_MINUTES: "required|numeric|gt:0",
+  INTERACTION_COOLDOWN_MS: "required|numeric|gt:0",
 };
 
 const root = path.resolve(import.meta.dirname, "..");
 const template = fs.readFileSync(path.join(root, ".env.example"), "utf8");
+/**
+ * The comment written directly above a setting in .env.example, used as its panel description when there is no
+ * hand-written one. A comment counts only when it belongs to that one setting: it names the setting, or the setting
+ * is the only line it introduces (a comment over a group of settings describes the group, not its first member).
+ */
+function commentDescriptions(text) {
+  const lines = text.split("\n");
+  const found = {};
+  lines.forEach((line, index) => {
+    const key = /^([A-Z][A-Z0-9_]*)=/.exec(line)?.[1];
+    if (!key) return;
+    const block = [];
+    for (let at = index - 1; at >= 0 && lines[at].startsWith("#") && !/^# [│╭╰]/.test(lines[at]); at -= 1) block.unshift(lines[at].slice(1).trim());
+    const comment = block.join(" ").trim();
+    const alone = !/^[A-Z][A-Z0-9_]*=/.test(lines[index + 1] ?? "");
+    if (comment && (alone || comment.includes(key))) found[key] = comment;
+  });
+  return found;
+}
+
+const comments = commentDescriptions(template);
 const variables = [...template.matchAll(/^([A-Z][A-Z0-9_]*)=(.*)$/gm)].map(([, key, rawDefault]) => {
   const required = ["TOKEN", "CONSOLE_URL", "CONSOLE_API_KEY"].includes(key);
   const placeholder = rawDefault.startsWith("replace_with_") || rawDefault.startsWith("https://your-") || rawDefault.includes("replace_with_database_password");
@@ -297,7 +375,7 @@ const variables = [...template.matchAll(/^([A-Z][A-Z0-9_]*)=(.*)$/gm)].map(([, k
   const name = labels[key] ?? key.split("_").map((word) => word === "ID" ? "ID" : word[0] + word.slice(1).toLowerCase()).join(" ");
   return {
     name,
-    description: details[key] ?? `${required ? "Required" : "Optional"} bot setting (${key}). See .env.example in the repository.`,
+    description: details[key] ?? comments[key] ?? `${required ? "Required" : "Optional"} bot setting (${key}). See the notes beside it in .env.example.`,
     env_variable: key,
     default_value: defaultValue,
     // Every setting is viewable and editable in the server's Startup tab credentials included, so

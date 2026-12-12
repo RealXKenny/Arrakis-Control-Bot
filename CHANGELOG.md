@@ -2,6 +2,28 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.26] - 2026-12-11
+
+### Added
+
+- Staff role check against the dashboard. When `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` are set, the bot reads the dashboard's staff tiers once at start and logs a warning for each staff role that gives no dashboard access, naming the dashboard setting to add it to (`OWNER_DISCORD_ROLE_IDS`, `ADMINISTRATOR_DISCORD_ROLE_IDS` or `MODERATOR_DISCORD_ROLE_IDS`). It never blocks start-up or changes roles. Trial staff are not checked. Needs dashboard 2.0.29; an older dashboard skips the check quietly.
+- Staff roles guide. `guides/staff-roles.md` shows how the bot's six staff roles map to the dashboard's three tiers, with an example for both `.env` files.
+
+### Changed
+
+- Dune patch notes now post every past update. A minute after each start the bot reads Funcom's whole patch notes history and posts every update the channel does not have yet, oldest first, one thread every five seconds, including the older updates the first start of 2.0.25 marked as seen. A newer thread the bot posted earlier is posted again after the older ones (and the old one deleted) so the channel reads oldest to newest, unless members wrote or reacted in it. Nothing is posted twice and a thread a moderator deleted is not posted again. `PATCH_NOTES_BACKFILL=off` keeps the old behavior (newest only on the first start, then new updates).
+
+- Clearer live player list. The summary now shows players online, players offline and the server's player slots as separate numbers, so "3 of 60 online" next to "47 offline" no longer looks like a wrong total. Under Offline, the 10 characters who logged out most recently come first with a live "last seen" time, then everyone else by name. The time comes from the Console when it reports a logout time, otherwise from when the bot saw the character leave (kept in memory, so it starts empty after a restart). Existing posts redraw once after the update.
+
+- The activity log shows what people do. Discord audit log entries made by this bot (panel updates, storm countdown renames, threads it opens) or by any other bot account are no longer forwarded to the activity log channel; before, only the bot's storm countdown renames were skipped. Edits and deletions of bot and webhook messages are still archived but no longer posted, and bulk-delete logs list only member messages.
+- Better egg variables. Switches the bot reads as true or false are now true/false switches in the panel (Pelican shows a toggle), whole-number settings only take whole numbers in the range the bot accepts, and most settings that only said "see .env.example" now carry the explanation written beside them there. Every lower-case value the bot already accepts (such as on, off, yes, no, 1 and 0 where the bot reads them) stays valid, so existing values keep working; a value in capitals such as TRUE now has to be written in lower case.
+
+### Fixed
+
+- Updating the egg no longer fails. The rule for `AUTO_UPDATE_WINDOW_UTC` contained a `|` inside its regular expression, which the panel splits into a broken rule, so the egg import (and saving the server's startup variables) errored. The rule now accepts the same HH:MM-HH:MM windows without a `|`.
+- The live player list no longer lists the bot's own character as a player. `PLAYER_LIST_HIDDEN_PLAYERS` (optional, comma-separated character names or ids) hides other characters, such as test accounts, from the list and the counts.
+- Player linking no longer says "Your Dune character has been linked." when the Console's reply to a verification code was unclear (for example an empty or non-JSON reply). Only a clear success from the Console now links the character, gives the `LINKED_PLAYER_ROLE_ID` role and writes the audit entry; anything else tells the member the code was not accepted. Character names longer than Discord's 32-character nickname limit no longer cause a failed nickname update, and `LINKED_PLAYER_ROLE_ID` is now checked like the other role settings.
+
 ## [2.0.25] - 2026-12-11
 
 ### Added

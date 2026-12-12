@@ -1,25 +1,28 @@
-import { AuditLogEvent } from "discord.js";
 import { describe, expect, it } from "vitest";
 
-import { isStormCountdownRename } from "../../../src/modules/audit/DiscordAuditLogForwarder";
+import { isAutomatedAction } from "../../../src/modules/audit/DiscordAuditLogForwarder";
 
 const BOT = "111111111111111111";
-const STORM = "222222222222222222";
-const env = { STORM_COUNTDOWN_CHANNEL_ID: STORM } as NodeJS.ProcessEnv;
+const MEMBER = "333333333333333333";
 
-describe("isStormCountdownRename", () => {
-  it("skips the bot's own updates to the storm countdown channel", () => {
-    expect(isStormCountdownRename({ action: AuditLogEvent.ChannelUpdate, executorId: BOT, targetId: STORM }, BOT, env)).toBe(true);
+describe("isAutomatedAction", () => {
+  it("skips anything this bot did, such as channel renames and thread creation", () => {
+    expect(isAutomatedAction({ executorId: BOT, executor: { bot: true } }, BOT)).toBe(true);
+    expect(isAutomatedAction({ executorId: BOT, executor: null }, BOT)).toBe(true);
   });
 
-  it("keeps channel updates by other people, on other channels, or of other kinds", () => {
-    expect(isStormCountdownRename({ action: AuditLogEvent.ChannelUpdate, executorId: "333333333333333333", targetId: STORM }, BOT, env)).toBe(false);
-    expect(isStormCountdownRename({ action: AuditLogEvent.ChannelUpdate, executorId: BOT, targetId: "444444444444444444" }, BOT, env)).toBe(false);
-    expect(isStormCountdownRename({ action: AuditLogEvent.ChannelDelete, executorId: BOT, targetId: STORM }, BOT, env)).toBe(false);
+  it("skips actions by other bot accounts", () => {
+    expect(isAutomatedAction({ executorId: "444444444444444444", executor: { bot: true } }, BOT)).toBe(true);
   });
 
-  it("keeps everything when the countdown channel is off or invalid", () => {
-    expect(isStormCountdownRename({ action: AuditLogEvent.ChannelUpdate, executorId: BOT, targetId: STORM }, BOT, {} as NodeJS.ProcessEnv)).toBe(false);
-    expect(isStormCountdownRename({ action: AuditLogEvent.ChannelUpdate, executorId: BOT, targetId: STORM }, BOT, { STORM_COUNTDOWN_CHANNEL_ID: "nope" } as NodeJS.ProcessEnv)).toBe(false);
+  it("keeps actions people take", () => {
+    expect(isAutomatedAction({ executorId: MEMBER, executor: { bot: false } }, BOT)).toBe(false);
+    expect(isAutomatedAction({ executorId: MEMBER, executor: null }, BOT)).toBe(false);
+    expect(isAutomatedAction({ executorId: null }, BOT)).toBe(false);
+  });
+
+  it("still filters bot accounts before the client user is known", () => {
+    expect(isAutomatedAction({ executorId: BOT, executor: { bot: true } }, undefined)).toBe(true);
+    expect(isAutomatedAction({ executorId: MEMBER, executor: { bot: false } }, undefined)).toBe(false);
   });
 });

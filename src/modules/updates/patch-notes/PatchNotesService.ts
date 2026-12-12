@@ -16,8 +16,10 @@ type UpdatesChannel = ForumChannel | MediaChannel | TextChannel | NewsChannel;
 
 /** How many of Funcom's newest articles each check reads. */
 const ARTICLES_PER_CHECK = 10;
-/** Most new threads per check, so a backlog after a long outage arrives a few at a time. */
+/** Most new threads per check with the backfill off, so a backlog after a long outage arrives a few at a time. */
 const POSTS_PER_CHECK = 3;
+/** Pause between two threads the bot posts in one check, so posting the whole history stays well inside Discord's limits. */
+const POST_PAUSE_MS = 5_000;
 /** How long after the bot starts it makes its first check. */
 const START_DELAY_MS = 60_000;
 const SEND_FLAGS = MessageFlags.SuppressEmbeds;
@@ -35,14 +37,21 @@ const PARTIAL = "partial";
  * guide forums); in a text or announcement channel the bot posts the update's name and starts a thread on it.
  *
  * Every article the bot has seen is remembered, so a restart never posts one twice and a thread a moderator deleted is
- * not posted again. On its very first check the bot posts only Funcom's newest article and marks the older ones as
- * seen. Funcom adds hotfixes to the same article, so a changed article is edited in place, with one short note in the
+ * not posted again. With the backfill on (`PATCH_NOTES_BACKFILL`, the default) the first check after each start reads
+ * Funcom's whole history and posts every article that has no thread yet, oldest first, one every few seconds. So the
+ * channel reads oldest to newest, a bot thread for a newer article that was posted before the backfill is posted again
+ * after the older ones and its old thread deleted, but only while nobody but the bot has written or reacted in it.
+ * With the backfill off the very first check posts only Funcom's newest article and marks the older ones as seen.
+ * Funcom adds hotfixes to the same article, so a changed article is edited in place, with one short note in the
  * thread naming the sections Funcom added. Only shard 0 posts.
  */
 class PatchNotesService {
   private firstCheck?: NodeJS.Timeout;
   private timer?: NodeJS.Timeout;
   private running = false;
+  private stopping = false;
+  /** Set once a check has read and posted Funcom's whole history since this start. */
+  private historyRead = false;
 
   public constructor(
     private readonly client: Client,
@@ -50,6 +59,7 @@ class PatchNotesService {
     private readonly storage: PatchNotesStorage,
     private readonly source: PatchNotesSource,
     private readonly log: PatchNotesLog,
+    private readonly pauseMs = POST_PAUSE_MS,
   ) {}
 
   public async initialize(): Promise<void> {
@@ -57,6 +67,7 @@ class PatchNotesService {
   }
 
   public start(): void {
+    this.stopping = false;
     if (this.firstCheck || this.timer || !isPrimaryShard()) return;
     this.firstCheck = setTimeout(() => {
       this.firstCheck = undefined;
@@ -68,6 +79,7 @@ class PatchNotesService {
   }
 
   public stop(): void {
+    this.stopping = true;
     if (this.firstCheck) clearTimeout(this.firstCheck);
     if (this.timer) clearInterval(this.timer);
     this.firstCheck = undefined;
@@ -89,43 +101,96 @@ class PatchNotesService {
   }
 
   public async check(): Promise<{ posted: number; updated: number }> {
+    const readHistory = this.config.backfill && !this.historyRead;
+    const fetched = readHistory ? await this.source.all() : await this.source.latest(ARTICLES_PER_CHECK);
     // Oldest first, so a backlog is posted in the order Funcom published it.
-    const articles = (await this.source.latest(ARTICLES_PER_CHECK)).map(toPatchNotes).sort((left, right) => left.publishedAt.localeCompare(right.publishedAt));
-    if (!articles.length) return { posted: 0, updated: 0 };
+    const articles = fetched.map(toPatchNotes).sort((left, right) => left.publishedAt.localeCompare(right.publishedAt));
+    if (!articles.length) {
+      if (readHistory) this.historyRead = true;
+      return { posted: 0, updated: 0 };
+    }
     const channel = await this.updatesChannel();
     const records = new Map((await this.storage.records(this.config.channelId)).map((record) => [record.postId, record]));
-    // Dev note: A fresh channel gets the latest patch, not every patch since the spice first flowed.
+    // Dev note: Without the backfill a fresh channel gets the latest patch, not every patch since the spice first flowed.
     const firstCheck = records.size === 0;
     const wanted = (notes: PatchNotes) => this.config.testClient || notes.kind === "live";
     const newest = [...articles].reverse().find(wanted);
+    // With the backfill on, bot threads for articles newer than the oldest one still to post are moved after it.
+    const firstMissing = this.config.backfill ? articles.findIndex((notes) => wanted(notes) && !records.get(notes.postId)?.threadId) : -1;
     let posted = 0;
+    let moved = 0;
     let updated = 0;
-    for (const notes of articles) {
+    let kept = 0;
+    for (const [index, notes] of articles.entries()) {
       const record = records.get(notes.postId);
       const hash = patchNotesHash(notes);
-      if (!record) {
-        // Seen but not posted: older articles on the first check, and test client notes while those are off.
-        if ((firstCheck && notes !== newest) || !wanted(notes)) {
-          await this.storage.save({ channelId: this.config.channelId, postId: notes.postId, threadId: null, contentHash: hash, sections: notes.sections });
+      if (!record?.threadId) {
+        // Not posted: older articles on a first check without the backfill, and test client notes while those are off.
+        const post = wanted(notes) && (this.config.backfill || (!record && !(firstCheck && notes !== newest)));
+        if (!post) {
+          if (!record) await this.storage.save({ channelId: this.config.channelId, postId: notes.postId, threadId: null, contentHash: hash, sections: notes.sections });
           continue;
         }
-        if (posted >= POSTS_PER_CHECK) continue;
-        // Remembered as soon as the thread exists, so a failure halfway is finished by the next check, never posted twice.
-        const thread = await this.createThread(channel, notes, (created) =>
-          this.storage.save({ channelId: this.config.channelId, postId: notes.postId, threadId: created.id, contentHash: PARTIAL, sections: notes.sections }));
-        await this.storage.save({ channelId: this.config.channelId, postId: notes.postId, threadId: thread.id, contentHash: hash, sections: notes.sections });
+        if (!this.config.backfill && posted >= POSTS_PER_CHECK) continue;
+        if (this.stopping) break;
+        if (posted + moved > 0) await this.pause();
+        await this.post(channel, notes, hash);
         posted++;
         continue;
       }
-      if (record.contentHash === hash || !record.threadId) continue;
+      if (firstMissing >= 0 && index > firstMissing && wanted(notes)) {
+        const thread = await this.fetchThread(record.threadId);
+        if (thread && (await this.onlyBot(thread))) {
+          if (this.stopping) break;
+          if (posted + moved > 0) await this.pause();
+          await this.post(channel, notes, hash);
+          await this.removeThread(channel, thread);
+          moved++;
+          continue;
+        }
+        if (thread) kept++;
+      }
+      if (record.contentHash === hash) continue;
       const thread = await this.fetchThread(record.threadId);
       // Deleted by a moderator: remember the new version so it isn't checked again, and never post it again.
       if (thread) await this.updateThread(thread, notes, record);
       await this.storage.save({ ...record, contentHash: hash, sections: notes.sections });
       if (thread) updated++;
     }
-    if (posted || updated) this.log.info(`Dune patch notes: ${posted} new thread(s), ${updated} updated.`);
+    if (readHistory && !this.stopping) this.historyRead = true;
+    if (kept) this.log.info(`Dune patch notes: kept ${kept} newer thread(s) where they are, because members wrote or reacted in them.`);
+    if (posted || moved || updated) this.log.info(`Dune patch notes: ${posted} new thread(s), ${moved} moved after older updates, ${updated} updated.`);
     return { posted, updated };
+  }
+
+  /** Posts the article's thread and remembers it as soon as it exists, so a failure halfway is finished by the next check, never posted twice. */
+  private async post(channel: UpdatesChannel, notes: PatchNotes, hash: string): Promise<void> {
+    const thread = await this.createThread(channel, notes, (created) =>
+      this.storage.save({ channelId: this.config.channelId, postId: notes.postId, threadId: created.id, contentHash: PARTIAL, sections: notes.sections }));
+    await this.storage.save({ channelId: this.config.channelId, postId: notes.postId, threadId: thread.id, contentHash: hash, sections: notes.sections });
+  }
+
+  /** Whether only the bot has written in the thread and nobody reacted to its first message, so it can be posted again elsewhere. */
+  private async onlyBot(thread: ThreadChannel): Promise<boolean> {
+    const botId = this.client.user!.id;
+    const messages = await thread.messages.fetch({ limit: 100 });
+    if (messages.size >= 100 || [...messages.values()].some((message) => !message.system && (message.author.id !== botId || message.webhookId))) return false;
+    const starter = await thread.fetchStarterMessage().catch(() => null);
+    return !starter || (starter.author.id === botId && starter.reactions.cache.size === 0);
+  }
+
+  /** Deletes the bot's old thread (and in a text channel the bot's message it hangs from) after it was posted again. */
+  private async removeThread(channel: UpdatesChannel, thread: ThreadChannel): Promise<void> {
+    try {
+      await thread.delete("Posted again so the Dune patch notes read oldest to newest");
+      if (!channel.isThreadOnly()) await channel.messages.delete(thread.id);
+    } catch (error: unknown) {
+      if (!isUnknown(error)) this.log.warn(`Posted ${thread.name} again but could not delete its old thread (the bot needs Manage Threads); delete it by hand. ${describe(error)}`);
+    }
+  }
+
+  private pause(): Promise<void> {
+    return this.pauseMs > 0 ? new Promise((resolve) => setTimeout(resolve, this.pauseMs)) : Promise.resolve();
   }
 
   private async updatesChannel(): Promise<UpdatesChannel> {

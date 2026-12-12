@@ -9,6 +9,11 @@ interface PatchNotesConfig {
   checkMinutes: number;
   /** Whether Public Test Client patch notes are posted too (`PATCH_NOTES_TEST_CLIENT`, on by default). */
   testClient: boolean;
+  /**
+   * Whether the bot posts every past update too (`PATCH_NOTES_BACKFILL`, on by default): it reads Funcom's whole
+   * history once per start and posts each update it has not posted yet, oldest first. Off posts only new updates.
+   */
+  backfill: boolean;
 }
 
 const DEFAULT_CHECK_MINUTES = 30;
@@ -22,6 +27,7 @@ function loadPatchNotesConfig(env: NodeJS.ProcessEnv): PatchNotesConfig | undefi
     channelId,
     checkMinutes: whole("PATCH_NOTES_CHECK_MINUTES", env.PATCH_NOTES_CHECK_MINUTES, DEFAULT_CHECK_MINUTES, 5, 1_440),
     testClient: toggle("PATCH_NOTES_TEST_CLIENT", env.PATCH_NOTES_TEST_CLIENT),
+    backfill: toggle("PATCH_NOTES_BACKFILL", env.PATCH_NOTES_BACKFILL),
   });
 }
 

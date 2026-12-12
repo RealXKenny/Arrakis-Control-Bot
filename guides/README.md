@@ -10,6 +10,7 @@
 | [RabbitMQ ↔ Discord](rabbitmq-discord.md)                | Game chat bridge, TLS, routing, troubleshooting                           |
 | [Music](music.md) and [Lavalink](lavalink/)              | Music lounge and the supplied Lavalink profile                            |
 | [Voice rooms](voice-rooms.md)                            | Join-to-create rooms and their controls                                   |
+| [Staff roles](staff-roles.md)                            | Mapping the six staff roles to the dashboard's three tiers                |
 | [Staff applications](staff-applications.md)              | Application panel and review flow                                         |
 | [Honeypot](honeypot.md)                                  | Spam-trap channels and their consequences                                 |
 | [Suggestion assistant](suggestions.md)                   | Suggestion forum tagging, status panel, summaries and feature linking     |

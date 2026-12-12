@@ -11,6 +11,7 @@ import { DashboardEventsClient } from "../infrastructure/http/dashboard/Dashboar
 import { DashboardBasesClient } from "../infrastructure/http/dashboard/DashboardBasesClient";
 import { DashboardHeartbeatClient } from "../infrastructure/http/dashboard/DashboardHeartbeatClient";
 import { DashboardStatsClient } from "../infrastructure/http/dashboard/DashboardStatsClient";
+import { DashboardStaffRolesClient } from "../infrastructure/http/dashboard/DashboardStaffRolesClient";
 import { BotStatsRepository, type BotStatsSection } from "../infrastructure/database/stats/BotStatsRepository";
 import { cleanupResources } from "../shared/process/cleanupResources";
 import { GatewayIntentBits, Options, Partials } from "discord.js";
@@ -68,6 +69,8 @@ import { DashboardNoticeRepository } from "../infrastructure/database/reminders/
 import { DashboardReminderClient } from "../infrastructure/http/dashboard/DashboardReminderClient";
 import { RuntimeMonitor } from "../modules/system/RuntimeMonitor";
 import { DashboardHeartbeat } from "../modules/system/DashboardHeartbeat";
+import { checkStaffRoleMapping } from "../modules/system/staffRoleMapping";
+import { isPrimaryShard } from "../shared/process/shardIdentity";
 import { DashboardStatsFeed } from "../modules/system/DashboardStatsFeed";
 import { ModerationFeed } from "../modules/moderation/feed/ModerationFeed";
 import { DashboardModerationClient } from "../infrastructure/http/dashboard/DashboardModerationClient";
@@ -291,6 +294,17 @@ function createBotApplication(config: BotConfig) {
     heartbeat?.start();
     statsFeed?.start();
     client.moderationFeed?.start();
+    // Once per start on shard 0: warn when a bot staff role gives no dashboard access (guides/staff-roles.md).
+    if (config.dashboardUrl && config.dashboardApiToken && isPrimaryShard()) {
+      const staffRoles = new DashboardStaffRolesClient(config.dashboardUrl, config.dashboardApiToken);
+      void checkStaffRoleMapping({
+        load: () => staffRoles.getStaffRoles(),
+        env: process.env,
+        warn: (message) => configLogger.warn(message),
+        info: (message) => configLogger.info(message),
+        debug: (message) => configLogger.debug(message),
+      });
+    }
 
     discordLogger.debug("Discord login request completed.");
   }

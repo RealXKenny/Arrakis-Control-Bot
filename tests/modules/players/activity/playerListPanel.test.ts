@@ -8,6 +8,8 @@ import {
   isPlayerListPanel,
   joinNames,
   playerListRenderKey,
+  splitOffline,
+  withoutHiddenPlayers,
   type PlayerListView,
 } from "../../../../src/modules/players/activity/playerListPanel";
 import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits";
@@ -15,8 +17,8 @@ import { translate } from "../../../../src/shared/i18n/botPhrases";
 import { createPanelStorage } from "../../../helpers/panelStorage";
 
 const listChannelId = "123456789012345678";
-const config: PlayerActivityConfig = { listChannelId, countChannelId: null, refreshMinutes: 2, maxPlayers: 60, countChannelName: null };
-const player = (id: number, name: string) => ({ key: `id:${id}`, name });
+const config: PlayerActivityConfig = { listChannelId, countChannelId: null, refreshMinutes: 2, maxPlayers: 60, countChannelName: null, hiddenPlayers: [] };
+const player = (id: number, name: string, lastSeen?: number) => (lastSeen === undefined ? { key: `id:${id}`, name } : { key: `id:${id}`, name, lastSeen });
 const toJson = (components: readonly unknown[] | undefined) => (components ?? []).map((component) => (component as { toJSON?: () => unknown }).toJSON?.() ?? component);
 
 type FakeMessage = { id: string; author: { id: string }; webhookId: null; interaction: null; interactionMetadata: null; components: unknown[]; edit: ReturnType<typeof vi.fn>; delete: ReturnType<typeof vi.fn> };
@@ -41,7 +43,7 @@ function fakeClient(directory: { online: unknown[]; offline: unknown[] }) {
     const rows = directory[options.query.status];
     return Promise.resolve({ rows, totalCount: rows.length });
   });
-  const client = { panelStorage: createPanelStorage(), user: { id: "bot" }, duneApi: { call }, channels: { fetch: vi.fn().mockResolvedValue(channel) } } as unknown as Client;
+  const client = { panelStorage: createPanelStorage(), user: { id: "bot", username: "Arrakis Control", globalName: null }, duneApi: { call }, channels: { fetch: vi.fn().mockResolvedValue(channel) } } as unknown as Client;
   return { client, history, send, call };
 }
 
@@ -58,17 +60,18 @@ describe("live player list post", () => {
     expect(joinNames(players, 11)).toEqual({ text: "Paul, Chani", hidden: 1 });
   });
 
-  it("shows the online count out of the server's slots and both lists", () => {
+  it("shows the online and offline counts, the server's slots apart from them, and both lists", () => {
     const view: PlayerListView = { online: [player(1, "Paul"), player(2, "Chani")], offline: [player(3, "Jessica")], offlineTruncated: false };
     const json = JSON.stringify(toJson(buildPlayerListPanel(view, config, 5_000).components));
     expect(json).toContain("## Player activity");
-    expect(json).toContain("**2 of 60 players online** · 1 players offline · Last change <t:5:R>");
-    expect(json).toContain("### Online now (2)\\nPaul, Chani");
-    expect(json).toContain("### Offline (1)\\nJessica");
+    expect(json).toContain("🟢 **2 players online** · 1 player offline · 60 player slots · Last change <t:5:R>");
+    expect(json).toContain("### 🟢 Online now (2)\\nPaul, Chani");
+    expect(json).toContain("### ⚫ Offline (1)\\nJessica");
     expect(json).toContain("-# Live player list · Checked every 2 minutes");
     const empty = JSON.stringify(toJson(buildPlayerListPanel({ online: [], offline: [], offlineTruncated: true }, config, 0).components));
     expect(empty).toContain("Nobody is online right now.");
-    expect(empty).toContain("### Offline (0+)");
+    expect(empty).toContain("### ⚫ Offline (0+)");
+    expect(empty).toContain("🟢 **0 players online** · 0+ players offline");
   });
 
   it("stays inside Discord's Components V2 limits with a full server and a long offline list", () => {
@@ -80,6 +83,33 @@ describe("live player list post", () => {
     expect(countDisplayableText(json)).toBeLessThanOrEqual(DISCORD_LIMITS.componentDisplayableText - 40);
     expect(JSON.stringify(json)).toMatch(/-# [\d,]+ more not shown/);
     expect(payload.allowedMentions).toEqual({ parse: [] });
+
+    const seen = Array.from({ length: 2_000 }, (_, index) => player(index + 100, "W".repeat(32), 1_700_000_000_000 + index * 1_000));
+    const withTimes = toJson(buildPlayerListPanel({ online: long(60, 0), offline: seen, offlineTruncated: true }, config, Date.now()).components);
+    expect(countDisplayableText(withTimes)).toBeLessThanOrEqual(DISCORD_LIMITS.componentDisplayableText - 40);
+    expect(JSON.stringify(withTimes)).toMatch(/-# [\d,]+ more not shown/);
+  });
+
+  it("lists the most recently seen offline players first with a live time, then everyone else by name", () => {
+    const offline = [player(1, "Alia"), player(2, "Duncan", 9_000_000), player(3, "Irulan"), player(4, "Leto", 10_000_000)];
+    expect(splitOffline(offline)).toEqual({ recent: [offline[3], offline[1]], others: [offline[0], offline[2]] });
+    const json = JSON.stringify(toJson(buildPlayerListPanel({ online: [], offline, offlineTruncated: false }, config, 0).components));
+    expect(json).toContain("### ⚫ Offline (4)\\n**Recently seen**\\nLeto · <t:10000:R>\\nDuncan · <t:9000:R>\\n**Everyone else**\\nAlia, Irulan");
+    const many = Array.from({ length: 14 }, (_, index) => player(index, `P${index}`, (index + 1) * 60_000));
+    const { recent, others } = splitOffline(many);
+    expect(recent).toHaveLength(10);
+    expect(recent[0]!.name).toBe("P13");
+    expect(others.map((entry) => entry.name)).toEqual(["P0", "P1", "P2", "P3"]);
+    const allRecent = JSON.stringify(toJson(buildPlayerListPanel({ online: [], offline: [player(1, "Leto", 10_000_000)], offlineTruncated: false }, config, 0).components));
+    expect(allRecent).not.toContain("Everyone else");
+  });
+
+  it("leaves hidden characters out of the lists and counts, by name or id without case", () => {
+    const snapshot = { online: [player(1, "Paul"), player(2, "Arrakis Control")], offline: [player(3, "Test Alt"), player(4, "Chani")], offlineTruncated: false, generatedAt: 0 };
+    const visible = withoutHiddenPlayers(snapshot, new Set(["arrakis control", "4"]));
+    expect(visible.online.map((entry) => entry.name)).toEqual(["Paul"]);
+    expect(visible.offline?.map((entry) => entry.name)).toEqual(["Test Alt"]);
+    expect(withoutHiddenPlayers({ ...snapshot, offline: null }, new Set(["paul"])).offline).toBeNull();
   });
 
   it("changes its render key only when someone moves between the lists", () => {
@@ -88,13 +118,15 @@ describe("live player list post", () => {
     expect(playerListRenderKey({ ...view }, config)).toBe(key);
     expect(playerListRenderKey({ online: [], offline: [player(1, "Paul"), player(2, "Chani")], offlineTruncated: false }, config)).not.toBe(key);
     expect(playerListRenderKey(view, { ...config, maxPlayers: 40 })).not.toBe(key);
+    expect(playerListRenderKey({ ...view, offline: [player(2, "Chani", 60_000)] }, config)).not.toBe(key);
   });
 
   it("translates its own lines", () => {
     expect(translate("de", "## Player activity")).toBe("## Spieleraktivität");
-    expect(translate("de", "**2 of 60 players online** · 1 players offline · Last change <t:5:R>")).toBe("**2 von 60 Spielern online** · 1 Spieler offline · Letzte Änderung <t:5:R>");
+    expect(translate("de", "🟢 **2 players online** · 1 player offline · 60 player slots · Last change <t:5:R>")).toBe("🟢 **2 Spieler online** · 1 Spieler offline · 60 Spielerplätze · Letzte Änderung <t:5:R>");
+    expect(translate("de", "### ⚫ Offline (4)\n**Recently seen**\nLeto · <t:10:R>\n**Everyone else**")).toBe("### ⚫ Offline (4)\n**Zuletzt gesehen**\nLeto · <t:10:R>\n**Alle anderen**");
     expect(translate("fr", "-# Live player list · Checked every 2 minutes")).toBe("-# Liste des joueurs en direct · Vérifié toutes les 2 minutes");
-    expect(translate("es", "### Online now (3)")).toBe("### En línea ahora (3)");
+    expect(translate("es", "### 🟢 Online now (3)")).toBe("### 🟢 En línea ahora (3)");
   });
 
   it("never mistakes another message for the live post", () => {
@@ -124,7 +156,7 @@ describe("live player list check", () => {
     directory.online.push({ actor_id: 2, character_name: "Chani" });
     await tick(3_000);
     expect(post.edit).toHaveBeenCalledTimes(1);
-    expect(JSON.stringify(post.components)).toContain("**2 of 60 players online** · 0 players offline · Last change <t:3:R>");
+    expect(JSON.stringify(post.components)).toContain("🟢 **2 players online** · 0 players offline · 60 player slots · Last change <t:3:R>");
     expect(updateCount).toHaveBeenLastCalledWith(2, 3_000);
 
     call.mockImplementation((_method: string, _route: string, options: { query: { status: string } }) => options.query.status === "online"
@@ -133,6 +165,34 @@ describe("live player list check", () => {
     await expect(tick(4_000)).rejects.toThrow("offline player list");
     expect(post.edit).toHaveBeenCalledTimes(1);
     expect(updateCount).toHaveBeenLastCalledWith(0, 4_000);
+  });
+
+  it("hides the bot's own character and shows when it saw someone leave", async () => {
+    const directory = {
+      online: [{ actor_id: 1, character_name: "Paul" }, { actor_id: 9, character_name: "Arrakis Control" }] as unknown[],
+      offline: [{ actor_id: 2, character_name: "Chani" }] as unknown[],
+    };
+    const { client, history } = fakeClient(directory);
+    const updateCount = vi.fn().mockResolvedValue("renamed");
+    const tick = createPlayerActivityTick(client, { ...config, hiddenPlayers: ["chani"] }, { updateCount });
+
+    await tick(1_000_000);
+    const post = [...history.values()][0]!;
+    expect(updateCount).toHaveBeenCalledWith(1, 1_000_000);
+    expect(JSON.stringify(post.components)).not.toContain("Arrakis Control");
+    expect(JSON.stringify(post.components)).not.toContain("Chani");
+
+    directory.online = [];
+    directory.offline.push({ actor_id: 1, character_name: "Paul" });
+    await tick(2_000_000);
+    expect(JSON.stringify(post.components)).toContain("**Recently seen**\\nPaul · <t:2000:R>");
+
+    // The time stays put on later checks; logging back in clears it.
+    await tick(3_000_000);
+    expect(JSON.stringify(post.components)).toContain("Paul · <t:2000:R>");
+    directory.online = [{ actor_id: 1, character_name: "Paul" }];
+    await tick(4_000_000);
+    expect(JSON.stringify(post.components)).not.toContain("Recently seen");
   });
 
   it("only renames the count channel when no list channel is set, and does nothing off shard 0", async () => {

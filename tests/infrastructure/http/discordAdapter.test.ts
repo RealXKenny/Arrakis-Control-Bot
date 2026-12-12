@@ -4,6 +4,7 @@ import { container } from "@sapphire/framework";
 import { DiscordAdapterClient, DiscordAdapterError, normalizeAdapterToken } from "../../../src/infrastructure/http/discord-adapter/DiscordAdapterClient";
 import { checkAdapterCredential } from "../../../src/modules/players/linking/adapterCredentialCheck";
 import { playerUnlinkHandler } from "../../../src/interaction-handlers/players/linking/player-unlink-button";
+import { playerVerifyHandler } from "../../../src/interaction-handlers/players/linking/player-verify-modal";
 import {
   ADAPTER_BUSY_MESSAGE,
   ADAPTER_FAILED_MESSAGE,
@@ -97,5 +98,87 @@ describe("member-facing adapter failures", () => {
     await playerUnlinkHandler.execute(interaction as never);
     expect(interaction.editReply).toHaveBeenCalledWith({ content: ADAPTER_UNAVAILABLE_MESSAGE });
     expect(auditLogger.playerUnlinked).not.toHaveBeenCalled();
+  });
+});
+
+describe("verification reply validation", () => {
+  const verify = (response: Response) => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response));
+    return new DiscordAdapterClient("https://console.example", "token").verifyPlayerLink({ userId: "1" }, "ABC123");
+  };
+
+  it("accepts an explicit ok reply and folds character_name into characterName", async () => {
+    await expect(verify(jsonResponse(200, { ok: true, message: "Linked", character_name: "  Paul  ", controllerId: 42 })))
+      .resolves.toEqual({ ok: true, message: "Linked", characterName: "Paul", controllerId: 42 });
+  });
+
+  it.each([
+    ["a missing ok", jsonResponse(200, { message: "Linked", characterName: "Paul" })],
+    ["a string ok", jsonResponse(200, { ok: "true", characterName: "Paul" })],
+    ["an array body", jsonResponse(200, [{ ok: true }])],
+    ["a non-JSON body", new Response("<html>ok</html>", { status: 200, headers: { "content-type": "text/html" } })],
+    ["an empty 204", new Response(null, { status: 204 })],
+  ])("treats %s as a refusal", async (_label, response) => {
+    const result = await verify(response);
+    expect(result.ok).toBe(false);
+    expect(result.message).toMatch(/not accepted/);
+  });
+
+  it("uses the Console's own refusal text", async () => {
+    await expect(verify(jsonResponse(200, { ok: false, error: "Code expired." }))).resolves.toEqual({ ok: false, message: "Code expired." });
+  });
+
+  it.each([["\u0007Paul"], ["x".repeat(65)], [42]])("drops an unusable character name %j", async (characterName) => {
+    await expect(verify(jsonResponse(200, { ok: true, characterName }))).resolves.toMatchObject({ ok: true, characterName: null });
+  });
+});
+
+describe("verify modal", () => {
+  const roleId = "123456789012345678";
+
+  function setUp(reply: unknown) {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(200, reply)));
+    vi.stubEnv("LINKED_PLAYER_ROLE_ID", roleId);
+    const auditLogger = { playerLinked: vi.fn() };
+    Object.assign(container, {
+      client: { discordAdapter: new DiscordAdapterClient("https://console.example", "token"), auditLogger },
+      logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
+    });
+    const member = { roles: { cache: new Map(), add: vi.fn() }, manageable: true, nickname: null, setNickname: vi.fn() };
+    const interaction = {
+      id: "i", user: { id: "u", username: "u", tag: "u" }, inGuild: () => true, guildId: "g", channelId: "c", customId: "player-verify-modal",
+      guild: { members: { fetch: vi.fn().mockResolvedValue(member) } },
+      fields: { getTextInputValue: () => " abc123 " },
+      deferReply: vi.fn(), editReply: vi.fn(),
+    };
+    return { auditLogger, member, interaction };
+  }
+
+  afterEach(() => vi.unstubAllEnvs());
+
+  // Regression: a reply without ok: true used to answer "Your Dune character has been linked."
+  it("does not claim success, grant the role or audit when the reply is not ok", async () => {
+    const { auditLogger, member, interaction } = setUp({ message: "Linked" });
+    await playerVerifyHandler.execute(interaction as never);
+    expect(interaction.editReply).toHaveBeenCalledWith(expect.stringContaining("not accepted"));
+    expect(interaction.editReply).not.toHaveBeenCalledWith(expect.stringContaining("has been linked"));
+    expect(member.roles.add).not.toHaveBeenCalled();
+    expect(auditLogger.playerLinked).not.toHaveBeenCalled();
+  });
+
+  it("grants the configured role, sets the nickname and audits on success", async () => {
+    const { auditLogger, member, interaction } = setUp({ ok: true, characterName: "Paul", controllerId: 7 });
+    await playerVerifyHandler.execute(interaction as never);
+    expect(member.roles.add).toHaveBeenCalledWith(roleId, expect.any(String));
+    expect(member.setNickname).toHaveBeenCalledWith("Paul", expect.any(String));
+    expect(interaction.editReply).toHaveBeenCalledWith("Your Dune character has been linked.");
+    expect(auditLogger.playerLinked).toHaveBeenCalledWith(interaction, { characterName: "Paul", controllerId: "7" });
+  });
+
+  it("skips a nickname longer than Discord allows", async () => {
+    const { member, interaction } = setUp({ ok: true, characterName: "x".repeat(33) });
+    await playerVerifyHandler.execute(interaction as never);
+    expect(member.setNickname).not.toHaveBeenCalled();
+    expect(member.roles.add).toHaveBeenCalled();
   });
 });

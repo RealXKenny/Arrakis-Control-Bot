@@ -1,0 +1,36 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/heartbeat",
+  "examples": {
+    "ok": {
+      "request": {
+        "version": "2.0.25",
+        "intervalSeconds": 60,
+        "startedAt": "2026-12-08T18:00:00.000Z",
+        "gateway": {
+          "ready": true,
+          "pingMs": 42
+        },
+        "database": {
+          "configured": true,
+          "healthy": true
+        },
+        "chatBridge": {
+          "configured": true,
+          "connected": false
+        },
+        "music": {
+          "configured": false,
+          "connected": false
+        },
+        "eventLoopP99Ms": 12,
+        "memoryMb": 300
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1"
+      }
+    }
+  }
+}

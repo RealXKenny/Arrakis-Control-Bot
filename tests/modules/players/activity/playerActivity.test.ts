@@ -18,6 +18,29 @@ describe("player activity", () => {
     expect(players.map((player) => player.name)).toEqual(["Chani", "No Id", "No Id", "stilgar", "Unknown player"]);
   });
 
+  it("reads each character's last logout from the Console when it has one", () => {
+    const now = Date.UTC(2026, 11, 11);
+    const players = toPlayers([
+      { actor_id: 1, character_name: "Iso", last_logout_time: "2026-12-10T12:00:00Z" },
+      { actor_id: 2, character_name: "Seconds", lastLogoutTime: Date.UTC(2026, 11, 9) / 1_000 },
+      { actor_id: 3, character_name: "Millis", last_seen: String(Date.UTC(2026, 11, 8)) },
+      { actor_id: 4, character_name: "Placeholder", last_logout_time: 0 },
+      { actor_id: 5, character_name: "Future", last_logout_time: now + 3_600_000 },
+      { actor_id: 6, character_name: "Garbage", last_logout_time: "soon" },
+      { actor_id: 7, character_name: "Twice", last_logout_time: "2026-12-01T00:00:00Z" },
+      { actor_id: 7, character_name: "Twice", last_logout_time: "2026-12-02T00:00:00Z" },
+    ], now);
+    expect(Object.fromEntries(players.map((player) => [player.name, player.lastSeen]))).toEqual({
+      Future: undefined,
+      Garbage: undefined,
+      Iso: Date.UTC(2026, 11, 10, 12),
+      Millis: Date.UTC(2026, 11, 8),
+      Placeholder: undefined,
+      Seconds: Date.UTC(2026, 11, 9),
+      Twice: Date.UTC(2026, 11, 2),
+    });
+  });
+
   it("reads who is online and offline, and counts a character in both lists as online", async () => {
     const call = vi.fn().mockImplementation((_method: string, _route: string, options: { query: { status: string } }) => Promise.resolve(options.query.status === "online"
       ? page([{ actor_id: 1, character_name: "Paul" }, { actor_id: 2, character_name: "Chani" }])

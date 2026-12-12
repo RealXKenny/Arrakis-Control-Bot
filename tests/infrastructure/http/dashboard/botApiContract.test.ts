@@ -1,0 +1,264 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { AuditLogEvent } from "discord.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { answering, BOT_API_FIXTURES, omit, botApiContract, botApiContractFiles, botApiExample } from "../../../helpers/botApiContract";
+import { DashboardBasesClient } from "../../../../src/infrastructure/http/dashboard/DashboardBasesClient";
+import { DashboardEventsClient, EventRsvpUnavailableError } from "../../../../src/infrastructure/http/dashboard/DashboardEventsClient";
+import { DashboardFactionsClient } from "../../../../src/infrastructure/http/dashboard/DashboardFactionsClient";
+import { DashboardHallOfFameClient } from "../../../../src/infrastructure/http/dashboard/DashboardHallOfFameClient";
+import { buildHeartbeat, DashboardHeartbeatClient } from "../../../../src/infrastructure/http/dashboard/DashboardHeartbeatClient";
+import { DashboardModerationClient, type ModerationEvent } from "../../../../src/infrastructure/http/dashboard/DashboardModerationClient";
+import { DashboardReminderClient } from "../../../../src/infrastructure/http/dashboard/DashboardReminderClient";
+import { DashboardServerConfigClient } from "../../../../src/infrastructure/http/dashboard/DashboardServerConfigClient";
+import { DashboardStaffRolesClient } from "../../../../src/infrastructure/http/dashboard/DashboardStaffRolesClient";
+import { DashboardStatsClient, type BotStats } from "../../../../src/infrastructure/http/dashboard/DashboardStatsClient";
+import { DashboardWeeklyClient } from "../../../../src/infrastructure/http/dashboard/DashboardWeeklyClient";
+import { moderationEvent } from "../../../../src/modules/moderation/feed/ModerationFeed";
+import type { BotStatsSections } from "../../../../src/infrastructure/database/stats/BotStatsRepository";
+import { DashboardStatsFeed } from "../../../../src/modules/system/DashboardStatsFeed";
+
+/**
+ * Consumer side of the dashboard bot API contract: every dashboard client reads the shared examples in
+ * `tests/fixtures/bot-api/` without dropping anything, and sends exactly the example requests. The dashboard's tests
+ * check that its routes answer the same files.
+ */
+
+const ORIGIN = "https://dashboard.example.com";
+const NOW = Date.parse("2026-12-08T20:00:00.000Z");
+const at = (value: unknown): number => Date.parse(value as string);
+const sentBody = (init: RequestInit): unknown => JSON.parse(String(init.body));
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe("bot API contract examples", () => {
+  it("cover every /api/v1/bot route a dashboard client calls", () => {
+    const dir = join(process.cwd(), "src/infrastructure/http/dashboard");
+    const called = new Set(
+      readdirSync(dir).flatMap((file) => [...readFileSync(join(dir, file), "utf8").matchAll(/"(\/api\/v1\/bot\/[a-z/-]+)"/g)].map((match) => match[1])),
+    );
+    expect(new Set(botApiContractFiles().map((file) => botApiContract(file).path))).toEqual(called);
+  });
+
+  const other = process.env.ARRAKIS_DASHBOARD_DIR;
+  it.skipIf(!other)("are byte-identical to the dashboard's copy when ARRAKIS_DASHBOARD_DIR points at a dashboard checkout", () => {
+    const theirs = join(resolve(other ?? "."), "tests/fixtures/bot-api");
+    const names = (dir: string): string[] => readdirSync(dir).sort();
+    expect(names(theirs)).toEqual(names(BOT_API_FIXTURES));
+    for (const name of names(BOT_API_FIXTURES)) expect(readFileSync(join(theirs, name), "utf8"), name).toBe(readFileSync(join(BOT_API_FIXTURES, name), "utf8"));
+  });
+});
+
+describe("GET /api/v1/bot/bases", () => {
+  const member = (query: Record<string, string>) => ({
+    userId: query.userId!,
+    guildId: query.guildId!,
+    username: query.username!,
+    roleIds: query.roles ? query.roles.split(",") : [],
+  });
+
+  it("sends the example query and reads every base", async () => {
+    const example = botApiExample("bases.json", "ok");
+    const { fetcher, calls } = answering(example);
+    const result = await new DashboardBasesClient(ORIGIN, "token", fetcher).getBases(member(example.query!));
+    expect(Object.fromEntries(calls[0]!.url.searchParams)).toEqual(example.query);
+    expect(calls[0]!.url.pathname).toBe(botApiContract("bases.json").path);
+    const bases = example.response.bases as Array<Record<string, unknown>>;
+    expect(result).toEqual({
+      status: "ok",
+      observedAt: at(example.response.observedAt),
+      limited: false,
+      url: example.response.url,
+      bases: bases.map((base) => ({
+        name: base.name,
+        owned: base.owned,
+        waterPercent: base.waterPercent,
+        waterEmptyAt: base.waterEmptyAt === null ? null : at(base.waterEmptyAt),
+        waterAlertAt: base.waterAlertAt === null ? null : at(base.waterAlertAt),
+        waterAlertPercent: base.waterAlertPercent,
+        generatorRunsOutAt: base.generatorRunsOutAt === null ? null : at(base.generatorRunsOutAt),
+      })),
+    });
+  });
+
+  it("reads an unlinked member and a refused lookup", async () => {
+    for (const [name, status] of [["unlinked", "unlinked"], ["limited", "limited"]] as const) {
+      const example = botApiExample("bases.json", name);
+      const { fetcher } = answering(example);
+      expect(await new DashboardBasesClient(ORIGIN, "token", fetcher).getBases(member(example.query!))).toEqual({ status });
+    }
+  });
+});
+
+describe("POST /api/v1/bot/events/rsvp", () => {
+  it("sends the example request and reads the whole answer", async () => {
+    const example = botApiExample("event-rsvp.json", "joined");
+    const request = example.request as { eventId: string; userId: string; action: "join" };
+    const { fetcher, calls } = answering(example);
+    const result = await new DashboardEventsClient(ORIGIN, "token", fetcher).rsvp(request.eventId, request.userId, request.action);
+    expect(calls[0]!.init.method).toBe("POST");
+    expect(sentBody(calls[0]!.init)).toEqual(request);
+    const response = example.response as { outcome: string; event: unknown; registration: unknown };
+    expect(result).toEqual({ outcome: response.outcome, event: response.event, registration: response.registration });
+  });
+
+  it("tells a missing event apart from an older dashboard", async () => {
+    const example = botApiExample("event-rsvp.json", "missing");
+    const request = example.request as { eventId: string; userId: string; action: "status" };
+    const { fetcher } = answering(example);
+    const error = await new DashboardEventsClient(ORIGIN, "token", fetcher).rsvp(request.eventId, request.userId, request.action).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(EventRsvpUnavailableError);
+    expect((error as EventRsvpUnavailableError).reason).toBe("missing");
+  });
+});
+
+describe("GET feeds", () => {
+  it("factions", async () => {
+    const example = botApiExample("factions.json", "ok");
+    const { fetcher } = answering(example);
+    expect(await new DashboardFactionsClient(ORIGIN, "token", () => NOW, fetcher).getFactions()).toEqual({
+      ...omit(example.response, "ok", "apiVersion"),
+      fetchedAt: at(example.response.fetchedAt),
+    });
+  });
+
+  it("hall-of-fame", async () => {
+    const example = botApiExample("hall-of-fame.json", "ok");
+    const { fetcher } = answering(example);
+    expect(await new DashboardHallOfFameClient(ORIGIN, "token", () => NOW, fetcher).getHallOfFame()).toEqual({
+      weeks: example.response.weeks,
+      champions: example.response.champions,
+      fetchedAt: NOW,
+    });
+  });
+
+  it("reminders, keeping every item and each recipient's language", async () => {
+    const example = botApiExample("reminders.json", "ok");
+    const { fetcher, calls } = answering(example);
+    vi.stubGlobal("fetch", fetcher);
+    const items = await new DashboardReminderClient(ORIGIN, "token").fetchDue();
+    expect(calls[0]!.url.pathname).toBe(botApiContract("reminders.json").path);
+    // The bot does not use `startsAt`; everything else reaches it unchanged.
+    expect(items).toEqual((example.response.items as Array<Record<string, unknown>>).map((item) => omit(item, "startsAt")));
+  });
+
+  it("server-config, and an error while the Console cannot be read", async () => {
+    const example = botApiExample("server-config.json", "ok");
+    const { response } = example;
+    expect(await new DashboardServerConfigClient(ORIGIN, "token", () => NOW, answering(example).fetcher).getServerConfig()).toEqual({
+      server: response.server,
+      gameplay: response.gameplay,
+      clientGame: response.clientGame,
+      clientEngine: response.clientEngine,
+      fetchedAt: at(response.fetchedAt),
+    });
+    const unavailable = answering(botApiExample("server-config.json", "unavailable")).fetcher;
+    await expect(new DashboardServerConfigClient(ORIGIN, "token", () => NOW, unavailable).getServerConfig()).rejects.toThrow("HTTP 503");
+  });
+
+  it("staff-roles, every tier's role IDs", async () => {
+    const example = botApiExample("staff-roles.json", "ok");
+    expect(await new DashboardStaffRolesClient(ORIGIN, "token", answering(example).fetcher).getStaffRoles()).toEqual(example.response.tiers);
+  });
+
+  it("weekly-leaderboards, both races", async () => {
+    const example = botApiExample("weekly-leaderboards.json", "ok");
+    const { fetcher } = answering(example);
+    const snapshot = await new DashboardWeeklyClient(ORIGIN, "token", () => NOW, fetcher).getWeekly();
+    type Board = { week: { id: string; endsAt: number; standings: unknown[] }; prizes: string[]; last: { id: string; winners: Array<Record<string, unknown>> } | null };
+    const board = (value: unknown) => {
+      const { week, prizes, last } = value as Board;
+      return {
+        weekId: week.id,
+        endsAt: week.endsAt,
+        standings: week.standings,
+        prizes,
+        last: last && { weekId: last.id, winners: last.winners.map(({ place, ...winner }) => ({ rank: place, ...winner })) },
+      };
+    };
+    expect(snapshot).toEqual({ solaris: board(example.response.solaris), dungeons: board(example.response.dungeons), fetchedAt: NOW });
+  });
+});
+
+describe("POST check-ins to the dashboard", () => {
+  it("heartbeat: the bot builds and sends exactly the example", async () => {
+    const example = botApiExample("heartbeat.json", "ok");
+    const request = example.request as ReturnType<typeof buildHeartbeat>;
+    const heartbeat = buildHeartbeat(
+      {
+        at: "2026-12-08T20:00:00.000Z",
+        ready: true,
+        gateway: { ready: true, pingMs: 41.6 },
+        database: { configured: true, healthy: true, pools: null },
+        eventLoop: { p50Ms: 1, p99Ms: 12.2, maxMs: 30 },
+        memory: { rssMb: 299.7, heapUsedMb: 120 },
+        archiveBuffered: null,
+        openCircuits: [],
+        restRateLimits: 0,
+        cachedMessages: null,
+      },
+      { version: request.version, intervalSeconds: request.intervalSeconds, startedAt: new Date(request.startedAt), chatBridge: request.chatBridge, music: request.music },
+    );
+    expect(heartbeat).toEqual(request);
+    const { fetcher, calls } = answering(example);
+    await new DashboardHeartbeatClient(ORIGIN, "token", fetcher).send(heartbeat);
+    expect(sentBody(calls[0]!.init)).toEqual(request);
+  });
+
+  it("moderation-events: audit log entries become exactly the example", async () => {
+    const example = botApiExample("moderation-events.json", "ok");
+    const [timeout, automod] = (example.request as { events: ModerationEvent[] }).events;
+    const events = [
+      moderationEvent({
+        id: timeout!.id,
+        action: AuditLogEvent.MemberUpdate,
+        targetId: timeout!.targetId,
+        target: { username: "paul", globalName: timeout!.targetName },
+        executorId: timeout!.moderatorId,
+        executor: { username: "gurney", globalName: timeout!.moderatorName },
+        reason: timeout!.reason,
+        createdTimestamp: at(timeout!.at),
+        changes: [{ key: "communication_disabled_until", old: undefined, new: timeout!.until }],
+      }, "900000000000000001"),
+      moderationEvent({
+        id: automod!.id,
+        action: AuditLogEvent.AutoModerationBlockMessage,
+        targetId: automod!.targetId,
+        target: null,
+        executorId: "900000000000000002",
+        executor: null,
+        reason: null,
+        createdTimestamp: at(automod!.at),
+        changes: [],
+      }, "900000000000000001"),
+    ];
+    expect(events).toEqual([timeout, automod]);
+    const { fetcher, calls } = answering(example);
+    await new DashboardModerationClient(ORIGIN, "token", fetcher).send(events as ModerationEvent[]);
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+  });
+
+  it("stats: the feed collects and sends exactly the example", async () => {
+    vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
+    const example = botApiExample("stats.json", "ok");
+    const { version, members } = example.request as BotStats;
+    const sections = omit(example.request as Record<string, unknown>, "version", "collectedAt", "members") as unknown as BotStatsSections;
+    const { fetcher, calls } = answering(example);
+    const client = new DashboardStatsClient(ORIGIN, "token", fetcher);
+    const feed = new DashboardStatsFeed(client, {
+      intervalMs: 300_000,
+      firstDelayMs: 90_000,
+      version: () => version,
+      members: () => Promise.resolve(members),
+      sections: () => Promise.resolve(sections),
+      warn: vi.fn(),
+      info: vi.fn(),
+    });
+    expect(await feed.send()).toEqual(example.request);
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+  });
+});
