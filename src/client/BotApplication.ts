@@ -11,6 +11,7 @@ import { DashboardServerConfigClient } from "../infrastructure/http/dashboard/Da
 import { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient";
 import { DashboardBankClient } from "../infrastructure/http/dashboard/DashboardBankClient";
 import { DashboardBasesClient } from "../infrastructure/http/dashboard/DashboardBasesClient";
+import { DashboardMarketHistoryClient } from "../infrastructure/http/dashboard/DashboardMarketHistoryClient";
 import { DashboardHeartbeatClient } from "../infrastructure/http/dashboard/DashboardHeartbeatClient";
 import { DashboardStatsClient } from "../infrastructure/http/dashboard/DashboardStatsClient";
 import { DashboardStaffRolesClient } from "../infrastructure/http/dashboard/DashboardStaffRolesClient";
@@ -337,6 +338,7 @@ function createBotApplication(config: BotConfig) {
     if (client.stormCountdownInterval) clearInterval(client.stormCountdownInterval);
     if (client.rebootAlertInterval) clearInterval(client.rebootAlertInterval);
     if (client.spiceAlertInterval) clearInterval(client.spiceAlertInterval);
+    if (client.healthAlertInterval) clearInterval(client.healthAlertInterval);
     if (client.weeklyRecapInterval) clearInterval(client.weeklyRecapInterval);
     if (client.serverInfoRefreshInterval) clearInterval(client.serverInfoRefreshInterval);
 
@@ -472,6 +474,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.dashboardServerConfig = config.dashboardUrl && config.dashboardApiToken ? new DashboardServerConfigClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardEvents = config.dashboardUrl && config.dashboardApiToken ? new DashboardEventsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardBases = config.dashboardUrl && config.dashboardApiToken ? new DashboardBasesClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardMarketHistory = config.dashboardUrl && config.dashboardApiToken ? new DashboardMarketHistoryClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardBank = config.dashboardUrl && config.dashboardApiToken ? new DashboardBankClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.panelStorage = client.tickets ? new PanelRepository(client.tickets.pool) : undefined;
   client.releaseAnnouncements = client.tickets ? new ReleaseAnnouncementRepository(client.tickets.pool) : undefined;

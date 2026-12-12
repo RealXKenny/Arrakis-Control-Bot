@@ -409,6 +409,106 @@
       "field_type": "text"
     },
     {
+      "name": "Health Alert Channel ID",
+      "description": "Optional staff channel for server health alerts (server not ready, service down, high CPU or memory, disk almost full, overdue backups) and their recovery. Empty turns them off.",
+      "env_variable": "HEALTH_ALERT_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Health Alert Role ID",
+      "description": "Optional role pinged with each health alert. Empty posts without a ping.",
+      "env_variable": "HEALTH_ALERT_ROLE_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Health Alert Cpu Percent",
+      "description": "CPU percent that triggers a health alert (1-100). Empty uses 90.",
+      "env_variable": "HEALTH_ALERT_CPU_PERCENT",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|integer|min:1|max:100",
+      "field_type": "text"
+    },
+    {
+      "name": "Health Alert Memory Percent",
+      "description": "Memory percent that triggers a health alert (1-100). Empty uses 90.",
+      "env_variable": "HEALTH_ALERT_MEMORY_PERCENT",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|integer|min:1|max:100",
+      "field_type": "text"
+    },
+    {
+      "name": "Health Alert Disk Percent",
+      "description": "Disk percent that triggers a health alert (1-100). Empty uses 90.",
+      "env_variable": "HEALTH_ALERT_DISK_PERCENT",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|integer|min:1|max:100",
+      "field_type": "text"
+    },
+    {
+      "name": "Health Alert Backup Hours",
+      "description": "Alert when the newest backup is older than this many hours (0-720, 0 off). Empty uses 26.",
+      "env_variable": "HEALTH_ALERT_BACKUP_HOURS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|integer|min:0|max:720",
+      "field_type": "text"
+    },
+    {
+      "name": "Health Alert Down Minutes",
+      "description": "Minutes the server, a service or the Console must stay down before the alert (0-120). Empty uses 4.",
+      "env_variable": "HEALTH_ALERT_DOWN_MINUTES",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|integer|min:0|max:120",
+      "field_type": "text"
+    },
+    {
+      "name": "Health Alert Load Minutes",
+      "description": "Minutes CPU or memory must stay high before the alert (0-240). Empty uses 10.",
+      "env_variable": "HEALTH_ALERT_LOAD_MINUTES",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|integer|min:0|max:240",
+      "field_type": "text"
+    },
+    {
+      "name": "Health Alert Ignore Services",
+      "description": "Comma-separated service names never reported as down, such as one-shot setup containers.",
+      "env_variable": "HEALTH_ALERT_IGNORE_SERVICES",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Health Alert Reboot Quiet Minutes",
+      "description": "No health checks from the daily reboot until this many minutes after it (0-120). Empty uses 20.",
+      "env_variable": "HEALTH_ALERT_REBOOT_QUIET_MINUTES",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|integer|min:0|max:120",
+      "field_type": "text"
+    },
+    {
       "name": "Leaderboard Solaris Channel ID",
       "description": "Optional channel for the live Solari leaderboard post (weekly race and all-time top 10), edited when the standings change. Empty turns it off.",
       "env_variable": "LEADERBOARD_SOLARIS_CHANNEL_ID",

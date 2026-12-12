@@ -102,6 +102,19 @@ Set `REBOOT_ALERT_ROLE_ID` to a role and the bot pings it before each daily serv
 
 Set `SPICE_ALERT_ROLE_ID` to a role and the bot pings it when a new rich spice field blooms in the Deep Desert, in `SPICE_ALERT_CHANNEL_ID` (empty uses `STORM_CHANNEL_ID`). The fields come from the dashboard's `GET /api/v1/bot/spice` feed (dashboard 2.0.36 or later, so `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` are needed), which reads the Console's active spice fields; the bot checks it every two minutes. `SPICE_ALERT_SIZES` picks which size tiers ping (`large`, `medium`, `small`, comma-separated, default `large`). One ping per check lists every new field by sector, richest sector first. Field positions are decoded by the Console and are not always exact, so the ping names sectors, not coordinates; the dashboard's live map shows the fields and a Spice by sector list. Fields that were already up when the bot started never ping, and a field missing from a reading for less than 30 minutes is not announced again. Each ping carries a **Spice alerts** button that gives or removes the role. The bot needs Manage Roles with its own role above the alert role, plus View Channel and Send Messages in the channel. Only shard 0 pings; a wrong value turns only spice alerts off, with a warning in the console, and an unreachable or older dashboard logs one warning until it answers again.
 
+### Server health alerts
+
+Set `HEALTH_ALERT_CHANNEL_ID` to a staff channel and the bot checks the Dune Console every minute (shard 0 only) and posts there when something is wrong, pinging `HEALTH_ALERT_ROLE_ID` if set. It reads `/api/server/status`, `/api/server/services` and `/api/server/performance` each minute and `/api/backups` every 15 minutes, so the bot's Console key needs read access to those routes. It reports:
+
+- **Server not ready**: the Console's overall status is not `READY` for `HEALTH_ALERT_DOWN_MINUTES` (default 4), with the maps that are not ready.
+- **Service down**: a service is exited, dead, restarting, paused or unhealthy for `HEALTH_ALERT_DOWN_MINUTES`. Names in `HEALTH_ALERT_IGNORE_SERVICES` (comma-separated) are never reported.
+- **Console not answering**: the status, services and performance reads all fail for `HEALTH_ALERT_DOWN_MINUTES`.
+- **High CPU** or **High memory**: at or above `HEALTH_ALERT_CPU_PERCENT` or `HEALTH_ALERT_MEMORY_PERCENT` (default 90) on every check for `HEALTH_ALERT_LOAD_MINUTES` (default 10), so short spikes are ignored.
+- **Disk almost full**: at or above `HEALTH_ALERT_DISK_PERCENT` (default 90), at once.
+- **Backups overdue**: the newest backup is older than `HEALTH_ALERT_BACKUP_HOURS` (default 26; `0` turns this off). The Console has no "backup failed" flag, so a missed scheduled backup shows up this way. An empty or unreadable backup list is not reported.
+
+Problems found in the same check share one message, each problem is pinged once while it lasts, and one **Server health recovered** line (no ping) follows when it clears. A check whose Console read failed never counts as a recovery. Each message ends with a small `health-open` or `health-clear` line that the bot reads back from the channel after a restart, so a restart neither pings again nor forgets an open problem. Checks pause from the daily reboot (`REBOOT_SCHEDULE`) until `HEALTH_ALERT_REBOOT_QUIET_MINUTES` after it (default 20; `0` never pauses), so the nightly reboot is not reported. The bot needs View Channel, Read Message History and Send Messages in the channel. A wrong value turns only health alerts off, with a warning in the console.
+
 ## Game guide forums
 
 The bot fills your guide forums with full Dune: Awakening guides, written for this server and current to game version 1.6.0 (Blood and Ice). Set any of these to a **forum** channel:
