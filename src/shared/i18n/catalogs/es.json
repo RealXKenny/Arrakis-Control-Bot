@@ -1698,5 +1698,18 @@
   "{0} members until {1}": "{0} miembros para {1}",
   "Members online: {0}": "Miembros en línea: {0}",
   "Messages (7 days): {0}": "Mensajes (7 días): {0}",
-  "Boosts: {0}": "Mejoras: {0}"
+  "Boosts: {0}": "Mejoras: {0}",
+  "See your player bank and take Solaris or items out to your character.": "Consulta tu banco de jugador y saca Solaris u objetos a tu personaje.",
+  "See your stored Solaris, items and recent transfers.": "Consulta tus Solaris, objetos guardados y transferencias recientes.",
+  "Move something from your bank to your character while you are logged out.": "Pasa algo de tu banco a tu personaje mientras estás desconectado.",
+  "Move Solaris from your bank to your character while you are logged out.": "Pasa Solaris de tu banco a tu personaje mientras estás desconectado.",
+  "How many Solaris, for example 25000.": "Cuántos Solaris, por ejemplo 25000.",
+  "Move an item from your bank to your character while you are logged out.": "Pasa un objeto de tu banco a tu personaje mientras estás desconectado.",
+  "The stored item; start typing to pick one.": "El objeto guardado; empieza a escribir para elegir uno.",
+  "How many (default 1).": "Cuántos (1 por defecto).",
+  "The bank is not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "El banco no está configurado en este bot (necesita `DASHBOARD_URL` y `DASHBOARD_API_TOKEN`).",
+  "Type a whole number of Solaris, for example `25000`.": "Escribe un número entero de Solaris, por ejemplo `25000`.",
+  "The dashboard does not have the bank yet. Ask staff to update it.": "El panel todavía no tiene el banco. Pide al equipo que lo actualice.",
+  "The bank did not answer. If you asked for a withdrawal, check your bank on the dashboard before trying again.": "El banco no respondió. Si pediste un retiro, revisa tu banco en el panel antes de volver a intentarlo.",
+  "Your bank is unavailable right now. Please try again shortly.": "Tu banco no está disponible ahora. Inténtalo de nuevo en breve."
 }

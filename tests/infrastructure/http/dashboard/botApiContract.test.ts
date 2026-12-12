@@ -4,6 +4,7 @@ import { AuditLogEvent } from "discord.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { answering, BOT_API_FIXTURES, omit, botApiContract, botApiContractFiles, botApiExample } from "../../../helpers/botApiContract";
+import { BankRefusedError, BankUnavailableError, DashboardBankClient } from "../../../../src/infrastructure/http/dashboard/DashboardBankClient";
 import { DashboardBasesClient } from "../../../../src/infrastructure/http/dashboard/DashboardBasesClient";
 import { DashboardEventsClient, EventRsvpUnavailableError } from "../../../../src/infrastructure/http/dashboard/DashboardEventsClient";
 import { DashboardFactionsClient } from "../../../../src/infrastructure/http/dashboard/DashboardFactionsClient";
@@ -91,6 +92,47 @@ describe("GET /api/v1/bot/bases", () => {
       const { fetcher } = answering(example);
       expect(await new DashboardBasesClient(ORIGIN, "token", fetcher).getBases(member(example.query!))).toEqual({ status });
     }
+  });
+});
+
+describe("POST /api/v1/bot/bank", () => {
+  type Sent = { userId: string; guildId: string; username: string; roles: string[] };
+  const member = (sent: Sent) => ({ userId: sent.userId, guildId: sent.guildId, username: sent.username, roleIds: sent.roles });
+
+  it("sends the example balance request and reads the whole bank", async () => {
+    const example = botApiExample("bank.json", "view");
+    const { fetcher, calls } = answering(example);
+    const result = await new DashboardBankClient(ORIGIN, "token", fetcher).view(member(example.request as Sent));
+    expect(calls[0]!.init.method).toBe("POST");
+    expect(calls[0]!.url.pathname).toBe(botApiContract("bank.json").path);
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    expect(result).toEqual({ bank: example.response.bank, url: example.response.url });
+  });
+
+  it("sends the example withdrawal and reads the transfer", async () => {
+    const example = botApiExample("bank.json", "withdrawn");
+    const sent = example.request as Sent & { lot: string; quantity: number; idempotencyKey: string };
+    const { fetcher, calls } = answering(example);
+    const result = await new DashboardBankClient(ORIGIN, "token", fetcher)
+      .withdraw(member(sent), { asset: "item", lot: sent.lot, quantity: sent.quantity, idempotencyKey: sent.idempotencyKey });
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    expect(result).toEqual({ transfer: example.response.transfer, url: example.response.url });
+  });
+
+  it("reads the bank's own refusal and tells an older dashboard apart", async () => {
+    const example = botApiExample("bank.json", "online");
+    const sent = example.request as Sent & { amount: string; idempotencyKey: string };
+    const { fetcher, calls } = answering(example);
+    const error = await new DashboardBankClient(ORIGIN, "token", fetcher)
+      .withdraw(member(sent), { asset: "solaris", amount: sent.amount, idempotencyKey: sent.idempotencyKey })
+      .catch((caught: unknown) => caught);
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    expect(error).toBeInstanceOf(BankRefusedError);
+    expect(error).toMatchObject({ code: example.response.code, reason: example.response.error });
+    const older = (() => Promise.resolve(new Response("<html>Not found</html>", { status: 404 }))) as typeof fetch;
+    const missing = await new DashboardBankClient(ORIGIN, "token", older).view(member(sent)).catch((caught: unknown) => caught);
+    expect(missing).toBeInstanceOf(BankUnavailableError);
+    expect((missing as BankUnavailableError).reason).toBe("unsupported");
   });
 });
 

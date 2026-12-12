@@ -1698,5 +1698,18 @@
   "{0} members until {1}": "{0} membri a {1}",
   "Members online: {0}": "Membri online: {0}",
   "Messages (7 days): {0}": "Messaggi (7 giorni): {0}",
-  "Boosts: {0}": "Potenziamenti: {0}"
+  "Boosts: {0}": "Potenziamenti: {0}",
+  "See your player bank and take Solaris or items out to your character.": "Consulta la tua banca giocatore e preleva Solaris od oggetti sul tuo personaggio.",
+  "See your stored Solaris, items and recent transfers.": "Consulta i tuoi Solaris, gli oggetti depositati e i trasferimenti recenti.",
+  "Move something from your bank to your character while you are logged out.": "Sposta qualcosa dalla tua banca al tuo personaggio mentre sei disconnesso.",
+  "Move Solaris from your bank to your character while you are logged out.": "Sposta Solaris dalla tua banca al tuo personaggio mentre sei disconnesso.",
+  "How many Solaris, for example 25000.": "Quanti Solaris, per esempio 25000.",
+  "Move an item from your bank to your character while you are logged out.": "Sposta un oggetto dalla tua banca al tuo personaggio mentre sei disconnesso.",
+  "The stored item; start typing to pick one.": "L'oggetto depositato; inizia a scrivere per sceglierne uno.",
+  "How many (default 1).": "Quanti (predefinito 1).",
+  "The bank is not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "La banca non è configurata su questo bot (servono `DASHBOARD_URL` e `DASHBOARD_API_TOKEN`).",
+  "Type a whole number of Solaris, for example `25000`.": "Scrivi un numero intero di Solaris, per esempio `25000`.",
+  "The dashboard does not have the bank yet. Ask staff to update it.": "La dashboard non ha ancora la banca. Chiedi allo staff di aggiornarla.",
+  "The bank did not answer. If you asked for a withdrawal, check your bank on the dashboard before trying again.": "La banca non ha risposto. Se hai chiesto un prelievo, controlla la tua banca sulla dashboard prima di riprovare.",
+  "Your bank is unavailable right now. Please try again shortly.": "La tua banca non è disponibile al momento. Riprova tra poco."
 }

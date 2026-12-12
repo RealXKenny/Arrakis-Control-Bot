@@ -1,0 +1,120 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/bank",
+  "examples": {
+    "view": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000009"],
+        "action": "view"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "bank": {
+          "enabled": true,
+          "solaris": "125000",
+          "solarisReserved": "5000",
+          "lots": [
+            {
+              "lot": "s:Water_Canister:0",
+              "item": {
+                "templateId": "Water_Canister",
+                "name": "Water Canister",
+                "quality": 0,
+                "durability": null,
+                "augments": 0
+              },
+              "available": 12,
+              "reserved": 0
+            },
+            {
+              "lot": "g:bdep_discord-100000000000000555",
+              "item": {
+                "templateId": "Sandbike_Booster",
+                "name": "Sandbike Booster",
+                "quality": 3,
+                "durability": { "current": 80, "max": 100 },
+                "augments": 1
+              },
+              "available": 1,
+              "reserved": 0
+            }
+          ],
+          "maxLots": 200,
+          "transfers": [
+            {
+              "id": "bwd_discord-100000000000000777",
+              "kind": "withdrawal",
+              "asset": "solaris",
+              "amount": "5000",
+              "itemName": null,
+              "state": "credit_sent",
+              "failureCode": null,
+              "restoreNote": null,
+              "createdAt": 1765224000000,
+              "updatedAt": 1765224001000
+            }
+          ]
+        },
+        "url": "https://dashboard.example.com/bank"
+      }
+    },
+    "withdrawn": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": [],
+        "action": "withdraw",
+        "asset": "item",
+        "lot": "s:Water_Canister:0",
+        "quantity": 2,
+        "idempotencyKey": "discord-100000000000000888"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "transfer": {
+          "id": "bwd_discord-100000000000000888",
+          "kind": "withdrawal",
+          "asset": "item",
+          "amount": "2",
+          "itemName": "Water Canister",
+          "state": "completed",
+          "failureCode": null,
+          "restoreNote": null,
+          "createdAt": 1765224000000,
+          "updatedAt": 1765224002000
+        },
+        "url": "https://dashboard.example.com/bank"
+      }
+    },
+    "online": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": [],
+        "action": "withdraw",
+        "asset": "solaris",
+        "amount": "5000",
+        "idempotencyKey": "discord-100000000000000999"
+      },
+      "status": 409,
+      "response": {
+        "ok": false,
+        "apiVersion": "1",
+        "status": "refused",
+        "code": "PLAYER_ONLINE",
+        "error": "Log out of the game first. The bank only works while your character is offline."
+      }
+    }
+  }
+}

@@ -8,6 +8,7 @@ import type { DashboardHallOfFameClient } from "../infrastructure/http/dashboard
 import type { DashboardFactionsClient } from "../infrastructure/http/dashboard/DashboardFactionsClient";
 import type { DashboardServerConfigClient } from "../infrastructure/http/dashboard/DashboardServerConfigClient";
 import type { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient";
+import type { DashboardBankClient } from "../infrastructure/http/dashboard/DashboardBankClient";
 import type { DashboardBasesClient } from "../infrastructure/http/dashboard/DashboardBasesClient";
 import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger";
 import type { HoneypotService } from "../modules/moderation/honeypot/HoneypotService";
@@ -60,6 +61,8 @@ declare module "discord.js" {
     dashboardEvents?: DashboardEventsClient;
     /** A member's own bases for `/base` (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardBases?: DashboardBasesClient;
+    /** A member's own player bank for `/bank` (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
+    dashboardBank?: DashboardBankClient;
     panelStorage?: PanelStorage;
     releaseAnnouncements?: ReleaseAnnouncementStorage;
     honeypot?: HoneypotService;

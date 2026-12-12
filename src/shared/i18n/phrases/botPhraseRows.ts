@@ -1707,6 +1707,19 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Members online: {0}", "Mitglieder online: {0}", "Membres en ligne : {0}"],
   ["Messages (7 days): {0}", "Nachrichten (7 Tage): {0}", "Messages (7 jours) : {0}"],
   ["Boosts: {0}", "Boosts: {0}", "Boosts : {0}"],
+  ["See your player bank and take Solaris or items out to your character.", "Sieh dir deine Spielerbank an und hol Solaris oder Gegenstände auf deinen Charakter.", "Consultez votre banque de joueur et retirez des Solaris ou des objets vers votre personnage."],
+  ["See your stored Solaris, items and recent transfers.", "Sieh dir deine eingelagerten Solaris, Gegenstände und letzten Überweisungen an.", "Consultez vos Solaris, vos objets stockés et vos transferts récents."],
+  ["Move something from your bank to your character while you are logged out.", "Hol etwas aus deiner Bank auf deinen Charakter, während du ausgeloggt bist.", "Transférez quelque chose de votre banque vers votre personnage pendant que vous êtes déconnecté."],
+  ["Move Solaris from your bank to your character while you are logged out.", "Hol Solaris aus deiner Bank auf deinen Charakter, während du ausgeloggt bist.", "Transférez des Solaris de votre banque vers votre personnage pendant que vous êtes déconnecté."],
+  ["How many Solaris, for example 25000.", "Wie viele Solaris, zum Beispiel 25000.", "Combien de Solaris, par exemple 25000."],
+  ["Move an item from your bank to your character while you are logged out.", "Hol einen Gegenstand aus deiner Bank auf deinen Charakter, während du ausgeloggt bist.", "Transférez un objet de votre banque vers votre personnage pendant que vous êtes déconnecté."],
+  ["The stored item; start typing to pick one.", "Der eingelagerte Gegenstand; tippe, um einen auszuwählen.", "L'objet stocké ; commencez à taper pour en choisir un."],
+  ["How many (default 1).", "Wie viele (Standard 1).", "Combien (1 par défaut)."],
+  ["The bank is not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).", "Die Bank ist bei diesem Bot nicht eingerichtet (er braucht `DASHBOARD_URL` und `DASHBOARD_API_TOKEN`).", "La banque n'est pas configurée sur ce bot (il a besoin de `DASHBOARD_URL` et `DASHBOARD_API_TOKEN`)."],
+  ["Type a whole number of Solaris, for example `25000`.", "Gib eine ganze Zahl Solaris ein, zum Beispiel `25000`.", "Saisissez un nombre entier de Solaris, par exemple `25000`."],
+  ["The dashboard does not have the bank yet. Ask staff to update it.", "Das Dashboard hat die Bank noch nicht. Bitte das Team, es zu aktualisieren.", "Le tableau de bord n'a pas encore la banque. Demandez à l'équipe de le mettre à jour."],
+  ["The bank did not answer. If you asked for a withdrawal, check your bank on the dashboard before trying again.", "Die Bank hat nicht geantwortet. Wenn du etwas abheben wolltest, prüf deine Bank im Dashboard, bevor du es erneut versuchst.", "La banque n'a pas répondu. Si vous avez demandé un retrait, vérifiez votre banque sur le tableau de bord avant de réessayer."],
+  ["Your bank is unavailable right now. Please try again shortly.", "Deine Bank ist gerade nicht verfügbar. Bitte versuch es gleich noch einmal.", "Votre banque est indisponible pour le moment. Veuillez réessayer sous peu."],
 ];
 
 export { BOT_PHRASE_ROWS };
