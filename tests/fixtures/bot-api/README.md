@@ -9,7 +9,7 @@ These files are the shared examples for the dashboard's bot API (`/api/v1/bot/*`
 
 One file per route, named after it. Each file has the route's `method` and `path`, and named `examples`. An example has the `query` (GET) or JSON `request` body (POST) the bot sends, the HTTP `status`, and the JSON `response` the dashboard answers. Refusals leave out `requestId`, which the dashboard's API wrapper sets fresh on every refused request. Every ID, name and URL is synthetic (`https://dashboard.example.com`).
 
-`/api/v1/bot/world` has no example because the bot does not call it.
+`/api/v1/bot/world` has no example because the bot does not call it; the bot reads spice fields from `/api/v1/bot/spice` instead.
 
 ## Changing the contract
 

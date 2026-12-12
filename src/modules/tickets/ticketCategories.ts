@@ -40,6 +40,21 @@ const TICKET_CATEGORIES = [
 ] as const;
 
 type TicketCategory = (typeof TICKET_CATEGORIES)[number];
+
+/** The report category's select value and stored label. Its tickets use the player report form, not the generic one. */
+const PLAYER_REPORT_CATEGORY = "player-report";
+const PLAYER_REPORT_LABEL = "Report a Player";
+
+function isPlayerReportCategory(category: string): boolean {
+  return category === PLAYER_REPORT_LABEL;
+}
+
+/** Ticket field labels: a player report keeps its answers in the generic columns under its own names. */
+function ticketFieldLabels(category: string): { description: string; stepsTried: string; impact: string } {
+  return isPlayerReportCategory(category)
+    ? { description: "What happened", stepsTried: "Evidence", impact: "When and where" }
+    : { description: "Description", stepsTried: "Steps already tried", impact: "Impact and urgency" };
+}
 type TicketCategoryValue = TicketCategory["value"];
 
 function getTicketCategory(value: string | undefined): TicketCategory {
@@ -64,4 +79,4 @@ function buildTicketModal(categoryValue: TicketCategoryValue): ModalBuilder {
     );
 }
 
-export { TICKET_CATEGORIES, buildTicketModal, getTicketCategory };
+export { PLAYER_REPORT_CATEGORY, PLAYER_REPORT_LABEL, TICKET_CATEGORIES, buildTicketModal, getTicketCategory, isPlayerReportCategory, ticketFieldLabels };

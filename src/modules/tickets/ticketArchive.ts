@@ -5,10 +5,13 @@ import { createLogger } from "../../client/logger";
 import { truncateDiscordText } from "../../shared/discord/discordLimits";
 import { createV2Response } from "../../shared/discord/componentFactory";
 import { PANEL_COLORS } from "../../shared/discord/panelStyle";
+import { isPlayerReportCategory, ticketFieldLabels } from "./ticketCategories";
 
 const logger = createLogger("TICKET ARCHIVE");
 
 function buildTicketArchiveContainer(ticket: TicketRecord): ContainerBuilder {
+  const report = isPlayerReportCategory(ticket.category);
+  const labels = ticketFieldLabels(ticket.category);
   const handler = ticket.claimedBy ? `<@${ticket.claimedBy}>` : "No staff handler claimed";
   const closer = ticket.closedBy ? `<@${ticket.closedBy}>` : "Unknown";
   const review = ticket.reviewRating === null || ticket.reviewResolved === null
@@ -42,9 +45,9 @@ function buildTicketArchiveContainer(ticket: TicketRecord): ContainerBuilder {
           "### Request",
           `**Category:** ${escapeDiscordText(ticket.category)}`,
           `**Subject:** ${escapeDiscordText(ticket.subject)}`,
-          `**Description:** ${escapeDiscordText(ticket.description)}`,
-          `**Steps tried:** ${escapeDiscordText(ticket.stepsTried || "None provided")}`,
-          `**Impact:** ${escapeDiscordText(ticket.impact)}`,
+          `**${report ? labels.description : "Description"}:** ${escapeDiscordText(ticket.description)}`,
+          `**${report ? labels.stepsTried : "Steps tried"}:** ${escapeDiscordText(ticket.stepsTried || "None provided")}`,
+          `**${report ? labels.impact : "Impact"}:** ${escapeDiscordText(ticket.impact)}`,
         ].join("\n"), 1_800)),
     )
     .addTextDisplayComponents((text) => text.setContent(truncateDiscordText(formatDuneSummary(ticket), 500)))

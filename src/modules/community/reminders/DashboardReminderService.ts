@@ -1,5 +1,6 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, type Client } from "discord.js";
 import { rsvpButtonId } from "../events/eventRsvp";
+import { upkeepAlertComponents } from "../../players/bases/upkeepAlerts";
 import type { DashboardReminder } from "../../../infrastructure/http/dashboard/DashboardReminderClient";
 import { translate } from "../../../shared/i18n/botPhrases";
 import type { BotLanguage } from "../../../shared/i18n/languages";
@@ -195,7 +196,7 @@ class DashboardReminderService {
             : item.kind === "event-payout"
               ? formatEventPayout(item, language)
               : formatDashboardReminder(item);
-        await user.send(localizeMessagePayload(language, { content, components: eventReminderComponents(item), allowedMentions: { parse: [] } }));
+        await user.send(localizeMessagePayload(language, { content, components: [...eventReminderComponents(item), ...upkeepAlertComponents(item)], allowedMentions: { parse: [] } }));
         delivered += 1;
       } catch {
         // Closed DMs are normal; the member can still check the dashboard.
