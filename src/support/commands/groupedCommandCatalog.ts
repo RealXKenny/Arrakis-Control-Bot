@@ -55,6 +55,7 @@ import { groupedAction as serverBackupsDownloadBackup } from "../../command-acti
 import { groupedAction as serverBackupsImportBackup } from "../../command-actions/server/backups/import-backup";
 import { groupedAction as serverBackupsRestoreBackup } from "../../command-actions/server/backups/restore-backup";
 import { groupedAction as serverBackupsRestoreSystemBackup } from "../../command-actions/server/backups/restore-system-backup";
+import { groupedAction as serverEventsEventAttendance } from "../../command-actions/server/events/event-attendance";
 import { groupedAction as serverLifecycleRestartServer } from "../../command-actions/server/lifecycle/restart-server";
 import { groupedAction as serverLifecycleStartServer } from "../../command-actions/server/lifecycle/start-server";
 import { groupedAction as serverLifecycleStopServer } from "../../command-actions/server/lifecycle/stop-server";
@@ -132,6 +133,7 @@ export const GROUPED_ACTIONS = [
   { legacy: "import-backup", group: "backup", subgroup: null, name: "import", access: "Owner", ...serverBackupsImportBackup },
   { legacy: "restore-backup", group: "backup", subgroup: null, name: "restore", access: "Owner", ...serverBackupsRestoreBackup },
   { legacy: "restore-system-backup", group: "backup", subgroup: null, name: "restore-system", access: "Owner", ...serverBackupsRestoreSystemBackup },
+  { legacy: "event-attendance", group: "server", subgroup: null, name: "event-attendance", access: "Staff", ...serverEventsEventAttendance },
   { legacy: "restart-server", group: "server", subgroup: null, name: "restart", access: "Owner", ...serverLifecycleRestartServer },
   { legacy: "start-server", group: "server", subgroup: null, name: "start", access: "Owner", ...serverLifecycleStartServer },
   { legacy: "stop-server", group: "server", subgroup: null, name: "stop", access: "Owner", ...serverLifecycleStopServer },

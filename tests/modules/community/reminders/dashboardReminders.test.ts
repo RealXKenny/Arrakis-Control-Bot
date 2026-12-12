@@ -2,7 +2,7 @@ import type { Client } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 import { parseReminderFeed, type DashboardReminder } from "../../../../src/infrastructure/http/dashboard/DashboardReminderClient";
 import { MemberLanguages } from "../../../../src/modules/community/language/MemberLanguages";
-import { DashboardReminderService, eventReminderComponents, formatDashboardReminder, formatMarketAlert, formatUpkeepAlert } from "../../../../src/modules/community/reminders/DashboardReminderService";
+import { DashboardReminderService, eventReminderComponents, formatDashboardReminder, formatEventPayout, formatMarketAlert, formatUpkeepAlert } from "../../../../src/modules/community/reminders/DashboardReminderService";
 
 const origin = "https://dash.example";
 const member = "123456789012345678";
@@ -129,6 +129,49 @@ describe("market price alert DMs", () => {
     expect(german).toContain("ist auf deinen Alarmpreis gefallen");
     expect(german).toContain("Niedrigster Angebotspreis: 9,000 Solari");
     expect(formatMarketAlert(high, "fr")).toContain("Spice Melange (Qualité 3) est monté à votre prix d'alerte");
+  });
+});
+
+describe("attendance reward DMs", () => {
+  const payoutItem = (payout: Record<string, unknown>, overrides: Record<string, unknown> = {}) => ({
+    id: "event-payout:race-night:123456789012345678",
+    kind: "event-payout",
+    delivery: { mode: "dm", channelId: null },
+    recipients: [member],
+    title: "Attendance reward: Race night",
+    text: "25,000 Solaris were paid into your player bank for attending Race night.",
+    url: `${origin}/bank`,
+    eventId: "race-night",
+    payout: { event: "Race night", amount: "25000", ...payout },
+    ...overrides,
+  });
+
+  it("keeps only well-formed rewards sent to one member by DM", () => {
+    const parsed = parseReminderFeed({
+      ok: true,
+      apiVersion: "1",
+      items: [
+        payoutItem({}),
+        payoutItem({ amount: "0" }, { id: "zero" }),
+        payoutItem({ amount: "-5" }, { id: "negative" }),
+        payoutItem({ event: "" }, { id: "no-title" }),
+        payoutItem({}, { id: "channel", delivery: { mode: "channel", channelId: "800000000000000001" } }),
+        payoutItem({}, { id: "many", recipients: [member, "223456789012345678"] }),
+        { ...payoutItem({}, { id: "missing" }), payout: undefined },
+      ],
+    }, origin);
+    expect(parsed.map((entry) => entry.id)).toEqual(["event-payout:race-night:123456789012345678"]);
+    expect(parsed[0]).toMatchObject({ eventId: "race-night", payout: { event: "Race night", amount: "25000" } });
+  });
+
+  it("writes the DM from its values, in the member's language", () => {
+    const [reward] = parseReminderFeed({ ok: true, apiVersion: "1", items: [payoutItem({ event: "Race *night*" })] }, origin);
+    const english = formatEventPayout(reward!);
+    expect(english).toContain("**Attendance reward for Race \\*night\\***");
+    expect(english).toContain("25,000 Solaris were paid into your player bank.");
+    expect(english).toContain(`${origin}/bank`);
+    expect(formatEventPayout(reward!, "de")).toContain("25,000 Solaris wurden in deine Spielerbank gezahlt.");
+    expect(formatEventPayout(reward!, "fr")).toContain("Récompense de participation pour Race \\*night\\*");
   });
 });
 

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { answering, BOT_API_FIXTURES, omit, botApiContract, botApiContractFiles, botApiExample } from "../../../helpers/botApiContract";
 import { BankRefusedError, BankUnavailableError, DashboardBankClient } from "../../../../src/infrastructure/http/dashboard/DashboardBankClient";
 import { DashboardBasesClient } from "../../../../src/infrastructure/http/dashboard/DashboardBasesClient";
-import { DashboardEventsClient, EventRsvpUnavailableError } from "../../../../src/infrastructure/http/dashboard/DashboardEventsClient";
+import { DashboardEventsClient, EventAttendanceRefusedError, EventRsvpUnavailableError } from "../../../../src/infrastructure/http/dashboard/DashboardEventsClient";
 import { DashboardFactionsClient } from "../../../../src/infrastructure/http/dashboard/DashboardFactionsClient";
 import { DashboardHallOfFameClient } from "../../../../src/infrastructure/http/dashboard/DashboardHallOfFameClient";
 import { buildHeartbeat, DashboardHeartbeatClient } from "../../../../src/infrastructure/http/dashboard/DashboardHeartbeatClient";
@@ -155,6 +155,32 @@ describe("POST /api/v1/bot/events/rsvp", () => {
     const error = await new DashboardEventsClient(ORIGIN, "token", fetcher).rsvp(request.eventId, request.userId, request.action).catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(EventRsvpUnavailableError);
     expect((error as EventRsvpUnavailableError).reason).toBe("missing");
+  });
+});
+
+describe("POST /api/v1/bot/events/attendance", () => {
+  it("sends the example roll call and reads the whole answer", async () => {
+    const example = botApiExample("event-attendance.json", "recorded");
+    const request = example.request as { eventId: string | null; staffUserId: string; present: string[] };
+    const { fetcher, calls } = answering(example);
+    const result = await new DashboardEventsClient(ORIGIN, "token", fetcher).recordAttendance(request);
+    expect(calls[0]!.url.pathname).toBe(botApiContract("event-attendance.json").path);
+    expect(calls[0]!.init.method).toBe("POST");
+    expect(sentBody(calls[0]!.init)).toEqual(request);
+    expect(result).toEqual(omit(example.response, "ok", "apiVersion"));
+  });
+
+  it.each([
+    ["not-staff", "not-staff"],
+    ["no-event", "no-event"],
+  ] as const)("turns the %s refusal into a reason", async (name, reason) => {
+    const example = botApiExample("event-attendance.json", name);
+    const request = example.request as { eventId: string | null; staffUserId: string; present: string[] };
+    const { fetcher, calls } = answering(example);
+    const error = await new DashboardEventsClient(ORIGIN, "token", fetcher).recordAttendance(request).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(EventAttendanceRefusedError);
+    expect((error as EventAttendanceRefusedError).reason).toBe(reason);
+    expect(sentBody(calls[0]!.init)).toEqual(request);
   });
 });
 

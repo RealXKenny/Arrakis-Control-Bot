@@ -10,7 +10,8 @@ export type DashboardReminderKind =
   | "poll-closed"
   | "event-reminder"
   | "upkeep-low"
-  | "market-price";
+  | "market-price"
+  | "event-payout";
 
 /** Values of a low-upkeep DM (`upkeep-low`), so the bot can write it in the server's language. */
 export interface DashboardUpkeepAlert {
@@ -32,6 +33,12 @@ export interface DashboardMarketAlert {
   threshold: string;
 }
 
+/** Values of an attendance-reward DM (`event-payout`): the event's title and the whole Solaris paid into the bank. */
+export interface DashboardEventPayout {
+  event: string;
+  amount: string;
+}
+
 export interface DashboardReminder {
   id: string;
   kind: DashboardReminderKind;
@@ -42,6 +49,7 @@ export interface DashboardReminder {
   url: string;
   upkeep?: DashboardUpkeepAlert;
   market?: DashboardMarketAlert;
+  payout?: DashboardEventPayout;
   /** Community event reminders name their event, for the Leave button on the DM. */
   eventId?: string;
   /** Dashboard language each recipient picked (dashboard 2.0.24+), by Discord user id. */
@@ -49,7 +57,7 @@ export interface DashboardReminder {
 }
 
 const KINDS = new Set<DashboardReminderKind>([
-  "operation-reminder", "operation-changed", "operation-cancelled", "poll-opened", "poll-closed", "event-reminder", "upkeep-low", "market-price",
+  "operation-reminder", "operation-changed", "operation-cancelled", "poll-opened", "poll-closed", "event-reminder", "upkeep-low", "market-price", "event-payout",
 ]);
 const SNOWFLAKE = /^\d{15,25}$/;
 const LOCALE = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$/;
@@ -90,6 +98,12 @@ function parseMarket(value: unknown): DashboardMarketAlert | null {
   return { item: value.item, grade, condition: value.condition, lowest: value.lowest, threshold: value.threshold };
 }
 
+function parsePayout(value: unknown): DashboardEventPayout | null {
+  if (!record(value) || typeof value.event !== "string" || value.event.length < 1 || value.event.length > 120 ||
+      typeof value.amount !== "string" || !SOLARI.test(value.amount) || value.amount === "0") return null;
+  return { event: value.event, amount: value.amount };
+}
+
 export function parseReminderFeed(value: unknown, origin: string): DashboardReminder[] {
   if (!record(value) || value.ok !== true || value.apiVersion !== "1" || !Array.isArray(value.items) || value.items.length > 500) {
     throw new Error("Invalid dashboard reminders response");
@@ -119,6 +133,9 @@ export function parseReminderFeed(value: unknown, origin: string): DashboardRemi
     // Market price alerts likewise: written from their values, and only ever sent to the member who set them.
     const market = entry.kind === "market-price" ? parseMarket(entry.market) : null;
     if (entry.kind === "market-price" && (!market || entry.delivery.mode !== "dm" || entry.recipients.length !== 1)) continue;
+    // Attendance-reward DMs likewise: written from their values, one member each.
+    const payout = entry.kind === "event-payout" ? parsePayout(entry.payout) : null;
+    if (entry.kind === "event-payout" && (!payout || entry.delivery.mode !== "dm" || entry.recipients.length !== 1)) continue;
     const recipients = [...new Set(entry.recipients as string[])];
     const locales = parseLocales(entry.locales, recipients);
     items.push({
@@ -131,7 +148,8 @@ export function parseReminderFeed(value: unknown, origin: string): DashboardRemi
       url: url.toString(),
       ...(upkeep ? { upkeep } : {}),
       ...(market ? { market } : {}),
-      ...(entry.kind === "event-reminder" && typeof entry.eventId === "string" && /^[a-z0-9][a-z0-9-]{0,79}$/.test(entry.eventId)
+      ...(payout ? { payout } : {}),
+      ...((entry.kind === "event-reminder" || entry.kind === "event-payout") && typeof entry.eventId === "string" && /^[a-z0-9][a-z0-9-]{0,79}$/.test(entry.eventId)
         ? { eventId: entry.eventId }
         : {}),
       ...(locales ? { locales } : {}),

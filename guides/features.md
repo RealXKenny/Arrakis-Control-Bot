@@ -282,9 +282,17 @@ The HTTP client validates and bounds responses, uses a timeout and a five-minute
 
 ## Dashboard reminders
 
-When `DASHBOARD_URL`, `DASHBOARD_API_TOKEN` (the dashboard's `BOT_API_TOKEN`) and `DATABASE_URL` are set, the bot sends the Discord reminders a guild leader turns on in the dashboard (**Guild → Operations → Discord reminders**): reminders before a guild operation (by DM to everyone signed up, or in a chosen channel mentioning them), notices when an operation's time or meeting point changes or it is cancelled, guild poll openings and closings (channel only), and DM reminders for members registered for a community event.
+When `DASHBOARD_URL`, `DASHBOARD_API_TOKEN` (the dashboard's `BOT_API_TOKEN`) and `DATABASE_URL` are set, the bot sends the Discord reminders a guild leader turns on in the dashboard (**Guild → Operations → Discord reminders**): reminders before a guild operation (by DM to everyone signed up, or in a chosen channel mentioning them), notices when an operation's time or meeting point changes or it is cancelled, guild poll openings and closings (channel only), DM reminders for members registered for a community event, and a DM to each member whose community event attendance reward was paid into their bank.
 
 The bot reads the dashboard's `GET /api/v1/bot/reminders` feed once a minute from the first shard. The dashboard decides what is due and who gets it; the bot records each item in `bot_dashboard_notices` before sending it, so it goes out once even after a restart, and keeps those records for three days. Reminders more than 15 minutes late are no longer in the feed, so a bot that was offline does not send stale ones. Channel posts go only to channels in servers the bot serves and mention only the listed members; closed DMs are skipped. A feed outage is logged once and then every 30 minutes.
+
+## Community event attendance
+
+Community events on the dashboard (2.0.36 or later) can pay each attendee a Solaris reward into their player bank. Staff confirm who attended; signing up alone is never paid.
+
+- **Roll call from voice.** While everyone is in the event voice channel, a staff member (any configured staff role) runs `/server event-attendance`. It uses the voice channel they are in, or the one picked with `channel`, and the event that started most recently (within the last day, or starting within 30 minutes), or the one named with `event` (its id from the dashboard link). The bot sends who is in the channel (people only, at most 200) to the dashboard's `POST /api/v1/bot/events/attendance`, which re-checks the staff member's dashboard tier (moderator or higher) with Discord and marks every signed-up member in the channel present. The private answer has counts only: marked now, already marked, not signed up, attended and paid so far, the reward per attendee and a link to the event's attendance list. Running it again later in the event only adds newcomers.
+- **Paying is on the dashboard.** An administrator reviews the list on **Admin → Events** and presses **Pay attendees**. Nothing is paid from Discord.
+- **Reward DMs.** Each paid attendee gets a DM through the dashboard reminders feed (`event-payout` items, below) in their language, saying how many Solaris reached their bank.
 
 ## Persistent panels
 

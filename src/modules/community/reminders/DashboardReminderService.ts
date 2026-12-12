@@ -18,6 +18,7 @@ const ICONS: Record<DashboardReminder["kind"], string> = {
   "event-reminder": "🏁",
   "upkeep-low": "⚠️",
   "market-price": "📈",
+  "event-payout": "💰",
 };
 
 interface ReminderFeed { fetchDue(): Promise<DashboardReminder[]> }
@@ -69,6 +70,21 @@ export function formatMarketAlert(item: DashboardReminder, language: BotLanguage
     `-# ${translate(language, "Change or turn off price alerts on the dashboard's Market planner.")} ${item.url}`,
   ];
   return lines.join("\n").slice(0, 2000);
+}
+
+/**
+ * An attendance-reward DM: staff confirmed the member attended a community event and paid its reward into their
+ * player bank. The event title is staff text and is never translated.
+ */
+export function formatEventPayout(item: DashboardReminder, language: BotLanguage = "en"): string {
+  const payout = item.payout;
+  if (!payout) return formatDashboardReminder(item);
+  const event = payout.event.replace(/[*_`~|>\\]/g, "\\$&");
+  return [
+    `💰 **${translate(language, `Attendance reward for ${event}`)}**`,
+    translate(language, `${solari(payout.amount)} Solaris were paid into your player bank. Thanks for joining!`),
+    `-# ${translate(language, "See it on the dashboard's Bank page, or with /bank balance.")} ${item.url}`,
+  ].join("\n").slice(0, 2000);
 }
 
 /** An "I can't make it" button (and a link to the event) under a community event reminder DM; labels are localized with the DM. */
@@ -176,7 +192,9 @@ class DashboardReminderService {
           ? formatUpkeepAlert(item, language)
           : item.kind === "market-price"
             ? formatMarketAlert(item, language)
-            : formatDashboardReminder(item);
+            : item.kind === "event-payout"
+              ? formatEventPayout(item, language)
+              : formatDashboardReminder(item);
         await user.send(localizeMessagePayload(language, { content, components: eventReminderComponents(item), allowedMentions: { parse: [] } }));
         delivered += 1;
       } catch {

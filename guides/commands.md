@@ -12,6 +12,7 @@ The bot registers 14 top-level commands. Related actions are subcommands; option
 | `/kick` | `/moderation kick` | Staff |
 | `/timeout` | `/moderation timeout` | Staff |
 | `/purge` | `/moderation purge` | Staff |
+| `/event-attendance` | `/server event-attendance` | Staff |
 | `/ban-player` | `/player actions ban` | Owner |
 | `/kick-player` | `/player actions kick` | Owner |
 | `/player-ban-status` | `/player actions ban-status` | Owner |

@@ -83,6 +83,27 @@
               "lowest": "900",
               "threshold": "1000"
             }
+          },
+          {
+            "id": "event-payout:base-building-competition:100000000000000004",
+            "kind": "event-payout",
+            "delivery": {
+              "mode": "dm",
+              "channelId": null
+            },
+            "recipients": ["100000000000000004"],
+            "title": "Attendance reward: Base building competition",
+            "text": "25,000 Solaris were paid into your player bank for attending Base building competition.",
+            "startsAt": null,
+            "url": "https://dashboard.example.com/bank",
+            "eventId": "base-building-competition",
+            "payout": {
+              "event": "Base building competition",
+              "amount": "25000"
+            },
+            "locales": {
+              "100000000000000004": "fr"
+            }
           }
         ]
       }
