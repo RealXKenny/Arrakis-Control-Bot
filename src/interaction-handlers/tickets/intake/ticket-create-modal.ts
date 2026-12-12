@@ -3,7 +3,8 @@ import { MessageFlags, type ModalSubmitInteraction } from "discord.js";
 
 import { scopedLogger } from "../../../client/logger";
 import { createTicket } from "../../../modules/tickets/ticketService";
-import { getTicketCategory } from "../../../modules/tickets/ticketCategories";
+import { playerReportIntake } from "../../../modules/tickets/reports/playerReports";
+import { PLAYER_REPORT_CATEGORY, getTicketCategory } from "../../../modules/tickets/ticketCategories";
 import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
 import { matchesCustomId } from "../../../support/interactions/componentCustomIds";
 
@@ -14,14 +15,24 @@ const handler = {
   async execute(interaction: ModalSubmitInteraction): Promise<void> {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-    const category = getTicketCategory(interaction.customId.split(":", 2)[1]);
-    const result = await createTicket(interaction, {
-      subject: interaction.fields.getTextInputValue("ticket-subject").trim(),
-      category: category.label,
-      description: interaction.fields.getTextInputValue("ticket-description").trim(),
-      stepsTried: interaction.fields.getTextInputValue("ticket-steps-tried").trim(),
-      impact: interaction.fields.getTextInputValue("ticket-impact").trim(),
-    });
+    const category = getTicketCategory(interaction.customId.split(":", 3)[1]);
+    const report = category.value === PLAYER_REPORT_CATEGORY
+      ? playerReportIntake({
+          player: interaction.fields.getTextInputValue("report-player"),
+          details: interaction.fields.getTextInputValue("report-details"),
+          when: interaction.fields.getTextInputValue("report-when"),
+          evidence: interaction.fields.getTextInputValue("report-evidence"),
+        }, interaction.customId, interaction.user.id)
+      : null;
+    const result = report
+      ? await createTicket(interaction, report.intake, { reportedName: report.reportedName, reportedUserId: report.reportedUserId })
+      : await createTicket(interaction, {
+          subject: interaction.fields.getTextInputValue("ticket-subject").trim(),
+          category: category.label,
+          description: interaction.fields.getTextInputValue("ticket-description").trim(),
+          stepsTried: interaction.fields.getTextInputValue("ticket-steps-tried").trim(),
+          impact: interaction.fields.getTextInputValue("ticket-impact").trim(),
+        });
 
     if (!result.created) {
       const destination = result.channel ? `<#${result.channel.id}>` : "still being created";
@@ -29,7 +40,7 @@ const handler = {
       return;
     }
 
-    await interaction.editReply(`Ticket #${result.ticket.id} created: <#${result.channel?.id}>`);
+    await interaction.editReply(report ? `Report #${result.ticket.id} sent to staff: <#${result.channel?.id}>. Only you and staff can see it.` : `Ticket #${result.ticket.id} created: <#${result.channel?.id}>`);
 
     // The AI ticket helper (when on) answers the form right away; staff are pinged if it can't help.
     if (result.channel) {

@@ -17,6 +17,7 @@ import { DashboardStaffRolesClient } from "../../../../src/infrastructure/http/d
 import { DashboardStatsClient, type BotStats } from "../../../../src/infrastructure/http/dashboard/DashboardStatsClient";
 import { DashboardWeeklyClient } from "../../../../src/infrastructure/http/dashboard/DashboardWeeklyClient";
 import { moderationEvent } from "../../../../src/modules/moderation/feed/ModerationFeed";
+import { DashboardPlayerReportsClient, PlayerReportsUnsupportedError, playerReportPayload, type PlayerReportVerdictPayload } from "../../../../src/infrastructure/http/dashboard/DashboardPlayerReportsClient";
 import type { BotStatsSections } from "../../../../src/infrastructure/database/stats/BotStatsRepository";
 import { DashboardStatsFeed } from "../../../../src/modules/system/DashboardStatsFeed";
 
@@ -308,5 +309,33 @@ describe("POST check-ins to the dashboard", () => {
     });
     expect(await feed.send()).toEqual(example.request);
     expect(sentBody(calls[0]!.init)).toEqual(example.request);
+  });
+
+  it("player-reports: a stored verdict becomes exactly the example, and an older dashboard is told apart", async () => {
+    for (const name of ["ok", "repeat"]) {
+      const example = botApiExample("player-reports.json", name);
+      const request = example.request as PlayerReportVerdictPayload;
+      const payload = playerReportPayload({
+        ticketId: request.ticketId,
+        guildId: "200000000000000001",
+        reporterId: request.reporterId,
+        reportedName: request.reportedName,
+        reportedUserId: request.reportedUserId,
+        createdAt: new Date(request.openedAt),
+        outcome: request.outcome,
+        note: request.note,
+        resolvedBy: request.moderatorId,
+        resolvedByName: request.moderatorName,
+        resolvedAt: new Date(request.resolvedAt),
+        dashboardSentAt: null,
+      });
+      expect(payload).toEqual(request);
+      const { fetcher, calls } = answering(example);
+      await new DashboardPlayerReportsClient(ORIGIN, "token", fetcher).send(payload!);
+      expect(sentBody(calls[0]!.init)).toEqual(request);
+    }
+    const missing = vi.fn().mockResolvedValue(new Response("{}", { status: 404 }));
+    const request = botApiExample("player-reports.json", "ok").request as PlayerReportVerdictPayload;
+    await expect(new DashboardPlayerReportsClient(ORIGIN, "token", missing).send(request)).rejects.toBeInstanceOf(PlayerReportsUnsupportedError);
   });
 });

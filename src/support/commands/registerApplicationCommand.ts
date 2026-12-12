@@ -1,6 +1,6 @@
 import { isPrimaryShard } from "../../shared/process/shardIdentity";
 import { RegisterBehavior, type Command } from "@sapphire/framework";
-import { ApplicationCommandType, ApplicationIntegrationType, InteractionContextType, type MessageApplicationCommandData } from "discord.js";
+import { ApplicationCommandType, ApplicationIntegrationType, InteractionContextType, type MessageApplicationCommandData, type UserApplicationCommandData } from "discord.js";
 import { localizeCommandData } from "../i18n/commandLocalizations";
 
 type ChatInputCommandDefinition = Parameters<Command.Registry["registerChatInputCommand"]>[0];
@@ -81,4 +81,17 @@ function registerMessageContextMenuCommand(registry: Command.Registry, command: 
   registry.registerContextMenuCommand(data, { behaviorWhenNotIdentical: RegisterBehavior.Overwrite });
 }
 
-export { registerApplicationCommand, registerMessageContextMenuCommand, restrictToGuilds, withLocalizations, type MessageContextMenuDefinition };
+/** Registers a member "Apps" command (right-click a member → Apps). Named and translated like the message commands. */
+function registerUserContextMenuCommand(registry: Command.Registry, command: MessageContextMenuDefinition): void {
+  if (!isPrimaryShard()) return;
+  const data: UserApplicationCommandData = {
+    name: command.name,
+    type: ApplicationCommandType.User,
+    contexts: [InteractionContextType.Guild],
+    integrationTypes: [ApplicationIntegrationType.GuildInstall],
+    ...(command.name_localizations ? { nameLocalizations: command.name_localizations } : {}),
+  };
+  registry.registerContextMenuCommand(data, { behaviorWhenNotIdentical: RegisterBehavior.Overwrite });
+}
+
+export { registerApplicationCommand, registerMessageContextMenuCommand, registerUserContextMenuCommand, restrictToGuilds, withLocalizations, type MessageContextMenuDefinition };

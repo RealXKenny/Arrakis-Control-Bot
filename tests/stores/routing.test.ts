@@ -26,6 +26,9 @@ describe("Sapphire interaction routing", () => {
     expect(isKnownComponentInteraction(fakeButton("honeypot-unban:423456789012345678"))).toBe(true);
     expect(isKnownComponentInteraction(fakeButton("event-rsvp:join:spice-race"))).toBe(true);
     expect(isKnownComponentInteraction(fakeButton("giveaway-enter:12"))).toBe(true);
+    expect(isKnownComponentInteraction(fakeButton("player-report:combat:7"))).toBe(true);
+    expect(isKnownComponentInteraction(fakeButton("player-report:verdict:7"))).toBe(true);
+    expect(isKnownComponentInteraction(fakeButton("player-report:delete:7"))).toBe(false);
   });
 
   it("returns the exact stale-control fallback ephemerally", async () => {

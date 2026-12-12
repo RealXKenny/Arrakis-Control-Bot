@@ -21,6 +21,8 @@ import { truncateDiscordText } from "../../shared/discord/discordLimits";
 import { escapeDiscordText, publishTicketArchive } from "./ticketArchive";
 import { PANEL_COLORS } from "../../shared/discord/panelStyle";
 import { sendMemberDm } from "../../shared/discord/memberDm";
+import { playerReportButtons } from "./reports/playerReports";
+import { isPlayerReportCategory, ticketFieldLabels } from "./ticketCategories";
 
 const logger = createLogger("TICKETS");
 const MAX_TRANSCRIPT_MESSAGES = 10_000;
@@ -38,7 +40,13 @@ interface CloseTicketResult {
   dmSent: boolean;
 }
 
-async function createTicket(interaction: ModalSubmitInteraction, intake: TicketIntake): Promise<CreateTicketResult> {
+/** A player report to store with the ticket, removed with it if creation fails. */
+interface TicketReportTarget {
+  reportedName: string;
+  reportedUserId: string | null;
+}
+
+async function createTicket(interaction: ModalSubmitInteraction, intake: TicketIntake, report?: TicketReportTarget): Promise<CreateTicketResult> {
   const repository = interaction.client.tickets;
   const guild = interaction.guild;
 
@@ -68,6 +76,12 @@ async function createTicket(interaction: ModalSubmitInteraction, intake: TicketI
   let channel: TextChannel | null = null;
 
   try {
+    if (report) {
+      const reports = interaction.client.playerReports;
+      if (!reports) throw new Error("Player report storage is unavailable.");
+      await reports.create({ ticketId: reservation.id, guildId: guild.id, reporterId: interaction.user.id, reportedName: report.reportedName, reportedUserId: report.reportedUserId });
+    }
+
     channel = await guild.channels.create({
       name: buildTicketChannelName(reservation.id, interaction.user.username, reservation.category),
       type: ChannelType.GuildText,
@@ -158,6 +172,7 @@ async function sendClosureDm(ticketChannel: TextChannel, ticket: TicketRecord, t
   try {
     const recipient = await ticketChannel.client.users.fetch(ticket.openerId);
     const closedAt = ticket.closedAt?.toISOString() ?? new Date().toISOString();
+    const labels = ticketFieldLabels(ticket.category);
     const summary = new ContainerBuilder()
       .setAccentColor(PANEL_COLORS.accent)
       .addTextDisplayComponents((text) => text.setContent(`## Ticket #${ticket.id} has been closed`))
@@ -171,9 +186,9 @@ async function sendClosureDm(ticketChannel: TextChannel, ticket: TicketRecord, t
           truncateDiscordText([
             "### Your request",
             `**Subject:** ${escapeDiscordText(ticket.subject)}`,
-            `**Description:**\n${escapeDiscordText(ticket.description)}`,
-            `**Steps already tried:**\n${escapeDiscordText(ticket.stepsTried || "None provided")}`,
-            `**Impact and urgency:**\n${escapeDiscordText(ticket.impact)}`,
+            `**${labels.description}:**\n${escapeDiscordText(ticket.description)}`,
+            `**${labels.stepsTried}:**\n${escapeDiscordText(ticket.stepsTried || "None provided")}`,
+            `**${labels.impact}:**\n${escapeDiscordText(ticket.impact)}`,
           ].join("\n\n"), 2_200),
         ),
       )
@@ -217,6 +232,7 @@ async function fetchTicketMessages(channel: TextChannel): Promise<{ messages: Me
 
 function buildTicketTranscript(ticket: TicketRecord, closedBy: GuildMember, messages: Message[], messageLimitReached = false): string {
   const duneAccount = ticket.duneAccount;
+  const labels = ticketFieldLabels(ticket.category);
   const header = [
     `SUPPORT TICKET #${ticket.id}`,
     `Guild ID: ${ticket.guildId}`,
@@ -231,9 +247,9 @@ function buildTicketTranscript(ticket: TicketRecord, closedBy: GuildMember, mess
     "REQUEST DETAILS",
     `Subject: ${ticket.subject}`,
     `Type: ${ticket.category}`,
-    `Description: ${ticket.description}`,
-    `Steps already tried: ${ticket.stepsTried || "None provided"}`,
-    `Impact and urgency: ${ticket.impact}`,
+    `${labels.description}: ${ticket.description}`,
+    `${labels.stepsTried}: ${ticket.stepsTried || "None provided"}`,
+    `${labels.impact}: ${ticket.impact}`,
     "",
     "LINKED DUNE ACCOUNT",
     `Lookup status: ${ticket.duneLookupStatus}`,
@@ -319,26 +335,28 @@ function buildPermissionOverwrites(guild: Guild, openerId: string, botId: string
 }
 
 function buildTicketCard(ticket: TicketRecord): ContainerBuilder {
+  const labels = ticketFieldLabels(ticket.category);
+  const report = isPlayerReportCategory(ticket.category);
   const card = new ContainerBuilder()
     .setAccentColor(PANEL_COLORS.accent)
     .addTextDisplayComponents((text) => text.setContent(truncateDiscordText(`## Ticket #${ticket.id}: ${escapeDiscordText(ticket.subject)}`, 250)))
-    .addTextDisplayComponents((text) => text.setContent(`<@${ticket.openerId}> opened this ticket. Staff will respond here as soon as possible.`))
+    .addTextDisplayComponents((text) => text.setContent(`<@${ticket.openerId}>${report ? " reported a player. Staff will review it privately here; you can add clips or screenshots below." : " opened this ticket. Staff will respond here as soon as possible."}`))
     .addTextDisplayComponents((text) =>
       text.setContent(
         truncateDiscordText(
         [
-          `### Request details`,
+          report ? "### Report details" : "### Request details",
           `**Type:** ${escapeDiscordText(ticket.category)}`,
-          `**Description:**\n${escapeDiscordText(ticket.description)}`,
-          `**Steps already tried:**\n${escapeDiscordText(ticket.stepsTried || "None provided")}`,
-          `**Impact and urgency:**\n${escapeDiscordText(ticket.impact)}`,
+          `**${labels.description}:**\n${escapeDiscordText(ticket.description)}`,
+          `**${labels.stepsTried}:**\n${escapeDiscordText(ticket.stepsTried || "None provided")}`,
+          `**${labels.impact}:**\n${escapeDiscordText(ticket.impact)}`,
         ].join("\n\n"), 2_400),
       ),
     )
     .addTextDisplayComponents((text) => text.setContent(truncateDiscordText(formatDuneAccount(ticket), 450)))
     .addTextDisplayComponents((text) => text.setContent(truncateDiscordText(formatStaffAssignment(ticket), 450)));
 
-  return card.addActionRowComponents((row) =>
+  card.addActionRowComponents((row) =>
     row.setComponents(
       ticket.claimedBy
         ? new ButtonBuilder().setCustomId(`ticket-unclaim:${ticket.id}`).setLabel("Release Ticket").setStyle(ButtonStyle.Secondary)
@@ -346,6 +364,9 @@ function buildTicketCard(ticket: TicketRecord): ContainerBuilder {
       new ButtonBuilder().setCustomId("ticket-close").setLabel("Close Ticket").setStyle(ButtonStyle.Danger),
     ),
   );
+  // Staff-only tools for a player report; the handlers check staff roles when pressed.
+  if (report) card.addActionRowComponents((row) => row.setComponents(...playerReportButtons(ticket.id)));
+  return card;
 }
 
 function formatStaffAssignment(ticket: TicketRecord): string {
@@ -432,4 +453,5 @@ class TicketClaimedByAnotherStaffError extends Error {
   }
 }
 
+export type { TicketReportTarget };
 export { TicketClaimedByAnotherStaffError, TicketPermissionError, buildTicketCard, buildTicketChannelName, buildTicketTranscript, closeTicket, createTicket, formatDuneAccount };

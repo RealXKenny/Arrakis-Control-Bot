@@ -35,6 +35,7 @@ import type { PatchNotesService } from "../modules/updates/patch-notes/PatchNote
 import type { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService";
 import type { MemberLanguages } from "../modules/community/language/MemberLanguages";
 import type { ModerationFeed } from "../modules/moderation/feed/ModerationFeed";
+import type { PlayerReportService } from "../modules/tickets/reports/PlayerReportService";
 
 import type { ReleaseTextTranslator } from "../modules/changelog/releaseTranslation";
 import type { AiMessageTranslator } from "../modules/community/translation/aiMessageTranslator";
@@ -83,6 +84,7 @@ declare module "discord.js" {
     memberLanguages?: MemberLanguages;
     /** Sends Discord moderation actions to the dashboard's member timelines (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     moderationFeed?: ModerationFeed;
+    playerReports?: PlayerReportService;
     messageArchive?: MessageArchiveService;
     voiceRooms?: VoiceService;
     chatBridge?: DiscordGameChatBridge;
