@@ -22,7 +22,7 @@ import { formatBuilderPage, formatIcePage, getHoldingsSnapshot } from "./holding
 import { formatPvpPage, getPvpSnapshot } from "./pvpLeaderboard";
 import { countPages, formatLeaderboardPage, getSolariSnapshot, type SolariSnapshot } from "./solariLeaderboard";
 import type { LeaderboardKind, LeaderboardSession } from "./solariLeaderboardSessions";
-import { formatWeeklySection } from "./weeklyLeaderboard";
+import { formatWeeklySection, type WeeklyKind } from "./weeklyLeaderboard";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
 
 const PAGE_SIZE = 10;
@@ -129,9 +129,9 @@ function summarizeDungeons(snapshot: DungeonSnapshot, session: LeaderboardSessio
 }
 
 /** The weekly race section for this board, or null when the dashboard is not connected or not answering. */
-async function weeklySection(kind: "solaris" | "dungeons"): Promise<string | null> {
+async function weeklySection(kind: WeeklyKind): Promise<string | null> {
   const weekly = await container.client.dashboardWeekly?.getWeekly().catch(() => null);
-  return weekly ? formatWeeklySection(kind === "dungeons" ? weekly.dungeons : weekly.solaris, kind) : null;
+  return weekly ? formatWeeklySection(weekly[kind] ?? null, kind) : null;
 }
 
 async function renderDungeonLeaderboard(interaction: LeaderboardInteraction, session: LeaderboardSession, includeBanner: boolean): Promise<void> {
@@ -167,14 +167,14 @@ async function renderDungeonLeaderboard(interaction: LeaderboardInteraction, ses
 }
 
 async function renderPlaytimeLeaderboard(interaction: LeaderboardInteraction, session: LeaderboardSession, includeBanner: boolean): Promise<void> {
-  const snapshot = await getPlaytimeSnapshot(container.client.duneApi);
+  const [snapshot, weekly] = await Promise.all([getPlaytimeSnapshot(container.client.duneApi), weeklySection("playtime")]);
   const notice = locatePlayer(session, snapshot.entries.map((entry) => entry.name));
   session.totalPages = countPages(snapshot.entries.length, PAGE_SIZE);
   session.page = Math.min(Math.max(1, session.page), session.totalPages);
   const parts = [`Page ${session.page} of ${session.totalPages}`, `${snapshot.entries.length.toLocaleString()} player${snapshot.entries.length === 1 ? "" : "s"} ranked`];
   if (snapshot.truncated) parts.push("player list capped");
   parts.push(`updated <t:${Math.floor(snapshot.generatedAt / 1_000)}:R>`);
-  const card = createLeaderboardCard(formatPlaytimePage(snapshot.entries, session.page, PAGE_SIZE), parts.join(" · "), session, null, notice);
+  const card = createLeaderboardCard(formatPlaytimePage(snapshot.entries, session.page, PAGE_SIZE), parts.join(" · "), session, weekly, notice);
   if (includeBanner) {
     const banner = createPanelBanner({
       artwork: "market",
@@ -190,7 +190,7 @@ async function renderPlaytimeLeaderboard(interaction: LeaderboardInteraction, se
 }
 
 async function renderPvpLeaderboard(interaction: LeaderboardInteraction, session: LeaderboardSession, includeBanner: boolean): Promise<void> {
-  const snapshot = await getPvpSnapshot(container.client.duneApi);
+  const [snapshot, weekly] = await Promise.all([getPvpSnapshot(container.client.duneApi), weeklySection("pvp")]);
   if (!snapshot.supported) {
     await interaction.editReply({
       content: null,
@@ -205,7 +205,7 @@ async function renderPvpLeaderboard(interaction: LeaderboardInteraction, session
   session.totalPages = countPages(snapshot.entries.length, PAGE_SIZE);
   session.page = Math.min(Math.max(1, session.page), session.totalPages);
   const parts = [`Page ${session.page} of ${session.totalPages}`, `${snapshot.entries.length.toLocaleString()} player${snapshot.entries.length === 1 ? "" : "s"} ranked`, `updated <t:${Math.floor(snapshot.generatedAt / 1_000)}:R>`];
-  const card = createLeaderboardCard(formatPvpPage(snapshot.entries, session.page, PAGE_SIZE), parts.join(" · "), session, null, notice);
+  const card = createLeaderboardCard(formatPvpPage(snapshot.entries, session.page, PAGE_SIZE), parts.join(" · "), session, weekly, notice);
   if (includeBanner) {
     const banner = createPanelBanner({
       artwork: "market",

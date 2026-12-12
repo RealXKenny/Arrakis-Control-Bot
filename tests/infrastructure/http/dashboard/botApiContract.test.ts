@@ -165,7 +165,7 @@ describe("GET feeds", () => {
     expect(await new DashboardStaffRolesClient(ORIGIN, "token", answering(example).fetcher).getStaffRoles()).toEqual(example.response.tiers);
   });
 
-  it("weekly-leaderboards, both races", async () => {
+  it("weekly-leaderboards, every race", async () => {
     const example = botApiExample("weekly-leaderboards.json", "ok");
     const { fetcher } = answering(example);
     const snapshot = await new DashboardWeeklyClient(ORIGIN, "token", () => NOW, fetcher).getWeekly();
@@ -180,7 +180,13 @@ describe("GET feeds", () => {
         last: last && { weekId: last.id, winners: last.winners.map(({ place, ...winner }) => ({ rank: place, ...winner })) },
       };
     };
-    expect(snapshot).toEqual({ solaris: board(example.response.solaris), dungeons: board(example.response.dungeons), fetchedAt: NOW });
+    expect(snapshot).toEqual({
+      solaris: board(example.response.solaris),
+      dungeons: board(example.response.dungeons),
+      pvp: board(example.response.pvp),
+      playtime: board(example.response.playtime),
+      fetchedAt: NOW,
+    });
   });
 });
 

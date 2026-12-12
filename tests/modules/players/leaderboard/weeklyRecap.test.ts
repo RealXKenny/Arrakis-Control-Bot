@@ -25,6 +25,17 @@ describe("weekly race results post", () => {
     expect(buildWeeklyRecap(board({ weekId: "2026-11-23", winners: [] }), "dungeons")).toBeNull();
   });
 
+  it("posts the PvP and playtime results with a bank reminder", () => {
+    const pvp = board({ weekId: "2026-11-23", winners: [{ rank: 1, name: "Feyd", kills: 31, prize: "300000", payment: "waiting" }] });
+    const recap = buildWeeklyRecap(pvp, "pvp")!;
+    expect(recap.content).toContain("Weekly PvP race results");
+    expect(recap.content).toContain("🥇 Feyd — 31 kills · won **300,000** Solaris");
+    expect(recap.content).toContain("player bank");
+    expect(recap.content.endsWith(recapMarker("pvp", "2026-11-23"))).toBe(true);
+    expect(recapMarker("playtime", "2026-11-23")).toBe("-# Playtime race · week of 2026-11-23");
+    expect(buildWeeklyRecap(solaris, "solaris")!.content).not.toContain("player bank");
+  });
+
   it("posts each week once, using the channel history as the record", async () => {
     const send = vi.fn().mockResolvedValue(undefined);
     const history: Array<{ author: { id: string }; content: string }> = [];

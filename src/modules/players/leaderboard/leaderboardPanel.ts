@@ -115,7 +115,7 @@ export async function loadBoardView(client: Client, kind: LeaderboardKind): Prom
     if (!snapshot.basesSupported) return { kind, summary: `-# Updated ${UPDATED}`, weekly: null, heading: "### Most building pieces", body: "This server cannot list bases yet. The ranking appears once the Console reads them.", pages: 1 };
     return { kind, summary: `-# ${plural(snapshot.builders.length, "player ranked", "players ranked")} · Updated ${UPDATED}`, weekly: null, heading: "### Most building pieces", body: formatBuilderPage(snapshot.builders, 1, TOP), pages: countPages(snapshot.builders.length, TOP) };
   }
-  const weeklyFeed = (kind === "solaris" || kind === "dungeons") && client.dashboardWeekly ? await client.dashboardWeekly.getWeekly().catch(() => null) : null;
+  const weeklyFeed = (kind === "solaris" || kind === "dungeons" || kind === "pvp" || kind === "playtime") && client.dashboardWeekly ? await client.dashboardWeekly.getWeekly().catch(() => null) : null;
   if (kind === "dungeons") {
     const snapshot = await getDungeonSnapshot(client.duneApi);
     const weekly = formatWeeklySection(weeklyFeed?.dungeons ?? null, "dungeons");
@@ -127,11 +127,13 @@ export async function loadBoardView(client: Client, kind: LeaderboardKind): Prom
   if (kind === "pvp") {
     const snapshot = await getPvpSnapshot(client.duneApi);
     if (!snapshot.supported) return { kind, summary: `-# Updated ${UPDATED}`, weekly: null, heading: "### Most PvP kills", body: "This server does not record PvP combat yet. Rankings appear once the Console records it.", pages: 1 };
-    return { kind, summary: `-# ${plural(snapshot.entries.length, "player ranked", "players ranked")} · Updated ${UPDATED}`, weekly: null, heading: "### Most PvP kills", body: formatPvpPage(snapshot.entries, 1, TOP), pages: countPages(snapshot.entries.length, TOP) };
+    const weekly = formatWeeklySection(weeklyFeed?.pvp ?? null, "pvp");
+    return { kind, summary: `-# ${plural(snapshot.entries.length, "player ranked", "players ranked")} · Updated ${UPDATED}`, weekly, heading: "### Most PvP kills", body: formatPvpPage(snapshot.entries, 1, TOP), pages: countPages(snapshot.entries.length, TOP) };
   }
   if (kind === "playtime") {
     const snapshot = await getPlaytimeSnapshot(client.duneApi);
-    return { kind, summary: `-# ${plural(snapshot.entries.length, "player ranked", "players ranked")} · Updated ${UPDATED}`, weekly: null, heading: "### Most time played", body: formatPlaytimePage(snapshot.entries, 1, TOP), pages: countPages(snapshot.entries.length, TOP) };
+    const weekly = formatWeeklySection(weeklyFeed?.playtime ?? null, "playtime");
+    return { kind, summary: `-# ${plural(snapshot.entries.length, "player ranked", "players ranked")} · Updated ${UPDATED}`, weekly, heading: "### Most time played", body: formatPlaytimePage(snapshot.entries, 1, TOP), pages: countPages(snapshot.entries.length, TOP) };
   }
   const snapshot = await getSolariSnapshot(client.duneApi);
   const weekly = formatWeeklySection(weeklyFeed?.solaris ?? null, "solaris");

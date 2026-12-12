@@ -4,33 +4,64 @@ import type { WeeklyBoard, WeeklyPayment, WeeklyStanding, WeeklyWinner } from ".
 import { truncateDiscordText } from "../../../shared/discord/discordLimits";
 
 /**
- * The weekly race section of `/leaderboard`: this week's top three and last week's winners with their prize and
- * whether it was paid. The dashboard runs both races and pays the prizes; this only formats its feed.
+ * The weekly race section of `/leaderboard` and the live posts: this week's top three and last week's winners with
+ * their prize and whether it was paid. The dashboard runs the races and pays the prizes; this only formats its feed.
+ * Solaris and dungeon prizes are paid in the game once the winner logs out; PvP and playtime prizes go to the winner's
+ * player bank on the dashboard, where the winner collects them.
  */
+export type WeeklyKind = "solaris" | "dungeons" | "pvp" | "playtime";
 const MEDALS = ["🥇", "🥈", "🥉"];
 /** The dashboard counts the bank, carried coins and coins at owned bases, and re-reads online players every 30 seconds. */
 const SOLARIS_COUNTING = "-# Banked, carried and base-stored Solaris all count, and players in the game are checked every 30 seconds.";
 const PAYMENT: Record<WeeklyPayment, string> = { paid: "paid", waiting: "pays when they log out", checking: "being checked" };
+const BANK_PAYMENT: Record<WeeklyPayment, string> = { paid: "in their bank", waiting: "not collected yet", checking: "being checked" };
+const paidToBank = (kind: WeeklyKind) => kind === "pvp" || kind === "playtime";
+const TITLES: Record<WeeklyKind, string> = {
+  solaris: "Most Solaris earned this week",
+  dungeons: "Most dungeon runs this week",
+  pvp: "Most PvP kills this week",
+  playtime: "Most time played this week",
+};
+const EMPTY: Record<WeeklyKind, string> = {
+  solaris: "No gains yet this week.",
+  dungeons: "No dungeon runs yet this week.",
+  pvp: "No PvP kills yet this week.",
+  playtime: "No playtime recorded yet this week.",
+};
+/** How each race counts, under its standings. */
+const NOTES: Partial<Record<WeeklyKind, string>> = {
+  solaris: SOLARIS_COUNTING,
+  pvp: "-# Only kills of other players count. Prizes go to the winner's player bank on the dashboard.",
+  playtime: "-# Playtime usually updates when a character logs out. Prizes go to the winner's player bank on the dashboard.",
+};
 
 const digits = (value: string) => value.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 const who = (entry: WeeklyStanding) => escapeMarkdown(truncateDiscordText((entry.name ?? "Unknown character").replace(/\p{Cc}/gu, " "), 32, "…"));
 const medal = (rank: number) => MEDALS[rank - 1] ?? `**${rank}.**`;
 
-function score(entry: WeeklyStanding, kind: "solaris" | "dungeons"): string {
+function hours(seconds: number): string {
+  const minutes = Math.floor(Math.max(0, seconds) / 60);
+  return `${Math.floor(minutes / 60).toLocaleString("en-US")}h ${minutes % 60}m`;
+}
+
+function score(entry: WeeklyStanding, kind: WeeklyKind): string {
   if (kind === "dungeons") return `${(entry.runs ?? 0).toLocaleString()} run${entry.runs === 1 ? "" : "s"}`;
+  if (kind === "pvp") return `${(entry.kills ?? 0).toLocaleString("en-US")} kill${entry.kills === 1 ? "" : "s"}`;
+  if (kind === "playtime") return hours(entry.seconds ?? 0);
   return `+${digits(entry.gain ?? "0")}`;
 }
 
 /** One winner line, as in the weekly section and the recap post. */
-export function formatWinnerLine(winner: WeeklyWinner, kind: "solaris" | "dungeons", withPayment = true): string {
-  const prize = BigInt(winner.prize) > 0n ? ` · won **${digits(winner.prize)}** Solaris${withPayment && winner.payment ? ` (${PAYMENT[winner.payment]})` : ""}` : "";
+export function formatWinnerLine(winner: WeeklyWinner, kind: WeeklyKind, withPayment = true): string {
+  const status = paidToBank(kind) ? BANK_PAYMENT : PAYMENT;
+  const prize = BigInt(winner.prize) > 0n ? ` · won **${digits(winner.prize)}** Solaris${withPayment && winner.payment ? ` (${status[winner.payment]})` : ""}` : "";
   return `${medal(winner.rank)} ${who(winner)} — ${score(winner, kind)}${prize}`;
 }
 
-export function formatWeeklySection(board: WeeklyBoard | null, kind: "solaris" | "dungeons"): string | null {
+export function formatWeeklySection(board: WeeklyBoard | null, kind: WeeklyKind): string | null {
   if (!board) return null;
   const lines: string[] = [];
-  const title = kind === "dungeons" ? "Most dungeon runs this week" : "Most Solaris earned this week";
+  const title = TITLES[kind];
   const ends = board.endsAt > 0 ? ` · ends <t:${Math.floor(board.endsAt / 1_000)}:R>` : "";
   lines.push(`### ${title}`);
   if (board.standings.length) {
@@ -41,10 +72,10 @@ export function formatWeeklySection(board: WeeklyBoard | null, kind: "solaris" |
       }),
     );
   } else {
-    lines.push(kind === "dungeons" ? "No dungeon runs yet this week." : "No gains yet this week.");
+    lines.push(EMPTY[kind]);
   }
   lines.push(`-# Weekly race${ends}${board.prizes.length ? "" : " · no prizes set"}`);
-  if (kind === "solaris") lines.push(SOLARIS_COUNTING);
+  if (NOTES[kind]) lines.push(NOTES[kind]!);
   const winners = board.last?.winners.filter((winner) => winner.rank <= 3) ?? [];
   if (board.last && winners.length) {
     lines.push(`**Last week's winners** · week of ${board.last.weekId}`);
