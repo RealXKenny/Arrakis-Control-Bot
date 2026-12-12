@@ -139,9 +139,12 @@ describe("Sapphire interaction-handler store", () => {
         "event-rsvp-button",
         "system-restore-button",
         "system-restore-modal",
+        "player-report-combat-button",
+        "player-report-verdict-button",
+        "player-report-verdict-modal",
         "upkeep-alerts-button",
       ]),
     );
-    expect(handlers).toHaveLength(52);
+    expect(handlers).toHaveLength(55);
   });
 });

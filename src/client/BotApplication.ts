@@ -76,6 +76,9 @@ import { checkStaffRoleMapping } from "../modules/system/staffRoleMapping";
 import { isPrimaryShard } from "../shared/process/shardIdentity";
 import { DashboardStatsFeed } from "../modules/system/DashboardStatsFeed";
 import { ModerationFeed } from "../modules/moderation/feed/ModerationFeed";
+import { PlayerReportRepository } from "../infrastructure/database/tickets/PlayerReportRepository";
+import { DashboardPlayerReportsClient } from "../infrastructure/http/dashboard/DashboardPlayerReportsClient";
+import { PlayerReportService } from "../modules/tickets/reports/PlayerReportService";
 import { DashboardModerationClient } from "../infrastructure/http/dashboard/DashboardModerationClient";
 import { MemberLanguages } from "../modules/community/language/MemberLanguages";
 import { MemberLanguageRepository } from "../infrastructure/database/members/MemberLanguageRepository";
@@ -257,6 +260,7 @@ function createBotApplication(config: BotConfig) {
       if (client.tickets) {
         await runMigrations(client.tickets.pool, MIGRATIONS, { info: (message) => storageLogger.info(message) });
         await client.tickets.initialize();
+        await client.playerReports?.initialize();
         storageLogger.debug("PostgreSQL ticket storage is ready.");
       }
       await client.voiceRooms?.initialize();
@@ -297,6 +301,8 @@ function createBotApplication(config: BotConfig) {
     heartbeat?.start();
     statsFeed?.start();
     client.moderationFeed?.start();
+    // Verdicts the dashboard missed are retried by one shard only.
+    if (isPrimaryShard()) client.playerReports?.start();
     // Once per start on shard 0: warn when a bot staff role gives no dashboard access (guides/staff-roles.md).
     if (config.dashboardUrl && config.dashboardApiToken && isPrimaryShard()) {
       const staffRoles = new DashboardStaffRolesClient(config.dashboardUrl, config.dashboardApiToken);
@@ -324,6 +330,7 @@ function createBotApplication(config: BotConfig) {
     runtimeMonitor.stop();
     heartbeat?.stop();
     statsFeed?.stop();
+    client.playerReports?.stop();
     if (client.moderationFeed) {
       client.moderationFeed.stop();
       await client.moderationFeed.flush().catch(() => undefined);
@@ -505,6 +512,13 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   const moderationLogger = createLogger("MODERATION", config.logLevel);
   client.moderationFeed = config.dashboardUrl && config.dashboardApiToken
     ? new ModerationFeed(new DashboardModerationClient(config.dashboardUrl, config.dashboardApiToken), (guildId) => client.allowedGuildIds.length === 0 || client.allowedGuildIds.includes(guildId), {
+      warn: (message) => moderationLogger.warn(message),
+      info: (message) => moderationLogger.info(message),
+    })
+    : undefined;
+  // Player reports ride on tickets; reviewed verdicts go to the dashboard's audit log when it is configured.
+  client.playerReports = client.tickets
+    ? new PlayerReportService(new PlayerReportRepository(client.tickets.pool), config.dashboardUrl && config.dashboardApiToken ? new DashboardPlayerReportsClient(config.dashboardUrl, config.dashboardApiToken) : null, {
       warn: (message) => moderationLogger.warn(message),
       info: (message) => moderationLogger.info(message),
     })

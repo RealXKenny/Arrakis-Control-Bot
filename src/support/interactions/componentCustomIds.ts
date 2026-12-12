@@ -25,7 +25,7 @@ const BUTTON_IDS = [
   "upkeep-alerts:off",
   "translate-post",
 ] as const;
-const BUTTON_PREFIXES = ["voice-kick-page:", "voice-reset:", "voice-close:", "voice-cancel:", "help-page:", "market-page:", "leaderboard-page:", "ticket-claim:", "ticket-assistant:handoff:", "ticket-review:", "ticket-unclaim:", "staff-application:accept:", "staff-application:deny:", "suggestion-status:", "reminder-snooze:", "translate-release:", "honeypot-unban:", "giveaway-enter:", "event-rsvp:", "system-restore:"] as const;
+const BUTTON_PREFIXES = ["voice-kick-page:", "voice-reset:", "voice-close:", "voice-cancel:", "help-page:", "market-page:", "leaderboard-page:", "ticket-claim:", "ticket-assistant:handoff:", "ticket-review:", "ticket-unclaim:", "staff-application:accept:", "staff-application:deny:", "suggestion-status:", "reminder-snooze:", "translate-release:", "honeypot-unban:", "giveaway-enter:", "event-rsvp:", "system-restore:", "player-report:combat:", "player-report:verdict:"] as const;
 const MENU_IDS = ["self-assignable-roles", "ticket-category"] as const;
 const MENU_PREFIXES = ["voice-member:", "help-category:", "market-category:", "suggestion-feature:"] as const;
 const MODAL_IDS = [
@@ -37,7 +37,7 @@ const MODAL_IDS = [
   "ticket-create-modal",
   "ticket-review-modal",
 ] as const;
-const MODAL_PREFIXES = ["voice-edit:", "ticket-create-modal:", "ticket-review-modal:", "staff-application:submit", "staff-application-review:", "system-restore:"] as const;
+const MODAL_PREFIXES = ["voice-edit:", "ticket-create-modal:", "ticket-review-modal:", "staff-application:submit", "staff-application-review:", "system-restore:", "player-report-verdict-modal:"] as const;
 
 function matchesCustomId(customId: string, exactId: string, prefix?: string): boolean {
   return customId === exactId || Boolean(prefix && customId.startsWith(prefix));
