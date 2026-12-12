@@ -276,7 +276,7 @@ Handler filenames state their role with `-button`, `-menu`, or `-modal`. Service
 - Store tests must continue to prove recursive discovery, unique piece names, command registration, handler routing, and container/logger binding.
 - Mock only external boundaries. Prefer exercising real domain code and real Discord builder serialization.
 - When modifying a Components V2 panel, test both component count and aggregate displayable text.
-- The dashboard bot API (`/api/v1/bot/*`) has shared examples in `tests/fixtures/bot-api/`, byte-identical to the dashboard's copy and checked by `tests/infrastructure/http/dashboard/botApiContract.test.ts`. When a dashboard client's request or parsing changes, change the examples in the dashboard first and copy the folder here unchanged.
+- The dashboard bot API (`/api/v1/bot/*`) has shared examples in `tests/fixtures/bot-api/`, byte-identical to the dashboard's copy and checked by `tests/infrastructure/http/dashboard/botApiContract.test.ts`. When a dashboard client's request or parsing changes, change the examples in the dashboard first and copy the folder here unchanged. The Updater Sync workflow (`npm run updater:sync:check`) fails when the two copies differ.
 - A focused test is useful while iterating, but repository-wide changes require the full suite.
 
 ## Documentation Rules

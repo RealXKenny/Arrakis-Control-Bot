@@ -7,6 +7,7 @@ All notable changes to Arrakis Control Bot are documented here.
 ### Changed
 
 - Player icons in relayed game chat are reused. Before, each of the 120 icons belonged to one player for good, so once 120 players had spoken, every new player got a plain default avatar. The bot now remembers when each player last spoke in game chat. Free icons are still handed out first; once all are taken, a new player gets the icon of the player who has been quiet longest, as long as they have not spoken for 30 days. If that player comes back, they get a new icon the same way. Two players still never share an icon, and active players keep theirs. Existing icon owners count as seen at the time of the update, so nobody loses an icon in the first 30 days. The new column is added on start-up without a numbered migration, so rolling back to 2.0.27 still works.
+- The shared bot API examples are checked against the dashboard's copy. The Updater Sync workflow now also compares `tests/fixtures/bot-api/` file by file with the dashboard's `tests/fixtures/bot-api/`, alongside the shared updater, every day, on pushes to `main` that change either folder and on pull requests that touch them, and fails when the copies differ. Before, the two copies were only compared when a contract test was run by hand with `ARRAKIS_DASHBOARD_DIR` set. A pull request passes while an open dashboard pull request carries the identical copy. `npm run updater:sync:check` runs the same check locally (add `-- <dashboard-checkout>` to compare with a checkout).
 
 ## [2.0.27] - 2026-12-12
 

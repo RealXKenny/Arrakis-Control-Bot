@@ -18,3 +18,5 @@ One file per route, named after it. Each file has the route's `method` and `path
 3. Ship a dashboard that still answers older bots, or a bot that still reads older dashboards, as both apps already do for each new route (an older dashboard answers 404).
 
 To compare the two copies, run either repository's contract test with the other checkout's path set: `ARRAKIS_BOT_DIR=../Arrakis-Control-Bot npm test -- tests/api/bot-api-contract.test.ts` in the dashboard, or `ARRAKIS_DASHBOARD_DIR=../Arrakis-Control-Dashboard npm test -- tests/infrastructure/http/dashboard/botApiContract.test.ts` in the bot. Without the variable the comparison is skipped.
+
+The Updater Sync workflow in both repositories also compares the two copies every day, on pushes to `main` that change them and on pull requests that touch them (`npm run updater:sync:check`, or `npm run updater:sync:check -- <other-checkout>` locally). A pull request passes while an open pull request in the other repository carries the identical copy, so change both together.
