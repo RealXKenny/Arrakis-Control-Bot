@@ -59,4 +59,9 @@ describe("bot control panel", () => {
       "voice panel",
     ]);
   });
+
+  it("refreshes the donation panel only when its channel is set", () => {
+    expect(persistentPanelTasks({ donationPanel: { channelId: "donate", url: "https://ko-fi.com/example" } } as never).map((task) => task.label)).toContain("donation panel");
+    expect(persistentPanelTasks({} as never).map((task) => task.label)).not.toContain("donation panel");
+  });
 });

@@ -28,6 +28,7 @@ import type { DiscordAdapterClient } from "../infrastructure/http/discord-adapte
 import type { DuneApi } from "../infrastructure/http/dune-console/DuneApi";
 import type { TicketRepository } from "../infrastructure/database/tickets/TicketRepository";
 import type { RateLimiter } from "../infrastructure/rate-limit/InMemoryRateLimiter";
+import type { DonationPanelConfig } from "../infrastructure/config/donations";
 import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger";
 
 import type { ReleaseTextTranslator } from "../modules/changelog/releaseTranslation";
@@ -67,6 +68,7 @@ class ArrakisClient extends SapphireClient {
   public discordRulesChannelId?: string;
   public discordServerInfoChannelId?: string;
   public discordFaqPanelChannelId?: string;
+  public donationPanel?: DonationPanelConfig;
   public discordAnnouncementChannelId?: string;
   public discordTicketPanelChannelId?: string;
   public discordBotControlChannelId?: string;

@@ -3,6 +3,7 @@ import type { Client, Guild } from "discord.js";
 import { ensureBotControlPanel } from "./botControlPanel";
 import { ensureHoneypotPanel } from "../../moderation/honeypot/honeypotPanel";
 import { ensureFaqPanel } from "../../community/faq/faqPanel";
+import { ensureDonationPanel } from "../../community/donations/donationPanel";
 import { ensureRolePanel } from "../../community/roles/rolePanel";
 import { ensureRulesPanel } from "../../community/rules/rulesPanel";
 import { ensureVerificationPanel } from "../../community/verification/verificationPanel";
@@ -42,6 +43,7 @@ function persistentPanelTasks(client: Client, guild?: Guild): PersistentPanelTas
   // Reads the server's live settings from the dashboard when it is set up; the change notice follows the panel.
   configured(client.discordServerInfoChannelId, "server information panel", () => refreshServerInfo(client, client.discordServerInfoChannelId));
   configured(client.discordFaqPanelChannelId, "FAQ panel", () => ensureFaqPanel(client, client.discordFaqPanelChannelId));
+  configured(client.donationPanel?.channelId, "donation panel", () => ensureDonationPanel(client, client.donationPanel));
   configured(client.discordTicketPanelChannelId, "ticket panel", () => ensureTicketPanel(client, client.discordTicketPanelChannelId));
   configured(client.discordAnnouncementChannelId, "release announcement cards", () => refreshReleaseAnnouncements(client, client.discordAnnouncementChannelId));
   if (client.staffApplications) tasks.push({ label: "staff application panel", run: () => ensureStaffApplicationPanel(client) });

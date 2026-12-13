@@ -2,6 +2,12 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.30] - 2026-12-13
+
+### Added
+
+- Donation panel. Set `DONATION_PANEL_CHANNEL_ID` and the bot keeps one "Support the Server!" post in that channel: a short thank-you note explaining that donations are optional and help keep the server running, the Ko-fi link and a **Donate on Ko-fi** button. Like the other panels it is edited in place on restart and when owners refresh panels, never posted twice, and needs `DATABASE_URL`. `DONATION_URL` changes the page it links to (https only, default https://ko-fi.com/realxkenny). The Pterodactyl egg has both settings; see [guides/features.md](https://github.com/RealXKenny/Arrakis-Control-Bot/blob/main/guides/features.md).
+
 ## [2.0.29] - 2026-12-12
 
 ### Changed

@@ -39,6 +39,7 @@ import { GuidePostRepository } from "../infrastructure/database/guides/GuidePost
 import { GuideForumService } from "../modules/community/guides/GuideForumService";
 import { GuideScout } from "../modules/community/guides/GuideScout";
 import type { PatchNotesConfig } from "../infrastructure/config/patchNotes";
+import type { DonationPanelConfig } from "../infrastructure/config/donations";
 import { PatchNotesRepository } from "../infrastructure/database/patch-notes/PatchNotesRepository";
 import { FuncomPatchNotesClient } from "../infrastructure/http/funcom/FuncomPatchNotesClient";
 import { PatchNotesService } from "../modules/updates/patch-notes/PatchNotesService";
@@ -122,6 +123,7 @@ interface BotConfig {
   gameChatAi?: GameChatAiConfig;
   guides?: GuidesConfig;
   patchNotes?: PatchNotesConfig;
+  donationPanel?: DonationPanelConfig;
   logLevel?: string;
   duneConsoleApiKey: string;
   duneConsoleTimeoutMs?: number;
@@ -463,6 +465,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.discordRulesChannelId = config.discordRulesChannelId ?? undefined;
   client.discordServerInfoChannelId = config.discordServerInfoChannelId ?? undefined;
   client.discordFaqPanelChannelId = config.discordFaqPanelChannelId ?? undefined;
+  client.donationPanel = config.donationPanel;
   client.discordAnnouncementChannelId = config.discordAnnouncementChannelId ?? undefined;
   client.discordTicketPanelChannelId = config.discordTicketPanelChannelId ?? undefined;
   client.discordBotControlChannelId = config.discordBotControlChannelId ?? undefined;

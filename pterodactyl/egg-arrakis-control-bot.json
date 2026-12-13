@@ -229,6 +229,26 @@
       "field_type": "text"
     },
     {
+      "name": "Donation Panel Channel ID",
+      "description": "\"Support the server\" donation panel with a Ko-fi button. Leave empty to turn it off.",
+      "env_variable": "DONATION_PANEL_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Donation Page URL",
+      "description": "Donation page the panel links to (https only). Default: https://ko-fi.com/realxkenny",
+      "env_variable": "DONATION_URL",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|max:512|regex:/^https:\\/\\//",
+      "field_type": "text"
+    },
+    {
       "name": "Announcement Channel ID",
       "description": "Changelog channel. Use a forum channel for one tagged post per release; text channels get a post plus a notes thread.",
       "env_variable": "ANNOUNCEMENT_CHANNEL_ID",

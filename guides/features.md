@@ -289,6 +289,10 @@ Options ending in `-json` accept the documented structured value as JSON: `items
 
 Set `FAQ_PANEL_CHANNEL_ID` to publish the persistent Crimson Skies FAQ and banner. On startup, the bot updates its existing FAQ message in place or creates it when missing, keeping one current panel in the configured channel.
 
+## Donation panel
+
+Set `DONATION_PANEL_CHANNEL_ID` to publish a persistent "Support the Server!" post with the community's donation link and a **Donate on Ko-fi** button. The button opens the page in the member's browser; the bot never sees or handles payments. `DONATION_URL` sets the page (it must be `https`; default `https://ko-fi.com/realxkenny`). On startup and on an owner panel refresh, the bot edits its existing post in place or creates it when missing. Leave the channel empty to turn the panel off; delete the old post yourself if you do.
+
 ## Player bank
 
 `/bank` gives members their dashboard player bank in Discord. It needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` (the dashboard's `BOT_API_TOKEN`), and the dashboard must have the bank switched on (`BANK_ENABLED=true`, egg "Player Bank Enabled"); while it is off, members can still see what they stored but cannot take anything out. Every answer is private.
@@ -339,7 +343,7 @@ Community events on the dashboard (2.0.36 or later) can pay each attendee a Sola
 
 The server information panel follows the server's live settings when `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` are set: every 5 minutes the bot reads the dashboard's `GET /api/v1/bot/server-config` (the RedBlink Console's settings, secrets removed), lays the client settings the server reports over the ones written in `playerConfig.ts`, rewrites "Server settings at a glance" and lists other changed server settings. The messages are edited only when what they show changes.
 
-Persistent public panels require `DATABASE_URL`. The bot creates `bot_persistent_panels` automatically using its shared PostgreSQL pool. Rules, roles, verification, FAQ, tickets, staff applications, account links, blueprints, control center, both server-information messages, music controls, now-playing, and storm panels save their message IDs by channel and stable panel key. Each panel imports existing bot-authored history once (up to 10,000 messages), then fetches its saved ID directly after restarts and during refreshes. Only a confirmed deleted message permits recreation; permission, network, history-import, or database errors pause publication. Locks prevent overlapping publishers sharing that database. Voice panels, ticket archives, and application reviews retain their existing database IDs. As with release announcements, sending and saving are separate operations, so an abrupt crash or failed database write immediately after a successful send can leave an unrecorded post. Back up the registry with the rest of PostgreSQL.
+Persistent public panels require `DATABASE_URL`. The bot creates `bot_persistent_panels` automatically using its shared PostgreSQL pool. Rules, roles, verification, FAQ, donation, tickets, staff applications, account links, blueprints, control center, both server-information messages, music controls, now-playing, and storm panels save their message IDs by channel and stable panel key. Each panel imports existing bot-authored history once (up to 10,000 messages), then fetches its saved ID directly after restarts and during refreshes. Only a confirmed deleted message permits recreation; permission, network, history-import, or database errors pause publication. Locks prevent overlapping publishers sharing that database. Voice panels, ticket archives, and application reviews retain their existing database IDs. As with release announcements, sending and saving are separate operations, so an abrupt crash or failed database write immediately after a successful send can leave an unrecorded post. Back up the registry with the rest of PostgreSQL.
 
 ## Panel artwork
 

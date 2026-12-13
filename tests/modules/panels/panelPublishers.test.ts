@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { ensureBotControlPanel } from "../../../src/modules/administration/control/botControlPanel";
 import { ensureStaffApplicationPanel } from "../../../src/modules/community/applications/staffApplicationPanel";
 import { ensureFaqPanel } from "../../../src/modules/community/faq/faqPanel";
+import { ensureDonationPanel } from "../../../src/modules/community/donations/donationPanel";
 import { ensureRolePanel } from "../../../src/modules/community/roles/rolePanel";
 import { ensureRulesPanel } from "../../../src/modules/community/rules/rulesPanel";
 import { ensureVerificationPanel } from "../../../src/modules/community/verification/verificationPanel";
@@ -41,6 +42,7 @@ it.each([
   ["control center", ensureBotControlPanel, 1, 1],
   ["staff applications", ensureStaffApplicationPanel, 1, 1],
   ["FAQ", ensureFaqPanel, 1, 1],
+  ["donation", (client: Client, channelId: string) => ensureDonationPanel(client, { channelId, url: "https://ko-fi.com/example" }), 1, 1],
   ["roles", ensureRolePanel, 1, 1],
   ["rules", ensureRulesPanel, 1, 1],
   ["verification", ensureVerificationPanel, 1, 1],

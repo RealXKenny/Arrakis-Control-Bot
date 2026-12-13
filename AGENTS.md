@@ -70,7 +70,7 @@ src/
 ├── modules/                               Domain and application behavior
 │   ├── audit/
 │   ├── chat/
-│   ├── community/{faq,onboarding,roles,rules,verification}/
+│   ├── community/{donations,faq,onboarding,roles,rules,verification}/
 │   ├── help/
 │   ├── market/
 │   ├── music/

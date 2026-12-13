@@ -23,6 +23,7 @@ import type { TicketRepository } from "../infrastructure/database/tickets/Ticket
 import type { DiscordGameChatBridge } from "../modules/chat/DiscordGameChatBridge";
 import type { VoiceService } from "../modules/voice/VoiceService";
 import type { MusicService } from "../modules/music/MusicService";
+import type { DonationPanelConfig } from "../infrastructure/config/donations";
 import type { LevelingService } from "../modules/community/leveling/LevelingService";
 import type { StaffApplicationService } from "../modules/community/applications/StaffApplicationService";
 import type { SuggestionService } from "../modules/community/suggestions/SuggestionService";
@@ -120,6 +121,8 @@ declare module "discord.js" {
     discordRulesChannelId?: string;
     discordServerInfoChannelId?: string;
     discordFaqPanelChannelId?: string;
+    /** The "Support the server" donation panel (DONATION_PANEL_CHANNEL_ID). */
+    donationPanel?: DonationPanelConfig;
     discordAnnouncementChannelId?: string;
     discordTicketPanelChannelId?: string;
     discordBotControlChannelId?: string;
