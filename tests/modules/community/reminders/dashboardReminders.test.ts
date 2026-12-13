@@ -2,7 +2,7 @@ import type { Client } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 import { parseReminderFeed, type DashboardReminder } from "../../../../src/infrastructure/http/dashboard/DashboardReminderClient";
 import { MemberLanguages } from "../../../../src/modules/community/language/MemberLanguages";
-import { DashboardReminderService, eventReminderComponents, formatDashboardReminder, formatEventPayout, formatMarketAlert, formatUpkeepAlert } from "../../../../src/modules/community/reminders/DashboardReminderService";
+import { DashboardReminderService, eventReminderComponents, formatBountyNotice, formatDashboardReminder, formatEventPayout, formatMarketAlert, formatUpkeepAlert } from "../../../../src/modules/community/reminders/DashboardReminderService";
 
 const origin = "https://dash.example";
 const member = "123456789012345678";
@@ -183,6 +183,45 @@ describe("attendance reward DMs", () => {
     expect(english).toContain(`${origin}/bank`);
     expect(formatEventPayout(reward!, "de")).toContain("25,000 Solaris wurden in deine Spielerbank gezahlt.");
     expect(formatEventPayout(reward!, "fr")).toContain("Récompense de participation pour Race \\*night\\*");
+  });
+});
+
+describe("bounty DMs", () => {
+  const bountyItem = (bounty: Record<string, unknown>, overrides: Record<string, unknown> = {}) => ({
+    id: "bounty:bt_0123456789abcdef0123456789abcdef:claimed",
+    kind: "bounty",
+    delivery: { mode: "dm", channelId: null },
+    recipients: [member],
+    title: "Your bounty on Feyd was collected",
+    text: "Feyd was killed.",
+    url: `${origin}/pvp?tab=bounties`,
+    bounty: { event: "claimed", target: "Feyd", amount: "10000", ...bounty },
+    ...overrides,
+  });
+
+  it("keeps only well-formed notices sent to one member by DM", () => {
+    const parsed = parseReminderFeed({
+      ok: true,
+      apiVersion: "1",
+      items: [
+        bountyItem({}),
+        bountyItem({ event: "paid" }, { id: "event" }),
+        bountyItem({ amount: "0" }, { id: "zero" }),
+        bountyItem({ target: "" }, { id: "no-target" }),
+        bountyItem({}, { id: "many", recipients: [member, "223456789012345678"] }),
+      ],
+    }, origin);
+    expect(parsed.map((entry) => entry.id)).toEqual(["bounty:bt_0123456789abcdef0123456789abcdef:claimed"]);
+    expect(parsed[0]).toMatchObject({ bounty: { event: "claimed", target: "Feyd", amount: "10000" } });
+  });
+
+  it("writes the DM from its values, in the member's language", () => {
+    const [claimed] = parseReminderFeed({ ok: true, apiVersion: "1", items: [bountyItem({ target: "Feyd*" })] }, origin);
+    expect(formatBountyNotice(claimed!)).toContain("**Your bounty on Feyd\\* was collected**");
+    expect(formatBountyNotice(claimed!)).toContain("The 10,000 Solaris you put up were paid to the hunter.");
+    const [expired] = parseReminderFeed({ ok: true, apiVersion: "1", items: [bountyItem({ event: "expired" })] }, origin);
+    expect(formatBountyNotice(expired!, "de")).toContain("Niemand hat es eingelöst, daher gingen die 10,000 Solaris zurück in deine Spielerbank.");
+    expect(formatBountyNotice(expired!, "fr")).toContain("Votre prime sur Feyd a expiré");
   });
 });
 

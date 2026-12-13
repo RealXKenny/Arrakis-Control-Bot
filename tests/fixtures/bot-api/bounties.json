@@ -1,0 +1,217 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/bounties",
+  "examples": {
+    "view": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000009"],
+        "action": "view"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "bankOpen": true,
+        "linked": true,
+        "board": [
+          {
+            "id": "bt_fedcba9876543210fedcba9876543210",
+            "targetName": "Rabban",
+            "amount": "25000",
+            "state": "won",
+            "createdAt": 1765454400000,
+            "expiresAt": 1766059200000,
+            "kill": {
+              "at": 1765544400000,
+              "killerName": "Paul"
+            },
+            "claimedAt": null,
+            "mine": false,
+            "posterName": null,
+            "collectable": true
+          },
+          {
+            "id": "bt_0123456789abcdef0123456789abcdef",
+            "targetName": "Feyd",
+            "amount": "10000",
+            "state": "open",
+            "createdAt": 1765540800000,
+            "expiresAt": 1766145600000,
+            "kill": null,
+            "claimedAt": null,
+            "mine": true,
+            "posterName": "muaddib",
+            "collectable": false
+          }
+        ],
+        "mine": [
+          {
+            "id": "bt_0123456789abcdef0123456789abcdef",
+            "targetName": "Feyd",
+            "amount": "10000",
+            "state": "open",
+            "createdAt": 1765540800000,
+            "expiresAt": 1766145600000,
+            "kill": null,
+            "claimedAt": null,
+            "mine": true,
+            "posterName": "muaddib",
+            "collectable": false
+          }
+        ],
+        "limits": {
+          "min": 1000,
+          "maxActive": 5,
+          "days": 7,
+          "claimHours": 24,
+          "cooldownHours": 24
+        },
+        "url": "https://dashboard.example.com/pvp?tab=bounties"
+      }
+    },
+    "targets": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000009"],
+        "action": "targets",
+        "query": "fe"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "targets": ["Feyd", "Fenring"]
+      }
+    },
+    "posted": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000009"],
+        "action": "post",
+        "targetName": "Feyd",
+        "amount": "10000",
+        "idempotencyKey": "discord-100000000000000888"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "bounty": {
+          "id": "bt_0123456789abcdef0123456789abcdef",
+          "targetName": "Feyd",
+          "amount": "10000",
+          "state": "open",
+          "createdAt": 1765540800000,
+          "expiresAt": 1766145600000,
+          "kill": null,
+          "claimedAt": null,
+          "mine": true,
+          "posterName": "muaddib",
+          "collectable": false
+        },
+        "url": "https://dashboard.example.com/pvp?tab=bounties"
+      }
+    },
+    "cancelled": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000009"],
+        "action": "cancel",
+        "id": "bt_0123456789abcdef0123456789abcdef"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "bounty": {
+          "id": "bt_0123456789abcdef0123456789abcdef",
+          "targetName": "Feyd",
+          "amount": "10000",
+          "state": "cancelled",
+          "createdAt": 1765540800000,
+          "expiresAt": 1766145600000,
+          "kill": null,
+          "claimedAt": null,
+          "mine": true,
+          "posterName": "muaddib",
+          "collectable": false
+        },
+        "url": "https://dashboard.example.com/pvp?tab=bounties"
+      }
+    },
+    "collected": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000009"],
+        "action": "collect"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "claimed": [
+          {
+            "id": "bt_fedcba9876543210fedcba9876543210",
+            "targetName": "Rabban",
+            "amount": "25000",
+            "state": "claimed",
+            "createdAt": 1765454400000,
+            "expiresAt": 1766059200000,
+            "kill": {
+              "at": 1765544400000,
+              "killerName": "Paul"
+            },
+            "claimedAt": 1765545000000,
+            "mine": false,
+            "posterName": null,
+            "collectable": false
+          }
+        ],
+        "refused": [
+          {
+            "targetName": "Feyd",
+            "code": "SAME_GUILD",
+            "error": "You are in the same guild as the target, so this kill does not count. The bounty is back on the board."
+          }
+        ],
+        "url": "https://dashboard.example.com/pvp?tab=bounties"
+      }
+    },
+    "refused": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000009"],
+        "action": "post",
+        "targetName": "Feyd",
+        "amount": "500",
+        "idempotencyKey": "discord-100000000000000889"
+      },
+      "status": 400,
+      "response": {
+        "ok": false,
+        "apiVersion": "1",
+        "status": "refused",
+        "code": "BOUNTY_TOO_SMALL",
+        "error": "A bounty needs at least 1,000 Solaris."
+      }
+    }
+  }
+}

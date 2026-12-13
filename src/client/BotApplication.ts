@@ -10,6 +10,7 @@ import { DashboardSpiceClient } from "../infrastructure/http/dashboard/Dashboard
 import { DashboardServerConfigClient } from "../infrastructure/http/dashboard/DashboardServerConfigClient";
 import { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient";
 import { DashboardBankClient } from "../infrastructure/http/dashboard/DashboardBankClient";
+import { DashboardBountyClient } from "../infrastructure/http/dashboard/DashboardBountyClient";
 import { DashboardBasesClient } from "../infrastructure/http/dashboard/DashboardBasesClient";
 import { DashboardMarketHistoryClient } from "../infrastructure/http/dashboard/DashboardMarketHistoryClient";
 import { DashboardHeartbeatClient } from "../infrastructure/http/dashboard/DashboardHeartbeatClient";
@@ -483,6 +484,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.dashboardBases = config.dashboardUrl && config.dashboardApiToken ? new DashboardBasesClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardMarketHistory = config.dashboardUrl && config.dashboardApiToken ? new DashboardMarketHistoryClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardBank = config.dashboardUrl && config.dashboardApiToken ? new DashboardBankClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardBounties = config.dashboardUrl && config.dashboardApiToken ? new DashboardBountyClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.panelStorage = client.tickets ? new PanelRepository(client.tickets.pool) : undefined;
   client.releaseAnnouncements = client.tickets ? new ReleaseAnnouncementRepository(client.tickets.pool) : undefined;
   client.honeypot = config.honeypot ? new HoneypotService(client, config.honeypot, client.tickets ? new HoneypotRepository(client.tickets.pool) : undefined) : undefined;

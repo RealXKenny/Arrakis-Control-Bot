@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { answering, BOT_API_FIXTURES, omit, botApiContract, botApiContractFiles, botApiExample } from "../../../helpers/botApiContract";
 import { BankRefusedError, BankUnavailableError, DashboardBankClient } from "../../../../src/infrastructure/http/dashboard/DashboardBankClient";
 import { DashboardBasesClient } from "../../../../src/infrastructure/http/dashboard/DashboardBasesClient";
+import { BountyRefusedError, BountyUnavailableError, DashboardBountyClient } from "../../../../src/infrastructure/http/dashboard/DashboardBountyClient";
 import { DashboardMarketHistoryClient } from "../../../../src/infrastructure/http/dashboard/DashboardMarketHistoryClient";
 import { DashboardEventsClient, EventAttendanceRefusedError, EventRsvpUnavailableError } from "../../../../src/infrastructure/http/dashboard/DashboardEventsClient";
 import { DashboardFactionsClient } from "../../../../src/infrastructure/http/dashboard/DashboardFactionsClient";
@@ -194,6 +195,60 @@ describe("POST /api/v1/bot/bank", () => {
     const missing = await new DashboardBankClient(ORIGIN, "token", older).view(member(sent)).catch((caught: unknown) => caught);
     expect(missing).toBeInstanceOf(BankUnavailableError);
     expect((missing as BankUnavailableError).reason).toBe("unsupported");
+  });
+});
+
+describe("POST /api/v1/bot/bounties", () => {
+  type Sent = { userId: string; guildId: string; username: string; roles: string[] };
+  const member = (sent: Sent) => ({ userId: sent.userId, guildId: sent.guildId, username: sent.username, roleIds: sent.roles });
+  const client = (fetcher: typeof fetch) => new DashboardBountyClient(ORIGIN, "token", fetcher);
+
+  it("sends the example board request and reads the whole board", async () => {
+    const example = botApiExample("bounties.json", "view");
+    const { fetcher, calls } = answering(example);
+    const result = await client(fetcher).view(member(example.request as Sent));
+    expect(calls[0]!.init.method).toBe("POST");
+    expect(calls[0]!.url.pathname).toBe(botApiContract("bounties.json").path);
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    expect(result).toEqual({ board: omit(example.response, "ok", "apiVersion", "status", "url"), url: example.response.url });
+  });
+
+  it("sends the example target search, post, cancel and collect and reads every answer", async () => {
+    const targets = botApiExample("bounties.json", "targets");
+    let answer = answering(targets);
+    const sentTargets = targets.request as Sent & { query: string };
+    expect(await client(answer.fetcher).targets(member(sentTargets), sentTargets.query)).toEqual(targets.response.targets);
+    expect(sentBody(answer.calls[0]!.init)).toEqual(targets.request);
+
+    const posted = botApiExample("bounties.json", "posted");
+    const sentPost = posted.request as Sent & { targetName: string; amount: string; idempotencyKey: string };
+    answer = answering(posted);
+    expect(await client(answer.fetcher).post(member(sentPost), sentPost)).toEqual({ bounty: posted.response.bounty, url: posted.response.url });
+    expect(sentBody(answer.calls[0]!.init)).toEqual(posted.request);
+
+    const cancelled = botApiExample("bounties.json", "cancelled");
+    const sentCancel = cancelled.request as Sent & { id: string };
+    answer = answering(cancelled);
+    expect(await client(answer.fetcher).cancel(member(sentCancel), sentCancel.id)).toEqual({ bounty: cancelled.response.bounty, url: cancelled.response.url });
+    expect(sentBody(answer.calls[0]!.init)).toEqual(cancelled.request);
+
+    const collected = botApiExample("bounties.json", "collected");
+    answer = answering(collected);
+    expect(await client(answer.fetcher).collect(member(collected.request as Sent))).toEqual(omit(collected.response, "ok", "apiVersion", "status"));
+    expect(sentBody(answer.calls[0]!.init)).toEqual(collected.request);
+  });
+
+  it("reads the board's own refusal and tells an older dashboard apart", async () => {
+    const example = botApiExample("bounties.json", "refused");
+    const sent = example.request as Sent & { targetName: string; amount: string; idempotencyKey: string };
+    const { fetcher } = answering(example);
+    const error = await client(fetcher).post(member(sent), sent).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(BountyRefusedError);
+    expect(error).toMatchObject({ code: example.response.code, reason: example.response.error });
+    const older = (() => Promise.resolve(new Response("<html>Not found</html>", { status: 404 }))) as typeof fetch;
+    const missing = await client(older).view(member(sent)).catch((caught: unknown) => caught);
+    expect(missing).toBeInstanceOf(BountyUnavailableError);
+    expect((missing as BountyUnavailableError).reason).toBe("unsupported");
   });
 });
 

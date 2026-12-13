@@ -10,6 +10,7 @@ import type { DashboardSpiceClient } from "../infrastructure/http/dashboard/Dash
 import type { DashboardServerConfigClient } from "../infrastructure/http/dashboard/DashboardServerConfigClient";
 import type { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient";
 import type { DashboardBankClient } from "../infrastructure/http/dashboard/DashboardBankClient";
+import type { DashboardBountyClient } from "../infrastructure/http/dashboard/DashboardBountyClient";
 import type { DashboardBasesClient } from "../infrastructure/http/dashboard/DashboardBasesClient";
 import type { DashboardMarketHistoryClient } from "../infrastructure/http/dashboard/DashboardMarketHistoryClient";
 import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger";
@@ -69,6 +70,8 @@ declare module "discord.js" {
     dashboardMarketHistory?: DashboardMarketHistoryClient;
     /** A member's own player bank for `/bank` (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardBank?: DashboardBankClient;
+    /** The dashboard's bounty board for `/bounty` (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
+    dashboardBounties?: DashboardBountyClient;
     panelStorage?: PanelStorage;
     releaseAnnouncements?: ReleaseAnnouncementStorage;
     honeypot?: HoneypotService;
