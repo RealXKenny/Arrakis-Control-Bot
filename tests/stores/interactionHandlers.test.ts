@@ -124,6 +124,7 @@ describe("Sapphire interaction-handler store", () => {
         "unavailable-component",
         "unavailable-modal",
         "bot-control-button",
+        "bot-control-menu",
         "staff-application-button",
         "staff-application-modal",
         "suggestion-staff-button",
@@ -147,6 +148,6 @@ describe("Sapphire interaction-handler store", () => {
         "base-import-modal",
       ]),
     );
-    expect(handlers).toHaveLength(57);
+    expect(handlers).toHaveLength(58);
   });
 });

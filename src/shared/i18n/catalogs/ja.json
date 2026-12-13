@@ -351,7 +351,7 @@
   "Bot Administration": "ボットの管理",
   "Bot information": "ボット情報",
   "Bot information and member utilities.": "ボットの情報とメンバー向けツール。",
-  "Bot restart cancelled.": "ボットの再起動をキャンセルしました。",
+  "Cancelled. Nothing was changed.": "キャンセルしました。何も変更されていません。",
   "Briefly summarize the request": "リクエストを簡単にまとめてください",
   "Browse active CHOAM Exchange sell orders and lowest asking prices.": "CHOAM 取引所の有効な売り注文と最安売値を閲覧します。",
   "Browse active CHOAM Exchange sell orders.": "CHOAM 取引所の有効な売り注文を閲覧します。",
@@ -1780,5 +1780,14 @@
   "Nobody collected it, so the {0} Solaris went back into your player bank.": "誰も受け取らなかったため、{0} ソラリスはプレイヤー銀行に戻りました。",
   "Your bounty on {0} was taken down": "{0} への賞金は取り下げられました",
   "The {0} Solaris went back into your player bank.": "{0} ソラリスはプレイヤー銀行に戻りました。",
-  "See the bounty board on the dashboard, or with /bounty board.": "ダッシュボードまたは /bounty board で賞金首ボードを確認できます。"
+  "See the bounty board on the dashboard, or with /bounty board.": "ダッシュボードまたは /bounty board で賞金首ボードを確認できます。",
+  "Start the Dune server?": "Dune サーバーを起動しますか？",
+  "Restart every Dune server service? Players online will be disconnected.": "Dune サーバーのすべてのサービスを再起動しますか？オンラインのプレイヤーは切断されます。",
+  "Stop the Dune server? Players online will be disconnected and nobody can join until it is started again.": "Dune サーバーを停止しますか？オンラインのプレイヤーは切断され、再び起動するまで誰も参加できません。",
+  "Start Server": "サーバーを起動",
+  "Restart Server": "サーバーを再起動",
+  "Stop Server": "サーバーを停止",
+  "That panel is no longer set up. Refresh the control panel and try again.": "そのパネルはもう設定されていません。コントロールパネルを更新してもう一度お試しください。",
+  "Updated the {0}.": "{0} を更新しました。",
+  "Community stats need `DATABASE_URL`.": "コミュニティ統計には `DATABASE_URL` が必要です。"
 }

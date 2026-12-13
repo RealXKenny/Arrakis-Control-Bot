@@ -351,7 +351,7 @@
   "Bot Administration": "机器人管理",
   "Bot information": "机器人信息",
   "Bot information and member utilities.": "机器人信息与成员工具。",
-  "Bot restart cancelled.": "已取消机器人重启。",
+  "Cancelled. Nothing was changed.": "已取消。未做任何更改。",
   "Briefly summarize the request": "简要概述你的请求",
   "Browse active CHOAM Exchange sell orders and lowest asking prices.": "浏览 CHOAM 交易所的有效卖单和最低卖价。",
   "Browse active CHOAM Exchange sell orders.": "浏览 CHOAM 交易所的有效卖单。",
@@ -1780,5 +1780,14 @@
   "Nobody collected it, so the {0} Solaris went back into your player bank.": "无人领取，{0} Solaris 已退回你的玩家银行。",
   "Your bounty on {0} was taken down": "你对 {0} 的悬赏已被撤下",
   "The {0} Solaris went back into your player bank.": "{0} Solaris 已退回你的玩家银行。",
-  "See the bounty board on the dashboard, or with /bounty board.": "在控制面板或使用 /bounty board 查看悬赏榜。"
+  "See the bounty board on the dashboard, or with /bounty board.": "在控制面板或使用 /bounty board 查看悬赏榜。",
+  "Start the Dune server?": "要启动 Dune 服务器吗？",
+  "Restart every Dune server service? Players online will be disconnected.": "要重启 Dune 服务器的所有服务吗？在线玩家将被断开连接。",
+  "Stop the Dune server? Players online will be disconnected and nobody can join until it is started again.": "要停止 Dune 服务器吗？在线玩家将被断开连接，在重新启动之前任何人都无法加入。",
+  "Start Server": "启动服务器",
+  "Restart Server": "重启服务器",
+  "Stop Server": "停止服务器",
+  "That panel is no longer set up. Refresh the control panel and try again.": "该面板已不再配置。请刷新控制面板后重试。",
+  "Updated the {0}.": "已更新：{0}。",
+  "Community stats need `DATABASE_URL`.": "社区统计需要 `DATABASE_URL`。"
 }

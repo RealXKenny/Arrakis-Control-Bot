@@ -365,7 +365,7 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Bot Administration", "Bot-Verwaltung", "Administration du bot"],
   ["Bot information", "Bot-Informationen", "Informations sur le bot"],
   ["Bot information and member utilities.", "Bot-Informationen und Werkzeuge für Mitglieder.", "Informations sur le bot et outils pour les membres."],
-  ["Bot restart cancelled.", "Bot-Neustart abgebrochen.", "Redémarrage du bot annulé."],
+  ["Cancelled. Nothing was changed.", "Abgebrochen. Nichts wurde geändert.", "Annulé. Rien n'a été modifié."],
   ["Briefly summarize the request", "Fass dein Anliegen kurz zusammen", "Résumez brièvement la demande"],
   ["Browse active CHOAM Exchange sell orders and lowest asking prices.", "Aktive Verkaufsaufträge an der CHOAM-Börse und die niedrigsten Preise durchsuchen.", "Parcourir les ordres de vente actifs de la Bourse CHOAM et les prix les plus bas."],
   ["Browse active CHOAM Exchange sell orders.", "Aktive Verkaufsaufträge an der CHOAM-Börse durchsuchen.", "Parcourir les ordres de vente actifs de la Bourse CHOAM."],
@@ -1789,6 +1789,15 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Your bounty on {0} was taken down", "Dein Kopfgeld auf {0} wurde entfernt", "Votre prime sur {0} a été retirée"],
   ["The {0} Solaris went back into your player bank.", "Die {0} Solaris gingen zurück in deine Spielerbank.", "Les {0} Solaris sont revenus dans votre banque de joueur."],
   ["See the bounty board on the dashboard, or with /bounty board.", "Sieh dir das Kopfgeldbrett im Dashboard an oder mit /bounty board.", "Consultez le tableau des primes sur le tableau de bord, ou avec /bounty board."],
+  ["Start the Dune server?", "Den Dune-Server starten?", "Démarrer le serveur Dune ?"],
+  ["Restart every Dune server service? Players online will be disconnected.", "Alle Dienste des Dune-Servers neu starten? Spieler, die online sind, werden getrennt.", "Redémarrer tous les services du serveur Dune ? Les joueurs en ligne seront déconnectés."],
+  ["Stop the Dune server? Players online will be disconnected and nobody can join until it is started again.", "Den Dune-Server stoppen? Spieler, die online sind, werden getrennt, und niemand kann beitreten, bis er wieder gestartet wird.", "Arrêter le serveur Dune ? Les joueurs en ligne seront déconnectés et personne ne pourra se connecter avant son redémarrage."],
+  ["Start Server", "Server starten", "Démarrer le serveur"],
+  ["Restart Server", "Server neu starten", "Redémarrer le serveur"],
+  ["Stop Server", "Server stoppen", "Arrêter le serveur"],
+  ["That panel is no longer set up. Refresh the control panel and try again.", "Dieses Panel ist nicht mehr eingerichtet. Aktualisiere das Kontrollpanel und versuche es erneut.", "Ce panneau n'est plus configuré. Actualisez le panneau de contrôle et réessayez."],
+  ["Updated the {0}.", "{0} aktualisiert.", "{0} actualisé."],
+  ["Community stats need `DATABASE_URL`.", "Community-Statistiken brauchen `DATABASE_URL`.", "Les statistiques de la communauté nécessitent `DATABASE_URL`."],
 ];
 
 export { BOT_PHRASE_ROWS };

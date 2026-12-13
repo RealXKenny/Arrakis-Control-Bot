@@ -52,8 +52,9 @@ All guides are listed in [guides/README.md](guides/README.md).
 
 - **Owner server controls:** start, stop, restart (respecting the Console restart queue), network fix, image and build
   cache cleanup, and per-service restarts, all ephemeral and checked at execution time.
-- **Control center panel:** live bot health, in-place refresh of every persistent panel, module reloads and confirmed
-  shard restarts in a private staff channel.
+- **Control center panel:** live bot, community and game server stats, diagnostics, health checks, backups, confirmed
+  server start/stop/restart, in-place refresh of every or one persistent panel, module reloads and confirmed shard
+  restarts in a private staff channel.
 - **Backups and game updates:** list, create, restore, download, import and schedule Console backups; check and apply
   game and stack updates.
 - **Player administration:** 38 owner subcommands for items, XP, skills, currency, equipment, kicks, bans and teleports,

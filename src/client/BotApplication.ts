@@ -18,7 +18,7 @@ import { DashboardMarketHistoryClient } from "../infrastructure/http/dashboard/D
 import { DashboardHeartbeatClient } from "../infrastructure/http/dashboard/DashboardHeartbeatClient";
 import { DashboardStatsClient } from "../infrastructure/http/dashboard/DashboardStatsClient";
 import { DashboardStaffRolesClient } from "../infrastructure/http/dashboard/DashboardStaffRolesClient";
-import { BotStatsRepository, type BotStatsSection } from "../infrastructure/database/stats/BotStatsRepository";
+import { BotStatsRepository } from "../infrastructure/database/stats/BotStatsRepository";
 import { cleanupResources } from "../shared/process/cleanupResources";
 import { GatewayIntentBits, Options, Partials } from "discord.js";
 import { DuneApi } from "../infrastructure/http/dune-console/DuneApi";
@@ -75,6 +75,7 @@ import { DashboardReminderService } from "../modules/community/reminders/Dashboa
 import { DashboardNoticeRepository } from "../infrastructure/database/reminders/DashboardNoticeRepository";
 import { DashboardReminderClient } from "../infrastructure/http/dashboard/DashboardReminderClient";
 import { RuntimeMonitor } from "../modules/system/RuntimeMonitor";
+import { enabledBotStatsSections } from "../modules/administration/control/botControlStats";
 import { DashboardHeartbeat } from "../modules/system/DashboardHeartbeat";
 import { checkStaffRoleMapping } from "../modules/system/staffRoleMapping";
 import { isPrimaryShard } from "../shared/process/shardIdentity";
@@ -197,6 +198,7 @@ function createBotApplication(config: BotConfig) {
     storageLogger.warn(`A ${pool} PostgreSQL connection failed and was dropped; the next query reconnects. ${error.message}`);
   });
   client.rest.on("rateLimited", () => runtimeMonitor.recordRateLimit());
+  client.runtimeMonitor = runtimeMonitor;
   // The dashboard's Service status page shows the bot from this once-a-minute check-in.
   const startedAt = new Date();
   const heartbeat = config.dashboardUrl && config.dashboardApiToken
@@ -233,16 +235,7 @@ function createBotApplication(config: BotConfig) {
       },
       sections: () => {
         if (!client.tickets) return Promise.reject(new Error("no database"));
-        const on = new Set<BotStatsSection>(["tickets"]);
-        if (client.suggestions) on.add("suggestions");
-        if (client.giveaways) on.add("giveaways");
-        if (client.honeypot) on.add("honeypot");
-        if (client.staffApplications) on.add("applications");
-        if (client.reminders) on.add("reminders");
-        if (client.leveling) on.add("levels");
-        if (client.messageArchive) on.add("messages");
-        if (client.voiceRooms) on.add("voiceRooms");
-        return new BotStatsRepository(client.tickets.backgroundPool).read(on, (section, error) => metricsLogger.debug(`Bot stats: ${section} could not be read: ${error instanceof Error ? error.message : String(error)}`));
+        return new BotStatsRepository(client.tickets.backgroundPool).read(enabledBotStatsSections(client), (section, error) => metricsLogger.debug(`Bot stats: ${section} could not be read: ${error instanceof Error ? error.message : String(error)}`));
       },
       warn: (message) => metricsLogger.warn(message),
       info: (message) => metricsLogger.info(message),
@@ -354,6 +347,7 @@ function createBotApplication(config: BotConfig) {
     if (client.healthAlertInterval) clearInterval(client.healthAlertInterval);
     if (client.weeklyRecapInterval) clearInterval(client.weeklyRecapInterval);
     if (client.serverInfoRefreshInterval) clearInterval(client.serverInfoRefreshInterval);
+    if (client.botControlStatsInterval) clearInterval(client.botControlStatsInterval);
 
     // Dev note: Share one stop promise; asking the DJ twice does not make teardown a duet.
     const stopMusic = client.music?.stop() ?? Promise.resolve();

@@ -351,7 +351,7 @@
   "Bot Administration": "Администрирование бота",
   "Bot information": "Информация о боте",
   "Bot information and member utilities.": "Информация о боте и утилиты для участников.",
-  "Bot restart cancelled.": "Перезапуск бота отменён.",
+  "Cancelled. Nothing was changed.": "Отменено. Ничего не изменено.",
   "Briefly summarize the request": "Кратко опишите запрос",
   "Browse active CHOAM Exchange sell orders and lowest asking prices.": "Просмотр активных ордеров на продажу на бирже CHOAM и самых низких цен.",
   "Browse active CHOAM Exchange sell orders.": "Просмотр активных ордеров на продажу на бирже CHOAM.",
@@ -1780,5 +1780,14 @@
   "Nobody collected it, so the {0} Solaris went back into your player bank.": "Её никто не забрал, поэтому {0} Солярисов вернулись в ваш банк игрока.",
   "Your bounty on {0} was taken down": "Ваша награда за {0} снята",
   "The {0} Solaris went back into your player bank.": "{0} Солярисов вернулись в ваш банк игрока.",
-  "See the bounty board on the dashboard, or with /bounty board.": "Доска наград есть на панели и в команде /bounty board."
+  "See the bounty board on the dashboard, or with /bounty board.": "Доска наград есть на панели и в команде /bounty board.",
+  "Start the Dune server?": "Запустить сервер Dune?",
+  "Restart every Dune server service? Players online will be disconnected.": "Перезапустить все службы сервера Dune? Игроки в сети будут отключены.",
+  "Stop the Dune server? Players online will be disconnected and nobody can join until it is started again.": "Остановить сервер Dune? Игроки в сети будут отключены, и никто не сможет войти, пока сервер не запустят снова.",
+  "Start Server": "Запустить сервер",
+  "Restart Server": "Перезапустить сервер",
+  "Stop Server": "Остановить сервер",
+  "That panel is no longer set up. Refresh the control panel and try again.": "Эта панель больше не настроена. Обновите панель управления и попробуйте снова.",
+  "Updated the {0}.": "Обновлено: {0}.",
+  "Community stats need `DATABASE_URL`.": "Для статистики сообщества нужен `DATABASE_URL`."
 }
