@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { answering, BOT_API_FIXTURES, omit, botApiContract, botApiContractFiles, botApiExample } from "../../../helpers/botApiContract";
 import { BankRefusedError, BankUnavailableError, DashboardBankClient } from "../../../../src/infrastructure/http/dashboard/DashboardBankClient";
+import { AchievementRewardsRefusedError, DashboardAchievementsClient } from "../../../../src/infrastructure/http/dashboard/DashboardAchievementsClient";
 import { DashboardBasesClient } from "../../../../src/infrastructure/http/dashboard/DashboardBasesClient";
 import { DashboardMarketHistoryClient } from "../../../../src/infrastructure/http/dashboard/DashboardMarketHistoryClient";
 import { DashboardEventsClient, EventAttendanceRefusedError, EventRsvpUnavailableError } from "../../../../src/infrastructure/http/dashboard/DashboardEventsClient";
@@ -242,6 +243,30 @@ describe("POST /api/v1/bot/events/attendance", () => {
     expect(error).toBeInstanceOf(EventAttendanceRefusedError);
     expect((error as EventAttendanceRefusedError).reason).toBe(reason);
     expect(sentBody(calls[0]!.init)).toEqual(request);
+  });
+});
+
+describe("POST /api/v1/bot/achievements", () => {
+  type Sent = { userId: string; guildId: string; unlocked: string[] };
+
+  it("sends the example report and reads the whole answer", async () => {
+    const example = botApiExample("achievements.json", "paid");
+    const { fetcher, calls } = answering(example);
+    const result = await new DashboardAchievementsClient(ORIGIN, "token", fetcher).report(example.request as Sent);
+    expect(calls[0]!.url.pathname).toBe(botApiContract("achievements.json").path);
+    expect(calls[0]!.init.method).toBe("POST");
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    expect(result).toEqual(omit(example.response, "ok", "apiVersion"));
+  });
+
+  it("turns a restricted member and an older dashboard into reasons", async () => {
+    const example = botApiExample("achievements.json", "restricted");
+    const { fetcher } = answering(example);
+    const error = await new DashboardAchievementsClient(ORIGIN, "token", fetcher).report(example.request as Sent).catch((caught: unknown) => caught);
+    expect((error as AchievementRewardsRefusedError).reason).toBe("restricted");
+    const older = (() => Promise.resolve(new Response("<html>Not found</html>", { status: 404 }))) as typeof fetch;
+    const missing = await new DashboardAchievementsClient(ORIGIN, "token", older).report(example.request as Sent).catch((caught: unknown) => caught);
+    expect((missing as AchievementRewardsRefusedError).reason).toBe("unsupported");
   });
 });
 

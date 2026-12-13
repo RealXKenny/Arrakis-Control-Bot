@@ -1,6 +1,7 @@
 import { Collection, MessageFlags, type Client, type Guild, type GuildMember, type Message } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 import type { LevelProfile, LevelStorage } from "../../../../src/infrastructure/database/leveling/LevelRepository";
+import { AchievementRewardsRefusedError } from "../../../../src/infrastructure/http/dashboard/DashboardAchievementsClient";
 import { activityMultiplier, LevelingService } from "../../../../src/modules/community/leveling/LevelingService";
 import { MESSAGE_REPEAT_WINDOW_MS, MESSAGE_XP_COOLDOWN_MS, VOICE_XP_COOLDOWN_MS, messageXp } from "../../../../src/modules/community/leveling/levelProgress";
 
@@ -64,6 +65,46 @@ describe("LevelingService", () => {
     expect(storage.claimAchievements).toHaveBeenCalledWith("guild", "user", ["message-king-of-spam-bronze"]);
     expect(send).toHaveBeenCalledOnce();
     expect(send.mock.calls[0]?.[0].files[0].name).toBe("arrakis-achievement-message.png");
+  });
+
+  it("reports every unlocked achievement to the dashboard and shows the paid reward", async () => {
+    const storage = createStorage({ ...createProfile(100), messageCount: 100 });
+    storage.claimAchievements.mockResolvedValue(["message-king-of-spam-bronze"]);
+    storage.achievementIds.mockResolvedValue(["level-kwisatz-bronze", "message-king-of-spam-bronze"]);
+    const report = vi.fn().mockResolvedValue({ rewards: [{ id: "message-king-of-spam-bronze", state: "paid", amount: "10000" }], url: null });
+    const send = vi.fn().mockResolvedValue(undefined);
+    const service = new LevelingService(createClient(), storage, { announcementChannelId: "announcements" }, undefined, { report });
+
+    await service.handleMessage(createMessage({ send }));
+
+    expect(report).toHaveBeenCalledWith({ userId: "user", guildId: "guild", unlocked: ["level-kwisatz-bronze", "message-king-of-spam-bronze"] });
+    expect(JSON.stringify(send.mock.calls[0]?.[0].components)).toContain("10,000 Solaris paid into their player bank");
+  });
+
+  it("still announces when the dashboard cannot pay, and stays quiet for an older dashboard", async () => {
+    const storage = createStorage({ ...createProfile(100), messageCount: 100 });
+    storage.claimAchievements.mockResolvedValue(["message-king-of-spam-bronze"]);
+    const reportError = vi.fn();
+    const report = vi.fn().mockRejectedValueOnce(new AchievementRewardsRefusedError("unsupported")).mockRejectedValueOnce(new Error("down"));
+    const send = vi.fn().mockResolvedValue(undefined);
+    const service = new LevelingService(createClient(), storage, { announcementChannelId: "announcements" }, reportError, { report });
+
+    await service.handleMessage(createMessage({ send }));
+    expect(send).toHaveBeenCalledOnce();
+    expect(JSON.stringify(send.mock.calls[0]?.[0].components)).not.toContain("Solaris");
+    expect(reportError).not.toHaveBeenCalled();
+
+    await new LevelingService(createClient(), storage, { announcementChannelId: "announcements" }, reportError, { report }).handleMessage(createMessage({ send }));
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(reportError).toHaveBeenCalledOnce();
+  });
+
+  it("does not report to the dashboard when nothing new unlocked", async () => {
+    const storage = createStorage(createProfile(250));
+    const report = vi.fn();
+    const service = new LevelingService(createClient(), storage, { announcementChannelId: "announcements" }, undefined, { report });
+    await service.handleMessage(createMessage({ send: vi.fn().mockResolvedValue(undefined) }));
+    expect(report).not.toHaveBeenCalled();
   });
 
   it("reads a member's profile and recorded achievement unlocks", async () => {
