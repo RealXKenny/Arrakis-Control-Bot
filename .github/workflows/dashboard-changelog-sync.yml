@@ -2,7 +2,10 @@ name: Dashboard Changelog Sync
 
 # After a bot release is published, this opens a dashboard pull request that copies the released notes into the
 # dashboard's docs/changelog/bot.md (read by the bot's release announcements) and moves the dashboard's bot changelog
-# tests to the new version. The pull request is only opened, never merged: a person reviews the public notes.
+# tests to the new version, then squash-merges that pull request once the dashboard's CI has passed on it. The running
+# dashboard serves notes merged to its main within minutes (BOT_CHANGELOG_LIVE, dashboard 2.0.37), so no dashboard
+# release is needed. A failed check, an unexpected file or a closed pull request leaves it for a person. Set the
+# repository variable DASHBOARD_CHANGELOG_AUTO_MERGE to false to only open the pull request.
 # It needs the DASHBOARD_CHANGELOG_TOKEN secret: a fine-grained token for the dashboard repository only, with
 # Contents and Pull requests set to "Read and write". See guides/changelog-synchronization.md.
 on:
@@ -25,7 +28,8 @@ jobs:
     name: Dashboard Changelog Sync
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'workflow_run' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Most of this is waiting for the dashboard's CI (about 15 minutes) before the merge.
+    timeout-minutes: 75
     env:
       DASHBOARD_REPOSITORY: RealXKenny/Arrakis-Control-Dashboard
     steps:
@@ -88,13 +92,21 @@ jobs:
         run: |
           set -euo pipefail
           owner=${DASHBOARD_REPOSITORY%%/*}
-          pull=$(gh api "repos/$DASHBOARD_REPOSITORY/pulls?state=open&head=$owner:$BRANCH" --jq '.[0].html_url // empty')
-          if [ -n "$pull" ]; then
-            echo "::notice::$pull already syncs this release; nothing to do."
+          number=$(gh api "repos/$DASHBOARD_REPOSITORY/pulls?state=open&head=$owner:$BRANCH" --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            # A run that stopped while waiting (or a manual re-run) picks the open pull request up again.
+            echo "::notice::$GITHUB_SERVER_URL/$DASHBOARD_REPOSITORY/pull/$number already syncs this release."
             echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "number=$number" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           if gh api "repos/$DASHBOARD_REPOSITORY/branches/$BRANCH" --silent 2>/dev/null; then
+            merged=$(gh api "repos/$DASHBOARD_REPOSITORY/pulls?state=closed&head=$owner:$BRANCH" --jq '[.[] | select(.merged_at != null)][0].html_url // empty')
+            if [ -n "$merged" ]; then
+              echo "::notice::$merged already merged this release; nothing to do."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             echo "::error::The dashboard branch $BRANCH exists without an open pull request. Open or delete it by hand; this workflow never overwrites a branch."
             exit 1
           fi
@@ -134,6 +146,7 @@ jobs:
         run: node scripts/maintenance/check-bot-changelog.mjs
 
       - name: Open the dashboard pull request
+        id: open
         if: steps.sync.outputs.changed == 'true'
         working-directory: dashboard
         env:
@@ -141,6 +154,7 @@ jobs:
           BRANCH: ${{ steps.release.outputs.branch }}
           VERSION: ${{ steps.release.outputs.version }}
           TAG: ${{ steps.release.outputs.tag }}
+          AUTO_MERGE: ${{ vars.DASHBOARD_CHANGELOG_AUTO_MERGE != 'false' }}
         run: |
           set -euo pipefail
           # Commit as the token's owner so the dashboard history shows the maintainer who owns the automation.
@@ -158,11 +172,16 @@ jobs:
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" \
             push "https://github.com/$DASHBOARD_REPOSITORY.git" "HEAD:refs/heads/$BRANCH"
 
+          if [ "$AUTO_MERGE" = true ]; then
+            merge_note="The workflow that opened this pull request squash-merges it once \`CI / Required Checks\` and every other check pass on its head and it still changes only the three files above. A failed check leaves it open for a person."
+          else
+            merge_note="Merge to \`main\` as usual (automatic merging is turned off by the bot repository's \`DASHBOARD_CHANGELOG_AUTO_MERGE\` variable)."
+          fi
           body="$RUNNER_TEMP/pull-request.md"
           cat > "$body" <<EOF
           ## Version
 
-          Bot $VERSION release notes. The dashboard version does not change; the notes go live with the next dashboard release.
+          Bot $VERSION release notes. The dashboard version does not change: dashboards from 2.0.37 serve bot notes merged to \`main\` within about five minutes; older ones show them from their next release.
 
           ## Overview
 
@@ -203,7 +222,7 @@ jobs:
 
           ## Deployment
 
-          Merge to \`main\` as usual. No dashboard release is published by this change alone.
+          $merge_note No dashboard release is published by this change alone.
 
           ## Related Changes
 
@@ -215,8 +234,76 @@ jobs:
             -f title="Arrakis Control Dashboard — Bot release notes $VERSION" \
             -f head="$BRANCH" -f base=main -F body=@"$body" --jq .number)
           echo "::notice::Opened $GITHUB_SERVER_URL/$DASHBOARD_REPOSITORY/pull/$number"
+          echo "number=$number" >> "$GITHUB_OUTPUT"
           # Labels and the assignee are a convenience; a missing label never fails the sync.
           gh api "repos/$DASHBOARD_REPOSITORY/issues/$number/labels" -f 'labels[]=documentation' -f 'labels[]=area: integrations' \
             -f 'labels[]=status: testing' --silent || echo "::warning::Could not label pull request #$number."
           gh api "repos/$DASHBOARD_REPOSITORY/issues/$number/assignees" -f "assignees[]=$login" --silent \
             || echo "::warning::Could not assign pull request #$number."
+
+      - name: Merge the dashboard pull request once its checks pass
+        if: vars.DASHBOARD_CHANGELOG_AUTO_MERGE != 'false' && (steps.open.outputs.number != '' || steps.existing.outputs.number != '')
+        env:
+          GH_TOKEN: ${{ secrets.DASHBOARD_CHANGELOG_TOKEN }}
+          NUMBER: ${{ steps.open.outputs.number || steps.existing.outputs.number }}
+          BRANCH: ${{ steps.release.outputs.branch }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          url="$GITHUB_SERVER_URL/$DASHBOARD_REPOSITORY/pull/$NUMBER"
+          allowed='^(docs/changelog/bot\.md|tests/unit/release/public-api\.test\.ts|tests/browser/changelog\.spec\.ts)$'
+          # The dashboard's CI takes about 15 minutes (browser tests in four shards). Wait up to an hour.
+          deadline=$(( $(date +%s) + 3600 ))
+          while :; do
+            pull=$(gh api "repos/$DASHBOARD_REPOSITORY/pulls/$NUMBER")
+            state=$(jq -r .state <<<"$pull")
+            if [ "$(jq -r .merged <<<"$pull")" = true ]; then
+              echo "::notice::$url is already merged."
+              exit 0
+            fi
+            if [ "$state" != open ]; then
+              echo "::notice::$url was closed without merging; leaving it alone."
+              exit 0
+            fi
+            # Only this workflow's own branch, in the dashboard repository itself, into main.
+            if [ "$(jq -r '.head.repo.full_name + " " + .head.ref + " " + .base.ref' <<<"$pull")" != "$DASHBOARD_REPOSITORY $BRANCH main" ]; then
+              echo "::error::$url is not $BRANCH into main of $DASHBOARD_REPOSITORY; merge it by hand if it is right."
+              exit 1
+            fi
+            sha=$(jq -r .head.sha <<<"$pull")
+            # Someone may have pushed to the branch since it was opened: only the snapshot and its two tests may change.
+            files=$(gh api "repos/$DASHBOARD_REPOSITORY/pulls/$NUMBER/files?per_page=100" --jq '.[].filename')
+            unexpected=$(grep -vE "$allowed" <<<"$files" || true)
+            if [ -n "$unexpected" ]; then
+              echo "::error::$url changes files besides the bot notes and their tests ($unexpected); merge it by hand."
+              exit 1
+            fi
+            # Every check on the head must have finished, CI / Required Checks among them, and none may have failed.
+            runs=$(gh api "repos/$DASHBOARD_REPOSITORY/commits/$sha/check-runs?per_page=100" --jq '.check_runs')
+            failed=$(jq -r '[.[] | select(.status == "completed" and (.conclusion | IN("success", "neutral", "skipped") | not)) | .name] | join(", ")' <<<"$runs")
+            if [ -n "$failed" ]; then
+              echo "::error::$url has failing checks ($failed); left open for a person. Re-run them, then re-run this workflow to merge."
+              exit 1
+            fi
+            pending=$(jq '[.[] | select(.status != "completed")] | length' <<<"$runs")
+            required=$(jq -r '[.[] | select(.name == "CI / Required Checks" and .status == "completed" and .conclusion == "success")] | length' <<<"$runs")
+            if [ "$pending" -eq 0 ] && [ "$required" -gt 0 ]; then
+              break
+            fi
+            if [ "$(date +%s)" -ge "$deadline" ]; then
+              echo "::error::$url checks did not finish within an hour; re-run this workflow to keep waiting, or merge it by hand."
+              exit 1
+            fi
+            sleep 30
+          done
+          # Pinning the head makes GitHub refuse the merge if anything was pushed after the checks above.
+          gh api -X PUT "repos/$DASHBOARD_REPOSITORY/pulls/$NUMBER/merge" \
+            -f merge_method=squash -f sha="$sha" \
+            -f commit_title="Sync bot $VERSION release notes into the changelog snapshot (#$NUMBER)" \
+            -f commit_message="Copies the published Arrakis Control Bot v$VERSION notes into docs/changelog/bot.md and moves the bot changelog tests to $VERSION." \
+            --silent
+          echo "::notice::Merged $url; the dashboard serves the notes within about five minutes."
+          # Labels are a convenience; a missing label never fails the sync.
+          gh api -X DELETE "repos/$DASHBOARD_REPOSITORY/issues/$NUMBER/labels/status:%20testing" --silent 2>/dev/null || true
+          gh api "repos/$DASHBOARD_REPOSITORY/issues/$NUMBER/labels" -f 'labels[]=status: released' --silent \
+            || echo "::warning::Could not label pull request #$NUMBER."
