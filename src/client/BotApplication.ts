@@ -8,6 +8,7 @@ import { DashboardHallOfFameClient } from "../infrastructure/http/dashboard/Dash
 import { DashboardFactionsClient } from "../infrastructure/http/dashboard/DashboardFactionsClient";
 import { DashboardSpiceClient } from "../infrastructure/http/dashboard/DashboardSpiceClient";
 import { DashboardServerConfigClient } from "../infrastructure/http/dashboard/DashboardServerConfigClient";
+import { DashboardAchievementsClient } from "../infrastructure/http/dashboard/DashboardAchievementsClient";
 import { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient";
 import { DashboardBankClient } from "../infrastructure/http/dashboard/DashboardBankClient";
 import { DashboardBountyClient } from "../infrastructure/http/dashboard/DashboardBountyClient";
@@ -533,7 +534,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     })
     : undefined;
   const levelingLogger = createLogger("LEVELING", config.logLevel);
-  client.leveling = config.levelingEnabled && client.tickets ? new LevelingService(client, new LevelRepository(client.tickets.backgroundPool), config.levelRoles, (message, error) => levelingLogger.error(message, error)) : undefined;
+  client.leveling = config.levelingEnabled && client.tickets ? new LevelingService(client, new LevelRepository(client.tickets.backgroundPool), config.levelRoles, (message, error) => levelingLogger.error(message, error), config.dashboardUrl && config.dashboardApiToken ? new DashboardAchievementsClient(config.dashboardUrl, config.dashboardApiToken) : undefined) : undefined;
   client.staffApplications = config.staffApplications && client.tickets ? new StaffApplicationService(client, new StaffApplicationRepository(client.tickets.pool), config.staffApplications) : undefined;
   const suggestionLogger = createLogger("SUGGESTIONS", config.logLevel);
   const suggestionLog = {

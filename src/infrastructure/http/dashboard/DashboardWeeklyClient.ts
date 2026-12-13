@@ -2,8 +2,9 @@ import { readBoundedBody } from "../readBoundedBody";
 
 /**
  * Reads the dashboard's weekly leaderboards (`GET /api/v1/bot/weekly-leaderboards`, Bearer `DASHBOARD_API_TOKEN`):
- * this week's top characters and last week's winners for the Solaris, dungeon runs, PvP kills and playtime races. The
- * dashboard runs the races and pays the prizes; the bot only shows them. Character names only, never ids.
+ * this week's top characters and last week's winners for the Solaris, dungeon runs, PvP kills and playtime races, and
+ * the guild wars scoreboard. The dashboard runs the races and pays the prizes; the bot only shows them. Names only,
+ * never ids.
  */
 export type WeeklyPayment = "paid" | "waiting" | "checking";
 
@@ -34,12 +35,46 @@ export interface WeeklyBoard {
   last: { weekId: string; winners: WeeklyWinner[] } | null;
 }
 
+/** One guild's week: PvP kills and deaths its members got, members with a kill, and its top fighter. */
+export interface GuildWarStanding {
+  rank: number;
+  guild: string;
+  kills: number;
+  deaths: number;
+  fighters: number;
+  mvp: string | null;
+}
+
+/** Kills between two guilds this week: `kills[0]` is what `guilds[0]` scored against `guilds[1]`. */
+export interface GuildRivalry {
+  guilds: [string, string];
+  kills: [number, number];
+}
+
+export interface GuildWarWinner {
+  rank: number;
+  guild: string;
+  kills: number;
+  deaths: number;
+}
+
+/** The guild wars scoreboard: this week's guild standings and rivalries, and last week's top guilds. */
+export interface GuildWarsBoard {
+  weekId: string;
+  endsAt: number;
+  standings: GuildWarStanding[];
+  rivalries: GuildRivalry[];
+  last: { weekId: string; winners: GuildWarWinner[] } | null;
+}
+
 export interface WeeklySnapshot {
   solaris: WeeklyBoard | null;
   dungeons: WeeklyBoard | null;
   /** Absent before dashboard 2.0.36. */
   pvp: WeeklyBoard | null;
   playtime: WeeklyBoard | null;
+  /** Absent before dashboard 2.0.36, and null when the server does not record PvP combat. */
+  guildWars: GuildWarsBoard | null;
   fetchedAt: number;
 }
 
@@ -93,6 +128,43 @@ export function parseWeeklyBoard(value: unknown): WeeklyBoard | null {
   return { weekId: value.week.id, endsAt: Number.isFinite(endsAt) ? endsAt : 0, standings: standings as WeeklyStanding[], prizes, last };
 }
 
+const count = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
+
+/** The guild wars board, validated. A malformed board is dropped (null); a malformed row or rivalry is skipped. */
+export function parseGuildWars(value: unknown): GuildWarsBoard | null {
+  if (!record(value) || !record(value.week) || typeof value.week.id !== "string" || !WEEK_ID.test(value.week.id)) return null;
+  if (!Array.isArray(value.week.standings) || !Array.isArray(value.week.rivalries)) return null;
+  const standings: GuildWarStanding[] = [];
+  for (const [index, entry] of value.week.standings.slice(0, 10).entries()) {
+    if (!record(entry)) continue;
+    const guild = name(entry.guild);
+    if (!guild || !count(entry.kills) || !count(entry.deaths)) continue;
+    const rank = Number.isSafeInteger(entry.rank) && (entry.rank as number) > 0 ? (entry.rank as number) : index + 1;
+    standings.push({ rank, guild, kills: entry.kills, deaths: entry.deaths, fighters: count(entry.fighters) ? entry.fighters : 0, mvp: name(entry.mvp) });
+  }
+  const rivalries: GuildRivalry[] = [];
+  for (const entry of value.week.rivalries.slice(0, 5)) {
+    if (!record(entry) || !Array.isArray(entry.guilds) || !Array.isArray(entry.kills)) continue;
+    const [first, second] = [name(entry.guilds[0]), name(entry.guilds[1])];
+    const [a, b] = entry.kills as unknown[];
+    if (first && second && count(a) && count(b)) rivalries.push({ guilds: [first, second], kills: [a, b] });
+  }
+  let last: GuildWarsBoard["last"] = null;
+  if (record(value.last) && typeof value.last.id === "string" && WEEK_ID.test(value.last.id) && Array.isArray(value.last.winners)) {
+    const winners: GuildWarWinner[] = [];
+    for (const [index, entry] of value.last.winners.slice(0, 3).entries()) {
+      if (!record(entry)) continue;
+      const guild = name(entry.guild);
+      if (!guild || !count(entry.kills) || !count(entry.deaths)) continue;
+      const rank = Number.isSafeInteger(entry.place) && (entry.place as number) > 0 ? (entry.place as number) : index + 1;
+      winners.push({ rank, guild, kills: entry.kills, deaths: entry.deaths });
+    }
+    last = { weekId: value.last.id, winners };
+  }
+  const endsAt = Number(value.week.endsAt);
+  return { weekId: value.week.id, endsAt: Number.isFinite(endsAt) ? endsAt : 0, standings, rivalries, last };
+}
+
 export function parseWeeklyFeed(value: unknown, now = Date.now()): WeeklySnapshot {
   if (!record(value) || value.ok !== true || value.apiVersion !== "1") throw new Error("Invalid dashboard weekly leaderboards response");
   return {
@@ -100,6 +172,7 @@ export function parseWeeklyFeed(value: unknown, now = Date.now()): WeeklySnapsho
     dungeons: parseWeeklyBoard(value.dungeons),
     pvp: parseWeeklyBoard(value.pvp),
     playtime: parseWeeklyBoard(value.playtime),
+    guildWars: parseGuildWars(value.guildWars),
     fetchedAt: now,
   };
 }

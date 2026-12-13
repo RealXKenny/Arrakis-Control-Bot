@@ -8,7 +8,7 @@ There are five rankings, in Discord and on the dashboard. Two of them also run a
 ## In Discord: `/leaderboard`
 - `/leaderboard solaris`: the wealthiest players. Your total is banked Solari, plus Solaris coins you carry, plus coins stored in the bases you own.
 - `/leaderboard dungeons`: the fastest run for every dungeon and difficulty.
-- `/leaderboard pvp`: most PvP kills, with deaths and K/D ratio. Only deaths to other players count; storms, worms and falls don't.
+- `/leaderboard pvp`: most PvP kills, with deaths and K/D ratio. Only deaths to other players count; storms, worms and falls don't. It also shows this week's **guild wars**: which guilds got the most PvP kills and which guilds are fighting each other.
 - `/leaderboard playtime`: most time played on this server.
 - `/leaderboard halloffame`: past weekly winners and who has won the most weeks.
 

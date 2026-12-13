@@ -13,7 +13,7 @@ import { formatPlaytimePage, getPlaytimeSnapshot } from "./playtimeLeaderboard";
 import { formatPvpPage, getPvpSnapshot } from "./pvpLeaderboard";
 import { countPages, formatLeaderboardPage, getSolariSnapshot } from "./solariLeaderboard";
 import type { LeaderboardKind } from "./solariLeaderboardSessions";
-import { formatWeeklySection } from "./weeklyLeaderboard";
+import { formatWeeklyFeedSection, formatWeeklySection } from "./weeklyLeaderboard";
 
 /**
  * Live leaderboard posts: one post per board, each in its own channel (`LEADERBOARD_SOLARIS_CHANNEL_ID`,
@@ -127,7 +127,7 @@ export async function loadBoardView(client: Client, kind: LeaderboardKind): Prom
   if (kind === "pvp") {
     const snapshot = await getPvpSnapshot(client.duneApi);
     if (!snapshot.supported) return { kind, summary: `-# Updated ${UPDATED}`, weekly: null, heading: "### Most PvP kills", body: "This server does not record PvP combat yet. Rankings appear once the Console records it.", pages: 1 };
-    const weekly = formatWeeklySection(weeklyFeed?.pvp ?? null, "pvp");
+    const weekly = formatWeeklyFeedSection(weeklyFeed, "pvp");
     return { kind, summary: `-# ${plural(snapshot.entries.length, "player ranked", "players ranked")} · Updated ${UPDATED}`, weekly, heading: "### Most PvP kills", body: formatPvpPage(snapshot.entries, 1, TOP), pages: countPages(snapshot.entries.length, TOP) };
   }
   if (kind === "playtime") {

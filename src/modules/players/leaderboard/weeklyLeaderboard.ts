@@ -1,6 +1,6 @@
 import { escapeMarkdown } from "discord.js";
 
-import type { WeeklyBoard, WeeklyPayment, WeeklyStanding, WeeklyWinner } from "../../../infrastructure/http/dashboard/DashboardWeeklyClient";
+import type { GuildWarsBoard, GuildWarWinner, WeeklyBoard, WeeklyPayment, WeeklySnapshot, WeeklyStanding, WeeklyWinner } from "../../../infrastructure/http/dashboard/DashboardWeeklyClient";
 import { truncateDiscordText } from "../../../shared/discord/discordLimits";
 
 /**
@@ -82,4 +82,51 @@ export function formatWeeklySection(board: WeeklyBoard | null, kind: WeeklyKind)
     for (const winner of winners) lines.push(formatWinnerLine(winner, kind));
   }
   return lines.join("\n");
+}
+
+const guildName = (value: string) => escapeMarkdown(truncateDiscordText(value.replace(/\p{Cc}/gu, " "), 32, "…"));
+const count = (value: number, one: string, many: string) => `${value.toLocaleString("en-US")} ${value === 1 ? one : many}`;
+const kd = (kills: number, deaths: number) => (deaths === 0 ? kills : kills / deaths).toFixed(2);
+
+/** One guild's line on the scoreboard and in the results post. */
+export function formatGuildWinnerLine(winner: GuildWarWinner): string {
+  return `${medal(winner.rank)} **${guildName(winner.guild)}** — ${count(winner.kills, "kill", "kills")} · ${count(winner.deaths, "death", "deaths")}`;
+}
+
+/**
+ * The guild wars section under the PvP board: this week's top five guilds with K/D and top fighter, the three biggest
+ * rivalries and last week's top guilds. The dashboard keeps the scoreboard; this only formats its feed.
+ */
+export function formatGuildWarsSection(board: GuildWarsBoard | null): string | null {
+  if (!board) return null;
+  const ends = board.endsAt > 0 ? ` · ends <t:${Math.floor(board.endsAt / 1_000)}:R>` : "";
+  const lines = ["### Guild wars this week"];
+  if (board.standings.length) {
+    lines.push(
+      ...board.standings.slice(0, 5).map((entry) => {
+        const mvp = entry.mvp ? ` · top fighter ${who({ rank: entry.rank, name: entry.mvp })}` : "";
+        return `${medal(entry.rank)} **${guildName(entry.guild)}** — **${count(entry.kills, "kill", "kills")}** · ${count(entry.deaths, "death", "deaths")} · K/D ${kd(entry.kills, entry.deaths)}${mvp}`;
+      }),
+    );
+  } else {
+    lines.push("No guild PvP yet this week.");
+  }
+  if (board.rivalries.length) {
+    lines.push("**Rivalries**");
+    lines.push(...board.rivalries.slice(0, 3).map((rivalry) => `⚔️ ${guildName(rivalry.guilds[0])} **${rivalry.kills[0]}–${rivalry.kills[1]}** ${guildName(rivalry.guilds[1])}`));
+  }
+  lines.push(`-# Guild vs guild${ends} · every member's PvP kills and deaths count for their guild`);
+  const winners = board.last?.winners.filter((winner) => winner.rank <= 3) ?? [];
+  if (board.last && winners.length) {
+    lines.push(`**Last week's top guilds** · week of ${board.last.weekId}`);
+    lines.push(...winners.map(formatGuildWinnerLine));
+  }
+  return lines.join("\n");
+}
+
+/** The weekly section of one board from the feed; the PvP board also carries the guild wars scoreboard. */
+export function formatWeeklyFeedSection(snapshot: WeeklySnapshot | null | undefined, kind: WeeklyKind): string | null {
+  if (!snapshot) return null;
+  const sections = [formatWeeklySection(snapshot[kind] ?? null, kind), kind === "pvp" ? formatGuildWarsSection(snapshot.guildWars ?? null) : null].filter((section): section is string => Boolean(section));
+  return sections.length ? sections.join("\n\n") : null;
 }
