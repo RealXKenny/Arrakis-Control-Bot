@@ -321,11 +321,22 @@ describe("GET feeds", () => {
         last: last && { weekId: last.id, winners: last.winners.map(({ place, ...winner }) => ({ rank: place, ...winner })) },
       };
     };
+    const guildWars = example.response.guildWars as {
+      week: { id: string; endsAt: number; standings: unknown[]; rivalries: unknown[] };
+      last: { id: string; winners: Array<Record<string, unknown>> };
+    };
     expect(snapshot).toEqual({
       solaris: board(example.response.solaris),
       dungeons: board(example.response.dungeons),
       pvp: board(example.response.pvp),
       playtime: board(example.response.playtime),
+      guildWars: {
+        weekId: guildWars.week.id,
+        endsAt: guildWars.week.endsAt,
+        standings: guildWars.week.standings,
+        rivalries: guildWars.week.rivalries,
+        last: { weekId: guildWars.last.id, winners: guildWars.last.winners.map(({ place, ...winner }) => ({ rank: place, ...winner })) },
+      },
       fetchedAt: NOW,
     });
   });
