@@ -22,7 +22,7 @@ import { formatBuilderPage, formatIcePage, getHoldingsSnapshot } from "./holding
 import { formatPvpPage, getPvpSnapshot } from "./pvpLeaderboard";
 import { countPages, formatLeaderboardPage, getSolariSnapshot, type SolariSnapshot } from "./solariLeaderboard";
 import type { LeaderboardKind, LeaderboardSession } from "./solariLeaderboardSessions";
-import { formatWeeklySection, type WeeklyKind } from "./weeklyLeaderboard";
+import { formatWeeklyFeedSection, type WeeklyKind } from "./weeklyLeaderboard";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
 
 const PAGE_SIZE = 10;
@@ -131,7 +131,7 @@ function summarizeDungeons(snapshot: DungeonSnapshot, session: LeaderboardSessio
 /** The weekly race section for this board, or null when the dashboard is not connected or not answering. */
 async function weeklySection(kind: WeeklyKind): Promise<string | null> {
   const weekly = await container.client.dashboardWeekly?.getWeekly().catch(() => null);
-  return weekly ? formatWeeklySection(weekly[kind] ?? null, kind) : null;
+  return formatWeeklyFeedSection(weekly, kind);
 }
 
 async function renderDungeonLeaderboard(interaction: LeaderboardInteraction, session: LeaderboardSession, includeBanner: boolean): Promise<void> {
