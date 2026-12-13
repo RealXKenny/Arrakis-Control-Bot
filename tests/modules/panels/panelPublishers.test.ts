@@ -32,7 +32,10 @@ function setup() {
     messages.set(id, message);
     return Promise.resolve(message);
   });
-  const channel = { id: "channel", isSendable: () => true, messages: { fetch }, send };
+  // The role panel reads the live guild: one plain role below the bot's own.
+  const guild = { id: "guild", roles: { cache: new Map([["test-role", { id: "test-role", name: "PvE", managed: false, position: 1, permissions: { bitfield: 0n } }]]) },
+    members: { me: { roles: { highest: { position: 10 } }, permissions: { has: () => true } } } };
+  const channel = { id: "channel", guild, isSendable: () => true, isDMBased: () => false, messages: { fetch }, send };
   const client = { user: { id: "bot" }, panelStorage: createPanelStorage(), tickets: {},
     staffApplications: { config: { panelChannelId: "channel" } }, channels: { fetch: vi.fn().mockResolvedValue(channel) } } as unknown as Client;
   return { client, messages, send, fetch, edit };
@@ -43,7 +46,8 @@ it.each([
   ["staff applications", ensureStaffApplicationPanel, 1, 1],
   ["FAQ", ensureFaqPanel, 1, 1],
   ["donation", (client: Client, channelId: string) => ensureDonationPanel(client, { channelId, url: "https://ko-fi.com/example" }), 1, 1],
-  ["roles", ensureRolePanel, 1, 1],
+  // The role panel keeps a render key of the roles it shows, so an unchanged panel is not edited again.
+  ["roles", ensureRolePanel, 1, 0],
   ["rules", ensureRulesPanel, 1, 1],
   ["verification", ensureVerificationPanel, 1, 1],
   ["blueprints", ensureBlueprintUploadPanel, 1, 1],

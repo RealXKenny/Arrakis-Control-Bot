@@ -32,6 +32,7 @@ import type { TicketAssistantService } from "../modules/tickets/assistant/Ticket
 import type { ChatbotService } from "../modules/community/chatbot/ChatbotService";
 import type { ReminderService } from "../modules/community/reminders/ReminderService";
 import type { GiveawayService } from "../modules/community/giveaways/GiveawayService";
+import type { SelfRoleService } from "../modules/community/roles/SelfRoleService";
 import type { ChatAvatars } from "../modules/chat/ChatAvatars";
 import type { ChatChannelCleanup } from "../modules/chat/ChatChannelCleanup";
 import type { GuideForumService } from "../modules/community/guides/GuideForumService";
@@ -84,6 +85,7 @@ declare module "discord.js" {
     ticketAssistant?: TicketAssistantService;
     reminders?: ReminderService;
     giveaways?: GiveawayService;
+    selfRoles?: SelfRoleService;
     /** Game guide forums (GUIDES_CHANNEL_ID and the other guide forum settings). */
     guideForums?: GuideForumService;
     /** Funcom's Dune: Awakening patch notes in the Dune updates channel (DUNE_UPDATES_CHANNEL_ID). */

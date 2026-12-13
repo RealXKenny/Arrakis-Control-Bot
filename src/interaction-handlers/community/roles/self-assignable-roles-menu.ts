@@ -1,13 +1,13 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
-import { GuildMember, MessageFlags, StringSelectMenuInteraction } from "discord.js";
+import { MessageFlags, StringSelectMenuInteraction } from "discord.js";
 
-import { getConfiguredRoleIds, selectedRoleIds } from "../../../modules/community/roles/selfAssignableRoles";
+import { ROLE_MENU_ID, ROLE_MENU_PREFIX } from "../../../modules/community/roles/rolePanel";
+import { applyRoleChange, catalogRoleIds, currentCatalog, planRoleChange, summarizeChange } from "../../../modules/community/roles/roleSelection";
+import { selectedRoleIds } from "../../../modules/community/roles/selfAssignableRoles";
 import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
 import { matchesCustomId } from "../../../support/interactions/componentCustomIds";
 
 const handler = {
-  customId: "self-assignable-roles",
-
   async execute(interaction: StringSelectMenuInteraction): Promise<void> {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
@@ -16,31 +16,20 @@ const handler = {
       return;
     }
 
-    const allowedRoleIds = getConfiguredRoleIds();
-    const selectedIds = selectedRoleIds(interaction.values, allowedRoleIds);
+    // The allowed roles are read again now, so a menu posted before a role was removed cannot grant it.
+    const catalog = await currentCatalog(interaction.client, interaction.guild);
+    const groupKey = interaction.customId.startsWith(ROLE_MENU_PREFIX) ? interaction.customId.slice(ROLE_MENU_PREFIX.length) : null;
+    const group = groupKey === null ? null : catalog.groups.find((candidate) => candidate.key === groupKey);
+    if (groupKey !== null && !group) {
+      await interaction.editReply({ content: "That group isn't on the role panel anymore. Use the panel's current menus.", allowedMentions: { parse: [] } });
+      return;
+    }
+    const allowed = group ? new Set(group.roles.map((role) => role.roleId)) : catalogRoleIds(catalog.groups);
 
     const member = await interaction.guild.members.fetch(interaction.user.id);
-
-    if (!(member instanceof GuildMember)) {
-      throw new Error("Unable to resolve the interacting guild member.");
-    }
-
-    const currentRoleIds = [...allowedRoleIds].filter((id) => member.roles.cache.has(id));
-    const rolesToAdd = selectedIds.filter((id) => !member.roles.cache.has(id));
-    const rolesToRemove = currentRoleIds.filter((id) => !selectedIds.includes(id));
-
-    if (rolesToAdd.length > 0) {
-      await member.roles.add(rolesToAdd, "Self-assignable role selection");
-    }
-
-    if (rolesToRemove.length > 0) {
-      await member.roles.remove(rolesToRemove, "Self-assignable role update");
-    }
-
-    const roleCount = selectedIds.length;
-    const message = roleCount ? `Your roles were updated. Selected ${roleCount} role${roleCount === 1 ? "" : "s"}.` : "Your self-assignable roles were cleared.";
-
-    await interaction.editReply({ content: message });
+    const change = planRoleChange(new Set(member.roles.cache.keys()), allowed, selectedRoleIds(interaction.values, allowed));
+    await applyRoleChange(member, change);
+    await interaction.editReply({ content: summarizeChange(change), allowedMentions: { parse: [] } });
   },
 };
 
@@ -50,7 +39,7 @@ class SelfAssignableRolesMenu extends RateLimitedInteractionHandler<StringSelect
   }
 
   public override parse(interaction: StringSelectMenuInteraction) {
-    return matchesCustomId(interaction.customId, handler.customId) ? this.some() : this.none();
+    return matchesCustomId(interaction.customId, ROLE_MENU_ID, ROLE_MENU_PREFIX) ? this.some() : this.none();
   }
 
   protected override handle(interaction: StringSelectMenuInteraction): Promise<void> {

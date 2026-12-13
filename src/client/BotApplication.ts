@@ -66,6 +66,9 @@ import { ReminderRepository } from "../infrastructure/database/reminders/Reminde
 import { ReminderService } from "../modules/community/reminders/ReminderService";
 import { GiveawayRepository } from "../infrastructure/database/giveaways/GiveawayRepository";
 import { GiveawayService } from "../modules/community/giveaways/GiveawayService";
+import { SelfRoleRepository } from "../infrastructure/database/roles/SelfRoleRepository";
+import { SelfRoleService } from "../modules/community/roles/SelfRoleService";
+import { ensureRolePanel } from "../modules/community/roles/rolePanel";
 import { ChatAvatarRepository } from "../infrastructure/database/chat/ChatAvatarRepository";
 import { ChatAvatars } from "../modules/chat/ChatAvatars";
 import { ChatCleanupRepository } from "../infrastructure/database/chat/ChatCleanupRepository";
@@ -276,6 +279,7 @@ function createBotApplication(config: BotConfig) {
       await client.ticketAssistant?.initialize();
       await client.reminders?.initialize();
       await client.giveaways?.initialize();
+      await client.selfRoles?.initialize();
       await client.chatAvatars?.initialize();
       await client.chatCleanup?.initialize();
       await client.guideForums?.initialize();
@@ -361,6 +365,7 @@ function createBotApplication(config: BotConfig) {
     client.ticketAssistant?.stop();
     client.reminders?.stop();
     client.giveaways?.stop();
+    client.selfRoles?.destroy();
     client.guideForums?.stop();
     client.patchNotes?.stop();
     client.dashboardReminders?.stop();
@@ -497,6 +502,8 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.reminders = client.tickets ? new ReminderService(client, new ReminderRepository(client.tickets.pool), { error: (message, error) => reminderLogger.error(message, error) }) : undefined;
   const giveawayLogger = createLogger("GIVEAWAYS", config.logLevel);
   client.giveaways = client.tickets ? new GiveawayService(client, new GiveawayRepository(client.tickets.pool), { error: (message, error) => giveawayLogger.error(message, error) }) : undefined;
+  const roleLogger = createLogger("ROLES", config.logLevel);
+  client.selfRoles = new SelfRoleService(client, client.tickets ? new SelfRoleRepository(client.tickets.pool) : undefined, () => ensureRolePanel(client, client.discordRolePanelChannelId), { warn: (message, error) => roleLogger.warn(message, error) });
   // Each game player keeps one Dune icon of their own on relayed chat; the dashboard serves the pictures.
   if (client.chatBridge && client.tickets && config.dashboardUrl && config.chatBridge?.webhooks !== false) {
     const avatarLogger = createLogger("CHAT BRIDGE", config.logLevel);

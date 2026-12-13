@@ -112,6 +112,8 @@ describe("Sapphire interaction-handler store", () => {
         "ticket-review-button",
         "ticket-unclaim-button",
         "self-assignable-roles-menu",
+        "self-roles-mine-button",
+        "self-roles-clear-button",
         "help-category-menu",
         "market-category-menu",
         "ticket-category-menu",
@@ -145,6 +147,6 @@ describe("Sapphire interaction-handler store", () => {
         "upkeep-alerts-button",
       ]),
     );
-    expect(handlers).toHaveLength(55);
+    expect(handlers).toHaveLength(57);
   });
 });

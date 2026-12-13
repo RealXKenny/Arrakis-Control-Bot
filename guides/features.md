@@ -57,7 +57,16 @@ Use `/level rank` to view the avatar-backed profile card with a member's tier, s
 
 ## Self-assignable roles
 
-Set `ROLE_PANEL_CHANNEL_ID` and the `ROLE_*_ID` values from `.env.example` to publish the self-assignable role panel. Members can select their roles or choose **Clear all roles** to remove every self-assignable role. The bot must have Manage Roles and a role above the roles it assigns.
+Set `ROLE_PANEL_CHANNEL_ID` to publish the self-assignable role panel. The panel builds itself from the roles it is given and is edited in place whenever that list changes:
+
+- **Built-in roles.** The `ROLE_*_ID` values from `.env.example` fill the Playstyle, Factions and Notifications groups, as before. They are all optional.
+- **Roles staff add.** `/roles add role:<role> group:<name>` puts any role on the panel (needs `DATABASE_URL`). `group` picks an existing group or starts a new one, and the optional `emoji` and `description` show beside the role in its menu. Running it again for the same role changes its group, emoji or description, which also works for built-in roles. `/roles remove` takes a role off the panel (a built-in role stays off until it is added again; members keep the role until they change their choice), `/roles list` shows every group with its roles and any role that can't be shown and why, and `/roles refresh` rebuilds the post now. All four are private, need Manage Roles (checked again when the command runs) and are hidden from members without it by default.
+
+The panel has one menu per group. A member's choice in a group replaces their roles from that group only, and each menu has a "No … roles" option that clears the group. **My roles** privately lists the member's panel roles by group and **Clear all roles** removes every panel role. The allowed roles are read again on every click, so an old menu can never grant a role that was taken off.
+
+The menus show each role's current Discord name, so renaming a role in Server Settings updates the panel a few seconds later; deleting a role or moving the bot's own role does too. A role is left off the panel (and named under "Not shown" in `/roles list`) when it no longer exists, belongs to an integration or bot, is a configured staff role, has moderation or management permissions (such as Administrator, Manage Roles, Kick or Ban Members), or sits above the bot's highest role. `/roles add` refuses those roles, and roles above the highest role of the person adding them unless they own the server. The panel holds up to 8 groups, 24 roles per group and 70 roles in total; role descriptions are left out of the menus when the post would pass Discord's text limit.
+
+The bot must have Manage Roles and a role above the roles it assigns. Panel roles added with `/roles` are stored in the `bot_self_roles` table, which the bot creates on its own.
 
 ## Discord ↔ game chat over RabbitMQ
 
