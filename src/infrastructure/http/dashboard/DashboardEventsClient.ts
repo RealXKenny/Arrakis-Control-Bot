@@ -94,8 +94,64 @@ export function parseEventRsvp(value: unknown, origin: string): EventRsvpResult 
   };
 }
 
+/** Result of a voice-channel roll call (`POST /api/v1/bot/events/attendance`): counts only, never names. */
+export interface EventAttendanceResult {
+  event: { id: string; title: string; startsAt: string | null; attendeeSolaris: string };
+  attendance: {
+    inChannel: number;
+    marked: number;
+    alreadyMarked: number;
+    notSignedUp: number;
+    attended: number;
+    paid: number;
+    full: boolean;
+  };
+  /** The event's attendance list on the dashboard's Admin -> Events page. */
+  url: string | null;
+}
+
+/** The dashboard refused a roll call: not staff, no such event, not started yet, busy, or an older dashboard. */
+export class EventAttendanceRefusedError extends Error {
+  public constructor(public readonly reason: "not-staff" | "no-event" | "not-started" | "busy" | "unsupported" | "failed", message?: string) {
+    super(message ?? `Event attendance refused (${reason})`);
+  }
+}
+
+const SOLARIS = /^(0|[1-9][0-9]{0,14})$/;
+
+export function parseEventAttendance(value: unknown, origin: string): EventAttendanceResult {
+  if (!record(value) || value.ok !== true || value.apiVersion !== "1" || !record(value.event) || !record(value.attendance)) {
+    throw new Error("Invalid dashboard event attendance response");
+  }
+  const { event, attendance } = value;
+  const counts = {
+    inChannel: count(attendance.inChannel),
+    marked: count(attendance.marked),
+    alreadyMarked: count(attendance.alreadyMarked),
+    notSignedUp: count(attendance.notSignedUp),
+    attended: count(attendance.attended),
+    paid: count(attendance.paid),
+  };
+  if (typeof event.id !== "string" || !EVENT_ID.test(event.id) || typeof event.title !== "string" || event.title.length < 1 ||
+      event.title.length > 200 || typeof event.attendeeSolaris !== "string" || !SOLARIS.test(event.attendeeSolaris) ||
+      Object.values(counts).some((entry) => entry === null) || typeof attendance.full !== "boolean") {
+    throw new Error("Invalid dashboard event attendance response");
+  }
+  return {
+    event: {
+      id: event.id,
+      title: event.title,
+      startsAt: typeof event.startsAt === "string" && Number.isFinite(Date.parse(event.startsAt)) ? event.startsAt : null,
+      attendeeSolaris: event.attendeeSolaris,
+    },
+    attendance: { ...(counts as Record<keyof typeof counts, number>), full: attendance.full },
+    url: link(value.url, (url) => url.origin === origin),
+  };
+}
+
 export class DashboardEventsClient {
   private readonly endpoint: URL;
+  private readonly attendanceEndpoint: URL;
   public readonly origin: string;
 
   public constructor(baseUrl: string, private readonly token: string, private readonly fetcher: typeof fetch = fetch) {
@@ -104,7 +160,36 @@ export class DashboardEventsClient {
       throw new Error("Dashboard URL must be an HTTPS origin without credentials");
     }
     this.endpoint = new URL("/api/v1/bot/events/rsvp", base);
+    this.attendanceEndpoint = new URL("/api/v1/bot/events/attendance", base);
     this.origin = base.origin;
+  }
+
+  /**
+   * Voice-channel roll call: who is in the event voice channel, sent for the staff member who ran it. The dashboard
+   * re-checks that member's staff tier and marks the signed-up members present; it never pays from here.
+   */
+  public async recordAttendance(input: { eventId: string | null; staffUserId: string; present: readonly string[] }): Promise<EventAttendanceResult> {
+    const response = await this.fetcher(this.attendanceEndpoint, {
+      method: "POST",
+      signal: AbortSignal.timeout(15_000),
+      redirect: "error",
+      headers: { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ eventId: input.eventId, staffUserId: input.staffUserId, present: input.present }),
+    });
+    const text = await response.text();
+    if (text.length > MAX_RESPONSE_BYTES) throw new Error("Dashboard event attendance response too large");
+    let code: unknown;
+    try {
+      code = (JSON.parse(text) as { code?: unknown }).code;
+    } catch {
+      code = null;
+    }
+    if (response.status === 403 && code === "NOT_STAFF") throw new EventAttendanceRefusedError("not-staff");
+    if (response.status === 404) throw new EventAttendanceRefusedError(code === "NO_EVENT" ? "no-event" : "unsupported");
+    if (response.status === 409 && code === "NOT_STARTED") throw new EventAttendanceRefusedError("not-started");
+    if (response.status === 429 || response.status === 409 || response.status === 503) throw new EventAttendanceRefusedError("busy");
+    if (!response.ok) throw new EventAttendanceRefusedError("failed");
+    return parseEventAttendance(JSON.parse(text), this.origin);
   }
 
   public async rsvp(eventId: string, userId: string, action: EventRsvpAction): Promise<EventRsvpResult> {

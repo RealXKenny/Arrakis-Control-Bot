@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ChatAvatars, CHAT_AVATAR_COUNT } from "../../../src/modules/chat/ChatAvatars";
+import { ChatAvatars, CHAT_AVATAR_COUNT, CHAT_AVATAR_RECHECK_MS } from "../../../src/modules/chat/ChatAvatars";
 
 describe("ChatAvatars", () => {
   it("builds the dashboard icon URL once per player and shares concurrent lookups", async () => {
@@ -10,6 +10,29 @@ describe("ChatAvatars", () => {
     expect(second).toBe(first);
     await avatars.urlFor("Keane#1");
     expect(assign).toHaveBeenCalledExactlyOnceWith("Keane#1", CHAT_AVATAR_COUNT);
+  });
+
+  it("asks PostgreSQL again after the recheck period so the player stays marked as seen", async () => {
+    let now = 5_000_000;
+    const assign = vi.fn().mockResolvedValueOnce(7).mockResolvedValueOnce(9);
+    const avatars = new ChatAvatars({ initialize: vi.fn(), assign }, "https://dash.example.com", undefined, CHAT_AVATAR_COUNT, () => now);
+    await avatars.urlFor("Keane#1");
+    now += CHAT_AVATAR_RECHECK_MS - 1;
+    expect(await avatars.urlFor("Keane#1")).toBe("https://dash.example.com/api/assets/chat-avatars/007.png");
+    expect(assign).toHaveBeenCalledTimes(1);
+    now += 1;
+    expect(await avatars.urlFor("Keane#1")).toBe("https://dash.example.com/api/assets/chat-avatars/009.png");
+    expect(assign).toHaveBeenCalledTimes(2);
+  });
+
+  it("tries again later for a player who got no icon", async () => {
+    let now = 5_000_000;
+    const assign = vi.fn().mockResolvedValueOnce(undefined).mockResolvedValueOnce(3);
+    const avatars = new ChatAvatars({ initialize: vi.fn(), assign }, "https://dash.example.com", undefined, CHAT_AVATAR_COUNT, () => now);
+    expect(await avatars.urlFor("Newcomer#1")).toBeUndefined();
+    expect(await avatars.urlFor("Newcomer#1")).toBeUndefined();
+    now += CHAT_AVATAR_RECHECK_MS;
+    expect(await avatars.urlFor("Newcomer#1")).toBe("https://dash.example.com/api/assets/chat-avatars/003.png");
   });
 
   it("falls back (undefined) when every icon is taken, and warns once", async () => {

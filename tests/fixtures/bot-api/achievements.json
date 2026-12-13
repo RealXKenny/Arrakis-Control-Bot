@@ -1,0 +1,38 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/achievements",
+  "examples": {
+    "paid": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "unlocked": ["message-king-of-spam-bronze", "level-kwisatz-bronze", "level-kwisatz-silver"]
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "rewards": [
+          { "id": "message-king-of-spam-bronze", "state": "paid", "amount": "10000" },
+          { "id": "level-kwisatz-bronze", "state": "paid", "amount": "10000" },
+          { "id": "level-kwisatz-silver", "state": "waiting", "amount": "50000" }
+        ],
+        "url": "https://dashboard.example.com/achievements"
+      }
+    },
+    "restricted": {
+      "request": {
+        "userId": "100000000000000002",
+        "guildId": "200000000000000001",
+        "unlocked": ["voice-sietch-bronze"]
+      },
+      "status": 403,
+      "response": {
+        "ok": false,
+        "apiVersion": "1",
+        "code": "RESTRICTED",
+        "error": "Your dashboard access is restricted."
+      }
+    }
+  }
+}

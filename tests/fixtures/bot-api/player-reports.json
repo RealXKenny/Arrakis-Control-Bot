@@ -1,0 +1,48 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/player-reports",
+  "examples": {
+    "ok": {
+      "request": {
+        "id": "ticket-7",
+        "ticketId": 7,
+        "reporterId": "100000000000000002",
+        "reportedName": "Feyd",
+        "reportedUserId": "100000000000000001",
+        "outcome": "action-taken",
+        "moderatorId": "400000000000000001",
+        "moderatorName": "Gurney",
+        "note": "Two clips confirm spawn camping",
+        "openedAt": "2026-12-08T19:00:00.000Z",
+        "resolvedAt": "2026-12-08T20:00:00.000Z"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "recorded": true
+      }
+    },
+    "repeat": {
+      "request": {
+        "id": "ticket-8",
+        "ticketId": 8,
+        "reporterId": "100000000000000002",
+        "reportedName": "Rabban",
+        "reportedUserId": null,
+        "outcome": "insufficient-evidence",
+        "moderatorId": "400000000000000001",
+        "moderatorName": null,
+        "note": null,
+        "openedAt": "2026-12-08T19:00:00.000Z",
+        "resolvedAt": "2026-12-08T20:00:00.000Z"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "recorded": false
+      }
+    }
+  }
+}

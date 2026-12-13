@@ -64,6 +64,110 @@
           },
           "prizes": ["100000"],
           "last": null
+        },
+        "pvp": {
+          "week": {
+            "id": "2026-12-07",
+            "startsAt": 1796601600000,
+            "endsAt": 1797206400000,
+            "updatedAt": 1796687700000,
+            "standings": [
+              {
+                "rank": 1,
+                "name": "Feyd",
+                "kills": 14
+              },
+              {
+                "rank": 2,
+                "name": "Jamis",
+                "kills": 9
+              }
+            ]
+          },
+          "prizes": [],
+          "last": {
+            "id": "2026-11-30",
+            "winners": [
+              {
+                "place": 1,
+                "name": "Feyd",
+                "kills": 31,
+                "prize": "0",
+                "payment": null
+              }
+            ]
+          }
+        },
+        "playtime": {
+          "week": {
+            "id": "2026-12-07",
+            "startsAt": 1796601600000,
+            "endsAt": 1797206400000,
+            "updatedAt": 1796687700000,
+            "standings": [
+              {
+                "rank": 1,
+                "name": "Chani",
+                "seconds": 45300
+              }
+            ]
+          },
+          "prizes": ["250000"],
+          "last": {
+            "id": "2026-11-30",
+            "winners": [
+              {
+                "place": 1,
+                "name": "Chani",
+                "seconds": 142200,
+                "prize": "250000",
+                "payment": "paid"
+              }
+            ]
+          }
+        },
+        "guildWars": {
+          "week": {
+            "id": "2026-12-07",
+            "startsAt": 1796601600000,
+            "endsAt": 1797206400000,
+            "updatedAt": 1796687700000,
+            "standings": [
+              {
+                "rank": 1,
+                "guild": "Crimson Skies",
+                "kills": 23,
+                "deaths": 9,
+                "fighters": 4,
+                "mvp": "Feyd"
+              },
+              {
+                "rank": 2,
+                "guild": "Sietch Tabr",
+                "kills": 11,
+                "deaths": 15,
+                "fighters": 3,
+                "mvp": "Jamis"
+              }
+            ],
+            "rivalries": [
+              {
+                "guilds": ["Crimson Skies", "Sietch Tabr"],
+                "kills": [7, 4]
+              }
+            ]
+          },
+          "last": {
+            "id": "2026-11-30",
+            "winners": [
+              {
+                "place": 1,
+                "guild": "Sietch Tabr",
+                "kills": 40,
+                "deaths": 12
+              }
+            ]
+          }
         }
       }
     }

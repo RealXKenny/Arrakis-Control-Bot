@@ -19,6 +19,15 @@ export type MemberBases =
   | { status: "ok"; observedAt: number; limited: boolean; bases: MemberBase[]; url: string }
   | { status: "unlinked" | "unavailable" | "limited" };
 
+/**
+ * A member's low-upkeep DM setting (`POST /api/v1/bot/upkeep-alerts`), for `/base alerts` and the Turn off button
+ * under each upkeep DM. `unlinked` answers turning DMs on without a character linked to the Discord account.
+ */
+export type UpkeepAlertAction = "on" | "off" | "status";
+export type UpkeepAlertSetting =
+  | { status: "ok"; enabled: boolean; url: string }
+  | { status: "unlinked" | "unavailable" | "limited" };
+
 const MAX_RESPONSE_BYTES = 64_000;
 const SNOWFLAKE = /^\d{15,25}$/;
 
@@ -46,20 +55,31 @@ export function parseMemberBases(value: unknown, origin: string): MemberBases {
       generatorRunsOutAt: time(entry.generatorRunsOutAt),
     });
   }
-  let url = `${origin}/upkeep`;
-  if (typeof value.url === "string") {
+  return { status: "ok", observedAt, limited: value.limited === true, bases, url: upkeepUrl(value.url, origin) };
+}
+
+function upkeepUrl(value: unknown, origin: string): string {
+  if (typeof value === "string") {
     try {
       // Links only ever point back at the dashboard the bot is configured for.
-      if (new URL(value.url).origin === origin) url = new URL(value.url).toString();
+      if (new URL(value).origin === origin) return new URL(value).toString();
     } catch {
       // Keep the default link.
     }
   }
-  return { status: "ok", observedAt, limited: value.limited === true, bases, url };
+  return `${origin}/upkeep`;
+}
+
+export function parseUpkeepAlertSetting(value: unknown, origin: string): UpkeepAlertSetting {
+  if (!record(value) || value.apiVersion !== "1") throw new Error("Invalid dashboard upkeep alert response");
+  if (value.status === "unlinked" || value.status === "unavailable") return { status: value.status };
+  if (value.ok !== true || value.status !== "ok" || typeof value.enabled !== "boolean") throw new Error("Invalid dashboard upkeep alert response");
+  return { status: "ok", enabled: value.enabled, url: upkeepUrl(value.url, origin) };
 }
 
 export class DashboardBasesClient {
   private readonly endpoint: URL;
+  private readonly alertsEndpoint: URL;
   public readonly origin: string;
 
   public constructor(baseUrl: string, private readonly token: string, private readonly fetcher: typeof fetch = fetch) {
@@ -68,6 +88,7 @@ export class DashboardBasesClient {
       throw new Error("Dashboard URL must be an HTTPS origin without credentials");
     }
     this.endpoint = new URL("/api/v1/bot/bases", base);
+    this.alertsEndpoint = new URL("/api/v1/bot/upkeep-alerts", base);
     this.origin = base.origin;
   }
 
@@ -94,5 +115,40 @@ export class DashboardBasesClient {
     }
     const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard bases response too large");
     return parseMemberBases(JSON.parse(body.toString("utf8")), this.origin);
+  }
+
+  /**
+   * Turns the member's low-upkeep DMs on or off, or reads the setting. Only ever for the member who acted; the
+   * dashboard checks the game link itself before turning DMs on. An older dashboard without the route answers 404,
+   * which reads as unavailable.
+   */
+  public async upkeepAlerts(
+    member: { userId: string; guildId: string; username: string; roleIds: readonly string[] },
+    action: UpkeepAlertAction,
+  ): Promise<UpkeepAlertSetting> {
+    if (!SNOWFLAKE.test(member.userId) || !SNOWFLAKE.test(member.guildId)) throw new Error("Invalid member for the dashboard upkeep alerts");
+    const response = await this.fetcher(this.alertsEndpoint, {
+      method: "POST",
+      signal: AbortSignal.timeout(15_000),
+      redirect: "error",
+      headers: { Authorization: `Bearer ${this.token}`, Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({
+        userId: member.userId,
+        guildId: member.guildId,
+        username: member.username.slice(0, 100),
+        roles: member.roleIds.filter((id) => SNOWFLAKE.test(id)).slice(0, 50),
+        action,
+      }),
+    });
+    if (response.status === 429 || response.status === 404) {
+      await response.body?.cancel().catch(() => undefined);
+      return { status: response.status === 429 ? "limited" : "unavailable" };
+    }
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => undefined);
+      throw new Error(`Dashboard upkeep alerts unavailable (HTTP ${response.status})`);
+    }
+    const body = await readBoundedBody(response, 4_000, "Dashboard upkeep alert response too large");
+    return parseUpkeepAlertSetting(JSON.parse(body.toString("utf8")), this.origin);
   }
 }

@@ -1,0 +1,60 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/events/attendance",
+  "examples": {
+    "recorded": {
+      "request": {
+        "eventId": null,
+        "staffUserId": "100000000000000003",
+        "present": ["100000000000000001", "100000000000000002", "100000000000000004"]
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "event": {
+          "id": "base-building-competition",
+          "title": "Base Building Competition",
+          "startsAt": "2026-12-08T19:30:00.000Z",
+          "attendeeSolaris": "25000"
+        },
+        "attendance": {
+          "inChannel": 3,
+          "marked": 1,
+          "alreadyMarked": 1,
+          "notSignedUp": 1,
+          "attended": 2,
+          "paid": 0,
+          "full": false
+        },
+        "url": "https://dashboard.example.com/admin/events?event=base-building-competition"
+      }
+    },
+    "not-staff": {
+      "request": {
+        "eventId": "base-building-competition",
+        "staffUserId": "100000000000000009",
+        "present": ["100000000000000001"]
+      },
+      "status": 403,
+      "response": {
+        "ok": false,
+        "error": "Only dashboard staff can record attendance.",
+        "code": "NOT_STAFF"
+      }
+    },
+    "no-event": {
+      "request": {
+        "eventId": null,
+        "staffUserId": "100000000000000003",
+        "present": []
+      },
+      "status": 404,
+      "response": {
+        "ok": false,
+        "error": "No event started in the last day.",
+        "code": "NO_EVENT"
+      }
+    }
+  }
+}

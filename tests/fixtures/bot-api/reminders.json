@@ -83,6 +83,48 @@
               "lowest": "900",
               "threshold": "1000"
             }
+          },
+          {
+            "id": "event-payout:base-building-competition:100000000000000004",
+            "kind": "event-payout",
+            "delivery": {
+              "mode": "dm",
+              "channelId": null
+            },
+            "recipients": ["100000000000000004"],
+            "title": "Attendance reward: Base building competition",
+            "text": "25,000 Solaris were paid into your player bank for attending Base building competition.",
+            "startsAt": null,
+            "url": "https://dashboard.example.com/bank",
+            "eventId": "base-building-competition",
+            "payout": {
+              "event": "Base building competition",
+              "amount": "25000"
+            },
+            "locales": {
+              "100000000000000004": "fr"
+            }
+          },
+          {
+            "id": "bounty:bt_0123456789abcdef0123456789abcdef:claimed",
+            "kind": "bounty",
+            "delivery": {
+              "mode": "dm",
+              "channelId": null
+            },
+            "recipients": ["100000000000000005"],
+            "title": "Your bounty on Feyd was collected",
+            "text": "Feyd was killed. The 10,000 Solaris you put up were paid to the hunter.",
+            "startsAt": null,
+            "url": "https://dashboard.example.com/pvp?tab=bounties",
+            "bounty": {
+              "event": "claimed",
+              "target": "Feyd",
+              "amount": "10000"
+            },
+            "locales": {
+              "100000000000000005": "de"
+            }
           }
         ]
       }

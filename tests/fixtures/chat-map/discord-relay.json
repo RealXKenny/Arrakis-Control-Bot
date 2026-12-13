@@ -1,0 +1,105 @@
+{
+  "botFuncomId": "ArrakisControl#0001",
+  "examples": {
+    "plain": {
+      "author": "Kenny",
+      "owner": false,
+      "content": "hello",
+      "text": "[Discord] Kenny: hello",
+      "parsed": {
+        "senderName": "Kenny",
+        "content": "hello"
+      }
+    },
+    "owner": {
+      "author": "Kenny",
+      "owner": true,
+      "content": "hello",
+      "text": "[Discord] [Owner] Kenny: hello",
+      "parsed": {
+        "senderName": "Kenny",
+        "content": "hello"
+      }
+    },
+    "colon-in-message": {
+      "author": "Shai 🪱",
+      "owner": false,
+      "content": "One: two",
+      "text": "[Discord] Shai 🪱: One: two",
+      "parsed": {
+        "senderName": "Shai 🪱",
+        "content": "One: two"
+      }
+    },
+    "colon-in-name": {
+      "author": "Shai: Hulud",
+      "owner": false,
+      "content": "walk without rhythm: always",
+      "text": "[Discord] Shai:Hulud: walk without rhythm: always",
+      "parsed": {
+        "senderName": "Shai:Hulud",
+        "content": "walk without rhythm: always"
+      }
+    },
+    "colon-in-name-owner": {
+      "author": "Muad: Dib",
+      "owner": true,
+      "content": "hi",
+      "text": "[Discord] [Owner] Muad:Dib: hi",
+      "parsed": {
+        "senderName": "Muad:Dib",
+        "content": "hi"
+      }
+    },
+    "colon-run-in-name": {
+      "author": "a:  b:\tc",
+      "owner": false,
+      "content": "x",
+      "text": "[Discord] a:b:c: x",
+      "parsed": {
+        "senderName": "a:b:c",
+        "content": "x"
+      }
+    },
+    "colon-at-name-end": {
+      "author": "Stilgar:",
+      "owner": false,
+      "content": "water",
+      "text": "[Discord] Stilgar:: water",
+      "parsed": {
+        "senderName": "Stilgar:",
+        "content": "water"
+      }
+    },
+    "colon-without-space": {
+      "author": "12:30 Club",
+      "owner": false,
+      "content": "tonight",
+      "text": "[Discord] 12:30 Club: tonight",
+      "parsed": {
+        "senderName": "12:30 Club",
+        "content": "tonight"
+      }
+    },
+    "line-break-in-name": {
+      "author": "Ken\nny",
+      "owner": false,
+      "content": "hello",
+      "text": "[Discord] Ken ny: hello",
+      "parsed": {
+        "senderName": "Ken ny",
+        "content": "hello"
+      }
+    },
+    "long-name": {
+      "author": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+      "owner": false,
+      "content": "hi",
+      "text": "[Discord] NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN: hi",
+      "parsed": {
+        "senderName": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+        "content": "hi"
+      }
+    }
+  }
+}

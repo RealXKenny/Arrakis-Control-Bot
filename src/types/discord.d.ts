@@ -6,9 +6,13 @@ import type { DashboardRoadmapClient } from "../infrastructure/http/dashboard/Da
 import type { DashboardWeeklyClient } from "../infrastructure/http/dashboard/DashboardWeeklyClient";
 import type { DashboardHallOfFameClient } from "../infrastructure/http/dashboard/DashboardHallOfFameClient";
 import type { DashboardFactionsClient } from "../infrastructure/http/dashboard/DashboardFactionsClient";
+import type { DashboardSpiceClient } from "../infrastructure/http/dashboard/DashboardSpiceClient";
 import type { DashboardServerConfigClient } from "../infrastructure/http/dashboard/DashboardServerConfigClient";
 import type { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient";
+import type { DashboardBankClient } from "../infrastructure/http/dashboard/DashboardBankClient";
+import type { DashboardBountyClient } from "../infrastructure/http/dashboard/DashboardBountyClient";
 import type { DashboardBasesClient } from "../infrastructure/http/dashboard/DashboardBasesClient";
+import type { DashboardMarketHistoryClient } from "../infrastructure/http/dashboard/DashboardMarketHistoryClient";
 import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger";
 import type { HoneypotService } from "../modules/moderation/honeypot/HoneypotService";
 import type { DiscordAdapterClient } from "../infrastructure/http/discord-adapter/DiscordAdapterClient";
@@ -34,6 +38,7 @@ import type { PatchNotesService } from "../modules/updates/patch-notes/PatchNote
 import type { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService";
 import type { MemberLanguages } from "../modules/community/language/MemberLanguages";
 import type { ModerationFeed } from "../modules/moderation/feed/ModerationFeed";
+import type { PlayerReportService } from "../modules/tickets/reports/PlayerReportService";
 
 import type { ReleaseTextTranslator } from "../modules/changelog/releaseTranslation";
 import type { AiMessageTranslator } from "../modules/community/translation/aiMessageTranslator";
@@ -54,12 +59,19 @@ declare module "discord.js" {
     dashboardHallOfFame?: DashboardHallOfFameClient;
     /** Atreides vs Harkonnen counts from the dashboard (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardFactions?: DashboardFactionsClient;
+    /** Active Deep Desert spice fields from the dashboard (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
+    dashboardSpice?: DashboardSpiceClient;
     /** The server's live settings for the server info panel (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardServerConfig?: DashboardServerConfigClient;
     /** Join/Leave sign-ups for dashboard community events (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardEvents?: DashboardEventsClient;
     /** A member's own bases for `/base` (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardBases?: DashboardBasesClient;
+    dashboardMarketHistory?: DashboardMarketHistoryClient;
+    /** A member's own player bank for `/bank` (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
+    dashboardBank?: DashboardBankClient;
+    /** The dashboard's bounty board for `/bounty` (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
+    dashboardBounties?: DashboardBountyClient;
     panelStorage?: PanelStorage;
     releaseAnnouncements?: ReleaseAnnouncementStorage;
     honeypot?: HoneypotService;
@@ -80,6 +92,7 @@ declare module "discord.js" {
     memberLanguages?: MemberLanguages;
     /** Sends Discord moderation actions to the dashboard's member timelines (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     moderationFeed?: ModerationFeed;
+    playerReports?: PlayerReportService;
     messageArchive?: MessageArchiveService;
     voiceRooms?: VoiceService;
     chatBridge?: DiscordGameChatBridge;
@@ -94,6 +107,9 @@ declare module "discord.js" {
     playerActivityInterval?: NodeJS.Timeout;
     statCountersInterval?: NodeJS.Timeout;
     stormCountdownInterval?: NodeJS.Timeout;
+    rebootAlertInterval?: NodeJS.Timeout;
+    spiceAlertInterval?: NodeJS.Timeout;
+    healthAlertInterval?: NodeJS.Timeout;
     weeklyRecapInterval?: NodeJS.Timeout;
     serverInfoRefreshInterval?: NodeJS.Timeout;
     discordAdapter: DiscordAdapterClient | null;

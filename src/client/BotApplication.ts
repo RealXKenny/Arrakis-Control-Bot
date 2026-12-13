@@ -6,9 +6,14 @@ import { DashboardAdventClient } from "../infrastructure/http/dashboard/Dashboar
 import { DashboardWeeklyClient } from "../infrastructure/http/dashboard/DashboardWeeklyClient";
 import { DashboardHallOfFameClient } from "../infrastructure/http/dashboard/DashboardHallOfFameClient";
 import { DashboardFactionsClient } from "../infrastructure/http/dashboard/DashboardFactionsClient";
+import { DashboardSpiceClient } from "../infrastructure/http/dashboard/DashboardSpiceClient";
 import { DashboardServerConfigClient } from "../infrastructure/http/dashboard/DashboardServerConfigClient";
+import { DashboardAchievementsClient } from "../infrastructure/http/dashboard/DashboardAchievementsClient";
 import { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient";
+import { DashboardBankClient } from "../infrastructure/http/dashboard/DashboardBankClient";
+import { DashboardBountyClient } from "../infrastructure/http/dashboard/DashboardBountyClient";
 import { DashboardBasesClient } from "../infrastructure/http/dashboard/DashboardBasesClient";
+import { DashboardMarketHistoryClient } from "../infrastructure/http/dashboard/DashboardMarketHistoryClient";
 import { DashboardHeartbeatClient } from "../infrastructure/http/dashboard/DashboardHeartbeatClient";
 import { DashboardStatsClient } from "../infrastructure/http/dashboard/DashboardStatsClient";
 import { DashboardStaffRolesClient } from "../infrastructure/http/dashboard/DashboardStaffRolesClient";
@@ -73,6 +78,9 @@ import { checkStaffRoleMapping } from "../modules/system/staffRoleMapping";
 import { isPrimaryShard } from "../shared/process/shardIdentity";
 import { DashboardStatsFeed } from "../modules/system/DashboardStatsFeed";
 import { ModerationFeed } from "../modules/moderation/feed/ModerationFeed";
+import { PlayerReportRepository } from "../infrastructure/database/tickets/PlayerReportRepository";
+import { DashboardPlayerReportsClient } from "../infrastructure/http/dashboard/DashboardPlayerReportsClient";
+import { PlayerReportService } from "../modules/tickets/reports/PlayerReportService";
 import { DashboardModerationClient } from "../infrastructure/http/dashboard/DashboardModerationClient";
 import { MemberLanguages } from "../modules/community/language/MemberLanguages";
 import { MemberLanguageRepository } from "../infrastructure/database/members/MemberLanguageRepository";
@@ -254,6 +262,7 @@ function createBotApplication(config: BotConfig) {
       if (client.tickets) {
         await runMigrations(client.tickets.pool, MIGRATIONS, { info: (message) => storageLogger.info(message) });
         await client.tickets.initialize();
+        await client.playerReports?.initialize();
         storageLogger.debug("PostgreSQL ticket storage is ready.");
       }
       await client.voiceRooms?.initialize();
@@ -294,6 +303,8 @@ function createBotApplication(config: BotConfig) {
     heartbeat?.start();
     statsFeed?.start();
     client.moderationFeed?.start();
+    // Verdicts the dashboard missed are retried by one shard only.
+    if (isPrimaryShard()) client.playerReports?.start();
     // Once per start on shard 0: warn when a bot staff role gives no dashboard access (guides/staff-roles.md).
     if (config.dashboardUrl && config.dashboardApiToken && isPrimaryShard()) {
       const staffRoles = new DashboardStaffRolesClient(config.dashboardUrl, config.dashboardApiToken);
@@ -321,6 +332,7 @@ function createBotApplication(config: BotConfig) {
     runtimeMonitor.stop();
     heartbeat?.stop();
     statsFeed?.stop();
+    client.playerReports?.stop();
     if (client.moderationFeed) {
       client.moderationFeed.stop();
       await client.moderationFeed.flush().catch(() => undefined);
@@ -333,6 +345,9 @@ function createBotApplication(config: BotConfig) {
     if (client.playerActivityInterval) clearInterval(client.playerActivityInterval);
     if (client.statCountersInterval) clearInterval(client.statCountersInterval);
     if (client.stormCountdownInterval) clearInterval(client.stormCountdownInterval);
+    if (client.rebootAlertInterval) clearInterval(client.rebootAlertInterval);
+    if (client.spiceAlertInterval) clearInterval(client.spiceAlertInterval);
+    if (client.healthAlertInterval) clearInterval(client.healthAlertInterval);
     if (client.weeklyRecapInterval) clearInterval(client.weeklyRecapInterval);
     if (client.serverInfoRefreshInterval) clearInterval(client.serverInfoRefreshInterval);
 
@@ -464,9 +479,13 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.dashboardWeekly = config.dashboardUrl && config.dashboardApiToken ? new DashboardWeeklyClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardHallOfFame = config.dashboardUrl && config.dashboardApiToken ? new DashboardHallOfFameClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardFactions = config.dashboardUrl && config.dashboardApiToken ? new DashboardFactionsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardSpice = config.dashboardUrl && config.dashboardApiToken ? new DashboardSpiceClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardServerConfig = config.dashboardUrl && config.dashboardApiToken ? new DashboardServerConfigClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardEvents = config.dashboardUrl && config.dashboardApiToken ? new DashboardEventsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardBases = config.dashboardUrl && config.dashboardApiToken ? new DashboardBasesClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardMarketHistory = config.dashboardUrl && config.dashboardApiToken ? new DashboardMarketHistoryClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardBank = config.dashboardUrl && config.dashboardApiToken ? new DashboardBankClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardBounties = config.dashboardUrl && config.dashboardApiToken ? new DashboardBountyClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.panelStorage = client.tickets ? new PanelRepository(client.tickets.pool) : undefined;
   client.releaseAnnouncements = client.tickets ? new ReleaseAnnouncementRepository(client.tickets.pool) : undefined;
   client.honeypot = config.honeypot ? new HoneypotService(client, config.honeypot, client.tickets ? new HoneypotRepository(client.tickets.pool) : undefined) : undefined;
@@ -500,6 +519,13 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
       info: (message) => moderationLogger.info(message),
     })
     : undefined;
+  // Player reports ride on tickets; reviewed verdicts go to the dashboard's audit log when it is configured.
+  client.playerReports = client.tickets
+    ? new PlayerReportService(new PlayerReportRepository(client.tickets.pool), config.dashboardUrl && config.dashboardApiToken ? new DashboardPlayerReportsClient(config.dashboardUrl, config.dashboardApiToken) : null, {
+      warn: (message) => moderationLogger.warn(message),
+      info: (message) => moderationLogger.info(message),
+    })
+    : undefined;
   // Discord reminders from the dashboard (#29): guild operations, polls and community events.
   client.dashboardReminders = client.tickets && config.dashboardUrl && config.dashboardApiToken
     ? new DashboardReminderService(client, new DashboardReminderClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), {
@@ -508,7 +534,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     })
     : undefined;
   const levelingLogger = createLogger("LEVELING", config.logLevel);
-  client.leveling = config.levelingEnabled && client.tickets ? new LevelingService(client, new LevelRepository(client.tickets.backgroundPool), config.levelRoles, (message, error) => levelingLogger.error(message, error)) : undefined;
+  client.leveling = config.levelingEnabled && client.tickets ? new LevelingService(client, new LevelRepository(client.tickets.backgroundPool), config.levelRoles, (message, error) => levelingLogger.error(message, error), config.dashboardUrl && config.dashboardApiToken ? new DashboardAchievementsClient(config.dashboardUrl, config.dashboardApiToken) : undefined) : undefined;
   client.staffApplications = config.staffApplications && client.tickets ? new StaffApplicationService(client, new StaffApplicationRepository(client.tickets.pool), config.staffApplications) : undefined;
   const suggestionLogger = createLogger("SUGGESTIONS", config.logLevel);
   const suggestionLog = {

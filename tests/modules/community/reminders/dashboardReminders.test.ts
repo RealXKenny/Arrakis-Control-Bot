@@ -2,7 +2,7 @@ import type { Client } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 import { parseReminderFeed, type DashboardReminder } from "../../../../src/infrastructure/http/dashboard/DashboardReminderClient";
 import { MemberLanguages } from "../../../../src/modules/community/language/MemberLanguages";
-import { DashboardReminderService, eventReminderComponents, formatDashboardReminder, formatMarketAlert, formatUpkeepAlert } from "../../../../src/modules/community/reminders/DashboardReminderService";
+import { DashboardReminderService, eventReminderComponents, formatBountyNotice, formatDashboardReminder, formatEventPayout, formatMarketAlert, formatUpkeepAlert } from "../../../../src/modules/community/reminders/DashboardReminderService";
 
 const origin = "https://dash.example";
 const member = "123456789012345678";
@@ -85,6 +85,17 @@ describe("low-upkeep DMs", () => {
     expect(german).toContain("Das Wasser steht bei 8 %.");
     expect(german).toContain("Upkeep-Seite");
   });
+
+  it("carries a Turn off button, labelled in the member's language", async () => {
+    const [alert] = parseReminderFeed({ ok: true, apiVersion: "1", items: [upkeepItem({})] }, origin);
+    const { client, dm } = fakeClient();
+    (client as unknown as { memberLanguages: unknown }).memberLanguages = new MemberLanguages(null);
+    (client as unknown as { memberLanguages: MemberLanguages }).memberLanguages.remember(member, "de");
+    await new DashboardReminderService(client, { fetchDue: () => Promise.resolve([alert]) }, storage(), { warn: vi.fn(), error: vi.fn() }).run();
+    const rows = dm.mock.calls[0][0].components.map((row: { toJSON?: () => unknown }) => (row.toJSON ? row.toJSON() : row));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].components[0]).toMatchObject({ custom_id: "upkeep-alerts:off", label: "Unterhalts-DMs ausschalten" });
+  });
 });
 
 const marketItem = (market: Record<string, unknown>, overrides: Record<string, unknown> = {}) => ({
@@ -129,6 +140,88 @@ describe("market price alert DMs", () => {
     expect(german).toContain("ist auf deinen Alarmpreis gefallen");
     expect(german).toContain("Niedrigster Angebotspreis: 9,000 Solari");
     expect(formatMarketAlert(high, "fr")).toContain("Spice Melange (Qualité 3) est monté à votre prix d'alerte");
+  });
+});
+
+describe("attendance reward DMs", () => {
+  const payoutItem = (payout: Record<string, unknown>, overrides: Record<string, unknown> = {}) => ({
+    id: "event-payout:race-night:123456789012345678",
+    kind: "event-payout",
+    delivery: { mode: "dm", channelId: null },
+    recipients: [member],
+    title: "Attendance reward: Race night",
+    text: "25,000 Solaris were paid into your player bank for attending Race night.",
+    url: `${origin}/bank`,
+    eventId: "race-night",
+    payout: { event: "Race night", amount: "25000", ...payout },
+    ...overrides,
+  });
+
+  it("keeps only well-formed rewards sent to one member by DM", () => {
+    const parsed = parseReminderFeed({
+      ok: true,
+      apiVersion: "1",
+      items: [
+        payoutItem({}),
+        payoutItem({ amount: "0" }, { id: "zero" }),
+        payoutItem({ amount: "-5" }, { id: "negative" }),
+        payoutItem({ event: "" }, { id: "no-title" }),
+        payoutItem({}, { id: "channel", delivery: { mode: "channel", channelId: "800000000000000001" } }),
+        payoutItem({}, { id: "many", recipients: [member, "223456789012345678"] }),
+        { ...payoutItem({}, { id: "missing" }), payout: undefined },
+      ],
+    }, origin);
+    expect(parsed.map((entry) => entry.id)).toEqual(["event-payout:race-night:123456789012345678"]);
+    expect(parsed[0]).toMatchObject({ eventId: "race-night", payout: { event: "Race night", amount: "25000" } });
+  });
+
+  it("writes the DM from its values, in the member's language", () => {
+    const [reward] = parseReminderFeed({ ok: true, apiVersion: "1", items: [payoutItem({ event: "Race *night*" })] }, origin);
+    const english = formatEventPayout(reward!);
+    expect(english).toContain("**Attendance reward for Race \\*night\\***");
+    expect(english).toContain("25,000 Solaris were paid into your player bank.");
+    expect(english).toContain(`${origin}/bank`);
+    expect(formatEventPayout(reward!, "de")).toContain("25,000 Solaris wurden in deine Spielerbank gezahlt.");
+    expect(formatEventPayout(reward!, "fr")).toContain("Récompense de participation pour Race \\*night\\*");
+  });
+});
+
+describe("bounty DMs", () => {
+  const bountyItem = (bounty: Record<string, unknown>, overrides: Record<string, unknown> = {}) => ({
+    id: "bounty:bt_0123456789abcdef0123456789abcdef:claimed",
+    kind: "bounty",
+    delivery: { mode: "dm", channelId: null },
+    recipients: [member],
+    title: "Your bounty on Feyd was collected",
+    text: "Feyd was killed.",
+    url: `${origin}/pvp?tab=bounties`,
+    bounty: { event: "claimed", target: "Feyd", amount: "10000", ...bounty },
+    ...overrides,
+  });
+
+  it("keeps only well-formed notices sent to one member by DM", () => {
+    const parsed = parseReminderFeed({
+      ok: true,
+      apiVersion: "1",
+      items: [
+        bountyItem({}),
+        bountyItem({ event: "paid" }, { id: "event" }),
+        bountyItem({ amount: "0" }, { id: "zero" }),
+        bountyItem({ target: "" }, { id: "no-target" }),
+        bountyItem({}, { id: "many", recipients: [member, "223456789012345678"] }),
+      ],
+    }, origin);
+    expect(parsed.map((entry) => entry.id)).toEqual(["bounty:bt_0123456789abcdef0123456789abcdef:claimed"]);
+    expect(parsed[0]).toMatchObject({ bounty: { event: "claimed", target: "Feyd", amount: "10000" } });
+  });
+
+  it("writes the DM from its values, in the member's language", () => {
+    const [claimed] = parseReminderFeed({ ok: true, apiVersion: "1", items: [bountyItem({ target: "Feyd*" })] }, origin);
+    expect(formatBountyNotice(claimed!)).toContain("**Your bounty on Feyd\\* was collected**");
+    expect(formatBountyNotice(claimed!)).toContain("The 10,000 Solaris you put up were paid to the hunter.");
+    const [expired] = parseReminderFeed({ ok: true, apiVersion: "1", items: [bountyItem({ event: "expired" })] }, origin);
+    expect(formatBountyNotice(expired!, "de")).toContain("Niemand hat es eingelöst, daher gingen die 10,000 Solaris zurück in deine Spielerbank.");
+    expect(formatBountyNotice(expired!, "fr")).toContain("Votre prime sur Feyd a expiré");
   });
 });
 

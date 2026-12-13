@@ -9,7 +9,7 @@ These files are the shared examples for the dashboard's bot API (`/api/v1/bot/*`
 
 One file per route, named after it. Each file has the route's `method` and `path`, and named `examples`. An example has the `query` (GET) or JSON `request` body (POST) the bot sends, the HTTP `status`, and the JSON `response` the dashboard answers. Refusals leave out `requestId`, which the dashboard's API wrapper sets fresh on every refused request. Every ID, name and URL is synthetic (`https://dashboard.example.com`).
 
-`/api/v1/bot/world` has no example because the bot does not call it.
+`/api/v1/bot/world` has no example because the bot does not call it; the bot reads spice fields from `/api/v1/bot/spice` instead.
 
 ## Changing the contract
 
@@ -18,3 +18,5 @@ One file per route, named after it. Each file has the route's `method` and `path
 3. Ship a dashboard that still answers older bots, or a bot that still reads older dashboards, as both apps already do for each new route (an older dashboard answers 404).
 
 To compare the two copies, run either repository's contract test with the other checkout's path set: `ARRAKIS_BOT_DIR=../Arrakis-Control-Bot npm test -- tests/api/bot-api-contract.test.ts` in the dashboard, or `ARRAKIS_DASHBOARD_DIR=../Arrakis-Control-Dashboard npm test -- tests/infrastructure/http/dashboard/botApiContract.test.ts` in the bot. Without the variable the comparison is skipped.
+
+The Updater Sync workflow in both repositories also compares the two copies every day, on pushes to `main` that change them and on pull requests that touch them (`npm run updater:sync:check`, or `npm run updater:sync:check -- <other-checkout>` locally). A pull request passes while an open pull request in the other repository carries the identical copy, so change both together.

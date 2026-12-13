@@ -1,22 +1,29 @@
 import type { Client, Message, MessageCreateOptions } from "discord.js";
 
 import { createLogger } from "../../../client/logger";
-import type { DashboardWeeklyClient, WeeklyBoard } from "../../../infrastructure/http/dashboard/DashboardWeeklyClient";
+import type { DashboardWeeklyClient, GuildWarsBoard, WeeklyBoard } from "../../../infrastructure/http/dashboard/DashboardWeeklyClient";
 import { withTranslateButton } from "../../../shared/discord/translateButton";
 import { isPrimaryShard } from "../../../shared/process/shardIdentity";
-import { formatWinnerLine } from "./weeklyLeaderboard";
+import { formatGuildWinnerLine, formatWinnerLine } from "./weeklyLeaderboard";
 
 /**
- * Weekly race results post (`WEEKLY_RECAP_CHANNEL_ID`): when the dashboard closes a week of the Solaris race or the
- * dungeon runs race, the bot posts that week's winners and prizes once in the channel, so the whole server sees who won.
+ * Weekly race results post (`WEEKLY_RECAP_CHANNEL_ID`): when the dashboard closes a week of the Solaris, dungeon runs,
+ * PvP kills or playtime race, or of the guild wars scoreboard, the bot posts that week's winners (and prizes) once in the
+ * channel, so the whole server sees who won.
  * The channel's recent history is the record of what was posted, so a restart never posts the same week twice. A week
  * with no winners is not posted. `WEEKLY_RECAP_ROLE_ID` optionally pings a role with each post.
  */
 const REFRESH_MS = 15 * 60_000;
 const HISTORY_LIMIT = 50;
-const KINDS = ["solaris", "dungeons"] as const;
+const KINDS = ["solaris", "dungeons", "pvp", "playtime"] as const;
 type RaceKind = (typeof KINDS)[number];
-const TITLES: Record<RaceKind, string> = { solaris: "## 🏆 Weekly Solaris race results", dungeons: "## 🏆 Weekly dungeon runs race results" };
+const TITLES: Record<RaceKind, string> = {
+  solaris: "## 🏆 Weekly Solaris race results",
+  dungeons: "## 🏆 Weekly dungeon runs race results",
+  pvp: "## 🏆 Weekly PvP race results",
+  playtime: "## 🏆 Weekly playtime race results",
+};
+const MARKERS: Record<RaceKind, string> = { solaris: "Solaris race", dungeons: "Dungeon runs race", pvp: "PvP race", playtime: "Playtime race" };
 const logger = createLogger("PLAYERS");
 
 interface WeeklyRecapConfig { channelId: string; roleId: string | null }
@@ -31,7 +38,26 @@ function readWeeklyRecapConfig(env: NodeJS.ProcessEnv = process.env): WeeklyReca
 }
 
 /** The marker that identifies a posted recap: board and week, on the post's last line. */
-const recapMarker = (kind: RaceKind, weekId: string): string => `-# ${kind === "solaris" ? "Solaris race" : "Dungeon runs race"} · week of ${weekId}`;
+const recapMarker = (kind: RaceKind, weekId: string): string => `-# ${MARKERS[kind]} · week of ${weekId}`;
+
+const GUILD_WARS_MARKER = "Guild wars";
+/** The marker that identifies a posted guild wars result. */
+const guildWarsMarker = (weekId: string): string => `-# ${GUILD_WARS_MARKER} · week of ${weekId}`;
+
+/** The guild wars results post for last week, or null when no guild got a kill. */
+function buildGuildWarsRecap(board: GuildWarsBoard | null, roleId: string | null = null): { content: string; weekId: string } | null {
+  const winners = board?.last?.winners.filter((winner) => winner.rank <= 3) ?? [];
+  if (!board?.last || !winners.length) return null;
+  const lines = [
+    ...(roleId ? [`<@&${roleId}>`] : []),
+    "## ⚔️ Weekly guild wars results",
+    ...winners.map(formatGuildWinnerLine),
+    "",
+    "Congratulations to the winning guilds! A new week has started: see the guild standings with `/leaderboard pvp`.",
+    guildWarsMarker(board.last.weekId),
+  ];
+  return { content: lines.join("\n"), weekId: board.last.weekId };
+}
 
 /** The recap post for last week's results on one board, or null when that week had no winners. */
 function buildWeeklyRecap(board: WeeklyBoard | null, kind: RaceKind, roleId: string | null = null): { content: string; weekId: string } | null {
@@ -43,6 +69,7 @@ function buildWeeklyRecap(board: WeeklyBoard | null, kind: RaceKind, roleId: str
     ...winners.map((winner) => formatWinnerLine(winner, kind, false)),
     "",
     "Congratulations to the winners! A new week has started: see the standings with `/leaderboard`.",
+    ...(kind === "pvp" || kind === "playtime" ? ["Winners: collect your prize into your player bank on the dashboard's leaderboard page."] : []),
     recapMarker(kind, board.last.weekId),
   ];
   return { content: lines.join("\n"), weekId: board.last.weekId };
@@ -56,12 +83,17 @@ interface RecapChannel {
 /** Posts each board's newest closed week once. Returns how many posts were sent. */
 async function postWeeklyRecaps(botId: string, channel: RecapChannel, weekly: Pick<DashboardWeeklyClient, "getWeekly">, roleId: string | null = null): Promise<number> {
   const snapshot = await weekly.getWeekly();
-  const recaps = KINDS.map((kind) => ({ kind, recap: buildWeeklyRecap(snapshot[kind], kind, roleId) })).filter((entry) => entry.recap);
-  if (!recaps.length) return 0;
+  const recaps = KINDS.map((kind) => {
+    const recap = buildWeeklyRecap(snapshot[kind], kind, roleId);
+    return { recap, marker: recap ? recapMarker(kind, recap.weekId) : "" };
+  });
+  const guildWars = buildGuildWarsRecap(snapshot.guildWars ?? null, roleId);
+  recaps.push({ recap: guildWars, marker: guildWars ? guildWarsMarker(guildWars.weekId) : "" });
+  if (!recaps.some((entry) => entry.recap)) return 0;
   const history = [...(await channel.messages.fetch({ limit: HISTORY_LIMIT })).values()].filter((message) => message.author.id === botId);
   let sent = 0;
-  for (const { kind, recap } of recaps) {
-    if (!recap || history.some((message) => message.content.includes(recapMarker(kind, recap.weekId)))) continue;
+  for (const { recap, marker } of recaps) {
+    if (!recap || history.some((message) => message.content.includes(marker))) continue;
     await channel.send(withTranslateButton<MessageCreateOptions>({ content: recap.content, allowedMentions: { parse: [], roles: roleId ? [roleId] : [] } }));
     sent++;
   }
@@ -100,4 +132,4 @@ function startWeeklyRecaps(client: Client): NodeJS.Timeout | undefined {
   return timer;
 }
 
-export { buildWeeklyRecap, postWeeklyRecaps, readWeeklyRecapConfig, recapMarker, startWeeklyRecaps };
+export { buildGuildWarsRecap, buildWeeklyRecap, guildWarsMarker, postWeeklyRecaps, readWeeklyRecapConfig, recapMarker, startWeeklyRecaps };

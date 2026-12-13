@@ -1,5 +1,6 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, type Client } from "discord.js";
 import { rsvpButtonId } from "../events/eventRsvp";
+import { upkeepAlertComponents } from "../../players/bases/upkeepAlerts";
 import type { DashboardReminder } from "../../../infrastructure/http/dashboard/DashboardReminderClient";
 import { translate } from "../../../shared/i18n/botPhrases";
 import type { BotLanguage } from "../../../shared/i18n/languages";
@@ -18,6 +19,8 @@ const ICONS: Record<DashboardReminder["kind"], string> = {
   "event-reminder": "🏁",
   "upkeep-low": "⚠️",
   "market-price": "📈",
+  "event-payout": "💰",
+  bounty: "🎯",
 };
 
 interface ReminderFeed { fetchDue(): Promise<DashboardReminder[]> }
@@ -69,6 +72,39 @@ export function formatMarketAlert(item: DashboardReminder, language: BotLanguage
     `-# ${translate(language, "Change or turn off price alerts on the dashboard's Market planner.")} ${item.url}`,
   ];
   return lines.join("\n").slice(0, 2000);
+}
+
+/**
+ * An attendance-reward DM: staff confirmed the member attended a community event and paid its reward into their
+ * player bank. The event title is staff text and is never translated.
+ */
+export function formatEventPayout(item: DashboardReminder, language: BotLanguage = "en"): string {
+  const payout = item.payout;
+  if (!payout) return formatDashboardReminder(item);
+  const event = payout.event.replace(/[*_`~|>\\]/g, "\\$&");
+  return [
+    `💰 **${translate(language, `Attendance reward for ${event}`)}**`,
+    translate(language, `${solari(payout.amount)} Solaris were paid into your player bank. Thanks for joining!`),
+    `-# ${translate(language, "See it on the dashboard's Bank page, or with /bank balance.")} ${item.url}`,
+  ].join("\n").slice(0, 2000);
+}
+
+/** A bounty DM to its poster: collected by a hunter, ran out, or taken down. The target's name is a character name, never translated. */
+export function formatBountyNotice(item: DashboardReminder, language: BotLanguage = "en"): string {
+  const bounty = item.bounty;
+  if (!bounty) return formatDashboardReminder(item);
+  const target = bounty.target.replace(/[*_`~|>\\]/g, "\\$&");
+  const amount = solari(bounty.amount);
+  const [title, body] = bounty.event === "claimed"
+    ? [`Your bounty on ${target} was collected`, `${target} was killed. The ${amount} Solaris you put up were paid to the hunter.`]
+    : bounty.event === "expired"
+      ? [`Your bounty on ${target} ran out`, `Nobody collected it, so the ${amount} Solaris went back into your player bank.`]
+      : [`Your bounty on ${target} was taken down`, `The ${amount} Solaris went back into your player bank.`];
+  return [
+    `🎯 **${translate(language, title)}**`,
+    translate(language, body),
+    `-# ${translate(language, "See the bounty board on the dashboard, or with /bounty board.")} ${item.url}`,
+  ].join("\n").slice(0, 2000);
 }
 
 /** An "I can't make it" button (and a link to the event) under a community event reminder DM; labels are localized with the DM. */
@@ -176,8 +212,12 @@ class DashboardReminderService {
           ? formatUpkeepAlert(item, language)
           : item.kind === "market-price"
             ? formatMarketAlert(item, language)
-            : formatDashboardReminder(item);
-        await user.send(localizeMessagePayload(language, { content, components: eventReminderComponents(item), allowedMentions: { parse: [] } }));
+            : item.kind === "event-payout"
+              ? formatEventPayout(item, language)
+              : item.kind === "bounty"
+                ? formatBountyNotice(item, language)
+                : formatDashboardReminder(item);
+        await user.send(localizeMessagePayload(language, { content, components: [...eventReminderComponents(item), ...upkeepAlertComponents(item)], allowedMentions: { parse: [] } }));
         delivered += 1;
       } catch {
         // Closed DMs are normal; the member can still check the dashboard.

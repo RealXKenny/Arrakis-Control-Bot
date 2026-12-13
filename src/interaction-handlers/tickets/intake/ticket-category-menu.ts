@@ -1,7 +1,8 @@
 import { InteractionHandler, InteractionHandlerTypes, container } from "@sapphire/framework";
 import { MessageFlags, type StringSelectMenuInteraction } from "discord.js";
 
-import { buildTicketModal, getTicketCategory } from "../../../modules/tickets/ticketCategories";
+import { buildPlayerReportModal } from "../../../modules/tickets/reports/playerReports";
+import { PLAYER_REPORT_CATEGORY, buildTicketModal, getTicketCategory } from "../../../modules/tickets/ticketCategories";
 import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
 import { PRE_ACKNOWLEDGEMENT_DEADLINE_MS, withDeadline } from "../../../shared/async/withDeadline";
 import { matchesCustomId } from "../../../support/interactions/componentCustomIds";
@@ -27,7 +28,7 @@ const handler = {
     }
 
     const category = getTicketCategory(interaction.values[0]);
-    await interaction.showModal(buildTicketModal(category.value));
+    await interaction.showModal(category.value === PLAYER_REPORT_CATEGORY ? buildPlayerReportModal() : buildTicketModal(category.value));
   },
 };
 

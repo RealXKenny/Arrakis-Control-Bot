@@ -131,12 +131,20 @@ describe("Sapphire interaction-handler store", () => {
         "suggestion-tool-button",
         "suggestion-feature-menu",
         "storm-alert-button",
+        "reboot-alert-button",
+        "spice-alert-button",
         "reminder-snooze-button",
         "translate-post-button",
         "translate-release-button",
         "event-rsvp-button",
+        "system-restore-button",
+        "system-restore-modal",
+        "player-report-combat-button",
+        "player-report-verdict-button",
+        "player-report-verdict-modal",
+        "upkeep-alerts-button",
       ]),
     );
-    expect(handlers).toHaveLength(47);
+    expect(handlers).toHaveLength(55);
   });
 });

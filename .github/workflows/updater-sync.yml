@@ -1,7 +1,8 @@
 name: Updater Sync
 
-# scripts/updater/ must stay byte-identical to the dashboard repository's scripts/deployment/updater/.
-# This fails when the two copies drift apart. A pull request that changes the updater passes while an open dashboard
+# scripts/updater/ must stay byte-identical to the dashboard repository's scripts/deployment/updater/, and the shared bot API
+# examples in tests/fixtures/bot-api/ to the dashboard's tests/fixtures/bot-api/.
+# This fails when either pair of copies drifts apart. A pull request that changes one passes while an open dashboard
 # pull request carries the same copy, so a coordinated change can be reviewed in both repositories before merging.
 # It stays outside the required PR gate so a change in the dashboard repository never blocks unrelated bot pull requests.
 on:
@@ -12,9 +13,11 @@ on:
       - main
     paths:
       - scripts/updater/**
+      - tests/fixtures/bot-api/**
   pull_request:
     paths:
       - scripts/updater/**
+      - tests/fixtures/bot-api/**
       - scripts/check-updater-sync.mjs
       - .github/workflows/updater-sync.yml
   workflow_dispatch:
@@ -38,7 +41,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - name: Compare the updater with the dashboard's copy
+      - name: Compare the updater and bot API examples with the dashboard's copies
         run: node scripts/check-updater-sync.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}

@@ -2,13 +2,15 @@
 /**
  * Checks that the shared updater (`scripts/updater/`) is byte-identical to the dashboard repository's
  * `scripts/deployment/updater/`. Both products install and update through the same supervisor, updater and Pterodactyl
- * sync, so a fix copied into one repository and not the other drifts unnoticed.
+ * sync, so a fix copied into one repository and not the other drifts unnoticed. It also checks that the shared bot API
+ * examples (`tests/fixtures/bot-api/`) are byte-identical in both repositories: each repository's contract test reads
+ * only its own copy, so a copy that drifts would let the dashboard and the bot each pass against a different contract.
  *
  *   npm run updater:sync:check                           # compare with the dashboard's main branch on GitHub
  *   npm run updater:sync:check -- <dashboard-worktree>   # compare with a local dashboard checkout instead
  *
- * Files are compared by their Git blob hash, so one GitHub request reads the dashboard's whole copy. When the copies
- * differ from the dashboard's main branch but an open dashboard pull request carries an identical copy, the check passes
+ * Files are compared by their Git blob hash, so one GitHub request reads each of the dashboard's copies. When a copy
+ * differs from the dashboard's main branch but an open dashboard pull request carries an identical copy, that copy passes
  * with a notice: the change is coordinated and waits for that pull request to merge. Set UPDATER_SYNC_REF to
  * compare with one dashboard branch, tag or commit only. Set GITHUB_TOKEN to raise GitHub's anonymous rate limit.
  * Keep this script in step with the dashboard's `scripts/maintenance/check-updater-sync.mjs`.
@@ -22,6 +24,14 @@ import { URL, fileURLToPath } from 'node:url';
 export const OTHER_REPOSITORY = 'RealXKenny/Arrakis-Control-Dashboard';
 export const OTHER_DIRECTORY = 'scripts/deployment/updater';
 export const LOCAL_DIRECTORY = 'scripts/updater';
+/**
+ * Every folder that must stay byte-identical in both repositories: its path here (`local`) and there (`other`).
+ * @type {readonly { name: string; local: string; other: string }[]}
+ */
+export const SHARED_COPIES = [
+  { name: 'updater', local: LOCAL_DIRECTORY, other: OTHER_DIRECTORY },
+  { name: 'bot API examples', local: 'tests/fixtures/bot-api', other: 'tests/fixtures/bot-api' },
+];
 const root = fileURLToPath(new URL('../', import.meta.url));
 const API = 'https://api.github.com';
 
@@ -126,57 +136,99 @@ export function compareCopies(local, other) {
 }
 
 /**
- * @param {{ local: Map<string, string>; ref?: string; fetchImpl?: typeof globalThis.fetch; token?: string }} options
+ * Compares one shared folder with the other repository's copy on GitHub (the updater unless told otherwise).
+ * @param {{ local: Map<string, string>; ref?: string; fetchImpl?: typeof globalThis.fetch; token?: string; localDirectory?: string; otherDirectory?: string }} options
  * @returns {Promise<{ ok: boolean; message: string }>}
  */
-export async function checkUpdaterSync({ local, ref, fetchImpl = globalThis.fetch, token = process.env.GITHUB_TOKEN }) {
+export async function checkUpdaterSync({
+  local,
+  ref,
+  fetchImpl = globalThis.fetch,
+  token = process.env.GITHUB_TOKEN,
+  localDirectory = LOCAL_DIRECTORY,
+  otherDirectory = OTHER_DIRECTORY,
+}) {
   const target = ref || 'main';
-  const result = compareCopies(local, await fetchRemoteCopy({ ref: target, fetchImpl, token }));
+  const remote = (at) => fetchRemoteCopy({ ref: at, directory: otherDirectory, fetchImpl, token });
+  const result = compareCopies(local, await remote(target));
   if (result.ok)
-    return { ok: true, message: `${LOCAL_DIRECTORY}/ matches ${OTHER_REPOSITORY} ${OTHER_DIRECTORY}/ on ${target}.` };
+    return { ok: true, message: `${localDirectory}/ matches ${OTHER_REPOSITORY} ${otherDirectory}/ on ${target}.` };
   if (!ref)
     for (const pull of await fetchOpenPullRequests({ fetchImpl, token })) {
-      const copy = await fetchRemoteCopy({ ref: pull.sha, fetchImpl, token }).catch(() => undefined);
+      const copy = await remote(pull.sha).catch(() => undefined);
       if (copy && compareCopies(local, copy).ok)
         return {
           ok: true,
-          message: `${LOCAL_DIRECTORY}/ differs from ${OTHER_REPOSITORY} main but matches its open pull request #${pull.number} (${pull.ref}). Merge both together.`,
+          message: `${localDirectory}/ differs from ${OTHER_REPOSITORY} main but matches its open pull request #${pull.number} (${pull.ref}). Merge both together.`,
         };
     }
   return {
     ok: false,
-    message: `${LOCAL_DIRECTORY}/ is not identical to ${OTHER_REPOSITORY} ${OTHER_DIRECTORY}/ on ${target}${ref ? '' : ' or any of its open pull requests'}:\n${result.differences.map((line) => ` - ${line}`).join('\n')}\nCopy the changed files to both repositories unchanged.`,
+    message: `${localDirectory}/ is not identical to ${OTHER_REPOSITORY} ${otherDirectory}/ on ${target}${ref ? '' : ' or any of its open pull requests'}:\n${result.differences.map((line) => ` - ${line}`).join('\n')}\nCopy the changed files to both repositories unchanged.`,
   };
 }
 
 /**
- * Compares with a local checkout of the other repository instead of GitHub.
+ * Compares one shared folder with a local checkout of the other repository instead of GitHub.
  * @param {Map<string, string>} local @param {string} worktree
+ * @param {{ localDirectory?: string; otherDirectory?: string }} [directories]
  */
-export function checkAgainstWorktree(local, worktree) {
-  const other = resolve(worktree, OTHER_DIRECTORY);
+export function checkAgainstWorktree(
+  local,
+  worktree,
+  { localDirectory = LOCAL_DIRECTORY, otherDirectory = OTHER_DIRECTORY } = {},
+) {
+  const other = resolve(worktree, otherDirectory);
   const outcome = compareCopies(local, readLocalCopy(other));
   return {
     ok: outcome.ok,
     message: outcome.ok
-      ? `${LOCAL_DIRECTORY}/ matches ${other}.`
-      : `${LOCAL_DIRECTORY}/ is not identical to ${other}:\n${outcome.differences.map((line) => ` - ${line}`).join('\n')}`,
+      ? `${localDirectory}/ matches ${other}.`
+      : `${localDirectory}/ is not identical to ${other}:\n${outcome.differences.map((line) => ` - ${line}`).join('\n')}`,
   };
+}
+
+/**
+ * Checks every shared folder, against a local checkout when `worktree` is set and GitHub otherwise. A folder that
+ * cannot be read here counts as empty, so it fails rather than being skipped.
+ * @param {{ root?: string; worktree?: string; ref?: string; fetchImpl?: typeof globalThis.fetch; token?: string; copies?: readonly { name: string; local: string; other: string }[] }} [options]
+ * @returns {Promise<{ ok: boolean; results: { name: string; ok: boolean; message: string }[] }>}
+ */
+export async function checkSharedCopies({
+  root: base = root,
+  worktree,
+  ref,
+  fetchImpl = globalThis.fetch,
+  token = process.env.GITHUB_TOKEN,
+  copies = SHARED_COPIES,
+} = {}) {
+  const results = [];
+  for (const { name, local: localDirectory, other: otherDirectory } of copies) {
+    /** @type {Map<string, string>} */
+    let local;
+    try {
+      local = readLocalCopy(resolve(base, localDirectory));
+    } catch {
+      local = new Map();
+    }
+    const directories = { localDirectory, otherDirectory };
+    const result = worktree
+      ? checkAgainstWorktree(local, worktree, directories)
+      : await checkUpdaterSync({ local, ref, fetchImpl, token, ...directories });
+    results.push({ name, ...result });
+  }
+  return { ok: results.every((result) => result.ok), results };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   try {
-    const local = readLocalCopy(resolve(root, LOCAL_DIRECTORY));
-    const result = process.argv[2]
-      ? checkAgainstWorktree(local, process.argv[2])
-      : await checkUpdaterSync({ local, ref: process.env.UPDATER_SYNC_REF });
-    if (result.ok) globalThis.console.log(result.message);
-    else {
-      globalThis.console.error(`Updater sync check failed: ${result.message}`);
-      process.exitCode = 1;
-    }
+    const { ok, results } = await checkSharedCopies({ worktree: process.argv[2], ref: process.env.UPDATER_SYNC_REF });
+    for (const result of results)
+      if (result.ok) globalThis.console.log(`${result.name}: ${result.message}`);
+      else globalThis.console.error(`Sync check failed for the ${result.name}: ${result.message}`);
+    if (!ok) process.exitCode = 1;
   } catch (error) {
-    globalThis.console.error(`Updater sync check could not run: ${error instanceof Error ? error.message : String(error)}`);
+    globalThis.console.error(`Sync check could not run: ${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;
   }
 }

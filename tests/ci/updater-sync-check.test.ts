@@ -6,7 +6,9 @@ import {
   LOCAL_DIRECTORY,
   OTHER_DIRECTORY,
   OTHER_REPOSITORY,
+  SHARED_COPIES,
   checkAgainstWorktree,
+  checkSharedCopies,
   checkUpdaterSync,
   compareCopies,
   fetchRemoteCopy,
@@ -23,7 +25,11 @@ afterEach(() => {
 const copy = (entries: Record<string, string>) => new Map(Object.entries(entries));
 
 /** A fake GitHub API answering the updater listing per ref and the open pull request list. */
-function github(listings: Record<string, Record<string, string>>, pulls: { number: number; sha: string }[] = []) {
+function github(
+  listings: Record<string, Record<string, string>>,
+  pulls: { number: number; sha: string }[] = [],
+  directory: string = OTHER_DIRECTORY,
+) {
   return vi.fn((input: string | URL | Request) => {
     const url = new URL(String(input));
     if (url.pathname === `/repos/${OTHER_REPOSITORY}/pulls`)
@@ -31,11 +37,11 @@ function github(listings: Record<string, Record<string, string>>, pulls: { numbe
         Response.json(pulls.map((pull) => ({ ...pull, head: { sha: pull.sha, ref: `release/${pull.number}` } }))),
       );
     const listing = listings[url.searchParams.get('ref') ?? ''];
-    if (!listing || url.pathname !== `/repos/${OTHER_REPOSITORY}/contents/${OTHER_DIRECTORY}`)
+    if (!listing || url.pathname !== `/repos/${OTHER_REPOSITORY}/contents/${directory}`)
       return Promise.resolve(new Response('', { status: 404 }));
     return Promise.resolve(
       Response.json(
-        Object.entries(listing).map(([name, sha]) => ({ type: 'file', name, path: `${OTHER_DIRECTORY}/${name}`, sha })),
+        Object.entries(listing).map(([name, sha]) => ({ type: 'file', name, path: `${directory}/${name}`, sha })),
       ),
     );
   });
@@ -137,7 +143,73 @@ describe('updater sync check', () => {
     expect(changed.message).toContain('updater.mjs differs');
   });
 
+  it('also covers the shared bot API examples', () => {
+    expect(SHARED_COPIES).toContainEqual({
+      name: 'bot API examples',
+      local: 'tests/fixtures/bot-api',
+      other: 'tests/fixtures/bot-api',
+    });
+    expect(SHARED_COPIES).toContainEqual({ name: 'updater', local: LOCAL_DIRECTORY, other: OTHER_DIRECTORY });
+  });
+
+  it("compares the bot API examples with the dashboard's copy on GitHub", async () => {
+    const directory = 'tests/fixtures/bot-api';
+    const fetchImpl = github(
+      { main: { 'stats.json': 'old' }, 'sha-9': { 'stats.json': 'new' } },
+      [{ number: 9, sha: 'sha-9' }],
+      directory,
+    );
+    const options = { fetchImpl: fetchImpl as typeof fetch, localDirectory: directory, otherDirectory: directory };
+    const matching = await checkUpdaterSync({ local: copy({ 'stats.json': 'old' }), ...options });
+    expect(matching).toEqual({ ok: true, message: `${directory}/ matches ${OTHER_REPOSITORY} ${directory}/ on main.` });
+    const waiting = await checkUpdaterSync({ local: copy({ 'stats.json': 'new' }), ...options });
+    expect(waiting.message).toContain('open pull request #9');
+    const drifted = await checkUpdaterSync({ local: copy({ 'stats.json': 'mine' }), ...options });
+    expect(drifted.ok).toBe(false);
+    expect(drifted.message).toContain(`${directory}/ is not identical`);
+    expect(drifted.message).toContain('stats.json differs');
+  });
+
+  it('checks every shared folder against a local dashboard checkout', async () => {
+    const base = mkdtempSync(join(tmpdir(), 'arrakis-here-'));
+    const worktree = mkdtempSync(join(tmpdir(), 'arrakis-dashboard-'));
+    directories.push(base, worktree);
+    const copies = [
+      { name: 'updater', local: 'here/updater', other: 'there/updater' },
+      { name: 'bot API examples', local: 'fixtures', other: 'fixtures' },
+    ];
+    const write = (root: string, path: string, text: string) => {
+      mkdirSync(join(root, path, '..'), { recursive: true });
+      writeFileSync(join(root, path), text);
+    };
+    write(base, 'here/updater/updater.mjs', 'same\n');
+    write(worktree, 'there/updater/updater.mjs', 'same\n');
+    write(base, 'fixtures/stats.json', '{}\n');
+    write(worktree, 'fixtures/stats.json', '{}\n');
+    await expect(checkSharedCopies({ root: base, worktree, copies })).resolves.toMatchObject({ ok: true });
+
+    write(worktree, 'fixtures/stats.json', '{ "changed": true }\n');
+    const drifted = await checkSharedCopies({ root: base, worktree, copies });
+    expect(drifted.ok).toBe(false);
+    expect(drifted.results.map(({ name, ok }: { name: string; ok: boolean }) => [name, ok])).toEqual([
+      ['updater', true],
+      ['bot API examples', false],
+    ]);
+    expect(drifted.results[1]?.message).toContain('stats.json differs');
+
+    const missing = await checkSharedCopies({
+      root: base,
+      worktree,
+      copies: [{ name: 'gone', local: 'nowhere', other: 'fixtures' }],
+    });
+    expect(missing.ok).toBe(false);
+  });
+
   it('keeps the committed updater non-empty', () => {
     expect(readLocalCopy(LOCAL_DIRECTORY).size).toBeGreaterThan(0);
+  });
+
+  it('keeps the committed bot API examples non-empty', () => {
+    expect(readLocalCopy('tests/fixtures/bot-api').size).toBeGreaterThan(0);
   });
 });

@@ -4,18 +4,24 @@ import { AuditLogEvent } from "discord.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { answering, BOT_API_FIXTURES, omit, botApiContract, botApiContractFiles, botApiExample } from "../../../helpers/botApiContract";
+import { BankRefusedError, BankUnavailableError, DashboardBankClient } from "../../../../src/infrastructure/http/dashboard/DashboardBankClient";
+import { AchievementRewardsRefusedError, DashboardAchievementsClient } from "../../../../src/infrastructure/http/dashboard/DashboardAchievementsClient";
 import { DashboardBasesClient } from "../../../../src/infrastructure/http/dashboard/DashboardBasesClient";
-import { DashboardEventsClient, EventRsvpUnavailableError } from "../../../../src/infrastructure/http/dashboard/DashboardEventsClient";
+import { BountyRefusedError, BountyUnavailableError, DashboardBountyClient } from "../../../../src/infrastructure/http/dashboard/DashboardBountyClient";
+import { DashboardMarketHistoryClient } from "../../../../src/infrastructure/http/dashboard/DashboardMarketHistoryClient";
+import { DashboardEventsClient, EventAttendanceRefusedError, EventRsvpUnavailableError } from "../../../../src/infrastructure/http/dashboard/DashboardEventsClient";
 import { DashboardFactionsClient } from "../../../../src/infrastructure/http/dashboard/DashboardFactionsClient";
 import { DashboardHallOfFameClient } from "../../../../src/infrastructure/http/dashboard/DashboardHallOfFameClient";
 import { buildHeartbeat, DashboardHeartbeatClient } from "../../../../src/infrastructure/http/dashboard/DashboardHeartbeatClient";
 import { DashboardModerationClient, type ModerationEvent } from "../../../../src/infrastructure/http/dashboard/DashboardModerationClient";
 import { DashboardReminderClient } from "../../../../src/infrastructure/http/dashboard/DashboardReminderClient";
+import { DashboardSpiceClient } from "../../../../src/infrastructure/http/dashboard/DashboardSpiceClient";
 import { DashboardServerConfigClient } from "../../../../src/infrastructure/http/dashboard/DashboardServerConfigClient";
 import { DashboardStaffRolesClient } from "../../../../src/infrastructure/http/dashboard/DashboardStaffRolesClient";
 import { DashboardStatsClient, type BotStats } from "../../../../src/infrastructure/http/dashboard/DashboardStatsClient";
 import { DashboardWeeklyClient } from "../../../../src/infrastructure/http/dashboard/DashboardWeeklyClient";
 import { moderationEvent } from "../../../../src/modules/moderation/feed/ModerationFeed";
+import { DashboardPlayerReportsClient, PlayerReportsUnsupportedError, playerReportPayload, type PlayerReportVerdictPayload } from "../../../../src/infrastructure/http/dashboard/DashboardPlayerReportsClient";
 import type { BotStatsSections } from "../../../../src/infrastructure/database/stats/BotStatsRepository";
 import { DashboardStatsFeed } from "../../../../src/modules/system/DashboardStatsFeed";
 
@@ -94,6 +100,159 @@ describe("GET /api/v1/bot/bases", () => {
   });
 });
 
+describe("POST /api/v1/bot/upkeep-alerts", () => {
+  type Sent = { userId: string; guildId: string; username: string; roles: string[]; action: "on" | "off" };
+  const member = (sent: Sent) => ({ userId: sent.userId, guildId: sent.guildId, username: sent.username, roleIds: sent.roles });
+
+  it("sends the example requests and reads the member's setting", async () => {
+    for (const [name, expected] of [["on", true], ["off", false]] as const) {
+      const example = botApiExample("upkeep-alerts.json", name);
+      const sent = example.request as Sent;
+      const { fetcher, calls } = answering(example);
+      const result = await new DashboardBasesClient(ORIGIN, "token", fetcher).upkeepAlerts(member(sent), sent.action);
+      expect(calls[0]!.init.method).toBe("POST");
+      expect(calls[0]!.url.pathname).toBe(botApiContract("upkeep-alerts.json").path);
+      expect(sentBody(calls[0]!.init)).toEqual(example.request);
+      expect(result).toEqual({ status: "ok", enabled: expected, url: example.response.url });
+    }
+  });
+
+  it("reads an unlinked member, and an older dashboard as unavailable", async () => {
+    const example = botApiExample("upkeep-alerts.json", "unlinked");
+    const sent = example.request as Sent;
+    const { fetcher } = answering(example);
+    expect(await new DashboardBasesClient(ORIGIN, "token", fetcher).upkeepAlerts(member(sent), sent.action)).toEqual({ status: "unlinked" });
+    const older = (() => Promise.resolve(new Response("<html>Not found</html>", { status: 404 }))) as typeof fetch;
+    expect(await new DashboardBasesClient(ORIGIN, "token", older).upkeepAlerts(member(sent), "on")).toEqual({ status: "unavailable" });
+  });
+});
+
+describe("GET /api/v1/bot/market-history", () => {
+  const request = (query: Record<string, string>) => ({ userId: query.userId!, search: query.q!, grade: query.grade === undefined ? null : Number(query.grade) });
+
+  it("sends the example queries and reads the item, other matches, every hour and the summary", async () => {
+    for (const name of ["ok", "grade"]) {
+      const example = botApiExample("market-history.json", name);
+      const { fetcher, calls } = answering(example);
+      const result = await new DashboardMarketHistoryClient(ORIGIN, "token", fetcher).getHistory(request(example.query!));
+      expect(Object.fromEntries(calls[0]!.url.searchParams)).toEqual(example.query);
+      expect(calls[0]!.url.pathname).toBe(botApiContract("market-history.json").path);
+      const hours = example.response.hours as Array<{ at: string; lowest: string }>;
+      expect(result).toEqual({
+        status: "ok",
+        item: example.response.item,
+        others: example.response.others,
+        hours: hours.map((hour) => ({ at: at(hour.at), lowest: hour.lowest })),
+        summary: example.response.summary,
+        url: example.response.url,
+      });
+    }
+  });
+
+  it("reads a search with no match, an unavailable market and a refused lookup", async () => {
+    for (const name of ["not-found", "unavailable", "limited"] as const) {
+      const example = botApiExample("market-history.json", name);
+      const { fetcher } = answering(example);
+      expect(await new DashboardMarketHistoryClient(ORIGIN, "token", fetcher).getHistory(request(example.query!))).toEqual({ status: name });
+    }
+  });
+});
+
+describe("POST /api/v1/bot/bank", () => {
+  type Sent = { userId: string; guildId: string; username: string; roles: string[] };
+  const member = (sent: Sent) => ({ userId: sent.userId, guildId: sent.guildId, username: sent.username, roleIds: sent.roles });
+
+  it("sends the example balance request and reads the whole bank", async () => {
+    const example = botApiExample("bank.json", "view");
+    const { fetcher, calls } = answering(example);
+    const result = await new DashboardBankClient(ORIGIN, "token", fetcher).view(member(example.request as Sent));
+    expect(calls[0]!.init.method).toBe("POST");
+    expect(calls[0]!.url.pathname).toBe(botApiContract("bank.json").path);
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    expect(result).toEqual({ bank: example.response.bank, url: example.response.url });
+  });
+
+  it("sends the example withdrawal and reads the transfer", async () => {
+    const example = botApiExample("bank.json", "withdrawn");
+    const sent = example.request as Sent & { lot: string; quantity: number; idempotencyKey: string };
+    const { fetcher, calls } = answering(example);
+    const result = await new DashboardBankClient(ORIGIN, "token", fetcher)
+      .withdraw(member(sent), { asset: "item", lot: sent.lot, quantity: sent.quantity, idempotencyKey: sent.idempotencyKey });
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    expect(result).toEqual({ transfer: example.response.transfer, url: example.response.url });
+  });
+
+  it("reads the bank's own refusal and tells an older dashboard apart", async () => {
+    const example = botApiExample("bank.json", "online");
+    const sent = example.request as Sent & { amount: string; idempotencyKey: string };
+    const { fetcher, calls } = answering(example);
+    const error = await new DashboardBankClient(ORIGIN, "token", fetcher)
+      .withdraw(member(sent), { asset: "solaris", amount: sent.amount, idempotencyKey: sent.idempotencyKey })
+      .catch((caught: unknown) => caught);
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    expect(error).toBeInstanceOf(BankRefusedError);
+    expect(error).toMatchObject({ code: example.response.code, reason: example.response.error });
+    const older = (() => Promise.resolve(new Response("<html>Not found</html>", { status: 404 }))) as typeof fetch;
+    const missing = await new DashboardBankClient(ORIGIN, "token", older).view(member(sent)).catch((caught: unknown) => caught);
+    expect(missing).toBeInstanceOf(BankUnavailableError);
+    expect((missing as BankUnavailableError).reason).toBe("unsupported");
+  });
+});
+
+describe("POST /api/v1/bot/bounties", () => {
+  type Sent = { userId: string; guildId: string; username: string; roles: string[] };
+  const member = (sent: Sent) => ({ userId: sent.userId, guildId: sent.guildId, username: sent.username, roleIds: sent.roles });
+  const client = (fetcher: typeof fetch) => new DashboardBountyClient(ORIGIN, "token", fetcher);
+
+  it("sends the example board request and reads the whole board", async () => {
+    const example = botApiExample("bounties.json", "view");
+    const { fetcher, calls } = answering(example);
+    const result = await client(fetcher).view(member(example.request as Sent));
+    expect(calls[0]!.init.method).toBe("POST");
+    expect(calls[0]!.url.pathname).toBe(botApiContract("bounties.json").path);
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    expect(result).toEqual({ board: omit(example.response, "ok", "apiVersion", "status", "url"), url: example.response.url });
+  });
+
+  it("sends the example target search, post, cancel and collect and reads every answer", async () => {
+    const targets = botApiExample("bounties.json", "targets");
+    let answer = answering(targets);
+    const sentTargets = targets.request as Sent & { query: string };
+    expect(await client(answer.fetcher).targets(member(sentTargets), sentTargets.query)).toEqual(targets.response.targets);
+    expect(sentBody(answer.calls[0]!.init)).toEqual(targets.request);
+
+    const posted = botApiExample("bounties.json", "posted");
+    const sentPost = posted.request as Sent & { targetName: string; amount: string; idempotencyKey: string };
+    answer = answering(posted);
+    expect(await client(answer.fetcher).post(member(sentPost), sentPost)).toEqual({ bounty: posted.response.bounty, url: posted.response.url });
+    expect(sentBody(answer.calls[0]!.init)).toEqual(posted.request);
+
+    const cancelled = botApiExample("bounties.json", "cancelled");
+    const sentCancel = cancelled.request as Sent & { id: string };
+    answer = answering(cancelled);
+    expect(await client(answer.fetcher).cancel(member(sentCancel), sentCancel.id)).toEqual({ bounty: cancelled.response.bounty, url: cancelled.response.url });
+    expect(sentBody(answer.calls[0]!.init)).toEqual(cancelled.request);
+
+    const collected = botApiExample("bounties.json", "collected");
+    answer = answering(collected);
+    expect(await client(answer.fetcher).collect(member(collected.request as Sent))).toEqual(omit(collected.response, "ok", "apiVersion", "status"));
+    expect(sentBody(answer.calls[0]!.init)).toEqual(collected.request);
+  });
+
+  it("reads the board's own refusal and tells an older dashboard apart", async () => {
+    const example = botApiExample("bounties.json", "refused");
+    const sent = example.request as Sent & { targetName: string; amount: string; idempotencyKey: string };
+    const { fetcher } = answering(example);
+    const error = await client(fetcher).post(member(sent), sent).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(BountyRefusedError);
+    expect(error).toMatchObject({ code: example.response.code, reason: example.response.error });
+    const older = (() => Promise.resolve(new Response("<html>Not found</html>", { status: 404 }))) as typeof fetch;
+    const missing = await client(older).view(member(sent)).catch((caught: unknown) => caught);
+    expect(missing).toBeInstanceOf(BountyUnavailableError);
+    expect((missing as BountyUnavailableError).reason).toBe("unsupported");
+  });
+});
+
 describe("POST /api/v1/bot/events/rsvp", () => {
   it("sends the example request and reads the whole answer", async () => {
     const example = botApiExample("event-rsvp.json", "joined");
@@ -116,6 +275,56 @@ describe("POST /api/v1/bot/events/rsvp", () => {
   });
 });
 
+describe("POST /api/v1/bot/events/attendance", () => {
+  it("sends the example roll call and reads the whole answer", async () => {
+    const example = botApiExample("event-attendance.json", "recorded");
+    const request = example.request as { eventId: string | null; staffUserId: string; present: string[] };
+    const { fetcher, calls } = answering(example);
+    const result = await new DashboardEventsClient(ORIGIN, "token", fetcher).recordAttendance(request);
+    expect(calls[0]!.url.pathname).toBe(botApiContract("event-attendance.json").path);
+    expect(calls[0]!.init.method).toBe("POST");
+    expect(sentBody(calls[0]!.init)).toEqual(request);
+    expect(result).toEqual(omit(example.response, "ok", "apiVersion"));
+  });
+
+  it.each([
+    ["not-staff", "not-staff"],
+    ["no-event", "no-event"],
+  ] as const)("turns the %s refusal into a reason", async (name, reason) => {
+    const example = botApiExample("event-attendance.json", name);
+    const request = example.request as { eventId: string | null; staffUserId: string; present: string[] };
+    const { fetcher, calls } = answering(example);
+    const error = await new DashboardEventsClient(ORIGIN, "token", fetcher).recordAttendance(request).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(EventAttendanceRefusedError);
+    expect((error as EventAttendanceRefusedError).reason).toBe(reason);
+    expect(sentBody(calls[0]!.init)).toEqual(request);
+  });
+});
+
+describe("POST /api/v1/bot/achievements", () => {
+  type Sent = { userId: string; guildId: string; unlocked: string[] };
+
+  it("sends the example report and reads the whole answer", async () => {
+    const example = botApiExample("achievements.json", "paid");
+    const { fetcher, calls } = answering(example);
+    const result = await new DashboardAchievementsClient(ORIGIN, "token", fetcher).report(example.request as Sent);
+    expect(calls[0]!.url.pathname).toBe(botApiContract("achievements.json").path);
+    expect(calls[0]!.init.method).toBe("POST");
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    expect(result).toEqual(omit(example.response, "ok", "apiVersion"));
+  });
+
+  it("turns a restricted member and an older dashboard into reasons", async () => {
+    const example = botApiExample("achievements.json", "restricted");
+    const { fetcher } = answering(example);
+    const error = await new DashboardAchievementsClient(ORIGIN, "token", fetcher).report(example.request as Sent).catch((caught: unknown) => caught);
+    expect((error as AchievementRewardsRefusedError).reason).toBe("restricted");
+    const older = (() => Promise.resolve(new Response("<html>Not found</html>", { status: 404 }))) as typeof fetch;
+    const missing = await new DashboardAchievementsClient(ORIGIN, "token", older).report(example.request as Sent).catch((caught: unknown) => caught);
+    expect((missing as AchievementRewardsRefusedError).reason).toBe("unsupported");
+  });
+});
+
 describe("GET feeds", () => {
   it("factions", async () => {
     const example = botApiExample("factions.json", "ok");
@@ -124,6 +333,18 @@ describe("GET feeds", () => {
       ...omit(example.response, "ok", "apiVersion"),
       fetchedAt: at(example.response.fetchedAt),
     });
+  });
+
+  it("spice", async () => {
+    for (const name of ["ok", "none"]) {
+      const example = botApiExample("spice.json", name);
+      const { fetcher } = answering(example);
+      const spice = example.response.spice as { fields: unknown[] } | null;
+      expect(await new DashboardSpiceClient(ORIGIN, "token", () => NOW, fetcher).getSpice()).toEqual({
+        observedAt: at(example.response.observedAt),
+        fields: spice ? spice.fields : [],
+      });
+    }
   });
 
   it("hall-of-fame", async () => {
@@ -165,7 +386,7 @@ describe("GET feeds", () => {
     expect(await new DashboardStaffRolesClient(ORIGIN, "token", answering(example).fetcher).getStaffRoles()).toEqual(example.response.tiers);
   });
 
-  it("weekly-leaderboards, both races", async () => {
+  it("weekly-leaderboards, every race", async () => {
     const example = botApiExample("weekly-leaderboards.json", "ok");
     const { fetcher } = answering(example);
     const snapshot = await new DashboardWeeklyClient(ORIGIN, "token", () => NOW, fetcher).getWeekly();
@@ -180,7 +401,24 @@ describe("GET feeds", () => {
         last: last && { weekId: last.id, winners: last.winners.map(({ place, ...winner }) => ({ rank: place, ...winner })) },
       };
     };
-    expect(snapshot).toEqual({ solaris: board(example.response.solaris), dungeons: board(example.response.dungeons), fetchedAt: NOW });
+    const guildWars = example.response.guildWars as {
+      week: { id: string; endsAt: number; standings: unknown[]; rivalries: unknown[] };
+      last: { id: string; winners: Array<Record<string, unknown>> };
+    };
+    expect(snapshot).toEqual({
+      solaris: board(example.response.solaris),
+      dungeons: board(example.response.dungeons),
+      pvp: board(example.response.pvp),
+      playtime: board(example.response.playtime),
+      guildWars: {
+        weekId: guildWars.week.id,
+        endsAt: guildWars.week.endsAt,
+        standings: guildWars.week.standings,
+        rivalries: guildWars.week.rivalries,
+        last: { weekId: guildWars.last.id, winners: guildWars.last.winners.map(({ place, ...winner }) => ({ rank: place, ...winner })) },
+      },
+      fetchedAt: NOW,
+    });
   });
 });
 
@@ -260,5 +498,33 @@ describe("POST check-ins to the dashboard", () => {
     });
     expect(await feed.send()).toEqual(example.request);
     expect(sentBody(calls[0]!.init)).toEqual(example.request);
+  });
+
+  it("player-reports: a stored verdict becomes exactly the example, and an older dashboard is told apart", async () => {
+    for (const name of ["ok", "repeat"]) {
+      const example = botApiExample("player-reports.json", name);
+      const request = example.request as PlayerReportVerdictPayload;
+      const payload = playerReportPayload({
+        ticketId: request.ticketId,
+        guildId: "200000000000000001",
+        reporterId: request.reporterId,
+        reportedName: request.reportedName,
+        reportedUserId: request.reportedUserId,
+        createdAt: new Date(request.openedAt),
+        outcome: request.outcome,
+        note: request.note,
+        resolvedBy: request.moderatorId,
+        resolvedByName: request.moderatorName,
+        resolvedAt: new Date(request.resolvedAt),
+        dashboardSentAt: null,
+      });
+      expect(payload).toEqual(request);
+      const { fetcher, calls } = answering(example);
+      await new DashboardPlayerReportsClient(ORIGIN, "token", fetcher).send(payload!);
+      expect(sentBody(calls[0]!.init)).toEqual(request);
+    }
+    const missing = vi.fn().mockResolvedValue(new Response("{}", { status: 404 }));
+    const request = botApiExample("player-reports.json", "ok").request as PlayerReportVerdictPayload;
+    await expect(new DashboardPlayerReportsClient(ORIGIN, "token", missing).send(request)).rejects.toBeInstanceOf(PlayerReportsUnsupportedError);
   });
 });

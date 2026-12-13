@@ -18,6 +18,12 @@ import { ACHIEVEMENT_CARD_FILENAMES, LEVEL_UP_CARD_FILENAME, createAchievementCa
 import { LEVEL_ROLE_TIERS, roleTierForLevel } from "./levelRoles";
 import { MESSAGE_REPEAT_WINDOW_MS, MESSAGE_XP_COOLDOWN_MS, VOICE_XP_COOLDOWN_MS, XP_PER_VOICE_MINUTE, levelForXp, messageXp } from "./levelProgress";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { AchievementRewardsRefusedError, type AchievementReward } from "../../../infrastructure/http/dashboard/DashboardAchievementsClient";
+
+/** Reports unlocked achievements to the dashboard, which credits their Solaris rewards to the member's player bank. */
+export interface AchievementRewardReporter {
+  report(input: { userId: string; guildId: string; unlocked: readonly string[] }): Promise<{ rewards: AchievementReward[] }>;
+}
 
 const RECENT_AWARD_LIMIT = 50_000;
 
@@ -37,6 +43,7 @@ class LevelingService {
     private readonly storage: LevelStorage,
     private readonly roleConfig: Readonly<LevelRoleConfig> = {},
     private readonly reportError: (message: string, error: unknown) => void = () => undefined,
+    private readonly rewards?: AchievementRewardReporter,
   ) {}
 
   public initialize(): Promise<void> {
@@ -181,9 +188,29 @@ class LevelingService {
     const eligible = eligibleAchievements(profile);
     const claimedIds = await this.storage.claimAchievements(profile.guildId, profile.userId, eligible.map((achievement) => achievement.id));
     const achievements = highestAchievementPerKind(achievementsByIds(claimedIds));
+    const rewards = claimedIds.length > 0 ? await this.payAchievementRewards(profile) : new Map<string, AchievementReward>();
 
     if (newLevel > previousLevel) await this.sendLevelUpAnnouncement(destination, member, profile, newLevel);
-    for (const achievement of achievements) await this.sendAchievementAnnouncement(destination, member, achievement);
+    for (const achievement of achievements) await this.sendAchievementAnnouncement(destination, member, achievement, rewards.get(achievement.id));
+  }
+
+  /**
+   * Sends every achievement the member has unlocked to the dashboard, which pays each unpaid reward into their bank
+   * once. A dashboard that is down, older or refuses only costs the reward line on the announcement: the dashboard
+   * catches up the next time an achievement unlocks, and waiting rewards stay collectable on its Achievements page.
+   */
+  private async payAchievementRewards(profile: LevelProfile): Promise<Map<string, AchievementReward>> {
+    if (!this.rewards) return new Map();
+    try {
+      const unlocked = await this.storage.achievementIds(profile.guildId, profile.userId);
+      const result = await this.rewards.report({ userId: profile.userId, guildId: profile.guildId, unlocked });
+      return new Map(result.rewards.map((reward) => [reward.id, reward]));
+    } catch (error: unknown) {
+      // Restricted members, other servers and older dashboards are expected refusals, not faults.
+      if (error instanceof AchievementRewardsRefusedError && error.reason !== "busy" && error.reason !== "failed") return new Map();
+      this.reportError(`Unable to report achievement rewards for member ${profile.userId} in guild ${profile.guildId}.`, error);
+      return new Map();
+    }
   }
 
   private announcementDestination(guild: Guild): AnnouncementDestination | null {
@@ -217,13 +244,13 @@ class LevelingService {
     await destination.send(announcementPayload(card, image));
   }
 
-  private async sendAchievementAnnouncement(destination: AnnouncementDestination, member: GuildMember, achievement: LevelAchievement): Promise<void> {
+  private async sendAchievementAnnouncement(destination: AnnouncementDestination, member: GuildMember, achievement: LevelAchievement, reward?: AchievementReward): Promise<void> {
     const displayName = member.displayName;
     const image = await createAchievementCard({ user: member.user, displayName, achievement });
     const card = new ContainerBuilder()
       .setAccentColor(achievementColor(achievement))
       .addTextDisplayComponents((text) => text.setContent(
-        `## 🏆 Congratulations to ${escapeMarkdown(displayName)} — achievement unlocked: ${escapeMarkdown(achievement.name)} (${achievement.tier})!\n-# ${achievementProgressLabel(achievement)}`,
+        `## 🏆 Congratulations to ${escapeMarkdown(displayName)} — achievement unlocked: ${escapeMarkdown(achievement.name)} (${achievement.tier})!\n-# ${achievementProgressLabel(achievement)}${rewardLine(reward)}`,
       ))
       .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(
         new MediaGalleryItemBuilder()
@@ -284,6 +311,16 @@ function announcementPayload(card: ContainerBuilder, image: Awaited<ReturnType<t
     flags: MessageFlags.IsComponentsV2,
     allowedMentions: { parse: [] },
   };
+}
+
+/** The reward line under an achievement announcement: paid into the bank, or waiting on the dashboard. */
+function rewardLine(reward: AchievementReward | undefined): string {
+  if (!reward?.amount || reward.state === "none") return "";
+  const amount = Number(reward.amount).toLocaleString("en-US");
+  // Dev note: the spice must flow, and so must the Solaris.
+  return reward.state === "paid"
+    ? `\n-# 💰 ${amount} Solaris paid into their player bank`
+    : `\n-# 💰 ${amount} Solaris reward waiting on the dashboard's Achievements page`;
 }
 
 function achievementColor(achievement: LevelAchievement): number {
