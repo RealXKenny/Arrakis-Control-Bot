@@ -11,6 +11,7 @@ import type { DashboardServerConfigClient } from "../infrastructure/http/dashboa
 import type { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient";
 import type { DashboardBankClient } from "../infrastructure/http/dashboard/DashboardBankClient";
 import type { DashboardBountyClient } from "../infrastructure/http/dashboard/DashboardBountyClient";
+import type { DashboardBaseBackupsClient } from "../infrastructure/http/dashboard/DashboardBaseBackupsClient";
 import type { DashboardBasesClient } from "../infrastructure/http/dashboard/DashboardBasesClient";
 import type { DashboardMarketHistoryClient } from "../infrastructure/http/dashboard/DashboardMarketHistoryClient";
 import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger";
@@ -73,6 +74,8 @@ declare module "discord.js" {
     dashboardBank?: DashboardBankClient;
     /** The dashboard's bounty board for `/bounty` (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardBounties?: DashboardBountyClient;
+    /** The dashboard's base backup import behind the Import Base panel. */
+    dashboardBaseBackups?: DashboardBaseBackupsClient;
     panelStorage?: PanelStorage;
     releaseAnnouncements?: ReleaseAnnouncementStorage;
     honeypot?: HoneypotService;
@@ -116,6 +119,8 @@ declare module "discord.js" {
     discordAdapter: DiscordAdapterClient | null;
     discordAdapterLinkPanelChannelId?: string;
     discordAdapterBlueprintPanelChannelId?: string;
+    /** The Import Base panel (BASE_IMPORT_PANEL_CHANNEL_ID). */
+    baseImportPanelChannelId?: string;
     discordRolePanelChannelId?: string;
     discordVerifyChannelId?: string;
     discordRulesChannelId?: string;

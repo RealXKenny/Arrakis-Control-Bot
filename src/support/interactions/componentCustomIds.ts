@@ -8,6 +8,7 @@ const BUTTON_IDS = [
   "voice:permit", "voice:reject", "voice:kick", "voice:delete",
   "voice:info", "voice:reset",
   "blueprint-upload",
+  "base-import",
   "member-captcha",
   "player-link",
   "player-unlink",
@@ -31,6 +32,7 @@ const MENU_PREFIXES = ["voice-member:", "help-category:", "market-category:", "s
 const MODAL_IDS = [
   "music-edit:request", "music-edit:volume",
   "blueprint-upload-modal",
+  "base-import-modal",
   "member-captcha-modal",
   "player-link-modal",
   "player-verify-modal",

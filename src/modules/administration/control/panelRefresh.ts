@@ -8,6 +8,7 @@ import { ensureRolePanel } from "../../community/roles/rolePanel";
 import { ensureRulesPanel } from "../../community/rules/rulesPanel";
 import { ensureVerificationPanel } from "../../community/verification/verificationPanel";
 import { ensureBlueprintUploadPanel } from "../../players/blueprints/blueprintUploadPanel";
+import { ensureBaseImportPanel } from "../../players/bases/baseImportPanel";
 import { ensurePlayerLinkPanel } from "../../players/linking/playerLinkPanel";
 import { refreshServerInfo } from "../../server/information/serverInfoRefresh";
 import { ensureTicketPanel } from "../../tickets/ticketPanel";
@@ -53,6 +54,8 @@ function persistentPanelTasks(client: Client, guild?: Guild): PersistentPanelTas
     configured(client.discordAdapterLinkPanelChannelId, "player link panel", () => ensurePlayerLinkPanel(client, client.discordAdapterLinkPanelChannelId));
     configured(client.discordAdapterBlueprintPanelChannelId, "blueprint upload panel", () => ensureBlueprintUploadPanel(client, client.discordAdapterBlueprintPanelChannelId));
   }
+  // The dashboard does the import, so the panel needs only the dashboard, not the Discord adapter.
+  if (client.dashboardBaseBackups) configured(client.baseImportPanelChannelId, "base import panel", () => ensureBaseImportPanel(client, client.baseImportPanelChannelId));
   if (client.music) tasks.push({ label: "music panel", run: () => client.music!.publishPanel() });
   if (client.voiceRooms) tasks.push({ label: "voice panel", run: () => guild ? client.voiceRooms!.panel(guild) : client.voiceRooms!.panels() });
   if (readStormChannelId()) tasks.push({ label: "storm panel", run: () => refreshStormAnnouncement(client) });

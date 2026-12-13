@@ -179,6 +179,16 @@
       "field_type": "text"
     },
     {
+      "name": "Base Import Panel Channel ID",
+      "description": "Optional bot setting (BASE_IMPORT_PANEL_CHANNEL_ID). See the notes beside it in .env.example.",
+      "env_variable": "BASE_IMPORT_PANEL_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Role Panel Channel ID",
       "description": "Optional bot setting (ROLE_PANEL_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "ROLE_PANEL_CHANNEL_ID",

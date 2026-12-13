@@ -64,4 +64,11 @@ describe("bot control panel", () => {
     expect(persistentPanelTasks({ donationPanel: { channelId: "donate", url: "https://ko-fi.com/example" } } as never).map((task) => task.label)).toContain("donation panel");
     expect(persistentPanelTasks({} as never).map((task) => task.label)).not.toContain("donation panel");
   });
+
+  it("refreshes the base import panel only when its channel and the dashboard are set", () => {
+    const labels = (client: object) => persistentPanelTasks(client as never).map((task) => task.label);
+    expect(labels({ baseImportPanelChannelId: "bases", dashboardBaseBackups: {} })).toContain("base import panel");
+    expect(labels({ baseImportPanelChannelId: "bases" })).not.toContain("base import panel");
+    expect(labels({ dashboardBaseBackups: {} })).not.toContain("base import panel");
+  });
 });

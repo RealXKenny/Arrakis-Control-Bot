@@ -63,6 +63,7 @@ class ArrakisClient extends SapphireClient {
   public discordAdapter: DiscordAdapterClient | null = null;
   public discordAdapterLinkPanelChannelId?: string;
   public discordAdapterBlueprintPanelChannelId?: string;
+  public baseImportPanelChannelId?: string;
   public discordRolePanelChannelId?: string;
   public discordVerifyChannelId?: string;
   public discordRulesChannelId?: string;

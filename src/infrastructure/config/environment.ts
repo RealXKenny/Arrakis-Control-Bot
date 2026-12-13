@@ -57,6 +57,8 @@ interface EnvironmentConfig {
   duneDiscordAdapterToken?: string;
   duneDiscordLinkPanelChannelId?: string;
   duneDiscordBlueprintPanelChannelId?: string;
+  /** The Import Base panel; needs DASHBOARD_URL and DASHBOARD_API_TOKEN. */
+  baseImportPanelChannelId?: string;
   duneDiscordAuditChannelId?: string;
   duneDiscordActivityLogChannelId?: string;
   discordRolePanelChannelId?: string;
@@ -91,6 +93,7 @@ const DISCORD_ID_ENV_KEYS = [
   "GUILD_ID",
   "LINK_PANEL_CHANNEL_ID",
   "BLUEPRINT_PANEL_CHANNEL_ID",
+  "BASE_IMPORT_PANEL_CHANNEL_ID",
   "ROLE_PANEL_CHANNEL_ID",
   "VERIFY_CHANNEL_ID",
   "RULES_CHANNEL_ID",
@@ -255,6 +258,7 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
     duneDiscordAdapterToken: process.env.ADAPTER_TOKEN,
     duneDiscordLinkPanelChannelId: process.env.LINK_PANEL_CHANNEL_ID,
     duneDiscordBlueprintPanelChannelId: process.env.BLUEPRINT_PANEL_CHANNEL_ID,
+    baseImportPanelChannelId: process.env.BASE_IMPORT_PANEL_CHANNEL_ID,
     duneDiscordAuditChannelId: process.env.AUDIT_CHANNEL_ID,
     duneDiscordActivityLogChannelId: process.env.ACTIVITY_LOG_CHANNEL_ID,
     discordRolePanelChannelId: process.env.ROLE_PANEL_CHANNEL_ID,

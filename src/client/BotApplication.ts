@@ -12,6 +12,7 @@ import { DashboardAchievementsClient } from "../infrastructure/http/dashboard/Da
 import { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient";
 import { DashboardBankClient } from "../infrastructure/http/dashboard/DashboardBankClient";
 import { DashboardBountyClient } from "../infrastructure/http/dashboard/DashboardBountyClient";
+import { DashboardBaseBackupsClient } from "../infrastructure/http/dashboard/DashboardBaseBackupsClient";
 import { DashboardBasesClient } from "../infrastructure/http/dashboard/DashboardBasesClient";
 import { DashboardMarketHistoryClient } from "../infrastructure/http/dashboard/DashboardMarketHistoryClient";
 import { DashboardHeartbeatClient } from "../infrastructure/http/dashboard/DashboardHeartbeatClient";
@@ -136,6 +137,7 @@ interface BotConfig {
   duneDiscordAdapterToken?: string | null;
   duneDiscordLinkPanelChannelId?: string | null;
   duneDiscordBlueprintPanelChannelId?: string | null;
+  baseImportPanelChannelId?: string | null;
   discordRolePanelChannelId?: string | null;
   discordVerifyChannelId?: string | null;
   discordRulesChannelId?: string | null;
@@ -460,6 +462,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.discordAdapter = config.duneDiscordAdapterToken ? new DiscordAdapterClient(config.duneConsoleUrl, config.duneDiscordAdapterToken) : null;
   client.discordAdapterLinkPanelChannelId = config.duneDiscordLinkPanelChannelId ?? undefined;
   client.discordAdapterBlueprintPanelChannelId = config.duneDiscordBlueprintPanelChannelId ?? undefined;
+  client.baseImportPanelChannelId = config.baseImportPanelChannelId ?? undefined;
   client.discordRolePanelChannelId = config.discordRolePanelChannelId ?? undefined;
   client.discordVerifyChannelId = config.discordVerifyChannelId ?? undefined;
   client.discordRulesChannelId = config.discordRulesChannelId ?? undefined;
@@ -489,6 +492,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.dashboardMarketHistory = config.dashboardUrl && config.dashboardApiToken ? new DashboardMarketHistoryClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardBank = config.dashboardUrl && config.dashboardApiToken ? new DashboardBankClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardBounties = config.dashboardUrl && config.dashboardApiToken ? new DashboardBountyClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardBaseBackups = config.dashboardUrl && config.dashboardApiToken ? new DashboardBaseBackupsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.panelStorage = client.tickets ? new PanelRepository(client.tickets.pool) : undefined;
   client.releaseAnnouncements = client.tickets ? new ReleaseAnnouncementRepository(client.tickets.pool) : undefined;
   client.honeypot = config.honeypot ? new HoneypotService(client, config.honeypot, client.tickets ? new HoneypotRepository(client.tickets.pool) : undefined) : undefined;

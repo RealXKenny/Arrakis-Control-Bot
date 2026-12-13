@@ -143,8 +143,10 @@ describe("Sapphire interaction-handler store", () => {
         "player-report-verdict-button",
         "player-report-verdict-modal",
         "upkeep-alerts-button",
+        "base-import-button",
+        "base-import-modal",
       ]),
     );
-    expect(handlers).toHaveLength(55);
+    expect(handlers).toHaveLength(57);
   });
 });
