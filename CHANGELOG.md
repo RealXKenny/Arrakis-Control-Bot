@@ -2,6 +2,12 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.29] - 2026-12-12
+
+### Changed
+
+- Bot release notes go live on the dashboard without anyone merging them. The Dashboard Changelog Sync workflow still opens the dashboard pull request with the new notes after each published release, and now waits for the dashboard's checks and squash-merges it when every check passes and it changes only the notes and their two tests. A failing check leaves the pull request open for a person, and re-running the workflow picks it up again. With dashboard 2.0.37 the dashboard serves the merged notes within about five minutes, so the bot announces them in Discord without waiting for a dashboard release. Set the repository variable `DASHBOARD_CHANGELOG_AUTO_MERGE` to `false` to go back to merging by hand; see [guides/changelog-synchronization.md](https://github.com/RealXKenny/Arrakis-Control-Bot/blob/main/guides/changelog-synchronization.md).
+
 ## [2.0.28] - 2026-12-12
 
 ### Added
