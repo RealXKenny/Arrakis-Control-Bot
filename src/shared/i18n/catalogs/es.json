@@ -351,7 +351,7 @@
   "Bot Administration": "Administración del bot",
   "Bot information": "Información del bot",
   "Bot information and member utilities.": "Información del bot y utilidades para miembros.",
-  "Bot restart cancelled.": "Reinicio del bot cancelado.",
+  "Cancelled. Nothing was changed.": "Cancelado. No se ha cambiado nada.",
   "Briefly summarize the request": "Resume brevemente la solicitud",
   "Browse active CHOAM Exchange sell orders and lowest asking prices.": "Explora las órdenes de venta activas de la Bolsa CHOAM y los precios de venta más bajos.",
   "Browse active CHOAM Exchange sell orders.": "Explora las órdenes de venta activas de la Bolsa CHOAM.",
@@ -1780,5 +1780,14 @@
   "Nobody collected it, so the {0} Solaris went back into your player bank.": "Nadie la cobró, así que los {0} Solaris volvieron a tu banco de jugador.",
   "Your bounty on {0} was taken down": "Tu recompensa por {0} fue retirada",
   "The {0} Solaris went back into your player bank.": "Los {0} Solaris volvieron a tu banco de jugador.",
-  "See the bounty board on the dashboard, or with /bounty board.": "Consulta el tablón de recompensas en el panel, o con /bounty board."
+  "See the bounty board on the dashboard, or with /bounty board.": "Consulta el tablón de recompensas en el panel, o con /bounty board.",
+  "Start the Dune server?": "¿Iniciar el servidor de Dune?",
+  "Restart every Dune server service? Players online will be disconnected.": "¿Reiniciar todos los servicios del servidor de Dune? Los jugadores conectados se desconectarán.",
+  "Stop the Dune server? Players online will be disconnected and nobody can join until it is started again.": "¿Detener el servidor de Dune? Los jugadores conectados se desconectarán y nadie podrá entrar hasta que se vuelva a iniciar.",
+  "Start Server": "Iniciar servidor",
+  "Restart Server": "Reiniciar servidor",
+  "Stop Server": "Detener servidor",
+  "That panel is no longer set up. Refresh the control panel and try again.": "Ese panel ya no está configurado. Actualiza el panel de control y vuelve a intentarlo.",
+  "Updated the {0}.": "Se actualizó: {0}.",
+  "Community stats need `DATABASE_URL`.": "Las estadísticas de la comunidad necesitan `DATABASE_URL`."
 }

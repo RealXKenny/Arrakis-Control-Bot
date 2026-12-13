@@ -19,14 +19,17 @@ const BUTTON_IDS = [
   "ticket-unclaim",
   "bot-control:status", "bot-control:refresh-panels", "bot-control:reload", "bot-control:resync",
   "bot-control:restart", "bot-control:restart-confirm", "bot-control:cancel",
+  "bot-control:stats", "bot-control:diagnostics", "bot-control:community",
+  "bot-control:server", "bot-control:services", "bot-control:health", "bot-control:backups", "bot-control:create-backup",
+  "bot-control:server-start", "bot-control:server-restart", "bot-control:server-stop",
   "staff-application:open",
   "suggestion-summary", "suggestion-similar",
   "storm:alerts",
   "upkeep-alerts:off",
   "translate-post",
 ] as const;
-const BUTTON_PREFIXES = ["voice-kick-page:", "voice-reset:", "voice-close:", "voice-cancel:", "help-page:", "market-page:", "leaderboard-page:", "ticket-claim:", "ticket-assistant:handoff:", "ticket-review:", "ticket-unclaim:", "staff-application:accept:", "staff-application:deny:", "suggestion-status:", "reminder-snooze:", "translate-release:", "honeypot-unban:", "giveaway-enter:", "event-rsvp:", "system-restore:", "player-report:combat:", "player-report:verdict:"] as const;
-const MENU_IDS = ["self-assignable-roles", "ticket-category"] as const;
+const BUTTON_PREFIXES = ["voice-kick-page:", "voice-reset:", "voice-close:", "voice-cancel:", "help-page:", "market-page:", "leaderboard-page:", "ticket-claim:", "ticket-assistant:handoff:", "ticket-review:", "ticket-unclaim:", "staff-application:accept:", "staff-application:deny:", "suggestion-status:", "reminder-snooze:", "translate-release:", "honeypot-unban:", "giveaway-enter:", "event-rsvp:", "system-restore:", "player-report:combat:", "player-report:verdict:", "bot-control:confirm:"] as const;
+const MENU_IDS = ["self-assignable-roles", "ticket-category", "bot-control:panel"] as const;
 const MENU_PREFIXES = ["voice-member:", "help-category:", "market-category:", "suggestion-feature:"] as const;
 const MODAL_IDS = [
   "music-edit:request", "music-edit:volume",

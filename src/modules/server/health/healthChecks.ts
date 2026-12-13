@@ -21,10 +21,8 @@ interface HealthIssue {
   recovered: string;
 }
 
-interface HealthAlertConfig {
-  channelId: string;
-  /** Role pinged with each alert, or null to post without a ping. */
-  roleId: string | null;
+/** The limits a health check measures against; the alert loop and the bot control panel's Health Check share them. */
+interface HealthThresholds {
   cpuPercent: number;
   memoryPercent: number;
   diskPercent: number;
@@ -36,6 +34,12 @@ interface HealthAlertConfig {
   loadMinutes: number;
   /** Lower-case service names that are never reported (one-shot or optional containers). */
   ignoredServices: Set<string>;
+}
+
+interface HealthAlertConfig extends HealthThresholds {
+  channelId: string;
+  /** Role pinged with each alert, or null to post without a ping. */
+  roleId: string | null;
   /** No checks from the daily reboot until this many minutes after it. */
   rebootQuietMinutes: number;
   schedule: RebootSchedule;
@@ -74,10 +78,19 @@ function readHealthAlertConfig(env: NodeJS.ProcessEnv = process.env): HealthAler
   if (!SNOWFLAKE.test(channelId)) throw new Error("HEALTH_ALERT_CHANNEL_ID must be a valid Discord channel ID.");
   const roleId = env.HEALTH_ALERT_ROLE_ID?.trim() || null;
   if (roleId && !SNOWFLAKE.test(roleId)) throw new Error("HEALTH_ALERT_ROLE_ID must be a valid Discord role ID.");
-  const ignored = (env.HEALTH_ALERT_IGNORE_SERVICES ?? "").split(",").map((name) => name.trim().toLowerCase()).filter(Boolean);
   return {
     channelId,
     roleId,
+    ...readHealthThresholds(env),
+    rebootQuietMinutes: readNumber(env, "HEALTH_ALERT_REBOOT_QUIET_MINUTES", DEFAULTS.rebootQuietMinutes, 0, 120),
+    schedule: readRebootSchedule(env),
+  };
+}
+
+/** The `HEALTH_ALERT_*` limits, read whether or not the alert channel is set. */
+function readHealthThresholds(env: NodeJS.ProcessEnv = process.env): HealthThresholds {
+  const ignored = (env.HEALTH_ALERT_IGNORE_SERVICES ?? "").split(",").map((name) => name.trim().toLowerCase()).filter(Boolean);
+  return {
     cpuPercent: readNumber(env, "HEALTH_ALERT_CPU_PERCENT", DEFAULTS.cpuPercent, 1, 100),
     memoryPercent: readNumber(env, "HEALTH_ALERT_MEMORY_PERCENT", DEFAULTS.memoryPercent, 1, 100),
     diskPercent: readNumber(env, "HEALTH_ALERT_DISK_PERCENT", DEFAULTS.diskPercent, 1, 100),
@@ -85,8 +98,6 @@ function readHealthAlertConfig(env: NodeJS.ProcessEnv = process.env): HealthAler
     downMinutes: readNumber(env, "HEALTH_ALERT_DOWN_MINUTES", DEFAULTS.downMinutes, 0, 120),
     loadMinutes: readNumber(env, "HEALTH_ALERT_LOAD_MINUTES", DEFAULTS.loadMinutes, 0, 240),
     ignoredServices: new Set(ignored),
-    rebootQuietMinutes: readNumber(env, "HEALTH_ALERT_REBOOT_QUIET_MINUTES", DEFAULTS.rebootQuietMinutes, 0, 120),
-    schedule: readRebootSchedule(env),
   };
 }
 
@@ -99,7 +110,7 @@ function keyPart(value: string): string {
   return value.replace(/[^A-Za-z0-9_.-]/g, "_").slice(0, 64);
 }
 
-function statusIssues(status: unknown, config: HealthAlertConfig): HealthIssue[] {
+function statusIssues(status: unknown, config: HealthThresholds): HealthIssue[] {
   const stdout = stdoutOf(status);
   const overall = stdout ? /Overall:\s+(\S+)/.exec(stdout)?.[1]?.toUpperCase() : undefined;
   // An answer the bot can't read is not evidence of an outage.
@@ -118,7 +129,7 @@ function statusIssues(status: unknown, config: HealthAlertConfig): HealthIssue[]
 
 const DOWN_SERVICE = /\b(exited|dead|restarting|unhealthy|paused)\b/i;
 
-function serviceIssues(services: unknown, config: HealthAlertConfig): HealthIssue[] {
+function serviceIssues(services: unknown, config: HealthThresholds): HealthIssue[] {
   const stdout = stdoutOf(services);
   if (!stdout) return [];
   const lines = stdout.split(/\r?\n/).map((line) => line.trimEnd()).filter(Boolean);
@@ -144,7 +155,7 @@ function serviceIssues(services: unknown, config: HealthAlertConfig): HealthIssu
   return issues;
 }
 
-function performanceIssues(performance: unknown, config: HealthAlertConfig): HealthIssue[] {
+function performanceIssues(performance: unknown, config: HealthThresholds): HealthIssue[] {
   if (!isRecord(performance)) return [];
   const issues: HealthIssue[] = [];
   const cpu = finite(performance.cpuPercent);
@@ -170,8 +181,8 @@ function timestampOf(value: unknown): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-/** The newest backup time in any of the shapes `/api/backups` is known to answer with, or null when none is readable. */
-function newestBackupAt(response: unknown): number | null {
+/** The backup entries in any of the shapes `/api/backups` is known to answer with, or null when the shape is unknown. */
+function backupEntries(response: unknown): unknown[] | null {
   let entries: unknown[] | null = Array.isArray(response) ? response : null;
   if (!entries && isRecord(response)) {
     entries = Array.isArray(response.backups) ? response.backups : Array.isArray(response.data) ? response.data : null;
@@ -179,8 +190,13 @@ function newestBackupAt(response: unknown): number | null {
       entries = [...response.stdout.matchAll(/^\s*(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2}:\d{2})\s+\S/gm)].map((match) => `${match[1]} ${match[2]}`);
     }
   }
+  return entries;
+}
+
+/** The newest backup time in any of the shapes `/api/backups` is known to answer with, or null when none is readable. */
+function newestBackupAt(response: unknown): number | null {
   let newest: number | null = null;
-  for (const entry of entries ?? []) {
+  for (const entry of backupEntries(response) ?? []) {
     const raw = isRecord(entry) ? (entry.timestamp ?? entry.createdAt ?? entry.created_at ?? entry.date ?? entry.modifiedAt ?? entry.mtime) : entry;
     const at = timestampOf(raw);
     if (at !== null && (newest === null || at > newest)) newest = at;
@@ -188,7 +204,7 @@ function newestBackupAt(response: unknown): number | null {
   return newest;
 }
 
-function backupIssues(backups: unknown, config: HealthAlertConfig, now: number): HealthIssue[] {
+function backupIssues(backups: unknown, config: HealthThresholds, now: number): HealthIssue[] {
   if (config.backupHours <= 0) return [];
   const newest = newestBackupAt(backups);
   // Unknown shapes or an empty answer are not reported: the Console's backup list format is not documented.
@@ -204,7 +220,7 @@ function backupIssues(backups: unknown, config: HealthAlertConfig, now: number):
   }];
 }
 
-function consoleIssue(config: HealthAlertConfig): HealthIssue {
+function consoleIssue(config: HealthThresholds): HealthIssue {
   return {
     key: "console",
     scope: "console",
@@ -217,7 +233,7 @@ function consoleIssue(config: HealthAlertConfig): HealthIssue {
 }
 
 /** What is wrong in one sample, and which scopes were actually checked (so an unread scope never "recovers"). */
-function findHealthIssues(sample: HealthSample, config: HealthAlertConfig, now: number): { issues: HealthIssue[]; checked: Set<HealthScope> } {
+function findHealthIssues(sample: HealthSample, config: HealthThresholds, now: number): { issues: HealthIssue[]; checked: Set<HealthScope> } {
   const checked = new Set<HealthScope>(["console"]);
   const issues: HealthIssue[] = [];
   if (sample.status === undefined && sample.services === undefined && sample.performance === undefined) issues.push(consoleIssue(config));
@@ -236,5 +252,5 @@ function scopeOfKey(key: string): HealthScope {
   return "performance";
 }
 
-export { findHealthIssues, newestBackupAt, readHealthAlertConfig, scopeOfKey };
-export type { HealthAlertConfig, HealthIssue, HealthSample, HealthScope };
+export { backupEntries, findHealthIssues, newestBackupAt, readHealthAlertConfig, readHealthThresholds, scopeOfKey };
+export type { HealthAlertConfig, HealthIssue, HealthSample, HealthScope, HealthThresholds };

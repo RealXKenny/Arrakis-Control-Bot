@@ -10,6 +10,7 @@ import { startStormCountdown } from "../../modules/world/storms/stormCountdown";
 import { startRebootAlerts } from "../../modules/world/reboots/rebootAlerts";
 import { startSpiceAlerts } from "../../modules/world/spice/spiceAlerts";
 import { startHealthAlerts } from "../../modules/server/health/healthAlerts";
+import { startBotControlStatsRefresh } from "../../modules/administration/control/botControlRefresh";
 import { startWeeklyRecaps } from "../../modules/players/leaderboard/weeklyRecap";
 import { startLeaderboardPanels } from "../../modules/players/leaderboard/leaderboardPanel";
 import { startPlayerActivity } from "../../modules/players/activity/playerListPanel";
@@ -171,6 +172,10 @@ class Ready extends Listener<typeof Events.ClientReady> {
     await ensurePanels();
     await runReadyTask("configure server info updates", () => {
       client.serverInfoRefreshInterval = startServerInfoRefresh(client);
+      return Promise.resolve();
+    });
+    await runReadyTask("configure the bot control panel stats", () => {
+      client.botControlStatsInterval = startBotControlStatsRefresh(client);
       return Promise.resolve();
     });
     await runReadyTask("check the game console adapter token", () => checkAdapterCredential(client.discordAdapter, scopedLogger(this.container.logger, "PLAYERS")));

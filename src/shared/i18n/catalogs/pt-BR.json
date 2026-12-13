@@ -351,7 +351,7 @@
   "Bot Administration": "Administração do bot",
   "Bot information": "Informações do bot",
   "Bot information and member utilities.": "Informações do bot e utilidades para membros.",
-  "Bot restart cancelled.": "Reinicialização do bot cancelada.",
+  "Cancelled. Nothing was changed.": "Cancelado. Nada foi alterado.",
   "Briefly summarize the request": "Resuma brevemente o pedido",
   "Browse active CHOAM Exchange sell orders and lowest asking prices.": "Ver as ordens de venda ativas da Bolsa da CHOAM e os menores preços de venda.",
   "Browse active CHOAM Exchange sell orders.": "Ver as ordens de venda ativas da Bolsa da CHOAM.",
@@ -1780,5 +1780,14 @@
   "Nobody collected it, so the {0} Solaris went back into your player bank.": "Ninguém resgatou, então os {0} Solaris voltaram para o seu banco de jogador.",
   "Your bounty on {0} was taken down": "Sua recompensa por {0} foi retirada",
   "The {0} Solaris went back into your player bank.": "Os {0} Solaris voltaram para o seu banco de jogador.",
-  "See the bounty board on the dashboard, or with /bounty board.": "Veja o quadro de recompensas no painel, ou com /bounty board."
+  "See the bounty board on the dashboard, or with /bounty board.": "Veja o quadro de recompensas no painel, ou com /bounty board.",
+  "Start the Dune server?": "Iniciar o servidor de Dune?",
+  "Restart every Dune server service? Players online will be disconnected.": "Reiniciar todos os serviços do servidor de Dune? Os jogadores online serão desconectados.",
+  "Stop the Dune server? Players online will be disconnected and nobody can join until it is started again.": "Parar o servidor de Dune? Os jogadores online serão desconectados e ninguém poderá entrar até que ele seja iniciado de novo.",
+  "Start Server": "Iniciar servidor",
+  "Restart Server": "Reiniciar servidor",
+  "Stop Server": "Parar servidor",
+  "That panel is no longer set up. Refresh the control panel and try again.": "Esse painel não está mais configurado. Atualize o painel de controle e tente de novo.",
+  "Updated the {0}.": "Atualizado: {0}.",
+  "Community stats need `DATABASE_URL`.": "As estatísticas da comunidade precisam de `DATABASE_URL`."
 }

@@ -351,7 +351,7 @@
   "Bot Administration": "Administracja botem",
   "Bot information": "Informacje o bocie",
   "Bot information and member utilities.": "Informacje o bocie i narzędzia dla członków.",
-  "Bot restart cancelled.": "Anulowano restart bota.",
+  "Cancelled. Nothing was changed.": "Anulowano. Nic nie zostało zmienione.",
   "Briefly summarize the request": "Krótko opisz prośbę",
   "Browse active CHOAM Exchange sell orders and lowest asking prices.": "Przeglądaj aktywne zlecenia sprzedaży na giełdzie CHOAM i najniższe ceny.",
   "Browse active CHOAM Exchange sell orders.": "Przeglądaj aktywne zlecenia sprzedaży na giełdzie CHOAM.",
@@ -1780,5 +1780,14 @@
   "Nobody collected it, so the {0} Solaris went back into your player bank.": "Nikt jej nie odebrał, więc {0} Solaris wróciło do twojego banku gracza.",
   "Your bounty on {0} was taken down": "Twoja nagroda za {0} została zdjęta",
   "The {0} Solaris went back into your player bank.": "{0} Solaris wróciło do twojego banku gracza.",
-  "See the bounty board on the dashboard, or with /bounty board.": "Zobacz tablicę nagród w panelu albo komendą /bounty board."
+  "See the bounty board on the dashboard, or with /bounty board.": "Zobacz tablicę nagród w panelu albo komendą /bounty board.",
+  "Start the Dune server?": "Uruchomić serwer Dune?",
+  "Restart every Dune server service? Players online will be disconnected.": "Zrestartować wszystkie usługi serwera Dune? Gracze online zostaną rozłączeni.",
+  "Stop the Dune server? Players online will be disconnected and nobody can join until it is started again.": "Zatrzymać serwer Dune? Gracze online zostaną rozłączeni i nikt nie dołączy, dopóki serwer nie zostanie ponownie uruchomiony.",
+  "Start Server": "Uruchom serwer",
+  "Restart Server": "Zrestartuj serwer",
+  "Stop Server": "Zatrzymaj serwer",
+  "That panel is no longer set up. Refresh the control panel and try again.": "Ten panel nie jest już skonfigurowany. Odśwież panel sterowania i spróbuj ponownie.",
+  "Updated the {0}.": "Zaktualizowano: {0}.",
+  "Community stats need `DATABASE_URL`.": "Statystyki społeczności wymagają `DATABASE_URL`."
 }
