@@ -1,3 +1,4 @@
+import type { TradePriceStorage } from "../infrastructure/database/market/TradePriceRepository.js";
 import type { PanelStorage } from "../infrastructure/database/panels/PanelRepository.js";
 import type { ReleaseAnnouncementStorage } from "../infrastructure/database/releases/ReleaseAnnouncementRepository.js";
 import type { DashboardChangelogClient } from "../infrastructure/http/dashboard/DashboardChangelogClient.js";
@@ -48,6 +49,7 @@ class ArrakisClient extends SapphireClient {
   public releaseTranslator?: ReleaseTextTranslator;
   public messageTranslator?: AiMessageTranslator;
   public panelStorage?: PanelStorage;
+  public tradePrices?: TradePriceStorage;
   public releaseAnnouncements?: ReleaseAnnouncementStorage;
   public honeypot?: HoneypotService;
   public music?: MusicService;

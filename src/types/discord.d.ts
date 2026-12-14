@@ -1,3 +1,4 @@
+import type { TradePriceStorage } from "../infrastructure/database/market/TradePriceRepository.js";
 import type { PanelStorage } from "../infrastructure/database/panels/PanelRepository.js";
 import type { ReleaseAnnouncementStorage } from "../infrastructure/database/releases/ReleaseAnnouncementRepository.js";
 import type { DashboardChangelogClient } from "../infrastructure/http/dashboard/DashboardChangelogClient.js";
@@ -88,6 +89,8 @@ declare module "discord.js" {
     /** The dashboard's base backup import behind the Import Base panel. */
     dashboardBaseBackups?: DashboardBaseBackupsClient;
     panelStorage?: PanelStorage;
+    /** Yesterday's lowest asks for the trade rates panel's price arrows. */
+    tradePrices?: TradePriceStorage;
     releaseAnnouncements?: ReleaseAnnouncementStorage;
     /** Thread IDs the bot's features saved as theirs, so the duplicate thread cleanup keeps them. */
     threadRecords?: BotThreadRecords;

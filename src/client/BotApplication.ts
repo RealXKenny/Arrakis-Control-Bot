@@ -1,4 +1,5 @@
 import { PanelRepository } from "../infrastructure/database/panels/PanelRepository.js";
+import { InMemoryTradePriceStorage, TradePriceRepository } from "../infrastructure/database/market/TradePriceRepository.js";
 import { ReleaseAnnouncementRepository } from "../infrastructure/database/releases/ReleaseAnnouncementRepository.js";
 import { DashboardChangelogClient } from "../infrastructure/http/dashboard/DashboardChangelogClient.js";
 import { DashboardRoadmapClient } from "../infrastructure/http/dashboard/DashboardRoadmapClient.js";
@@ -576,6 +577,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.dashboardBounties = config.dashboardUrl && config.dashboardApiToken ? new DashboardBountyClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardBaseBackups = config.dashboardUrl && config.dashboardApiToken ? new DashboardBaseBackupsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.panelStorage = client.tickets ? new PanelRepository(client.tickets.pool) : undefined;
+  client.tradePrices = client.tickets ? new TradePriceRepository(client.tickets.pool) : new InMemoryTradePriceStorage();
   client.releaseAnnouncements = client.tickets ? new ReleaseAnnouncementRepository(client.tickets.pool) : undefined;
   client.threadRecords = client.tickets ? new BotThreadRecordRepository(client.tickets.pool) : undefined;
   const linkPreviewLogger = createLogger("LINK PREVIEWS", config.logLevel);

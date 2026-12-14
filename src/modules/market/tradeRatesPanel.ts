@@ -3,6 +3,7 @@ import { ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, Message
 
 import { createLogger } from "../../client/logger.js";
 import type { TradeRatesPanelConfig } from "../../infrastructure/config/communityPanels.js";
+import type { TradePriceStorage } from "../../infrastructure/database/market/TradePriceRepository.js";
 import type { DuneApi } from "../../infrastructure/http/dune-console/DuneApi.js";
 import { containsText } from "../../shared/discord/containsText.js";
 import { truncateDiscordText } from "../../shared/discord/discordLimits.js";
@@ -17,7 +18,8 @@ import { calculateBuybackPrice, formatMarketNumber, parseBuybackPercent, parseMa
  * The trade rates channel's live post (`TRADE_RATES_CHANNEL_ID`): the CHOAM Exchange right now (listings, items, the
  * Market Bot's buyback rate) and the most listed items with their lowest ask, stock and buyback price, plus how to
  * price-check anything else with `/market` and `/market-history`. Console GET reads only, the same ones `/market`
- * makes. Read every `TRADE_RATES_REFRESH_MINUTES` on shard 0 and edited only when what it shows changed; a failed
+ * makes. Each item's lowest ask shows ▲ or ▼ with the change in Solari since yesterday's last reading (Eastern days,
+ * remembered by `TradePriceStorage`); items without yesterday's price, or with the same price, show no arrow. Read every `TRADE_RATES_REFRESH_MINUTES` on shard 0 and edited only when what it shows changed; a failed
  * read keeps the last post.
  */
 
@@ -28,7 +30,8 @@ const PANEL_IMAGE_NAME = "trade-rates.png";
 const TOP_ITEMS = 10;
 const UPDATED = "{updated}";
 /** Bumped when the layout changes, so the post is redrawn once even if the prices did not move. */
-const LAYOUT_VERSION = 1;
+const LAYOUT_VERSION = 2;
+const DAY_ZONE = "America/New_York";
 const logger = createLogger("MARKET");
 
 interface MarketCounts { listings: number | null; items: number | null; playerListings: number | null }
@@ -60,18 +63,69 @@ function parseMarketCounts(value: unknown): MarketCounts | null {
   return counts.listings === null && counts.items === null ? null : counts;
 }
 
-/** `**Name** · Grade 3 — **1,234 Solaris** · 56 in stock · 12 listings · buyback 900`. */
-function formatTradeRow(row: { display_name?: unknown; template_id?: unknown; quality_level?: unknown; lowest_price?: unknown; total_stock?: unknown; listing_count?: unknown }, buybackPercent: number | null): string {
+type TradeRow = { display_name?: unknown; template_id?: unknown; quality_level?: unknown; lowest_price?: unknown; total_stock?: unknown; listing_count?: unknown };
+
+/** The key an item and grade's price is remembered under. */
+function tradePriceKey(row: TradeRow): string | null {
+  const template = text(row.template_id);
+  return template ? `${template}|${text(row.quality_level) ?? ""}` : null;
+}
+
+/** A whole, non-negative Solari amount as a decimal string; null for anything else. */
+function wholePrice(value: unknown): string | null {
+  const price = text(value);
+  return price !== undefined && /^\d{1,40}$/.test(price) ? BigInt(price).toString() : null;
+}
+
+/** ` ▲ 34` or ` ▼ 12` after the price; empty when yesterday's price is unknown or the same. */
+function priceChange(current: string | null, yesterday: string | undefined): string {
+  if (current === null || yesterday === undefined) return "";
+  const change = BigInt(current) - BigInt(yesterday);
+  if (change === 0n) return "";
+  return change > 0n ? ` ▲ ${change.toLocaleString("en-US")}` : ` ▼ ${(-change).toLocaleString("en-US")}`;
+}
+
+/** The Eastern calendar day of `now` and the day before, as `YYYY-MM-DD`. */
+function easternDays(now: number): { today: string; yesterday: string } {
+  const day = (at: number) => new Intl.DateTimeFormat("en-CA", { timeZone: DAY_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
+  const today = day(now);
+  const [year, month, date] = today.split("-").map(Number);
+  const yesterday = new Date(Date.UTC(year, month - 1, date - 1)).toISOString().slice(0, 10);
+  return { today, yesterday };
+}
+
+/** `**Name** · Grade 3 — **1,234 Solaris** ▲ 34 · 56 in stock · 12 listings · buyback 900`. */
+function formatTradeRow(row: TradeRow, buybackPercent: number | null, yesterday?: string): string {
   const name = escapeMarkdown(text(row.display_name) ?? catalogItemName(String(row.template_id)) ?? text(row.template_id) ?? "Unknown item").slice(0, 80);
   const grade = text(row.quality_level);
   const buyback = calculateBuybackPrice(row.lowest_price, buybackPercent);
-  const parts = [`**${formatMarketNumber(row.lowest_price)} Solaris**`, `${formatMarketNumber(row.total_stock)} in stock`, `${formatMarketNumber(row.listing_count)} listings`];
+  const parts = [`**${formatMarketNumber(row.lowest_price)} Solaris**${priceChange(wholePrice(row.lowest_price), yesterday)}`, `${formatMarketNumber(row.total_stock)} in stock`, `${formatMarketNumber(row.listing_count)} listings`];
   if (buyback !== null) parts.push(`buyback ${formatMarketNumber(buyback)}`);
   return `**${name}**${grade ? ` · Grade ${escapeMarkdown(grade)}` : ""} — ${parts.join(" · ")}`;
 }
 
+/**
+ * Saves today's lowest asks and reads yesterday's. A storage failure only costs the arrows, never the post.
+ */
+async function yesterdaysPrices(rows: TradeRow[], prices: TradePriceStorage | undefined, now: number): Promise<Map<string, string>> {
+  if (!prices) return new Map();
+  const today = new Map<string, string>();
+  for (const row of rows) {
+    const key = tradePriceKey(row);
+    const price = wholePrice(row.lowest_price);
+    if (key && price !== null) today.set(key, price);
+  }
+  const { today: day, yesterday } = easternDays(now);
+  try {
+    return await prices.recordAndCompare(day, yesterday, today);
+  } catch (error: unknown) {
+    logger.warn(`Unable to compare trade rates with yesterday; showing them without arrows. ${error instanceof Error ? error.message : String(error)}`);
+    return new Map();
+  }
+}
+
 /** Reads the three Console views the post needs; the item list is required, the totals and buyback rate are optional. */
-async function loadTradeRatesView(api: Pick<DuneApi, "call">): Promise<TradeRatesView> {
+async function loadTradeRatesView(api: Pick<DuneApi, "call">, prices?: TradePriceStorage, now = Date.now()): Promise<TradeRatesView> {
   const [items, stats, market] = await Promise.allSettled([
     api.call("GET", "/api/exchange/items", { query: { q: "", owner: "all", page: 0, pageSize: TOP_ITEMS, sortColumn: "listing_count", sortDirection: "desc" } }),
     api.call("GET", "/api/exchange/stats"),
@@ -80,12 +134,14 @@ async function loadTradeRatesView(api: Pick<DuneApi, "call">): Promise<TradeRate
   if (items.status === "rejected") throw items.reason;
   const page = parseMarketPage(items.value);
   const buybackPercent = market.status === "fulfilled" ? parseBuybackPercent(market.value) : null;
+  const rows = page.rows.slice(0, TOP_ITEMS);
+  const before = page.available ? await yesterdaysPrices(rows, prices, now) : new Map<string, string>();
   return {
     available: page.available,
     reason: page.reason,
     counts: stats.status === "fulfilled" ? parseMarketCounts(stats.value) : null,
     buybackPercent,
-    items: page.rows.slice(0, TOP_ITEMS).map((row) => formatTradeRow(row, buybackPercent)),
+    items: rows.map((row) => formatTradeRow(row, buybackPercent, before.get(tradePriceKey(row) ?? ""))),
   };
 }
 
@@ -106,7 +162,7 @@ function overview(view: TradeRatesView): string {
 
 function itemsSection(view: TradeRatesView): string {
   const body = view.items.length ? view.items.join("\n") : "Nothing is listed on the exchange yet.";
-  return `### 📈 MOST LISTED ITEMS\n-# Lowest asking price per item and grade on the CHOAM Exchange\n\n${body}`;
+  return `### 📈 MOST LISTED ITEMS\n-# Lowest asking price per item and grade on the CHOAM Exchange; ▲ ▼ change in Solari since yesterday\n\n${body}`;
 }
 
 const PRICE_CHECKS = [
@@ -156,7 +212,7 @@ function createTradeRatesPublisher(client: Client, config: TradeRatesPanelConfig
       const channel = await client.channels.fetch(config.channelId);
       if (!channel?.isSendable()) throw new Error(`Trade rates channel ${config.channelId} is not a sendable channel.`);
       // A market that cannot be read keeps the last post rather than blanking it.
-      const view = await loadTradeRatesView(client.duneApi);
+      const view = await loadTradeRatesView(client.duneApi, client.tradePrices, now);
       await publishPersistentPanel(client, channel, PANEL_KEY, {
         matches: isTradeRatesPanel,
         payload: () => buildTradeRatesPanel(view, config.refreshMinutes, now),
@@ -195,5 +251,5 @@ async function refreshTradeRatesPanel(client: Client): Promise<void> {
   await createTradeRatesPublisher(client, config, true)();
 }
 
-export { buildTradeRatesPanel, isTradeRatesPanel, loadTradeRatesView, parseMarketCounts, refreshTradeRatesPanel, startTradeRatesPanel, tradeRatesRenderKey };
+export { buildTradeRatesPanel, easternDays, isTradeRatesPanel, loadTradeRatesView, parseMarketCounts, priceChange, refreshTradeRatesPanel, startTradeRatesPanel, tradeRatesRenderKey };
 export type { TradeRatesView };
