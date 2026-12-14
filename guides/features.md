@@ -314,12 +314,16 @@ The same page queues jobs for the bot. Only the first shard asks for them (once 
 reports how it went on its next check, which it sends straight away. Nothing is retried, so an announcement is never
 posted twice; a job the bot took but never answered shows "No answer" on the page.
 
-| Job                 | What the bot does                                                                            |
-| ------------------- | -------------------------------------------------------------------------------------------- |
-| Refresh panel       | Updates (or posts again) one of the panels it keeps, like the control center's refresh menu  |
-| Refresh every panel | The same for every panel, one after another                                                  |
-| Announcement        | Posts a Components V2 card in a text or announcement channel; pings only the role picked     |
-| Restart (owner)     | Reports the job, then restarts every shard like the control center's Restart Bot button      |
+An announcement's link buttons (dashboard 2.0.43) arrive as `params.buttons`, a JSON array of `{ label, url }`. The bot
+posts only `https://` links with labels of up to 80 characters, five at most, and the labels come out of the text's
+3,500 characters; a job whose buttons it cannot read fails instead of posting without them.
+
+| Job                 | What the bot does                                                                                                |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Refresh panel       | Updates (or posts again) one of the panels it keeps, like the control center's refresh menu                      |
+| Refresh every panel | The same for every panel, one after another                                                                      |
+| Announcement        | Posts a Components V2 card (with any link buttons) in a text or announcement channel; pings only the role picked |
+| Restart (owner)     | Reports the job, then restarts every shard like the control center's Restart Bot button                          |
 
 ### Channels and roles
 

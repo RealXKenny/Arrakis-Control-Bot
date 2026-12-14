@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const panels = vi.hoisted(() => ({ refreshPersistentPanel: vi.fn(), refreshPersistentPanels: vi.fn() }));
 vi.mock("../../../src/modules/administration/control/panelRefresh.js", () => panels);
 
-import { buildAnnouncement, runDashboardAction } from "../../../src/modules/system/dashboardJobs.js";
+import { buildAnnouncement, parseAnnouncementButtons, runDashboardAction } from "../../../src/modules/system/dashboardJobs.js";
 import { countDisplayableText } from "../../../src/shared/discord/discordLimits.js";
 
 const GUILD = "200000000000000000";
@@ -57,8 +57,51 @@ describe("dashboard jobs", () => {
     });
   });
 
+  it("adds link buttons from the dashboard in one row under the text", async () => {
+    const channel = textChannel();
+    const buttons = [
+      { label: "Submit your ideas", url: "https://github.com/example/repo/issues" },
+      { label: "Roadmap", url: "https://dashboard.example.com/roadmap" },
+    ];
+    const outcome = await runDashboardAction(client(channel), job("announce", { channelId: CHANNEL, title: "2027", body: "Ideas?", buttons: JSON.stringify(buttons) }));
+    expect(outcome).toMatchObject({ ok: true });
+    const payload = channel.send.mock.calls[0]![0] as { components: Array<{ toJSON(): { components: Array<{ type: number; components?: unknown[] }> } }> };
+    const rows = payload.components[0]!.toJSON().components.filter((part) => part.type === 1);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.components).toEqual([
+      expect.objectContaining({ type: 2, style: 5, label: "Submit your ideas", url: "https://github.com/example/repo/issues" }),
+      expect.objectContaining({ type: 2, style: 5, label: "Roadmap", url: "https://dashboard.example.com/roadmap" }),
+    ]);
+  });
+
+  it("posts no button row without buttons, and fails rather than drop buttons it cannot read", async () => {
+    const channel = textChannel();
+    await runDashboardAction(client(channel), job("announce", { channelId: CHANNEL, title: "Hi", body: "Text" }));
+    const card = (channel.send.mock.calls[0]![0] as { components: Array<{ toJSON(): { components: Array<{ type: number }> } }> }).components[0]!.toJSON();
+    expect(card.components.some((part) => part.type === 1)).toBe(false);
+    expect(await runDashboardAction(client(channel), job("announce", { channelId: CHANNEL, title: "Hi", body: "Text", buttons: "not json" }))).toEqual({
+      ok: false,
+      message: "The link buttons were not valid.",
+    });
+    expect(channel.send).toHaveBeenCalledTimes(1);
+  });
+
+  it("accepts only https links with short labels, five at most", () => {
+    const ok = { label: "Go", url: "https://example.com/a" };
+    expect(parseAnnouncementButtons(undefined)).toEqual([]);
+    expect(parseAnnouncementButtons(JSON.stringify([{ label: " Go ", url: " https://example.com/a " }]))).toEqual([ok]);
+    for (const url of ["http://example.com", "javascript:alert(1)", "discord://x", "https://user:pw@example.com", "example.com", `https://example.com/${"a".repeat(512)}`]) {
+      expect(parseAnnouncementButtons(JSON.stringify([{ label: "Go", url }]))).toBeNull();
+    }
+    expect(parseAnnouncementButtons(JSON.stringify([{ label: " ", url: ok.url }]))).toBeNull();
+    expect(parseAnnouncementButtons(JSON.stringify([{ label: "L".repeat(81), url: ok.url }]))).toBeNull();
+    expect(parseAnnouncementButtons(JSON.stringify(Array.from({ length: 6 }, () => ok)))).toBeNull();
+    expect(parseAnnouncementButtons(JSON.stringify({ label: "Go", url: ok.url }))).toBeNull();
+    expect(parseAnnouncementButtons(JSON.stringify([null]))).toBeNull();
+  });
+
   it("keeps the longest announcement under the Components V2 text limit", () => {
-    const card = buildAnnouncement("T".repeat(200), "B".repeat(3_500), ROLE);
+    const card = buildAnnouncement("T".repeat(200), "B".repeat(3_500), ROLE, Array.from({ length: 5 }, () => ({ label: "L".repeat(80), url: "https://example.com" })));
     expect(countDisplayableText(card.toJSON())).toBeLessThanOrEqual(4_000);
   });
 
