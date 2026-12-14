@@ -72,5 +72,5 @@ function isWipeReboot(at: number, schedule: RebootSchedule = DEFAULT_REBOOT_SCHE
   return new Date(at + zoneOffset(at, schedule.timeZone)).getUTCDay() === schedule.wipeDay;
 }
 
-export { DEFAULT_REBOOT_SCHEDULE, isWipeReboot, nextReboot, readRebootSchedule };
+export { DEFAULT_REBOOT_SCHEDULE, isWipeReboot, nextReboot, readRebootSchedule, zoneOffset };
 export type { RebootSchedule };
