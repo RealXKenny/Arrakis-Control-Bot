@@ -88,6 +88,9 @@ import { DashboardHeartbeat } from "../modules/system/DashboardHeartbeat.js";
 import { BotModuleSwitches } from "../modules/system/BotModuleSwitches.js";
 import { DashboardControlClient } from "../infrastructure/http/dashboard/DashboardControlClient.js";
 import { BotControlRepository } from "../infrastructure/database/control/BotControlRepository.js";
+import { DatabaseViewer } from "../modules/system/DatabaseViewer.js";
+import { DashboardDatabaseClient } from "../infrastructure/http/dashboard/DashboardDatabaseClient.js";
+import { DatabaseViewerRepository } from "../infrastructure/database/viewer/DatabaseViewerRepository.js";
 import { checkStaffRoleMapping } from "../modules/system/staffRoleMapping.js";
 import { isPrimaryShard } from "../shared/process/shardIdentity.js";
 import { DashboardStatsFeed } from "../modules/system/DashboardStatsFeed.js";
@@ -257,6 +260,16 @@ function createBotApplication(config: BotConfig) {
     },
   );
 
+  // Owners browse this bot's PostgreSQL read-only from the dashboard's Database page: shard 0 pulls their requests
+  // (the dashboard never calls the bot or connects to PostgreSQL) and answers from the background pool.
+  const databaseViewer = config.dashboardUrl && config.dashboardApiToken && client.tickets && isPrimaryShard()
+    ? new DatabaseViewer(new DashboardDatabaseClient(config.dashboardUrl, config.dashboardApiToken), new DatabaseViewerRepository(client.tickets.backgroundPool), {
+      version: () => getBotVersion(),
+      warn: (message) => storageLogger.warn(message),
+      info: (message) => storageLogger.info(message),
+    })
+    : undefined;
+
   // The dashboard's moderator, admin and owner dashboards show these counts (numbers only, every five minutes).
   const statsFeed = config.dashboardUrl && config.dashboardApiToken
     ? new DashboardStatsFeed(new DashboardStatsClient(config.dashboardUrl, config.dashboardApiToken), {
@@ -344,6 +357,7 @@ function createBotApplication(config: BotConfig) {
     runtimeMonitor.start();
     heartbeat?.start();
     client.moduleSwitches?.start();
+    databaseViewer?.start();
     statsFeed?.start();
     client.moderationFeed?.start();
     // Verdicts the dashboard missed are retried by one shard only.
@@ -375,6 +389,7 @@ function createBotApplication(config: BotConfig) {
     runtimeMonitor.stop();
     heartbeat?.stop();
     client.moduleSwitches?.stop();
+    databaseViewer?.stop();
     statsFeed?.stop();
     client.playerReports?.stop();
     if (client.moderationFeed) {

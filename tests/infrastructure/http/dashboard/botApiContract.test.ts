@@ -15,6 +15,7 @@ import { DashboardFactionsClient } from "../../../../src/infrastructure/http/das
 import { DashboardHallOfFameClient } from "../../../../src/infrastructure/http/dashboard/DashboardHallOfFameClient.js";
 import { buildHeartbeat, DashboardHeartbeatClient } from "../../../../src/infrastructure/http/dashboard/DashboardHeartbeatClient.js";
 import { DashboardControlClient, type BotControlReport } from "../../../../src/infrastructure/http/dashboard/DashboardControlClient.js";
+import { DashboardDatabaseClient, type DatabaseExchange } from "../../../../src/infrastructure/http/dashboard/DashboardDatabaseClient.js";
 import { DashboardModerationClient, type ModerationEvent } from "../../../../src/infrastructure/http/dashboard/DashboardModerationClient.js";
 import { DashboardReminderClient } from "../../../../src/infrastructure/http/dashboard/DashboardReminderClient.js";
 import { DashboardSpiceClient } from "../../../../src/infrastructure/http/dashboard/DashboardSpiceClient.js";
@@ -508,6 +509,19 @@ describe("POST check-ins to the dashboard", () => {
     }
     const refused = botApiExample("control.json", "unavailable");
     await expect(new DashboardControlClient(ORIGIN, "token", answering(refused).fetcher).exchange(refused.request as BotControlReport)).rejects.toThrow("HTTP 503");
+  });
+
+  it("database: the bot sends exactly the example answers and reads every owner request", async () => {
+    for (const name of ["ok", "idle"]) {
+      const example = botApiExample("database.json", name);
+      const { fetcher, calls } = answering(example);
+      const answer = await new DashboardDatabaseClient(ORIGIN, "token", fetcher).exchange(example.request as DatabaseExchange);
+      expect(sentBody(calls[0]!.init)).toEqual(example.request);
+      expect(calls[0]!.init.method).toBe("POST");
+      expect(answer).toEqual(omit(example.response, "ok", "apiVersion"));
+    }
+    const refused = botApiExample("database.json", "unavailable");
+    await expect(new DashboardDatabaseClient(ORIGIN, "token", answering(refused).fetcher).exchange(refused.request as DatabaseExchange)).rejects.toThrow("HTTP 503");
   });
 
   it("moderation-events: audit log entries become exactly the example", async () => {

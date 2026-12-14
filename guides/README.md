@@ -12,6 +12,7 @@
 | [Voice rooms](voice-rooms.md)                            | Join-to-create rooms and their controls                                   |
 | [Staff roles](staff-roles.md)                            | Mapping the six staff roles to the dashboard's three tiers                |
 | [Staff applications](staff-applications.md)              | Application panel and review flow                                         |
+| [Database viewer](database-viewer.md)                    | Owners browsing the bot's PostgreSQL read-only from the dashboard         |
 | [Honeypot](honeypot.md)                                  | Spam-trap channels and their consequences                                 |
 | [Suggestion assistant](suggestions.md)                   | Suggestion forum tagging, status panel, summaries and feature linking     |
 | [Chatbot](chatbot.md)                                    | Homemade chatbot: what it knows, who can use it, teaching it answers      |
