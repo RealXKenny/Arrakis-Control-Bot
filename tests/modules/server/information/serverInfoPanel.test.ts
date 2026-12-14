@@ -41,8 +41,15 @@ describe("server information panel", () => {
     expect(combined).toContain("m_MaxNumLandclaimSegments=9");
     expect(combined).toContain("m_BaseBackupToolTimeRestrictionInSeconds=1800");
     expect(combined).toContain("PlayerInventoryStartingVolumeCapacity=500.0");
-    expect(combined).toContain("DuneSandbox.LandsraadSettings");
-    expect(combined).toContain("m_TaskGoalAmount=56000");
+    // The one-line Landsraad block is a file next to the script, not a wall of text in the panel.
+    expect(combined).not.toContain("m_TaskGoalAmount=56000");
+    expect(combined).toContain("attachment://crimson-skies-landsraad.ini");
+    const landsraad = messages[1].files?.find((file) => typeof file === "object" && file !== null && "name" in file && file.name === "crimson-skies-landsraad.ini") as { attachment: Buffer } | undefined;
+    expect(landsraad?.attachment.toString("utf8")).toContain("[/Script/DuneSandbox.LandsraadSettings]\r\nData=(m_NumberOfWeeksTermRetention=4");
+    expect(landsraad?.attachment.toString("utf8")).toContain("m_TaskGoalAmount=56000");
+    // No generic "Arrakis Control / Response" banner between the two messages.
+    expect(combined).not.toContain("arrakis-temporary-response.png");
+    expect(messages[1].files).toHaveLength(2);
     expect(combined).toContain("Vehicle.MaxVehiclesPerPlayer=100");
     expect(combined).toContain("PolarCap_1");
     expect(combined).toContain("m_WaterConsumptionInStormMultiplier=2.0");

@@ -146,4 +146,4 @@ function buildGlance(config: PlayerConfig, live?: LiveServerConfig | null, other
   return parts.join("\n");
 }
 
-export { GLANCE_HEADING, MAX_OTHER, OTHER_HEADING, buildGlance, glanceLines, otherChanges };
+export { GLANCE_HEADING, MAX_OTHER, OTHER_HEADING, PVP, PVP_FALLBACK, buildGlance, displayValue, glanceLines, liveSetting, otherChanges };

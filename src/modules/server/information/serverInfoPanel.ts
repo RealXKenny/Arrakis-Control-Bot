@@ -2,7 +2,6 @@ import { publishPersistentPanel } from "../../panels/persistentPanel";
 import { ContainerBuilder, FileBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, type Client, type MessageCreateOptions } from "discord.js";
 
 import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { createV2Response } from "../../../shared/discord/componentFactory";
 import { containsText } from "../../../shared/discord/containsText";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
 import { createHash } from "node:crypto";
@@ -15,11 +14,14 @@ import { MAX_OTHER, buildGlance } from "./serverInfoGlance";
 const PANEL_MARKER = "# 🩸 CRIMSON SKIES";
 const PANEL_CONTINUATION_MARKER = "-# CRIMSON SKIES SERVER INFO PART 2";
 const PANEL_IMAGE_NAME = "crimson-skies-info.png";
+/** The Landsraad block is one ~3,000-character line, so players get it as a file instead of a wall of text. */
+const LANDSRAAD_FILE_NAME = "crimson-skies-landsraad.ini";
+const LANDSRAAD_STEP = "### 🏛️ CONFIGURATION 01 • LANDSRAAD SETTINGS\n\nThe Landsraad block is one very long line, so it comes as a file instead of a wall of text. Open `crimson-skies-landsraad.ini` below, copy **everything** in it and paste it at the **bottom** of `Game.ini`. The one-click setup adds it for you.\n\n-# What it changes is listed under **Server settings at a glance** above.";
 const ONE_CLICK_SETUP = "### ⚡ ONE-CLICK SETUP\n\nDon't want to edit files by hand? Download `crimson-skies-config.ps1` below, close Dune: Awakening, then right-click the file and choose **Run with PowerShell**.\n\nIt backs up your `Game.ini` and `Engine.ini`, adds the settings above to both, and asks whether you want fast build.\n\nIf Windows blocks it, open PowerShell in your Downloads folder and run `powershell -ExecutionPolicy Bypass -File .\\crimson-skies-config.ps1`.";
 
 const FAST_BUILD = "### 🔨 OPTIONAL • FAST BUILD\n\nWant faster building and filling? Also add these lines under `[/Script/DuneSandbox.BuildingSettings]` in `Game.ini`. Skip them to keep the normal speed. The one-click script asks you.";
 
-/** Header, Game.ini, fast build and the summary go in the first message; Landsraad, Engine.ini, the script and the final check in the second. */
+/** Header, Game.ini, fast build and the summary go in the first message; the Landsraad file, Engine.ini, the script and the final check in the second. */
 const PRIMARY_CONTAINERS = 4;
 
 const iniBlock = (ini: string): string => `\`\`\`ini\n${ini}\n\`\`\``;
@@ -81,14 +83,12 @@ async function ensureServerInfoPanel(client: Client, channelId?: string | null, 
     new ContainerBuilder()
       .setAccentColor(PANEL_COLORS.accent)
       .addTextDisplayComponents((text) => text.setContent(PANEL_CONTINUATION_MARKER))
-      .addTextDisplayComponents((text) => text.setContent("### ⚙️ CONFIGURATION 01 • GAME SETTINGS CONTINUED"))
-      .addTextDisplayComponents((text) =>
-        text.setContent(iniBlock(config.landsraad)),
-      ),
+      .addTextDisplayComponents((text) => text.setContent(LANDSRAAD_STEP))
+      .addFileComponents(new FileBuilder().setURL(`attachment://${LANDSRAAD_FILE_NAME}`)),
 
     new ContainerBuilder()
       .setAccentColor(PANEL_COLORS.accent)
-      .addTextDisplayComponents((text) => text.setContent("### CONFIGURATION 02 • ENGINE SETTINGS"))
+      .addTextDisplayComponents((text) => text.setContent("### ⚙️ CONFIGURATION 02 • ENGINE SETTINGS"))
       .addTextDisplayComponents((text) => text.setContent("**Path:** `%LOCALAPPDATA%\\DuneSandbox\\Saved\\Config\\Windows\\Engine.ini`\n\nOpen `Engine.ini` and add:"))
       .addTextDisplayComponents((text) => text.setContent(iniBlock(config.engine))),
 
@@ -119,7 +119,7 @@ async function ensureServerInfoPanel(client: Client, channelId?: string | null, 
   // has its own key, so a glance change does not re-upload the script.
   const key = (...parts: unknown[]): string => `v1:${createHash("sha256").update(JSON.stringify(parts)).digest("hex").slice(0, 32)}`;
   const primaryKey = key(buildGlance(config, live, otherLimit), config.gameSections, config.fastBuild);
-  const continuationKey = key(config.landsraad, config.engine, script);
+  const continuationKey = key(config.landsraad, config.engine, script, "landsraad-file");
 
   const banner = createPanelBanner({
     artwork: "server-info",
@@ -131,24 +131,22 @@ async function ensureServerInfoPanel(client: Client, channelId?: string | null, 
 
   const bannerName = banner.name ?? PANEL_IMAGE_NAME;
 
-  // Dev note: Two panels share the load because Discord also fears a wall of text.
-  const primaryResponse = createV2Response(containers.slice(0, PRIMARY_CONTAINERS), [
-    {
-      attachment: banner.attachment,
-      name: bannerName,
-      description: banner.description ?? undefined,
-    },
-  ]);
-  const continuationResponse = createV2Response(containers.slice(PRIMARY_CONTAINERS), [{ attachment: Buffer.from(script, "utf8"), name: CONFIG_SCRIPT_NAME, description: "One-click Crimson Skies settings script for Windows PowerShell" }]);
+  // Dev note: Two panels share the load because Discord also fears a wall of text. Both bring their own banner or
+  // files, so no generic "Arrakis Control / Response" banner sneaks in between them.
+  const primaryFiles = [{ attachment: banner.attachment, name: bannerName, description: banner.description ?? undefined }];
+  const continuationFiles = [
+    { attachment: Buffer.from(`${config.landsraad.replace(/\r?\n/g, "\r\n")}\r\n`, "utf8"), name: LANDSRAAD_FILE_NAME, description: "Crimson Skies Landsraad settings for the bottom of Game.ini" },
+    { attachment: Buffer.from(script, "utf8"), name: CONFIG_SCRIPT_NAME, description: "One-click Crimson Skies settings script for Windows PowerShell" },
+  ];
 
   const primaryPayload: MessageCreateOptions = {
-    components: primaryResponse.components,
-    files: primaryResponse.files,
+    components: containers.slice(0, PRIMARY_CONTAINERS),
+    files: primaryFiles,
     flags: MessageFlags.IsComponentsV2,
   };
   const continuationPayload: MessageCreateOptions = {
-    components: continuationResponse.components,
-    files: continuationResponse.files,
+    components: containers.slice(PRIMARY_CONTAINERS),
+    files: continuationFiles,
     flags: MessageFlags.IsComponentsV2,
   };
 

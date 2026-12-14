@@ -136,7 +136,7 @@ describe("server info from the server's live settings", () => {
     (client as unknown as { dashboardServerConfig: unknown }).dashboardServerConfig = { getServerConfig: reading };
     await refreshServerInfo(client);
     expect(sent).toHaveLength(3); // panel, continuation, notice
-    expect(JSON.stringify(sent[2]!.components)).toContain("Vehicle.MaxVehiclesPerPlayer` = `50`");
+    expect(JSON.stringify(sent[2]!.components)).toContain("+ Vehicle.MaxVehiclesPerPlayer=50");
 
     reading.mockResolvedValue(live({ fetchedAt: Date.parse("2026-12-08T16:05:00Z") }));
     await refreshServerInfo(client);

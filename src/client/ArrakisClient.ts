@@ -32,6 +32,7 @@ import type { BotModuleSwitches } from "../modules/system/BotModuleSwitches";
 import type { TicketRepository } from "../infrastructure/database/tickets/TicketRepository";
 import type { RateLimiter } from "../infrastructure/rate-limit/InMemoryRateLimiter";
 import type { DonationPanelConfig } from "../infrastructure/config/donations";
+import type { ServerSettingsPanelConfig, TradeRatesPanelConfig } from "../infrastructure/config/communityPanels";
 import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger";
 
 import type { ReleaseTextTranslator } from "../modules/changelog/releaseTranslation";
@@ -74,6 +75,9 @@ class ArrakisClient extends SapphireClient {
   public discordServerInfoChannelId?: string;
   public discordFaqPanelChannelId?: string;
   public donationPanel?: DonationPanelConfig;
+  public serverSettingsPanel?: ServerSettingsPanelConfig;
+  public tradeRatesPanel?: TradeRatesPanelConfig;
+  public tradeRatesInterval?: NodeJS.Timeout;
   public discordAnnouncementChannelId?: string;
   public discordTicketPanelChannelId?: string;
   public discordBotControlChannelId?: string;

@@ -10,7 +10,8 @@ import { ensureVerificationPanel } from "../../community/verification/verificati
 import { ensureBlueprintUploadPanel } from "../../players/blueprints/blueprintUploadPanel";
 import { ensureBaseImportPanel } from "../../players/bases/baseImportPanel";
 import { ensurePlayerLinkPanel } from "../../players/linking/playerLinkPanel";
-import { refreshServerInfo } from "../../server/information/serverInfoRefresh";
+import { refreshServerInfo, refreshServerSettings } from "../../server/information/serverInfoRefresh";
+import { refreshTradeRatesPanel } from "../../market/tradeRatesPanel";
 import { ensureTicketPanel } from "../../tickets/ticketPanel";
 import { ensureStaffApplicationPanel } from "../../community/applications/staffApplicationPanel";
 import { refreshReleaseAnnouncements } from "../../changelog/changelogAnnouncements";
@@ -43,7 +44,9 @@ function persistentPanelTasks(client: Client, guild?: Guild): PersistentPanelTas
   configured(client.discordRulesChannelId, "rules panel", () => ensureRulesPanel(client, client.discordRulesChannelId));
   // Reads the server's live settings from the dashboard when it is set up; the change notice follows the panel.
   configured(client.discordServerInfoChannelId, "server information panel", () => refreshServerInfo(client, client.discordServerInfoChannelId));
-  configured(client.discordFaqPanelChannelId, "FAQ panel", () => ensureFaqPanel(client, client.discordFaqPanelChannelId));
+  configured(client.serverSettingsPanel?.channelId, "server settings panel", () => refreshServerSettings(client));
+  configured(client.tradeRatesPanel?.channelId, "trade rates panel", () => refreshTradeRatesPanel(client));
+  configured(client.discordFaqPanelChannelId, "FAQ panel", () => ensureFaqPanel(client, client.discordFaqPanelChannelId, { serverSettingsChannelId: client.serverSettingsPanel?.channelId, tradeRatesChannelId: client.tradeRatesPanel?.channelId }));
   configured(client.donationPanel?.channelId, "donation panel", () => ensureDonationPanel(client, client.donationPanel));
   configured(client.discordTicketPanelChannelId, "ticket panel", () => ensureTicketPanel(client, client.discordTicketPanelChannelId));
   configured(client.discordAnnouncementChannelId, "release announcement cards", () => refreshReleaseAnnouncements(client, client.discordAnnouncementChannelId));

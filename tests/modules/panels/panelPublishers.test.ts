@@ -45,7 +45,8 @@ function setup() {
 it.each([
   ["control center", ensureBotControlPanel, 1, 1],
   ["staff applications", ensureStaffApplicationPanel, 1, 1],
-  ["FAQ", ensureFaqPanel, 1, 1],
+  // The FAQ is three posts (it outgrew one message).
+  ["FAQ", ensureFaqPanel, 3, 3],
   ["donation", (client: Client, channelId: string) => ensureDonationPanel(client, { channelId, url: "https://ko-fi.com/example" }), 1, 1],
   // The role panel keeps a render key of the roles it shows, so an unchanged panel is not edited again.
   ["roles", ensureRolePanel, 1, 0],

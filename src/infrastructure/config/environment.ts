@@ -12,6 +12,7 @@ import { loadTicketAssistantConfig, type TicketAssistantConfig } from "./ticketA
 import { loadGameChatAiConfig, type GameChatAiConfig } from "./gameChatAi";
 import { loadGuidesConfig, type GuidesConfig } from "./guides";
 import { loadPatchNotesConfig, type PatchNotesConfig } from "./patchNotes";
+import { loadServerSettingsPanelConfig, loadTradeRatesPanelConfig, type ServerSettingsPanelConfig, type TradeRatesPanelConfig } from "./communityPanels";
 import { loadDonationPanelConfig, loadDonationThanksConfig, type DonationPanelConfig, type DonationThanksConfig } from "./donations";
 import { loadLinkPreviewConfig, type LinkPreviewConfig } from "./linkPreviews";
 import { DashboardChangelogClient } from "../http/dashboard/DashboardChangelogClient";
@@ -44,6 +45,10 @@ interface EnvironmentConfig {
   patchNotes?: PatchNotesConfig;
   /** The "Support the server" donation panel (DONATION_PANEL_CHANNEL_ID). */
   donationPanel?: DonationPanelConfig;
+  /** Server settings panel (rates, PvP rules, mods, how to connect); off without SERVER_SETTINGS_CHANNEL_ID. */
+  serverSettingsPanel?: ServerSettingsPanelConfig;
+  /** Live trade rates panel; off without TRADE_RATES_CHANNEL_ID. */
+  tradeRatesPanel?: TradeRatesPanelConfig;
   /** Previews for links to this server's threads and messages. */
   linkPreviews: LinkPreviewConfig;
   /** Ko-fi thank-you posts (DONATION_ANNOUNCE_CHANNEL_ID, else the donation panel channel). */
@@ -253,6 +258,8 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
     guides: loadGuidesConfig(process.env),
     patchNotes: loadPatchNotesConfig(process.env),
     donationPanel: loadDonationPanelConfig(process.env),
+    serverSettingsPanel: loadServerSettingsPanelConfig(process.env),
+    tradeRatesPanel: loadTradeRatesPanelConfig(process.env),
     donationThanks: loadDonationThanksConfig(process.env),
     suggestionsGitHubToken: process.env.SUGGESTIONS_GITHUB_TOKEN?.trim() || undefined,
     discordToken,

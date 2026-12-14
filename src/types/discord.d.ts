@@ -29,6 +29,7 @@ import type { DiscordGameChatBridge } from "../modules/chat/DiscordGameChatBridg
 import type { VoiceService } from "../modules/voice/VoiceService";
 import type { MusicService } from "../modules/music/MusicService";
 import type { DonationPanelConfig } from "../infrastructure/config/donations";
+import type { ServerSettingsPanelConfig, TradeRatesPanelConfig } from "../infrastructure/config/communityPanels";
 import type { LevelingService } from "../modules/community/leveling/LevelingService";
 import type { StaffApplicationService } from "../modules/community/applications/StaffApplicationService";
 import type { SuggestionService } from "../modules/community/suggestions/SuggestionService";
@@ -147,6 +148,9 @@ declare module "discord.js" {
     discordFaqPanelChannelId?: string;
     /** The "Support the server" donation panel (DONATION_PANEL_CHANNEL_ID). */
     donationPanel?: DonationPanelConfig;
+    serverSettingsPanel?: ServerSettingsPanelConfig;
+    tradeRatesPanel?: TradeRatesPanelConfig;
+    tradeRatesInterval?: NodeJS.Timeout;
     discordAnnouncementChannelId?: string;
     discordTicketPanelChannelId?: string;
     discordBotControlChannelId?: string;

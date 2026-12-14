@@ -103,7 +103,7 @@ class ChatbotService {
 
   /** FAQ and command entries, built on first use so every command piece is loaded by then. */
   private get base(): readonly KnowledgeEntry[] {
-    this.baseEntries ??= Object.freeze([...faqEntries(buildFaqPanel()), ...duneAwakeningEntries(), ...gameWikiEntries(), ...commandEntries(helpCommands(this.client))]);
+    this.baseEntries ??= Object.freeze([...faqEntries(buildFaqPanel({ serverSettingsChannelId: this.client.serverSettingsPanel?.channelId, tradeRatesChannelId: this.client.tradeRatesPanel?.channelId })), ...duneAwakeningEntries(), ...gameWikiEntries(), ...commandEntries(helpCommands(this.client))]);
     return this.baseEntries;
   }
 

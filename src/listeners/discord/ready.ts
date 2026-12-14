@@ -13,6 +13,7 @@ import { startHealthAlerts } from "../../modules/server/health/healthAlerts";
 import { startBotControlStatsRefresh } from "../../modules/administration/control/botControlRefresh";
 import { startWeeklyRecaps } from "../../modules/players/leaderboard/weeklyRecap";
 import { startLeaderboardPanels } from "../../modules/players/leaderboard/leaderboardPanel";
+import { startTradeRatesPanel } from "../../modules/market/tradeRatesPanel";
 import { startPlayerActivity } from "../../modules/players/activity/playerListPanel";
 import { startStatCounters } from "../../modules/community/stat-counters/statCounterDock";
 import { startServerInfoRefresh } from "../../modules/server/information/serverInfoRefresh";
@@ -151,6 +152,11 @@ class Ready extends Listener<typeof Events.ClientReady> {
 
     await runReadyTask("configure live leaderboard posts", () => {
       client.leaderboardPanelInterval = startLeaderboardPanels(client);
+      return Promise.resolve();
+    });
+
+    await runReadyTask("configure the trade rates post", () => {
+      client.tradeRatesInterval = startTradeRatesPanel(client);
       return Promise.resolve();
     });
 
