@@ -18,6 +18,10 @@ All notable changes to Arrakis Control Bot are documented here.
 - More panel images. Moderation (ban, kick, timeout, purge), `/help`, tickets and ticket archives, staff application reviews, backups and system restore, server, player and update actions, player linking, `/userinfo`, `/services`, `/reload`, `/storm`, `/advent`, `/roadmap`, `/changelog`, `/achievements` and the Hall of Fame now show a banner made for that feature instead of the generic "Arrakis Control / Response" image, and `/advent`, `/roadmap`, `/changelog` and `/achievements` now show one on every answer. Eight new backgrounds (achievements, advent, giveaway, help, moderation, roadmap, support, updates) were added to `data/images/`.
 - Banners sit inside their card. Responses that used to show the banner in a separate box above the card now show it at the top of the card itself, in the card's colour, and the title text on every banner is centred vertically.
 
+### Fixed
+
+- `/moderation purge` no longer reports an error after purging. Its reply was a normal channel message, so the purge deleted it along with the others and the bot then failed with "Unknown Message" while trying to show the result. The reply is now private to the staff member who ran it, so it can't be purged, and the summary shows up as expected. A failure to show the summary is also no longer logged as a failed purge.
+
 ## [2.0.30] - 2026-12-13
 
 ### Added
