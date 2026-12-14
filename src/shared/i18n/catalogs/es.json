@@ -1893,5 +1893,6 @@
   "Unban a member, and lift their linked character's game ban.": "Desbanea a un miembro y levanta el baneo en el juego de su personaje vinculado.",
   "Member to unban (pick them or paste their user ID).": "Miembro a desbanear (elígelo o pega su ID de usuario).",
   "Reason for the unban.": "Motivo del desbaneo.",
-  "Deep Desert wipe in {0}": "Reinicio del Desierto Profundo en {0}"
+  "Deep Desert wipe in {0}": "Reinicio del Desierto Profundo en {0}",
+  "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "Quitar la nota entonces, p. ej. 3d o 12-31 6pm (Eastern). never la mantiene."
 }

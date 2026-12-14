@@ -1893,5 +1893,6 @@
   "Unban a member, and lift their linked character's game ban.": "Разбанить участника и снять игровой бан с его привязанного персонажа.",
   "Member to unban (pick them or paste their user ID).": "Участник для разбана (выберите или вставьте ID).",
   "Reason for the unban.": "Причина разбана.",
-  "Deep Desert wipe in {0}": "Сброс Глубокой пустыни через {0}"
+  "Deep Desert wipe in {0}": "Сброс Глубокой пустыни через {0}",
+  "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "Удалить заметку тогда, напр. 3d или 12-31 6pm (Eastern). never оставит её."
 }

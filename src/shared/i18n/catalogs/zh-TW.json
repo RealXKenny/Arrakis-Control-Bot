@@ -1893,5 +1893,6 @@
   "Unban a member, and lift their linked character's game ban.": "解除成員封鎖，並解除其連結角色的遊戲封鎖。",
   "Member to unban (pick them or paste their user ID).": "要解封的成員（選擇或貼上其使用者 ID）。",
   "Reason for the unban.": "解封原因。",
-  "Deep Desert wipe in {0}": "深漠重置倒數 {0}"
+  "Deep Desert wipe in {0}": "深漠重置倒數 {0}",
+  "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "屆時移除便簽，例如 3d 或 12-31 6pm（美東時間）。never 表示保留。"
 }

@@ -3,11 +3,15 @@ import { ChannelType, InteractionContextType, MessageFlags, PermissionFlagsBits,
 
 import { DEFAULT_MIN_MESSAGES, MAX_MIN_MESSAGES, MAX_STICKY_LENGTH, MIN_MIN_MESSAGES, clampMinMessages, normalizeStickyText } from "../../../modules/community/sticky/stickyMessage.js";
 import { STICKY_PRESETS, findStickyPreset, matchPresetChannels } from "../../../modules/community/sticky/stickyPresets.js";
+import { parseGiveawayStart } from "../../../modules/community/giveaways/giveawaySchedule.js";
 import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
 import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
 
 const DESCRIPTION = "Keep a note at the bottom of a channel that moves down as members chat.";
 const STICKY_CHANNEL_TYPES = [ChannelType.GuildText, ChannelType.GuildAnnouncement] as const;
+/** A sticky note can end up to a year ahead. */
+const MAX_END_AHEAD_MS = 365 * 24 * 60 * 60_000;
+const NO_END = /^(never|none|off|no)$/i;
 
 const data = new SlashCommandBuilder()
   .setName("sticky")
@@ -20,7 +24,8 @@ const data = new SlashCommandBuilder()
     .addChannelOption((option) => option.setName("channel").setDescription("The text channel for the sticky note.").setRequired(true).addChannelTypes(...STICKY_CHANNEL_TYPES))
     .addStringOption((option) => option.setName("preset").setDescription("A ready-made text for a common channel.").setAutocomplete(true))
     .addStringOption((option) => option.setName("text").setDescription("Your own text. Write \\n for a new line and {#channel-name} for a channel link.").setMaxLength(MAX_STICKY_LENGTH))
-    .addIntegerOption((option) => option.setName("after").setDescription(`Member messages before the note moves down again (default ${DEFAULT_MIN_MESSAGES}).`).setMinValue(MIN_MIN_MESSAGES).setMaxValue(MAX_MIN_MESSAGES)))
+    .addIntegerOption((option) => option.setName("after").setDescription(`Member messages before the note moves down again (default ${DEFAULT_MIN_MESSAGES}).`).setMinValue(MIN_MIN_MESSAGES).setMaxValue(MAX_MIN_MESSAGES))
+    .addStringOption((option) => option.setName("ends").setDescription("Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.").setMaxLength(40)))
   .addSubcommand((command) => command
     .setName("remove")
     .setDescription("Remove a channel's sticky note and delete its message.")
@@ -62,7 +67,8 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
   if (subcommand === "list") {
     const lines = service.list(interaction.guild.id).map((sticky) => {
       const preview = sticky.content.split("\n").find((line) => line.trim())?.replace(/^#+\s*/, "") ?? "";
-      return `- <#${sticky.channelId}>: ${truncateDiscordText(preview, 80)} (moves after ${sticky.minMessages} message${sticky.minMessages === 1 ? "" : "s"})`;
+      const ends = sticky.endsAt ? `, ends <t:${Math.floor(sticky.endsAt / 1000)}:f>` : "";
+      return `- <#${sticky.channelId}>: ${truncateDiscordText(preview, 80)} (moves after ${sticky.minMessages} message${sticky.minMessages === 1 ? "" : "s"}${ends})`;
     });
     await reply(interaction, describeList(lines));
     return;
@@ -123,10 +129,20 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
     return;
   }
   const minMessages = clampMinMessages(interaction.options.getInteger("after") ?? service.get(channel.id)?.minMessages);
-  const posted = await service.set({ guildId: interaction.guild.id, channelId: channel.id, content: text, minMessages }, interaction.user.id);
+  const endsInput = interaction.options.getString("ends")?.trim();
+  let endsAt = service.get(channel.id)?.endsAt ?? null;
+  if (endsInput) {
+    endsAt = NO_END.test(endsInput) ? null : parseGiveawayStart(endsInput, Date.now(), MAX_END_AHEAD_MS);
+    if (endsAt === null && !NO_END.test(endsInput)) {
+      await reply(interaction, "I couldn't read `ends`. Use a delay such as `3d` or `2w`, or a date such as `12-31 6pm` (Eastern time), up to a year ahead. `never` keeps the note.");
+      return;
+    }
+  }
+  const posted = await service.set({ guildId: interaction.guild.id, channelId: channel.id, content: text, minMessages, endsAt }, interaction.user.id);
+  const ending = endsAt ? ` I'll remove it <t:${Math.floor(endsAt / 1000)}:R> (<t:${Math.floor(endsAt / 1000)}:f>).` : "";
   await reply(interaction, posted
-    ? `The sticky note is up in <#${channel.id}>. It moves back to the bottom after ${minMessages} member message${minMessages === 1 ? "" : "s"} and a quiet moment.`
-    : `The sticky note is saved, but I couldn't post it in <#${channel.id}>. Check that I can view the channel and send messages there.`);
+    ? `The sticky note is up in <#${channel.id}>. It moves back to the bottom after ${minMessages} member message${minMessages === 1 ? "" : "s"} and a quiet moment.${ending}`
+    : `The sticky note is saved, but I couldn't post it in <#${channel.id}>. Check that I can view the channel and send messages there.${ending}`);
 }
 
 async function autocomplete(interaction: AutocompleteInteraction): Promise<void> {

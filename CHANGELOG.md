@@ -26,6 +26,8 @@ All notable changes to Arrakis Control Bot are documented here.
 
 - Quiet hours for spice alerts. Set `SPICE_ALERT_QUIET_HOURS` (Eastern time, such as `23:00-07:00`) and spice field pings stop overnight. When the quiet hours end the bot posts one summary, without a ping, of the fields that bloomed in the night with their sectors, sizes and the map. Empty keeps pinging at any hour.
 
+- Sticky notes that expire. `/sticky set` has a new optional `ends:` option (a delay such as `3d`, or a date such as `12-31 6pm` Eastern, up to a year ahead). At that time the bot removes the note and deletes its last copy; a note that ended while the bot was off goes on the next start. `ends:never` takes the end date off, and `/sticky list` shows each note's end. The new `ends_at` column is added on startup; no new setting.
+
 ### Changed
 
 - The bot API contract is checked on every pull request. A new Bot API Contract workflow runs the bot's dashboard API contract test and the dashboard's own contract test against the shared examples in `tests/fixtures/bot-api/` on every pull request and on pushes to `main`. The dashboard is tested at its `main` branch, or at the head of an open dashboard pull request that carries the same examples, so a change to a bot route's request or answer that the dashboard does not answer now fails in the bot as well as in the dashboard. Both tests finish in about a minute, and the check stays outside the required checks so a change waiting in the dashboard repository never blocks unrelated bot pull requests. No setting changes.

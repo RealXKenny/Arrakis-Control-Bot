@@ -1893,5 +1893,6 @@
   "Unban a member, and lift their linked character's game ban.": "メンバーのBANを解除し、連携キャラクターのゲーム内BANも解除します。",
   "Member to unban (pick them or paste their user ID).": "BAN解除するメンバー（選択するかユーザーIDを貼り付け）。",
   "Reason for the unban.": "BAN解除の理由。",
-  "Deep Desert wipe in {0}": "ディープデザートのリセットまで {0}"
+  "Deep Desert wipe in {0}": "ディープデザートのリセットまで {0}",
+  "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "この時にメモを削除（例: 3d、12-31 6pm 東部時間）。never で残します。"
 }

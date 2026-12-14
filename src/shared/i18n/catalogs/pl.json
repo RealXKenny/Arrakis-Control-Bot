@@ -1893,5 +1893,6 @@
   "Unban a member, and lift their linked character's game ban.": "Odbanuj członka i zdejmij blokadę w grze z jego połączonej postaci.",
   "Member to unban (pick them or paste their user ID).": "Członek do odbanowania (wybierz go lub wklej jego ID).",
   "Reason for the unban.": "Powód odbanowania.",
-  "Deep Desert wipe in {0}": "Reset Głębokiej Pustyni za {0}"
+  "Deep Desert wipe in {0}": "Reset Głębokiej Pustyni za {0}",
+  "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "Usuń notatkę wtedy, np. 3d lub 12-31 6pm (Eastern). never ją zostawia."
 }

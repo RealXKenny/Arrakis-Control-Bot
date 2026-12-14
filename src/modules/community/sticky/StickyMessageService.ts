@@ -41,6 +41,8 @@ interface ChannelState extends StickyActivity {
   busy: boolean;
 }
 
+const EXPIRY_CHECK_MS = 60_000;
+
 function isGoneError(error: unknown): boolean {
   return typeof error === "object" && error !== null && "code" in error && error.code === 10008;
 }
@@ -76,11 +78,14 @@ function discordStickyGateway(client: Client): StickyChannelGateway {
  * waits for enough member messages and a quiet moment, never runs twice at once per channel and never runs more
  * than once a minute per channel, so a busy channel costs at most one send and one delete a minute.
  * The new copy is posted before the old one is deleted, so the channel never loses its note.
+ * A note with an end date (`/sticky set ends:`) is removed, with its last copy, at the first check after that time;
+ * the service checks once a minute and once on start.
  */
 class StickyMessageService {
   private readonly stickies = new Map<string, StoredStickyMessage>();
   private readonly states = new Map<string, ChannelState>();
   private stopped = false;
+  private sweep?: NodeJS.Timeout;
 
   public constructor(
     private readonly gateway: StickyChannelGateway,
@@ -94,6 +99,27 @@ class StickyMessageService {
     await this.storage.initialize();
     this.stickies.clear();
     for (const sticky of await this.storage.list()) this.stickies.set(sticky.channelId, sticky);
+    await this.expireDue();
+    if (!this.sweep && !this.stopped) {
+      this.sweep = setInterval(() => void this.expireDue().catch((error: unknown) => this.logger.warn("Couldn't remove expired sticky notes.", error)), EXPIRY_CHECK_MS);
+      this.sweep.unref();
+    }
+  }
+
+  /** Removes every note whose end date has passed, with its last copy. Returns the channels cleared. */
+  public async expireDue(): Promise<string[]> {
+    const now = this.now();
+    const due = [...this.stickies.values()].filter((sticky) => sticky.endsAt != null && sticky.endsAt <= now);
+    const cleared: string[] = [];
+    for (const sticky of due) {
+      try {
+        await this.remove(sticky.channelId);
+        cleared.push(sticky.channelId);
+      } catch (error: unknown) {
+        this.logger.warn(`Couldn't remove the expired sticky note in ${sticky.channelId}.`, error);
+      }
+    }
+    return cleared;
   }
 
   public list(guildId: string): StoredStickyMessage[] {
@@ -147,6 +173,8 @@ class StickyMessageService {
   public async repost(channelId: string, force = false): Promise<boolean> {
     const sticky = this.stickies.get(channelId);
     if (!sticky || this.stopped) return false;
+    // Past its end date: never post again; the next check removes it.
+    if (sticky.endsAt != null && sticky.endsAt <= this.now()) return false;
     const state = this.state(channelId);
     if (state.busy) return false;
     if (state.timer) this.timers.clear(state.timer);
@@ -180,6 +208,8 @@ class StickyMessageService {
 
   public stop(): void {
     this.stopped = true;
+    if (this.sweep) clearInterval(this.sweep);
+    this.sweep = undefined;
     for (const channelId of this.states.keys()) this.clearState(channelId);
   }
 

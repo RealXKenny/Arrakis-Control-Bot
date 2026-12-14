@@ -130,4 +130,43 @@ describe("sticky message service", () => {
     expect(discord.deleted).toEqual(["100"]);
     expect(service.list("9")).toEqual([]);
   });
+
+  it("removes a note and its last copy once its end date passes, and never posts it after that", async () => {
+    const discord = gateway();
+    const store = storage([{ ...sticky, minMessages: 1, endsAt: 1_000_000 + 90_000 }, { ...sticky, channelId: "6", messageId: "keep", endsAt: null }]);
+    const service = new StickyMessageService(discord, store, { warn: vi.fn() });
+    await service.initialize();
+    expect(service.get("5")).toBeDefined();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(discord.deleted).toEqual([]);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(service.get("5")).toBeUndefined();
+    expect(store.delete).toHaveBeenCalledWith("5");
+    expect(discord.deleted).toEqual(["old"]);
+    expect(service.get("6")).toBeDefined();
+    service.handleMessage(member("7"));
+    await vi.advanceTimersByTimeAsync(STICKY_QUIET_MS * 3);
+    expect(discord.sent).toHaveLength(0);
+    service.stop();
+  });
+
+  it("removes a note that ended while the bot was off as soon as it starts", async () => {
+    const discord = gateway();
+    const store = storage([{ ...sticky, endsAt: 999_000 }]);
+    const service = new StickyMessageService(discord, store, { warn: vi.fn() });
+    await service.initialize();
+    expect(service.get("5")).toBeUndefined();
+    expect(discord.deleted).toEqual(["old"]);
+    expect(await service.repost("5", true)).toBe(false);
+    service.stop();
+  });
+
+  it("does not post a note whose end date has already passed", async () => {
+    const discord = gateway();
+    const service = new StickyMessageService(discord, storage(), { warn: vi.fn() });
+    await service.initialize();
+    expect(await service.set({ guildId: "9", channelId: "5", content: "Old news", minMessages: 2, endsAt: 1 }, "1")).toBe(false);
+    expect(discord.sent).toHaveLength(0);
+    service.stop();
+  });
 });

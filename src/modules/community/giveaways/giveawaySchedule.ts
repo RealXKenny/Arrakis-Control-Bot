@@ -15,9 +15,10 @@ function wallClockToUtc(year: number, month: number, day: number, hour: number, 
 /**
  * Reads when a scheduled giveaway is posted: a delay such as `2d 4h` or `in 3 days`, or a date such as `2026-12-18`,
  * `2026-12-18 18:00` or `12-18 6pm`, in Eastern time (noon when no time is given; the next such date when no year is given).
- * Returns the start time in milliseconds, or null when the text can't be read or is in the past or more than 60 days ahead.
+ * Returns the start time in milliseconds, or null when the text can't be read or is in the past or more than
+ * `maxAheadMs` (60 days by default) ahead. Sticky note end dates use the same reader.
  */
-function parseGiveawayStart(input: string, now: number): number | null {
+function parseGiveawayStart(input: string, now: number, maxAheadMs = MAX_START_AHEAD_MS): number | null {
   const text = input.trim().toLowerCase().replace(/^in\s+/, "");
   if (!text) return null;
   const date = /^(?:(\d{4})-)?(\d{1,2})-(\d{1,2})(?:[ t]+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?)?$/.exec(text);
@@ -45,7 +46,7 @@ function parseGiveawayStart(input: string, now: number): number | null {
     const delay = parseReminderDelay(text);
     at = delay === null ? null : now + delay;
   }
-  if (at === null || at <= now || at - now > MAX_START_AHEAD_MS) return null;
+  if (at === null || at <= now || at - now > maxAheadMs) return null;
   return at;
 }
 

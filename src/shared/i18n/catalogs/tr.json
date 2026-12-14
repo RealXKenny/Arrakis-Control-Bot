@@ -1893,5 +1893,6 @@
   "Unban a member, and lift their linked character's game ban.": "Bir üyenin yasağını kaldır ve bağlı karakterinin oyun yasağını da kaldır.",
   "Member to unban (pick them or paste their user ID).": "Yasağı kaldırılacak üye (seçin ya da kullanıcı kimliğini yapıştırın).",
   "Reason for the unban.": "Yasak kaldırma nedeni.",
-  "Deep Desert wipe in {0}": "Derin Çöl sıfırlamasına {0}"
+  "Deep Desert wipe in {0}": "Derin Çöl sıfırlamasına {0}",
+  "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "Notu o zaman kaldır, örn. 3d veya 12-31 6pm (Eastern). never tutar."
 }

@@ -1893,5 +1893,6 @@
   "Unban a member, and lift their linked character's game ban.": "멤버 차단을 해제하고 연결된 캐릭터의 게임 차단도 해제합니다.",
   "Member to unban (pick them or paste their user ID).": "차단 해제할 멤버(선택하거나 사용자 ID 붙여넣기).",
   "Reason for the unban.": "차단 해제 사유.",
-  "Deep Desert wipe in {0}": "딥 데저트 초기화까지 {0}"
+  "Deep Desert wipe in {0}": "딥 데저트 초기화까지 {0}",
+  "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "이때 메모 삭제(예: 3d, 12-31 6pm 동부 시간). never는 유지합니다."
 }

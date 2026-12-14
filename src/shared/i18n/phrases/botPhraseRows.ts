@@ -1903,6 +1903,7 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Member to unban (pick them or paste their user ID).", "Zu entbannendes Mitglied (auswählen oder Benutzer-ID einfügen).", "Membre à débannir (choisissez-le ou collez son identifiant)."],
   ["Reason for the unban.", "Grund für die Entbannung.", "Raison du débannissement."],
   ["Deep Desert wipe in {0}", "Tiefe Wüste wird gelöscht in {0}", "Réinitialisation du Désert profond dans {0}"],
+  ["Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.", "Notiz dann entfernen, z. B. 3d oder 12-31 6pm (Eastern). never behält sie.", "Retirer la note à ce moment, par ex. 3d ou 12-31 6pm (Eastern). never la garde."],
 ];
 
 export { BOT_PHRASE_ROWS };
