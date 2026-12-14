@@ -49,7 +49,8 @@ it.each([
   ["donation", (client: Client, channelId: string) => ensureDonationPanel(client, { channelId, url: "https://ko-fi.com/example" }), 1, 1],
   // The role panel keeps a render key of the roles it shows, so an unchanged panel is not edited again.
   ["roles", ensureRolePanel, 1, 0],
-  ["rules", ensureRulesPanel, 1, 1],
+  // The rules span three messages with render keys, so an unchanged panel is not edited again.
+  ["rules", ensureRulesPanel, 3, 0],
   ["verification", ensureVerificationPanel, 1, 1],
   ["blueprints", ensureBlueprintUploadPanel, 1, 1],
   ["base import", ensureBaseImportPanel, 1, 1],
