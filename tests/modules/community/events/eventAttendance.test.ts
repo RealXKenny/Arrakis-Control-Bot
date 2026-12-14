@@ -1,7 +1,9 @@
-import { describe, expect, it } from "vitest";
-import type { VoiceBasedChannel } from "discord.js";
+import { container } from "@sapphire/framework";
+import { describe, expect, it, vi } from "vitest";
+import type { ChatInputCommandInteraction, VoiceBasedChannel } from "discord.js";
 import { EventAttendanceRefusedError, type EventAttendanceResult } from "../../../../src/infrastructure/http/dashboard/DashboardEventsClient.js";
-import { formatAttendanceResult, presentIn, refusalText } from "../../../../src/modules/community/events/eventAttendance.js";
+import { attachRequestId } from "../../../../src/infrastructure/http/dashboard/dashboardRequest.js";
+import { formatAttendanceResult, presentIn, refusalText, runEventAttendance } from "../../../../src/modules/community/events/eventAttendance.js";
 
 const result = (overrides: Partial<EventAttendanceResult["attendance"]> = {}, attendeeSolaris = "25000"): EventAttendanceResult => ({
   event: { id: "race-night", title: "Race *night*", startsAt: "2026-12-08T19:30:00.000Z", attendeeSolaris },
@@ -37,5 +39,24 @@ describe("event attendance roll call", () => {
   it("explains each refusal", () => {
     expect(refusalText(new EventAttendanceRefusedError("not-staff"))).toContain("moderator or higher");
     expect(refusalText(new EventAttendanceRefusedError("unsupported"))).toContain("2.0.36");
+  });
+
+  it("shows staff the dashboard request id when the roll call fails", async () => {
+    Object.assign(container, { logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn(), fatal: vi.fn(), trace: vi.fn(), write: vi.fn(), has: () => true } });
+    const failures = [new Error("Dashboard attendance unavailable (HTTP 502)"), new EventAttendanceRefusedError("busy")];
+    for (const failure of failures) {
+      const editReply = vi.fn(() => Promise.resolve());
+      const channel = { name: "Stage", members: new Map() };
+      const interaction = {
+        client: { dashboardEvents: { recordAttendance: vi.fn(() => Promise.reject(attachRequestId(failure, "bot-9e8d7c6b"))) } },
+        options: { getChannel: () => channel, getString: () => null },
+        inCachedGuild: () => false,
+        user: { id: "100000000000000001" },
+        deferReply: vi.fn(() => Promise.resolve()),
+        editReply,
+      } as unknown as ChatInputCommandInteraction;
+      await runEventAttendance(interaction);
+      expect(JSON.stringify(editReply.mock.calls[0])).toContain("-# Request id: `bot-9e8d7c6b`. Staff can find it in the bot and dashboard logs.");
+    }
   });
 });

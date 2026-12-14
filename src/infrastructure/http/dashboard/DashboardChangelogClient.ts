@@ -1,3 +1,4 @@
+import { dashboardRequest } from "./dashboardRequest.js";
 export interface DashboardRelease {
   /** Product key published by the dashboard, such as `bot` or `dashboard`. Callers decide which keys they know. */
   project: string;
@@ -140,23 +141,24 @@ export class DashboardChangelogClient {
   }
 
   private async fetchJson(url: URL): Promise<unknown> {
-    const response = await fetch(url, { signal: AbortSignal.timeout(10_000), redirect: "error" });
-    if (!response.ok || !response.body) throw new Error("Dashboard changelog unavailable");
-    const reader = response.body.getReader();
-    const chunks: Uint8Array[] = [];
-    let length = 0;
-    try {
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        length += value.byteLength;
-        if (length > MAX_RESPONSE_BYTES) throw new Error("Dashboard changelog response too large");
-        chunks.push(value);
+    return dashboardRequest(fetch, url, { signal: AbortSignal.timeout(10_000), redirect: "error" }, async (response) => {
+      if (!response.ok || !response.body) throw new Error("Dashboard changelog unavailable");
+      const reader = response.body.getReader();
+      const chunks: Uint8Array[] = [];
+      let length = 0;
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          length += value.byteLength;
+          if (length > MAX_RESPONSE_BYTES) throw new Error("Dashboard changelog response too large");
+          chunks.push(value);
+        }
+      } finally {
+        await reader.cancel().catch(() => undefined);
       }
-    } finally {
-      await reader.cancel().catch(() => undefined);
-    }
-    return JSON.parse(Buffer.concat(chunks).toString("utf8")) as unknown;
+      return JSON.parse(Buffer.concat(chunks).toString("utf8")) as unknown;
+    });
   }
 
   private async refresh(): Promise<ChangelogSnapshot> {

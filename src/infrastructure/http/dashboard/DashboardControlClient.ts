@@ -1,3 +1,4 @@
+import { dashboardRequest } from "./dashboardRequest.js";
 import { readBoundedBody } from "../readBoundedBody.js";
 
 /** One module as the bot reports it: set up from its environment, and running right now (set up and not paused). */
@@ -135,35 +136,37 @@ export class DashboardControlClient {
 
   /** Sends the server directory for the portal's pickers. Throws ControlUnsupportedError on an older dashboard. */
   public async sendDirectory(directory: BotGuildDirectory): Promise<void> {
-    const response = await this.fetcher(this.guildEndpoint, {
+    return dashboardRequest(this.fetcher, this.guildEndpoint, {
       method: "POST",
       signal: AbortSignal.timeout(15_000),
       redirect: "error",
       headers: { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(directory),
+    }, async (response) => {
+      await response.arrayBuffer().catch(() => undefined);
+      if (response.status === 404) throw new ControlUnsupportedError();
+      if (!response.ok) throw new Error(`Dashboard did not take the server directory (HTTP ${response.status})`);
     });
-    await response.arrayBuffer().catch(() => undefined);
-    if (response.status === 404) throw new ControlUnsupportedError();
-    if (!response.ok) throw new Error(`Dashboard did not take the server directory (HTTP ${response.status})`);
   }
 
   public async exchange(report: BotControlReport): Promise<BotControlAnswer> {
-    const response = await this.fetcher(this.endpoint, {
+    return dashboardRequest(this.fetcher, this.endpoint, {
       method: "POST",
       signal: AbortSignal.timeout(10_000),
       redirect: "error",
       headers: { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(report),
+    }, async (response) => {
+      if (response.status === 404) {
+        await response.arrayBuffer().catch(() => undefined);
+        throw new ControlUnsupportedError();
+      }
+      if (!response.ok) {
+        await response.arrayBuffer().catch(() => undefined);
+        throw new Error(`Dashboard module switches unavailable (HTTP ${response.status})`);
+      }
+      const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard control response too large");
+      return parseControlAnswer(JSON.parse(body.toString("utf8")));
     });
-    if (response.status === 404) {
-      await response.arrayBuffer().catch(() => undefined);
-      throw new ControlUnsupportedError();
-    }
-    if (!response.ok) {
-      await response.arrayBuffer().catch(() => undefined);
-      throw new Error(`Dashboard module switches unavailable (HTTP ${response.status})`);
-    }
-    const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard control response too large");
-    return parseControlAnswer(JSON.parse(body.toString("utf8")));
   }
 }

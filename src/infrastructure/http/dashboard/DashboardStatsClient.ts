@@ -1,3 +1,4 @@
+import { dashboardRequest } from "./dashboardRequest.js";
 import type { BotStatsSections } from "../../database/stats/BotStatsRepository.js";
 
 /**
@@ -22,16 +23,17 @@ export class DashboardStatsClient {
   }
 
   public async send(stats: BotStats): Promise<void> {
-    const response = await this.fetcher(this.endpoint, {
+    return dashboardRequest(this.fetcher, this.endpoint, {
       method: "POST",
       signal: AbortSignal.timeout(10_000),
       redirect: "error",
       headers: { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(stats),
+    }, async (response) => {
+      await response.arrayBuffer().catch(() => undefined);
+      if (response.status === 404) throw new StatsUnsupportedError();
+      if (!response.ok) throw new Error(`Dashboard refused the bot stats (HTTP ${response.status})`);
     });
-    await response.arrayBuffer().catch(() => undefined);
-    if (response.status === 404) throw new StatsUnsupportedError();
-    if (!response.ok) throw new Error(`Dashboard refused the bot stats (HTTP ${response.status})`);
   }
 }
 

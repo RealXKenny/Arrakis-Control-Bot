@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { LogLevel } from "@sapphire/framework";
 
 import { compactSapphireMessage, scopeLabel, wrapMessage, createLogger, describeError, createSapphireLogger, fitConsoleLine, formatConsoleEntry, shouldClearConsole, shouldUseColor } from "../../src/client/logger.js";
+import { attachRequestId } from "../../src/infrastructure/http/dashboard/dashboardRequest.js";
 
 function stripAnsi(value: string): string {
   return value
@@ -168,6 +169,15 @@ describe("startup presentation", () => {
     vi.stubEnv("NODE_ENV", "production");
     expect(describeError(Object.assign(new Error("connect ETIMEDOUT"), { code: "ETIMEDOUT" }))).toBe("Error: Internal error (code ETIMEDOUT)");
     expect(describeError(Object.assign(new Error("Unknown Message"), { name: "DiscordAPIError[10008]", code: 10008 }))).toBe("DiscordAPIError[10008]: Unknown Message");
+  });
+
+  it("names the dashboard request id of a failed call, even where production hides the message", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const failure = attachRequestId(new Error("Dashboard bank unavailable (HTTP 502)"), "bot-0f1e2d3c");
+    expect(describeError(failure)).toBe("Error: Internal error (request bot-0f1e2d3c)");
+    expect(describeError(new Error("Dashboard advent calendar temporarily unavailable", { cause: failure }))).toBe("Error: Internal error (request bot-0f1e2d3c)");
+    vi.stubEnv("NODE_ENV", "development");
+    expect(describeError(Object.assign(failure, { code: "ECONNRESET" }))).toBe("Error: Dashboard bank unavailable (HTTP 502) (code ECONNRESET) (request bot-0f1e2d3c)");
   });
 
   it("renders a nested error inside structured details without its stack", () => {

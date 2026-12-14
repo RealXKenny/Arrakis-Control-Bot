@@ -1882,5 +1882,6 @@
   "See every channel with a sticky note.": "Показать все каналы с закреплённой заметкой.",
   "Move a channel's sticky note to the bottom now.": "Сразу опустить закреплённую заметку канала вниз.",
   "The channel whose sticky note to move.": "Канал, чью закреплённую заметку переместить.",
-  "Add the ready-made sticky note to every channel named like a preset that has none.": "Добавить готовую заметку во все каналы с именем шаблона, где её ещё нет."
+  "Add the ready-made sticky note to every channel named like a preset that has none.": "Добавить готовую заметку во все каналы с именем шаблона, где её ещё нет.",
+  "-# Request id: {0}. Staff can find it in the bot and dashboard logs.": "-# ID запроса: {0}. Команда найдёт его в журналах бота и панели."
 }

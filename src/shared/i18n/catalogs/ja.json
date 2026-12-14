@@ -1882,5 +1882,6 @@
   "See every channel with a sticky note.": "固定メモのあるチャンネルをすべて表示します。",
   "Move a channel's sticky note to the bottom now.": "チャンネルの固定メモを今すぐ一番下に移動します。",
   "The channel whose sticky note to move.": "固定メモを移動するチャンネル。",
-  "Add the ready-made sticky note to every channel named like a preset that has none.": "プリセット名のチャンネルで固定メモがないものすべてに、用意されたメモを追加します。"
+  "Add the ready-made sticky note to every channel named like a preset that has none.": "プリセット名のチャンネルで固定メモがないものすべてに、用意されたメモを追加します。",
+  "-# Request id: {0}. Staff can find it in the bot and dashboard logs.": "-# リクエスト ID: {0}。スタッフはボットとダッシュボードのログで確認できます。"
 }

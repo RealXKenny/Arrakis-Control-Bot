@@ -1882,5 +1882,6 @@
   "See every channel with a sticky note.": "Veja todos os canais com nota fixa.",
   "Move a channel's sticky note to the bottom now.": "Leve agora a nota fixa de um canal para o fim.",
   "The channel whose sticky note to move.": "O canal cuja nota fixa mover.",
-  "Add the ready-made sticky note to every channel named like a preset that has none.": "Adicione a nota fixa pronta a cada canal com nome de modelo que ainda não tem uma."
+  "Add the ready-made sticky note to every channel named like a preset that has none.": "Adicione a nota fixa pronta a cada canal com nome de modelo que ainda não tem uma.",
+  "-# Request id: {0}. Staff can find it in the bot and dashboard logs.": "-# ID da solicitação: {0}. A equipe pode encontrá-lo nos logs do bot e do painel."
 }

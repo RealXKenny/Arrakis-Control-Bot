@@ -35,6 +35,9 @@ export function answering(example: BotApiExample) {
   const calls: Array<{ url: URL; init: RequestInit }> = [];
   const fetcher = ((input: string | URL | Request, init: RequestInit = {}) => {
     calls.push({ url: new URL(String(input instanceof Request ? input.url : input)), init });
+    // Every bot call carries a request id the dashboard keeps as it is (its pattern in src/server/pages-api.ts).
+    const requestId = (init.headers as Record<string, string> | undefined)?.["X-Request-ID"];
+    if (!requestId || !/^bot-[A-Za-z0-9._:-]{1,124}$/.test(requestId)) return Promise.reject(new Error(`Missing or invalid X-Request-ID: ${String(requestId)}`));
     return Promise.resolve(new Response(JSON.stringify(example.response), { status: example.status, headers: { "content-type": "application/json" } }));
   }) as typeof fetch;
   return { fetcher, calls };

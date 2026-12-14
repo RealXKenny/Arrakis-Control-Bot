@@ -1,3 +1,4 @@
+import { dashboardRequest } from "./dashboardRequest.js";
 import { readBoundedBody } from "../readBoundedBody.js";
 
 /** One public roadmap entry, as the dashboard publishes it on `/api/v2/roadmap`. */
@@ -98,12 +99,13 @@ export class DashboardRoadmapClient {
 
   private async refresh(): Promise<RoadmapSnapshot> {
     try {
-      const response = await this.fetcher(this.endpoint, { signal: AbortSignal.timeout(10_000), redirect: "error", headers: { Accept: "application/json" } });
-      if (!response.ok) throw new Error("Dashboard roadmap unavailable");
-      const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard roadmap response too large");
-      this.cached = { entries: parseRoadmap(JSON.parse(body.toString("utf8"))), fetchedAt: this.now(), stale: false };
-      this.retryAfter = 0;
-      return this.cached;
+      return await dashboardRequest(this.fetcher, this.endpoint, { signal: AbortSignal.timeout(10_000), redirect: "error", headers: { Accept: "application/json" } }, async (response) => {
+        if (!response.ok) throw new Error("Dashboard roadmap unavailable");
+        const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard roadmap response too large");
+        this.cached = { entries: parseRoadmap(JSON.parse(body.toString("utf8"))), fetchedAt: this.now(), stale: false };
+        this.retryAfter = 0;
+        return this.cached;
+      });
     } catch (error) {
       this.retryAfter = this.now() + RETRY_DELAY_MS;
       return this.staleOrThrow(error);

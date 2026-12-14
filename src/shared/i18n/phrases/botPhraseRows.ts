@@ -1892,6 +1892,7 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Move a channel's sticky note to the bottom now.", "Sticky-Notiz eines Kanals jetzt nach unten verschieben.", "Remettre tout de suite la note épinglée d'un salon en bas."],
   ["The channel whose sticky note to move.", "Der Kanal, dessen Sticky-Notiz verschoben wird.", "Le salon dont déplacer la note épinglée."],
   ["Add the ready-made sticky note to every channel named like a preset that has none.", "Jedem Kanal, der wie eine Vorlage heißt und keine Notiz hat, die fertige Sticky-Notiz geben.", "Ajouter la note prête à chaque salon nommé comme un modèle qui n'en a pas."],
+  ["-# Request id: {0}. Staff can find it in the bot and dashboard logs.", "-# Anfrage-ID: {0}. Das Team findet sie in den Logs von Bot und Dashboard.", "-# ID de requête : {0}. L'équipe la retrouve dans les journaux du bot et du tableau de bord."],
 ];
 
 export { BOT_PHRASE_ROWS };

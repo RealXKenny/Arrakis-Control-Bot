@@ -30,6 +30,10 @@ ready=yes | ping=48ms | loop p99=12ms max=40ms | heap=180MB rss=310MB | db=up (i
 
 Set `HEALTH_FILE` (for example `/home/container/health.json`) to have the bot rewrite the same data as JSON each interval. A container health check can read `ready` from it and treat a file older than three intervals as unhealthy. The bot opens no network port.
 
+## Tracing a dashboard call
+
+Every call the bot makes to the dashboard sends a fresh request id in the `X-Request-ID` header, such as `bot-3f2a9c1e-…`. The dashboard keeps that id: it logs it on every failed request, sends it back in the response and adds it as `requestId` to error answers. When a call fails, the bot's log line ends with `(request bot-…)`, also in production where the error text itself is hidden, and private error replies for `/server event-attendance`, `/bank`, `/bounty`, event sign-up buttons and base imports end with a small "Request id: `bot-…`" line. To trace a failure a member or staff member reports, search both consoles for that id. The id is random and carries no member data. Refusals the dashboard explains itself (not linked, not enough Solaris, too fast) do not show an id on members' replies.
+
 ## Database backups
 
 Back up the bot database daily and before every upgrade. From a host that can reach PostgreSQL:

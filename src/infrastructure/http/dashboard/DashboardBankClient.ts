@@ -1,3 +1,4 @@
+import { dashboardRequest } from "./dashboardRequest.js";
 import { readBoundedBody } from "../readBoundedBody.js";
 
 /**
@@ -211,31 +212,32 @@ export class DashboardBankClient {
   }
 
   private async post(payload: Record<string, unknown>, timeoutMs: number): Promise<Record<string, unknown>> {
-    const response = await this.fetcher(this.endpoint, {
+    return dashboardRequest(this.fetcher, this.endpoint, {
       method: "POST",
       signal: AbortSignal.timeout(timeoutMs),
       redirect: "error",
       headers: { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(payload),
+    }, async (response) => {
+      const raw = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard bank response too large");
+      let body: unknown;
+      try {
+        body = JSON.parse(raw.toString("utf8"));
+      } catch {
+        body = null;
+      }
+      if (response.ok) {
+        if (!record(body) || body.ok !== true || body.apiVersion !== "1" || body.status !== "ok") return invalid();
+        return body;
+      }
+      // Only the bank's own refusals carry `status: "refused"`; an older dashboard answers a plain 404 page.
+      if (record(body) && body.status === "refused" && typeof body.code === "string" && CODE.test(body.code)) {
+        throw new BankRefusedError(body.code, text(body.error, 300) ?? "The bank refused that.");
+      }
+      if (response.status === 404) throw new BankUnavailableError("unsupported");
+      if (response.status === 429) throw new BankRefusedError("RATE_LIMITED", "You are going too fast. Try again in a moment.");
+      if (response.status === 503) throw new BankUnavailableError("busy");
+      throw new BankUnavailableError("failed");
     });
-    const raw = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard bank response too large");
-    let body: unknown;
-    try {
-      body = JSON.parse(raw.toString("utf8"));
-    } catch {
-      body = null;
-    }
-    if (response.ok) {
-      if (!record(body) || body.ok !== true || body.apiVersion !== "1" || body.status !== "ok") return invalid();
-      return body;
-    }
-    // Only the bank's own refusals carry `status: "refused"`; an older dashboard answers a plain 404 page.
-    if (record(body) && body.status === "refused" && typeof body.code === "string" && CODE.test(body.code)) {
-      throw new BankRefusedError(body.code, text(body.error, 300) ?? "The bank refused that.");
-    }
-    if (response.status === 404) throw new BankUnavailableError("unsupported");
-    if (response.status === 429) throw new BankRefusedError("RATE_LIMITED", "You are going too fast. Try again in a moment.");
-    if (response.status === 503) throw new BankUnavailableError("busy");
-    throw new BankUnavailableError("failed");
   }
 }

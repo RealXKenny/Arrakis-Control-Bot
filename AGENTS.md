@@ -203,6 +203,7 @@ Handler filenames state their role with `-button`, `-menu`, or `-modal`. Service
 ## External Data and Persistence
 
 - Keep HTTP transport in the matching client under `infrastructure/http/`. Extend the typed Dune endpoint/API catalog rather than issuing ad hoc `fetch` calls from commands.
+- Every dashboard call goes through `dashboardRequest` (`infrastructure/http/dashboard/dashboardRequest.ts`): it sends a fresh `X-Request-ID` (`bot-<uuid>`, kept by the dashboard's `pages-api.ts` and `proxy.ts`) and tags anything the call throws with it as `requestId` (`requestIdOf` also reads a wrapping error's `cause`). The logger appends `(request <id>)` to such errors, also in production. Private error replies after a failed dashboard call add `requestReference(error)` from `modules/system/requestReference.ts`; members' refusal replies do not. `tests/infrastructure/http/dashboard/dashboardRequest.test.ts` fails when a dashboard client fetches directly, and the contract helper refuses calls without the header.
 - Validate response shapes at the boundary and show safe user-facing failures. Log useful internal context without exposing credentials.
 - Retain PostgreSQL `BIGINT` values, including prices, as decimal strings until formatting; JavaScript numbers can lose precision.
 - Translate user-facing one-based pages to zero-based API pages explicitly where required.

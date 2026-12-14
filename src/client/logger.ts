@@ -1,5 +1,7 @@
 import { LogLevel as SapphireLogLevel, type ILogger } from "@sapphire/framework";
 
+import { requestIdOf } from "../infrastructure/http/dashboard/dashboardRequest.js";
+
 const LEVELS = Object.freeze({
   DEBUG: 10,
   INFO: 20,
@@ -149,12 +151,17 @@ function errorCode(error: Error): string | undefined {
   return (typeof code === "string" || typeof code === "number") && !error.name.includes(String(code)) ? String(code) : undefined;
 }
 
-/** One readable line for an error: `Name: message`, plus its code when the name does not already carry it. Stacks are never part of it. */
+/**
+ * One readable line for an error: `Name: message`, plus its code when the name does not already carry it and the
+ * dashboard request id when it has one (not a secret, and the same id the dashboard logged, so it is shown even
+ * where production hides the message). Stacks are never part of it.
+ */
 function describeError(error: Error): string {
   const production = process.env.NODE_ENV === "production";
   const message = production && !isOperationalError(error) ? "Internal error" : error.message;
   const code = errorCode(error);
-  return `${error.name}: ${message}${code ? ` (code ${code})` : ""}`;
+  const requestId = requestIdOf(error);
+  return `${error.name}: ${message}${code ? ` (code ${code})` : ""}${requestId ? ` (request ${requestId})` : ""}`;
 }
 
 function redact(value: unknown, key = "", seen = new WeakSet<object>(), depth = 0): unknown {

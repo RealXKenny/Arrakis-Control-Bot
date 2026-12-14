@@ -1,3 +1,4 @@
+import { dashboardRequest } from "./dashboardRequest.js";
 /**
  * Reads the dashboard's Discord reminders feed (`GET /api/v1/bot/reminders`, Bearer `DASHBOARD_API_TOKEN`). The
  * dashboard decides what is due; the bot only posts. Every field is validated before anything reaches Discord.
@@ -192,29 +193,30 @@ export class DashboardReminderClient {
   }
 
   public async fetchDue(): Promise<DashboardReminder[]> {
-    const response = await fetch(this.endpoint, {
+    return dashboardRequest(fetch, this.endpoint, {
       headers: { Authorization: `Bearer ${this.token}`, Accept: "application/json" },
       signal: AbortSignal.timeout(10_000),
       redirect: "error",
-    });
-    if (!response.ok || !response.body) {
-      await response.body?.cancel().catch(() => undefined);
-      throw new Error(`Dashboard reminders unavailable (HTTP ${response.status})`);
-    }
-    const reader = response.body.getReader();
-    const chunks: Uint8Array[] = [];
-    let length = 0;
-    try {
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        length += value.byteLength;
-        if (length > MAX_RESPONSE_BYTES) throw new Error("Dashboard reminders response too large");
-        chunks.push(value);
+    }, async (response) => {
+      if (!response.ok || !response.body) {
+        await response.body?.cancel().catch(() => undefined);
+        throw new Error(`Dashboard reminders unavailable (HTTP ${response.status})`);
       }
-    } finally {
-      await reader.cancel().catch(() => undefined);
-    }
-    return parseReminderFeed(JSON.parse(Buffer.concat(chunks).toString("utf8")), this.origin);
+      const reader = response.body.getReader();
+      const chunks: Uint8Array[] = [];
+      let length = 0;
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          length += value.byteLength;
+          if (length > MAX_RESPONSE_BYTES) throw new Error("Dashboard reminders response too large");
+          chunks.push(value);
+        }
+      } finally {
+        await reader.cancel().catch(() => undefined);
+      }
+      return parseReminderFeed(JSON.parse(Buffer.concat(chunks).toString("utf8")), this.origin);
+    });
   }
 }

@@ -1882,5 +1882,6 @@
   "See every channel with a sticky note.": "Zobacz wszystkie kanały z przypiętą notatką.",
   "Move a channel's sticky note to the bottom now.": "Przenieś teraz przypiętą notatkę kanału na dół.",
   "The channel whose sticky note to move.": "Kanał, którego przypiętą notatkę przenieść.",
-  "Add the ready-made sticky note to every channel named like a preset that has none.": "Dodaj gotową notatkę do każdego kanału nazwanego jak szablon, który jej nie ma."
+  "Add the ready-made sticky note to every channel named like a preset that has none.": "Dodaj gotową notatkę do każdego kanału nazwanego jak szablon, który jej nie ma.",
+  "-# Request id: {0}. Staff can find it in the bot and dashboard logs.": "-# ID żądania: {0}. Zespół znajdzie je w logach bota i panelu."
 }

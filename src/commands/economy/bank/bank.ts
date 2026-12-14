@@ -3,6 +3,7 @@ import { MessageFlags, SlashCommandBuilder, type AutocompleteInteraction, type C
 
 import { scopedLogger } from "../../../client/logger.js";
 import { BankRefusedError, BankUnavailableError, type BankMember } from "../../../infrastructure/http/dashboard/DashboardBankClient.js";
+import { requestReference } from "../../../modules/system/requestReference.js";
 import { bankBalanceBody, cachedLots, forgetLots, lotChoices, parseSolarisAmount, withdrawalKey, withdrawalResult } from "../../../modules/players/bank/bankCard.js";
 import { createActorContext } from "../../../shared/actors/createActorContext.js";
 import { withDeadline } from "../../../shared/async/withDeadline.js";
@@ -91,11 +92,11 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
     // Dev note: a withdrawal that timed out is never retried here; the dashboard parks it rather than paying twice.
     scopedLogger(container.logger, "PLAYERS").warn("Unable to reach the dashboard bank for /bank.", error);
     await interaction.editReply(reply(
-      older
+      (older
         ? "The dashboard does not have the bank yet. Ask staff to update it."
         : group === "withdraw"
           ? "The bank did not answer. If you asked for a withdrawal, check your bank on the dashboard before trying again."
-          : "Your bank is unavailable right now. Please try again shortly.",
+          : "Your bank is unavailable right now. Please try again shortly.") + requestReference(error),
       PANEL_COLORS.danger,
     ));
   }

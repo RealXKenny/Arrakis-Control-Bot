@@ -1,3 +1,4 @@
+import { dashboardRequest } from "./dashboardRequest.js";
 import { readBoundedBody } from "../readBoundedBody.js";
 
 /**
@@ -209,16 +210,17 @@ export class DashboardWeeklyClient {
 
   private async refresh(): Promise<WeeklySnapshot> {
     try {
-      const response = await this.fetcher(this.endpoint, {
+      return await dashboardRequest(this.fetcher, this.endpoint, {
         signal: AbortSignal.timeout(10_000),
         redirect: "error",
         headers: { Authorization: `Bearer ${this.token}`, Accept: "application/json" },
+      }, async (response) => {
+        if (!response.ok) throw new Error(`Dashboard weekly leaderboards unavailable (HTTP ${response.status})`);
+        const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard weekly leaderboards response too large");
+        this.cached = parseWeeklyFeed(JSON.parse(body.toString("utf8")), this.now());
+        this.retryAfter = 0;
+        return this.cached;
       });
-      if (!response.ok) throw new Error(`Dashboard weekly leaderboards unavailable (HTTP ${response.status})`);
-      const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard weekly leaderboards response too large");
-      this.cached = parseWeeklyFeed(JSON.parse(body.toString("utf8")), this.now());
-      this.retryAfter = 0;
-      return this.cached;
     } catch (error) {
       this.retryAfter = this.now() + RETRY_DELAY_MS;
       return this.staleOrThrow(error);

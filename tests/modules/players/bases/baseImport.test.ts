@@ -1,6 +1,7 @@
 import { Collection, MessageFlags } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
+import { attachRequestId } from "../../../../src/infrastructure/http/dashboard/dashboardRequest.js";
 import { BaseImportRefusedError, BaseImportUnavailableError, MAX_BASE_FILE_BYTES, type BaseImportResult } from "../../../../src/infrastructure/http/dashboard/DashboardBaseBackupsClient.js";
 import { BaseFileError, baseImportErrorReply, baseImportReply, readBaseFile, runBaseImport } from "../../../../src/modules/players/bases/baseImport.js";
 import { buildBaseImportPanel } from "../../../../src/modules/players/bases/baseImportPanel.js";
@@ -68,6 +69,15 @@ describe("base import replies", () => {
     expect(baseImportErrorReply(new BaseImportUnavailableError("unsupported"))).toContain("newer dashboard");
     expect(baseImportErrorReply(Object.assign(new Error("t"), { name: "TimeoutError" }))).toContain("Open your base backup tool in game");
     expect(baseImportErrorReply(new Error("boom"))).toBe("Base imports are not available right now. Try again in a few minutes.");
+  });
+
+  it("adds the dashboard request id to failures, but not to refusals or unreadable files", () => {
+    const tagged = <T extends Error>(error: T): T => attachRequestId(error, "bot-5a6b7c8d");
+    const line = "\n-# Request id: `bot-5a6b7c8d`. Staff can find it in the bot and dashboard logs.";
+    expect(baseImportErrorReply(tagged(new Error("boom")))).toBe(`Base imports are not available right now. Try again in a few minutes.${line}`);
+    expect(baseImportErrorReply(tagged(Object.assign(new Error("t"), { name: "TimeoutError" })))).toMatch(/so the base is not added twice\.\n-# Request id: `bot-5a6b7c8d`/);
+    expect(baseImportErrorReply(tagged(new BaseImportRefusedError("NOT_LINKED", "x")))).not.toContain("Request id");
+    expect(baseImportErrorReply(tagged(new BaseFileError("The file could not be read as JSON.")))).toBe("The file could not be read as JSON.");
   });
 
   it("never asks the dashboard when the file cannot be read", async () => {

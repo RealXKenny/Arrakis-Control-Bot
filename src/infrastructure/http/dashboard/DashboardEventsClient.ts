@@ -1,3 +1,4 @@
+import { dashboardRequest } from "./dashboardRequest.js";
 /**
  * Signs members up for dashboard community events from Discord (`POST /api/v1/bot/events/rsvp`, Bearer
  * `DASHBOARD_API_TOKEN`). The dashboard owns the seats; the bot only forwards who pressed Join, Leave or My status and
@@ -169,51 +170,53 @@ export class DashboardEventsClient {
    * re-checks that member's staff tier and marks the signed-up members present; it never pays from here.
    */
   public async recordAttendance(input: { eventId: string | null; staffUserId: string; present: readonly string[] }): Promise<EventAttendanceResult> {
-    const response = await this.fetcher(this.attendanceEndpoint, {
+    return dashboardRequest(this.fetcher, this.attendanceEndpoint, {
       method: "POST",
       signal: AbortSignal.timeout(15_000),
       redirect: "error",
       headers: { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ eventId: input.eventId, staffUserId: input.staffUserId, present: input.present }),
+    }, async (response) => {
+      const text = await response.text();
+      if (text.length > MAX_RESPONSE_BYTES) throw new Error("Dashboard event attendance response too large");
+      let code: unknown;
+      try {
+        code = (JSON.parse(text) as { code?: unknown }).code;
+      } catch {
+        code = null;
+      }
+      if (response.status === 403 && code === "NOT_STAFF") throw new EventAttendanceRefusedError("not-staff");
+      if (response.status === 404) throw new EventAttendanceRefusedError(code === "NO_EVENT" ? "no-event" : "unsupported");
+      if (response.status === 409 && code === "NOT_STARTED") throw new EventAttendanceRefusedError("not-started");
+      if (response.status === 429 || response.status === 409 || response.status === 503) throw new EventAttendanceRefusedError("busy");
+      if (!response.ok) throw new EventAttendanceRefusedError("failed");
+      return parseEventAttendance(JSON.parse(text), this.origin);
     });
-    const text = await response.text();
-    if (text.length > MAX_RESPONSE_BYTES) throw new Error("Dashboard event attendance response too large");
-    let code: unknown;
-    try {
-      code = (JSON.parse(text) as { code?: unknown }).code;
-    } catch {
-      code = null;
-    }
-    if (response.status === 403 && code === "NOT_STAFF") throw new EventAttendanceRefusedError("not-staff");
-    if (response.status === 404) throw new EventAttendanceRefusedError(code === "NO_EVENT" ? "no-event" : "unsupported");
-    if (response.status === 409 && code === "NOT_STARTED") throw new EventAttendanceRefusedError("not-started");
-    if (response.status === 429 || response.status === 409 || response.status === 503) throw new EventAttendanceRefusedError("busy");
-    if (!response.ok) throw new EventAttendanceRefusedError("failed");
-    return parseEventAttendance(JSON.parse(text), this.origin);
   }
 
   public async rsvp(eventId: string, userId: string, action: EventRsvpAction): Promise<EventRsvpResult> {
-    const response = await this.fetcher(this.endpoint, {
+    return dashboardRequest(this.fetcher, this.endpoint, {
       method: "POST",
       signal: AbortSignal.timeout(10_000),
       redirect: "error",
       headers: { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ eventId, userId, action }),
-    });
-    const text = await response.text();
-    if (text.length > MAX_RESPONSE_BYTES) throw new Error("Dashboard event sign-up response too large");
-    if (response.status === 404) {
-      // An older dashboard has no such route (HTML or a generic body); a known event that is gone says "missing".
-      let missing: boolean;
-      try {
-        missing = (JSON.parse(text) as { outcome?: unknown }).outcome === "missing";
-      } catch {
-        missing = false;
+    }, async (response) => {
+      const text = await response.text();
+      if (text.length > MAX_RESPONSE_BYTES) throw new Error("Dashboard event sign-up response too large");
+      if (response.status === 404) {
+        // An older dashboard has no such route (HTML or a generic body); a known event that is gone says "missing".
+        let missing: boolean;
+        try {
+          missing = (JSON.parse(text) as { outcome?: unknown }).outcome === "missing";
+        } catch {
+          missing = false;
+        }
+        throw new EventRsvpUnavailableError(missing ? "missing" : "unsupported");
       }
-      throw new EventRsvpUnavailableError(missing ? "missing" : "unsupported");
-    }
-    if (response.status === 429 || response.status === 409 || response.status === 503) throw new EventRsvpUnavailableError("busy");
-    if (!response.ok) throw new EventRsvpUnavailableError("failed");
-    return parseEventRsvp(JSON.parse(text), this.origin);
+      if (response.status === 429 || response.status === 409 || response.status === 503) throw new EventRsvpUnavailableError("busy");
+      if (!response.ok) throw new EventRsvpUnavailableError("failed");
+      return parseEventRsvp(JSON.parse(text), this.origin);
+    });
   }
 }

@@ -1882,5 +1882,6 @@
   "See every channel with a sticky note.": "고정 메모가 있는 모든 채널을 봅니다.",
   "Move a channel's sticky note to the bottom now.": "채널의 고정 메모를 지금 맨 아래로 옮깁니다.",
   "The channel whose sticky note to move.": "고정 메모를 옮길 채널.",
-  "Add the ready-made sticky note to every channel named like a preset that has none.": "프리셋 이름과 같은 채널 중 메모가 없는 모든 채널에 준비된 고정 메모를 추가합니다."
+  "Add the ready-made sticky note to every channel named like a preset that has none.": "프리셋 이름과 같은 채널 중 메모가 없는 모든 채널에 준비된 고정 메모를 추가합니다.",
+  "-# Request id: {0}. Staff can find it in the bot and dashboard logs.": "-# 요청 ID: {0}. 스태프가 봇과 대시보드 로그에서 찾을 수 있어요."
 }

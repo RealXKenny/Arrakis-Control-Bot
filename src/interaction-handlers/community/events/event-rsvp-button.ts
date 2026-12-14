@@ -4,6 +4,7 @@ import { RateLimitedInteractionHandler } from "../../../support/interactions/Rat
 import { EventRsvpUnavailableError } from "../../../infrastructure/http/dashboard/DashboardEventsClient.js";
 import { EVENT_RSVP_PREFIX, formatRsvpReply, parseRsvpId, rsvpLinkRow } from "../../../modules/community/events/eventRsvp.js";
 import { scopedLogger } from "../../../client/logger.js";
+import { requestReference } from "../../../modules/system/requestReference.js";
 
 /**
  * Join, Leave and My status under a dashboard community event post, and Leave on an event reminder DM. The dashboard
@@ -33,12 +34,12 @@ export class EventRsvpButton extends RateLimitedInteractionHandler<ButtonInterac
       await interaction.editReply({ content: formatRsvpReply(result), components: rsvpLinkRow(result), allowedMentions: { parse: [] } });
     } catch (error: unknown) {
       const reason = error instanceof EventRsvpUnavailableError ? error.reason : "failed";
-      if (reason === "failed") scopedLogger(this.container.logger, "EVENTS").warn(`Event sign-up for ${parsed.eventId} failed: ${error instanceof Error ? error.message : String(error)}`);
+      if (reason === "failed") scopedLogger(this.container.logger, "EVENTS").warn(`Event sign-up for ${parsed.eventId} failed.`, error);
       const content = reason === "missing"
         ? "This event is no longer published."
         : reason === "busy"
           ? "Lots of sign-ups right now. Wait a few seconds and press the button again."
-          : "Event sign-ups aren't available right now. Use the dashboard's Community events page instead.";
+          : `Event sign-ups aren't available right now. Use the dashboard's Community events page instead.${requestReference(error)}`;
       await interaction.editReply({ content });
     }
   }

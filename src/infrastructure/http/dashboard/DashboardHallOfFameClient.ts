@@ -1,3 +1,4 @@
+import { dashboardRequest } from "./dashboardRequest.js";
 import { readBoundedBody } from "../readBoundedBody.js";
 
 /**
@@ -67,15 +68,16 @@ export class DashboardHallOfFameClient {
   public async getHallOfFame(): Promise<HallOfFame> {
     if (this.cached && this.now() - this.cached.fetchedAt < CACHE_MS) return this.cached;
     try {
-      const response = await this.fetcher(this.endpoint, {
+      return await dashboardRequest(this.fetcher, this.endpoint, {
         signal: AbortSignal.timeout(10_000),
         redirect: "error",
         headers: { Authorization: `Bearer ${this.token}`, Accept: "application/json" },
+      }, async (response) => {
+        if (!response.ok) throw new Error(`Dashboard hall of fame unavailable (HTTP ${response.status})`);
+        const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard hall of fame response too large");
+        this.cached = parseHallOfFame(JSON.parse(body.toString("utf8")), this.now());
+        return this.cached;
       });
-      if (!response.ok) throw new Error(`Dashboard hall of fame unavailable (HTTP ${response.status})`);
-      const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard hall of fame response too large");
-      this.cached = parseHallOfFame(JSON.parse(body.toString("utf8")), this.now());
-      return this.cached;
     } catch (error) {
       if (this.cached) return this.cached;
       throw error;

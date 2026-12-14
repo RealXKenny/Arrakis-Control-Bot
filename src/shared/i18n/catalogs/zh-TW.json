@@ -1882,5 +1882,6 @@
   "See every channel with a sticky note.": "查看所有帶置底備註的頻道。",
   "Move a channel's sticky note to the bottom now.": "立即把頻道的置底備註移到底部。",
   "The channel whose sticky note to move.": "要移動置底備註的頻道。",
-  "Add the ready-made sticky note to every channel named like a preset that has none.": "為每個與預設同名且還沒有備註的頻道加入現成的置底備註。"
+  "Add the ready-made sticky note to every channel named like a preset that has none.": "為每個與預設同名且還沒有備註的頻道加入現成的置底備註。",
+  "-# Request id: {0}. Staff can find it in the bot and dashboard logs.": "-# 請求 ID：{0}。工作人員可以在機器人與儀表板記錄中找到它。"
 }

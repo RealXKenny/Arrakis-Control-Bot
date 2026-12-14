@@ -1882,5 +1882,6 @@
   "See every channel with a sticky note.": "Sabit notu olan tüm kanalları gör.",
   "Move a channel's sticky note to the bottom now.": "Bir kanalın sabit notunu şimdi en alta taşı.",
   "The channel whose sticky note to move.": "Sabit notu taşınacak kanal.",
-  "Add the ready-made sticky note to every channel named like a preset that has none.": "Hazır sabit notu, ön ayar adını taşıyan ve notu olmayan her kanala ekle."
+  "Add the ready-made sticky note to every channel named like a preset that has none.": "Hazır sabit notu, ön ayar adını taşıyan ve notu olmayan her kanala ekle.",
+  "-# Request id: {0}. Staff can find it in the bot and dashboard logs.": "-# İstek kimliği: {0}. Ekip bunu bot ve panel kayıtlarında bulabilir."
 }
