@@ -7,7 +7,7 @@
  * change are tested together. With no match it stays `main`, so an example the released dashboard does not answer
  * fails the check. The workflow only picks on pull request events; pushes to `main` always test `main`.
  *
- *   node scripts/pick-bot-api-contract-ref.mjs   # prints the ref; also writes ref=<ref> to $GITHUB_OUTPUT
+ *   node scripts/pick-bot-api-contract-ref.mjs   # prints the ref; also writes ref=<ref> and repo=<repository> to $GITHUB_OUTPUT
  *
  * Set GITHUB_TOKEN to raise GitHub's anonymous rate limit. Keep this script in step with the dashboard's
  * `scripts/maintenance/pick-bot-api-contract-ref.mjs`.
@@ -56,7 +56,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
     const { ref, message } = await pickContractRef({ local: readLocalCopy(resolve(root, CONTRACT_DIRECTORY)) });
     globalThis.console.error(message);
     globalThis.console.log(ref);
-    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `ref=${ref}\n`);
+    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `ref=${ref}\nrepo=${OTHER_REPOSITORY}\n`);
   } catch (error) {
     globalThis.console.error(
       `Could not pick the dashboard commit: ${error instanceof Error ? error.message : String(error)}`,
