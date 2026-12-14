@@ -8,6 +8,7 @@ class SuggestionMessages extends Listener<typeof Events.MessageCreate> {
   }
 
   public override async run(message: Message): Promise<void> {
+    if (this.container.client.moduleSwitches?.isPaused("suggestions")) return;
     try {
       await this.container.client.suggestions?.handleMessage(message);
     } catch (error: unknown) {

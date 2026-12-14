@@ -8,6 +8,7 @@ class ChatbotMessages extends Listener<typeof Events.MessageCreate> {
   }
 
   public override async run(message: Message): Promise<void> {
+    if (this.container.client.moduleSwitches?.isPaused("chatbot")) return;
     try {
       await this.container.client.chatbot?.handleMessage(message);
     } catch (error: unknown) {

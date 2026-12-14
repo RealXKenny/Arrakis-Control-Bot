@@ -1,0 +1,56 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/control",
+  "examples": {
+    "ok": {
+      "request": {
+        "version": "2.0.31",
+        "appliedRevision": 3,
+        "modules": [
+          { "id": "chatbot", "configured": true, "running": false },
+          { "id": "ticket-assistant", "configured": false, "running": false },
+          { "id": "leveling", "configured": true, "running": true },
+          { "id": "suggestions", "configured": true, "running": true },
+          { "id": "music-requests", "configured": true, "running": true },
+          { "id": "honeypot", "configured": false, "running": false }
+        ]
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "revision": 4,
+        "updatedAt": "2026-12-08T19:58:00.000Z",
+        "paused": ["chatbot", "leveling"]
+      }
+    },
+    "nothing-paused": {
+      "request": {
+        "version": "2.0.31",
+        "appliedRevision": 0,
+        "modules": [{ "id": "chatbot", "configured": true, "running": true }]
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "revision": 0,
+        "updatedAt": null,
+        "paused": []
+      }
+    },
+    "unavailable": {
+      "request": {
+        "version": "2.0.31",
+        "appliedRevision": 4,
+        "modules": []
+      },
+      "status": 503,
+      "response": {
+        "ok": false,
+        "error": "Bot control storage is unavailable.",
+        "code": "CONTROL_UNAVAILABLE"
+      }
+    }
+  }
+}

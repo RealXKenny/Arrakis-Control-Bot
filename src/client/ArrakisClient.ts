@@ -28,6 +28,7 @@ import type { ConvoyClient } from "../infrastructure/http/convoy/ConvoyClient";
 import type { DiscordAdapterClient } from "../infrastructure/http/discord-adapter/DiscordAdapterClient";
 import type { DuneApi } from "../infrastructure/http/dune-console/DuneApi";
 import type { RuntimeMonitor } from "../modules/system/RuntimeMonitor";
+import type { BotModuleSwitches } from "../modules/system/BotModuleSwitches";
 import type { TicketRepository } from "../infrastructure/database/tickets/TicketRepository";
 import type { RateLimiter } from "../infrastructure/rate-limit/InMemoryRateLimiter";
 import type { DonationPanelConfig } from "../infrastructure/config/donations";
@@ -94,6 +95,7 @@ class ArrakisClient extends SapphireClient {
   public serverInfoRefreshInterval?: NodeJS.Timeout;
   public botControlStatsInterval?: NodeJS.Timeout;
   public runtimeMonitor?: RuntimeMonitor;
+  public moduleSwitches?: BotModuleSwitches;
   public presenceInterval?: NodeJS.Timeout;
   public interactionRateLimiter!: RateLimiter;
   public tickets: TicketRepository | null = null;

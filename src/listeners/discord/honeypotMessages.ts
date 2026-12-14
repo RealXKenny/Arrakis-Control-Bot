@@ -5,6 +5,7 @@ import { scopedLogger } from "../../client/logger";
 export class HoneypotMessages extends Listener<typeof Events.MessageCreate> {
   public constructor(context: Listener.LoaderContext) { super(context, { event: Events.MessageCreate }); }
   public override async run(message: Message): Promise<void> {
+    if (this.container.client.moduleSwitches?.isPaused("honeypot")) return;
     try { await this.container.client.honeypot?.handleMessage(message); }
     catch (error: unknown) { scopedLogger(this.container.logger, "HONEYPOT").error("Unable to process honeypot message.", error); }
   }

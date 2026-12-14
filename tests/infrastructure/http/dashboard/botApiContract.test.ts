@@ -14,6 +14,7 @@ import { DashboardEventsClient, EventAttendanceRefusedError, EventRsvpUnavailabl
 import { DashboardFactionsClient } from "../../../../src/infrastructure/http/dashboard/DashboardFactionsClient";
 import { DashboardHallOfFameClient } from "../../../../src/infrastructure/http/dashboard/DashboardHallOfFameClient";
 import { buildHeartbeat, DashboardHeartbeatClient } from "../../../../src/infrastructure/http/dashboard/DashboardHeartbeatClient";
+import { DashboardControlClient, type BotControlReport } from "../../../../src/infrastructure/http/dashboard/DashboardControlClient";
 import { DashboardModerationClient, type ModerationEvent } from "../../../../src/infrastructure/http/dashboard/DashboardModerationClient";
 import { DashboardReminderClient } from "../../../../src/infrastructure/http/dashboard/DashboardReminderClient";
 import { DashboardSpiceClient } from "../../../../src/infrastructure/http/dashboard/DashboardSpiceClient";
@@ -481,6 +482,19 @@ describe("POST check-ins to the dashboard", () => {
     const { fetcher, calls } = answering(example);
     await new DashboardHeartbeatClient(ORIGIN, "token", fetcher).send(heartbeat);
     expect(sentBody(calls[0]!.init)).toEqual(request);
+  });
+
+  it("control: the bot sends exactly the example report and reads every switch", async () => {
+    for (const name of ["ok", "nothing-paused"]) {
+      const example = botApiExample("control.json", name);
+      const { fetcher, calls } = answering(example);
+      const answer = await new DashboardControlClient(ORIGIN, "token", fetcher).exchange(example.request as BotControlReport);
+      expect(sentBody(calls[0]!.init)).toEqual(example.request);
+      expect(calls[0]!.init.method).toBe("POST");
+      expect(answer).toEqual(omit(example.response, "ok", "apiVersion"));
+    }
+    const refused = botApiExample("control.json", "unavailable");
+    await expect(new DashboardControlClient(ORIGIN, "token", answering(refused).fetcher).exchange(refused.request as BotControlReport)).rejects.toThrow("HTTP 503");
   });
 
   it("moderation-events: audit log entries become exactly the example", async () => {

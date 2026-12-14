@@ -20,6 +20,7 @@ import type { DiscordAdapterClient } from "../infrastructure/http/discord-adapte
 import type { ConvoyClient } from "../infrastructure/http/convoy/ConvoyClient";
 import type { DuneApi } from "../infrastructure/http/dune-console/DuneApi";
 import type { RuntimeMonitor } from "../modules/system/RuntimeMonitor";
+import type { BotModuleSwitches } from "../modules/system/BotModuleSwitches";
 import type { RateLimiter } from "../infrastructure/rate-limit/InMemoryRateLimiter";
 import type { TicketRepository } from "../infrastructure/database/tickets/TicketRepository";
 import type { DiscordGameChatBridge } from "../modules/chat/DiscordGameChatBridge";
@@ -123,6 +124,8 @@ declare module "discord.js" {
     botControlStatsInterval?: NodeJS.Timeout;
     /** Process health samples for the bot control panel and the dashboard heartbeat. */
     runtimeMonitor?: RuntimeMonitor;
+    /** Modules staff paused on the dashboard's Discord bot page (needs DASHBOARD_URL and DASHBOARD_API_TOKEN to change). */
+    moduleSwitches?: BotModuleSwitches;
     discordAdapter: DiscordAdapterClient | null;
     discordAdapterLinkPanelChannelId?: string;
     discordAdapterBlueprintPanelChannelId?: string;

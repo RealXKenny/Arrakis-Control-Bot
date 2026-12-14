@@ -4,6 +4,10 @@ All notable changes to Arrakis Control Bot are documented here.
 
 ## [2.0.31] - 2026-12-14
 
+### Added
+
+- Pause modules from the dashboard. Administrators can now pause or resume the chatbot, the ticket helper, community XP, the suggestion assistant, the music request channel and the honeypot on the dashboard's new **Discord bot** page, without restarting the bot. The bot checks for changes every 15 seconds, so a switch takes effect within that time, and it remembers the last switches in its database, so a restart while the dashboard is down keeps them. A paused module keeps its settings and data; slash commands keep working. Needs `DASHBOARD_URL`, `DASHBOARD_API_TOKEN` and dashboard 2.0.40; with an older dashboard every module runs as before.
+
 ### Changed
 
 - Cleaner donation panel. The "Support the server" post gets its own warm banner instead of borrowing the welcome artwork, one heading instead of the banner title repeated in large type, the optional note in small print, and the Ko-fi link and **Donate on Ko-fi** button side by side on one row. The thank-you moves into the small footer. The panel already posted is edited in place on the next start or panel refresh.

@@ -8,6 +8,7 @@ class SuggestionThreadCreate extends Listener<typeof Events.ThreadCreate> {
   }
 
   public override async run(thread: AnyThreadChannel, newlyCreated: boolean): Promise<void> {
+    if (this.container.client.moduleSwitches?.isPaused("suggestions")) return;
     try {
       await this.container.client.suggestions?.handleThreadCreate(thread, newlyCreated);
     } catch (error: unknown) {

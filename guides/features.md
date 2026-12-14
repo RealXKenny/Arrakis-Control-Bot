@@ -268,6 +268,26 @@ The command reads `GET /api/exchange/items` through the configured Dune Console 
 
 Run `/help` to open the public Arrakis Command Center. It catalogs all 89 grouped commands across 14 practical categories, shows Everyone, Staff, and Owner access badges, and provides category and page controls bound to the requesting member. The optional `category` argument opens a specific section immediately; interactive sessions expire after 15 minutes.
 
+## Module switches from the dashboard
+
+Administrators pause or resume modules on the dashboard's **Discord bot** page (`/admin/bot`). Every shard asks the
+dashboard (`POST /api/v1/bot/control`, `DASHBOARD_URL` + `DASHBOARD_API_TOKEN`) every 15 seconds, sending which modules
+are set up and running, and gets back the paused ones. The dashboard never calls the bot, and the bot still opens no
+port. The last switches are kept in PostgreSQL (`bot_module_switches`, one row), so a restart while the dashboard is down
+runs on them; a failed check changes nothing.
+
+| Module             | What pausing stops                                         |
+| ------------------ | ---------------------------------------------------------- |
+| `chatbot`          | Answers to pings and automatic replies                     |
+| `ticket-assistant` | The ticket helper's answers in tickets                     |
+| `leveling`         | XP and level roles for chat messages                       |
+| `suggestions`      | Suggestion post summaries and tagging                      |
+| `music-requests`   | Songs typed into the music request channel                 |
+| `honeypot`         | Softbans in the trap channel (spam bots get through)       |
+
+A module turned off in the environment stays off; resuming it on the dashboard does not start it. Settings, data and
+slash commands are not affected.
+
 ## Owner server controls
 
 Members with the configured `OWNER_ROLE_ID` can run `/server start`, `/server stop`, `/server restart`, `/server fix-network`, `/server cleanup-images`, `/server cleanup-build-cache`, `/server services`, and `/server restart-service service:<name>`. Each owner-only subcommand calls the matching Dune Console endpoint and responds ephemerally. `/server services` lists current service status and provides the names accepted by `/server restart-service`. Storage cleanup requests include the Console's exact required confirmation phrase. The Console API key must have permission to execute server operations.

@@ -80,6 +80,9 @@ import { DashboardReminderClient } from "../infrastructure/http/dashboard/Dashbo
 import { RuntimeMonitor } from "../modules/system/RuntimeMonitor";
 import { enabledBotStatsSections } from "../modules/administration/control/botControlStats";
 import { DashboardHeartbeat } from "../modules/system/DashboardHeartbeat";
+import { BotModuleSwitches } from "../modules/system/BotModuleSwitches";
+import { DashboardControlClient } from "../infrastructure/http/dashboard/DashboardControlClient";
+import { BotControlRepository } from "../infrastructure/database/control/BotControlRepository";
 import { checkStaffRoleMapping } from "../modules/system/staffRoleMapping";
 import { isPrimaryShard } from "../shared/process/shardIdentity";
 import { DashboardStatsFeed } from "../modules/system/DashboardStatsFeed";
@@ -219,6 +222,27 @@ function createBotApplication(config: BotConfig) {
     })
     : undefined;
 
+  // Staff pause or resume modules on the dashboard's Discord bot page; every shard pulls the switches (the
+  // dashboard never calls the bot) and keeps the last ones in PostgreSQL for restarts while the dashboard is down.
+  client.moduleSwitches = new BotModuleSwitches(
+    config.dashboardUrl && config.dashboardApiToken ? new DashboardControlClient(config.dashboardUrl, config.dashboardApiToken) : undefined,
+    client.tickets ? new BotControlRepository(client.tickets.pool) : undefined,
+    {
+      intervalMs: 15_000,
+      version: () => getBotVersion(),
+      configured: () => ({
+        chatbot: Boolean(client.chatbot),
+        "ticket-assistant": Boolean(client.ticketAssistant),
+        leveling: Boolean(client.leveling),
+        suggestions: Boolean(client.suggestions),
+        "music-requests": Boolean(client.music),
+        honeypot: Boolean(client.honeypot),
+      }),
+      warn: (message) => metricsLogger.warn(message),
+      info: (message) => metricsLogger.info(message),
+    },
+  );
+
   // The dashboard's moderator, admin and owner dashboards show these counts (numbers only, every five minutes).
   const statsFeed = config.dashboardUrl && config.dashboardApiToken
     ? new DashboardStatsFeed(new DashboardStatsClient(config.dashboardUrl, config.dashboardApiToken), {
@@ -282,6 +306,7 @@ function createBotApplication(config: BotConfig) {
       await client.dashboardReminders?.initialize();
       await client.memberLanguages?.initialize();
       await client.messageArchive?.initialize();
+      await client.moduleSwitches?.initialize();
     }, {
       shouldStop: () => isShuttingDown,
       retryIf: (error) => !(error instanceof SchemaTooNewError),
@@ -302,6 +327,7 @@ function createBotApplication(config: BotConfig) {
     await client.login(config.discordToken);
     runtimeMonitor.start();
     heartbeat?.start();
+    client.moduleSwitches?.start();
     statsFeed?.start();
     client.moderationFeed?.start();
     // Verdicts the dashboard missed are retried by one shard only.
@@ -332,6 +358,7 @@ function createBotApplication(config: BotConfig) {
 
     runtimeMonitor.stop();
     heartbeat?.stop();
+    client.moduleSwitches?.stop();
     statsFeed?.stop();
     client.playerReports?.stop();
     if (client.moderationFeed) {
