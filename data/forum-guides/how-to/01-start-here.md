@@ -2,12 +2,12 @@
 title: "Start here: how to use Arrakis Control (bot and dashboard)"
 tags: Start here
 pinned: yes
-updated: 2026-12-06
+updated: 2026-12-14
 ---
 Arrakis Control is our server's own Discord bot and website. The **bot** lives here in Discord. The **dashboard** is the website at {dashboard}, where you sign in with Discord to see your character, bases, leaderboards, the live map and more.
 
 ## Your first ten minutes
-1. **Get access**: press **Verify** in {#VERIFY_CHANNEL_ID|the verify channel} and solve the quick captcha.
+1. **Get access**: there is nothing to press. You get access as soon as you join, or as soon as you accept the server's rules screen when Discord shows one.
 2. **Link your game character** to Discord with the **Link Account** button in {#LINK_PANEL_CHANNEL_ID|the link-account channel}. Most features need this. See *Link your game character to Discord*.
 3. **Pick your roles** in {#ROLE_PANEL_CHANNEL_ID|the roles channel} (playstyle, faction and notifications).
 4. **Sign in to the dashboard** with Discord: [open the dashboard]({dashboard}/login). See *Sign in to the dashboard*.

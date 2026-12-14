@@ -28,6 +28,7 @@ All notable changes to Arrakis Control Bot are documented here.
 
 - Game guide headers are plain YAML again. Titles with a colon (such as "Early and midgame build (Hagga Basin): melee and ranged setups") are quoted and guides with several sources list them, so editors and the documentation site read the headers without repairs. The bot reads both the new and the older form, nothing is reposted, and a test now checks every guide header.
 
+- The how-to guides no longer tell members to press **Verify** and solve a captcha, which has been gone since 2.0.31. *Start here* now says access is automatic on joining (or on accepting Discord's rules screen), *Sign in to the dashboard* explains what to do when the role is missing, and the cheat sheet drops the Verify button. The bot edits the three guide posts on its next start.
 ## [2.0.31] - 2026-12-14
 
 ### Added

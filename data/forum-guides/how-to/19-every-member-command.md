@@ -1,7 +1,7 @@
 ---
 title: "Every member command: a cheat sheet"
 tags: Commands
-updated: 2026-12-06
+updated: 2026-12-14
 ---
 Type `/` in any channel to see these. `/help` opens the full command directory with categories.
 
@@ -35,7 +35,6 @@ Type `/` in any channel to see these. `/help` opens the full command directory w
 
 ## Buttons you'll use
 - **Link Account** / **Unlink Account** in {#LINK_PANEL_CHANNEL_ID|the link-account channel}
-- **Verify** in {#VERIFY_CHANNEL_ID|the verify channel} (a quick captcha to get access)
 - The role menu in {#ROLE_PANEL_CHANNEL_ID|the roles channel} (playstyle, faction and notifications; **Clear all roles** removes them)
 - Ticket categories in {#TICKET_PANEL_CHANNEL_ID|the tickets channel}
 - **Enter** on giveaways, **Storm alerts** on the storm panel, **Translate** on bot posts

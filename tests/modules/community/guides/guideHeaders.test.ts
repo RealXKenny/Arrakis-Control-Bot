@@ -67,3 +67,10 @@ describe("guide headers", () => {
     expect(headerProblems("source: https://a\nsource: https://b")).toEqual(['duplicate key "source" (use a list)']);
   });
 });
+
+describe("how-to guides", () => {
+  it("never send members to the removed verify captcha (#148)", () => {
+    const mentions = files.filter(([topic, file]) => /captcha|verify channel|VERIFY_CHANNEL_ID/i.test(readFileSync(path.join(GUIDES_DIRECTORY, topic, file), "utf8")));
+    expect(mentions).toEqual([]);
+  });
+});
