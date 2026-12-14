@@ -1,0 +1,75 @@
+{
+  "method": "GET",
+  "path": "/api/v1/bot/donations",
+  "examples": {
+    "ok": {
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "generatedAt": "2026-12-08T20:00:00.000Z",
+        "windowSeconds": 172800,
+        "donations": [
+          {
+            "id": "3a1fac0c-f960-4506-a60e-824979a74e74",
+            "receivedAt": "2026-12-08T18:12:00.000Z",
+            "kind": "tip",
+            "amount": "5.00",
+            "currency": "USD",
+            "public": true,
+            "name": "Jo Example",
+            "message": "Keep the spice flowing!",
+            "tier": null,
+            "firstPayment": false,
+            "discordUserId": "400000000000000001",
+            "test": false
+          },
+          {
+            "id": "5b2fbd1d-0a71-4617-b71f-935a80b85f85",
+            "receivedAt": "2026-12-08T19:30:00.000Z",
+            "kind": "subscription",
+            "amount": "10.00",
+            "currency": "USD",
+            "public": false,
+            "name": null,
+            "message": null,
+            "tier": "Sandrider",
+            "firstPayment": true,
+            "discordUserId": null,
+            "test": false
+          },
+          {
+            "id": "7c3fce2e-1b82-4728-c820-a46b91c96096",
+            "receivedAt": "2026-12-08T19:45:00.000Z",
+            "kind": "shop",
+            "amount": "3.50",
+            "currency": "EUR",
+            "public": true,
+            "name": "Pat Buyer",
+            "message": null,
+            "tier": null,
+            "firstPayment": false,
+            "discordUserId": null,
+            "test": true
+          }
+        ],
+        "month": {
+          "since": "2026-12-01T00:00:00.000Z",
+          "count": 4,
+          "totals": [{ "currency": "USD", "amount": "27.50" }]
+        }
+      }
+    },
+    "empty": {
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "generatedAt": "2026-12-08T20:00:00.000Z",
+        "windowSeconds": 172800,
+        "donations": [],
+        "month": { "since": "2026-12-01T00:00:00.000Z", "count": 0, "totals": [] }
+      }
+    }
+  }
+}

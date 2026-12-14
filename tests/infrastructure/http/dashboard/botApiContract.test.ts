@@ -17,6 +17,7 @@ import { buildHeartbeat, DashboardHeartbeatClient } from "../../../../src/infras
 import { DashboardModerationClient, type ModerationEvent } from "../../../../src/infrastructure/http/dashboard/DashboardModerationClient";
 import { DashboardReminderClient } from "../../../../src/infrastructure/http/dashboard/DashboardReminderClient";
 import { DashboardSpiceClient } from "../../../../src/infrastructure/http/dashboard/DashboardSpiceClient";
+import { DashboardDonationsClient } from "../../../../src/infrastructure/http/dashboard/DashboardDonationsClient";
 import { DashboardServerConfigClient } from "../../../../src/infrastructure/http/dashboard/DashboardServerConfigClient";
 import { DashboardStaffRolesClient } from "../../../../src/infrastructure/http/dashboard/DashboardStaffRolesClient";
 import { DashboardStatsClient, type BotStats } from "../../../../src/infrastructure/http/dashboard/DashboardStatsClient";
@@ -379,6 +380,18 @@ describe("GET feeds", () => {
       expect(await new DashboardSpiceClient(ORIGIN, "token", () => NOW, fetcher).getSpice()).toEqual({
         observedAt: at(example.response.observedAt),
         fields: spice ? spice.fields : [],
+      });
+    }
+  });
+
+  it("donations", async () => {
+    for (const name of ["ok", "empty"]) {
+      const example = botApiExample("donations.json", name);
+      const { fetcher } = answering(example);
+      const month = example.response.month as { since: string; count: number; totals: unknown[] };
+      expect(await new DashboardDonationsClient(ORIGIN, "token", fetcher).getDonations()).toEqual({
+        donations: (example.response.donations as Array<Record<string, unknown>>).map((entry) => ({ ...entry, receivedAt: at(entry.receivedAt) })),
+        month: { since: at(month.since), count: month.count, totals: month.totals },
       });
     }
   });
