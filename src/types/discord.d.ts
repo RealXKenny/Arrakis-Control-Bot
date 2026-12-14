@@ -16,6 +16,8 @@ import type { DashboardBasesClient } from "../infrastructure/http/dashboard/Dash
 import type { DashboardMarketHistoryClient } from "../infrastructure/http/dashboard/DashboardMarketHistoryClient";
 import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger";
 import type { HoneypotService } from "../modules/moderation/honeypot/HoneypotService";
+import type { LinkPreviewService } from "../modules/community/link-previews/LinkPreviewService";
+import type { BotThreadRecords } from "../infrastructure/database/threads/BotThreadRecordRepository";
 import type { DiscordAdapterClient } from "../infrastructure/http/discord-adapter/DiscordAdapterClient";
 import type { ConvoyClient } from "../infrastructure/http/convoy/ConvoyClient";
 import type { DuneApi } from "../infrastructure/http/dune-console/DuneApi";
@@ -80,7 +82,11 @@ declare module "discord.js" {
     dashboardBaseBackups?: DashboardBaseBackupsClient;
     panelStorage?: PanelStorage;
     releaseAnnouncements?: ReleaseAnnouncementStorage;
+    /** Thread IDs the bot's features saved as theirs, so the duplicate thread cleanup keeps them. */
+    threadRecords?: BotThreadRecords;
     honeypot?: HoneypotService;
+    /** Previews for links to this server's threads and messages (LINK_PREVIEW_THREADS, LINK_PREVIEW_MESSAGES). */
+    linkPreviews?: LinkPreviewService;
     music?: MusicService;
     leveling?: LevelingService;
     staffApplications?: StaffApplicationService;

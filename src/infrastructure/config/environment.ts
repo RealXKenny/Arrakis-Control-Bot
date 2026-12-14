@@ -13,6 +13,7 @@ import { loadGameChatAiConfig, type GameChatAiConfig } from "./gameChatAi";
 import { loadGuidesConfig, type GuidesConfig } from "./guides";
 import { loadPatchNotesConfig, type PatchNotesConfig } from "./patchNotes";
 import { loadDonationPanelConfig, type DonationPanelConfig } from "./donations";
+import { loadLinkPreviewConfig, type LinkPreviewConfig } from "./linkPreviews";
 import { DashboardChangelogClient } from "../http/dashboard/DashboardChangelogClient";
 
 dotenv.config({
@@ -41,6 +42,8 @@ interface EnvironmentConfig {
   patchNotes?: PatchNotesConfig;
   /** The "Support the server" donation panel (DONATION_PANEL_CHANNEL_ID). */
   donationPanel?: DonationPanelConfig;
+  /** Previews for links to this server's threads and messages. */
+  linkPreviews: LinkPreviewConfig;
   /** Read-only token for the suggestion autopilot. Never logged. */
   suggestionsGitHubToken?: string;
   discordToken: string;
@@ -230,6 +233,7 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
 
   return Object.freeze({
     honeypot: loadHoneypotConfig(process.env),
+    linkPreviews: loadLinkPreviewConfig(process.env),
     music: loadMusicConfig(process.env),
     voiceSetup: loadVoiceSetup(process.env),
     voicePanelPublic: parseBoolean(process.env.VOICE_PANEL_PUBLIC, true, "VOICE_PANEL_PUBLIC"),

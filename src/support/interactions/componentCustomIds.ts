@@ -19,7 +19,7 @@ const BUTTON_IDS = [
   "ticket-review",
   "ticket-unclaim",
   "bot-control:status", "bot-control:refresh-panels", "bot-control:reload", "bot-control:resync",
-  "bot-control:restart", "bot-control:restart-confirm", "bot-control:cancel",
+  "bot-control:restart", "bot-control:restart-confirm", "bot-control:cancel", "bot-control:duplicate-threads",
   "bot-control:stats", "bot-control:diagnostics", "bot-control:community",
   "bot-control:server", "bot-control:services", "bot-control:health", "bot-control:backups", "bot-control:create-backup",
   "bot-control:server-start", "bot-control:server-restart", "bot-control:server-stop",
