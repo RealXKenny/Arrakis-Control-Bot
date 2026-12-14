@@ -60,10 +60,20 @@ jobs:
         run: node bot/scripts/pick-bot-api-contract-ref.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out the picked dashboard commit
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: RealXKenny/Arrakis-Control-Dashboard
-          ref: ${{ steps.pick.outputs.ref || 'main' }}
+          ref: ${{ steps.pick.outputs.ref }}
+          path: dashboard
+          persist-credentials: false
+      - name: Check out the dashboard's main branch
+        if: github.event_name != 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: RealXKenny/Arrakis-Control-Dashboard
+          ref: main
           path: dashboard
           persist-credentials: false
       - name: Install the dashboard's dependencies
