@@ -98,7 +98,6 @@ describe("Sapphire interaction-handler store", () => {
         "voice-modal",
         "blueprint-upload-button",
         "help-page-button",
-        "member-captcha-button",
         "market-page-button",
         "leaderboard-page-button",
         "giveaway-enter-button",
@@ -118,7 +117,6 @@ describe("Sapphire interaction-handler store", () => {
         "market-category-menu",
         "ticket-category-menu",
         "blueprint-upload-modal",
-        "member-captcha-modal",
         "player-link-modal",
         "player-verify-modal",
         "ticket-create-modal",
@@ -150,6 +148,6 @@ describe("Sapphire interaction-handler store", () => {
         "base-import-modal",
       ]),
     );
-    expect(handlers).toHaveLength(60);
+    expect(handlers).toHaveLength(58);
   });
 });

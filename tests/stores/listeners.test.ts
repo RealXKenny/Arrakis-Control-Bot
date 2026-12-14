@@ -15,6 +15,7 @@ describe("Sapphire listener store", () => {
         "levelingMessages",
         "linkPreviewMessages",
         "stickyMessages",
+        "verifiedRoleUpdate",
         "suggestionMessages",
         "chatbotMessages",
         "ticketAssistantMessages",

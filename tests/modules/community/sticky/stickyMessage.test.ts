@@ -14,7 +14,7 @@ import {
   resolveChannelPlaceholders,
   stickyDueAt,
 } from "../../../../src/modules/community/sticky/stickyMessage";
-import { STICKY_PRESETS, findStickyPreset } from "../../../../src/modules/community/sticky/stickyPresets";
+import { STICKY_PRESETS, findStickyPreset, matchPresetChannels } from "../../../../src/modules/community/sticky/stickyPresets";
 import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits";
 
 describe("sticky timing", () => {
@@ -72,5 +72,19 @@ describe("sticky text", () => {
       expect(preset.content).not.toMatch(/<#\d+>/);
     }
     expect(findStickyPreset(" General ")?.key).toBe("general");
+  });
+});
+
+describe("sticky setup", () => {
+  it("pairs presets with the one channel of the same name", () => {
+    const matches = matchPresetChannels([
+      { id: "1", name: "💬・general" },
+      { id: "2", name: "🙋・introductions" },
+      { id: "3", name: "🗡️・pvp" },
+      { id: "4", name: "pvp" },
+      { id: "5", name: "🏹・pve" },
+      { id: "6", name: "old-pve" },
+    ]);
+    expect(matches.map((match) => [match.preset.key, match.channelId])).toEqual([["general", "1"], ["introductions", "2"], ["pvp", "4"]]);
   });
 });

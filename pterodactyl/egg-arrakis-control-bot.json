@@ -1140,7 +1140,7 @@
     },
     {
       "name": "Verified Member Role ID",
-      "description": "Optional bot setting (VERIFIED_MEMBER_ROLE_ID). See the notes beside it in .env.example.",
+      "description": "Given to every member when they join (after Discord's rules screen, if the server has one), and on start to members missing it. Empty turns this off.",
       "env_variable": "VERIFIED_MEMBER_ROLE_ID",
       "default_value": "",
       "user_viewable": true,

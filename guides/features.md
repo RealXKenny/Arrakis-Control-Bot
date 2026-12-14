@@ -68,11 +68,16 @@ The menus show each role's current Discord name, so renaming a role in Server Se
 
 The bot must have Manage Roles and a role above the roles it assigns. Panel roles added with `/roles` are stored in the `bot_self_roles` table, which the bot creates on its own.
 
+## Automatic member verification
+
+With `VERIFIED_MEMBER_ROLE_ID` set, every member gets that role as soon as they join; there is no captcha or button to press. If the server uses Discord's own rules screen (membership screening), the role follows as soon as the member accepts it. On every start the bot also gives the role to members who don't have it yet (bots are skipped), one at a time, and stops with one warning if Discord refuses, so a missing **Manage Roles** permission or a bot role below the verified role is logged once instead of per member. The old "Verify Your Membership" captcha panel in `VERIFY_CHANNEL_ID` is deleted on the next start; only the bot's own panel message is removed.
+
 ## Sticky notes
 
 A sticky note is a short bot card that stays at the bottom of a text channel. After members write there, the bot posts the note again at the bottom and deletes its previous copy, so the channel always ends with it. Staff with **Manage Messages** manage them with `/sticky` (checked again when the command runs; every reply is private):
 
 - `/sticky set channel:<channel> [preset] [text] [after]` adds or changes a channel's note and posts it right away. `preset` offers ready-made texts for common channels (general, introductions, in-game chat, off-topic, bot commands, Deep Desert, PvP, PvE, faction talk, guild politics, alliances); `text` is your own, up to 1,500 characters, with `\n` for a new line. In either, `{#channel-name}` becomes a link to the channel with that name (an emoji prefix such as `💬・general` still matches) or plain `#channel-name` when there is none, so no channel IDs are written into the text. `after` is how many member messages it takes before the note moves (1 to 50, default 4).
+- `/sticky setup` gives every text channel named like a preset (for example `💬・general`, `🏜️・deep-desert`, `🏛️・faction-talk`) its ready-made note in one go, at the default `after` of 4. Channels that already have a note keep it, and a preset whose name fits more than one channel is skipped.
 - `/sticky remove channel:<channel>` removes the note and deletes its message. `/sticky list` shows every note, `/sticky refresh channel:<channel>` moves one to the bottom now.
 
 To avoid spam and rate limits the note moves only after `after` member messages, once the channel has been quiet for 15 seconds (or after 2 minutes in a channel that never goes quiet), and never more than once a minute per channel: at most one send and one delete a minute. Bots, webhooks (relayed game chat), system messages and the honeypot channel never count. The new copy is posted before the old one is deleted. Notes and the ID of each current copy are kept in PostgreSQL (`bot_sticky_messages`), so `DATABASE_URL` is required and a restart deletes the right old copy. Notes never ping anyone. Don't put a note in a channel whose bot panel should stay the last message (link account, base import, role or ticket panels), in log or announcement channels, or in forums.

@@ -16,6 +16,8 @@ import { startLeaderboardPanels } from "../../modules/players/leaderboard/leader
 import { startTradeRatesPanel } from "../../modules/market/tradeRatesPanel";
 import { startPlayerActivity } from "../../modules/players/activity/playerListPanel";
 import { startStatCounters } from "../../modules/community/stat-counters/statCounterDock";
+import { backfillVerifiedRole, readVerifiedRoleId } from "../../modules/community/verification/autoVerify";
+import { removeVerificationPanel } from "../../modules/community/verification/verificationPanel";
 import { startServerInfoRefresh } from "../../modules/server/information/serverInfoRefresh";
 import { scopedLogger } from "../../client/logger";
 import { discordValidationIssues } from "../../shared/discord/discordValidation";
@@ -169,6 +171,21 @@ class Ready extends Listener<typeof Events.ClientReady> {
       client.statCountersInterval = startStatCounters(client);
       return Promise.resolve();
     });
+
+    // Members get the verified role when they join; the old captcha panel goes away on the shard that holds it.
+    if (client.discordVerifyChannelId && client.channels.cache.has(client.discordVerifyChannelId)) {
+      void runReadyTask("remove the old verification panel", async () => {
+        const removed = await removeVerificationPanel(client, client.discordVerifyChannelId);
+        if (removed > 0) communityLogger.info(`Removed the old Verify Your Membership panel (${removed} message${removed === 1 ? "" : "s"}).`);
+      });
+    }
+    const verifiedRoleId = readVerifiedRoleId();
+    if (verifiedRoleId) {
+      const verifyLogger = { info: (message: string) => communityLogger.info(message), warn: (message: string, error?: unknown) => communityLogger.warn(message, error) };
+      for (const guild of client.guilds.cache.values()) {
+        void runReadyTask(`verify existing members in ${guild.name}`, () => backfillVerifiedRole(guild, verifiedRoleId, verifyLogger));
+      }
+    }
 
     await runReadyTask("configure weekly race results posts", () => {
       client.weeklyRecapInterval = startWeeklyRecaps(client);

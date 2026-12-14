@@ -2,7 +2,7 @@ import { Command } from "@sapphire/framework";
 import { ChannelType, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, type AutocompleteInteraction, type ChatInputCommandInteraction } from "discord.js";
 
 import { DEFAULT_MIN_MESSAGES, MAX_MIN_MESSAGES, MAX_STICKY_LENGTH, MIN_MIN_MESSAGES, clampMinMessages, normalizeStickyText } from "../../../modules/community/sticky/stickyMessage";
-import { STICKY_PRESETS, findStickyPreset } from "../../../modules/community/sticky/stickyPresets";
+import { STICKY_PRESETS, findStickyPreset, matchPresetChannels } from "../../../modules/community/sticky/stickyPresets";
 import { truncateDiscordText } from "../../../shared/discord/discordLimits";
 import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
 
@@ -25,6 +25,7 @@ const data = new SlashCommandBuilder()
     .setName("remove")
     .setDescription("Remove a channel's sticky note and delete its message.")
     .addChannelOption((option) => option.setName("channel").setDescription("The channel to remove the sticky note from.").setRequired(true).addChannelTypes(...STICKY_CHANNEL_TYPES)))
+  .addSubcommand((command) => command.setName("setup").setDescription("Add the ready-made sticky note to every channel named like a preset that has none."))
   .addSubcommand((command) => command.setName("list").setDescription("See every channel with a sticky note."))
   .addSubcommand((command) => command
     .setName("refresh")
@@ -64,6 +65,30 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
       return `- <#${sticky.channelId}>: ${truncateDiscordText(preview, 80)} (moves after ${sticky.minMessages} message${sticky.minMessages === 1 ? "" : "s"})`;
     });
     await reply(interaction, describeList(lines));
+    return;
+  }
+
+  if (subcommand === "setup") {
+    const textChannels = [...interaction.guild.channels.cache.values()]
+      .filter((candidate) => (STICKY_CHANNEL_TYPES as readonly ChannelType[]).includes(candidate.type))
+      .map((candidate) => ({ id: candidate.id, name: candidate.name }));
+    const added: string[] = [];
+    const failed: string[] = [];
+    let kept = 0;
+    for (const match of matchPresetChannels(textChannels)) {
+      if (service.get(match.channelId)) {
+        kept += 1;
+        continue;
+      }
+      const posted = await service.set({ guildId: interaction.guild.id, channelId: match.channelId, content: match.preset.content, minMessages: DEFAULT_MIN_MESSAGES }, interaction.user.id);
+      (posted ? added : failed).push(`<#${match.channelId}>`);
+    }
+    const lines = [
+      added.length > 0 ? `Added sticky notes to ${added.join(", ")}.` : "No new sticky notes were needed.",
+      kept > 0 ? `${kept} channel${kept === 1 ? " already has its" : "s already have their"} note and ${kept === 1 ? "was" : "were"} left alone.` : undefined,
+      failed.length > 0 ? `Saved but couldn't post in ${failed.join(", ")}. Check that I can view those channels and send messages there.` : undefined,
+    ].filter((line): line is string => Boolean(line));
+    await reply(interaction, lines.join("\n"));
     return;
   }
 

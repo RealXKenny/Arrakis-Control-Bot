@@ -6,7 +6,6 @@ import { ensureFaqPanel } from "../../../src/modules/community/faq/faqPanel";
 import { ensureDonationPanel } from "../../../src/modules/community/donations/donationPanel";
 import { ensureRolePanel } from "../../../src/modules/community/roles/rolePanel";
 import { ensureRulesPanel } from "../../../src/modules/community/rules/rulesPanel";
-import { ensureVerificationPanel } from "../../../src/modules/community/verification/verificationPanel";
 import { ensureBlueprintUploadPanel } from "../../../src/modules/players/blueprints/blueprintUploadPanel";
 import { ensureBaseImportPanel } from "../../../src/modules/players/bases/baseImportPanel";
 import { ensurePlayerLinkPanel } from "../../../src/modules/players/linking/playerLinkPanel";
@@ -52,7 +51,6 @@ it.each([
   ["roles", ensureRolePanel, 1, 0],
   // The rules span three messages with render keys, so an unchanged panel is not edited again.
   ["rules", ensureRulesPanel, 3, 0],
-  ["verification", ensureVerificationPanel, 1, 1],
   ["blueprints", ensureBlueprintUploadPanel, 1, 1],
   ["base import", ensureBaseImportPanel, 1, 1],
   ["account links", ensurePlayerLinkPanel, 1, 1],

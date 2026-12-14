@@ -1,3 +1,5 @@
+import { channelNameMatches, type NamedChannel } from "./stickyMessage";
+
 /**
  * Ready-made sticky texts for `/sticky set preset:<key>`. Channels are written as `{#channel-name}` and become a
  * channel mention when the server has a channel with that name (emoji prefixes such as `💬・general` still match),
@@ -134,4 +136,23 @@ function findStickyPreset(key: string): StickyPreset | undefined {
   return STICKY_PRESETS.find((preset) => preset.key === key.trim().toLowerCase());
 }
 
-export { STICKY_PRESETS, findStickyPreset, type StickyPreset };
+interface PresetMatch {
+  preset: StickyPreset;
+  channelId: string;
+}
+
+/**
+ * Pairs each preset with the channel of the same name (an emoji prefix such as `💬・general` still matches), for
+ * `/sticky setup`. A preset with no such channel, or whose name fits more than one channel, is left out.
+ */
+function matchPresetChannels(channels: readonly NamedChannel[]): PresetMatch[] {
+  const matches: PresetMatch[] = [];
+  for (const preset of STICKY_PRESETS) {
+    const exact = channels.filter((channel) => channel.name.toLowerCase() === preset.key);
+    const found = exact.length > 0 ? exact : channels.filter((channel) => channelNameMatches(channel.name, preset.key));
+    if (found.length === 1 && found[0]) matches.push({ preset, channelId: found[0].id });
+  }
+  return matches;
+}
+
+export { STICKY_PRESETS, findStickyPreset, matchPresetChannels, type PresetMatch, type StickyPreset };

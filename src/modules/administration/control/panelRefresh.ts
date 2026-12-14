@@ -6,7 +6,6 @@ import { ensureFaqPanel } from "../../community/faq/faqPanel";
 import { ensureDonationPanel } from "../../community/donations/donationPanel";
 import { ensureRolePanel } from "../../community/roles/rolePanel";
 import { ensureRulesPanel } from "../../community/rules/rulesPanel";
-import { ensureVerificationPanel } from "../../community/verification/verificationPanel";
 import { ensureBlueprintUploadPanel } from "../../players/blueprints/blueprintUploadPanel";
 import { ensureBaseImportPanel } from "../../players/bases/baseImportPanel";
 import { ensurePlayerLinkPanel } from "../../players/linking/playerLinkPanel";
@@ -40,7 +39,6 @@ function persistentPanelTasks(client: Client, guild?: Guild): PersistentPanelTas
 
   configured(client.discordBotControlChannelId, "bot control panel", () => ensureBotControlPanel(client, client.discordBotControlChannelId, { panelLabels: persistentPanelLabels(client) }));
   configured(client.discordRolePanelChannelId, "role panel", () => ensureRolePanel(client, client.discordRolePanelChannelId));
-  configured(client.discordVerifyChannelId, "verification panel", () => ensureVerificationPanel(client, client.discordVerifyChannelId));
   configured(client.discordRulesChannelId, "rules panel", () => ensureRulesPanel(client, client.discordRulesChannelId));
   // Reads the server's live settings from the dashboard when it is set up; the change notice follows the panel.
   configured(client.discordServerInfoChannelId, "server information panel", () => refreshServerInfo(client, client.discordServerInfoChannelId));
