@@ -1884,5 +1884,8 @@
   "Move a channel's sticky note to the bottom now.": "채널의 고정 메모를 지금 맨 아래로 옮깁니다.",
   "The channel whose sticky note to move.": "고정 메모를 옮길 채널.",
   "Add the ready-made sticky note to every channel named like a preset that has none.": "프리셋 이름과 같은 채널 중 메모가 없는 모든 채널에 준비된 고정 메모를 추가합니다.",
-  "-# Request id: {0}. Staff can find it in the bot and dashboard logs.": "-# 요청 ID: {0}. 스태프가 봇과 대시보드 로그에서 찾을 수 있어요."
+  "-# Request id: {0}. Staff can find it in the bot and dashboard logs.": "-# 요청 ID: {0}. 스태프가 봇과 대시보드 로그에서 찾을 수 있어요.",
+  "The last advent door opens tonight": "오늘 밤 어드벤트 캘린더의 마지막 문이 열립니다",
+  "Door 25 opens {0} ({1} your time). Earlier doors you missed are still open until the end of December.": "25번 문은 {0} 열립니다(현지 시간 {1}). 놓친 이전 문은 12월 말까지 열려 있습니다.",
+  "Turn this reminder off under the advent calendar on the dashboard.": "대시보드의 어드벤트 캘린더 아래에서 이 알림을 끌 수 있습니다."
 }

@@ -1884,5 +1884,8 @@
   "Move a channel's sticky note to the bottom now.": "チャンネルの固定メモを今すぐ一番下に移動します。",
   "The channel whose sticky note to move.": "固定メモを移動するチャンネル。",
   "Add the ready-made sticky note to every channel named like a preset that has none.": "プリセット名のチャンネルで固定メモがないものすべてに、用意されたメモを追加します。",
-  "-# Request id: {0}. Staff can find it in the bot and dashboard logs.": "-# リクエスト ID: {0}。スタッフはボットとダッシュボードのログで確認できます。"
+  "-# Request id: {0}. Staff can find it in the bot and dashboard logs.": "-# リクエスト ID: {0}。スタッフはボットとダッシュボードのログで確認できます。",
+  "The last advent door opens tonight": "アドベントカレンダー最後の扉が今夜開きます",
+  "Door 25 opens {0} ({1} your time). Earlier doors you missed are still open until the end of December.": "25番目の扉は{0}に開きます（あなたの時刻で{1}）。見逃した扉も12月末まで開いています。",
+  "Turn this reminder off under the advent calendar on the dashboard.": "このリマインダーはダッシュボードのアドベントカレンダーの下でオフにできます。"
 }

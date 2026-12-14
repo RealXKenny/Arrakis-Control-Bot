@@ -1884,5 +1884,8 @@
   "Move a channel's sticky note to the bottom now.": "Porta subito in fondo la nota fissa di un canale.",
   "The channel whose sticky note to move.": "Il canale di cui spostare la nota fissa.",
   "Add the ready-made sticky note to every channel named like a preset that has none.": "Aggiungi la nota fissa pronta a ogni canale con il nome di un modello che non ne ha.",
-  "-# Request id: {0}. Staff can find it in the bot and dashboard logs.": "-# ID richiesta: {0}. Lo staff può trovarlo nei log del bot e della dashboard."
+  "-# Request id: {0}. Staff can find it in the bot and dashboard logs.": "-# ID richiesta: {0}. Lo staff può trovarlo nei log del bot e della dashboard.",
+  "The last advent door opens tonight": "L'ultima porta del calendario dell'Avvento si apre stanotte",
+  "Door 25 opens {0} ({1} your time). Earlier doors you missed are still open until the end of December.": "La porta 25 si apre {0} ({1} ora tua). Le porte precedenti che hai perso restano aperte fino alla fine di dicembre.",
+  "Turn this reminder off under the advent calendar on the dashboard.": "Disattiva questo promemoria sotto il calendario dell'Avvento nella dashboard."
 }

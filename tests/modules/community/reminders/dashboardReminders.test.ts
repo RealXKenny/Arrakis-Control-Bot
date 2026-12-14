@@ -2,7 +2,7 @@ import type { Client } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 import { parseReminderFeed, type DashboardReminder } from "../../../../src/infrastructure/http/dashboard/DashboardReminderClient.js";
 import { MemberLanguages } from "../../../../src/modules/community/language/MemberLanguages.js";
-import { DashboardReminderService, eventReminderComponents, formatBountyNotice, formatDashboardReminder, formatEventPayout, formatMarketAlert, formatUpkeepAlert } from "../../../../src/modules/community/reminders/DashboardReminderService.js";
+import { DashboardReminderService, eventReminderComponents, formatAdventReminder, formatBountyNotice, formatDashboardReminder, formatEventPayout, formatMarketAlert, formatUpkeepAlert } from "../../../../src/modules/community/reminders/DashboardReminderService.js";
 
 const origin = "https://dash.example";
 const member = "123456789012345678";
@@ -222,6 +222,32 @@ describe("bounty DMs", () => {
     const [expired] = parseReminderFeed({ ok: true, apiVersion: "1", items: [bountyItem({ event: "expired" })] }, origin);
     expect(formatBountyNotice(expired!, "de")).toContain("Niemand hat es eingelöst, daher gingen die 10,000 Solaris zurück in deine Spielerbank.");
     expect(formatBountyNotice(expired!, "fr")).toContain("Votre prime sur Feyd a expiré");
+  });
+});
+
+describe("last advent door reminder DMs", () => {
+  const adventItem = (advent: Record<string, unknown> = { opensAt: "2026-12-25T05:00:00.000Z" }, overrides: Record<string, unknown> = {}) => ({
+    id: `advent:2026:last-door:${member}`, kind: "advent-last-door", delivery: { mode: "dm", channelId: null }, recipients: [member],
+    title: "The last advent door opens tonight", text: "", startsAt: null, url: `${origin}/advent`, advent, ...overrides,
+  });
+
+  it("keeps only one-member DMs with a valid opening time", () => {
+    const parsed = parseReminderFeed({ ok: true, apiVersion: "1", items: [
+      adventItem(),
+      adventItem({ opensAt: "soon" }, { id: "bad-time" }),
+      adventItem(undefined, { id: "many", recipients: [member, "223456789012345678"] }),
+      adventItem(undefined, { id: "channel", delivery: { mode: "channel", channelId: "300000000000000001" } }),
+    ] }, origin);
+    expect(parsed.map((entry) => entry.id)).toEqual([`advent:2026:last-door:${member}`]);
+  });
+
+  it("shows the opening time in the member's own clock, in their language", () => {
+    const [reminder] = parseReminderFeed({ ok: true, apiVersion: "1", items: [adventItem()] }, origin);
+    const english = formatAdventReminder(reminder!);
+    expect(english).toContain("**The last advent door opens tonight**");
+    expect(english).toContain("Door 25 opens <t:1798174800:R> (<t:1798174800:t> your time).");
+    expect(english).toContain(`${origin}/advent`);
+    expect(formatAdventReminder(reminder!, "de")).toContain("Türchen 25 öffnet sich <t:1798174800:R>");
   });
 });
 

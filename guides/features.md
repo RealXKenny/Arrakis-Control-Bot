@@ -445,6 +445,8 @@ When `DASHBOARD_URL`, `DASHBOARD_API_TOKEN` (the dashboard's `BOT_API_TOKEN`) an
 
 The bot reads the dashboard's `GET /api/v1/bot/reminders` feed once a minute from the first shard. The dashboard decides what is due and who gets it; the bot records each item in `bot_dashboard_notices` before sending it, so it goes out once even after a restart, and keeps those records for three days. Reminders more than 15 minutes late are no longer in the feed, so a bot that was offline does not send stale ones. Channel posts go only to channels in servers the bot serves and mention only the listed members; closed DMs are skipped. A feed outage is logged once and then every 30 minutes.
 
+On December 24, from noon Eastern until the last door opens at midnight, the feed also carries one `advent-last-door` DM for each member who opened at least one advent door that year (dashboard 2.0.43). The bot writes it in the member's language with the opening time in their own clock and a link to the calendar; members turn it off under the calendar on the dashboard.
+
 ## Community event attendance
 
 Community events on the dashboard (2.0.36 or later) can pay each attendee a Solaris reward into their player bank. Staff confirm who attended; signing up alone is never paid.

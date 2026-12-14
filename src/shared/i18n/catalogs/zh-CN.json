@@ -1884,5 +1884,8 @@
   "Move a channel's sticky note to the bottom now.": "立即把频道的置底备注移到底部。",
   "The channel whose sticky note to move.": "要移动置底备注的频道。",
   "Add the ready-made sticky note to every channel named like a preset that has none.": "为每个与预设同名且还没有备注的频道添加现成的置底备注。",
-  "-# Request id: {0}. Staff can find it in the bot and dashboard logs.": "-# 请求 ID：{0}。工作人员可以在机器人和仪表盘日志中找到它。"
+  "-# Request id: {0}. Staff can find it in the bot and dashboard logs.": "-# 请求 ID：{0}。工作人员可以在机器人和仪表盘日志中找到它。",
+  "The last advent door opens tonight": "降临节日历的最后一扇门今晚打开",
+  "Door 25 opens {0} ({1} your time). Earlier doors you missed are still open until the end of December.": "第 25 扇门将于{0}打开（你的时间 {1}）。错过的门在 12 月底前仍可打开。",
+  "Turn this reminder off under the advent calendar on the dashboard.": "可在仪表板的降临节日历下方关闭此提醒。"
 }

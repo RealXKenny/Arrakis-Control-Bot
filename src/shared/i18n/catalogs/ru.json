@@ -1884,5 +1884,8 @@
   "Move a channel's sticky note to the bottom now.": "Сразу опустить закреплённую заметку канала вниз.",
   "The channel whose sticky note to move.": "Канал, чью закреплённую заметку переместить.",
   "Add the ready-made sticky note to every channel named like a preset that has none.": "Добавить готовую заметку во все каналы с именем шаблона, где её ещё нет.",
-  "-# Request id: {0}. Staff can find it in the bot and dashboard logs.": "-# ID запроса: {0}. Команда найдёт его в журналах бота и панели."
+  "-# Request id: {0}. Staff can find it in the bot and dashboard logs.": "-# ID запроса: {0}. Команда найдёт его в журналах бота и панели.",
+  "The last advent door opens tonight": "Последняя дверца адвент-календаря откроется этой ночью",
+  "Door 25 opens {0} ({1} your time). Earlier doors you missed are still open until the end of December.": "Дверца 25 откроется {0} ({1} по вашему времени). Пропущенные дверцы открыты до конца декабря.",
+  "Turn this reminder off under the advent calendar on the dashboard.": "Отключить это напоминание можно под адвент-календарём на панели."
 }

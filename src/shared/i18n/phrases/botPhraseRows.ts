@@ -1894,6 +1894,9 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["The channel whose sticky note to move.", "Der Kanal, dessen Sticky-Notiz verschoben wird.", "Le salon dont déplacer la note épinglée."],
   ["Add the ready-made sticky note to every channel named like a preset that has none.", "Jedem Kanal, der wie eine Vorlage heißt und keine Notiz hat, die fertige Sticky-Notiz geben.", "Ajouter la note prête à chaque salon nommé comme un modèle qui n'en a pas."],
   ["-# Request id: {0}. Staff can find it in the bot and dashboard logs.", "-# Anfrage-ID: {0}. Das Team findet sie in den Logs von Bot und Dashboard.", "-# ID de requête : {0}. L'équipe la retrouve dans les journaux du bot et du tableau de bord."],
+  ["The last advent door opens tonight", "Das letzte Adventstürchen öffnet sich heute Nacht", "La dernière case de l'Avent s'ouvre ce soir"],
+  ["Door 25 opens {0} ({1} your time). Earlier doors you missed are still open until the end of December.", "Türchen 25 öffnet sich {0} ({1} deine Zeit). Frühere Türchen, die du verpasst hast, bleiben bis Ende Dezember offen.", "La case 25 s'ouvre {0} ({1} chez vous). Les cases précédentes que vous avez manquées restent ouvertes jusqu'à fin décembre."],
+  ["Turn this reminder off under the advent calendar on the dashboard.", "Schalte diese Erinnerung unter dem Adventskalender im Dashboard aus.", "Désactivez ce rappel sous le calendrier de l'Avent sur le tableau de bord."],
 ];
 
 export { BOT_PHRASE_ROWS };

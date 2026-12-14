@@ -1884,5 +1884,8 @@
   "Move a channel's sticky note to the bottom now.": "Bir kanalın sabit notunu şimdi en alta taşı.",
   "The channel whose sticky note to move.": "Sabit notu taşınacak kanal.",
   "Add the ready-made sticky note to every channel named like a preset that has none.": "Hazır sabit notu, ön ayar adını taşıyan ve notu olmayan her kanala ekle.",
-  "-# Request id: {0}. Staff can find it in the bot and dashboard logs.": "-# İstek kimliği: {0}. Ekip bunu bot ve panel kayıtlarında bulabilir."
+  "-# Request id: {0}. Staff can find it in the bot and dashboard logs.": "-# İstek kimliği: {0}. Ekip bunu bot ve panel kayıtlarında bulabilir.",
+  "The last advent door opens tonight": "Advent takviminin son kapısı bu gece açılıyor",
+  "Door 25 opens {0} ({1} your time). Earlier doors you missed are still open until the end of December.": "25. kapı {0} açılıyor (sizin saatinizle {1}). Kaçırdığınız önceki kapılar aralık sonuna kadar açık kalır.",
+  "Turn this reminder off under the advent calendar on the dashboard.": "Bu hatırlatıcıyı paneldeki advent takviminin altından kapatabilirsiniz."
 }
