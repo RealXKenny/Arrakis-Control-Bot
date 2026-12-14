@@ -11,6 +11,7 @@ import type { DashboardServerConfigClient } from "../infrastructure/http/dashboa
 import type { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient";
 import type { DashboardBankClient } from "../infrastructure/http/dashboard/DashboardBankClient";
 import type { DashboardBountyClient } from "../infrastructure/http/dashboard/DashboardBountyClient";
+import type { DashboardBaseBackupsClient } from "../infrastructure/http/dashboard/DashboardBaseBackupsClient";
 import type { DashboardBasesClient } from "../infrastructure/http/dashboard/DashboardBasesClient";
 import type { DashboardMarketHistoryClient } from "../infrastructure/http/dashboard/DashboardMarketHistoryClient";
 import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger";
@@ -18,11 +19,13 @@ import type { HoneypotService } from "../modules/moderation/honeypot/HoneypotSer
 import type { DiscordAdapterClient } from "../infrastructure/http/discord-adapter/DiscordAdapterClient";
 import type { ConvoyClient } from "../infrastructure/http/convoy/ConvoyClient";
 import type { DuneApi } from "../infrastructure/http/dune-console/DuneApi";
+import type { RuntimeMonitor } from "../modules/system/RuntimeMonitor";
 import type { RateLimiter } from "../infrastructure/rate-limit/InMemoryRateLimiter";
 import type { TicketRepository } from "../infrastructure/database/tickets/TicketRepository";
 import type { DiscordGameChatBridge } from "../modules/chat/DiscordGameChatBridge";
 import type { VoiceService } from "../modules/voice/VoiceService";
 import type { MusicService } from "../modules/music/MusicService";
+import type { DonationPanelConfig } from "../infrastructure/config/donations";
 import type { LevelingService } from "../modules/community/leveling/LevelingService";
 import type { StaffApplicationService } from "../modules/community/applications/StaffApplicationService";
 import type { SuggestionService } from "../modules/community/suggestions/SuggestionService";
@@ -31,6 +34,7 @@ import type { TicketAssistantService } from "../modules/tickets/assistant/Ticket
 import type { ChatbotService } from "../modules/community/chatbot/ChatbotService";
 import type { ReminderService } from "../modules/community/reminders/ReminderService";
 import type { GiveawayService } from "../modules/community/giveaways/GiveawayService";
+import type { SelfRoleService } from "../modules/community/roles/SelfRoleService";
 import type { ChatAvatars } from "../modules/chat/ChatAvatars";
 import type { ChatChannelCleanup } from "../modules/chat/ChatChannelCleanup";
 import type { GuideForumService } from "../modules/community/guides/GuideForumService";
@@ -72,6 +76,8 @@ declare module "discord.js" {
     dashboardBank?: DashboardBankClient;
     /** The dashboard's bounty board for `/bounty` (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardBounties?: DashboardBountyClient;
+    /** The dashboard's base backup import behind the Import Base panel. */
+    dashboardBaseBackups?: DashboardBaseBackupsClient;
     panelStorage?: PanelStorage;
     releaseAnnouncements?: ReleaseAnnouncementStorage;
     honeypot?: HoneypotService;
@@ -83,6 +89,7 @@ declare module "discord.js" {
     ticketAssistant?: TicketAssistantService;
     reminders?: ReminderService;
     giveaways?: GiveawayService;
+    selfRoles?: SelfRoleService;
     /** Game guide forums (GUIDES_CHANNEL_ID and the other guide forum settings). */
     guideForums?: GuideForumService;
     /** Funcom's Dune: Awakening patch notes in the Dune updates channel (DUNE_UPDATES_CHANNEL_ID). */
@@ -112,14 +119,22 @@ declare module "discord.js" {
     healthAlertInterval?: NodeJS.Timeout;
     weeklyRecapInterval?: NodeJS.Timeout;
     serverInfoRefreshInterval?: NodeJS.Timeout;
+    /** Re-reads the live stats on the bot control panel (shard 0, BOT_CONTROL_CHANNEL_ID). */
+    botControlStatsInterval?: NodeJS.Timeout;
+    /** Process health samples for the bot control panel and the dashboard heartbeat. */
+    runtimeMonitor?: RuntimeMonitor;
     discordAdapter: DiscordAdapterClient | null;
     discordAdapterLinkPanelChannelId?: string;
     discordAdapterBlueprintPanelChannelId?: string;
+    /** The Import Base panel (BASE_IMPORT_PANEL_CHANNEL_ID). */
+    baseImportPanelChannelId?: string;
     discordRolePanelChannelId?: string;
     discordVerifyChannelId?: string;
     discordRulesChannelId?: string;
     discordServerInfoChannelId?: string;
     discordFaqPanelChannelId?: string;
+    /** The "Support the server" donation panel (DONATION_PANEL_CHANNEL_ID). */
+    donationPanel?: DonationPanelConfig;
     discordAnnouncementChannelId?: string;
     discordTicketPanelChannelId?: string;
     discordBotControlChannelId?: string;

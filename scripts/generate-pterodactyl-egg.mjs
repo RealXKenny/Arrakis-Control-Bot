@@ -175,6 +175,7 @@ const RULES = {
   SUGGESTIONS_GITHUB_TOKEN: "nullable|string|max:255",
   LOG_COLOR: "required|string|in:auto,always,never",
   AUTO_UPDATE_SIGNAL_URL: "nullable|string|max:512|regex:/^https:\\/\\//",
+  DONATION_URL: "nullable|string|max:512|regex:/^https:\\/\\//",
   AUTO_UPDATE_SIGNAL_SECONDS: "required|integer|min:5|max:3600",
   AUTO_UPDATE_WEBHOOK_PORT: "nullable|integer|min:1|max:65535",
   UPDATE_WEBHOOK_SECRET: "nullable|string|min:32|max:256",
@@ -293,6 +294,7 @@ const variables = [...template.matchAll(/^([A-Z][A-Z0-9_]*)=(.*)$/gm)].map(([, k
     RABBITMQ_CA_FILE: "RabbitMQ CA File",
     LAVALINK_URL: "Lavalink URL",
     LAVALINK_PASSWORD: "Lavalink Password",
+    DONATION_URL: "Donation Page URL",
   };
   const details = {
     TOKEN: "Required. Discord bot token. Treat as a secret.",

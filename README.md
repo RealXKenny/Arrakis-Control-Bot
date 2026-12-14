@@ -11,6 +11,8 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![discord.js 14](https://img.shields.io/badge/discord.js-14-5865F2)](https://discord.js.org/)
 [![Discord](https://img.shields.io/badge/Discord-join%20us-5865F2?logo=discord&logoColor=white)](https://discord.gg/UaFvK5ebGU)
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/K8A124Z5QH)
 </div>
 
 ## Overview
@@ -50,8 +52,9 @@ All guides are listed in [guides/README.md](guides/README.md).
 
 - **Owner server controls:** start, stop, restart (respecting the Console restart queue), network fix, image and build
   cache cleanup, and per-service restarts, all ephemeral and checked at execution time.
-- **Control center panel:** live bot health, in-place refresh of every persistent panel, module reloads and confirmed
-  shard restarts in a private staff channel.
+- **Control center panel:** live bot, community and game server stats, diagnostics, health checks, backups, confirmed
+  server start/stop/restart, in-place refresh of every or one persistent panel, module reloads and confirmed shard
+  restarts in a private staff channel.
 - **Backups and game updates:** list, create, restore, download, import and schedule Console backups; check and apply
   game and stack updates.
 - **Player administration:** 38 owner subcommands for items, XP, skills, currency, equipment, kicks, bans and teleports,

@@ -29,6 +29,10 @@ describe("Sapphire interaction routing", () => {
     expect(isKnownComponentInteraction(fakeButton("player-report:combat:7"))).toBe(true);
     expect(isKnownComponentInteraction(fakeButton("player-report:verdict:7"))).toBe(true);
     expect(isKnownComponentInteraction(fakeButton("player-report:delete:7"))).toBe(false);
+    expect(isKnownComponentInteraction(fakeButton("self-roles:mine"))).toBe(true);
+    expect(isKnownComponentInteraction(fakeButton("self-roles:clear"))).toBe(true);
+    expect(isKnownComponentInteraction(fakeSelect("self-assignable-roles"))).toBe(true);
+    expect(isKnownComponentInteraction(fakeSelect("self-assignable-roles:playstyle"))).toBe(true);
   });
 
   it("returns the exact stale-control fallback ephemerally", async () => {

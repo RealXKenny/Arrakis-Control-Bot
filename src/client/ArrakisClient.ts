@@ -20,14 +20,17 @@ import type { TicketAssistantService } from "../modules/tickets/assistant/Ticket
 import type { ChatbotService } from "../modules/community/chatbot/ChatbotService";
 import type { ReminderService } from "../modules/community/reminders/ReminderService";
 import type { GiveawayService } from "../modules/community/giveaways/GiveawayService";
+import type { SelfRoleService } from "../modules/community/roles/SelfRoleService";
 import type { GuideForumService } from "../modules/community/guides/GuideForumService";
 import type { PatchNotesService } from "../modules/updates/patch-notes/PatchNotesService";
 
 import type { ConvoyClient } from "../infrastructure/http/convoy/ConvoyClient";
 import type { DiscordAdapterClient } from "../infrastructure/http/discord-adapter/DiscordAdapterClient";
 import type { DuneApi } from "../infrastructure/http/dune-console/DuneApi";
+import type { RuntimeMonitor } from "../modules/system/RuntimeMonitor";
 import type { TicketRepository } from "../infrastructure/database/tickets/TicketRepository";
 import type { RateLimiter } from "../infrastructure/rate-limit/InMemoryRateLimiter";
+import type { DonationPanelConfig } from "../infrastructure/config/donations";
 import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger";
 
 import type { ReleaseTextTranslator } from "../modules/changelog/releaseTranslation";
@@ -52,6 +55,7 @@ class ArrakisClient extends SapphireClient {
   public ticketAssistant?: TicketAssistantService;
   public reminders?: ReminderService;
   public giveaways?: GiveawayService;
+  public selfRoles?: SelfRoleService;
   public guideForums?: GuideForumService;
   public patchNotes?: PatchNotesService;
   public messageArchive?: MessageArchiveService;
@@ -62,11 +66,13 @@ class ArrakisClient extends SapphireClient {
   public discordAdapter: DiscordAdapterClient | null = null;
   public discordAdapterLinkPanelChannelId?: string;
   public discordAdapterBlueprintPanelChannelId?: string;
+  public baseImportPanelChannelId?: string;
   public discordRolePanelChannelId?: string;
   public discordVerifyChannelId?: string;
   public discordRulesChannelId?: string;
   public discordServerInfoChannelId?: string;
   public discordFaqPanelChannelId?: string;
+  public donationPanel?: DonationPanelConfig;
   public discordAnnouncementChannelId?: string;
   public discordTicketPanelChannelId?: string;
   public discordBotControlChannelId?: string;
@@ -86,6 +92,8 @@ class ArrakisClient extends SapphireClient {
   public healthAlertInterval?: NodeJS.Timeout;
   public weeklyRecapInterval?: NodeJS.Timeout;
   public serverInfoRefreshInterval?: NodeJS.Timeout;
+  public botControlStatsInterval?: NodeJS.Timeout;
+  public runtimeMonitor?: RuntimeMonitor;
   public presenceInterval?: NodeJS.Timeout;
   public interactionRateLimiter!: RateLimiter;
   public tickets: TicketRepository | null = null;

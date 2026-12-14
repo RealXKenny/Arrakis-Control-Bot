@@ -1,0 +1,240 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/base-backups",
+  "examples": {
+    "imported": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000009"],
+        "requestId": "6f1c2a4e-8b3d-4c5e-9f60-718293a4b5c6",
+        "file": {
+          "base_id": "7001",
+          "name": "Sietch Tabr",
+          "x": 1000.5,
+          "y": -2000.25,
+          "z": 150,
+          "instances": [
+            {
+              "type": "BP_Foundation_Square",
+              "x": 0,
+              "y": 0,
+              "z": 0,
+              "yaw": 0
+            }
+          ],
+          "placeables": [
+            {
+              "type": "BP_Totem",
+              "x": 100,
+              "y": 0,
+              "z": 0,
+              "yaw": 90
+            }
+          ]
+        }
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "record": {
+          "status": "imported",
+          "name": "Sietch Tabr",
+          "message": "Added to your base backups. Use the base backup tool in game to place it."
+        },
+        "warnings": ["totem-yaw"],
+        "stats": {
+          "pieces": 1,
+          "placeables": 1,
+          "entries": 4
+        },
+        "url": "https://dashboard.example.com/base-backups"
+      }
+    },
+    "failed": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000009"],
+        "requestId": "7a2d3b5f-9c4e-4d6f-a071-8293a4b5c6d7",
+        "file": {
+          "base_id": "7001",
+          "name": "Sietch Tabr",
+          "x": 1000.5,
+          "y": -2000.25,
+          "z": 150,
+          "instances": [
+            {
+              "type": "BP_Foundation_Square",
+              "x": 0,
+              "y": 0,
+              "z": 0,
+              "yaw": 0
+            }
+          ],
+          "placeables": [
+            {
+              "type": "BP_Totem",
+              "x": 100,
+              "y": 0,
+              "z": 0,
+              "yaw": 90
+            }
+          ]
+        }
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "record": {
+          "status": "failed",
+          "name": "Sietch Tabr",
+          "message": "Your character cannot receive base backups right now."
+        },
+        "warnings": [],
+        "stats": {
+          "pieces": 1,
+          "placeables": 1,
+          "entries": 4
+        },
+        "url": "https://dashboard.example.com/base-backups"
+      }
+    },
+    "missing": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000009"],
+        "requestId": "8b3e4c6a-ad5f-4e70-b182-93a4b5c6d7e8",
+        "file": {
+          "base_id": "7001",
+          "name": "Sietch Tabr",
+          "x": 1000.5,
+          "y": -2000.25,
+          "z": 150,
+          "instances": [
+            {
+              "type": "BP_Foundation_Square",
+              "x": 0,
+              "y": 0,
+              "z": 0,
+              "yaw": 0
+            }
+          ],
+          "placeables": [
+            {
+              "type": "BP_Totem",
+              "x": 100,
+              "y": 0,
+              "z": 0,
+              "yaw": 90
+            }
+          ]
+        }
+      },
+      "status": 422,
+      "response": {
+        "ok": false,
+        "apiVersion": "1",
+        "status": "refused",
+        "code": "MISSING_TEMPLATES",
+        "error": "Some pieces in this base are not known to the converter yet, and it could not read your base from the server just now. It reads every base on the server on its own, so try again in a few minutes.",
+        "missing": {
+          "placeables": ["BP_Hark_Partition"],
+          "pieces": []
+        }
+      }
+    },
+    "unlinked": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000009"],
+        "requestId": "9c4f5d7b-be60-4f81-8293-a4b5c6d7e8f9",
+        "file": {
+          "base_id": "7001",
+          "name": "Sietch Tabr",
+          "x": 1000.5,
+          "y": -2000.25,
+          "z": 150,
+          "instances": [
+            {
+              "type": "BP_Foundation_Square",
+              "x": 0,
+              "y": 0,
+              "z": 0,
+              "yaw": 0
+            }
+          ],
+          "placeables": [
+            {
+              "type": "BP_Totem",
+              "x": 100,
+              "y": 0,
+              "z": 0,
+              "yaw": 90
+            }
+          ]
+        }
+      },
+      "status": 403,
+      "response": {
+        "ok": false,
+        "apiVersion": "1",
+        "status": "refused",
+        "code": "NOT_LINKED",
+        "error": "Link your game character first, then try again."
+      }
+    },
+    "daily-limit": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000009"],
+        "requestId": "ad506e8c-cf71-4092-93a4-b5c6d7e8f901",
+        "file": {
+          "base_id": "7001",
+          "name": "Sietch Tabr",
+          "x": 1000.5,
+          "y": -2000.25,
+          "z": 150,
+          "instances": [
+            {
+              "type": "BP_Foundation_Square",
+              "x": 0,
+              "y": 0,
+              "z": 0,
+              "yaw": 0
+            }
+          ],
+          "placeables": [
+            {
+              "type": "BP_Totem",
+              "x": 100,
+              "y": 0,
+              "z": 0,
+              "yaw": 90
+            }
+          ]
+        }
+      },
+      "status": 429,
+      "response": {
+        "ok": false,
+        "apiVersion": "1",
+        "status": "refused",
+        "code": "DAILY_LIMIT",
+        "error": "Daily limit reached: 3 base backup imports per UTC day."
+      }
+    }
+  }
+}

@@ -10,6 +10,8 @@ describe("Sapphire listener store", () => {
         "guildMemberAdd",
         "guildCreate",
         "guildMemberRemove",
+        "selfRoleUpdate",
+        "selfRoleDelete",
         "levelingMessages",
         "suggestionMessages",
         "chatbotMessages",

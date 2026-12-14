@@ -179,6 +179,16 @@
       "field_type": "text"
     },
     {
+      "name": "Base Import Panel Channel ID",
+      "description": "Optional bot setting (BASE_IMPORT_PANEL_CHANNEL_ID). See the notes beside it in .env.example.",
+      "env_variable": "BASE_IMPORT_PANEL_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Role Panel Channel ID",
       "description": "Optional bot setting (ROLE_PANEL_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "ROLE_PANEL_CHANNEL_ID",
@@ -226,6 +236,26 @@
       "user_viewable": true,
       "user_editable": true,
       "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Donation Panel Channel ID",
+      "description": "\"Support the server\" donation panel with a Ko-fi button. Leave empty to turn it off.",
+      "env_variable": "DONATION_PANEL_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Donation Page URL",
+      "description": "Donation page the panel links to (https only). Default: https://ko-fi.com/realxkenny",
+      "env_variable": "DONATION_URL",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|max:512|regex:/^https:\\/\\//",
       "field_type": "text"
     },
     {

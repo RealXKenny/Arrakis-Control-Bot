@@ -7,6 +7,7 @@ import { answering, BOT_API_FIXTURES, omit, botApiContract, botApiContractFiles,
 import { BankRefusedError, BankUnavailableError, DashboardBankClient } from "../../../../src/infrastructure/http/dashboard/DashboardBankClient";
 import { AchievementRewardsRefusedError, DashboardAchievementsClient } from "../../../../src/infrastructure/http/dashboard/DashboardAchievementsClient";
 import { DashboardBasesClient } from "../../../../src/infrastructure/http/dashboard/DashboardBasesClient";
+import { BaseImportRefusedError, BaseImportUnavailableError, DashboardBaseBackupsClient } from "../../../../src/infrastructure/http/dashboard/DashboardBaseBackupsClient";
 import { BountyRefusedError, BountyUnavailableError, DashboardBountyClient } from "../../../../src/infrastructure/http/dashboard/DashboardBountyClient";
 import { DashboardMarketHistoryClient } from "../../../../src/infrastructure/http/dashboard/DashboardMarketHistoryClient";
 import { DashboardEventsClient, EventAttendanceRefusedError, EventRsvpUnavailableError } from "../../../../src/infrastructure/http/dashboard/DashboardEventsClient";
@@ -250,6 +251,41 @@ describe("POST /api/v1/bot/bounties", () => {
     const missing = await client(older).view(member(sent)).catch((caught: unknown) => caught);
     expect(missing).toBeInstanceOf(BountyUnavailableError);
     expect((missing as BountyUnavailableError).reason).toBe("unsupported");
+  });
+});
+
+describe("POST /api/v1/bot/base-backups", () => {
+  type Sent = { userId: string; guildId: string; username: string; roles: string[]; requestId: string; file: Record<string, unknown> };
+  const member = (sent: Sent) => ({ userId: sent.userId, guildId: sent.guildId, username: sent.username, roleIds: sent.roles });
+  const client = (fetcher: typeof fetch) => new DashboardBaseBackupsClient(ORIGIN, "token", fetcher);
+
+  it("sends the example import and reads the whole answer", async () => {
+    for (const name of ["imported", "failed"]) {
+      const example = botApiExample("base-backups.json", name);
+      const sent = example.request as Sent;
+      const { fetcher, calls } = answering(example);
+      const result = await client(fetcher).importBase(member(sent), sent.requestId, sent.file);
+      expect(calls[0]!.init.method).toBe("POST");
+      expect(calls[0]!.url.pathname).toBe(botApiContract("base-backups.json").path);
+      expect(sentBody(calls[0]!.init)).toEqual(example.request);
+      expect(result).toEqual(omit(example.response, "ok", "apiVersion", "status"));
+    }
+  });
+
+  it("reads the dashboard's refusals, with the unknown pieces, and tells an older dashboard apart", async () => {
+    for (const name of ["missing", "unlinked", "daily-limit"]) {
+      const example = botApiExample("base-backups.json", name);
+      const sent = example.request as Sent;
+      const error = await client(answering(example).fetcher).importBase(member(sent), sent.requestId, sent.file).catch((caught: unknown) => caught);
+      expect(error).toBeInstanceOf(BaseImportRefusedError);
+      const missing = example.response.missing as { placeables: string[]; pieces: string[] } | undefined;
+      expect(error).toMatchObject({ code: example.response.code, reason: example.response.error, missing: missing ? [...missing.placeables, ...missing.pieces] : [] });
+    }
+    const sent = botApiExample("base-backups.json", "imported").request as Sent;
+    const older = (() => Promise.resolve(new Response("<html>Not found</html>", { status: 404 }))) as typeof fetch;
+    const error = await client(older).importBase(member(sent), sent.requestId, sent.file).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(BaseImportUnavailableError);
+    expect((error as BaseImportUnavailableError).reason).toBe("unsupported");
   });
 });
 

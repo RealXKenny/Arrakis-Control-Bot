@@ -12,6 +12,7 @@ import { loadTicketAssistantConfig, type TicketAssistantConfig } from "./ticketA
 import { loadGameChatAiConfig, type GameChatAiConfig } from "./gameChatAi";
 import { loadGuidesConfig, type GuidesConfig } from "./guides";
 import { loadPatchNotesConfig, type PatchNotesConfig } from "./patchNotes";
+import { loadDonationPanelConfig, type DonationPanelConfig } from "./donations";
 import { DashboardChangelogClient } from "../http/dashboard/DashboardChangelogClient";
 
 dotenv.config({
@@ -38,6 +39,8 @@ interface EnvironmentConfig {
   guides?: GuidesConfig;
   /** Funcom's Dune: Awakening patch notes in the Dune updates channel. */
   patchNotes?: PatchNotesConfig;
+  /** The "Support the server" donation panel (DONATION_PANEL_CHANNEL_ID). */
+  donationPanel?: DonationPanelConfig;
   /** Read-only token for the suggestion autopilot. Never logged. */
   suggestionsGitHubToken?: string;
   discordToken: string;
@@ -54,6 +57,8 @@ interface EnvironmentConfig {
   duneDiscordAdapterToken?: string;
   duneDiscordLinkPanelChannelId?: string;
   duneDiscordBlueprintPanelChannelId?: string;
+  /** The Import Base panel; needs DASHBOARD_URL and DASHBOARD_API_TOKEN. */
+  baseImportPanelChannelId?: string;
   duneDiscordAuditChannelId?: string;
   duneDiscordActivityLogChannelId?: string;
   discordRolePanelChannelId?: string;
@@ -88,6 +93,7 @@ const DISCORD_ID_ENV_KEYS = [
   "GUILD_ID",
   "LINK_PANEL_CHANNEL_ID",
   "BLUEPRINT_PANEL_CHANNEL_ID",
+  "BASE_IMPORT_PANEL_CHANNEL_ID",
   "ROLE_PANEL_CHANNEL_ID",
   "VERIFY_CHANNEL_ID",
   "RULES_CHANNEL_ID",
@@ -237,6 +243,7 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
     gameChatAi: loadGameChatAiConfig(process.env),
     guides: loadGuidesConfig(process.env),
     patchNotes: loadPatchNotesConfig(process.env),
+    donationPanel: loadDonationPanelConfig(process.env),
     suggestionsGitHubToken: process.env.SUGGESTIONS_GITHUB_TOKEN?.trim() || undefined,
     discordToken,
     clientId: process.env.CLIENT_ID,
@@ -251,6 +258,7 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
     duneDiscordAdapterToken: process.env.ADAPTER_TOKEN,
     duneDiscordLinkPanelChannelId: process.env.LINK_PANEL_CHANNEL_ID,
     duneDiscordBlueprintPanelChannelId: process.env.BLUEPRINT_PANEL_CHANNEL_ID,
+    baseImportPanelChannelId: process.env.BASE_IMPORT_PANEL_CHANNEL_ID,
     duneDiscordAuditChannelId: process.env.AUDIT_CHANNEL_ID,
     duneDiscordActivityLogChannelId: process.env.ACTIVITY_LOG_CHANNEL_ID,
     discordRolePanelChannelId: process.env.ROLE_PANEL_CHANNEL_ID,

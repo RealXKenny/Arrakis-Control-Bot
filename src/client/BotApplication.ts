@@ -12,12 +12,13 @@ import { DashboardAchievementsClient } from "../infrastructure/http/dashboard/Da
 import { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient";
 import { DashboardBankClient } from "../infrastructure/http/dashboard/DashboardBankClient";
 import { DashboardBountyClient } from "../infrastructure/http/dashboard/DashboardBountyClient";
+import { DashboardBaseBackupsClient } from "../infrastructure/http/dashboard/DashboardBaseBackupsClient";
 import { DashboardBasesClient } from "../infrastructure/http/dashboard/DashboardBasesClient";
 import { DashboardMarketHistoryClient } from "../infrastructure/http/dashboard/DashboardMarketHistoryClient";
 import { DashboardHeartbeatClient } from "../infrastructure/http/dashboard/DashboardHeartbeatClient";
 import { DashboardStatsClient } from "../infrastructure/http/dashboard/DashboardStatsClient";
 import { DashboardStaffRolesClient } from "../infrastructure/http/dashboard/DashboardStaffRolesClient";
-import { BotStatsRepository, type BotStatsSection } from "../infrastructure/database/stats/BotStatsRepository";
+import { BotStatsRepository } from "../infrastructure/database/stats/BotStatsRepository";
 import { cleanupResources } from "../shared/process/cleanupResources";
 import { GatewayIntentBits, Options, Partials } from "discord.js";
 import { DuneApi } from "../infrastructure/http/dune-console/DuneApi";
@@ -39,6 +40,7 @@ import { GuidePostRepository } from "../infrastructure/database/guides/GuidePost
 import { GuideForumService } from "../modules/community/guides/GuideForumService";
 import { GuideScout } from "../modules/community/guides/GuideScout";
 import type { PatchNotesConfig } from "../infrastructure/config/patchNotes";
+import type { DonationPanelConfig } from "../infrastructure/config/donations";
 import { PatchNotesRepository } from "../infrastructure/database/patch-notes/PatchNotesRepository";
 import { FuncomPatchNotesClient } from "../infrastructure/http/funcom/FuncomPatchNotesClient";
 import { PatchNotesService } from "../modules/updates/patch-notes/PatchNotesService";
@@ -65,6 +67,9 @@ import { ReminderRepository } from "../infrastructure/database/reminders/Reminde
 import { ReminderService } from "../modules/community/reminders/ReminderService";
 import { GiveawayRepository } from "../infrastructure/database/giveaways/GiveawayRepository";
 import { GiveawayService } from "../modules/community/giveaways/GiveawayService";
+import { SelfRoleRepository } from "../infrastructure/database/roles/SelfRoleRepository";
+import { SelfRoleService } from "../modules/community/roles/SelfRoleService";
+import { ensureRolePanel } from "../modules/community/roles/rolePanel";
 import { ChatAvatarRepository } from "../infrastructure/database/chat/ChatAvatarRepository";
 import { ChatAvatars } from "../modules/chat/ChatAvatars";
 import { ChatCleanupRepository } from "../infrastructure/database/chat/ChatCleanupRepository";
@@ -73,6 +78,7 @@ import { DashboardReminderService } from "../modules/community/reminders/Dashboa
 import { DashboardNoticeRepository } from "../infrastructure/database/reminders/DashboardNoticeRepository";
 import { DashboardReminderClient } from "../infrastructure/http/dashboard/DashboardReminderClient";
 import { RuntimeMonitor } from "../modules/system/RuntimeMonitor";
+import { enabledBotStatsSections } from "../modules/administration/control/botControlStats";
 import { DashboardHeartbeat } from "../modules/system/DashboardHeartbeat";
 import { checkStaffRoleMapping } from "../modules/system/staffRoleMapping";
 import { isPrimaryShard } from "../shared/process/shardIdentity";
@@ -122,6 +128,7 @@ interface BotConfig {
   gameChatAi?: GameChatAiConfig;
   guides?: GuidesConfig;
   patchNotes?: PatchNotesConfig;
+  donationPanel?: DonationPanelConfig;
   logLevel?: string;
   duneConsoleApiKey: string;
   duneConsoleTimeoutMs?: number;
@@ -134,6 +141,7 @@ interface BotConfig {
   duneDiscordAdapterToken?: string | null;
   duneDiscordLinkPanelChannelId?: string | null;
   duneDiscordBlueprintPanelChannelId?: string | null;
+  baseImportPanelChannelId?: string | null;
   discordRolePanelChannelId?: string | null;
   discordVerifyChannelId?: string | null;
   discordRulesChannelId?: string | null;
@@ -193,6 +201,7 @@ function createBotApplication(config: BotConfig) {
     storageLogger.warn(`A ${pool} PostgreSQL connection failed and was dropped; the next query reconnects. ${error.message}`);
   });
   client.rest.on("rateLimited", () => runtimeMonitor.recordRateLimit());
+  client.runtimeMonitor = runtimeMonitor;
   // The dashboard's Service status page shows the bot from this once-a-minute check-in.
   const startedAt = new Date();
   const heartbeat = config.dashboardUrl && config.dashboardApiToken
@@ -229,16 +238,7 @@ function createBotApplication(config: BotConfig) {
       },
       sections: () => {
         if (!client.tickets) return Promise.reject(new Error("no database"));
-        const on = new Set<BotStatsSection>(["tickets"]);
-        if (client.suggestions) on.add("suggestions");
-        if (client.giveaways) on.add("giveaways");
-        if (client.honeypot) on.add("honeypot");
-        if (client.staffApplications) on.add("applications");
-        if (client.reminders) on.add("reminders");
-        if (client.leveling) on.add("levels");
-        if (client.messageArchive) on.add("messages");
-        if (client.voiceRooms) on.add("voiceRooms");
-        return new BotStatsRepository(client.tickets.backgroundPool).read(on, (section, error) => metricsLogger.debug(`Bot stats: ${section} could not be read: ${error instanceof Error ? error.message : String(error)}`));
+        return new BotStatsRepository(client.tickets.backgroundPool).read(enabledBotStatsSections(client), (section, error) => metricsLogger.debug(`Bot stats: ${section} could not be read: ${error instanceof Error ? error.message : String(error)}`));
       },
       warn: (message) => metricsLogger.warn(message),
       info: (message) => metricsLogger.info(message),
@@ -274,6 +274,7 @@ function createBotApplication(config: BotConfig) {
       await client.ticketAssistant?.initialize();
       await client.reminders?.initialize();
       await client.giveaways?.initialize();
+      await client.selfRoles?.initialize();
       await client.chatAvatars?.initialize();
       await client.chatCleanup?.initialize();
       await client.guideForums?.initialize();
@@ -350,6 +351,7 @@ function createBotApplication(config: BotConfig) {
     if (client.healthAlertInterval) clearInterval(client.healthAlertInterval);
     if (client.weeklyRecapInterval) clearInterval(client.weeklyRecapInterval);
     if (client.serverInfoRefreshInterval) clearInterval(client.serverInfoRefreshInterval);
+    if (client.botControlStatsInterval) clearInterval(client.botControlStatsInterval);
 
     // Dev note: Share one stop promise; asking the DJ twice does not make teardown a duet.
     const stopMusic = client.music?.stop() ?? Promise.resolve();
@@ -359,6 +361,7 @@ function createBotApplication(config: BotConfig) {
     client.ticketAssistant?.stop();
     client.reminders?.stop();
     client.giveaways?.stop();
+    client.selfRoles?.destroy();
     client.guideForums?.stop();
     client.patchNotes?.stop();
     client.dashboardReminders?.stop();
@@ -458,11 +461,13 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.discordAdapter = config.duneDiscordAdapterToken ? new DiscordAdapterClient(config.duneConsoleUrl, config.duneDiscordAdapterToken) : null;
   client.discordAdapterLinkPanelChannelId = config.duneDiscordLinkPanelChannelId ?? undefined;
   client.discordAdapterBlueprintPanelChannelId = config.duneDiscordBlueprintPanelChannelId ?? undefined;
+  client.baseImportPanelChannelId = config.baseImportPanelChannelId ?? undefined;
   client.discordRolePanelChannelId = config.discordRolePanelChannelId ?? undefined;
   client.discordVerifyChannelId = config.discordVerifyChannelId ?? undefined;
   client.discordRulesChannelId = config.discordRulesChannelId ?? undefined;
   client.discordServerInfoChannelId = config.discordServerInfoChannelId ?? undefined;
   client.discordFaqPanelChannelId = config.discordFaqPanelChannelId ?? undefined;
+  client.donationPanel = config.donationPanel;
   client.discordAnnouncementChannelId = config.discordAnnouncementChannelId ?? undefined;
   client.discordTicketPanelChannelId = config.discordTicketPanelChannelId ?? undefined;
   client.discordBotControlChannelId = config.discordBotControlChannelId ?? undefined;
@@ -486,6 +491,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.dashboardMarketHistory = config.dashboardUrl && config.dashboardApiToken ? new DashboardMarketHistoryClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardBank = config.dashboardUrl && config.dashboardApiToken ? new DashboardBankClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardBounties = config.dashboardUrl && config.dashboardApiToken ? new DashboardBountyClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardBaseBackups = config.dashboardUrl && config.dashboardApiToken ? new DashboardBaseBackupsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.panelStorage = client.tickets ? new PanelRepository(client.tickets.pool) : undefined;
   client.releaseAnnouncements = client.tickets ? new ReleaseAnnouncementRepository(client.tickets.pool) : undefined;
   client.honeypot = config.honeypot ? new HoneypotService(client, config.honeypot, client.tickets ? new HoneypotRepository(client.tickets.pool) : undefined) : undefined;
@@ -494,6 +500,8 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.reminders = client.tickets ? new ReminderService(client, new ReminderRepository(client.tickets.pool), { error: (message, error) => reminderLogger.error(message, error) }) : undefined;
   const giveawayLogger = createLogger("GIVEAWAYS", config.logLevel);
   client.giveaways = client.tickets ? new GiveawayService(client, new GiveawayRepository(client.tickets.pool), { error: (message, error) => giveawayLogger.error(message, error) }) : undefined;
+  const roleLogger = createLogger("ROLES", config.logLevel);
+  client.selfRoles = new SelfRoleService(client, client.tickets ? new SelfRoleRepository(client.tickets.pool) : undefined, () => ensureRolePanel(client, client.discordRolePanelChannelId), { warn: (message, error) => roleLogger.warn(message, error) });
   // Each game player keeps one Dune icon of their own on relayed chat; the dashboard serves the pictures.
   if (client.chatBridge && client.tickets && config.dashboardUrl && config.chatBridge?.webhooks !== false) {
     const avatarLogger = createLogger("CHAT BRIDGE", config.logLevel);

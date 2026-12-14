@@ -112,6 +112,8 @@ describe("Sapphire interaction-handler store", () => {
         "ticket-review-button",
         "ticket-unclaim-button",
         "self-assignable-roles-menu",
+        "self-roles-mine-button",
+        "self-roles-clear-button",
         "help-category-menu",
         "market-category-menu",
         "ticket-category-menu",
@@ -124,6 +126,7 @@ describe("Sapphire interaction-handler store", () => {
         "unavailable-component",
         "unavailable-modal",
         "bot-control-button",
+        "bot-control-menu",
         "staff-application-button",
         "staff-application-modal",
         "suggestion-staff-button",
@@ -143,8 +146,10 @@ describe("Sapphire interaction-handler store", () => {
         "player-report-verdict-button",
         "player-report-verdict-modal",
         "upkeep-alerts-button",
+        "base-import-button",
+        "base-import-modal",
       ]),
     );
-    expect(handlers).toHaveLength(55);
+    expect(handlers).toHaveLength(60);
   });
 });

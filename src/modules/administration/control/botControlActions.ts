@@ -6,12 +6,19 @@ import {
   MessageFlags,
   type ButtonInteraction,
   type Client,
+  type StringSelectMenuInteraction,
 } from "discord.js";
 
 import { reloadPieces } from "../../../command-actions/administration/operations/reload";
-import { refreshPersistentPanels } from "./panelRefresh";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits";
+import { BACKUP_ACTIONS, formatBackupResponse } from "../../server/backups/backupActions";
+import { getResponseMessage, SERVER_ACTIONS, type ServerActionName } from "../../server/operations/serverActions";
+import { formatServices } from "../../server/status/serverStatusFormatter";
+import { buildBotControlPanel } from "./botControlPanel";
+import { collectControlPanelStats, formatDiagnostics, formatUptime, readBackupSummary, readCommunityStats, readHealthCheck, readServerSummary } from "./botControlStats";
+import { persistentPanelLabels, refreshPersistentPanel, refreshPersistentPanels, type PanelRefreshResult } from "./panelRefresh";
 
-function canControlBot(interaction: ButtonInteraction): boolean {
+function canControlBot(interaction: ButtonInteraction | StringSelectMenuInteraction): boolean {
   if (!interaction.guild || interaction.user.id === interaction.guild.ownerId) return Boolean(interaction.guild);
   const ownerRoleId = process.env.OWNER_ROLE_ID?.trim();
   if (!ownerRoleId) return false;
@@ -19,72 +26,181 @@ function canControlBot(interaction: ButtonInteraction): boolean {
   return Array.isArray(roles) ? roles.includes(ownerRoleId) : Boolean(roles?.cache.has(ownerRoleId));
 }
 
+interface ConfirmedAction {
+  prompt: string;
+  label: string;
+}
+
+/** Operations that disrupt players or the bot; each asks once more before it runs. */
+const CONFIRMED_ACTIONS: Readonly<Record<string, ConfirmedAction>> = {
+  restart: { prompt: "Restart every bot shard? Discord controls will be unavailable briefly while the process reconnects.", label: "Restart Bot" },
+  "server-start": { prompt: "Start the Dune server?", label: "Start Server" },
+  "server-restart": { prompt: "Restart every Dune server service? Players online will be disconnected.", label: "Restart Server" },
+  "server-stop": { prompt: "Stop the Dune server? Players online will be disconnected and nobody can join until it is started again.", label: "Stop Server" },
+};
+
+const SERVER_POWER: Readonly<Record<string, ServerActionName>> = {
+  "server-start": "start-server",
+  "server-restart": "restart-server",
+  "server-stop": "stop-server",
+};
+
+const NO_MENTIONS = { parse: [] as const };
+
 async function handleBotControl(interaction: ButtonInteraction): Promise<void> {
   if (!canControlBot(interaction)) {
     await interaction.reply({ content: "Only the Discord server owner or configured Owner role can use the bot control center.", flags: MessageFlags.Ephemeral });
     return;
   }
 
-  const action = interaction.customId.slice("bot-control:".length);
-  if (action === "restart") {
+  let action = interaction.customId.slice("bot-control:".length);
+  // Older confirmation prompts still carry the 2.0.29 id.
+  if (action === "restart-confirm") action = "confirm:restart";
+
+  const confirmable = CONFIRMED_ACTIONS[action];
+  if (confirmable) {
     await interaction.reply({
-      content: "Restart every bot shard? Discord controls will be unavailable briefly while the process reconnects.",
+      content: confirmable.prompt,
       components: [new ActionRowBuilder<ButtonBuilder>().addComponents(
-        new ButtonBuilder().setCustomId("bot-control:restart-confirm").setLabel("Restart Bot").setStyle(ButtonStyle.Danger),
+        new ButtonBuilder().setCustomId(`bot-control:confirm:${action}`).setLabel(confirmable.label).setStyle(action === "server-start" ? ButtonStyle.Success : ButtonStyle.Danger),
         new ButtonBuilder().setCustomId("bot-control:cancel").setLabel("Cancel").setStyle(ButtonStyle.Secondary),
       )],
       flags: MessageFlags.Ephemeral,
-      allowedMentions: { parse: [] },
+      allowedMentions: NO_MENTIONS,
     });
     return;
   }
 
   if (action === "cancel") {
-    await interaction.update({ content: "Bot restart cancelled.", components: [], allowedMentions: { parse: [] } });
+    await interaction.update({ content: "Cancelled. Nothing was changed.", components: [], allowedMentions: NO_MENTIONS });
     return;
   }
 
-  if (action === "restart-confirm") {
+  if (action === "confirm:restart") {
     if (!interaction.client.shard) {
-      await interaction.update({ content: "A managed shard process is required for a safe in-app restart.", components: [], allowedMentions: { parse: [] } });
+      await interaction.update({ content: "A managed shard process is required for a safe in-app restart.", components: [], allowedMentions: NO_MENTIONS });
       return;
     }
-    await interaction.update({ content: "Restart accepted. Arrakis Control will reconnect shortly.", components: [], allowedMentions: { parse: [] } });
+    await interaction.update({ content: "Restart accepted. Arrakis Control will reconnect shortly.", components: [], allowedMentions: NO_MENTIONS });
     await auditControlAction(interaction, "Restart all bot shards");
     // Dev note: Give Discord the receipt before pulling the ornithopter's ignition switch.
     setTimeout(() => { void interaction.client.shard?.respawnAll().catch(() => undefined); }, 1_000);
     return;
   }
 
+  const power = action.startsWith("confirm:") ? SERVER_POWER[action.slice("confirm:".length)] : undefined;
+  if (power) {
+    await interaction.update({ content: `${SERVER_ACTIONS[power].present} the Dune server…`, components: [], allowedMentions: NO_MENTIONS });
+    const outcome = await runServerPower(interaction.client, power);
+    await interaction.editReply({ content: outcome, components: [], allowedMentions: NO_MENTIONS });
+    await auditControlAction(interaction, `${power}: ${outcome.slice(0, 500)}`);
+    return;
+  }
+
+  if (action === "stats") {
+    // The button sits on the panel itself, so the press edits the panel in place.
+    await interaction.deferUpdate();
+    const stats = await collectControlPanelStats(interaction.client);
+    await interaction.editReply({
+      components: [buildBotControlPanel(interaction.client, { stats, panelLabels: persistentPanelLabels(interaction.client) })],
+      flags: MessageFlags.IsComponentsV2,
+      allowedMentions: NO_MENTIONS,
+    });
+    return;
+  }
+
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   let outcome: string;
+  try {
+    outcome = await runReadAction(interaction, action);
+  } catch (error: unknown) {
+    outcome = `That operation failed: ${error instanceof Error ? error.message : String(error)}`;
+  }
+
+  await interaction.editReply({ content: truncateDiscordText(outcome, 2_000), allowedMentions: NO_MENTIONS });
+  await auditControlAction(interaction, `${action}: ${outcome.slice(0, 500)}`);
+}
+
+async function runReadAction(interaction: ButtonInteraction, action: string): Promise<string> {
+  const { client } = interaction;
   switch (action) {
     case "status":
-      outcome = botStatus(interaction.client);
-      break;
-    case "refresh-panels": {
-      const results = await refreshPersistentPanels(interaction.client, interaction.guild ?? undefined);
-      const updated = results.filter((result) => result.status === "updated");
-      const failed = results.filter((result) => result.status === "failed");
-      outcome = `Updated ${updated.length} persistent panel${updated.length === 1 ? "" : "s"}.`;
-      if (failed.length) outcome += `\n\n⚠️ ${failed.map((result) => `${result.label}: ${result.error ?? "unknown error"}`).join("\n⚠️ ")}`;
-      break;
-    }
+      return botStatus(client);
+    case "diagnostics":
+      return formatDiagnostics(client, await collectControlPanelStats(client, Date.now(), false));
+    case "community":
+      return readCommunityStats(client);
+    case "refresh-panels":
+      return formatRefreshResults(await refreshPersistentPanels(client, interaction.guild ?? undefined));
     case "reload": {
       const commands = await reloadPieces(container.stores.get("commands").values());
       const components = await reloadPieces(container.stores.get("interaction-handlers").values());
-      outcome = `Reloaded ${commands} command pieces and ${components} component handlers.`;
-      break;
+      return `Reloaded ${commands} command pieces and ${components} component handlers.`;
     }
     case "resync":
-      outcome = await resyncRuntimeServices(interaction.client);
-      break;
+      return resyncRuntimeServices(client);
+    case "server":
+      return readServerSummary(client);
+    case "services":
+      return readServices(client);
+    case "health":
+      return readHealthCheck(client);
+    case "backups":
+      return readBackupSummary(client);
+    case "create-backup":
+      return createBackup(client);
     default:
-      outcome = "That control action is no longer available. Refresh the control panel and try again.";
+      return "That control action is no longer available. Refresh the control panel and try again.";
   }
+}
 
-  await interaction.editReply({ content: outcome, allowedMentions: { parse: [] } });
-  await auditControlAction(interaction, `${action}: ${outcome.slice(0, 500)}`);
+/** The "Refresh one panel" menu on the control panel. */
+async function handleBotControlPanelMenu(interaction: StringSelectMenuInteraction): Promise<void> {
+  if (!canControlBot(interaction)) {
+    await interaction.reply({ content: "Only the Discord server owner or configured Owner role can use the bot control center.", flags: MessageFlags.Ephemeral });
+    return;
+  }
+  const label = interaction.values[0] ?? "";
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+  const result = await refreshPersistentPanel(interaction.client, label, interaction.guild ?? undefined);
+  const outcome = result === null
+    ? "That panel is no longer set up. Refresh the control panel and try again."
+    : formatRefreshResults([result]);
+  await interaction.editReply({ content: outcome, allowedMentions: NO_MENTIONS });
+  await auditControlAction(interaction, `refresh-panel: ${outcome.slice(0, 500)}`);
+}
+
+function formatRefreshResults(results: PanelRefreshResult[]): string {
+  const updated = results.filter((result) => result.status === "updated");
+  const failed = results.filter((result) => result.status === "failed");
+  let outcome = updated.length === 1 && results.length === 1 ? `Updated the ${updated[0]!.label}.` : `Updated ${updated.length} persistent panel${updated.length === 1 ? "" : "s"}.`;
+  if (failed.length) outcome += `\n\n⚠️ ${failed.map((result) => `${result.label}: ${result.error ?? "unknown error"}`).join("\n⚠️ ")}`;
+  return outcome;
+}
+
+async function readServices(client: Client): Promise<string> {
+  const response = await client.duneApi.call("GET", "/api/server/services", { cacheTtlMs: 10_000 });
+  const stdout = response && typeof response === "object" && "stdout" in response && typeof response.stdout === "string" ? response.stdout : null;
+  return `**Server services**\n${formatServices(stdout === null ? null : { stdout })}\n-# Restart one with \`/server restart-service\`.`;
+}
+
+async function createBackup(client: Client): Promise<string> {
+  const action = BACKUP_ACTIONS["create-backup"];
+  const response = await client.duneApi.call(action.method, action.route, { body: {} });
+  return `✅ ${action.complete}\n${formatBackupResponse(response)}`;
+}
+
+/** Start, stop or restart the game server; Console writes are never retried. */
+async function runServerPower(client: Client, name: ServerActionName): Promise<string> {
+  const action = SERVER_ACTIONS[name];
+  try {
+    const response = await client.duneApi.call("POST", action.route, { body: action.body });
+    const queued = Boolean(response && typeof response === "object" && !Array.isArray(response) && (response as Record<string, unknown>).queued === true);
+    const detail = getResponseMessage(response) ?? (queued ? "The restart was queued behind the active restart countdown." : `${action.present} the Dune server was accepted by the Console.`);
+    return `${queued ? "⏳" : "✅"} Server ${action.complete.toLowerCase()}. ${detail}`;
+  } catch (error: unknown) {
+    return `❌ ${action.failure} ${error instanceof Error ? error.message : "The Console did not provide an error message."}`;
+  }
 }
 
 function botStatus(client: Client): string {
@@ -125,7 +241,7 @@ async function resyncRuntimeServices(client: Client): Promise<string> {
   return completed.length ? `Resynchronized ${completed.join(", ")}.` : "No optional runtime services are enabled.";
 }
 
-async function auditControlAction(interaction: ButtonInteraction, outcome: string): Promise<void> {
+async function auditControlAction(interaction: ButtonInteraction | StringSelectMenuInteraction, outcome: string): Promise<void> {
   await interaction.client.auditLogger?.send("Bot control action", [
     `**Operator:** ${interaction.user.tag} (${interaction.user.id})`,
     `**Guild:** ${interaction.guild?.name ?? "Unknown"} (${interaction.guildId ?? "Unknown"})`,
@@ -133,12 +249,4 @@ async function auditControlAction(interaction: ButtonInteraction, outcome: strin
   ]);
 }
 
-function formatUptime(milliseconds: number): string {
-  const totalMinutes = Math.floor(milliseconds / 60_000);
-  const days = Math.floor(totalMinutes / 1_440);
-  const hours = Math.floor((totalMinutes % 1_440) / 60);
-  const minutes = totalMinutes % 60;
-  return [days ? `${days}d` : null, hours ? `${hours}h` : null, `${minutes}m`].filter(Boolean).join(" ");
-}
-
-export { botStatus, canControlBot, handleBotControl };
+export { botStatus, canControlBot, handleBotControl, handleBotControlPanelMenu };
