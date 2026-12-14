@@ -509,6 +509,16 @@
       "field_type": "text"
     },
     {
+      "name": "Spice Alert Quiet Hours",
+      "description": "Optional quiet hours in Eastern time, such as \"23:00-07:00\": no spice pings then; when they end the bot posts one summary (without a ping) of the fields that bloomed overnight. Empty pings at any hour.",
+      "env_variable": "SPICE_ALERT_QUIET_HOURS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Health Alert Channel ID",
       "description": "Optional staff channel for server health alerts (server not ready, service down, high CPU or memory, disk almost full, overdue backups) and their recovery. Empty turns them off.",
       "env_variable": "HEALTH_ALERT_CHANNEL_ID",

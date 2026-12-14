@@ -3,7 +3,7 @@ import { postText } from "../../../../src/shared/discord/translateButton.js";
 import { countComponents, countDisplayableText, DISCORD_LIMITS } from "../../../../src/shared/discord/discordLimits.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SpiceField, SpiceReading } from "../../../../src/infrastructure/http/dashboard/DashboardSpiceClient.js";
-import { buildSpiceAlert, buildSpiceAlertContent, createSpiceAlerter, liveMapUrl, readSpiceAlertConfig, safeSpiceAlertConfig, SPICE_ALERT_TOGGLE_ID, SpiceFieldTracker } from "../../../../src/modules/world/spice/spiceAlerts.js";
+import { buildSpiceAlert, buildSpiceAlertContent, createSpiceAlerter, inQuietHours, liveMapUrl, readQuietHours, readSpiceAlertConfig, safeSpiceAlertConfig, SPICE_ALERT_TOGGLE_ID, SpiceFieldTracker } from "../../../../src/modules/world/spice/spiceAlerts.js";
 
 const roleId = "223456789012345678";
 const channelId = "123456789012345678";
@@ -31,6 +31,32 @@ describe("spice alert settings", () => {
     expect(() => readSpiceAlertConfig({ SPICE_ALERT_ROLE_ID: roleId })).toThrow("STORM_CHANNEL_ID");
     expect(() => readSpiceAlertConfig({ SPICE_ALERT_ROLE_ID: roleId, STORM_CHANNEL_ID: channelId, SPICE_ALERT_SIZES: "huge" })).toThrow("SPICE_ALERT_SIZES");
     expect(safeSpiceAlertConfig({ SPICE_ALERT_ROLE_ID: roleId, STORM_CHANNEL_ID: channelId, SPICE_ALERT_SIZES: "huge" })).toBeNull();
+  });
+});
+
+describe("spice alert quiet hours", () => {
+  it("read HH:MM-HH:MM in Eastern time, and are off when empty", () => {
+    expect(readQuietHours(undefined)).toBeNull();
+    expect(readQuietHours("off")).toBeNull();
+    expect(readQuietHours("23:00-07:00")).toEqual({ start: 1380, end: 420 });
+    expect(readQuietHours(" 1:30 - 6:15 ")).toEqual({ start: 90, end: 375 });
+    for (const bad of ["23-7", "25:00-07:00", "07:00-07:00", "night"]) expect(() => readQuietHours(bad)).toThrow("SPICE_ALERT_QUIET_HOURS");
+    expect(readSpiceAlertConfig({ SPICE_ALERT_ROLE_ID: roleId, STORM_CHANNEL_ID: channelId, SPICE_ALERT_QUIET_HOURS: "23:00-07:00" })?.quiet).toEqual({ start: 1380, end: 420 });
+    expect(safeSpiceAlertConfig({ SPICE_ALERT_ROLE_ID: roleId, STORM_CHANNEL_ID: channelId, SPICE_ALERT_QUIET_HOURS: "late" })).toBeNull();
+  });
+
+  it("run past midnight in Eastern time, summer and winter", () => {
+    const quiet = { start: 23 * 60, end: 7 * 60 };
+    // December: Eastern is UTC-5.
+    expect(inQuietHours(quiet, Date.UTC(2026, 11, 15, 3, 59))).toBe(false);
+    expect(inQuietHours(quiet, Date.UTC(2026, 11, 15, 4, 0))).toBe(true);
+    expect(inQuietHours(quiet, Date.UTC(2026, 11, 15, 11, 59))).toBe(true);
+    expect(inQuietHours(quiet, Date.UTC(2026, 11, 15, 12, 0))).toBe(false);
+    // July: Eastern is UTC-4.
+    expect(inQuietHours(quiet, Date.UTC(2026, 6, 15, 3, 0))).toBe(true);
+    expect(inQuietHours(quiet, Date.UTC(2026, 6, 15, 11, 0))).toBe(false);
+    expect(inQuietHours({ start: 60, end: 300 }, Date.UTC(2026, 11, 15, 7, 0))).toBe(true);
+    expect(inQuietHours(null, Date.UTC(2026, 11, 15, 7, 0))).toBe(false);
   });
 });
 
@@ -134,5 +160,36 @@ describe("spice alerter", () => {
     const alert = createSpiceAlerter(client, { roleId, channelId, sizes: new Set(["large"]) }, () => Promise.reject(new Error("HTTP 404")));
     await expect(alert(0)).rejects.toThrow("HTTP 404");
     expect(send).not.toHaveBeenCalled();
+  });
+
+  it("holds pings during the quiet hours and posts one unpinged summary of them afterwards", async () => {
+    const { client, send } = fakeClient();
+    const quiet = { start: 23 * 60, end: 7 * 60 };
+    const night = Date.UTC(2026, 11, 15, 5, 0); // 00:00 Eastern
+    const readings = [
+      reading(field("1", "D5", "large")),
+      { observedAt: night + 120_000, fields: [field("1", "D5", "large"), field("2", "C4", "large")] },
+      { observedAt: night + 240_000, fields: [field("1", "D5", "large"), field("2", "C4", "large"), field("3", "E6", "large"), field("4", "E6", "small")] },
+      { observedAt: 0, fields: [field("1", "D5", "large"), field("3", "E6", "large"), field("5", "B2", "large")] },
+      { observedAt: 0, fields: [field("1", "D5", "large")] },
+    ];
+    const alert = createSpiceAlerter(client, { roleId, channelId, sizes: new Set(["large"]), quiet }, () => Promise.resolve(readings.shift()!));
+    expect(await alert(night)).toBe(false);
+    expect(await alert(night + 120_000)).toBe(false);
+    expect(await alert(night + 240_000)).toBe(false);
+    expect(send).not.toHaveBeenCalled();
+    const morning = Date.UTC(2026, 11, 15, 12, 2); // 07:02 Eastern
+    expect(await alert(morning)).toBe(true);
+    expect(send).toHaveBeenCalledTimes(2);
+    const [summary] = send.mock.calls[0] as unknown as [{ allowedMentions: unknown; components: unknown[]; files: Array<{ name: string }> }];
+    expect(textOf(summary)).toContain("## 2 spice fields bloomed overnight");
+    expect(textOf(summary)).toContain("quiet hours 23:00–07:00 Eastern");
+    expect(textOf(summary)).toMatch(/\*\*C4\*\*[\s\S]*\*\*E6\*\*|\*\*E6\*\*[\s\S]*\*\*C4\*\*/);
+    expect(summary.allowedMentions).toEqual({ parse: [] });
+    const [ping] = send.mock.calls[1] as unknown as [{ allowedMentions: unknown }];
+    expect(textOf(ping as never)).toContain("sector B2");
+    expect(ping.allowedMentions).toEqual({ parse: [], roles: [roleId] });
+    expect(await alert(morning + 120_000)).toBe(false);
+    expect(send).toHaveBeenCalledTimes(2);
   });
 });
