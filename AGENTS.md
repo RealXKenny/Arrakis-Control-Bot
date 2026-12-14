@@ -112,7 +112,7 @@ pterodactyl/                               Importable PTDL_v2 bot egg
 scripts/updater/                           Update supervisor and verified updater (identical copy of the dashboard's)
 data/                                      Bundled runtime/reference data
 certificates/                              Local certificate material; never add private keys
-.github/workflows/                         CI, updater sync check, and automatic GitHub release automation
+.github/workflows/                         CI, updater sync and bot API contract checks, and automatic GitHub release automation
 dist/                                      Generated build output; never edit or commit
 ```
 
@@ -302,7 +302,7 @@ Handler filenames state their role with `-button`, `-menu`, or `-modal`. Service
 - Store tests must continue to prove recursive discovery, unique piece names, command registration, handler routing, and container/logger binding.
 - Mock only external boundaries. Prefer exercising real domain code and real Discord builder serialization.
 - When modifying a Components V2 panel, test both component count and aggregate displayable text.
-- The dashboard bot API (`/api/v1/bot/*`) has shared examples in `tests/fixtures/bot-api/`, byte-identical to the dashboard's copy and checked by `tests/infrastructure/http/dashboard/botApiContract.test.ts`. When a dashboard client's request or parsing changes, change the examples in the dashboard first and copy the folder here unchanged. The Updater Sync workflow (`npm run updater:sync:check`) fails when the two copies differ.
+- The dashboard bot API (`/api/v1/bot/*`) has shared examples in `tests/fixtures/bot-api/`, byte-identical to the dashboard's copy and checked by `tests/infrastructure/http/dashboard/botApiContract.test.ts`. When a dashboard client's request or parsing changes, change the examples in the dashboard first and copy the folder here unchanged. The Updater Sync workflow (`npm run updater:sync:check`) fails when the two copies differ. The Bot API Contract workflow (`.github/workflows/bot-api-contract.yml`) runs this test and the dashboard's `tests/api/bot-api-contract.test.ts` against these examples on every pull request, testing the dashboard at `main` or at an open dashboard pull request with identical examples (`scripts/pick-bot-api-contract-ref.mjs`).
 - Game chat has shared examples in `tests/fixtures/chat-map/`, byte-identical to the dashboard's copy and checked by `tests/modules/chat/chatMapContract.test.ts`: the exact `chat.map` bodies `encodeMapChat` writes, what `decodeGameChat` accepts or refuses, and the `[Discord] Name: text` line `formatDiscordRelay` writes, which the dashboard parses back. Change them in the dashboard first and copy the folder here unchanged.
 - A focused test is useful while iterating, but repository-wide changes require the full suite.
 
