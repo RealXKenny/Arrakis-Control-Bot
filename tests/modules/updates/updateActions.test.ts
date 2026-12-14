@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { data as applyGameData } from "../../../src/command-actions/updates/game/apply-game-update";
-import { data as autoStatusData } from "../../../src/command-actions/updates/game/auto-update-status";
-import { data as checkGameData } from "../../../src/command-actions/updates/game/check-game-update";
-import { data as configureAutoData } from "../../../src/command-actions/updates/game/configure-auto-update";
-import { data as fixSteamcmdData } from "../../../src/command-actions/updates/runtime/fix-steamcmd";
-import { data as repairRuntimeData } from "../../../src/command-actions/updates/runtime/repair-runtime";
-import { data as applyStackData } from "../../../src/command-actions/updates/stack/apply-stack-update";
-import { data as checkStackData } from "../../../src/command-actions/updates/stack/check-stack-update";
-import { UPDATE_ACTIONS, formatUpdateResponse, getUpdateAction } from "../../../src/modules/updates/updateActions";
+import { data as applyGameData } from "../../../src/command-actions/updates/game/apply-game-update.js";
+import { data as autoStatusData } from "../../../src/command-actions/updates/game/auto-update-status.js";
+import { data as checkGameData } from "../../../src/command-actions/updates/game/check-game-update.js";
+import { data as configureAutoData } from "../../../src/command-actions/updates/game/configure-auto-update.js";
+import { data as fixSteamcmdData } from "../../../src/command-actions/updates/runtime/fix-steamcmd.js";
+import { data as repairRuntimeData } from "../../../src/command-actions/updates/runtime/repair-runtime.js";
+import { data as applyStackData } from "../../../src/command-actions/updates/stack/apply-stack-update.js";
+import { data as checkStackData } from "../../../src/command-actions/updates/stack/check-stack-update.js";
+import { UPDATE_ACTIONS, formatUpdateResponse, getUpdateAction } from "../../../src/modules/updates/updateActions.js";
 
 describe("owner update controls", () => {
   it("registers each update route as a standalone command", () => {

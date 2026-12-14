@@ -1,9 +1,9 @@
 import { InteractionHandler, InteractionHandlerTypes, container } from "@sapphire/framework";
 import { MessageFlags, type ModalSubmitInteraction } from "discord.js";
 
-import { TicketReviewValidationError, parseTicketId, parseTicketReview, publishTicketReview } from "../../../modules/tickets/ticketReview";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
-import { matchesCustomId } from "../../../support/interactions/componentCustomIds";
+import { TicketReviewValidationError, parseTicketId, parseTicketReview, publishTicketReview } from "../../../modules/tickets/ticketReview.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
+import { matchesCustomId } from "../../../support/interactions/componentCustomIds.js";
 
 const handler = {
   customId: "ticket-review-modal",

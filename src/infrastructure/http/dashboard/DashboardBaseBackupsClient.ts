@@ -1,5 +1,5 @@
-import { readBoundedBody } from "../readBoundedBody";
-import type { BankMember } from "./DashboardBankClient";
+import { readBoundedBody } from "../readBoundedBody.js";
+import type { BankMember } from "./DashboardBankClient.js";
 
 /**
  * The dashboard's base backup import (`POST /api/v1/bot/base-backups`, Bearer `DASHBOARD_API_TOKEN`) for the Import

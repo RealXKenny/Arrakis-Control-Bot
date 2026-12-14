@@ -1,12 +1,12 @@
 import {
   MessageFlags, escapeMarkdown, type AnyThreadChannel, type AutocompleteInteraction, type ButtonInteraction, type ChatInputCommandInteraction, type StringSelectMenuInteraction,
 } from "discord.js";
-import { isSuggestionStaff } from "./suggestionAccess";
-import { SuggestionError, type SuggestionService } from "./SuggestionService";
+import { isSuggestionStaff } from "./suggestionAccess.js";
+import { SuggestionError, type SuggestionService } from "./SuggestionService.js";
 import {
   FEATURE_MENU_PREFIX, STATUS_BUTTON_PREFIX, createFeatureListPanel, createFeatureMatchPanel, createOutcomePanel, createSimilarPanel, createSummaryPanel, statusLabel,
-} from "./suggestionPanels";
-import { STATUS_DEFINITIONS, isSuggestionStatus } from "./suggestionTags";
+} from "./suggestionPanels.js";
+import { STATUS_DEFINITIONS, isSuggestionStatus } from "./suggestionTags.js";
 
 const FEATURE_SESSION_MS = 15 * 60 * 1_000;
 const FEATURE_MENU_PATTERN = /^suggestion-feature:(\d{1,18}):(\d{17,20})$/;

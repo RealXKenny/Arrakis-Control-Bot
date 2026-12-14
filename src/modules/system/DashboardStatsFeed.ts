@@ -1,5 +1,5 @@
-import type { BotStatsSections } from "../../infrastructure/database/stats/BotStatsRepository";
-import { StatsUnsupportedError, type BotStats, type DashboardStatsClient } from "../../infrastructure/http/dashboard/DashboardStatsClient";
+import type { BotStatsSections } from "../../infrastructure/database/stats/BotStatsRepository.js";
+import { StatsUnsupportedError, type BotStats, type DashboardStatsClient } from "../../infrastructure/http/dashboard/DashboardStatsClient.js";
 
 interface StatsFeedOptions {
   intervalMs: number;

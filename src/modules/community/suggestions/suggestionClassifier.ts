@@ -1,5 +1,5 @@
-import { tokenize, type TfIdfIndex } from "./textAnalysis";
-import type { SuggestionCategory } from "./suggestionTags";
+import { tokenize, type TfIdfIndex } from "./textAnalysis.js";
+import type { SuggestionCategory } from "./suggestionTags.js";
 
 /**
  * Category classifier: a hand-written keyword lexicon blended with a k-nearest-neighbour vote

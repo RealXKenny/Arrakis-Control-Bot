@@ -1,9 +1,11 @@
 import { Collection, type Client } from "discord.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildStormAlertContent, buildStormPanel, createStormAnnouncer, readStormAlertConfig, safeStormAlertConfig, sendStormAlertIfDue, STORM_ALERT_TOGGLE_ID } from "../../../../src/modules/world/storms/stormAnnouncement";
-import { toggleStormAlertRole } from "../../../../src/modules/world/storms/stormAlertToggle";
-import { createPanelStorage } from "../../../helpers/panelStorage";
-import { timelineFromWipe } from "../../../../src/modules/world/storms/stormTimeline";
+import { buildStormAlert, buildStormAlertContent, buildStormPanel, createStormAnnouncer, readStormAlertConfig, readStormAlertTimes, safeStormAlertConfig, sendStormAlertIfDue, settlePastStormAlerts, STORM_ALERT_TOGGLE_ID } from "../../../../src/modules/world/storms/stormAnnouncement.js";
+import { postText } from "../../../../src/shared/discord/translateButton.js";
+import { countComponents, countDisplayableText, DISCORD_LIMITS } from "../../../../src/shared/discord/discordLimits.js";
+import { toggleStormAlertRole } from "../../../../src/modules/world/storms/stormAlertToggle.js";
+import { createPanelStorage } from "../../../helpers/panelStorage.js";
+import { timelineFromWipe } from "../../../../src/modules/world/storms/stormTimeline.js";
 
 const roleId = "223456789012345678";
 const channelId = "123456789012345678";
@@ -11,6 +13,9 @@ const end = Date.parse("2026-09-15T11:00:00Z");
 const start = end - (9 * 60 + 61) * 60 * 1000;
 const config = { roleId, minutes: 60, leads: [60] };
 afterEach(() => vi.unstubAllEnvs());
+const s = (ms: number): number => Math.floor(ms / 1000);
+const textOf = (payload: { content?: string; components?: readonly unknown[] }): string => postText({ content: payload.content ?? "", components: payload.components ?? [] }).join("\n");
+const heading = (at: number): string => `## The Coriolis storm arrives <t:${s(at)}:R>`;
 
 type FakeMessage = { id: string; createdTimestamp: number; author: { id: string }; content: string; components: unknown[]; edit: ReturnType<typeof vi.fn>; delete: ReturnType<typeof vi.fn> };
 
@@ -60,8 +65,13 @@ describe("storm alert pings", () => {
     expect(await sendStormAlertIfDue(client, channel as never, config, { start, end }, start - 29 * 60_000)).toBe(false);
     expect(await sendStormAlertIfDue(client, channel as never, config, { start, end }, start)).toBe(false);
     expect(send).toHaveBeenCalledOnce();
-    expect(send).toHaveBeenCalledWith(expect.objectContaining({ content: buildStormAlertContent(roleId, start, 60, end), allowedMentions: { parse: [], roles: [roleId] } }));
-    expect(JSON.stringify(send.mock.calls[0]![0].components)).toContain("translate-post");
+    const payload = send.mock.calls[0]![0] as { components: unknown[]; files: unknown[]; allowedMentions: unknown };
+    expect(payload.allowedMentions).toEqual({ parse: [], roles: [roleId] });
+    expect(payload.files).toHaveLength(1);
+    expect(textOf(payload)).toContain(`<@&${roleId}> · 60-minute storm warning\n${heading(start)}`);
+    expect(textOf(payload)).toContain(`**Deep Desert wipe:** <t:${s(end)}:F> (<t:${s(end)}:R>)`);
+    expect(JSON.stringify(payload.components)).toContain("translate-post");
+    expect(JSON.stringify(payload.components)).toContain(STORM_ALERT_TOGGLE_ID);
   });
 
   it("sends a first and a last warning once each, and only the latest one when the bot starts late", async () => {
@@ -71,12 +81,12 @@ describe("storm alert pings", () => {
     await sendStormAlertIfDue(client, channel as never, twoStage, { start, end }, start - 40 * 60_000);
     await sendStormAlertIfDue(client, channel as never, twoStage, { start, end }, start - 9 * 60_000);
     await sendStormAlertIfDue(client, channel as never, twoStage, { start, end }, start - 5 * 60_000);
-    expect(send.mock.calls.map(([payload]) => (payload as { content: string }).content)).toEqual([buildStormAlertContent(roleId, start, 60, end), buildStormAlertContent(roleId, start, 10, end)]);
-    expect([...history.values()].map((message) => message.content)).toEqual([buildStormAlertContent(roleId, start, 10, end)]);
+    expect(send.mock.calls.map(([payload]) => readStormAlertTimes(textOf(payload as never), 60))).toEqual([{ start, lead: 60, wipe: end }, { start, lead: 10, wipe: end }]);
+    expect([...history.values()].map((message) => readStormAlertTimes(textOf(message), 60)?.lead)).toEqual([10]);
     const late = fakeChannel();
     await sendStormAlertIfDue(client, late.channel as never, twoStage, { start, end }, start - 5 * 60_000);
     expect(late.send).toHaveBeenCalledOnce();
-    expect(late.send.mock.calls[0][0]).toMatchObject({ content: buildStormAlertContent(roleId, start, 10, end) });
+    expect(readStormAlertTimes(textOf(late.send.mock.calls[0][0] as never), 60)).toEqual({ start, lead: 10, wipe: end });
   });
 
   it("removes its previous alert when the next storm is pinged, and leaves other messages alone", async () => {
@@ -86,7 +96,7 @@ describe("storm alert pings", () => {
     history.set("human", human);
     const week = 7 * 86_400_000;
     await sendStormAlertIfDue(client, channel as never, config, { start: start + week, end: end + week }, start + week - 10 * 60_000);
-    expect([...history.values()].filter((message) => message.author.id === "bot").map((message) => message.content)).toEqual([buildStormAlertContent(roleId, start + week, 60, end + week)]);
+    expect([...history.values()].filter((message) => message.author.id === "bot").map((message) => readStormAlertTimes(textOf(message), 60)?.start)).toEqual([start + week]);
     expect(human.delete).not.toHaveBeenCalled();
   });
 
@@ -102,7 +112,56 @@ describe("storm alert pings", () => {
     await createStormAnnouncer(announcerClient, channelId, false, config)(start - 5 * 60_000);
     expect(send).toHaveBeenCalledTimes(2);
     expect(JSON.stringify(send.mock.calls[0])).toContain(STORM_ALERT_TOGGLE_ID);
-    expect(send.mock.calls[1][0]).toMatchObject({ content: buildStormAlertContent(roleId, start, 60, end) });
+    expect(textOf(send.mock.calls[1][0] as never)).toContain(heading(start));
+  });
+
+  it("still recognises a plain-text warning from an older version, so it is not sent twice", async () => {
+    const { channel, history, send } = fakeChannel();
+    history.set("old", { id: "old", createdTimestamp: 0, author: { id: "bot" }, content: buildStormAlertContent(roleId, start, 60, end), components: [], edit: vi.fn(), delete: vi.fn() });
+    expect(await sendStormAlertIfDue(client, channel as never, config, { start, end }, start - 10 * 60_000)).toBe(false);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("fits Discord's component and text limits", () => {
+    const json = (buildStormAlert(roleId, { start, lead: 60, wipe: end }).components ?? []).map((component) => (component as { toJSON(): unknown }).toJSON());
+    expect(countComponents(json)).toBeLessThanOrEqual(DISCORD_LIMITS.componentCount);
+    expect(countDisplayableText(json)).toBeLessThanOrEqual(DISCORD_LIMITS.componentDisplayableText);
+  });
+});
+
+describe("past storm warnings", () => {
+  const client = { user: { id: "bot" } } as unknown as Client;
+
+  it("are edited to past tense with fixed times once the storm has arrived, so none reads \"arrives 7 days ago\"", async () => {
+    const { channel, history } = fakeChannel();
+    await channel.send(buildStormAlert(roleId, { start, lead: 60, wipe: end }));
+    const legacy = { id: "legacy", createdTimestamp: 0, author: { id: "bot" }, content: buildStormAlertContent(roleId, start - 7 * 86_400_000, 60, end - 7 * 86_400_000), components: [], edit: vi.fn().mockResolvedValue(undefined), delete: vi.fn() };
+    history.set("legacy", legacy);
+    const card = history.get("1")!;
+    expect(await settlePastStormAlerts(client, channel as never, roleId, 60, start - 60_000)).toBe(1);
+    expect(card.edit).not.toHaveBeenCalled();
+    const legacyText = String((legacy.edit.mock.calls[0]![0] as { content: string }).content);
+    expect(legacyText).toContain("**The Coriolis storm arrived <t:");
+    expect(legacyText).not.toContain(":R>");
+    expect(await settlePastStormAlerts(client, channel as never, roleId, 60, start + 60_000)).toBe(2);
+    const edited = card.edit.mock.calls[0]![0] as { components: unknown[]; allowedMentions: unknown; attachments: unknown[] };
+    expect(textOf(edited)).toContain(`## The Coriolis storm arrived <t:${s(start)}:f>`);
+    expect(textOf(edited)).not.toContain(":R>");
+    expect(edited.allowedMentions).toEqual({ parse: [] });
+    expect(edited.attachments).toEqual([]);
+  });
+
+  it("are checked by the announcer at start and again once the storm arrives", async () => {
+    vi.stubEnv("DISCORD_SHARD_ID", "0");
+    const { channel, history } = fakeChannel();
+    const announcerClient = { panelStorage: createPanelStorage(), user: { id: "bot" }, duneApi: { call: vi.fn().mockResolvedValue({ coriolisNextCycleAt: new Date(end).toISOString() }) }, channels: { fetch: vi.fn().mockResolvedValue(channel) } } as unknown as Client;
+    const announce = createStormAnnouncer(announcerClient, channelId, false, config);
+    await announce(start - 5 * 60_000);
+    const alert = [...history.values()].find((message) => textOf(message).includes(heading(start)))!;
+    await announce(start - 60_000);
+    expect(alert.edit).not.toHaveBeenCalled();
+    await announce(start + 60_000);
+    expect(textOf(alert.edit.mock.calls[0]![0] as never)).toContain("The Coriolis storm arrived");
   });
 });
 

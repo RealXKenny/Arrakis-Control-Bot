@@ -1,4 +1,4 @@
-import { publishPersistentPanel } from "../../panels/persistentPanel";
+import { publishPersistentPanel } from "../../panels/persistentPanel.js";
 import {
   ButtonBuilder,
   ButtonStyle,
@@ -13,10 +13,10 @@ import {
   type MessageCreateOptions,
 } from "discord.js";
 
-import { containsText } from "../../../shared/discord/containsText";
-import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { collectControlPanelStats, formatPanelStats, type ControlPanelStats } from "./botControlStats";
+import { containsText } from "../../../shared/discord/containsText.js";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { collectControlPanelStats, formatPanelStats, type ControlPanelStats } from "./botControlStats.js";
 
 const PANEL_MARKER = "# Bot control center";
 const LEGACY_PANEL_MARKER = "# Arrakis Control Center";
@@ -67,6 +67,7 @@ function buildBotControlPanel(client: Client, options: BotControlPanelOptions = 
       button("refresh-panels", "Refresh All Panels", ButtonStyle.Success),
       button("reload", "Reload Modules"),
       button("resync", "Resync Services"),
+      button("duplicate-threads", "Duplicate Threads"),
       button("restart", "Restart Bot", ButtonStyle.Danger),
     ));
 
@@ -94,7 +95,7 @@ function buildBotControlPanel(client: Client, options: BotControlPanelOptions = 
       ));
   }
 
-  return panel.addTextDisplayComponents((text) => text.setContent("-# Restricted to the Discord server owner or configured Owner role. Restarts and stopping the server need a second confirmation. Answers are private, and every operation is recorded in the activity log."));
+  return panel.addTextDisplayComponents((text) => text.setContent("-# Restricted to the Discord server owner or configured Owner role. Restarts, stopping the server and removing duplicate threads need a second confirmation. Answers are private, and every operation is recorded in the activity log."));
 }
 
 function botControlPayload(client: Client, options: BotControlPanelOptions = {}): MessageCreateOptions {

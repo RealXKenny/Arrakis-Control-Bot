@@ -1,4 +1,4 @@
-import { readBoundedBody } from "../readBoundedBody";
+import { readBoundedBody } from "../readBoundedBody.js";
 
 /**
  * Reads one member's bases from the dashboard (`GET /api/v1/bot/bases`, Bearer `DASHBOARD_API_TOKEN`) for `/base`:

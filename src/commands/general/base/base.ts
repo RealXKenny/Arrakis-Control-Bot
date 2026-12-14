@@ -1,13 +1,13 @@
 import { Command, container } from "@sapphire/framework";
 import { MessageFlags, SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import { baseCardBody, baseNeedsCare } from "../../../modules/players/bases/baseCard";
-import { upkeepAlertReply } from "../../../modules/players/bases/upkeepAlerts";
-import { createActorContext } from "../../../shared/actors/createActorContext";
-import { createContainer } from "../../../shared/discord/componentFactory";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
+import { scopedLogger } from "../../../client/logger.js";
+import { baseCardBody, baseNeedsCare } from "../../../modules/players/bases/baseCard.js";
+import { upkeepAlertReply } from "../../../modules/players/bases/upkeepAlerts.js";
+import { createActorContext } from "../../../shared/actors/createActorContext.js";
+import { createContainer } from "../../../shared/discord/componentFactory.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
 
 const DESCRIPTION = "See your bases' water, generator fuel and how long they last.";
 const TITLE = "## Your bases";

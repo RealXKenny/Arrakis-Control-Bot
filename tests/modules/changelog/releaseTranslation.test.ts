@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { CHANGELOG_PROJECTS } from "../../../src/modules/changelog/changelogProjects";
-import { translatedReleaseView } from "../../../src/modules/changelog/releaseTranslation";
+import { CHANGELOG_PROJECTS } from "../../../src/modules/changelog/changelogProjects.js";
+import { translatedReleaseView } from "../../../src/modules/changelog/releaseTranslation.js";
 
 const [bot] = CHANGELOG_PROJECTS;
 const english = [{ title: "Added", items: ["A new command."] }, { title: "Fixed", items: ["A fix."] }];

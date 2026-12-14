@@ -1,7 +1,7 @@
 import { monitorEventLoopDelay } from "node:perf_hooks";
 import { rename, writeFile } from "node:fs/promises";
 
-import type { PoolStats } from "../../infrastructure/database/tickets/TicketRepository";
+import type { PoolStats } from "../../infrastructure/database/tickets/TicketRepository.js";
 
 /** Everything the monitor reads from the running bot, supplied by the composition root. */
 interface RuntimeProbes {

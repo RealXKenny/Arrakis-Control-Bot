@@ -1,9 +1,9 @@
 import { Command } from "@sapphire/framework";
 import { ChannelType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, SlashCommandSubcommandBuilder } from "discord.js";
-import { registerApplicationCommand } from "./registerApplicationCommand";
-import { runVoiceInteraction } from "../../modules/voice/voiceInteractions";
-import { VoiceUserError, type VoiceAction } from "../../modules/voice/VoiceService";
-import { VOICE_COMMANDS, type VoiceCommandAction } from "../../modules/voice/voiceCommands";
+import { registerApplicationCommand } from "./registerApplicationCommand.js";
+import { runVoiceInteraction } from "../../modules/voice/voiceInteractions.js";
+import { VoiceUserError, type VoiceAction } from "../../modules/voice/VoiceService.js";
+import { VOICE_COMMANDS, type VoiceCommandAction } from "../../modules/voice/voiceCommands.js";
 
 export function voiceCommandDefinition(action: VoiceCommandAction) {
   const command = new SlashCommandSubcommandBuilder().setName(action).setDescription(VOICE_COMMANDS[action]);

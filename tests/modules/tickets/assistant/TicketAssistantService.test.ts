@@ -1,11 +1,11 @@
 import { ChannelType, type Message, type TextChannel } from "discord.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { TicketAssistantConfig } from "../../../../src/infrastructure/config/ticketAssistant";
-import type { TicketRecord } from "../../../../src/infrastructure/database/tickets/TicketRepository";
-import type { KnowledgeMatch } from "../../../../src/modules/community/chatbot/chatbotKnowledge";
-import { TicketAssistantService, parseHandoffTicketId, type TicketStore } from "../../../../src/modules/tickets/assistant/TicketAssistantService";
-import type { TicketAdvisor } from "../../../../src/modules/tickets/assistant/ticketAssistantBrain";
+import type { TicketAssistantConfig } from "../../../../src/infrastructure/config/ticketAssistant.js";
+import type { TicketRecord } from "../../../../src/infrastructure/database/tickets/TicketRepository.js";
+import type { KnowledgeMatch } from "../../../../src/modules/community/chatbot/chatbotKnowledge.js";
+import { TicketAssistantService, parseHandoffTicketId, type TicketStore } from "../../../../src/modules/tickets/assistant/TicketAssistantService.js";
+import type { TicketAdvisor } from "../../../../src/modules/tickets/assistant/ticketAssistantBrain.js";
 
 const MEMBER = "300000000000000003";
 const STAFF = "400000000000000004";

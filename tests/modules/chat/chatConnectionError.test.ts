@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeChatConnectionError } from "../../../src/infrastructure/amqp/chatConnectionError";
+import { describeChatConnectionError } from "../../../src/infrastructure/amqp/chatConnectionError.js";
 
 describe("safe RabbitMQ diagnostics", () => {
   it.each([

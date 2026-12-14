@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { PLAYER_ADMIN_ACTIONS, formatPlayerAdminResponse, getPlayerAdminAction, parseJson } from "../../../../src/modules/players/administration/playerAdminActions";
-import { PLAYER_ADMIN_COMMAND_NAMES, buildPlayerAdminCommandData } from "../../../../src/support/commands/playerAdminCommandFactory";
+import { PLAYER_ADMIN_ACTIONS, formatPlayerAdminResponse, getPlayerAdminAction, parseJson } from "../../../../src/modules/players/administration/playerAdminActions.js";
+import { PLAYER_ADMIN_COMMAND_NAMES, buildPlayerAdminCommandData } from "../../../../src/support/commands/playerAdminCommandFactory.js";
 
 describe("player administration controls", () => {
   it("preserves every player action definition for grouped registration", () => {

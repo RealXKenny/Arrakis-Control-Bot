@@ -1,6 +1,6 @@
 import { URL } from "node:url";
-import { createLogger } from "../../../client/logger";
-import { readBoundedBody } from "../readBoundedBody";
+import { createLogger } from "../../../client/logger.js";
+import { readBoundedBody } from "../readBoundedBody.js";
 
 const logger = createLogger("DISCORD ADAPTER");
 

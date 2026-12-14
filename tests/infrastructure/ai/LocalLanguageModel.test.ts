@@ -3,8 +3,8 @@ import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { LocalLanguageModel, cleanOutput, type ModelEngine } from "../../../src/infrastructure/ai/LocalLanguageModel";
-import type { ChatbotAiConfig } from "../../../src/infrastructure/config/chatbot";
+import { LocalLanguageModel, cleanOutput, type ModelEngine } from "../../../src/infrastructure/ai/LocalLanguageModel.js";
+import type { ChatbotAiConfig } from "../../../src/infrastructure/config/chatbot.js";
 
 const CONTENT = "pretend model weights";
 const SHA = createHash("sha256").update(CONTENT).digest("hex");

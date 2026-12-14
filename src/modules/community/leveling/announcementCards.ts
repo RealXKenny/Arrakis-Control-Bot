@@ -1,11 +1,11 @@
 import path from "node:path";
 import { AttachmentBuilder, type User } from "discord.js";
 import { createCanvas, loadImage, type CanvasRenderingContext2D, type Image } from "canvas";
-import type { LevelProfile } from "../../../infrastructure/database/leveling/LevelRepository";
-import { canvasDisplayName } from "../../../shared/discord/canvasText";
-import { encodePng } from "../../../shared/discord/canvasEncoding";
-import { achievementProgressLabel, type AchievementKind, type LevelAchievement } from "./achievements";
-import { setFittedFont } from "../../../shared/discord/canvasDrawing";
+import type { LevelProfile } from "../../../infrastructure/database/leveling/LevelRepository.js";
+import { canvasDisplayName } from "../../../shared/discord/canvasText.js";
+import { encodePng } from "../../../shared/discord/canvasEncoding.js";
+import { achievementProgressLabel, type AchievementKind, type LevelAchievement } from "./achievements.js";
+import { setFittedFont } from "../../../shared/discord/canvasDrawing.js";
 
 const LEVEL_UP_CARD_FILENAME = "arrakis-level-up.png";
 const ACHIEVEMENT_CARD_FILENAMES: Readonly<Record<AchievementKind, string>> = {

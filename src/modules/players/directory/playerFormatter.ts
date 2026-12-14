@@ -1,4 +1,4 @@
-import { haggaRegion } from "../administration/gameCatalogs";
+import { haggaRegion } from "../administration/gameCatalogs.js";
 type PlayerRecord = Record<string, unknown>;
 
 type PlayerResponse =

@@ -6,7 +6,7 @@
 import { monitorEventLoopDelay } from "node:perf_hooks";
 import { describe, expect, it } from "vitest";
 
-import { MessageArchiveRepository, type MessageArchiveInput } from "../../src/infrastructure/database/messages/MessageArchiveRepository";
+import { MessageArchiveRepository, type MessageArchiveInput } from "../../src/infrastructure/database/messages/MessageArchiveRepository.js";
 
 const SOAK = process.env.LOAD_SOAK === "1";
 const MESSAGES_PER_SECOND = 2_000;

@@ -5,8 +5,8 @@ interface DmTarget {
   readonly id: string;
   send(payload: MessageCreateOptions): Promise<unknown>;
 }
-import { resolveLanguage, type BotLanguage } from "../i18n/languages";
-import { localizeMessagePayload } from "../../support/i18n/localizePayload";
+import { resolveLanguage, type BotLanguage } from "../i18n/languages.js";
+import { localizeMessagePayload } from "../../support/i18n/localizePayload.js";
 
 /** `BOT_TRANSLATIONS=false` keeps everything the bot writes in English, DMs included. */
 function translationsEnabled(env: NodeJS.ProcessEnv = process.env): boolean {

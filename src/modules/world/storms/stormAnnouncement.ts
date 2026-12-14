@@ -1,11 +1,11 @@
-import { withTranslateButton } from "../../../shared/discord/translateButton";
-import { publishPersistentPanel } from "../../panels/persistentPanel";
-import { isPrimaryShard } from "../../../shared/process/shardIdentity";
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, type Client, type MessageCreateOptions, type SendableChannels } from "discord.js";
-import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { createLogger } from "../../../client/logger";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { resolveStormTimeline, safeStormFallbackSchedule, stormStage, timelineFromWipe, type StormStage, type StormTimeline } from "./stormTimeline";
+import { postText, withTranslateButton } from "../../../shared/discord/translateButton.js";
+import { publishPersistentPanel } from "../../panels/persistentPanel.js";
+import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, type Client, type MessageCreateOptions, type MessageEditOptions, type SendableChannels } from "discord.js";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { createLogger } from "../../../client/logger.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { resolveStormTimeline, safeStormFallbackSchedule, stormStage, timelineFromWipe, type StormStage, type StormTimeline } from "./stormTimeline.js";
 
 const DEFAULT_ALERT_MINUTES = 60;
 const ALERT_HISTORY_LIMIT = 25;
@@ -58,14 +58,83 @@ export function buildStormAlertContent(roleId: string, start: number, lead: numb
   return `🌪️ <@&${roleId}> **The Coriolis storm arrives <t:${starts}:R>** (<t:${starts}:t>). The Deep Desert is wiped <t:${wipes}:R> (<t:${wipes}:t>): get your vehicles and loot out.\n-# ${lead}-minute storm warning`;
 }
 
+export interface StormAlertTimes { start: number; lead: number; wipe?: number }
+
+/**
+ * The storm warning card: the role ping, the storm banner, when it arrives and when the Deep Desert is wiped, and
+ * what to do. Once the storm has arrived (`passed`) the same card is edited to past tense with fixed times, so an old
+ * warning never reads "arrives 7 days ago".
+ */
+export function buildStormAlert(roleId: string, { start, lead, wipe }: StormAlertTimes, passed = false): MessageCreateOptions {
+  const at = (ms: number, style: string): string => `<t:${Math.floor(ms / 1000)}:${style}>`;
+  const filename = "coriolis-storm-alert.png";
+  const banner = createPanelBanner({ artwork: "storm", filename, title: passed ? "Coriolis Storm" : "Coriolis Storm Warning", subtitle: passed ? "The storm has arrived" : "Leave the Deep Desert", detail: `${lead}-minute warning` });
+  const heading = passed ? `## The Coriolis storm arrived ${at(start, "f")}` : `## The Coriolis storm arrives ${at(start, "R")}`;
+  const times = [passed ? `**Storm arrived:** ${at(start, "F")}` : `**Storm arrives:** ${at(start, "F")}`];
+  if (wipe !== undefined) times.push(passed ? `**Deep Desert wipe:** ${at(wipe, "F")}` : `**Deep Desert wipe:** ${at(wipe, "F")} (${at(wipe, "R")})`);
+  const advice = passed
+    ? "-# This warning has passed. The next one is posted before the next storm."
+    : [
+      "- Head for shelter and secure your vehicles.",
+      ...(wipe === undefined ? [] : ["- Get your vehicles and loot out of the Deep Desert: anything left there at the wipe is lost."]),
+      "- Your character, skills and Hagga Basin bases are safe.",
+    ].join("\n");
+  const card = new ContainerBuilder()
+    .setAccentColor(passed ? PANEL_COLORS.neutral : PANEL_COLORS.danger)
+    .addTextDisplayComponents((text) => text.setContent(`-# <@&${roleId}> · ${lead}-minute storm warning\n${heading}`))
+    .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(`attachment://${filename}`).setDescription("Coriolis storm warning banner")))
+    .addTextDisplayComponents((text) => text.setContent(times.join("\n")))
+    .addSeparatorComponents((separator) => separator)
+    .addTextDisplayComponents((text) => text.setContent(advice))
+    .addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder().setCustomId(STORM_ALERT_TOGGLE_ID).setLabel("Storm alerts").setEmoji("🔔").setStyle(ButtonStyle.Secondary)));
+  return withTranslateButton<MessageCreateOptions>({ components: [card], files: [banner], flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [], roles: [roleId] } });
+}
+
+interface AlertMessage { author: { id: string }; content: string; components: readonly unknown[]; edit(payload: MessageEditOptions): Promise<unknown>; delete(): Promise<unknown> }
+
+/** Text of an alert, legacy plain-text ones and Components V2 cards alike. */
+function alertText(message: Pick<AlertMessage, "content" | "components">): string {
+  return postText(message).join("\n");
+}
+
 /** Which warning an earlier alert was; alerts from 2.0.6 have no tag and count as the first warning. */
 function alertLead(content: string, firstLead: number): number {
-  const match = /-# (\d+)-minute storm warning/.exec(content);
+  const match = /-# (?:<@&\d+> · )?(\d+)-minute storm warning/.exec(content);
   return match ? Number(match[1]) : firstLead;
 }
 
-function isStormAlert(content: unknown, roleId: string): content is string {
-  return typeof content === "string" && content.startsWith("🌪️ ") && content.includes(`<@&${roleId}>`) && content.includes("The Coriolis storm arrives");
+function isStormAlert(content: string, roleId: string): boolean {
+  return content.includes(`<@&${roleId}>`) && /The Coriolis storm arrive[sd]/.test(content);
+}
+
+/** The storm and wipe times an alert names; null when it no longer counts down (already past tense). */
+export function readStormAlertTimes(content: string, firstLead: number): StormAlertTimes | null {
+  const start = /The Coriolis storm arrives\*{0,2} ?<t:(\d+):R>/.exec(content) ?? /The Coriolis storm arrives <t:(\d+):R>/.exec(content);
+  if (!start) return null;
+  const wipe = /\*\*Deep Desert wipe:\*\* <t:(\d+):F>/.exec(content) ?? /The Deep Desert is wiped <t:(\d+):R>/.exec(content);
+  return { start: Number(start[1]) * 1000, lead: alertLead(content, firstLead), ...(wipe ? { wipe: Number(wipe[1]) * 1000 } : {}) };
+}
+
+/**
+ * Turns the bot's own storm warnings whose storm has arrived into past tense, so none is left counting "7 days ago".
+ * Older plain-text warnings are edited in place too.
+ */
+export async function settlePastStormAlerts(client: Client, channel: SendableChannels, roleId: string, firstLead: number, now: number): Promise<number> {
+  if (!("messages" in channel)) return 0;
+  const history = await channel.messages.fetch({ limit: ALERT_HISTORY_LIMIT });
+  let settled = 0;
+  for (const message of history.values() as Iterable<AlertMessage>) {
+    if (message.author.id !== client.user?.id) continue;
+    const text = alertText(message);
+    if (!isStormAlert(text, roleId)) continue;
+    const times = readStormAlertTimes(text, firstLead);
+    if (!times || times.start > now) continue;
+    const edit: MessageEditOptions = message.content
+      ? { content: message.content.replace("The Coriolis storm arrives", "The Coriolis storm arrived").replace(/<t:(\d+):R>\*{0,2} \(<t:\1:t>\)/g, (match: string, time: string) => `<t:${time}:f>${match.includes("**") ? "**" : ""}`), allowedMentions: { parse: [] } }
+      : { ...buildStormAlert(roleId, times, true), allowedMentions: { parse: [] }, attachments: [] } as MessageEditOptions;
+    await message.edit(edit).then(() => { settled += 1; }, (error: unknown) => logger.warn("Unable to mark an old storm warning as passed.", error));
+  }
+  return settled;
 }
 
 /**
@@ -80,9 +149,9 @@ export async function sendStormAlertIfDue(client: Client, channel: SendableChann
   if (!("messages" in channel)) return false;
   const history = await channel.messages.fetch({ limit: ALERT_HISTORY_LIMIT });
   const marker = `<t:${Math.floor(window.start / 1000)}:R>`;
-  const ownAlerts = [...history.values()].filter((message) => message.author.id === client.user?.id && isStormAlert(message.content, config.roleId));
-  if (ownAlerts.some((message) => message.content.includes(marker) && alertLead(message.content, config.minutes) <= lead)) return false;
-  await channel.send(withTranslateButton<MessageCreateOptions>({ content: buildStormAlertContent(config.roleId, window.start, lead, window.end), allowedMentions: { parse: [], roles: [config.roleId] } }));
+  const ownAlerts = [...history.values()].filter((message) => message.author.id === client.user?.id && isStormAlert(alertText(message), config.roleId));
+  if (ownAlerts.some((message) => alertText(message).includes(marker) && alertLead(alertText(message), config.minutes) <= lead)) return false;
+  await channel.send(buildStormAlert(config.roleId, { start: window.start, lead, wipe: window.end }));
   for (const stale of ownAlerts) await stale.delete().catch(() => undefined);
   return true;
 }
@@ -191,6 +260,8 @@ export function buildStormPanel(timeline: StormTimeline, now = Date.now(), alert
 
 export function createStormAnnouncer(client: Client, channelId: string, forceRefresh = false, alerts: StormAlertConfig | null = null): (now?: number) => Promise<void> {
   let busy = false;
+  // Past warnings are checked once at start, then once each time a storm arrives, so most ticks read no history.
+  let settleAfter: number | null = 0;
   return async (now = Date.now()): Promise<void> => {
     if (busy || !client.user || !isPrimaryShard()) return;
     busy = true;
@@ -207,7 +278,15 @@ export function createStormAnnouncer(client: Client, channelId: string, forceRef
         keepOldest: true,
         removeDuplicates: true,
       });
-      if (alerts) await sendStormAlertIfDue(client, channel, alerts, stormWindow(timeline), now);
+      if (alerts) {
+        const window = stormWindow(timeline);
+        await sendStormAlertIfDue(client, channel, alerts, window, now);
+        if (settleAfter !== null && now >= settleAfter) {
+          await settlePastStormAlerts(client, channel, alerts.roleId, alerts.minutes, now);
+          settleAfter = null;
+        }
+        if (settleAfter === null && window.start > now) settleAfter = window.start;
+      }
     } finally {
       busy = false;
     }

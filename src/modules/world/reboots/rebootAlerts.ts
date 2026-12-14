@@ -1,10 +1,12 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, type ButtonInteraction, type Client, type MessageCreateOptions, type SendableChannels } from "discord.js";
-import { createLogger } from "../../../client/logger";
-import { isPrimaryShard } from "../../../shared/process/shardIdentity";
-import { withTranslateButton } from "../../../shared/discord/translateButton";
-import { readStormChannelId } from "../storms/stormAnnouncement";
-import { toggleStormAlertRole } from "../storms/stormAlertToggle";
-import { isWipeReboot, nextReboot, readRebootSchedule, type RebootSchedule } from "./rebootSchedule";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, type ButtonInteraction, type Client, type MessageCreateOptions, type MessageEditOptions, type SendableChannels } from "discord.js";
+import { createLogger } from "../../../client/logger.js";
+import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
+import { postText, withTranslateButton } from "../../../shared/discord/translateButton.js";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { readStormChannelId } from "../storms/stormAnnouncement.js";
+import { toggleStormAlertRole } from "../storms/stormAlertToggle.js";
+import { isWipeReboot, nextReboot, readRebootSchedule, type RebootSchedule } from "./rebootSchedule.js";
 
 const DEFAULT_LEADS = [30, 5];
 const MAX_ALERT_LEADS = 3;
@@ -56,17 +58,85 @@ export function buildRebootAlertContent(roleId: string, at: number, lead: number
   return `🔄 <@&${roleId}> ${body}\n-# ${lead}-minute reboot warning`;
 }
 
+function toggleRow(): ActionRowBuilder<ButtonBuilder> {
+  return new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder().setCustomId(REBOOT_ALERT_TOGGLE_ID).setLabel("Reboot alerts").setEmoji("🔔").setStyle(ButtonStyle.Secondary));
+}
+
+export interface RebootAlertTimes { at: number; lead: number; wipe: boolean }
+
+/**
+ * The reboot warning card: role ping, banner, the reboot time and what to do; the weekly wipe reboot says the Deep
+ * Desert is wiped too. Once the reboot has happened (`passed`) the card is edited to past tense with a fixed time.
+ */
+export function buildRebootAlert(roleId: string, { at, lead, wipe }: RebootAlertTimes, passed = false): MessageCreateOptions {
+  const time = (style: string): string => `<t:${Math.floor(at / 1000)}:${style}>`;
+  const filename = "server-reboot-alert.png";
+  const banner = createPanelBanner(wipe
+    ? { artwork: "storm", filename, title: "Reboot and Deep Desert Wipe", subtitle: passed ? "The Deep Desert has been reset" : "Weekly reset · leave the Deep Desert", detail: `${lead}-minute warning` }
+    : { artwork: "server-status", filename, title: "Server Reboot", subtitle: passed ? "Daily restart done" : "Daily restart · back in a few minutes", detail: `${lead}-minute warning` });
+  const heading = passed
+    ? (wipe ? `## Server rebooted and the Deep Desert was wiped ${time("f")}` : `## Server rebooted ${time("f")}`)
+    : (wipe ? `## Server reboot and Deep Desert wipe ${time("R")}` : `## Server reboot ${time("R")}`);
+  const details = [`**Reboot at:** ${time("F")}`, "**Downtime:** usually a few minutes"];
+  if (wipe) details.push("**Deep Desert:** wiped and re-rolled at this reboot");
+  const advice = passed
+    ? "-# This reboot has passed. The next warning is posted before the next reboot."
+    : [
+      "- Finish what you're doing and log out somewhere safe.",
+      ...(wipe ? ["- Get your vehicles and loot out of the Deep Desert: anything left there is lost."] : []),
+      "- Your character, Hagga Basin bases and storage are kept.",
+    ].join("\n");
+  const card = new ContainerBuilder()
+    .setAccentColor(passed ? PANEL_COLORS.neutral : wipe ? PANEL_COLORS.danger : PANEL_COLORS.warning)
+    .addTextDisplayComponents((text) => text.setContent(`-# <@&${roleId}> · ${lead}-minute reboot warning\n${heading}`))
+    .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(`attachment://${filename}`).setDescription(wipe ? "Server reboot and Deep Desert wipe banner" : "Server reboot banner")))
+    .addTextDisplayComponents((text) => text.setContent(details.join("\n")))
+    .addSeparatorComponents((separator) => separator)
+    .addTextDisplayComponents((text) => text.setContent(advice))
+    .addActionRowComponents(toggleRow());
+  return withTranslateButton<MessageCreateOptions>({ components: [card], files: [banner], flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [], roles: [roleId] } });
+}
+
+interface AlertMessage { author: { id: string }; content: string; components: readonly unknown[]; edit(payload: MessageEditOptions): Promise<unknown>; delete(): Promise<unknown> }
+
+/** Text of an alert, legacy plain-text ones and Components V2 cards alike. */
+function alertText(message: Pick<AlertMessage, "content" | "components">): string {
+  return postText(message).join("\n");
+}
+
 function alertLead(content: string): number {
-  const match = /-# (\d+)-minute reboot warning/.exec(content);
+  const match = /-# (?:<@&\d+> · )?(\d+)-minute reboot warning/.exec(content);
   return match ? Number(match[1]) : Number.POSITIVE_INFINITY;
 }
 
-function isRebootAlert(content: unknown, roleId: string): content is string {
-  return typeof content === "string" && content.startsWith("🔄 ") && content.includes(`<@&${roleId}>`) && content.includes("-minute reboot warning");
+function isRebootAlert(content: string, roleId: string): boolean {
+  return content.includes(`<@&${roleId}>`) && content.includes("-minute reboot warning");
 }
 
-function toggleRow(): ActionRowBuilder<ButtonBuilder> {
-  return new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder().setCustomId(REBOOT_ALERT_TOGGLE_ID).setLabel("Reboot alerts").setEmoji("🔔").setStyle(ButtonStyle.Secondary));
+/** The reboot an alert counts down to; null once it is past tense. */
+export function readRebootAlertTimes(content: string): RebootAlertTimes | null {
+  const match = /Server reboot(?: and Deep Desert wipe)?\*{0,2} ?<t:(\d+):R>/.exec(content);
+  if (!match) return null;
+  return { at: Number(match[1]) * 1000, lead: alertLead(content), wipe: content.includes("Deep Desert wipe") };
+}
+
+/** Turns the bot's own reboot warnings whose reboot has happened into past tense (older plain-text ones included). */
+export async function settlePastRebootAlerts(client: Client, channel: SendableChannels, roleId: string, now: number): Promise<number> {
+  if (!("messages" in channel)) return 0;
+  const history = await channel.messages.fetch({ limit: ALERT_HISTORY_LIMIT });
+  let settled = 0;
+  for (const message of history.values() as Iterable<AlertMessage>) {
+    if (message.author.id !== client.user?.id) continue;
+    const text = alertText(message);
+    if (!isRebootAlert(text, roleId)) continue;
+    const times = readRebootAlertTimes(text);
+    if (!times || times.at > now) continue;
+    const edit: MessageEditOptions = message.content
+      ? { content: message.content.replace(/\*\*Server reboot( and Deep Desert wipe)? <t:(\d+):R>\*\* \(<t:\2:t>\)/, (_match: string, wipe: string | undefined, at: string) => (wipe ? `**Server rebooted and the Deep Desert was wiped <t:${at}:f>**` : `**Server rebooted <t:${at}:f>**`)), allowedMentions: { parse: [] } }
+      : { ...buildRebootAlert(roleId, { ...times, lead: Number.isFinite(times.lead) ? times.lead : 0 }, true), allowedMentions: { parse: [] }, attachments: [] } as MessageEditOptions;
+    await message.edit(edit).then(() => { settled += 1; }, (error: unknown) => logger.warn("Unable to mark an old reboot warning as passed.", error));
+  }
+  return settled;
 }
 
 /**
@@ -82,19 +152,17 @@ export async function sendRebootAlertIfDue(client: Client, channel: SendableChan
   if (!("messages" in channel)) return false;
   const history = await channel.messages.fetch({ limit: ALERT_HISTORY_LIMIT });
   const marker = `<t:${Math.floor(at / 1000)}:R>`;
-  const ownAlerts = [...history.values()].filter((message) => message.author.id === client.user?.id && isRebootAlert(message.content, config.roleId));
-  if (ownAlerts.some((message) => message.content.includes(marker) && alertLead(message.content) <= lead)) return false;
-  await channel.send(withTranslateButton<MessageCreateOptions>({
-    content: buildRebootAlertContent(config.roleId, at, lead, isWipeReboot(at, config.schedule)),
-    components: [toggleRow()],
-    allowedMentions: { parse: [], roles: [config.roleId] },
-  }));
+  const ownAlerts = [...history.values()].filter((message) => message.author.id === client.user?.id && isRebootAlert(alertText(message), config.roleId));
+  if (ownAlerts.some((message) => alertText(message).includes(marker) && alertLead(alertText(message)) <= lead)) return false;
+  await channel.send(buildRebootAlert(config.roleId, { at, lead, wipe: isWipeReboot(at, config.schedule) }));
   for (const stale of ownAlerts) await stale.delete().catch(() => undefined);
   return true;
 }
 
 export function createRebootAlerter(client: Client, config: RebootAlertConfig): (now?: number) => Promise<void> {
   let busy = false;
+  // Past warnings are checked once at start, then once after each reboot, so most ticks read no history.
+  let settleAfter: number | null = 0;
   return async (now = Date.now()): Promise<void> => {
     if (busy || !client.user || !isPrimaryShard()) return;
     busy = true;
@@ -102,6 +170,11 @@ export function createRebootAlerter(client: Client, config: RebootAlertConfig): 
       const channel = await client.channels.fetch(config.channelId);
       if (!channel?.isSendable()) throw new Error(`Reboot alert channel ${config.channelId} is not sendable.`);
       await sendRebootAlertIfDue(client, channel, config, now);
+      if (settleAfter !== null && now >= settleAfter) {
+        await settlePastRebootAlerts(client, channel, config.roleId, now);
+        settleAfter = null;
+      }
+      if (settleAfter === null) settleAfter = nextReboot(now, config.schedule);
     } finally {
       busy = false;
     }

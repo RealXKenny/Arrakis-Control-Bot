@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DashboardSpiceClient, parseSpiceReading } from "../../../../src/infrastructure/http/dashboard/DashboardSpiceClient";
+import { DashboardSpiceClient, parseSpiceReading } from "../../../../src/infrastructure/http/dashboard/DashboardSpiceClient.js";
 
 describe("dashboard spice feed", () => {
   it("drops malformed fields and unknown values instead of the whole reading", () => {

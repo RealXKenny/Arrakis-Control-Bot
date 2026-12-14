@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ChatAvatars, CHAT_AVATAR_COUNT, CHAT_AVATAR_RECHECK_MS } from "../../../src/modules/chat/ChatAvatars";
+import { ChatAvatars, CHAT_AVATAR_COUNT, CHAT_AVATAR_RECHECK_MS } from "../../../src/modules/chat/ChatAvatars.js";
 
 describe("ChatAvatars", () => {
   it("builds the dashboard icon URL once per player and shares concurrent lookups", async () => {

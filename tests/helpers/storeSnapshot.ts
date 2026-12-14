@@ -23,9 +23,9 @@ function getStoreSnapshot(): Promise<StoreSnapshot> {
 
 async function inspectCompiledStores(): Promise<StoreSnapshot> {
   const script = `
-    const { ArrakisClient } = require('./dist/src/client/ArrakisClient.js');
-    const { container } = require('@sapphire/framework');
-    const { GatewayIntentBits } = require('discord.js');
+    const { ArrakisClient } = await import('./dist/src/client/ArrakisClient.js');
+    const { container } = await import('@sapphire/framework');
+    const { GatewayIntentBits } = await import('discord.js');
     (async () => {
       const client = new ArrakisClient({ intents: [GatewayIntentBits.Guilds] });
       await Promise.all([
@@ -46,7 +46,7 @@ async function inspectCompiledStores(): Promise<StoreSnapshot> {
       await client.destroy();
     })().catch((error) => { console.error(error); process.exitCode = 1; });
   `;
-  const { stdout } = await execFileAsync(process.execPath, ["-e", script], { cwd: process.cwd() });
+  const { stdout } = await execFileAsync(process.execPath, ["--input-type=module", "-e", script], { cwd: process.cwd() });
   return JSON.parse(stdout.trim()) as StoreSnapshot;
 }
 

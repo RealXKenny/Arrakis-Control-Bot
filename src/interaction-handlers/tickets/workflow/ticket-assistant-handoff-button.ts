@@ -1,10 +1,10 @@
 import { InteractionHandler, InteractionHandlerTypes, container } from "@sapphire/framework";
 import { ChannelType, MessageFlags, type ButtonInteraction } from "discord.js";
 
-import { HANDOFF_BUTTON_PREFIX, parseHandoffTicketId } from "../../../modules/tickets/assistant/TicketAssistantService";
-import { hasStaffRole } from "../../../support/access/staffAccess";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
-import { matchesCustomId } from "../../../support/interactions/componentCustomIds";
+import { HANDOFF_BUTTON_PREFIX, parseHandoffTicketId } from "../../../modules/tickets/assistant/TicketAssistantService.js";
+import { hasStaffRole } from "../../../support/access/staffAccess.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
+import { matchesCustomId } from "../../../support/interactions/componentCustomIds.js";
 
 /** "Talk to staff" under a ticket helper answer: hands the ticket to staff and the helper stops answering. */
 const handler = {

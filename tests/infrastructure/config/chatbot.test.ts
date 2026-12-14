@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { defaultModelThreads, usableCpus } from "../../../src/infrastructure/ai/cpuLimit";
-import { AI_MODELS, loadChatbotConfig, modelThreads } from "../../../src/infrastructure/config/chatbot";
+import { defaultModelThreads, usableCpus } from "../../../src/infrastructure/ai/cpuLimit.js";
+import { AI_MODELS, loadChatbotConfig, modelThreads } from "../../../src/infrastructure/config/chatbot.js";
 
 describe("chatbot config", () => {
   it("is on, open to everyone, learning and answering by default", () => {

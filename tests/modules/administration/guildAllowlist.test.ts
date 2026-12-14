@@ -1,6 +1,6 @@
 import { Collection, type Client, type Guild } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
-import { isAllowedGuild, leaveIfUnauthorized, leaveUnauthorizedGuilds } from "../../../src/modules/administration/guildAllowlist";
+import { isAllowedGuild, leaveIfUnauthorized, leaveUnauthorizedGuilds } from "../../../src/modules/administration/guildAllowlist.js";
 
 const home = "123456789012345678";
 const other = "223456789012345678";

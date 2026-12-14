@@ -1,7 +1,7 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import type { UserSelectMenuInteraction, StringSelectMenuInteraction } from "discord.js";
-import { RateLimitedInteractionHandler } from "../../support/interactions/RateLimitedInteractionHandler";
-import { runVoiceInteraction } from "../../modules/voice/voiceInteractions";
+import { RateLimitedInteractionHandler } from "../../support/interactions/RateLimitedInteractionHandler.js";
+import { runVoiceInteraction } from "../../modules/voice/voiceInteractions.js";
 
 type VoiceMemberInteraction = UserSelectMenuInteraction | StringSelectMenuInteraction;
 

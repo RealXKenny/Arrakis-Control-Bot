@@ -1,10 +1,10 @@
 import type { Client, Message, MessageCreateOptions } from "discord.js";
 
-import { createLogger } from "../../../client/logger";
-import type { DashboardWeeklyClient, GuildWarsBoard, WeeklyBoard } from "../../../infrastructure/http/dashboard/DashboardWeeklyClient";
-import { withTranslateButton } from "../../../shared/discord/translateButton";
-import { isPrimaryShard } from "../../../shared/process/shardIdentity";
-import { formatGuildWinnerLine, formatWinnerLine } from "./weeklyLeaderboard";
+import { createLogger } from "../../../client/logger.js";
+import type { DashboardWeeklyClient, GuildWarsBoard, WeeklyBoard } from "../../../infrastructure/http/dashboard/DashboardWeeklyClient.js";
+import { withTranslateButton } from "../../../shared/discord/translateButton.js";
+import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
+import { formatGuildWinnerLine, formatWinnerLine } from "./weeklyLeaderboard.js";
 
 /**
  * Weekly race results post (`WEEKLY_RECAP_CHANNEL_ID`): when the dashboard closes a week of the Solaris, dungeon runs,

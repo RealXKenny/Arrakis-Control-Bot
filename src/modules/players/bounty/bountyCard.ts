@@ -1,5 +1,5 @@
-import type { Bounty, BountyBoard, BountyRefusal } from "../../../infrastructure/http/dashboard/DashboardBountyClient";
-import { formatSolaris } from "../bank/bankCard";
+import type { Bounty, BountyBoard, BountyRefusal } from "../../../infrastructure/http/dashboard/DashboardBountyClient.js";
+import { formatSolaris } from "../bank/bankCard.js";
 
 /** Bounties shown in one `/bounty board` answer; the rest are on the dashboard's Bounties tab. */
 export const BOUNTY_CARD_ROWS = 10;

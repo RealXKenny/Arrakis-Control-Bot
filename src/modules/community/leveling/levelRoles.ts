@@ -1,4 +1,4 @@
-import type { LevelRoleConfig } from "../../../infrastructure/config/leveling";
+import type { LevelRoleConfig } from "../../../infrastructure/config/leveling.js";
 
 interface LevelRoleTier {
   level: number;

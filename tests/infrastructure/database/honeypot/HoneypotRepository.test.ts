@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Pool } from "pg";
-import { HoneypotRepository, InMemoryHoneypotStorage } from "../../../../src/infrastructure/database/honeypot/HoneypotRepository";
+import { HoneypotRepository, InMemoryHoneypotStorage } from "../../../../src/infrastructure/database/honeypot/HoneypotRepository.js";
 
 const incident = { messageId: "123456789012345678", guildId: "223456789012345678", channelId: "323456789012345678", userId: "423456789012345678", outcome: "ban" as const };
 describe("honeypot statistics storage", () => {

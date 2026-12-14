@@ -1,12 +1,12 @@
 import { container } from "@sapphire/framework";
 import { ChatInputCommandInteraction, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, SeparatorSpacingSize, SlashCommandBuilder } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import { createV2Response } from "../../../shared/discord/componentFactory";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { isRecord } from "../../../shared/validation/isRecord";
+import { scopedLogger } from "../../../client/logger.js";
+import { createV2Response } from "../../../shared/discord/componentFactory.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { isRecord } from "../../../shared/validation/isRecord.js";
 
 const IMAGE_NAME = "dune-vps-servers.png";
 const ACCENT_COLOR = PANEL_COLORS.accent;

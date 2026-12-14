@@ -1,4 +1,4 @@
-import type { BotLanguage, TranslatedLanguage } from "./languages";
+import type { BotLanguage, TranslatedLanguage } from "./languages.js";
 
 /** One catalog row: the English text exactly as the bot writes it, then German and French. `{0}`, `{1}` mark values. */
 type PhraseRow = readonly [en: string, de: string, fr: string];

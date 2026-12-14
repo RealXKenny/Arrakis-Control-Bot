@@ -1,10 +1,10 @@
-import { CATALOG_NAMES, searchCatalog, adminCatalogOptions, type CatalogName } from "../../modules/players/administration/gameCatalogs";
+import { CATALOG_NAMES, searchCatalog, adminCatalogOptions, type CatalogName } from "../../modules/players/administration/gameCatalogs.js";
 import { Command } from "@sapphire/framework";
 import { escapeMarkdown, MessageFlags, SlashCommandBuilder, SlashCommandSubcommandBuilder, SlashCommandSubcommandGroupBuilder, type ChatInputCommandInteraction } from "discord.js";
-import { GROUPED_ACTIONS } from "./groupedCommandCatalog";
-import { registerApplicationCommand } from "./registerApplicationCommand";
-import { hasStaffRole, resolveActingMember } from "../access/staffAccess";
-import { commandCooldowns, cooldownMessage } from "./commandCooldowns";
+import { GROUPED_ACTIONS } from "./groupedCommandCatalog.js";
+import { registerApplicationCommand } from "./registerApplicationCommand.js";
+import { hasStaffRole, resolveActingMember } from "../access/staffAccess.js";
+import { commandCooldowns, cooldownMessage } from "./commandCooldowns.js";
 
 type GroupName = typeof GROUPED_ACTIONS[number]["group"];
 export function groupedCommandDefinition(group: GroupName) {

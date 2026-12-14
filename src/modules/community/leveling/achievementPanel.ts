@@ -1,8 +1,8 @@
 import { ContainerBuilder, escapeMarkdown } from "discord.js";
-import type { LevelProfile } from "../../../infrastructure/database/leveling/LevelRepository";
-import { ACHIEVEMENTS, type AchievementKind, type LevelAchievement } from "./achievements";
-import { levelForXp } from "./levelProgress";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import type { LevelProfile } from "../../../infrastructure/database/leveling/LevelRepository.js";
+import { ACHIEVEMENTS, type AchievementKind, type LevelAchievement } from "./achievements.js";
+import { levelForXp } from "./levelProgress.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
 const CATEGORIES: readonly { kind: AchievementKind; title: string; unit: string }[] = [
   { kind: "message", title: "King of Spam", unit: "rewarded messages" },

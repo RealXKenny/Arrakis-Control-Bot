@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { DashboardRoadmapClient, parseRoadmap } from "../../../../src/infrastructure/http/dashboard/DashboardRoadmapClient";
+import { DashboardRoadmapClient, parseRoadmap } from "../../../../src/infrastructure/http/dashboard/DashboardRoadmapClient.js";
 
 const entry = { title: "Live map stream", summary: "Smoother markers", status: "testing", category: "dashboard", number: 33, url: "https://github.com/RealXKenny/Arrakis-Control-Dashboard/issues/33", targetVersion: "2.0.10", updatedAt: "2026-12-02T00:00:00Z" };
 const body = (entries: unknown[]) => ({ ok: true, roadmap: { entries, repositories: [] }, freshness: {}, refreshSeconds: 1200 });

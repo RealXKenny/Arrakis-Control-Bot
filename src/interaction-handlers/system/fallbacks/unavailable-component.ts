@@ -1,9 +1,9 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import { MessageFlags, type AnySelectMenuInteraction, type ButtonInteraction, type Interaction, type ModalSubmitInteraction } from "discord.js";
 
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
-import { isKnownComponentInteraction } from "../../../support/interactions/componentCustomIds";
-import { scopedLogger } from "../../../client/logger";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
+import { isKnownComponentInteraction } from "../../../support/interactions/componentCustomIds.js";
+import { scopedLogger } from "../../../client/logger.js";
 const UNAVAILABLE_MESSAGE = "This control is no longer available. Please use the latest bot panel and try again.";
 
 type SupportedMessageComponent = ButtonInteraction | AnySelectMenuInteraction;

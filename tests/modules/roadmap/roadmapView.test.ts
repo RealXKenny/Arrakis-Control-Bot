@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import type { RoadmapEntry } from "../../../src/infrastructure/http/dashboard/DashboardRoadmapClient";
-import { buildRoadmapView } from "../../../src/modules/roadmap/roadmapView";
-import { countComponents, countDisplayableText, DISCORD_LIMITS } from "../../../src/shared/discord/discordLimits";
+import type { RoadmapEntry } from "../../../src/infrastructure/http/dashboard/DashboardRoadmapClient.js";
+import { buildRoadmapView } from "../../../src/modules/roadmap/roadmapView.js";
+import { countComponents, countDisplayableText, DISCORD_LIMITS } from "../../../src/shared/discord/discordLimits.js";
 
 const entry = (number: number, status: RoadmapEntry["status"], title = `Entry ${number}`, updatedAt = `2026-11-${String(number % 28 + 1).padStart(2, "0")}T00:00:00Z`): RoadmapEntry =>
   ({ title, summary: "", status, category: "dashboard", number, url: `https://github.com/RealXKenny/Arrakis-Control-Dashboard/issues/${number}`, targetVersion: number === 1 ? "2.0.10" : null, updatedAt });

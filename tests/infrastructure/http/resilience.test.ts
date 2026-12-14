@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { DuneConsoleClient } from "../../../src/infrastructure/http/dune-console/DuneConsoleClient";
-import { CircuitBreaker, CircuitOpenError, ConcurrencyLimiter, ConcurrencyLimitError, TtlCache, upstreamArea } from "../../../src/infrastructure/http/resilience";
+import { DuneConsoleClient } from "../../../src/infrastructure/http/dune-console/DuneConsoleClient.js";
+import { CircuitBreaker, CircuitOpenError, ConcurrencyLimiter, ConcurrencyLimitError, TtlCache, upstreamArea } from "../../../src/infrastructure/http/resilience.js";
 
 afterEach(() => {
   vi.unstubAllGlobals();

@@ -22,5 +22,27 @@ function loadDonationPanelConfig(env: NodeJS.ProcessEnv): DonationPanelConfig | 
   return { channelId, url: url.href };
 }
 
-export { DEFAULT_DONATION_URL, loadDonationPanelConfig };
-export type { DonationPanelConfig };
+/** Where Ko-fi thank-you posts go and the donation page they link to. */
+interface DonationThanksConfig {
+  channelId: string;
+  url: string;
+}
+
+/**
+ * Ko-fi thank-you posts (2.0.31): `DONATION_ANNOUNCE_CHANNEL_ID`, or the donation panel's channel when it is empty;
+ * `off` turns them off. They link to `DONATION_URL`.
+ */
+function loadDonationThanksConfig(env: NodeJS.ProcessEnv): DonationThanksConfig | undefined {
+  const own = env.DONATION_ANNOUNCE_CHANNEL_ID?.trim();
+  if (own?.toLowerCase() === "off") return undefined;
+  if (own && !/^\d{17,20}$/.test(own)) throw new Error("DONATION_ANNOUNCE_CHANNEL_ID must be a valid Discord channel ID or off.");
+  const panel = loadDonationPanelConfig(env);
+  const channelId = own || panel?.channelId;
+  if (!channelId) return undefined;
+  if (panel) return { channelId, url: panel.url };
+  // Without a panel, check DONATION_URL the same way the panel would.
+  return { channelId, url: loadDonationPanelConfig({ ...env, DONATION_PANEL_CHANNEL_ID: channelId })!.url };
+}
+
+export { DEFAULT_DONATION_URL, loadDonationPanelConfig, loadDonationThanksConfig };
+export type { DonationPanelConfig, DonationThanksConfig };

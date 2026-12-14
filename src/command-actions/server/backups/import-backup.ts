@@ -1,5 +1,5 @@
 import { SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
-import { formatBackupResponse, importExternalBackup, replyBackupError } from "../../../modules/server/backups/backupActions";
+import { formatBackupResponse, importExternalBackup, replyBackupError } from "../../../modules/server/backups/backupActions.js";
 
 const data = new SlashCommandBuilder().setName("import-backup").setDescription("Import an external backup and its metadata.")
   .addAttachmentOption((option) => option.setName("backup").setDescription("Backup archive file.").setRequired(true))

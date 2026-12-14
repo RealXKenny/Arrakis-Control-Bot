@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { AiReleaseTranslator, parseSection } from "../../../src/modules/changelog/aiReleaseTranslator";
+import { AiReleaseTranslator, parseSection } from "../../../src/modules/changelog/aiReleaseTranslator.js";
 
 const sections = [{ title: "Added", items: ["A new `/changelog` button.", "Faster updates."] }];
 

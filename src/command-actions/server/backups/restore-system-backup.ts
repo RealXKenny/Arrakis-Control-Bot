@@ -1,5 +1,5 @@
 import { SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
-import { startSystemRestore } from "../../../modules/server/backups/systemRestore";
+import { startSystemRestore } from "../../../modules/server/backups/systemRestore.js";
 
 const CHOICES = [
   { name: "Adopt the backup's", value: "adopt-backup" },

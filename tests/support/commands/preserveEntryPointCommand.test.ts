@@ -1,6 +1,6 @@
 import { ApplicationCommandType, Collection, EntryPointCommandHandlerType, type ApplicationCommandManager } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
-import { preserveEntryPointCommand } from "../../../src/support/commands/preserveEntryPointCommand";
+import { preserveEntryPointCommand } from "../../../src/support/commands/preserveEntryPointCommand.js";
 
 const entryPoint = {
   id: "900000000000000001",

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { DashboardEventsClient, EventRsvpUnavailableError, parseEventRsvp, type EventRsvpResult } from "../../../../src/infrastructure/http/dashboard/DashboardEventsClient";
-import { formatRsvpReply, parseRsvpId, rsvpButtonId, rsvpLinkRow } from "../../../../src/modules/community/events/eventRsvp";
+import { DashboardEventsClient, EventRsvpUnavailableError, parseEventRsvp, type EventRsvpResult } from "../../../../src/infrastructure/http/dashboard/DashboardEventsClient.js";
+import { formatRsvpReply, parseRsvpId, rsvpButtonId, rsvpLinkRow } from "../../../../src/modules/community/events/eventRsvp.js";
 
 const origin = "https://dash.example";
 const answer = (overrides: Record<string, unknown> = {}) => ({

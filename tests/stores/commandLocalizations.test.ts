@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 
-import { DISCORD_LOCALES } from "../../src/shared/i18n/languages";
+import { DISCORD_LOCALES } from "../../src/shared/i18n/languages.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -31,8 +31,8 @@ const MAX_COMMAND_SIZE = 8_000;
 async function registeredCommands(): Promise<CommandJson[]> {
   const script = `
     process.env.DISCORD_SHARD_ID = '0';
-    const { ArrakisClient } = require('./dist/src/client/ArrakisClient.js');
-    const { GatewayIntentBits } = require('discord.js');
+    const { ArrakisClient } = await import('./dist/src/client/ArrakisClient.js');
+    const { GatewayIntentBits } = await import('discord.js');
     (async () => {
       const client = new ArrakisClient({ intents: [GatewayIntentBits.Guilds] });
       await client.stores.get('commands').loadAll();
@@ -44,7 +44,7 @@ async function registeredCommands(): Promise<CommandJson[]> {
       await client.destroy();
     })().catch((error) => { console.error(error); process.exitCode = 1; });
   `;
-  const { stdout } = await execFileAsync(process.execPath, ["-e", script], { cwd: process.cwd() });
+  const { stdout } = await execFileAsync(process.execPath, ["--input-type=module", "-e", script], { cwd: process.cwd() });
   return JSON.parse(stdout.trim()) as CommandJson[];
 }
 
@@ -64,7 +64,7 @@ function untranslated(command: CommandJson, path: string[] = []): string[] {
 describe("slash command localizations", () => {
   it("gives every command and option description a version in every Discord language", async () => {
     const commands = await registeredCommands();
-    expect(commands).toHaveLength(30);
+    expect(commands).toHaveLength(31);
     expect(commands.flatMap((command) => untranslated(command))).toEqual([]);
     // Translations count too: a longer German or Spanish description can push a command over the limit.
     expect(commands.map((command) => [command.name, commandSize(command)]).filter(([, size]) => (size as number) >= MAX_COMMAND_SIZE)).toEqual([]);

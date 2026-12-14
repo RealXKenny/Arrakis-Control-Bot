@@ -1,4 +1,4 @@
-import type { BotStatsSections } from "../../database/stats/BotStatsRepository";
+import type { BotStatsSections } from "../../database/stats/BotStatsRepository.js";
 
 /**
  * Sends the bot's counts to the dashboard's staff dashboards (`POST /api/v1/bot/stats`, Bearer `DASHBOARD_API_TOKEN`).

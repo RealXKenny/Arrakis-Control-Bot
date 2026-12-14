@@ -1,13 +1,13 @@
 import { container } from "@sapphire/framework";
 import { ChatInputCommandInteraction, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, SeparatorSpacingSize, SlashCommandBuilder } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import { formatPlayers } from "../../../modules/players/directory/playerFormatter";
-import type { PlayerResponse } from "../../../modules/players/directory/playerFormatter";
-import { createV2Response } from "../../../shared/discord/componentFactory";
-import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { scopedLogger } from "../../../client/logger.js";
+import { formatPlayers } from "../../../modules/players/directory/playerFormatter.js";
+import type { PlayerResponse } from "../../../modules/players/directory/playerFormatter.js";
+import { createV2Response } from "../../../shared/discord/componentFactory.js";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
 const PAGE_SIZE = 20;
 const SERVER_NAME = "Dune: Awakening Community Server";

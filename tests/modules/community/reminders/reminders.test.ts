@@ -1,8 +1,8 @@
 import type { Client } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
-import type { NewReminder, Reminder, ReminderStorage } from "../../../../src/infrastructure/database/reminders/ReminderRepository";
-import { MAX_PENDING_PER_MEMBER, ReminderLimitError, ReminderService, formatReminder } from "../../../../src/modules/community/reminders/ReminderService";
-import { parseReminderDelay, parseReminderRequest } from "../../../../src/modules/community/reminders/reminderTime";
+import type { NewReminder, Reminder, ReminderStorage } from "../../../../src/infrastructure/database/reminders/ReminderRepository.js";
+import { MAX_PENDING_PER_MEMBER, ReminderLimitError, ReminderService, formatReminder } from "../../../../src/modules/community/reminders/ReminderService.js";
+import { parseReminderDelay, parseReminderRequest } from "../../../../src/modules/community/reminders/reminderTime.js";
 
 class MemoryStorage implements ReminderStorage {
   public rows: Reminder[] = [];

@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { data as restartServerData } from "../../../../src/command-actions/server/lifecycle/restart-server";
-import { data as startServerData } from "../../../../src/command-actions/server/lifecycle/start-server";
-import { data as stopServerData } from "../../../../src/command-actions/server/lifecycle/stop-server";
-import { data as cleanupBuildCacheData } from "../../../../src/command-actions/server/maintenance/cleanup-build-cache";
-import { data as cleanupImagesData } from "../../../../src/command-actions/server/maintenance/cleanup-images";
-import { data as fixNetworkData } from "../../../../src/command-actions/server/maintenance/fix-network";
-import { data as restartServiceData } from "../../../../src/command-actions/server/services/restart-service";
-import { data as servicesData, normalizeServiceRows } from "../../../../src/command-actions/server/services/services";
-import { SERVER_ACTIONS, getResponseMessage, getServerAction } from "../../../../src/modules/server/operations/serverActions";
+import { data as restartServerData } from "../../../../src/command-actions/server/lifecycle/restart-server.js";
+import { data as startServerData } from "../../../../src/command-actions/server/lifecycle/start-server.js";
+import { data as stopServerData } from "../../../../src/command-actions/server/lifecycle/stop-server.js";
+import { data as cleanupBuildCacheData } from "../../../../src/command-actions/server/maintenance/cleanup-build-cache.js";
+import { data as cleanupImagesData } from "../../../../src/command-actions/server/maintenance/cleanup-images.js";
+import { data as fixNetworkData } from "../../../../src/command-actions/server/maintenance/fix-network.js";
+import { data as restartServiceData } from "../../../../src/command-actions/server/services/restart-service.js";
+import { data as servicesData, normalizeServiceRows } from "../../../../src/command-actions/server/services/services.js";
+import { SERVER_ACTIONS, getResponseMessage, getServerAction } from "../../../../src/modules/server/operations/serverActions.js";
 
 describe("owner server controls", () => {
   it("registers each server action as its own top-level command", () => {

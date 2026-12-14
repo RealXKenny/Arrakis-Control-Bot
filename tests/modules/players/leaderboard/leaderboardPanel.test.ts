@@ -9,27 +9,27 @@ const snapshots = vi.hoisted(() => ({
   holdings: vi.fn(),
 }));
 
-vi.mock("../../../../src/modules/players/leaderboard/holdingsLeaderboard", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../../../src/modules/players/leaderboard/holdingsLeaderboard")>()),
+vi.mock("../../../../src/modules/players/leaderboard/holdingsLeaderboard.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../../src/modules/players/leaderboard/holdingsLeaderboard.js")>()),
   getHoldingsSnapshot: snapshots.holdings,
 }));
 
-vi.mock("../../../../src/modules/players/leaderboard/solariLeaderboard", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../../../src/modules/players/leaderboard/solariLeaderboard")>()),
+vi.mock("../../../../src/modules/players/leaderboard/solariLeaderboard.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../../src/modules/players/leaderboard/solariLeaderboard.js")>()),
   getSolariSnapshot: snapshots.solaris,
 }));
-vi.mock("../../../../src/modules/players/leaderboard/dungeonLeaderboard", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../../../src/modules/players/leaderboard/dungeonLeaderboard")>()),
+vi.mock("../../../../src/modules/players/leaderboard/dungeonLeaderboard.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../../src/modules/players/leaderboard/dungeonLeaderboard.js")>()),
   getDungeonSnapshot: snapshots.dungeons,
 }));
 
-vi.mock("../../../../src/modules/players/leaderboard/playtimeLeaderboard", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../../../src/modules/players/leaderboard/playtimeLeaderboard")>()),
+vi.mock("../../../../src/modules/players/leaderboard/playtimeLeaderboard.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../../src/modules/players/leaderboard/playtimeLeaderboard.js")>()),
   getPlaytimeSnapshot: snapshots.playtime,
 }));
 
-vi.mock("../../../../src/modules/players/leaderboard/pvpLeaderboard", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../../../src/modules/players/leaderboard/pvpLeaderboard")>()),
+vi.mock("../../../../src/modules/players/leaderboard/pvpLeaderboard.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../../src/modules/players/leaderboard/pvpLeaderboard.js")>()),
   getPvpSnapshot: snapshots.pvp,
 }));
 
@@ -41,10 +41,10 @@ import {
   loadBoardView,
   readLeaderboardPanelConfig,
   safeLeaderboardPanelConfig,
-} from "../../../../src/modules/players/leaderboard/leaderboardPanel";
-import { translate } from "../../../../src/shared/i18n/botPhrases";
-import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits";
-import { createPanelStorage } from "../../../helpers/panelStorage";
+} from "../../../../src/modules/players/leaderboard/leaderboardPanel.js";
+import { translate } from "../../../../src/shared/i18n/botPhrases.js";
+import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits.js";
+import { createPanelStorage } from "../../../helpers/panelStorage.js";
 
 const channelId = "123456789012345678";
 const dungeonChannelId = "223456789012345678";

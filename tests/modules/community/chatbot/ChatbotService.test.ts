@@ -1,8 +1,8 @@
 import { PermissionFlagsBits, PermissionsBitField, type Client, type Message } from "discord.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ChatbotConfig } from "../../../../src/infrastructure/config/chatbot";
-import type { ChatbotStorage, LearnedAnswer, TaughtAnswer } from "../../../../src/infrastructure/database/chatbot/ChatbotRepository";
-import { ChatbotService } from "../../../../src/modules/community/chatbot/ChatbotService";
+import type { ChatbotConfig } from "../../../../src/infrastructure/config/chatbot.js";
+import type { ChatbotStorage, LearnedAnswer, TaughtAnswer } from "../../../../src/infrastructure/database/chatbot/ChatbotRepository.js";
+import { ChatbotService } from "../../../../src/modules/community/chatbot/ChatbotService.js";
 
 const BOT = "100000000000000001";
 const GUILD = "500000000000000005";

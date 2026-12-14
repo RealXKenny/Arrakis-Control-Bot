@@ -1,6 +1,6 @@
 import { SlashCommandBuilder, type ChatInputCommandInteraction, type SlashCommandSubcommandBuilder } from "discord.js";
 
-import { executePlayerAdminAction, getPlayerAdminAction, type PlayerAdminAction, type PlayerAdminOption } from "../../modules/players/administration/playerAdminActions";
+import { executePlayerAdminAction, getPlayerAdminAction, type PlayerAdminAction, type PlayerAdminOption } from "../../modules/players/administration/playerAdminActions.js";
 
 const PLAYER_ADMIN_COMMAND_NAMES: Record<string, string> = {
   "items.give-item": "give-item",

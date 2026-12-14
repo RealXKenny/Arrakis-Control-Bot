@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { parseGuildWars, parseWeeklyFeed, type WeeklySnapshot } from "../../../../src/infrastructure/http/dashboard/DashboardWeeklyClient";
-import { formatGuildWarsSection, formatWeeklyFeedSection } from "../../../../src/modules/players/leaderboard/weeklyLeaderboard";
-import { buildGuildWarsRecap, guildWarsMarker, postWeeklyRecaps } from "../../../../src/modules/players/leaderboard/weeklyRecap";
+import { parseGuildWars, parseWeeklyFeed, type WeeklySnapshot } from "../../../../src/infrastructure/http/dashboard/DashboardWeeklyClient.js";
+import { formatGuildWarsSection, formatWeeklyFeedSection } from "../../../../src/modules/players/leaderboard/weeklyLeaderboard.js";
+import { buildGuildWarsRecap, guildWarsMarker, postWeeklyRecaps } from "../../../../src/modules/players/leaderboard/weeklyRecap.js";
 
 const guildWars = {
   week: {

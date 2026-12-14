@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { GitHubCommit, GitHubIssue, GitHubRelease } from "../../../../src/infrastructure/http/github/GitHubActivityClient";
-import { canAdvance, happenedAfter, referencedThreadIds, releaseBullets, toWorkItems } from "../../../../src/modules/community/suggestions/githubActivity";
+import type { GitHubCommit, GitHubIssue, GitHubRelease } from "../../../../src/infrastructure/http/github/GitHubActivityClient.js";
+import { canAdvance, happenedAfter, referencedThreadIds, releaseBullets, toWorkItems } from "../../../../src/modules/community/suggestions/githubActivity.js";
 
 const REPO = "RealXKenny/Arrakis-Control-Bot";
 const at = new Date("2026-11-20T00:00:00Z");

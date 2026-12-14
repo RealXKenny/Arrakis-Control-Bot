@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { runMigrations, SchemaTooNewError } from "../../../../src/infrastructure/database/migrations/MigrationRunner";
-import { MIGRATIONS, type Migration } from "../../../../src/infrastructure/database/migrations/migrations";
+import { runMigrations, SchemaTooNewError } from "../../../../src/infrastructure/database/migrations/MigrationRunner.js";
+import { MIGRATIONS, type Migration } from "../../../../src/infrastructure/database/migrations/migrations.js";
 
 function fakePool(appliedVersions: number[]) {
   const statements: string[] = [];

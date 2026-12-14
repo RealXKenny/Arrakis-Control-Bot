@@ -1,6 +1,6 @@
 import { Collection, MessageFlagsBitField, type Message } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
-import { MessageArchiveService, snapshot } from "../../../src/modules/audit/MessageArchiveService";
+import { MessageArchiveService, snapshot } from "../../../src/modules/audit/MessageArchiveService.js";
 
 function fakeMessage(content: string, editedAt: Date | null = null, author: { bot?: boolean; webhookId?: string } = {}): Message {
   return {

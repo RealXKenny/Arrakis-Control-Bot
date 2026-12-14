@@ -1,6 +1,6 @@
-import type { ChatTurn, ModelRequest } from "../../../infrastructure/ai/LocalLanguageModel";
-import type { TicketRecord } from "../../../infrastructure/database/tickets/TicketRepository";
-import type { KnowledgeMatch } from "../../community/chatbot/chatbotKnowledge";
+import type { ChatTurn, ModelRequest } from "../../../infrastructure/ai/LocalLanguageModel.js";
+import type { TicketRecord } from "../../../infrastructure/database/tickets/TicketRepository.js";
+import type { KnowledgeMatch } from "../../community/chatbot/chatbotKnowledge.js";
 
 /**
  * Decides what the AI ticket helper says next: an answer, or "hand this to staff". It answers

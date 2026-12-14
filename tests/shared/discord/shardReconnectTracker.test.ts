@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ShardReconnectTracker } from "../../../src/shared/discord/shardReconnectTracker";
+import { ShardReconnectTracker } from "../../../src/shared/discord/shardReconnectTracker.js";
 
 describe("ShardReconnectTracker", () => {
   it("stays quiet through five attempts and warns once on the sixth", () => {

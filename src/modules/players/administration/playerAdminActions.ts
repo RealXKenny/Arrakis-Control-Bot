@@ -1,12 +1,14 @@
-import { validateCatalogGrant } from "./gameCatalogs";
+import { validateCatalogGrant } from "./gameCatalogs.js";
 import { container } from "@sapphire/framework";
 import { ContainerBuilder, MessageFlags, SeparatorSpacingSize, type ChatInputCommandInteraction } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import type { HttpMethod } from "../../../infrastructure/http/dune-console/DuneConsoleClient";
-import { createV2Response } from "../../../shared/discord/componentFactory";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { scopedLogger } from "../../../client/logger.js";
+import type { HttpMethod } from "../../../infrastructure/http/dune-console/DuneConsoleClient.js";
+import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+
+const RESPONSE_BANNER: ResponseBanner = { artwork: "players", title: "Player administration", subtitle: "Player action", detail: "Dune Console player tools" };
 
 type OptionKind = "string" | "integer" | "number" | "boolean" | "json-array" | "json-object";
 
@@ -157,11 +159,11 @@ async function executePlayerAdminAction(interaction: ChatInputCommandInteraction
 
     validateCatalogGrant(action.name, body);
     const response = await container.client.duneApi.call(action.method, action.route, { routeParams, body: action.method === "GET" || Object.keys(body).length === 0 ? undefined : body });
-    await interaction.editReply({ ...createV2Response([resultCard(`✅ ${action.description}`, formatPlayerAdminResponse(response), true)]), allowedMentions: { parse: [] } });
+    await interaction.editReply({ ...createV2Response([resultCard(`✅ ${action.description}`, formatPlayerAdminResponse(response), true)], [], RESPONSE_BANNER), allowedMentions: { parse: [] } });
   } catch (error: unknown) {
     const detail = error instanceof Error ? error.message : "The Console did not provide an error message.";
     scopedLogger(container.logger, "PLAYERS").error(`Unable to run /player-admin ${action.group} ${action.name}.`, error);
-    await interaction.editReply({ ...createV2Response([resultCard(`❌ ${action.name} failed`, detail, false)]), allowedMentions: { parse: [] } });
+    await interaction.editReply({ ...createV2Response([resultCard(`❌ ${action.name} failed`, detail, false)], [], RESPONSE_BANNER), allowedMentions: { parse: [] } });
   }
 }
 

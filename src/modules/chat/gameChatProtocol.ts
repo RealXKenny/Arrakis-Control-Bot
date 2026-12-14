@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 
-import { isRecord } from "../../shared/validation/isRecord";
+import { isRecord } from "../../shared/validation/isRecord.js";
 
 /** Longest Discord display name put into a relay line; the dashboard's parser accepts the same length. */
 const RELAY_NAME_LIMIT = 80;

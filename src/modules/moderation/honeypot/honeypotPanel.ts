@@ -1,12 +1,12 @@
-import { channelLabel } from "../../../shared/discord/logLabels";
-import { publishPersistentPanel } from "../../panels/persistentPanel";
+import { channelLabel } from "../../../shared/discord/logLabels.js";
+import { publishPersistentPanel } from "../../panels/persistentPanel.js";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, PermissionFlagsBits, ShardClientUtil, type Client } from "discord.js";
-import type { HoneypotConfig } from "../../../infrastructure/config/honeypot";
-import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { containsText } from "../../../shared/discord/containsText";
-import { createLogger } from "../../../client/logger";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { counterLabel, warningConsequence, WARNING_FOOTER } from "./honeypotCopy";
+import type { HoneypotConfig } from "../../../infrastructure/config/honeypot.js";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { containsText } from "../../../shared/discord/containsText.js";
+import { createLogger } from "../../../client/logger.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { counterLabel, warningConsequence, WARNING_FOOTER } from "./honeypotCopy.js";
 
 const PANEL_MARKER = "## Honeypot — Do Not Post";
 const PANEL_IMAGE_NAME = "honeypot-warning.png";

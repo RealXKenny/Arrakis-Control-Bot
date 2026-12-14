@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { decodeGameChat, encodeMapChat, formatDiscordRelay } from "../../../src/modules/chat/gameChatProtocol";
+import { decodeGameChat, encodeMapChat, formatDiscordRelay } from "../../../src/modules/chat/gameChatProtocol.js";
 
 /**
  * Shared chat.map examples (see `tests/fixtures/chat-map/README.md`), byte-identical to the dashboard's copy. The bot's

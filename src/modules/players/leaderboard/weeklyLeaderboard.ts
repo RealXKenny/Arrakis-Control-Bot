@@ -1,7 +1,7 @@
 import { escapeMarkdown } from "discord.js";
 
-import type { GuildWarsBoard, GuildWarWinner, WeeklyBoard, WeeklyPayment, WeeklySnapshot, WeeklyStanding, WeeklyWinner } from "../../../infrastructure/http/dashboard/DashboardWeeklyClient";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
+import type { GuildWarsBoard, GuildWarWinner, WeeklyBoard, WeeklyPayment, WeeklySnapshot, WeeklyStanding, WeeklyWinner } from "../../../infrastructure/http/dashboard/DashboardWeeklyClient.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
 
 /**
  * The weekly race section of `/leaderboard` and the live posts: this week's top three and last week's winners with

@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { BotStatsRepository, perDay, type BotStatsSections } from "../../../src/infrastructure/database/stats/BotStatsRepository";
-import { DashboardStatsClient, StatsUnsupportedError } from "../../../src/infrastructure/http/dashboard/DashboardStatsClient";
-import { DashboardStatsFeed } from "../../../src/modules/system/DashboardStatsFeed";
+import { BotStatsRepository, perDay, type BotStatsSections } from "../../../src/infrastructure/database/stats/BotStatsRepository.js";
+import { DashboardStatsClient, StatsUnsupportedError } from "../../../src/infrastructure/http/dashboard/DashboardStatsClient.js";
+import { DashboardStatsFeed } from "../../../src/modules/system/DashboardStatsFeed.js";
 
 const sections: BotStatsSections = {
   tickets: null,

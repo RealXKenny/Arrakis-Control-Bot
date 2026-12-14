@@ -1,4 +1,4 @@
-import type { GuideTopic } from "../../../infrastructure/config/guides";
+import type { GuideTopic } from "../../../infrastructure/config/guides.js";
 
 /**
  * Where the guide scout looks for new Dune: Awakening guides. Fixed in code on purpose: the bot only ever reads

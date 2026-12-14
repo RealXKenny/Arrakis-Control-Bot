@@ -1,5 +1,5 @@
-import { readBoundedBody } from "../readBoundedBody";
-import { isRecord } from "../../../shared/validation/isRecord";
+import { readBoundedBody } from "../readBoundedBody.js";
+import { isRecord } from "../../../shared/validation/isRecord.js";
 
 /**
  * More free, keyless data sources for the chatbot: dictionary definitions (Wiktionary),

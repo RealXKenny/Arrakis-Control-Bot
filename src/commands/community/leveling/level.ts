@@ -1,11 +1,11 @@
 import { Command } from "@sapphire/framework";
 import { ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, type AttachmentBuilder, type ChatInputCommandInteraction } from "discord.js";
-import type { LevelProfile } from "../../../infrastructure/database/leveling/LevelRepository";
-import { LEVEL_LEADERBOARD_FILENAME, createLevelLeaderboardCard, type LevelLeaderboardEntry } from "../../../modules/community/leveling/leaderboardCard";
-import { LEVEL_CARD_FILENAME, createLevelRankCard } from "../../../modules/community/leveling/levelCard";
-import { levelForXp } from "../../../modules/community/leveling/levelProgress";
-import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import type { LevelProfile } from "../../../infrastructure/database/leveling/LevelRepository.js";
+import { LEVEL_LEADERBOARD_FILENAME, createLevelLeaderboardCard, type LevelLeaderboardEntry } from "../../../modules/community/leveling/leaderboardCard.js";
+import { LEVEL_CARD_FILENAME, createLevelRankCard } from "../../../modules/community/leveling/levelCard.js";
+import { levelForXp } from "../../../modules/community/leveling/levelProgress.js";
+import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
 const data = new SlashCommandBuilder()
   .setName("level")

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatPlaybackTime, playbackProgress } from "../../../src/modules/music/musicProgress";
+import { formatPlaybackTime, playbackProgress } from "../../../src/modules/music/musicProgress.js";
 
 describe("music playback progress", () => {
   it("formats bounded track progress and clamps stale positions", () => {

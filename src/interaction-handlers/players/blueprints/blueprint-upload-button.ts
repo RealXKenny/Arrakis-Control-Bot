@@ -1,8 +1,8 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import { ButtonInteraction, FileUploadBuilder, ModalBuilder } from "discord.js";
 
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
-import { matchesCustomId } from "../../../support/interactions/componentCustomIds";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
+import { matchesCustomId } from "../../../support/interactions/componentCustomIds.js";
 
 const handler = {
   customId: "blueprint-upload",

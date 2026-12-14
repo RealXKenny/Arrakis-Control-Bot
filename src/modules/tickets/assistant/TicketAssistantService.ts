@@ -1,12 +1,12 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, type Message, type TextChannel } from "discord.js";
 
-import type { ChatTurn } from "../../../infrastructure/ai/LocalLanguageModel";
-import type { TicketAssistantConfig } from "../../../infrastructure/config/ticketAssistant";
-import type { TicketRecord, TicketRepository } from "../../../infrastructure/database/tickets/TicketRepository";
-import { getConfiguredStaffRoleIds } from "../../../support/access/staffAccess";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { buildTicketCard } from "../ticketService";
-import { decideTicketReply, type HandoffReason, type TicketAdvisor } from "./ticketAssistantBrain";
+import type { ChatTurn } from "../../../infrastructure/ai/LocalLanguageModel.js";
+import type { TicketAssistantConfig } from "../../../infrastructure/config/ticketAssistant.js";
+import type { TicketRecord, TicketRepository } from "../../../infrastructure/database/tickets/TicketRepository.js";
+import { getConfiguredStaffRoleIds } from "../../../support/access/staffAccess.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { buildTicketCard } from "../ticketService.js";
+import { decideTicketReply, type HandoffReason, type TicketAdvisor } from "./ticketAssistantBrain.js";
 
 /**
  * The AI ticket helper in Discord. When a ticket opens it answers the member's form first; it

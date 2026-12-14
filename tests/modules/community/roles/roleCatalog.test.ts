@@ -1,8 +1,8 @@
 import { PermissionFlagsBits } from "discord.js";
 import { describe, expect, it } from "vitest";
 
-import { MAX_GROUPS, MAX_ROLES_PER_GROUP, catalogRenderKey, categoryKey, mergeSelfRoles, normalizeCategory, resolveCatalog, type CatalogContext, type RoleSnapshot } from "../../../../src/modules/community/roles/roleCatalog";
-import type { SelfRoleEntry } from "../../../../src/modules/community/roles/selfAssignableRoles";
+import { MAX_GROUPS, MAX_ROLES_PER_GROUP, catalogRenderKey, categoryKey, mergeSelfRoles, normalizeCategory, resolveCatalog, type CatalogContext, type RoleSnapshot } from "../../../../src/modules/community/roles/roleCatalog.js";
+import type { SelfRoleEntry } from "../../../../src/modules/community/roles/selfAssignableRoles.js";
 
 const GUILD = "900000000000000000";
 

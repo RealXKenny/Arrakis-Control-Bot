@@ -1,10 +1,10 @@
 import { Command } from "@sapphire/framework";
 import { ChannelType, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, escapeMarkdown, type AutocompleteInteraction, type ChatInputCommandInteraction } from "discord.js";
 
-import { GiveawayLimitError } from "../../../modules/community/giveaways/GiveawayService";
-import { parseReminderDelay } from "../../../modules/community/reminders/reminderTime";
-import { hasStaffRole, resolveActingMember } from "../../../support/access/staffAccess";
-import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
+import { GiveawayLimitError } from "../../../modules/community/giveaways/GiveawayService.js";
+import { parseReminderDelay } from "../../../modules/community/reminders/reminderTime.js";
+import { hasStaffRole, resolveActingMember } from "../../../support/access/staffAccess.js";
+import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
 
 const DESCRIPTION = "Run a giveaway: members press Enter and the bot draws the winners.";
 const MAX_GIVEAWAY_MS = 60 * 24 * 60 * 60_000;

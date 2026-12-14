@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { WebDataBusyError, WebDataClient } from "../../../../src/infrastructure/http/web/WebDataClient";
+import { WebDataBusyError, WebDataClient } from "../../../../src/infrastructure/http/web/WebDataClient.js";
 
 function respond(body: string, url: string, type = "application/json"): Response {
   const response = new Response(body, { status: 200, headers: { "Content-Type": type } });

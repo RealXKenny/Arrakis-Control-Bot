@@ -1,8 +1,8 @@
 import type { Client, Guild, GuildMember } from "discord.js";
 
-import { catalogRoleIds, mergeSelfRoles, resolveCatalog, type ResolvedCatalog, type RoleGroup } from "./roleCatalog";
-import { getDefaultRoleEntries } from "./selfAssignableRoles";
-import { catalogContext } from "./SelfRoleService";
+import { catalogRoleIds, mergeSelfRoles, resolveCatalog, type ResolvedCatalog, type RoleGroup } from "./roleCatalog.js";
+import { getDefaultRoleEntries } from "./selfAssignableRoles.js";
+import { catalogContext } from "./SelfRoleService.js";
 
 interface RoleChange {
   add: string[];

@@ -1,6 +1,6 @@
 import { Events, Listener } from "@sapphire/framework";
-import { scopedLogger } from "../../client/logger";
-import { ShardReconnectTracker } from "../../shared/discord/shardReconnectTracker";
+import { scopedLogger } from "../../client/logger.js";
+import { ShardReconnectTracker } from "../../shared/discord/shardReconnectTracker.js";
 
 const reconnects = new ShardReconnectTracker();
 

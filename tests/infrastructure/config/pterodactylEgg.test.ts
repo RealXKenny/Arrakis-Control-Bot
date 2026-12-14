@@ -19,7 +19,7 @@ interface Egg {
   variables: EggVariable[];
 }
 
-const root = path.resolve(__dirname, "../../..");
+const root = path.resolve(import.meta.dirname, "../../..");
 const egg = JSON.parse(fs.readFileSync(path.join(root, "pterodactyl", "egg-arrakis-control-bot.json"), "utf8")) as Egg;
 const template = fs.readFileSync(path.join(root, ".env.example"), "utf8");
 

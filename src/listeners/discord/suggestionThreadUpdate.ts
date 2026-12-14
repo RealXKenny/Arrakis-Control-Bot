@@ -1,6 +1,6 @@
 import { Events, Listener } from "@sapphire/framework";
 import type { AnyThreadChannel } from "discord.js";
-import { scopedLogger } from "../../client/logger";
+import { scopedLogger } from "../../client/logger.js";
 
 class SuggestionThreadUpdate extends Listener<typeof Events.ThreadUpdate> {
   public constructor(context: Listener.LoaderContext) {

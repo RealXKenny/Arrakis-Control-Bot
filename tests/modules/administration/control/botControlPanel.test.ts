@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { buildBotControlPanel } from "../../../../src/modules/administration/control/botControlPanel";
-import { botStatus, canControlBot, handleBotControl, handleBotControlPanelMenu } from "../../../../src/modules/administration/control/botControlActions";
-import { formatCommunityStats, formatPanelStats, serverStatsFrom, type ControlPanelStats } from "../../../../src/modules/administration/control/botControlStats";
-import { persistentPanelLabels, persistentPanelTasks, refreshPersistentPanel } from "../../../../src/modules/administration/control/panelRefresh";
-import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits";
+import { buildBotControlPanel } from "../../../../src/modules/administration/control/botControlPanel.js";
+import { botStatus, canControlBot, handleBotControl, handleBotControlPanelMenu } from "../../../../src/modules/administration/control/botControlActions.js";
+import { formatCommunityStats, formatPanelStats, serverStatsFrom, type ControlPanelStats } from "../../../../src/modules/administration/control/botControlStats.js";
+import { persistentPanelLabels, persistentPanelTasks, refreshPersistentPanel } from "../../../../src/modules/administration/control/panelRefresh.js";
+import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits.js";
 
 const STATUS_STDOUT = "=== Dune status ===\nOverall:   READY\nRegion:    Europe\nPopulation: 12 / 60\n";
 const SERVICES_STDOUT = "NAMES              STATUS\ndune-game          Up 3 hours\ndune-db            Exited (1) 2 minutes ago\n";
@@ -224,5 +224,19 @@ describe("bot control panel", () => {
     expect(labels({ baseImportPanelChannelId: "bases", dashboardBaseBackups: {} })).toContain("base import panel");
     expect(labels({ baseImportPanelChannelId: "bases" })).not.toContain("base import panel");
     expect(labels({ dashboardBaseBackups: {} })).not.toContain("base import panel");
+  });
+});
+
+describe("duplicate thread button", () => {
+  it("is on the panel and only lists duplicates until the owner confirms", async () => {
+    expect(JSON.stringify(buildBotControlPanel({} as never).toJSON())).toContain("bot-control:duplicate-threads");
+    const ask = press("bot-control:duplicate-threads", { user: { id: "900000000000000001" } });
+    Object.assign(ask.guild, {
+      members: { me: { id: "900000000000000001" } },
+      channels: { fetchActiveThreads: vi.fn().mockResolvedValue({ threads: new Map() }), fetch: vi.fn().mockResolvedValue(new Map()) },
+    });
+    await handleBotControl(ask as never);
+    expect(ask.deferReply).toHaveBeenCalledOnce();
+    expect(ask.editReply).toHaveBeenLastCalledWith(expect.objectContaining({ content: expect.stringContaining("No duplicates found"), components: [] }));
   });
 });

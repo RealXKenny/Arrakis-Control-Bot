@@ -1,4 +1,4 @@
-import { CHAT_AVATAR_IDLE_DAYS, type ChatAvatarStorage } from "../../infrastructure/database/chat/ChatAvatarRepository";
+import { CHAT_AVATAR_IDLE_DAYS, type ChatAvatarStorage } from "../../infrastructure/database/chat/ChatAvatarRepository.js";
 
 /** Icons the dashboard serves at /api/assets/chat-avatars/001.png … 120.png. Raise it when the dashboard adds more. */
 export const CHAT_AVATAR_COUNT = 120;

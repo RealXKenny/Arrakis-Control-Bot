@@ -1,9 +1,9 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import { MessageFlags, type ButtonInteraction } from "discord.js";
 
-import { renderHelpBrowser } from "../../../modules/help/helpBrowser";
-import { getHelpSession } from "../../../modules/help/helpSessions";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
+import { renderHelpBrowser } from "../../../modules/help/helpBrowser.js";
+import { getHelpSession } from "../../../modules/help/helpSessions.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
 
 const CUSTOM_ID = /^help-page:([A-Za-z0-9_-]+):(previous|next)$/;
 

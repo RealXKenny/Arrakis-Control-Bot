@@ -1,6 +1,6 @@
 import { Collection, ApplicationCommandType, type Client } from "discord.js";
 import { expect, it, vi } from "vitest";
-import { cleanupLegacyCommands } from "../../../src/support/commands/cleanupLegacyCommands";
+import { cleanupLegacyCommands } from "../../../src/support/commands/cleanupLegacyCommands.js";
 function setup(valid = true) {
   const current = new Collection([["new", { name: valid ? "music" : "play", type: ApplicationCommandType.ChatInput }]]);
   const old = new Collection([["old", { id: "old", name: "play", type: ApplicationCommandType.ChatInput }], ["menu", { id: "menu", name: "Inspect", type: ApplicationCommandType.User }]]);

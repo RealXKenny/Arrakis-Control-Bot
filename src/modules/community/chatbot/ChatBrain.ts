@@ -1,13 +1,13 @@
 import { escapeMarkdown } from "discord.js";
-import { detectIntent, detectSmallTalk, type ChatIntent } from "./chatbotIntents";
-import { parseSearchRequest } from "./chatbotSearch";
-import { isQuestion } from "./chatbotLearning";
-import { ANSWER_SCORE, SUGGEST_SCORE, type ChatKnowledge, type KnowledgeEntry, type KnowledgeMatch } from "./chatbotKnowledge";
-import { evaluateExpression, formatNumber } from "./chatbotMath";
-import { moodLabel, type FeelingEvent } from "./chatbotMood";
-import { EIGHT_BALL, HURT_REPLIES, LIFTED, MOOD_LINES, SMALL_TALK, UNKNOWN, WARM_GREETINGS, fill, pick, seededRandom } from "./chatbotPhrases";
-import type { SmallTalk } from "./chatbotIntents";
-import { stormStage, type StormTimeline } from "../../world/storms/stormTimeline";
+import { detectIntent, detectSmallTalk, type ChatIntent } from "./chatbotIntents.js";
+import { parseSearchRequest } from "./chatbotSearch.js";
+import { isQuestion } from "./chatbotLearning.js";
+import { ANSWER_SCORE, SUGGEST_SCORE, type ChatKnowledge, type KnowledgeEntry, type KnowledgeMatch } from "./chatbotKnowledge.js";
+import { evaluateExpression, formatNumber } from "./chatbotMath.js";
+import { moodLabel, type FeelingEvent } from "./chatbotMood.js";
+import { EIGHT_BALL, HURT_REPLIES, LIFTED, MOOD_LINES, SMALL_TALK, UNKNOWN, WARM_GREETINGS, fill, pick, seededRandom } from "./chatbotPhrases.js";
+import type { SmallTalk } from "./chatbotIntents.js";
+import { stormStage, type StormTimeline } from "../../world/storms/stormTimeline.js";
 
 /**
  * The homemade chatbot. It reads the message with simple rules, answers live questions through

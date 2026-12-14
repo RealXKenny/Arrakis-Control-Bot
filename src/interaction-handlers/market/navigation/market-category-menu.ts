@@ -1,9 +1,9 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import { MessageFlags, type StringSelectMenuInteraction } from "discord.js";
 
-import { ALL_CATEGORIES, renderMarketBrowser } from "../../../modules/market/marketBrowser";
-import { getMarketSession } from "../../../modules/market/marketSessions";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
+import { ALL_CATEGORIES, renderMarketBrowser } from "../../../modules/market/marketBrowser.js";
+import { getMarketSession } from "../../../modules/market/marketSessions.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
 
 const CUSTOM_ID = /^market-category:([A-Za-z0-9_-]+)$/;
 

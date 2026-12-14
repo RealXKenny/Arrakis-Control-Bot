@@ -1,8 +1,8 @@
 import { AutoModerationActionType, AutoModerationRuleTriggerType, Collection } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
-import { loadAutoModConfig } from "../../../../src/infrastructure/config/automod";
-import { INVITE_PATTERN, RULE_PREFIX, desiredRules, syncAutoModRules } from "../../../../src/modules/moderation/automod/automodRules";
+import { loadAutoModConfig } from "../../../../src/infrastructure/config/automod.js";
+import { INVITE_PATTERN, RULE_PREFIX, desiredRules, syncAutoModRules } from "../../../../src/modules/moderation/automod/automodRules.js";
 
 const BOT = "100000000000000001";
 const STAFF = "200000000000000001";

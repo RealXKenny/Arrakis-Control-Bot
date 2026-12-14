@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { currentStatus, missingStatusTagNames, resolveForumTags, withCategories, withStatus } from "../../../../src/modules/community/suggestions/suggestionTags";
+import { currentStatus, missingStatusTagNames, resolveForumTags, withCategories, withStatus } from "../../../../src/modules/community/suggestions/suggestionTags.js";
 
 const forumTags = [
   { id: "idea", name: "Idea" }, { id: "game", name: "Game" }, { id: "server", name: "🛠 Server" }, { id: "bots", name: "Bots" },

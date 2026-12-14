@@ -1,5 +1,5 @@
-import { buildHeartbeat, HeartbeatUnsupportedError, type BotHeartbeat, type DashboardHeartbeatClient, type HeartbeatExtras } from "../../infrastructure/http/dashboard/DashboardHeartbeatClient";
-import type { RuntimeSnapshot } from "./RuntimeMonitor";
+import { buildHeartbeat, HeartbeatUnsupportedError, type BotHeartbeat, type DashboardHeartbeatClient, type HeartbeatExtras } from "../../infrastructure/http/dashboard/DashboardHeartbeatClient.js";
+import type { RuntimeSnapshot } from "./RuntimeMonitor.js";
 
 interface HeartbeatOptions {
   intervalMs: number;

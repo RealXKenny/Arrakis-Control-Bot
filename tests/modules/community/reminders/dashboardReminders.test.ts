@@ -1,8 +1,8 @@
 import type { Client } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
-import { parseReminderFeed, type DashboardReminder } from "../../../../src/infrastructure/http/dashboard/DashboardReminderClient";
-import { MemberLanguages } from "../../../../src/modules/community/language/MemberLanguages";
-import { DashboardReminderService, eventReminderComponents, formatBountyNotice, formatDashboardReminder, formatEventPayout, formatMarketAlert, formatUpkeepAlert } from "../../../../src/modules/community/reminders/DashboardReminderService";
+import { parseReminderFeed, type DashboardReminder } from "../../../../src/infrastructure/http/dashboard/DashboardReminderClient.js";
+import { MemberLanguages } from "../../../../src/modules/community/language/MemberLanguages.js";
+import { DashboardReminderService, eventReminderComponents, formatBountyNotice, formatDashboardReminder, formatEventPayout, formatMarketAlert, formatUpkeepAlert } from "../../../../src/modules/community/reminders/DashboardReminderService.js";
 
 const origin = "https://dash.example";
 const member = "123456789012345678";

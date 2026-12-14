@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const logger = vi.hoisted(() => ({ error: vi.fn() }));
 vi.mock("@sapphire/framework", () => ({ container: { logger } }));
 
-import { INTERACTION_ERROR_MESSAGE, describeInteraction, formatError, isUnknownInteractionError, respondWithInteractionError } from "../../../src/support/interactions/interactionResponses";
+import { INTERACTION_ERROR_MESSAGE, describeInteraction, formatError, isUnknownInteractionError, respondWithInteractionError } from "../../../src/support/interactions/interactionResponses.js";
 
 describe("interaction responses", () => {
   beforeEach(() => logger.error.mockReset());

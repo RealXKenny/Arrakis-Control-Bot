@@ -16,12 +16,14 @@ import {
   type ModalSubmitInteraction,
 } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import { DuneConsoleApiError } from "../../../infrastructure/http/dune-console/DuneConsoleClient";
-import { createV2Response } from "../../../shared/discord/componentFactory";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { formatBackupResponse } from "./backupActions";
+import { scopedLogger } from "../../../client/logger.js";
+import { DuneConsoleApiError } from "../../../infrastructure/http/dune-console/DuneConsoleClient.js";
+import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { formatBackupResponse } from "./backupActions.js";
+
+const RESPONSE_BANNER: ResponseBanner = { artwork: "backups", title: "System restore", subtitle: "Owner restore", detail: "Dune Console system backups" };
 
 /**
  * Restore an encrypted system backup from Discord with the Console's preview-then-apply flow
@@ -246,7 +248,7 @@ async function handleSystemRestoreButton(interaction: ButtonInteraction): Promis
   const parsed = parseCustomId(interaction.customId);
   const session = parsed ? sessions.get(parsed.sessionId) : null;
   if (!parsed || !session || session.state !== "previewed") {
-    await interaction.update({ ...createV2Response([card("Restore session ended", sessionGone(), PANEL_COLORS.neutral)]), allowedMentions: { parse: [] } });
+    await interaction.update({ ...createV2Response([card("Restore session ended", sessionGone(), PANEL_COLORS.neutral)], [], RESPONSE_BANNER), allowedMentions: { parse: [] } });
     return;
   }
   if (session.userId !== interaction.user.id || !canRestoreSystemBackups(interaction.member)) {
@@ -256,7 +258,7 @@ async function handleSystemRestoreButton(interaction: ButtonInteraction): Promis
 
   if (parsed.action === "cancel") {
     sessions.delete(session.id);
-    await interaction.update({ ...createV2Response([card("Restore cancelled", `Nothing was changed. The preview of \`${session.name}\` was discarded.`, PANEL_COLORS.neutral)]), allowedMentions: { parse: [] } });
+    await interaction.update({ ...createV2Response([card("Restore cancelled", `Nothing was changed. The preview of \`${session.name}\` was discarded.`, PANEL_COLORS.neutral)], [], RESPONSE_BANNER), allowedMentions: { parse: [] } });
     await audit(interaction, "System backup restore cancelled", session, "Cancelled after the preview.");
     return;
   }
@@ -325,13 +327,13 @@ async function runPreview(interaction: ModalSubmitInteraction, session: SystemRe
         new ButtonBuilder().setCustomId(customId("cancel", session.id)).setLabel("Cancel").setStyle(ButtonStyle.Secondary),
       ),
     );
-    await interaction.editReply({ ...createV2Response([panel]), allowedMentions: { parse: [] } });
+    await interaction.editReply({ ...createV2Response([panel], [], RESPONSE_BANNER), allowedMentions: { parse: [] } });
     await audit(interaction, "System backup restore previewed", session, "Preview succeeded; waiting for apply or cancel.");
   } catch (error: unknown) {
     sessions.delete(session.id);
     const detail = error instanceof Error ? error.message : "The Console did not provide an error message.";
     scopedLogger(container.logger, "BACKUPS").warn(`System restore preview of ${session.name} failed.`, { status: error instanceof DuneConsoleApiError ? error.status : null });
-    await interaction.editReply({ ...createV2Response([card("Preview failed", `${detail}\n\nNothing was changed and no restore can be applied from this attempt.`, PANEL_COLORS.danger)]), allowedMentions: { parse: [] } });
+    await interaction.editReply({ ...createV2Response([card("Preview failed", `${detail}\n\nNothing was changed and no restore can be applied from this attempt.`, PANEL_COLORS.danger)], [], RESPONSE_BANNER), allowedMentions: { parse: [] } });
     await audit(interaction, "System backup restore preview failed", session, detail);
   }
 }
@@ -351,7 +353,7 @@ async function runApply(interaction: ModalSubmitInteraction, session: SystemRest
   const passphrase = session.passphrase;
   if (interaction.isFromMessage()) await interaction.deferUpdate();
   else await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-  await interaction.editReply({ ...createV2Response([card(`Restoring \`${session.name}\``, "The Console is applying the restore. This can take several minutes; do not start another restore or backup meanwhile.", PANEL_COLORS.warning)]), allowedMentions: { parse: [] } });
+  await interaction.editReply({ ...createV2Response([card(`Restoring \`${session.name}\``, "The Console is applying the restore. This can take several minutes; do not start another restore or backup meanwhile.", PANEL_COLORS.warning)], [], RESPONSE_BANNER), allowedMentions: { parse: [] } });
 
   try {
     // A destructive mutation: DuneConsoleClient never retries non-GET requests.
@@ -368,7 +370,7 @@ async function runApply(interaction: ModalSubmitInteraction, session: SystemRest
           `${formatBackupResponse(response)}\n\n**Next steps:** the game services are stopped. Check the report above, then start the server with \`/server start\`. The Console restarts itself to load the restored \`.env\`, so Console commands may fail for a minute, and if the restore changed the Console API key the bot needs the new one.`,
           PANEL_COLORS.success,
         ),
-      ]),
+      ], [], RESPONSE_BANNER),
       allowedMentions: { parse: [] },
     });
     await audit(interaction, "System backup restored", session, "Apply succeeded.");
@@ -393,7 +395,7 @@ async function runApply(interaction: ModalSubmitInteraction, session: SystemRest
         ),
       );
     }
-    await interaction.editReply({ ...createV2Response([panel]), allowedMentions: { parse: [] } });
+    await interaction.editReply({ ...createV2Response([panel], [], RESPONSE_BANNER), allowedMentions: { parse: [] } });
     await audit(interaction, "System backup restore failed", session, `${status ?? "network"}: ${detail}`);
   }
 }

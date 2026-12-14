@@ -1,4 +1,4 @@
-import { PANEL_COLORS } from "../../shared/discord/panelStyle";
+import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
 
 /**
  * Every product whose changelog the bot publishes. This registry is the one place that knows

@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@sapphire/framework", () => ({ container: { logger: { debug: vi.fn(), warn: vi.fn(), error: vi.fn() } } }));
 
-import { formatActivity, formatCollection, formatProfile, formatSpecs, formatVitals } from "../../../src/command-actions/players/directory/profile";
-import { translate } from "../../../src/shared/i18n/botPhrases";
+import { formatActivity, formatCollection, formatProfile, formatSpecs, formatVitals } from "../../../src/command-actions/players/directory/profile.js";
+import { translate } from "../../../src/shared/i18n/botPhrases.js";
 
 const player = { linked: true, pawnId: "11", controllerId: "99", characterName: "Paul", onlineStatus: "Online" };
 

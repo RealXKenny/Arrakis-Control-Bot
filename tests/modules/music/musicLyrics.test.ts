@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import type { Track } from "shoukaku";
-import { MusicLyrics, lyricPages } from "../../../src/modules/music/musicLyrics";
+import { MusicLyrics, lyricPages } from "../../../src/modules/music/musicLyrics.js";
 
 const song = { info: { title: "Example Artist - Example Song (Official Music Video)", author: "Example Artist - Topic", length: 180_000 } } as Track;
 afterEach(() => vi.unstubAllGlobals());

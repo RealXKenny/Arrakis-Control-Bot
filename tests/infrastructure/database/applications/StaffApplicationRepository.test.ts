@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { StaffApplicationRepository } from "../../../../src/infrastructure/database/applications/StaffApplicationRepository";
+import { StaffApplicationRepository } from "../../../../src/infrastructure/database/applications/StaffApplicationRepository.js";
 
 const query = vi.fn();
 const pool = { query };

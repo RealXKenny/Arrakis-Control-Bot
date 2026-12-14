@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { DiscordAPIError, type Client, type Message } from "discord.js";
-import { ChatChannelCleanup, isOldRelayLine, OLD_RELAY_CLEANUP } from "../../../src/modules/chat/ChatChannelCleanup";
+import { ChatChannelCleanup, isOldRelayLine, OLD_RELAY_CLEANUP } from "../../../src/modules/chat/ChatChannelCleanup.js";
 
 const botId = "345678901234567890";
 const DAY = 24 * 60 * 60_000;

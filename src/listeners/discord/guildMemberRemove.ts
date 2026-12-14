@@ -1,10 +1,10 @@
-import { withTranslateButton } from "../../shared/discord/translateButton";
+import { withTranslateButton } from "../../shared/discord/translateButton.js";
 import { Events, Listener } from "@sapphire/framework";
 import { GuildMember, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, type MessageCreateOptions } from "discord.js";
 
-import { createContainer, createV2Response } from "../../shared/discord/componentFactory";
-import { createMemberBanner } from "../../shared/discord/imageFactory";
-import { PANEL_COLORS } from "../../shared/discord/panelStyle";
+import { createContainer, createV2Response } from "../../shared/discord/componentFactory.js";
+import { createMemberBanner } from "../../shared/discord/imageFactory.js";
+import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
 
 class GuildMemberRemove extends Listener<typeof Events.GuildMemberRemove> {
   public constructor(context: Listener.LoaderContext) {

@@ -1,10 +1,10 @@
 import type { ChatInputCommandInteraction, GuildMember } from "discord.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { execute as executeKick } from "../../src/command-actions/moderation/members/kick";
-import { reloadPieces } from "../../src/command-actions/administration/operations/reload";
-import { canModerateMember } from "../../src/support/access/staffAccess";
-import { getStoreSnapshot } from "../helpers/storeSnapshot";
+import { execute as executeKick } from "../../src/command-actions/moderation/members/kick.js";
+import { reloadPieces } from "../../src/command-actions/administration/operations/reload.js";
+import { canModerateMember } from "../../src/support/access/staffAccess.js";
+import { getStoreSnapshot } from "../helpers/storeSnapshot.js";
 
 afterEach(() => {
   delete process.env.MODERATOR_ROLE_ID;
@@ -83,9 +83,9 @@ describe("Sapphire command store", () => {
     expect(slashCommands).not.toContain("translate-message");
     expect(commands).toContain("report-player");
     expect(slashCommands).not.toContain("report-player");
-    expect(slashCommands).toHaveLength(30);
-    expect(commands).toEqual(expect.arrayContaining(["server-usage", "help", "level", "achievements", "music", "voice", "market", "market-history", "leaderboard", "storm", "poker", "suggestions", "chat", "bot", "player", "backup", "server", "update", "moderation", "remind", "changelog", "roadmap", "advent", "dune", "giveaway", "factions", "base", "bank", "bounty", "roles"]));
-    expect(commands).toHaveLength(32);
+    expect(slashCommands).toHaveLength(31);
+    expect(commands).toEqual(expect.arrayContaining(["server-usage", "help", "level", "achievements", "music", "voice", "market", "market-history", "leaderboard", "storm", "poker", "suggestions", "chat", "bot", "player", "backup", "server", "update", "moderation", "remind", "changelog", "roadmap", "advent", "dune", "giveaway", "factions", "base", "bank", "bounty", "roles", "sticky"]));
+    expect(commands).toHaveLength(33);
     expect(commands.length).toBeLessThan(100);
   });
 

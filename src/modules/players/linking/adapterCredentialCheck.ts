@@ -1,5 +1,5 @@
-import type { DiscordAdapterClient } from "../../../infrastructure/http/discord-adapter/DiscordAdapterClient";
-import { credentialHint } from "../../../infrastructure/http/discord-adapter/DiscordAdapterClient";
+import type { DiscordAdapterClient } from "../../../infrastructure/http/discord-adapter/DiscordAdapterClient.js";
+import { credentialHint } from "../../../infrastructure/http/discord-adapter/DiscordAdapterClient.js";
 
 interface CredentialCheckLogger {
   info(message: string): void;

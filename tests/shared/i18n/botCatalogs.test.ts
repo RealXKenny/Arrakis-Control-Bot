@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { BOT_CATALOGS } from "../../../src/shared/i18n/catalogs";
-import { BOT_LANGUAGES } from "../../../src/shared/i18n/languages";
-import { BOT_PHRASE_ROWS } from "../../../src/shared/i18n/phrases/botPhraseRows";
-import { translate } from "../../../src/shared/i18n/botPhrases";
+import { BOT_CATALOGS } from "../../../src/shared/i18n/catalogs/index.js";
+import { BOT_LANGUAGES } from "../../../src/shared/i18n/languages.js";
+import { BOT_PHRASE_ROWS } from "../../../src/shared/i18n/phrases/botPhraseRows.js";
+import { translate } from "../../../src/shared/i18n/botPhrases.js";
 
 const placeholders = (text: string): Set<string> => new Set(text.match(/\{\d\}/g) ?? []);
 // Values glued to an English word (`backup{1}`, filled with "s" or "") may be dropped where a language has no such plural.

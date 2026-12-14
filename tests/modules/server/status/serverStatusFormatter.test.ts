@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatServerStatus } from "../../../../src/modules/server/status/serverStatusFormatter";
+import { formatServerStatus } from "../../../../src/modules/server/status/serverStatusFormatter.js";
 
 describe("formatServerStatus", () => {
   it("formats all Console status sources into safe Discord sections", () => {

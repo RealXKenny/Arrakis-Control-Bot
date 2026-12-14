@@ -1,7 +1,7 @@
 import { InteractionHandler, InteractionHandlerTypes, container } from "@sapphire/framework";
 import { MessageFlags, type ButtonInteraction } from "discord.js";
-import { buildStaffApplicationModal, buildStaffReviewModal } from "../../../modules/community/applications/staffApplicationForm";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
+import { buildStaffApplicationModal, buildStaffReviewModal } from "../../../modules/community/applications/staffApplicationForm.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
 
 const PREFIX = "staff-application:";
 

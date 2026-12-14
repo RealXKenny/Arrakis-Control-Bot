@@ -1,7 +1,7 @@
 import { ComponentType, MessageFlags, type ButtonInteraction } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
-import { handleTranslateRelease } from "../../../src/interaction-handlers/system/translation/translate-release-button";
+import { handleTranslateRelease } from "../../../src/interaction-handlers/system/translation/translate-release-button.js";
 
 function press(locale: string, customId: string, getTranslatedRelease = vi.fn()) {
   const interaction = {

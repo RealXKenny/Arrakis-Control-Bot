@@ -1,10 +1,10 @@
 import { InteractionHandler, InteractionHandlerTypes, container } from "@sapphire/framework";
 import { MessageFlags, type ButtonInteraction, type GuildMember } from "discord.js";
 
-import { buildVerdictModal, parseReportTicketId } from "../../../modules/tickets/reports/playerReports";
-import { PRE_ACKNOWLEDGEMENT_DEADLINE_MS, withDeadline } from "../../../shared/async/withDeadline";
-import { hasStaffRole } from "../../../support/access/staffAccess";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
+import { buildVerdictModal, parseReportTicketId } from "../../../modules/tickets/reports/playerReports.js";
+import { PRE_ACKNOWLEDGEMENT_DEADLINE_MS, withDeadline } from "../../../shared/async/withDeadline.js";
+import { hasStaffRole } from "../../../support/access/staffAccess.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
 
 const handler = {
   customIdPrefix: "player-report:verdict:",

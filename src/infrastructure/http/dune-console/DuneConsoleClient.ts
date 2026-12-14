@@ -1,12 +1,12 @@
 import { URL } from "node:url";
-import { readBoundedBody } from "../readBoundedBody";
-import { CircuitBreaker, CircuitOpenError, ConcurrencyLimiter, ConcurrencyLimitError, TtlCache, upstreamArea } from "../resilience";
-import { ConsoleOutageLog, retryAfterMs, retryDelayMs, routeLabel } from "./consoleOutageLog";
+import { readBoundedBody } from "../readBoundedBody.js";
+import { CircuitBreaker, CircuitOpenError, ConcurrencyLimiter, ConcurrencyLimitError, TtlCache, upstreamArea } from "../resilience.js";
+import { ConsoleOutageLog, retryAfterMs, retryDelayMs, routeLabel } from "./consoleOutageLog.js";
 
 // Generous for player directories, but bounded so one bad response cannot exhaust memory.
 const MAX_RESPONSE_BYTES = 20 * 1024 * 1024;
-import { createLogger } from "../../../client/logger";
-import { MAX_BLUEPRINT_BYTES, validateBlueprintUpload } from "../../../modules/players/blueprints/blueprintValidator";
+import { createLogger } from "../../../client/logger.js";
+import { MAX_BLUEPRINT_BYTES, validateBlueprintUpload } from "../../../modules/players/blueprints/blueprintValidator.js";
 
 const logger = createLogger("DUNE API");
 const RETRYABLE_STATUS_CODES = new Set([408, 425, 429, 500, 502, 503, 504]);

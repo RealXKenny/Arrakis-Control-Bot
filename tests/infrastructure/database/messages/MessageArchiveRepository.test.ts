@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { MessageArchiveRepository, type MessageArchiveInput } from "../../../../src/infrastructure/database/messages/MessageArchiveRepository";
+import { MessageArchiveRepository, type MessageArchiveInput } from "../../../../src/infrastructure/database/messages/MessageArchiveRepository.js";
 
 const query = vi.fn();
 const repository = new MessageArchiveRepository({ query } as never);

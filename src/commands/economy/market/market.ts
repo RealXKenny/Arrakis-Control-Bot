@@ -1,9 +1,9 @@
 import { Command } from "@sapphire/framework";
 import { SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
 
-import { renderMarketBrowser } from "../../../modules/market/marketBrowser";
-import { createMarketSession } from "../../../modules/market/marketSessions";
-import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
+import { renderMarketBrowser } from "../../../modules/market/marketBrowser.js";
+import { createMarketSession } from "../../../modules/market/marketSessions.js";
+import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
 
 const data = new SlashCommandBuilder()
   .setName("market")

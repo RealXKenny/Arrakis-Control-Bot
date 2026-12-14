@@ -1,10 +1,10 @@
-import { createPanelStorage } from "../../helpers/panelStorage";
+import { createPanelStorage } from "../../helpers/panelStorage.js";
 import { Collection, ComponentType, type Client, type ButtonInteraction, type ModalSubmitInteraction, type Interaction } from "discord.js";
 import { expect, it, vi } from "vitest";
-import { MusicPanelPublisher, musicPanel } from "../../../src/modules/music/musicPanel";
-import { handleMusicInteraction } from "../../../src/modules/music/musicInteractions";
-import { isKnownComponentInteraction } from "../../../src/support/interactions/componentCustomIds";
-import { MUSIC_BUTTON_ACTIONS } from "../../../src/modules/music/musicPanel";
+import { MusicPanelPublisher, musicPanel } from "../../../src/modules/music/musicPanel.js";
+import { handleMusicInteraction } from "../../../src/modules/music/musicInteractions.js";
+import { isKnownComponentInteraction } from "../../../src/support/interactions/componentCustomIds.js";
+import { MUSIC_BUTTON_ACTIONS } from "../../../src/modules/music/musicPanel.js";
 
 it("routes all panel controls and forms past the unavailable-component fallback", () => {
   for (const customId of [...MUSIC_BUTTON_ACTIONS.map((action) => `music:${action}`), "music:cancel", "music-confirm:clear", "music-confirm:stop", "music-edit:request", "music-edit:volume"]) {

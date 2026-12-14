@@ -1,6 +1,6 @@
 import { Events, Listener } from "@sapphire/framework";
 import type { Message, PartialMessage, ReadonlyCollection, Snowflake } from "discord.js";
-import { scopedLogger } from "../../client/logger";
+import { scopedLogger } from "../../client/logger.js";
 
 /** Bulk-deleted (purged) questions and answers are forgotten with them. */
 class ChatbotMessageBulkDelete extends Listener<typeof Events.MessageBulkDelete> {

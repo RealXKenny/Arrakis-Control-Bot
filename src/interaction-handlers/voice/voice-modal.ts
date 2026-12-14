@@ -1,7 +1,7 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import { MessageFlags, type ModalSubmitInteraction } from "discord.js";
-import { RateLimitedInteractionHandler } from "../../support/interactions/RateLimitedInteractionHandler";
-import { runVoiceInteraction } from "../../modules/voice/voiceInteractions";
+import { RateLimitedInteractionHandler } from "../../support/interactions/RateLimitedInteractionHandler.js";
+import { runVoiceInteraction } from "../../modules/voice/voiceInteractions.js";
 
 export class VoiceModal extends RateLimitedInteractionHandler<ModalSubmitInteraction> {
   public constructor(context: InteractionHandler.LoaderContext, options: InteractionHandler.Options) {

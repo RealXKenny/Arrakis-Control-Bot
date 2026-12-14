@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { buildReleaseNotesView, releaseVersionChoices } from "../../../src/modules/changelog/releaseNotesView";
-import { countComponents, countDisplayableText, DISCORD_LIMITS } from "../../../src/shared/discord/discordLimits";
+import { buildReleaseNotesView, releaseVersionChoices } from "../../../src/modules/changelog/releaseNotesView.js";
+import { countComponents, countDisplayableText, DISCORD_LIMITS } from "../../../src/shared/discord/discordLimits.js";
 
 const release = (project: string, version: string, items = ["A fix"], date: string | null = "2026-12-02") =>
   ({ project, id: `${project}:${version}`, version, title: `${project} ${version}`, date, sections: [{ title: "New Features", items }, { title: "Fixes", items: ["Fixed"] }] });

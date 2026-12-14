@@ -1,7 +1,7 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, MessageFlags, MessageFlagsBitField, type BitFieldResolvable, type MessageFlagsString } from "discord.js";
-import { translate } from "../i18n/botPhrases";
-import type { BotLanguage } from "../i18n/languages";
-import { DISCORD_LIMITS, countComponents, countDisplayableText } from "./discordLimits";
+import { translate } from "../i18n/botPhrases.js";
+import type { BotLanguage } from "../i18n/languages.js";
+import { DISCORD_LIMITS, countComponents, countDisplayableText } from "./discordLimits.js";
 
 const TRANSLATE_POST_ID = "translate-post";
 // The post itself is shared by everyone, so the button names itself in every language the bot speaks.

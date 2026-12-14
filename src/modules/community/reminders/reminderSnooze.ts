@@ -1,5 +1,5 @@
 import { MessageFlags, type ButtonInteraction } from "discord.js";
-import { ReminderLimitError, parseSnoozeId, reminderTextFrom } from "./ReminderService";
+import { ReminderLimitError, parseSnoozeId, reminderTextFrom } from "./ReminderService.js";
 
 /** Snooze a delivered reminder: sets it again for 10 minutes or 1 hour and removes the buttons from the old message. */
 async function handleReminderSnooze(interaction: ButtonInteraction): Promise<void> {

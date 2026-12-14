@@ -1,5 +1,5 @@
 import { ChannelType, SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
-import { runEventAttendance } from "../../../modules/community/events/eventAttendance";
+import { runEventAttendance } from "../../../modules/community/events/eventAttendance.js";
 
 const data = new SlashCommandBuilder().setName("event-attendance").setDescription("Mark the signed-up members in the event voice channel as attended.")
   .addChannelOption((option) => option.setName("channel").setDescription("Event voice channel (default: the one you are in).").addChannelTypes(ChannelType.GuildVoice, ChannelType.GuildStageVoice))

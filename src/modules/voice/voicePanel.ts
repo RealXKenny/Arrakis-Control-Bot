@@ -1,6 +1,6 @@
 import { ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, SeparatorSpacingSize } from "discord.js";
-import { createPanelBanner } from "../../shared/discord/imageFactory";
-import { PANEL_COLORS } from "../../shared/discord/panelStyle";
+import { createPanelBanner } from "../../shared/discord/imageFactory.js";
+import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
 
 export const VOICE_BUTTON_ACTIONS = ["rename", "limit", "lock", "unlock", "hide", "show", "permit", "reject", "kick", "delete", "info", "reset"] as const;
 type VoiceButtonAction = typeof VOICE_BUTTON_ACTIONS[number];

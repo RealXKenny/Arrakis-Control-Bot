@@ -1,19 +1,21 @@
 import dotenv from "dotenv";
-import { loadHoneypotConfig, type HoneypotConfig } from "./honeypot";
+import { loadHoneypotConfig, type HoneypotConfig } from "./honeypot.js";
 import path from "node:path";
-import { loadChatBridgeConfig, type ChatBridgeConfig } from "./chatBridge";
-import { loadVoiceSetup, type VoiceSetupConfig } from "./voiceRooms";
-import { loadMusicConfig, type MusicConfig } from "./music";
-import { loadLevelRoleConfig, type LevelRoleConfig } from "./leveling";
-import { loadStaffApplicationConfig, type StaffApplicationConfig } from "./staffApplications";
-import { loadSuggestionConfig, type SuggestionConfig } from "./suggestions";
-import { loadChatbotConfig, type ChatbotConfig } from "./chatbot";
-import { loadTicketAssistantConfig, type TicketAssistantConfig } from "./ticketAssistant";
-import { loadGameChatAiConfig, type GameChatAiConfig } from "./gameChatAi";
-import { loadGuidesConfig, type GuidesConfig } from "./guides";
-import { loadPatchNotesConfig, type PatchNotesConfig } from "./patchNotes";
-import { loadDonationPanelConfig, type DonationPanelConfig } from "./donations";
-import { DashboardChangelogClient } from "../http/dashboard/DashboardChangelogClient";
+import { loadChatBridgeConfig, type ChatBridgeConfig } from "./chatBridge.js";
+import { loadVoiceSetup, type VoiceSetupConfig } from "./voiceRooms.js";
+import { loadMusicConfig, type MusicConfig } from "./music.js";
+import { loadLevelRoleConfig, type LevelRoleConfig } from "./leveling.js";
+import { loadStaffApplicationConfig, type StaffApplicationConfig } from "./staffApplications.js";
+import { loadSuggestionConfig, type SuggestionConfig } from "./suggestions.js";
+import { loadChatbotConfig, type ChatbotConfig } from "./chatbot.js";
+import { loadTicketAssistantConfig, type TicketAssistantConfig } from "./ticketAssistant.js";
+import { loadGameChatAiConfig, type GameChatAiConfig } from "./gameChatAi.js";
+import { loadGuidesConfig, type GuidesConfig } from "./guides.js";
+import { loadPatchNotesConfig, type PatchNotesConfig } from "./patchNotes.js";
+import { loadServerSettingsPanelConfig, loadTradeRatesPanelConfig, type ServerSettingsPanelConfig, type TradeRatesPanelConfig } from "./communityPanels.js";
+import { loadDonationPanelConfig, loadDonationThanksConfig, type DonationPanelConfig, type DonationThanksConfig } from "./donations.js";
+import { loadLinkPreviewConfig, type LinkPreviewConfig } from "./linkPreviews.js";
+import { DashboardChangelogClient } from "../http/dashboard/DashboardChangelogClient.js";
 
 dotenv.config({
   path: path.resolve(process.cwd(), ".env"),
@@ -26,6 +28,8 @@ interface EnvironmentConfig {
   music?: MusicConfig;
   voiceSetup?: VoiceSetupConfig;
   voicePanelPublic: boolean;
+  /** Request Discord's privileged presence intent (`DISCORD_PRESENCE_INTENT`); it must be on in the Developer Portal. */
+  presenceIntent: boolean;
   chatBridge?: ChatBridgeConfig;
   levelingEnabled: boolean;
   levelRoles: Readonly<LevelRoleConfig>;
@@ -41,6 +45,14 @@ interface EnvironmentConfig {
   patchNotes?: PatchNotesConfig;
   /** The "Support the server" donation panel (DONATION_PANEL_CHANNEL_ID). */
   donationPanel?: DonationPanelConfig;
+  /** Server settings panel (rates, PvP rules, mods, how to connect); off without SERVER_SETTINGS_CHANNEL_ID. */
+  serverSettingsPanel?: ServerSettingsPanelConfig;
+  /** Live trade rates panel; off without TRADE_RATES_CHANNEL_ID. */
+  tradeRatesPanel?: TradeRatesPanelConfig;
+  /** Previews for links to this server's threads and messages. */
+  linkPreviews: LinkPreviewConfig;
+  /** Ko-fi thank-you posts (DONATION_ANNOUNCE_CHANNEL_ID, else the donation panel channel). */
+  donationThanks?: DonationThanksConfig;
   /** Read-only token for the suggestion autopilot. Never logged. */
   suggestionsGitHubToken?: string;
   discordToken: string;
@@ -230,9 +242,11 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
 
   return Object.freeze({
     honeypot: loadHoneypotConfig(process.env),
+    linkPreviews: loadLinkPreviewConfig(process.env),
     music: loadMusicConfig(process.env),
     voiceSetup: loadVoiceSetup(process.env),
     voicePanelPublic: parseBoolean(process.env.VOICE_PANEL_PUBLIC, true, "VOICE_PANEL_PUBLIC"),
+    presenceIntent: parseBoolean(process.env.DISCORD_PRESENCE_INTENT, false, "DISCORD_PRESENCE_INTENT"),
     chatBridge: loadChatBridgeConfig(process.env),
     levelingEnabled,
     levelRoles: loadLevelRoleConfig(process.env),
@@ -244,6 +258,9 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
     guides: loadGuidesConfig(process.env),
     patchNotes: loadPatchNotesConfig(process.env),
     donationPanel: loadDonationPanelConfig(process.env),
+    serverSettingsPanel: loadServerSettingsPanelConfig(process.env),
+    tradeRatesPanel: loadTradeRatesPanelConfig(process.env),
+    donationThanks: loadDonationThanksConfig(process.env),
     suggestionsGitHubToken: process.env.SUGGESTIONS_GITHUB_TOKEN?.trim() || undefined,
     discordToken,
     clientId: process.env.CLIENT_ID,

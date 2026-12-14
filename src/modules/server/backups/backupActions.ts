@@ -1,10 +1,12 @@
 import { container } from "@sapphire/framework";
 import { ContainerBuilder, MessageFlags, SeparatorSpacingSize, type Attachment, type ChatInputCommandInteraction } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import { createV2Response } from "../../../shared/discord/componentFactory";
-import { DISCORD_LIMITS, truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { scopedLogger } from "../../../client/logger.js";
+import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
+import { DISCORD_LIMITS, truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+
+const RESPONSE_BANNER: ResponseBanner = { artwork: "backups", title: "Server backups", subtitle: "Backup action", detail: "Dune Console backups" };
 
 const BACKUP_ACTIONS = {
   "create-backup": { method: "POST", route: "/api/backups/create", description: "Create a new server backup.", complete: "Backup creation requested" },
@@ -40,7 +42,7 @@ async function executeBackupAction(interaction: ChatInputCommandInteraction, act
 
   try {
     const response = await container.client.duneApi.call(action.method, action.route, { body: options.body, routeParams: options.routeParams });
-    await interaction.editReply({ ...createV2Response([createBackupActionCard(`✅ ${action.complete}`, formatBackupResponse(response), true)]), allowedMentions: { parse: [] } });
+    await interaction.editReply({ ...createV2Response([createBackupActionCard(`✅ ${action.complete}`, formatBackupResponse(response), true)], [], RESPONSE_BANNER), allowedMentions: { parse: [] } });
   } catch (error: unknown) {
     await replyBackupError(interaction, actionName, error);
   }
@@ -94,7 +96,7 @@ async function readBoundedAttachment(response: Response, maximumBytes: number): 
 async function replyBackupError(interaction: ChatInputCommandInteraction, actionName: string, error: unknown): Promise<void> {
   const detail = error instanceof Error ? error.message : "The Console did not provide an error message.";
   scopedLogger(container.logger, "BACKUPS").error(`Unable to run /${actionName}.`, error);
-  await interaction.editReply({ ...createV2Response([createBackupActionCard(`❌ ${actionName} failed`, detail, false)]), allowedMentions: { parse: [] } });
+  await interaction.editReply({ ...createV2Response([createBackupActionCard(`❌ ${actionName} failed`, detail, false)], [], RESPONSE_BANNER), allowedMentions: { parse: [] } });
 }
 
 export { BACKUP_ACTIONS, executeBackupAction, formatBackupResponse, importExternalBackup, replyBackupError };

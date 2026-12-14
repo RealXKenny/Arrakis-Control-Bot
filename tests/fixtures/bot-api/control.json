@@ -1,0 +1,84 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/control",
+  "examples": {
+    "ok": {
+      "request": {
+        "version": "2.0.31",
+        "appliedRevision": 3,
+        "modules": [
+          { "id": "chatbot", "configured": true, "running": false },
+          { "id": "ticket-assistant", "configured": false, "running": false },
+          { "id": "leveling", "configured": true, "running": true },
+          { "id": "suggestions", "configured": true, "running": true },
+          { "id": "music-requests", "configured": true, "running": true },
+          { "id": "honeypot", "configured": false, "running": false }
+        ],
+        "takesActions": true,
+        "results": [
+          { "id": "5d0c8c3e-6a9b-4c1f-9a51-2f4f0f7b9e01", "ok": true, "message": "Updated the music panel." }
+        ],
+        "settings": { "appliedRevision": 1, "savedRevision": 2 }
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "revision": 4,
+        "updatedAt": "2026-12-08T19:58:00.000Z",
+        "paused": ["chatbot", "leveling"],
+        "settings": {
+          "revision": 2,
+          "values": { "WELCOME_CHANNEL_ID": "300000000000000001", "VERIFIED_ROLE_ID": "400000000000000001" }
+        },
+        "actions": [
+          {
+            "id": "8a1e2f40-3c5d-4e6f-8a7b-9c0d1e2f3a4b",
+            "type": "announce",
+            "params": {
+              "channelId": "300000000000000001",
+              "title": "Deep Desert wipe",
+              "body": "The Deep Desert resets Tuesday after the 4 AM reboot.",
+              "roleId": "400000000000000001"
+            }
+          },
+          {
+            "id": "9b2f3a51-4d6e-4f70-9b8c-0d1e2f3a4b5c",
+            "type": "refresh-panel",
+            "params": { "label": "music panel" }
+          }
+        ]
+      }
+    },
+    "nothing-paused": {
+      "request": {
+        "version": "2.0.31",
+        "appliedRevision": 0,
+        "modules": [{ "id": "chatbot", "configured": true, "running": true }]
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "revision": 0,
+        "updatedAt": null,
+        "paused": [],
+        "settings": { "revision": 0, "values": {} },
+        "actions": []
+      }
+    },
+    "unavailable": {
+      "request": {
+        "version": "2.0.31",
+        "appliedRevision": 4,
+        "modules": []
+      },
+      "status": 503,
+      "response": {
+        "ok": false,
+        "error": "Bot control storage is unavailable.",
+        "code": "CONTROL_UNAVAILABLE"
+      }
+    }
+  }
+}

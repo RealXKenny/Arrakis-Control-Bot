@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { timelineFromWipe } from "../../../../src/modules/world/storms/stormTimeline";
-import { readStormCountdownChannelId, shortDuration, stormCountdownName } from "../../../../src/modules/world/storms/stormCountdown";
+import { timelineFromWipe } from "../../../../src/modules/world/storms/stormTimeline.js";
+import { readStormCountdownChannelId, shortDuration, stormCountdownName } from "../../../../src/modules/world/storms/stormCountdown.js";
 
 const HOUR = 3_600_000;
 

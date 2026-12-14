@@ -1,22 +1,22 @@
 import type { Client, Guild } from "discord.js";
 
-import { ensureBotControlPanel } from "./botControlPanel";
-import { ensureHoneypotPanel } from "../../moderation/honeypot/honeypotPanel";
-import { ensureFaqPanel } from "../../community/faq/faqPanel";
-import { ensureDonationPanel } from "../../community/donations/donationPanel";
-import { ensureRolePanel } from "../../community/roles/rolePanel";
-import { ensureRulesPanel } from "../../community/rules/rulesPanel";
-import { ensureVerificationPanel } from "../../community/verification/verificationPanel";
-import { ensureBlueprintUploadPanel } from "../../players/blueprints/blueprintUploadPanel";
-import { ensureBaseImportPanel } from "../../players/bases/baseImportPanel";
-import { ensurePlayerLinkPanel } from "../../players/linking/playerLinkPanel";
-import { refreshServerInfo } from "../../server/information/serverInfoRefresh";
-import { ensureTicketPanel } from "../../tickets/ticketPanel";
-import { ensureStaffApplicationPanel } from "../../community/applications/staffApplicationPanel";
-import { refreshReleaseAnnouncements } from "../../changelog/changelogAnnouncements";
-import { readStormChannelId, refreshStormAnnouncement } from "../../world/storms/stormAnnouncement";
-import { readLeaderboardPanelConfig, refreshLeaderboardPanels } from "../../players/leaderboard/leaderboardPanel";
-import { hasPlayerListPanel, refreshPlayerListPanel } from "../../players/activity/playerListPanel";
+import { ensureBotControlPanel } from "./botControlPanel.js";
+import { ensureHoneypotPanel } from "../../moderation/honeypot/honeypotPanel.js";
+import { ensureFaqPanel } from "../../community/faq/faqPanel.js";
+import { ensureDonationPanel } from "../../community/donations/donationPanel.js";
+import { ensureRolePanel } from "../../community/roles/rolePanel.js";
+import { ensureRulesPanel } from "../../community/rules/rulesPanel.js";
+import { ensureBlueprintUploadPanel } from "../../players/blueprints/blueprintUploadPanel.js";
+import { ensureBaseImportPanel } from "../../players/bases/baseImportPanel.js";
+import { ensurePlayerLinkPanel } from "../../players/linking/playerLinkPanel.js";
+import { refreshServerInfo, refreshServerSettings } from "../../server/information/serverInfoRefresh.js";
+import { refreshTradeRatesPanel } from "../../market/tradeRatesPanel.js";
+import { ensureTicketPanel } from "../../tickets/ticketPanel.js";
+import { ensureStaffApplicationPanel } from "../../community/applications/staffApplicationPanel.js";
+import { refreshReleaseAnnouncements } from "../../changelog/changelogAnnouncements.js";
+import { readStormChannelId, refreshStormAnnouncement } from "../../world/storms/stormAnnouncement.js";
+import { readLeaderboardPanelConfig, refreshLeaderboardPanels } from "../../players/leaderboard/leaderboardPanel.js";
+import { hasPlayerListPanel, refreshPlayerListPanel } from "../../players/activity/playerListPanel.js";
 
 interface PersistentPanelTask {
   label: string;
@@ -39,11 +39,12 @@ function persistentPanelTasks(client: Client, guild?: Guild): PersistentPanelTas
 
   configured(client.discordBotControlChannelId, "bot control panel", () => ensureBotControlPanel(client, client.discordBotControlChannelId, { panelLabels: persistentPanelLabels(client) }));
   configured(client.discordRolePanelChannelId, "role panel", () => ensureRolePanel(client, client.discordRolePanelChannelId));
-  configured(client.discordVerifyChannelId, "verification panel", () => ensureVerificationPanel(client, client.discordVerifyChannelId));
   configured(client.discordRulesChannelId, "rules panel", () => ensureRulesPanel(client, client.discordRulesChannelId));
   // Reads the server's live settings from the dashboard when it is set up; the change notice follows the panel.
   configured(client.discordServerInfoChannelId, "server information panel", () => refreshServerInfo(client, client.discordServerInfoChannelId));
-  configured(client.discordFaqPanelChannelId, "FAQ panel", () => ensureFaqPanel(client, client.discordFaqPanelChannelId));
+  configured(client.serverSettingsPanel?.channelId, "server settings panel", () => refreshServerSettings(client));
+  configured(client.tradeRatesPanel?.channelId, "trade rates panel", () => refreshTradeRatesPanel(client));
+  configured(client.discordFaqPanelChannelId, "FAQ panel", () => ensureFaqPanel(client, client.discordFaqPanelChannelId, { serverSettingsChannelId: client.serverSettingsPanel?.channelId, tradeRatesChannelId: client.tradeRatesPanel?.channelId }));
   configured(client.donationPanel?.channelId, "donation panel", () => ensureDonationPanel(client, client.donationPanel));
   configured(client.discordTicketPanelChannelId, "ticket panel", () => ensureTicketPanel(client, client.discordTicketPanelChannelId));
   configured(client.discordAnnouncementChannelId, "release announcement cards", () => refreshReleaseAnnouncements(client, client.discordAnnouncementChannelId));

@@ -1,4 +1,4 @@
-import { catalogItemName } from "../players/administration/gameCatalogs";
+import { catalogItemName } from "../players/administration/gameCatalogs.js";
 import { escapeMarkdown } from "discord.js";
 
 interface MarketItemRow {

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { DashboardBasesClient, parseMemberBases, type MemberBase } from "../../../../src/infrastructure/http/dashboard/DashboardBasesClient";
-import { baseCardBody, baseNeedsCare } from "../../../../src/modules/players/bases/baseCard";
-import { translate } from "../../../../src/shared/i18n/botPhrases";
+import { DashboardBasesClient, parseMemberBases, type MemberBase } from "../../../../src/infrastructure/http/dashboard/DashboardBasesClient.js";
+import { baseCardBody, baseNeedsCare } from "../../../../src/modules/players/bases/baseCard.js";
+import { translate } from "../../../../src/shared/i18n/botPhrases.js";
 
 const origin = "https://dash.example";
 const NOW = Date.parse("2026-12-08T12:00:00Z");

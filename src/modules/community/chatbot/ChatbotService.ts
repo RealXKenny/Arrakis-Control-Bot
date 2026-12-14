@@ -1,28 +1,28 @@
 import { ChannelType, PermissionFlagsBits, type APIInteractionGuildMember, type Client, type GuildMember, type Message, type PermissionsBitField } from "discord.js";
-import type { ChatbotConfig } from "../../../infrastructure/config/chatbot";
-import { getBotVersion } from "../../../infrastructure/config/version";
-import type { ChatbotStorage, LearnedAnswer, TaughtAnswer } from "../../../infrastructure/database/chatbot/ChatbotRepository";
-import { getConfiguredStaffRoleIds } from "../../../support/access/staffAccess";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { CHANGELOG_PROJECTS } from "../../changelog/changelogProjects";
-import { buildFaqPanel } from "../faq/faqPanel";
-import { HELP_CATEGORIES } from "../../help/helpCatalog";
-import { levelForXp, xpForLevel } from "../leveling/levelProgress";
-import { searchCatalog } from "../../players/administration/gameCatalogs";
-import { formatSolari, getSolariSnapshot } from "../../players/leaderboard/solariLeaderboard";
-import { loadStormTimeline } from "../../world/storms/stormAnnouncement";
-import { ChatBrain, type ChatMemory, type ChatSkills } from "./ChatBrain";
-import { parseReminderRequest } from "../reminders/reminderTime";
-import { ReminderLimitError } from "../reminders/ReminderService";
-import { ChatKnowledge, commandEntries, faqEntries, learnedEntry, taughtEntry, type KnowledgeEntry } from "./chatbotKnowledge";
-import { duneAwakeningEntries } from "./duneAwakeningKnowledge";
-import { gameWikiEntries } from "./gameWikiSnapshot";
-import { isQuestion, learnableAnswer, learnableQuestion } from "./chatbotLearning";
-import type { WebLookupClient } from "../../../infrastructure/http/web/WebLookupClient";
-import type { WebDataClient } from "../../../infrastructure/http/web/WebDataClient";
-import type { LocalLanguageModel } from "../../../infrastructure/ai/LocalLanguageModel";
-import type { TicketAdvisor } from "../../tickets/assistant/ticketAssistantBrain";
-import { adjustRapport, feel, initialMood, moodLabel, settle, type FeelingEvent, type MoodState } from "./chatbotMood";
+import type { ChatbotConfig } from "../../../infrastructure/config/chatbot.js";
+import { getBotVersion } from "../../../infrastructure/config/version.js";
+import type { ChatbotStorage, LearnedAnswer, TaughtAnswer } from "../../../infrastructure/database/chatbot/ChatbotRepository.js";
+import { getConfiguredStaffRoleIds } from "../../../support/access/staffAccess.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { CHANGELOG_PROJECTS } from "../../changelog/changelogProjects.js";
+import { buildFaqPanel } from "../faq/faqPanel.js";
+import { HELP_CATEGORIES } from "../../help/helpCatalog.js";
+import { levelForXp, xpForLevel } from "../leveling/levelProgress.js";
+import { searchCatalog } from "../../players/administration/gameCatalogs.js";
+import { formatSolari, getSolariSnapshot } from "../../players/leaderboard/solariLeaderboard.js";
+import { loadStormTimeline } from "../../world/storms/stormAnnouncement.js";
+import { ChatBrain, type ChatMemory, type ChatSkills } from "./ChatBrain.js";
+import { parseReminderRequest } from "../reminders/reminderTime.js";
+import { ReminderLimitError } from "../reminders/ReminderService.js";
+import { ChatKnowledge, commandEntries, faqEntries, learnedEntry, taughtEntry, type KnowledgeEntry } from "./chatbotKnowledge.js";
+import { duneAwakeningEntries } from "./duneAwakeningKnowledge.js";
+import { gameWikiEntries } from "./gameWikiSnapshot.js";
+import { isQuestion, learnableAnswer, learnableQuestion } from "./chatbotLearning.js";
+import type { WebLookupClient } from "../../../infrastructure/http/web/WebLookupClient.js";
+import type { WebDataClient } from "../../../infrastructure/http/web/WebDataClient.js";
+import type { LocalLanguageModel } from "../../../infrastructure/ai/LocalLanguageModel.js";
+import type { TicketAdvisor } from "../../tickets/assistant/ticketAssistantBrain.js";
+import { adjustRapport, feel, initialMood, moodLabel, settle, type FeelingEvent, type MoodState } from "./chatbotMood.js";
 
 /**
  * Connects the homemade chatbot to Discord. It answers when a member mentions the bot, replies
@@ -103,7 +103,7 @@ class ChatbotService {
 
   /** FAQ and command entries, built on first use so every command piece is loaded by then. */
   private get base(): readonly KnowledgeEntry[] {
-    this.baseEntries ??= Object.freeze([...faqEntries(buildFaqPanel()), ...duneAwakeningEntries(), ...gameWikiEntries(), ...commandEntries(helpCommands(this.client))]);
+    this.baseEntries ??= Object.freeze([...faqEntries(buildFaqPanel({ serverSettingsChannelId: this.client.serverSettingsPanel?.channelId, tradeRatesChannelId: this.client.tradeRatesPanel?.channelId })), ...duneAwakeningEntries(), ...gameWikiEntries(), ...commandEntries(helpCommands(this.client))]);
     return this.baseEntries;
   }
 

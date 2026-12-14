@@ -1,7 +1,7 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, ContainerBuilder, EmbedBuilder, MessageFlags } from "discord.js";
 import { describe, expect, it } from "vitest";
 
-import { TRANSLATE_POST_ID, postText, translatedPost, withTranslateButton } from "../../../src/shared/discord/translateButton";
+import { TRANSLATE_POST_ID, postText, translatedPost, withTranslateButton } from "../../../src/shared/discord/translateButton.js";
 
 const buttonIds = (components: readonly unknown[] | undefined): string[] =>
   JSON.stringify((components ?? []).map((component) => (component as { toJSON?: () => unknown }).toJSON?.() ?? component)).match(/"custom_id":"[^"]+"/g) ?? [];

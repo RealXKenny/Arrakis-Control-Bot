@@ -1,5 +1,5 @@
-import { translate } from "../../shared/i18n/botPhrases";
-import { DISCORD_LOCALES } from "../../shared/i18n/languages";
+import { translate } from "../../shared/i18n/botPhrases.js";
+import { DISCORD_LOCALES } from "../../shared/i18n/languages.js";
 
 const DESCRIPTION_LIMIT = 100;
 

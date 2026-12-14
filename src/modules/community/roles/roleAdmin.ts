@@ -1,8 +1,8 @@
 import { escapeMarkdown, type Guild, type GuildMember, type Role } from "discord.js";
 
-import { DISCORD_LIMITS, truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { getConfiguredStaffRoleIds } from "../../../support/access/staffAccess";
-import { MAX_GROUPS, MAX_ROLES_PER_GROUP, MAX_TOTAL_ROLES, categoryKey, hasElevatedPermissions, type ResolvedCatalog, type UnavailableReason } from "./roleCatalog";
+import { DISCORD_LIMITS, truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { getConfiguredStaffRoleIds } from "../../../support/access/staffAccess.js";
+import { MAX_GROUPS, MAX_ROLES_PER_GROUP, MAX_TOTAL_ROLES, categoryKey, hasElevatedPermissions, type ResolvedCatalog, type UnavailableReason } from "./roleCatalog.js";
 
 const MAX_DESCRIPTION_LENGTH = 100;
 const UNICODE_EMOJI = /^(?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:\u{FE0F}|\u{200D}|\u{20E3}|\p{Emoji_Modifier}|\p{Extended_Pictographic}|\p{Regional_Indicator})*$|^[0-9#*]\u{FE0F}?\u{20E3}$/u;

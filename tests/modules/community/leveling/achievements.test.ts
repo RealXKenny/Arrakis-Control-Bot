@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ACHIEVEMENTS, eligibleAchievements, highestAchievementPerKind } from "../../../../src/modules/community/leveling/achievements";
+import { ACHIEVEMENTS, eligibleAchievements, highestAchievementPerKind } from "../../../../src/modules/community/leveling/achievements.js";
 
 describe("community level achievements", () => {
   it("unlocks message, voice, and level milestones from durable profile totals", () => {

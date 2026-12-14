@@ -1,12 +1,12 @@
-import { channelLabel } from "../../shared/discord/logLabels";
-import { publishPersistentPanel } from "../panels/persistentPanel";
+import { channelLabel } from "../../shared/discord/logLabels.js";
+import { publishPersistentPanel } from "../panels/persistentPanel.js";
 import { ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, SeparatorSpacingSize, StringSelectMenuBuilder, type Client } from "discord.js";
 
-import { createLogger } from "../../client/logger";
-import { createTicketSupportBanner } from "../../shared/discord/imageFactory";
-import { containsText } from "../../shared/discord/containsText";
-import { TICKET_CATEGORIES } from "./ticketCategories";
-import { PANEL_COLORS } from "../../shared/discord/panelStyle";
+import { createLogger } from "../../client/logger.js";
+import { createTicketSupportBanner } from "../../shared/discord/imageFactory.js";
+import { containsText } from "../../shared/discord/containsText.js";
+import { TICKET_CATEGORIES } from "./ticketCategories.js";
+import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
 
 const logger = createLogger("TICKET PANEL");
 const PANEL_MARKER = "## Open a private support ticket";

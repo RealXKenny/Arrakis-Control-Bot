@@ -17,6 +17,8 @@ const PANELS = {
   roles: [270, 320, "dots"], rules: [225, 255, "grid"], "server-info": [210, 240, "grid"], "server-status": [160, 205, "bars"],
   "staff-application": [240, 285, "links"], storm: [195, 275, "waves"], temporary: [230, 260, "rings"], tickets: [220, 270, "links"],
   verification: [150, 200, "rings"], voice: [265, 315, "waves"], vps: [200, 240, "stack"], welcome: [215, 285, "dots"],
+  achievements: [35, 280, "rings"], advent: [150, 355, "dots"], giveaway: [320, 280, "coins"], help: [195, 240, "dots"],
+  moderation: [355, 255, "grid"], roadmap: [180, 250, "links"], support: [335, 20, "coins"], updates: [170, 220, "stack"],
 };
 const CARDS = {
   "achievement-level-banner": [255, 305, "rings", 1200, 400], "achievement-message-banner": [215, 255, "dots", 1200, 400],
@@ -91,6 +93,16 @@ function render(name, [hueA, hueB, motif, width = 1200, height = 400]) {
       c.fillStyle = hsl(hueB, 80, 65, 0.07 + i * 0.04);
       c.strokeStyle = hsl(hueB, 85, 78, 0.28);
       c.beginPath(); c.roundRect(width * 0.62 + i * 26 * u, height * 0.18 + i * 40 * u, 320 * u, 96 * u, 18 * u); c.fill(); c.stroke();
+    }
+  } else if (motif === "coins") {
+    for (let i = 0; i < 9; i++) {
+      const x = rightX + 60 * u + random() * (width - rightX - 120 * u);
+      const y = 50 * u + random() * (height - 100 * u);
+      const r = (18 + random() * 30) * u;
+      c.fillStyle = hsl(hueB, 85, 70, 0.08 + random() * 0.12);
+      c.strokeStyle = hsl(hueB, 90, 80, 0.3);
+      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.beginPath(); c.arc(x, y, r * 0.62, 0, Math.PI * 2); c.stroke();
     }
   } else if (motif === "links") {
     const nodes = Array.from({ length: 9 }, () => [rightX + random() * (width - rightX - 30 * u), 30 * u + random() * (height - 60 * u)]);

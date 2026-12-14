@@ -1,5 +1,5 @@
-import type { ChangelogSnapshot } from "../../infrastructure/http/dashboard/DashboardChangelogClient";
-import { CHANGELOG_PROJECTS, findChangelogProject, type ChangelogProject } from "./changelogProjects";
+import type { ChangelogSnapshot } from "../../infrastructure/http/dashboard/DashboardChangelogClient.js";
+import { CHANGELOG_PROJECTS, findChangelogProject, type ChangelogProject } from "./changelogProjects.js";
 
 /** What the changelog module needs from the dashboard API client. */
 interface ChangelogSource {

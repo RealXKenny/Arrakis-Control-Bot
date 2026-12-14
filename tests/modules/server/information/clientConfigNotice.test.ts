@@ -1,9 +1,9 @@
-import { createPanelStorage } from "../../../helpers/panelStorage";
+import { createPanelStorage } from "../../../helpers/panelStorage.js";
 import { Collection, type Client, type MessageCreateOptions } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
-import { BASELINE_CONFIG, announceClientConfigChange, currentEntries, describeChanges, parseIni } from "../../../../src/modules/server/information/clientConfigNotice";
-import { DISCORD_LIMITS, countDisplayableText } from "../../../../src/shared/discord/discordLimits";
+import { BASELINE_CONFIG, announceClientConfigChange, changesBlock, currentEntries, describeChanges, parseIni } from "../../../../src/modules/server/information/clientConfigNotice.js";
+import { DISCORD_LIMITS, countDisplayableText } from "../../../../src/shared/discord/discordLimits.js";
 
 function setup() {
   let next = 0;
@@ -32,13 +32,31 @@ describe("client settings update notice", () => {
     expect(entries["Game.ini › BuildingSettings › m_MaxNumLandclaimSegments"]).toBe("9");
   });
 
-  it("lists added, changed and removed settings", () => {
+  it("lists added, changed and removed settings as diff lines grouped by section", () => {
     const lines = describeChanges({ "Game.ini › A › x": "1", "Game.ini › A › gone": "2" }, { "Game.ini › A › x": "3", "Engine.ini › B › y": "4" });
     expect(lines).toEqual([
-      "✏️ `Game.ini › A › x`: `1` → `3`",
-      "➕ `Engine.ini › B › y` = `4`",
-      "➖ `Game.ini › A › gone` (remove it)",
+      "@@ Game.ini › A @@",
+      "- x=1",
+      "+ x=3",
+      "- gone=2",
+      "@@ Engine.ini › B @@",
+      "+ y=4",
     ]);
+  });
+
+  it("wraps the changes in a diff code block that a value can never close early", () => {
+    const lines = describeChanges({}, { "Game.ini › A › x": "```oops" });
+    expect(lines).toEqual(["@@ Game.ini › A @@", "+ x='''oops"]);
+    const block = changesBlock(lines);
+    expect(block).toContain("```diff\n@@ Game.ini › A @@\n+ x='''oops\n```");
+    expect(block.match(/```/g)).toHaveLength(2);
+  });
+
+  it("caps a long list of changes", () => {
+    const after = Object.fromEntries(Array.from({ length: 40 }, (_, index) => [`Game.ini › A › k${index}`, String(index)]));
+    const lines = describeChanges({}, after);
+    expect(lines).toHaveLength(31);
+    expect(lines.at(-1)).toBe("# …and 11 more lines; see the server information above.");
   });
 
   it("announces the change once, then only again after another change, keeping one notice", async () => {
@@ -65,7 +83,8 @@ describe("client settings update notice", () => {
     });
     await announceClientConfigChange(client, "server-info");
     expect(sent).toHaveLength(2);
-    expect(JSON.stringify(sent[1]!.components)).toContain("`50` → `100`");
+    expect(JSON.stringify(sent[1]!.components)).toContain("@@ Engine.ini › ConsoleVariables @@\\n- Vehicle.MaxVehiclesPerPlayer=50\\n+ Vehicle.MaxVehiclesPerPlayer=100");
+    expect(JSON.stringify(sent[1]!.components)).toContain("diff");
     expect(deleted).toEqual(["notice-1"]);
   });
 

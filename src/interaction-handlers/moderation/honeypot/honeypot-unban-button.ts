@@ -1,8 +1,8 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import type { ButtonInteraction } from "discord.js";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
-import { UNBAN_PREFIX } from "../../../modules/moderation/honeypot/honeypotCopy";
-import { handleHoneypotUnban } from "../../../modules/moderation/honeypot/honeypotUnban";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
+import { UNBAN_PREFIX } from "../../../modules/moderation/honeypot/honeypotCopy.js";
+import { handleHoneypotUnban } from "../../../modules/moderation/honeypot/honeypotUnban.js";
 
 export class HoneypotUnbanButton extends RateLimitedInteractionHandler<ButtonInteraction> {
   public constructor(context: InteractionHandler.LoaderContext, options: InteractionHandler.Options) {

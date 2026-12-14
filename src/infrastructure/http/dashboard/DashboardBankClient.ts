@@ -1,4 +1,4 @@
-import { readBoundedBody } from "../readBoundedBody";
+import { readBoundedBody } from "../readBoundedBody.js";
 
 /**
  * The member's player bank on the dashboard (`POST /api/v1/bot/bank`, Bearer `DASHBOARD_API_TOKEN`) for `/bank`. The

@@ -9,14 +9,15 @@ import {
   type StringSelectMenuInteraction,
 } from "discord.js";
 
-import { reloadPieces } from "../../../command-actions/administration/operations/reload";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { BACKUP_ACTIONS, formatBackupResponse } from "../../server/backups/backupActions";
-import { getResponseMessage, SERVER_ACTIONS, type ServerActionName } from "../../server/operations/serverActions";
-import { formatServices } from "../../server/status/serverStatusFormatter";
-import { buildBotControlPanel } from "./botControlPanel";
-import { collectControlPanelStats, formatDiagnostics, formatUptime, readBackupSummary, readCommunityStats, readHealthCheck, readServerSummary } from "./botControlStats";
-import { persistentPanelLabels, refreshPersistentPanel, refreshPersistentPanels, type PanelRefreshResult } from "./panelRefresh";
+import { reloadPieces } from "../../../command-actions/administration/operations/reload.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { findDuplicateThreads, formatDuplicateReport, formatRemoval, removeDuplicateThreads } from "../threads/duplicateThreads.js";
+import { BACKUP_ACTIONS, formatBackupResponse } from "../../server/backups/backupActions.js";
+import { getResponseMessage, SERVER_ACTIONS, type ServerActionName } from "../../server/operations/serverActions.js";
+import { formatServices } from "../../server/status/serverStatusFormatter.js";
+import { buildBotControlPanel } from "./botControlPanel.js";
+import { collectControlPanelStats, formatDiagnostics, formatUptime, readBackupSummary, readCommunityStats, readHealthCheck, readServerSummary } from "./botControlStats.js";
+import { persistentPanelLabels, refreshPersistentPanel, refreshPersistentPanels, type PanelRefreshResult } from "./panelRefresh.js";
 
 function canControlBot(interaction: ButtonInteraction | StringSelectMenuInteraction): boolean {
   if (!interaction.guild || interaction.user.id === interaction.guild.ownerId) return Boolean(interaction.guild);
@@ -97,6 +98,11 @@ async function handleBotControl(interaction: ButtonInteraction): Promise<void> {
     return;
   }
 
+  if (action === "duplicate-threads" || action === "confirm:duplicate-threads") {
+    await handleDuplicateThreads(interaction, action === "confirm:duplicate-threads");
+    return;
+  }
+
   if (action === "stats") {
     // The button sits on the panel itself, so the press edits the panel in place.
     await interaction.deferUpdate();
@@ -152,6 +158,32 @@ async function runReadAction(interaction: ButtonInteraction, action: string): Pr
     default:
       return "That control action is no longer available. Refresh the control panel and try again.";
   }
+}
+
+/**
+ * Duplicate thread cleanup: the first press only lists what would go; the confirm button scans again and deletes
+ * the copies only the bot wrote in. The original, and any thread a feature saved as its own, always stays.
+ */
+async function handleDuplicateThreads(interaction: ButtonInteraction, confirmed: boolean): Promise<void> {
+  const guild = interaction.guild!;
+  const botId = interaction.client.user.id;
+  if (confirmed) await interaction.update({ content: "Looking for duplicate threads again and removing them…", components: [], allowedMentions: NO_MENTIONS });
+  else await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+  let outcome: string;
+  let removable = 0;
+  try {
+    const report = await findDuplicateThreads(guild, botId, interaction.client.threadRecords);
+    removable = report.removable.length;
+    outcome = confirmed ? formatRemoval(await removeDuplicateThreads(report, botId)) : formatDuplicateReport(report);
+  } catch (error: unknown) {
+    outcome = `Could not check the threads, so nothing was removed: ${error instanceof Error ? error.message : String(error)}`;
+  }
+  const components = !confirmed && removable ? [new ActionRowBuilder<ButtonBuilder>().addComponents(
+    new ButtonBuilder().setCustomId("bot-control:confirm:duplicate-threads").setLabel(`Remove ${removable} duplicate${removable === 1 ? "" : "s"}`).setStyle(ButtonStyle.Danger),
+    new ButtonBuilder().setCustomId("bot-control:cancel").setLabel("Cancel").setStyle(ButtonStyle.Secondary),
+  )] : [];
+  await interaction.editReply({ content: truncateDiscordText(outcome, 2_000), components, allowedMentions: NO_MENTIONS });
+  await auditControlAction(interaction, `${confirmed ? "remove-duplicate-threads" : "duplicate-threads"}: ${outcome.slice(0, 500)}`);
 }
 
 /** The "Refresh one panel" menu on the control panel. */

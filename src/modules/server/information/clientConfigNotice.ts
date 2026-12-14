@@ -1,9 +1,9 @@
 import { ContainerBuilder, MessageFlags, SeparatorSpacingSize, type Client, type Message, type MessageCreateOptions } from "discord.js";
 
-import { withTranslateButton } from "../../../shared/discord/translateButton";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import type { LiveServerConfig } from "../../../infrastructure/http/dashboard/DashboardServerConfigClient";
-import { LANDSRAAD_SECTION, resolvePlayerConfig, type PlayerConfig } from "./playerConfig";
+import { withTranslateButton } from "../../../shared/discord/translateButton.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import type { LiveServerConfig } from "../../../infrastructure/http/dashboard/DashboardServerConfigClient.js";
+import { LANDSRAAD_SECTION, resolvePlayerConfig, type PlayerConfig } from "./playerConfig.js";
 
 /**
  * Tells players in the server info channel when the client settings (`playerConfig.ts` with the server's live client
@@ -17,7 +17,7 @@ const NOTICE_KEY = "client-config-notice";
 const NOTICE_HEADING =
   "## 🔔 PLAYER SETTINGS UPDATED\n\nThe server's player settings changed. Close Dune: Awakening, then update your `Game.ini` and `Engine.ini` from the server information above, or download `crimson-skies-config.ps1` again and run it.";
 const MAX_LINES = 30;
-const MAX_VALUE = 90;
+const MAX_VALUE = 80;
 
 /** What players were asked to use before this notice existed (2.0.19 to 2.0.22), so the first notice lists real changes. */
 const BASELINE_CONFIG = [
@@ -91,22 +91,51 @@ function currentEntries(config: PlayerConfig = resolvePlayerConfig()): ConfigEnt
   };
 }
 
+/** Values sit inside a code block, so backticks are swapped out and can never close it early. */
 function short(value: string): string {
+  value = value.replaceAll("`", "'");
   return value.length > MAX_VALUE ? `${value.slice(0, MAX_VALUE - 1)}…` : value;
 }
 
-/** Plain list of what changed between two snapshots; empty when nothing did. */
+/** `Game.ini › BuildingSettings › key` → [`Game.ini › BuildingSettings`, `key`]. */
+function splitKey(key: string): [group: string, name: string] {
+  const at = key.lastIndexOf(" › ");
+  return at < 0 ? ["", key] : [key.slice(0, at), key.slice(at + 3)];
+}
+
+/**
+ * What changed between two snapshots as the lines of a `diff` code block (empty when nothing did): one
+ * `@@ file › section @@` header per section, `+ key=value` for a line to add (Discord colours it green), `- key=value`
+ * for a line to remove (red), and a changed value as its old `-` line followed by its new `+` line.
+ */
 function describeChanges(before: ConfigEntries, after: ConfigEntries): string[] {
-  const lines: string[] = [];
+  const groups = new Map<string, string[]>();
+  const add = (key: string, ...lines: Array<[sign: "+" | "-", value: string]>): void => {
+    const [group, name] = splitKey(key);
+    const list = groups.get(group) ?? [];
+    list.push(...lines.map(([sign, value]) => `${sign} ${name}=${short(value)}`));
+    groups.set(group, list);
+  };
   for (const [key, value] of Object.entries(after)) {
-    if (!(key in before)) lines.push(`➕ \`${key}\` = \`${short(value)}\``);
-    else if (before[key] !== value) lines.push(`✏️ \`${key}\`: \`${short(before[key]!)}\` → \`${short(value)}\``);
+    if (!(key in before)) add(key, ["+", value]);
+    else if (before[key] !== value) add(key, ["-", before[key]!], ["+", value]);
   }
-  for (const key of Object.keys(before)) {
-    if (!(key in after)) lines.push(`➖ \`${key}\` (remove it)`);
+  for (const [key, value] of Object.entries(before)) {
+    if (!(key in after)) add(key, ["-", value]);
   }
-  if (lines.length > MAX_LINES) return [...lines.slice(0, MAX_LINES), `…and ${lines.length - MAX_LINES} more.`];
+  const lines: string[] = [];
+  for (const [group, entries] of groups) {
+    if (group) lines.push(`@@ ${group} @@`);
+    lines.push(...entries);
+  }
+  if (lines.length > MAX_LINES) return [...lines.slice(0, MAX_LINES), `# …and ${lines.length - MAX_LINES} more lines; see the server information above.`];
   return lines;
+}
+
+/** The notice's "What changed" block: a colour key, then the changes in a `diff` code block (green adds, red removes). */
+function changesBlock(lines: readonly string[]): string {
+  const fence = "```";
+  return `### What changed\n-# 🟩 \`+\` add this line · 🟥 \`-\` remove this line · a changed setting shows its old line, then its new one\n${fence}diff\n${lines.join("\n")}\n${fence}`;
 }
 
 function readSnapshot(stored: string | null | undefined): ConfigEntries | null {
@@ -140,7 +169,7 @@ async function announceClientConfigChange(client: Client, channelId?: string | n
       .setAccentColor(PANEL_COLORS.accent)
       .addTextDisplayComponents((text) => text.setContent(NOTICE_HEADING))
       .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small))
-      .addTextDisplayComponents((text) => text.setContent(`### What changed\n${changes.join("\n")}`))
+      .addTextDisplayComponents((text) => text.setContent(changesBlock(changes)))
       .addTextDisplayComponents((text) => text.setContent(`-# Updated <t:${Math.floor(Date.now() / 1000)}:f>`));
     const message = await channel.send(withTranslateButton<MessageCreateOptions>({ components: [container], flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } }));
     await session.save(message.id, snapshot);
@@ -152,4 +181,4 @@ async function announceClientConfigChange(client: Client, channelId?: string | n
   });
 }
 
-export { BASELINE_CONFIG, NOTICE_HEADING, announceClientConfigChange, currentEntries, describeChanges, parseIni };
+export { BASELINE_CONFIG, NOTICE_HEADING, announceClientConfigChange, changesBlock, currentEntries, describeChanges, parseIni };

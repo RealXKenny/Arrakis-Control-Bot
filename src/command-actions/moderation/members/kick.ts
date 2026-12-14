@@ -1,8 +1,10 @@
 import { ChatInputCommandInteraction, ContainerBuilder, MessageFlags, SeparatorSpacingSize, SlashCommandBuilder } from "discord.js";
 
-import { createV2Response } from "../../../shared/discord/componentFactory";
-import { canModerateMember, hasStaffRole } from "../../../support/access/staffAccess";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
+import { canModerateMember, hasStaffRole } from "../../../support/access/staffAccess.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+
+const RESPONSE_BANNER: ResponseBanner = { artwork: "moderation", title: "Moderation", subtitle: "Member kick", detail: "Staff action" };
 
 const COLORS = {
   error: PANEL_COLORS.danger,
@@ -25,7 +27,7 @@ const createCard = (title: string, content: string, accentColor: number, footer?
 
 const replyWithCard = async (interaction: ChatInputCommandInteraction, card: ContainerBuilder): Promise<void> => {
   await interaction.editReply({
-    ...createV2Response([card]),
+    ...createV2Response([card], [], RESPONSE_BANNER),
     flags: MessageFlags.IsComponentsV2,
     allowedMentions: {
       parse: [],

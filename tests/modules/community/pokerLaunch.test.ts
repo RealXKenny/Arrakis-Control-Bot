@@ -6,8 +6,8 @@ vi.mock("@sapphire/framework", async (importOriginal) => ({
   container: { logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn(), debug: vi.fn() } },
 }));
 
-import { data } from "../../../src/commands/community/poker/poker";
-import { UNAVAILABLE_TITLE, launchPokerActivity } from "../../../src/modules/community/poker/pokerLaunch";
+import { data } from "../../../src/commands/community/poker/poker.js";
+import { UNAVAILABLE_TITLE, launchPokerActivity } from "../../../src/modules/community/poker/pokerLaunch.js";
 
 function interaction(launch: () => Promise<unknown>, state: { replied?: boolean; deferred?: boolean } = {}) {
   const reply = vi.fn().mockResolvedValue(undefined);

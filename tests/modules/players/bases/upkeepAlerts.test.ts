@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import type { DashboardReminder } from "../../../../src/infrastructure/http/dashboard/DashboardReminderClient";
-import { UPKEEP_ALERTS_OFF_ID, upkeepAlertComponents, upkeepAlertReply } from "../../../../src/modules/players/bases/upkeepAlerts";
-import { isKnownComponentInteraction } from "../../../../src/support/interactions/componentCustomIds";
-import { translate } from "../../../../src/shared/i18n/botPhrases";
+import type { DashboardReminder } from "../../../../src/infrastructure/http/dashboard/DashboardReminderClient.js";
+import { UPKEEP_ALERTS_OFF_ID, upkeepAlertComponents, upkeepAlertReply } from "../../../../src/modules/players/bases/upkeepAlerts.js";
+import { isKnownComponentInteraction } from "../../../../src/support/interactions/componentCustomIds.js";
+import { translate } from "../../../../src/shared/i18n/botPhrases.js";
 
 const reminder = (kind: DashboardReminder["kind"]): DashboardReminder => ({
   id: "x",

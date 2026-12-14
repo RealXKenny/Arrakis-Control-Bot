@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { dungeonName, formatDungeonPage, formatDuration, getDungeonSnapshot, parseDungeonBoard, resetDungeonSnapshotCache } from "../../../../src/modules/players/leaderboard/dungeonLeaderboard";
-import { createLeaderboardSession } from "../../../../src/modules/players/leaderboard/solariLeaderboardSessions";
+import { dungeonName, formatDungeonPage, formatDuration, getDungeonSnapshot, parseDungeonBoard, resetDungeonSnapshotCache } from "../../../../src/modules/players/leaderboard/dungeonLeaderboard.js";
+import { createLeaderboardSession } from "../../../../src/modules/players/leaderboard/solariLeaderboardSessions.js";
 
 const entry = (dungeonId: string, difficulty: number, durationMs: number, party: Array<string | null>, runCount = 3) => ({
   runCount,

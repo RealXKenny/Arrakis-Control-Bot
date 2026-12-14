@@ -239,6 +239,66 @@
       "field_type": "text"
     },
     {
+      "name": "Server Settings Channel ID",
+      "description": "Server settings panel: how to connect, PvP rules, rates and mods. Rates, PvP mode and the server name follow the dashboard's live server settings (DASHBOARD_URL + DASHBOARD_API_TOKEN) and refresh with the server info panel every 5 minutes; reboot and Deep Desert wipe times come from REBOOT_SCHEDULE and REBOOT_WIPE_DAY. Leave empty to turn it off.",
+      "env_variable": "SERVER_SETTINGS_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Server Settings Server Name",
+      "description": "Name to search for in the game's server browser. Empty uses the server's own display name from the dashboard feed.",
+      "env_variable": "SERVER_SETTINGS_SERVER_NAME",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Server Settings Connect Note",
+      "description": "Optional extra \"how to connect\" text, such as a password hint (never the password itself). \\n starts a new line; 600 characters at most.",
+      "env_variable": "SERVER_SETTINGS_CONNECT_NOTE",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Server Settings Mods Note",
+      "description": "Optional text for the panel's Mods section. Empty says no mods are needed and points to the server info channel's player settings.",
+      "env_variable": "SERVER_SETTINGS_MODS_NOTE",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Trade Rates Channel ID",
+      "description": "Trade rates panel: live CHOAM Exchange totals, buyback rate and the ten most listed items with their lowest ask, plus how to price-check with /market and /market-history. Leave empty to turn it off.",
+      "env_variable": "TRADE_RATES_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Trade Rates Refresh Minutes",
+      "description": "How often the trade rates post re-reads the market, in minutes (5 to 120, default 15). It is only edited when the prices change.",
+      "env_variable": "TRADE_RATES_REFRESH_MINUTES",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Donation Panel Channel ID",
       "description": "\"Support the server\" donation panel with a Ko-fi button. Leave empty to turn it off.",
       "env_variable": "DONATION_PANEL_CHANNEL_ID",
@@ -256,6 +316,16 @@
       "user_viewable": true,
       "user_editable": true,
       "rules": "nullable|string|max:512|regex:/^https:\\/\\//",
+      "field_type": "text"
+    },
+    {
+      "name": "Donation Announce Channel ID",
+      "description": "Ko-fi thank-you posts: the dashboard receives Ko-fi's webhook (its KOFI_VERIFICATION_TOKEN) and the bot thanks each supporter here. Empty uses DONATION_PANEL_CHANNEL_ID; off turns them off. Needs DASHBOARD_URL, DASHBOARD_API_TOKEN, DATABASE_URL and dashboard 2.0.40 or later.",
+      "env_variable": "DONATION_ANNOUNCE_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
       "field_type": "text"
     },
     {
@@ -670,7 +740,7 @@
     },
     {
       "name": "Stat Counters",
-      "description": "Optional stat counter channels: the bot makes a category of locked voice channels (nobody can join them) whose names show live numbers. List the counters in the order you want them, comma-separated; empty turns it off: time     the time, such as \"🕘 9:00 AM UTC\" (10-minute steps) status   the game server, such as \"🟢 Server online\" players  players online, such as \"🎮 Players online: 12/60\" (needs the game console) members  Discord members, such as \"👥 Members: 1,234\" goal     members until a goal, such as \"📈 266 members until 1.5K\" online   Discord members online right now messages members' messages in the last 7 days (needs DATABASE_URL; counts from when the archive started) boosts   the server's boosts Example: STAT_COUNTERS=time,status,players,members,goal,online,messages Needs DATABASE_URL (to remember its channels) and Manage Channels. Discord allows two renames per channel every 10 minutes, so each name changes at most once every 5 minutes and only when its number changed.",
+      "description": "Optional stat counter channels: the bot makes a category of locked voice channels (nobody can join them) whose names show live numbers. List the counters in the order you want them, comma-separated; empty turns it off: time     the time, such as \"🕘 9:00 AM UTC\" (10-minute steps) status   the game server, such as \"🟢 Server online\" players  players online, such as \"🎮 Players online: 12/60\" (needs the game console) members  Discord members, such as \"👥 Members: 1,234\" goal     members until a goal with a progress bar, such as \"📈 ▰▰▰▰▰▰▰▰▱▱ 266 members until 1.5K\" online   Discord members online right now; with DISCORD_PRESENCE_INTENT=true it shows online, idle, do not disturb and offline members, such as \"🟢 8 · 🌙 1 · ⛔ 1 · ⚫ 30\" Members, goal and online leave bots out (the bot reads the member list with its Server Members intent). messages members' messages in the last 7 days (needs DATABASE_URL; counts from when the archive started) boosts   the server's boosts Example: STAT_COUNTERS=time,status,players,members,goal,online,messages Needs DATABASE_URL (to remember its channels) and Manage Channels. Discord allows two renames per channel every 10 minutes, so each name changes at most once every 5 minutes and only when its number changed.",
       "env_variable": "STAT_COUNTERS",
       "default_value": "",
       "user_viewable": true,
@@ -736,6 +806,16 @@
       "user_viewable": true,
       "user_editable": true,
       "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Discord Presence Intent",
+      "description": "Ask Discord for members' statuses (online, idle, do not disturb) for the online counter. Switch on \"Presence Intent\" under Bot → Privileged Gateway Intents in the Discord Developer Portal FIRST: with this true and the intent off there, Discord refuses the bot's login. Default false.",
+      "env_variable": "DISCORD_PRESENCE_INTENT",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|in:true,false,1,0,yes,no,on,off",
       "field_type": "text"
     },
     {
@@ -1060,7 +1140,7 @@
     },
     {
       "name": "Verified Member Role ID",
-      "description": "Optional bot setting (VERIFIED_MEMBER_ROLE_ID). See the notes beside it in .env.example.",
+      "description": "Given to every member when they join (after Discord's rules screen, if the server has one), and on start to members missing it. Empty turns this off.",
       "env_variable": "VERIFIED_MEMBER_ROLE_ID",
       "default_value": "",
       "user_viewable": true,
@@ -1856,6 +1936,26 @@
       "user_viewable": true,
       "user_editable": true,
       "rules": "nullable|integer|min:1|max:500",
+      "field_type": "text"
+    },
+    {
+      "name": "Link Preview Threads",
+      "description": "Optional bot setting (LINK_PREVIEW_THREADS). See the notes beside it in .env.example.",
+      "env_variable": "LINK_PREVIEW_THREADS",
+      "default_value": "everyone",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Link Preview Messages",
+      "description": "Optional bot setting (LINK_PREVIEW_MESSAGES). See the notes beside it in .env.example.",
+      "env_variable": "LINK_PREVIEW_MESSAGES",
+      "default_value": "staff",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
       "field_type": "text"
     },
     {

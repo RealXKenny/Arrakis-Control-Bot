@@ -1,7 +1,7 @@
 import { escapeMarkdown } from "discord.js";
 
-import type { DuneApi } from "../../../infrastructure/http/dune-console/DuneApi";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
+import type { DuneApi } from "../../../infrastructure/http/dune-console/DuneApi.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
 
 interface SolariEntry {
   id: string;

@@ -1,5 +1,5 @@
 import { LoadType, type LavalinkResponse, type Track } from "shoukaku";
-import type { MusicConfig } from "../../infrastructure/config/music";
+import type { MusicConfig } from "../../infrastructure/config/music.js";
 
 export class MusicUserError extends Error {}
 

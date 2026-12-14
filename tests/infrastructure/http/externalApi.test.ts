@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ConvoyClient } from "../../../src/infrastructure/http/convoy/ConvoyClient";
-import { DuneConsoleClient } from "../../../src/infrastructure/http/dune-console/DuneConsoleClient";
-import { DiscordAdapterClient } from "../../../src/infrastructure/http/discord-adapter/DiscordAdapterClient";
-import { ENDPOINT_CATALOG, loadEndpointCatalog, resolveRoute } from "../../../src/infrastructure/http/dune-console/endpointCatalog";
+import { ConvoyClient } from "../../../src/infrastructure/http/convoy/ConvoyClient.js";
+import { DuneConsoleClient } from "../../../src/infrastructure/http/dune-console/DuneConsoleClient.js";
+import { DiscordAdapterClient } from "../../../src/infrastructure/http/discord-adapter/DiscordAdapterClient.js";
+import { ENDPOINT_CATALOG, loadEndpointCatalog, resolveRoute } from "../../../src/infrastructure/http/dune-console/endpointCatalog.js";
 
 afterEach(() => {
   vi.unstubAllGlobals();

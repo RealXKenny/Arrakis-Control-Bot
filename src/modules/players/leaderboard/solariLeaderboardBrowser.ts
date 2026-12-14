@@ -12,18 +12,18 @@ import {
   type ChatInputCommandInteraction,
 } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import { createV2Response } from "../../../shared/discord/componentFactory";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { formatDungeonPage, getDungeonSnapshot, type DungeonSnapshot } from "./dungeonLeaderboard";
-import { formatPlaytimePage, getPlaytimeSnapshot } from "./playtimeLeaderboard";
-import { formatBuilderPage, formatIcePage, getHoldingsSnapshot } from "./holdingsLeaderboard";
-import { formatPvpPage, getPvpSnapshot } from "./pvpLeaderboard";
-import { countPages, formatLeaderboardPage, getSolariSnapshot, type SolariSnapshot } from "./solariLeaderboard";
-import type { LeaderboardKind, LeaderboardSession } from "./solariLeaderboardSessions";
-import { formatWeeklyFeedSection, type WeeklyKind } from "./weeklyLeaderboard";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { scopedLogger } from "../../../client/logger.js";
+import { createV2Response } from "../../../shared/discord/componentFactory.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { formatDungeonPage, getDungeonSnapshot, type DungeonSnapshot } from "./dungeonLeaderboard.js";
+import { formatPlaytimePage, getPlaytimeSnapshot } from "./playtimeLeaderboard.js";
+import { formatBuilderPage, formatIcePage, getHoldingsSnapshot } from "./holdingsLeaderboard.js";
+import { formatPvpPage, getPvpSnapshot } from "./pvpLeaderboard.js";
+import { countPages, formatLeaderboardPage, getSolariSnapshot, type SolariSnapshot } from "./solariLeaderboard.js";
+import type { LeaderboardKind, LeaderboardSession } from "./solariLeaderboardSessions.js";
+import { formatWeeklyFeedSection, type WeeklyKind } from "./weeklyLeaderboard.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
 const PAGE_SIZE = 10;
 const IMAGE_NAME = "solari-leaderboard.png";

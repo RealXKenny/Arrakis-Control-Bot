@@ -1,7 +1,7 @@
-import type { TranslatedRelease } from "../../infrastructure/http/dashboard/DashboardChangelogClient";
-import { translate } from "../../shared/i18n/botPhrases";
-import type { BotLanguage } from "../../shared/i18n/languages";
-import type { ChangelogProject } from "./changelogProjects";
+import type { TranslatedRelease } from "../../infrastructure/http/dashboard/DashboardChangelogClient.js";
+import { translate } from "../../shared/i18n/botPhrases.js";
+import type { BotLanguage } from "../../shared/i18n/languages.js";
+import type { ChangelogProject } from "./changelogProjects.js";
 
 /** Each private reply stays under Discord's 4,000-character text limit, with room for the notice line. */
 const REPLY_TEXT_LIMIT = 3_700;

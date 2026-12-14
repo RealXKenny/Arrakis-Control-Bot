@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isRecord } from "../../../src/shared/validation/isRecord";
+import { isRecord } from "../../../src/shared/validation/isRecord.js";
 
 describe("isRecord", () => {
   it("accepts plain objects", () => {

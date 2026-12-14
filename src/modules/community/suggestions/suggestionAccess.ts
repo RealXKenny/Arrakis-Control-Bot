@@ -1,5 +1,5 @@
 import { PermissionFlagsBits, type APIInteractionGuildMember, type GuildMember, type PermissionsBitField } from "discord.js";
-import { getConfiguredStaffRoleIds } from "../../../support/access/staffAccess";
+import { getConfiguredStaffRoleIds } from "../../../support/access/staffAccess.js";
 
 interface AccessSubject {
   user: { id: string };

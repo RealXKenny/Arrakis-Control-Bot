@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { canModerateMember, getConfiguredStaffRoleIds, hasStaffRole } from "../../../src/support/access/staffAccess";
+import { canModerateMember, getConfiguredStaffRoleIds, hasStaffRole } from "../../../src/support/access/staffAccess.js";
 
 const roleKeys = ["TRIAL_STAFF_ROLE_ID", "MODERATOR_ROLE_ID", "SENIOR_MODERATOR_ROLE_ID", "ADMINISTRATOR_ROLE_ID", "HEAD_ADMINISTRATOR_ROLE_ID", "OWNER_ROLE_ID"];
 const original = Object.fromEntries(roleKeys.map((key) => [key, process.env[key]]));

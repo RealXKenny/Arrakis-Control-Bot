@@ -3,28 +3,31 @@ import { join, resolve } from "node:path";
 import { AuditLogEvent } from "discord.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { answering, BOT_API_FIXTURES, omit, botApiContract, botApiContractFiles, botApiExample } from "../../../helpers/botApiContract";
-import { BankRefusedError, BankUnavailableError, DashboardBankClient } from "../../../../src/infrastructure/http/dashboard/DashboardBankClient";
-import { AchievementRewardsRefusedError, DashboardAchievementsClient } from "../../../../src/infrastructure/http/dashboard/DashboardAchievementsClient";
-import { DashboardBasesClient } from "../../../../src/infrastructure/http/dashboard/DashboardBasesClient";
-import { BaseImportRefusedError, BaseImportUnavailableError, DashboardBaseBackupsClient } from "../../../../src/infrastructure/http/dashboard/DashboardBaseBackupsClient";
-import { BountyRefusedError, BountyUnavailableError, DashboardBountyClient } from "../../../../src/infrastructure/http/dashboard/DashboardBountyClient";
-import { DashboardMarketHistoryClient } from "../../../../src/infrastructure/http/dashboard/DashboardMarketHistoryClient";
-import { DashboardEventsClient, EventAttendanceRefusedError, EventRsvpUnavailableError } from "../../../../src/infrastructure/http/dashboard/DashboardEventsClient";
-import { DashboardFactionsClient } from "../../../../src/infrastructure/http/dashboard/DashboardFactionsClient";
-import { DashboardHallOfFameClient } from "../../../../src/infrastructure/http/dashboard/DashboardHallOfFameClient";
-import { buildHeartbeat, DashboardHeartbeatClient } from "../../../../src/infrastructure/http/dashboard/DashboardHeartbeatClient";
-import { DashboardModerationClient, type ModerationEvent } from "../../../../src/infrastructure/http/dashboard/DashboardModerationClient";
-import { DashboardReminderClient } from "../../../../src/infrastructure/http/dashboard/DashboardReminderClient";
-import { DashboardSpiceClient } from "../../../../src/infrastructure/http/dashboard/DashboardSpiceClient";
-import { DashboardServerConfigClient } from "../../../../src/infrastructure/http/dashboard/DashboardServerConfigClient";
-import { DashboardStaffRolesClient } from "../../../../src/infrastructure/http/dashboard/DashboardStaffRolesClient";
-import { DashboardStatsClient, type BotStats } from "../../../../src/infrastructure/http/dashboard/DashboardStatsClient";
-import { DashboardWeeklyClient } from "../../../../src/infrastructure/http/dashboard/DashboardWeeklyClient";
-import { moderationEvent } from "../../../../src/modules/moderation/feed/ModerationFeed";
-import { DashboardPlayerReportsClient, PlayerReportsUnsupportedError, playerReportPayload, type PlayerReportVerdictPayload } from "../../../../src/infrastructure/http/dashboard/DashboardPlayerReportsClient";
-import type { BotStatsSections } from "../../../../src/infrastructure/database/stats/BotStatsRepository";
-import { DashboardStatsFeed } from "../../../../src/modules/system/DashboardStatsFeed";
+import { answering, BOT_API_FIXTURES, omit, botApiContract, botApiContractFiles, botApiExample } from "../../../helpers/botApiContract.js";
+import { BankRefusedError, BankUnavailableError, DashboardBankClient } from "../../../../src/infrastructure/http/dashboard/DashboardBankClient.js";
+import { AchievementRewardsRefusedError, DashboardAchievementsClient } from "../../../../src/infrastructure/http/dashboard/DashboardAchievementsClient.js";
+import { DashboardBasesClient } from "../../../../src/infrastructure/http/dashboard/DashboardBasesClient.js";
+import { BaseImportRefusedError, BaseImportUnavailableError, DashboardBaseBackupsClient } from "../../../../src/infrastructure/http/dashboard/DashboardBaseBackupsClient.js";
+import { BountyRefusedError, BountyUnavailableError, DashboardBountyClient } from "../../../../src/infrastructure/http/dashboard/DashboardBountyClient.js";
+import { DashboardMarketHistoryClient } from "../../../../src/infrastructure/http/dashboard/DashboardMarketHistoryClient.js";
+import { DashboardEventsClient, EventAttendanceRefusedError, EventRsvpUnavailableError } from "../../../../src/infrastructure/http/dashboard/DashboardEventsClient.js";
+import { DashboardFactionsClient } from "../../../../src/infrastructure/http/dashboard/DashboardFactionsClient.js";
+import { DashboardHallOfFameClient } from "../../../../src/infrastructure/http/dashboard/DashboardHallOfFameClient.js";
+import { buildHeartbeat, DashboardHeartbeatClient } from "../../../../src/infrastructure/http/dashboard/DashboardHeartbeatClient.js";
+import { DashboardControlClient, type BotControlReport, type BotGuildDirectory } from "../../../../src/infrastructure/http/dashboard/DashboardControlClient.js";
+import { DashboardDatabaseClient, type DatabaseExchange } from "../../../../src/infrastructure/http/dashboard/DashboardDatabaseClient.js";
+import { DashboardModerationClient, type ModerationEvent } from "../../../../src/infrastructure/http/dashboard/DashboardModerationClient.js";
+import { DashboardReminderClient } from "../../../../src/infrastructure/http/dashboard/DashboardReminderClient.js";
+import { DashboardSpiceClient } from "../../../../src/infrastructure/http/dashboard/DashboardSpiceClient.js";
+import { DashboardDonationsClient } from "../../../../src/infrastructure/http/dashboard/DashboardDonationsClient.js";
+import { DashboardServerConfigClient } from "../../../../src/infrastructure/http/dashboard/DashboardServerConfigClient.js";
+import { DashboardStaffRolesClient } from "../../../../src/infrastructure/http/dashboard/DashboardStaffRolesClient.js";
+import { DashboardStatsClient, type BotStats } from "../../../../src/infrastructure/http/dashboard/DashboardStatsClient.js";
+import { DashboardWeeklyClient } from "../../../../src/infrastructure/http/dashboard/DashboardWeeklyClient.js";
+import { moderationEvent } from "../../../../src/modules/moderation/feed/ModerationFeed.js";
+import { DashboardPlayerReportsClient, PlayerReportsUnsupportedError, playerReportPayload, type PlayerReportVerdictPayload } from "../../../../src/infrastructure/http/dashboard/DashboardPlayerReportsClient.js";
+import type { BotStatsSections } from "../../../../src/infrastructure/database/stats/BotStatsRepository.js";
+import { DashboardStatsFeed } from "../../../../src/modules/system/DashboardStatsFeed.js";
 
 /**
  * Consumer side of the dashboard bot API contract: every dashboard client reads the shared examples in
@@ -383,6 +386,18 @@ describe("GET feeds", () => {
     }
   });
 
+  it("donations", async () => {
+    for (const name of ["ok", "empty"]) {
+      const example = botApiExample("donations.json", name);
+      const { fetcher } = answering(example);
+      const month = example.response.month as { since: string; count: number; totals: unknown[] };
+      expect(await new DashboardDonationsClient(ORIGIN, "token", fetcher).getDonations()).toEqual({
+        donations: (example.response.donations as Array<Record<string, unknown>>).map((entry) => ({ ...entry, receivedAt: at(entry.receivedAt) })),
+        month: { since: at(month.since), count: month.count, totals: month.totals },
+      });
+    }
+  });
+
   it("hall-of-fame", async () => {
     const example = botApiExample("hall-of-fame.json", "ok");
     const { fetcher } = answering(example);
@@ -481,6 +496,42 @@ describe("POST check-ins to the dashboard", () => {
     const { fetcher, calls } = answering(example);
     await new DashboardHeartbeatClient(ORIGIN, "token", fetcher).send(heartbeat);
     expect(sentBody(calls[0]!.init)).toEqual(request);
+  });
+
+  it("control: the bot sends exactly the example report and reads every switch", async () => {
+    for (const name of ["ok", "nothing-paused"]) {
+      const example = botApiExample("control.json", name);
+      const { fetcher, calls } = answering(example);
+      const answer = await new DashboardControlClient(ORIGIN, "token", fetcher).exchange(example.request as BotControlReport);
+      expect(sentBody(calls[0]!.init)).toEqual(example.request);
+      expect(calls[0]!.init.method).toBe("POST");
+      expect(answer).toEqual(omit(example.response, "ok", "apiVersion"));
+    }
+    const refused = botApiExample("control.json", "unavailable");
+    await expect(new DashboardControlClient(ORIGIN, "token", answering(refused).fetcher).exchange(refused.request as BotControlReport)).rejects.toThrow("HTTP 503");
+  });
+
+  it("database: the bot sends exactly the example answers and reads every owner request", async () => {
+    for (const name of ["ok", "idle"]) {
+      const example = botApiExample("database.json", name);
+      const { fetcher, calls } = answering(example);
+      const answer = await new DashboardDatabaseClient(ORIGIN, "token", fetcher).exchange(example.request as DatabaseExchange);
+      expect(sentBody(calls[0]!.init)).toEqual(example.request);
+      expect(calls[0]!.init.method).toBe("POST");
+      expect(answer).toEqual(omit(example.response, "ok", "apiVersion"));
+    }
+    const refused = botApiExample("database.json", "unavailable");
+    await expect(new DashboardDatabaseClient(ORIGIN, "token", answering(refused).fetcher).exchange(refused.request as DatabaseExchange)).rejects.toThrow("HTTP 503");
+  });
+
+  it("guild: the bot sends exactly the example server directory", async () => {
+    const example = botApiExample("guild.json", "ok");
+    const { fetcher, calls } = answering(example);
+    await new DashboardControlClient(ORIGIN, "token", fetcher).sendDirectory(example.request as BotGuildDirectory);
+    expect(calls[0]!.url.pathname).toBe(botApiContract("guild.json").path);
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    const refused = botApiExample("guild.json", "invalid");
+    await expect(new DashboardControlClient(ORIGIN, "token", answering(refused).fetcher).sendDirectory(refused.request as BotGuildDirectory)).rejects.toThrow("HTTP 400");
   });
 
   it("moderation-events: audit log entries become exactly the example", async () => {

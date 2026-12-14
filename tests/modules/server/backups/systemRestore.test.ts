@@ -5,9 +5,9 @@ vi.mock("@sapphire/framework", () => ({
   container: { client: { duneApi: { call: mocks.call } }, logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn(), fatal: vi.fn() } },
 }));
 
-import { DuneConsoleApiError } from "../../../../src/infrastructure/http/dune-console/DuneConsoleClient";
-import { data as restoreSystemData } from "../../../../src/command-actions/server/backups/restore-system-backup";
-import { isKnownComponentInteraction } from "../../../../src/support/interactions/componentCustomIds";
+import { DuneConsoleApiError } from "../../../../src/infrastructure/http/dune-console/DuneConsoleClient.js";
+import { data as restoreSystemData } from "../../../../src/command-actions/server/backups/restore-system-backup.js";
+import { isKnownComponentInteraction } from "../../../../src/support/interactions/componentCustomIds.js";
 import {
   SESSION_TTL_MS,
   SYSTEM_RESTORE_ROLE_KEYS,
@@ -20,7 +20,7 @@ import {
   systemRestoreSessions,
   validateArchiveName,
   validatePassphrase,
-} from "../../../../src/modules/server/backups/systemRestore";
+} from "../../../../src/modules/server/backups/systemRestore.js";
 
 const OWNER = "100000000000000001";
 const ARCHIVE = "system-2026-12-12T04-30-00.tar.gz.enc";

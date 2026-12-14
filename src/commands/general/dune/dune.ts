@@ -1,10 +1,10 @@
 import { Command } from "@sapphire/framework";
 import { MessageFlags, SlashCommandBuilder, type AutocompleteInteraction, type ChatInputCommandInteraction } from "discord.js";
 
-import { findDuneAwakeningFact, suggestDuneAwakeningFacts } from "../../../modules/community/chatbot/duneAwakeningKnowledge";
-import { createContainer } from "../../../shared/discord/componentFactory";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
+import { findDuneAwakeningFact, suggestDuneAwakeningFacts } from "../../../modules/community/chatbot/duneAwakeningKnowledge.js";
+import { createContainer } from "../../../shared/discord/componentFactory.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
 
 const DESCRIPTION = "Quick Dune: Awakening reference: vehicles, regions, storms, spice, water and more.";
 

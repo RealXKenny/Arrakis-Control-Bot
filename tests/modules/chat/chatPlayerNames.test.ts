@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { ChatPlayerNames } from "../../../src/modules/chat/ChatPlayerNames";
+import { ChatPlayerNames } from "../../../src/modules/chat/ChatPlayerNames.js";
 
 afterEach(() => vi.useRealTimers());
 const player = { funcom_id: "Player#1234", character_name: "Desert Walker", online_status: "Online" };

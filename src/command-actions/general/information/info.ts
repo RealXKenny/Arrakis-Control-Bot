@@ -1,9 +1,10 @@
 import { ChatInputCommandInteraction, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, SeparatorSpacingSize, SlashCommandBuilder, version as discordJsVersion } from "discord.js";
 
-import { getBotVersion } from "../../../infrastructure/config/version";
-import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { createV2Response } from "../../../shared/discord/componentFactory";
-import { pickPanelAccent } from "../../../shared/discord/panelStyle";
+import { getBotVersion } from "../../../infrastructure/config/version.js";
+import { legalLinks, legalLinksLine } from "../../../modules/community/legal/legalLinks.js";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { createV2Response } from "../../../shared/discord/componentFactory.js";
+import { pickPanelAccent } from "../../../shared/discord/panelStyle.js";
 
 const DEFAULT_SERVER_NAME = "Dune: Awakening Community Server";
 
@@ -61,7 +62,7 @@ const createInfoCard = (interaction: ChatInputCommandInteraction, serverName: st
   const createdTimestamp = Math.floor(client.user.createdTimestamp / 1000);
   const onlineSince = Math.floor((Date.now() - client.uptime) / 1000);
 
-  return new ContainerBuilder()
+  const card = new ContainerBuilder()
     .setAccentColor(pickPanelAccent())
 
     .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL("attachment://dune-server-info.png").setDescription("Arrakis Control bot information command center")))
@@ -108,9 +109,12 @@ const createInfoCard = (interaction: ChatInputCommandInteraction, serverName: st
       ),
     )
 
-    .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small))
+    .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small));
 
-    .addTextDisplayComponents((text) => text.setContent(`-# Arrakis Control • Requested by ${interaction.user.tag}`));
+  const legal = legalLinks(process.env.DASHBOARD_URL);
+  if (legal) card.addTextDisplayComponents((text) => text.setContent(["### 📜 Legal", legalLinksLine(legal)].join("\n"))).addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small));
+
+  return card.addTextDisplayComponents((text) => text.setContent(`-# Arrakis Control • Requested by ${interaction.user.tag}`));
 };
 
 const command = {

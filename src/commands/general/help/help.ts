@@ -1,10 +1,10 @@
 import { Command } from "@sapphire/framework";
 import { SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
 
-import { HELP_CATEGORIES, getHelpCategory } from "../../../modules/help/helpCatalog";
-import { renderHelpBrowser } from "../../../modules/help/helpBrowser";
-import { createHelpSession } from "../../../modules/help/helpSessions";
-import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
+import { HELP_CATEGORIES, getHelpCategory } from "../../../modules/help/helpCatalog.js";
+import { renderHelpBrowser } from "../../../modules/help/helpBrowser.js";
+import { createHelpSession } from "../../../modules/help/helpSessions.js";
+import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
 
 const data = new SlashCommandBuilder().setName("help").setDescription("Browse the bot command directory.")
   .addStringOption((option) => option.setName("category").setDescription("Open a specific command category.").addChoices(...HELP_CATEGORIES.map((category) => ({ name: `${category.emoji} ${category.label}`, value: category.id }))));

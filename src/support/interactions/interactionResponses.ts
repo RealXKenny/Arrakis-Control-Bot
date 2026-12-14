@@ -1,6 +1,6 @@
 import { container } from "@sapphire/framework";
 import { MessageFlags, RESTJSONErrorCodes, type Interaction } from "discord.js";
-import { scopedLogger } from "../../client/logger";
+import { scopedLogger } from "../../client/logger.js";
 const INTERACTION_ERROR_MESSAGE = "There was an error while handling this interaction.";
 
 async function respondWithInteractionError(interaction: Interaction, cause?: unknown): Promise<void> {

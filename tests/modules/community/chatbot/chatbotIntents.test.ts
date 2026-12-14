@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { detectIntent, extractMath } from "../../../../src/modules/community/chatbot/chatbotIntents";
-import { evaluateExpression, formatNumber } from "../../../../src/modules/community/chatbot/chatbotMath";
-import { parseSearchRequest } from "../../../../src/modules/community/chatbot/chatbotSearch";
+import { detectIntent, extractMath } from "../../../../src/modules/community/chatbot/chatbotIntents.js";
+import { evaluateExpression, formatNumber } from "../../../../src/modules/community/chatbot/chatbotMath.js";
+import { parseSearchRequest } from "../../../../src/modules/community/chatbot/chatbotSearch.js";
 
 const BOT = "100000000000000001";
 const MEMBER = "200000000000000002";

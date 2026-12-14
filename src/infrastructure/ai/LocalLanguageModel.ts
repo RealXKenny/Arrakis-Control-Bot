@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { ChatbotAiConfig } from "../config/chatbot";
+import type { ChatbotAiConfig } from "../config/chatbot.js";
 
 /**
  * The chatbot's own language model, run inside the bot process with llama.cpp on the CPU.

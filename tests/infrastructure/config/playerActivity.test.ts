@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { readPlayerActivityConfig } from "../../../src/infrastructure/config/playerActivity";
+import { readPlayerActivityConfig } from "../../../src/infrastructure/config/playerActivity.js";
 
 const listChannelId = "123456789012345678";
 const countChannelId = "223456789012345678";

@@ -1,8 +1,8 @@
 import { Command } from "@sapphire/framework";
 import { InteractionContextType, MessageFlags, SlashCommandBuilder, type AutocompleteInteraction, type ChatInputCommandInteraction } from "discord.js";
-import { ReminderLimitError } from "../../../modules/community/reminders/ReminderService";
-import { parseReminderDelay } from "../../../modules/community/reminders/reminderTime";
-import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
+import { ReminderLimitError } from "../../../modules/community/reminders/ReminderService.js";
+import { parseReminderDelay } from "../../../modules/community/reminders/reminderTime.js";
+import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
 
 const DESCRIPTION = "Set yourself a reminder, see your reminders, or cancel one.";
 

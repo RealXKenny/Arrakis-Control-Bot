@@ -1,11 +1,11 @@
 import { Command } from "@sapphire/framework";
 import { AttachmentBuilder, EmbedBuilder, SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
-import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
-import { ConvoyApiError, type ConvoyClient } from "../../../infrastructure/http/convoy/ConvoyClient";
-import { METRIC_PERIODS, METRIC_AGGREGATIONS, parseServerMetrics } from "../../../modules/server/usage/serverMetrics";
-import { serverUsageImage } from "../../../modules/server/usage/serverUsageImage";
-import { scopedLogger } from "../../../client/logger";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
+import { ConvoyApiError, type ConvoyClient } from "../../../infrastructure/http/convoy/ConvoyClient.js";
+import { METRIC_PERIODS, METRIC_AGGREGATIONS, parseServerMetrics } from "../../../modules/server/usage/serverMetrics.js";
+import { serverUsageImage } from "../../../modules/server/usage/serverUsageImage.js";
+import { scopedLogger } from "../../../client/logger.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
 export const data = new SlashCommandBuilder().setName("server-usage").setDescription("View CPU, memory, network and disk resource graphs.")
   .addStringOption((option) => option.setName("server").setDescription("Convoy server UUID (choose a server or paste its UUID)").setRequired(true).setAutocomplete(true))

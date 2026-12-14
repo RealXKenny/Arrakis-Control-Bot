@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { MessageFlags, type ButtonInteraction } from "discord.js";
-import { handleHoneypotStatus } from "../../../../src/modules/moderation/honeypot/honeypotStatus";
+import { handleHoneypotStatus } from "../../../../src/modules/moderation/honeypot/honeypotStatus.js";
 
 function fixture(persistentStats = true) {
   const config = { guildId: "123456789012345678", channelId: "223456789012345678" };

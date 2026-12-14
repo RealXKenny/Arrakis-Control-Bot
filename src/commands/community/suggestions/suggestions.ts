@@ -1,8 +1,8 @@
 import { Command } from "@sapphire/framework";
 import { ChannelType, InteractionContextType, SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
-import { autocompleteSuggestionFeature, executeSuggestionsCommand } from "../../../modules/community/suggestions/suggestionInteractions";
-import { STATUS_DEFINITIONS, SUGGESTION_STATUSES } from "../../../modules/community/suggestions/suggestionTags";
-import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
+import { autocompleteSuggestionFeature, executeSuggestionsCommand } from "../../../modules/community/suggestions/suggestionInteractions.js";
+import { STATUS_DEFINITIONS, SUGGESTION_STATUSES } from "../../../modules/community/suggestions/suggestionTags.js";
+import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
 
 const DESCRIPTION = "Suggestion forum assistant: summaries, similar posts, statuses and features.";
 

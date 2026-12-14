@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { KnowledgeMatch } from "../../../../src/modules/community/chatbot/chatbotKnowledge";
-import { decideTicketReply, wantsHuman, type TicketAdvisor, type TicketTurnInput } from "../../../../src/modules/tickets/assistant/ticketAssistantBrain";
+import type { KnowledgeMatch } from "../../../../src/modules/community/chatbot/chatbotKnowledge.js";
+import { decideTicketReply, wantsHuman, type TicketAdvisor, type TicketTurnInput } from "../../../../src/modules/tickets/assistant/ticketAssistantBrain.js";
 
 const ticket = { subject: "Can't link my account", category: "Account & Linking", description: "The link panel says my code is wrong every time I try.", stepsTried: "", impact: "I can't verify." };
 

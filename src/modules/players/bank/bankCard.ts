@@ -1,4 +1,4 @@
-import type { BankItem, BankLot, BankTransfer, BankView } from "../../../infrastructure/http/dashboard/DashboardBankClient";
+import type { BankItem, BankLot, BankTransfer, BankView } from "../../../infrastructure/http/dashboard/DashboardBankClient.js";
 
 /** Lots shown in one `/bank balance` answer; the rest are on the dashboard's bank page. */
 export const BANK_CARD_LOTS = 15;

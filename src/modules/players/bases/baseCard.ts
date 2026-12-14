@@ -1,4 +1,4 @@
-import type { MemberBase, MemberBases } from "../../../infrastructure/http/dashboard/DashboardBasesClient";
+import type { MemberBase, MemberBases } from "../../../infrastructure/http/dashboard/DashboardBasesClient.js";
 
 /** Bases shown in one `/base` answer; the rest are on the dashboard's Upkeep page. */
 export const BASE_CARD_LIMIT = 10;

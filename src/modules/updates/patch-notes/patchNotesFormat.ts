@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
-import { FUNCOM_SITE, type FuncomPatchNotesPost } from "../../../infrastructure/http/funcom/FuncomPatchNotesClient";
-import { MESSAGE_LIMIT, splitMarkdown } from "../../community/guides/guideLibrary";
+import { FUNCOM_SITE, type FuncomPatchNotesPost } from "../../../infrastructure/http/funcom/FuncomPatchNotesClient.js";
+import { MESSAGE_LIMIT, splitMarkdown } from "../../community/guides/guideLibrary.js";
 
 /** One Funcom patch notes article, ready for Discord. */
 interface PatchNotes {

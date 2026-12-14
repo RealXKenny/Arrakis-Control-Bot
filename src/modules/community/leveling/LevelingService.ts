@@ -11,14 +11,14 @@ import {
   type Message,
   type MessageCreateOptions,
 } from "discord.js";
-import type { LevelRoleConfig } from "../../../infrastructure/config/leveling";
-import type { LevelEvent, LevelProfile, LevelStorage } from "../../../infrastructure/database/leveling/LevelRepository";
-import { achievementProgressLabel, achievementsByIds, eligibleAchievements, highestAchievementPerKind, type LevelAchievement } from "./achievements";
-import { ACHIEVEMENT_CARD_FILENAMES, LEVEL_UP_CARD_FILENAME, createAchievementCard, createLevelUpCard } from "./announcementCards";
-import { LEVEL_ROLE_TIERS, roleTierForLevel } from "./levelRoles";
-import { MESSAGE_REPEAT_WINDOW_MS, MESSAGE_XP_COOLDOWN_MS, VOICE_XP_COOLDOWN_MS, XP_PER_VOICE_MINUTE, levelForXp, messageXp } from "./levelProgress";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { AchievementRewardsRefusedError, type AchievementReward } from "../../../infrastructure/http/dashboard/DashboardAchievementsClient";
+import type { LevelRoleConfig } from "../../../infrastructure/config/leveling.js";
+import type { LevelEvent, LevelProfile, LevelStorage } from "../../../infrastructure/database/leveling/LevelRepository.js";
+import { achievementProgressLabel, achievementsByIds, eligibleAchievements, highestAchievementPerKind, type LevelAchievement } from "./achievements.js";
+import { ACHIEVEMENT_CARD_FILENAMES, LEVEL_UP_CARD_FILENAME, createAchievementCard, createLevelUpCard } from "./announcementCards.js";
+import { LEVEL_ROLE_TIERS, roleTierForLevel } from "./levelRoles.js";
+import { MESSAGE_REPEAT_WINDOW_MS, MESSAGE_XP_COOLDOWN_MS, VOICE_XP_COOLDOWN_MS, XP_PER_VOICE_MINUTE, levelForXp, messageXp } from "./levelProgress.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { AchievementRewardsRefusedError, type AchievementReward } from "../../../infrastructure/http/dashboard/DashboardAchievementsClient.js";
 
 /** Reports unlocked achievements to the dashboard, which credits their Solaris rewards to the member's player bank. */
 export interface AchievementRewardReporter {

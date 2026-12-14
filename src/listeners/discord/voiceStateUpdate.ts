@@ -1,6 +1,6 @@
 import { Events, Listener } from "@sapphire/framework";
 import type { VoiceState } from "discord.js";
-import { scopedLogger } from "../../client/logger";
+import { scopedLogger } from "../../client/logger.js";
 
 export class VoiceStateUpdate extends Listener<typeof Events.VoiceStateUpdate> {
   public constructor(context: Listener.LoaderContext) {

@@ -1,11 +1,13 @@
 import { AttachmentBuilder, ContainerBuilder, FileBuilder, SeparatorSpacingSize, type Client, type TextChannel } from "discord.js";
 
-import type { TicketRecord } from "../../infrastructure/database/tickets/TicketRepository";
-import { createLogger } from "../../client/logger";
-import { truncateDiscordText } from "../../shared/discord/discordLimits";
-import { createV2Response } from "../../shared/discord/componentFactory";
-import { PANEL_COLORS } from "../../shared/discord/panelStyle";
-import { isPlayerReportCategory, ticketFieldLabels } from "./ticketCategories";
+import type { TicketRecord } from "../../infrastructure/database/tickets/TicketRepository.js";
+import { createLogger } from "../../client/logger.js";
+import { truncateDiscordText } from "../../shared/discord/discordLimits.js";
+import { createV2Response, type ResponseBanner } from "../../shared/discord/componentFactory.js";
+import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
+import { isPlayerReportCategory, ticketFieldLabels } from "./ticketCategories.js";
+
+const RESPONSE_BANNER: ResponseBanner = { artwork: "tickets", title: "Ticket archive", subtitle: "Closed ticket record", detail: "Transcript saved" };
 
 const logger = createLogger("TICKET ARCHIVE");
 
@@ -117,7 +119,7 @@ async function publishTicketArchive(ticketChannel: TextChannel, ticket: TicketRe
     if (!channel?.isSendable()) throw new Error(`Transcript channel ${archiveChannelId} is not sendable.`);
 
     const message = await channel.send({
-      ...createV2Response([buildTicketArchiveContainer(ticket)], createArchiveFiles(ticket)),
+      ...createV2Response([buildTicketArchiveContainer(ticket)], createArchiveFiles(ticket), RESPONSE_BANNER),
       allowedMentions: { parse: [] },
     });
 
@@ -144,7 +146,7 @@ async function updateTicketArchive(client: Client, ticket: TicketRecord): Promis
       .map((attachment) => ({ id: attachment.id }));
 
     await message.edit({
-      ...createV2Response([buildTicketArchiveContainer(ticket)], [createJsonFile(ticket)]),
+      ...createV2Response([buildTicketArchiveContainer(ticket)], [createJsonFile(ticket)], RESPONSE_BANNER),
       attachments: retainedAttachments,
       allowedMentions: { parse: [] },
     });

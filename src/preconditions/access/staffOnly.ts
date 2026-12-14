@@ -1,7 +1,7 @@
 import { Precondition } from "@sapphire/framework";
 import type { ChatInputCommandInteraction } from "discord.js";
 
-import { hasStaffRole } from "../../support/access/staffAccess";
+import { hasStaffRole } from "../../support/access/staffAccess.js";
 
 const STAFF_ERROR_MESSAGE = "You need a configured staff role to use this command.";
 

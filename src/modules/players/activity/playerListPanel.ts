@@ -1,15 +1,15 @@
 import { createHash } from "node:crypto";
 import { ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, SeparatorSpacingSize, type Client, type Message, type MessageCreateOptions } from "discord.js";
 
-import { createLogger } from "../../../client/logger";
-import { readPlayerActivityConfig, type PlayerActivityConfig } from "../../../infrastructure/config/playerActivity";
-import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { isPrimaryShard } from "../../../shared/process/shardIdentity";
-import { publishPersistentPanel } from "../../panels/persistentPanel";
-import { formatEntryName } from "../leaderboard/solariLeaderboard";
-import { fetchPlayerActivity, type ActivityPlayer, type PlayerActivitySnapshot } from "./playerActivity";
-import { createPlayerCountUpdater, type CountUpdate } from "./playerCountChannel";
+import { createLogger } from "../../../client/logger.js";
+import { readPlayerActivityConfig, type PlayerActivityConfig } from "../../../infrastructure/config/playerActivity.js";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
+import { publishPersistentPanel } from "../../panels/persistentPanel.js";
+import { formatEntryName } from "../leaderboard/solariLeaderboard.js";
+import { fetchPlayerActivity, type ActivityPlayer, type PlayerActivitySnapshot } from "./playerActivity.js";
+import { createPlayerCountUpdater, type CountUpdate } from "./playerCountChannel.js";
 
 /**
  * Live player list: one post in `PLAYER_LIST_CHANNEL_ID` listing who is online and who is offline on the game server,

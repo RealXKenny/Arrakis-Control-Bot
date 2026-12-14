@@ -1,7 +1,7 @@
 import { MessageFlags, type ChatInputCommandInteraction } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
-import { data, execute } from "../../../../src/commands/community/leveling/achievements";
-import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits";
+import { data, execute } from "../../../../src/commands/community/leveling/achievements.js";
+import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits.js";
 
 const profile = { guildId: "guild", userId: "member", xp: 6_250, messageCount: 120, voiceMinutes: 60, lastAwardedAt: null, rank: 3 };
 

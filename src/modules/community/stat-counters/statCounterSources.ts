@@ -1,10 +1,10 @@
-import type { Client, Guild } from "discord.js";
+import { GatewayIntentBits, type Client, type Guild } from "discord.js";
 
-import type { StatCounterKey } from "../../../infrastructure/config/statCounters";
-import type { DuneApi } from "../../../infrastructure/http/dune-console/DuneApi";
-import { isRecord } from "../../../shared/validation/isRecord";
-import { fetchOnlinePlayerCount } from "../../players/activity/playerActivity";
-import { serverStateFromOverall, type ServerState, type StatValues } from "./statCounterNames";
+import type { StatCounterKey } from "../../../infrastructure/config/statCounters.js";
+import type { DuneApi } from "../../../infrastructure/http/dune-console/DuneApi.js";
+import { isRecord } from "../../../shared/validation/isRecord.js";
+import { fetchOnlinePlayerCount } from "../../players/activity/playerActivity.js";
+import { serverStateFromOverall, type PresenceCounts, type ServerState, type StatValues } from "./statCounterNames.js";
 
 /**
  * Where each counter's number comes from. Every source is read on its own, so one that fails (the Console is down,
@@ -13,7 +13,9 @@ import { serverStateFromOverall, type ServerState, type StatValues } from "./sta
  *
  * - status: the Console's `GET /api/server/status` summary (`data.summary.overall`, READY means online).
  * - players: the Console's online player list, counted the same way as the live player list.
- * - members, goal, online: Discord's member and online counts for the server (no privileged presence intent needed).
+ * - members, goal, online: the server's member list with bots left out (the bot's Server Members intent), falling
+ *   back to Discord's approximate counts. With the presence intent (`DISCORD_PRESENCE_INTENT`) online is split into
+ *   online, idle, do not disturb and offline members, again without bots.
  * - messages: the bot's message archive (needs DATABASE_URL), members' messages over the last 7 days.
  * - boosts: the server's boost count.
  */
@@ -23,6 +25,19 @@ interface StatSources {
   duneApi?: DuneCaller;
   countMessages?: (guildId: string, days: number) => Promise<number>;
   fetchGuild: (guildId: string) => Promise<Pick<Guild, "memberCount" | "approximateMemberCount" | "approximatePresenceCount" | "premiumSubscriptionCount">>;
+  /** Members without bots, and their statuses when presences are known. Left out, the approximate counts are used. */
+  countMembers?: (guildId: string) => Promise<MemberCount>;
+}
+
+interface MemberCount {
+  humans: number;
+  presence: PresenceCounts | null;
+}
+
+/** One member for counting: whether it is a bot, and its status (null when unknown). */
+interface RosterEntry {
+  bot: boolean;
+  status: string | null;
 }
 
 type SourceName = "status" | "players" | "guild" | "messages";
@@ -40,12 +55,41 @@ const SOURCE_OF: Record<StatCounterKey, SourceName | null> = {
 
 const MESSAGE_DAYS = 7;
 
+/** Counts the members that are not bots; with `withPresence` also sorts them by status. */
+function countRoster(entries: Iterable<RosterEntry>, withPresence: boolean): MemberCount {
+  let humans = 0;
+  const presence: PresenceCounts = { online: 0, idle: 0, dnd: 0, offline: 0 };
+  for (const entry of entries) {
+    if (entry.bot) continue;
+    humans += 1;
+    if (entry.status === "online" || entry.status === "idle" || entry.status === "dnd") presence[entry.status] += 1;
+    else presence.offline += 1;
+  }
+  return { humans, presence: withPresence ? presence : null };
+}
+
+/** How long a full member list download may take before the check gives up (Discord streams it in chunks). */
+const MEMBER_FETCH_TIMEOUT_MS = 60_000;
+
+async function countClientMembers(client: Client, guildId: string): Promise<MemberCount> {
+  const withPresence = client.options.intents.has(GatewayIntentBits.GuildPresences);
+  const guild = await client.guilds.fetch(guildId);
+  // The Server Members intent keeps the list current through join and leave events, so the full list is only
+  // downloaded when the cache is short (first check after a start, or after a missed event).
+  if (guild.members.cache.size < guild.memberCount) await guild.members.fetch({ withPresences: withPresence, time: MEMBER_FETCH_TIMEOUT_MS });
+  return countRoster(
+    guild.members.cache.map((member) => ({ bot: member.user.bot, status: guild.presences.cache.get(member.id)?.status ?? null })),
+    withPresence,
+  );
+}
+
 function sourcesFromClient(client: Client): StatSources {
   return {
     duneApi: client.duneApi,
     countMessages: client.messageArchive ? (guildId, days) => client.messageArchive!.countMemberMessages(guildId, days) : undefined,
     // withCounts returns Discord's member and online counts; force skips the cache so the counts are fresh.
     fetchGuild: (guildId) => client.guilds.fetch({ guild: guildId, withCounts: true, force: true }),
+    countMembers: client.options.intents.has(GatewayIntentBits.GuildMembers) ? (guildId) => countClientMembers(client, guildId) : undefined,
   };
 }
 
@@ -93,8 +137,10 @@ async function readStatValues(sources: StatSources, counters: readonly StatCount
     }),
     read("guild", async () => {
       const guild = await sources.fetchGuild(guildId);
-      values.members = nonNegative(guild.approximateMemberCount) ?? nonNegative(guild.memberCount);
-      values.membersOnline = nonNegative(guild.approximatePresenceCount);
+      const counted = sources.countMembers ? await sources.countMembers(guildId) : null;
+      values.members = counted ? counted.humans : nonNegative(guild.approximateMemberCount) ?? nonNegative(guild.memberCount);
+      values.membersOnline = counted?.presence ? counted.presence.online + counted.presence.idle + counted.presence.dnd : nonNegative(guild.approximatePresenceCount);
+      values.presence = counted?.presence ?? null;
       values.boosts = nonNegative(guild.premiumSubscriptionCount) ?? 0;
     }),
     read("messages", async () => {
@@ -105,5 +151,5 @@ async function readStatValues(sources: StatSources, counters: readonly StatCount
   return { values, failures };
 }
 
-export { parseServerState, readStatValues, sourcesFromClient };
-export type { ReadResult, SourceName, StatSources };
+export { countRoster, parseServerState, readStatValues, sourcesFromClient };
+export type { MemberCount, ReadResult, RosterEntry, SourceName, StatSources };

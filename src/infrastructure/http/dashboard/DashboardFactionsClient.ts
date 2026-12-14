@@ -1,4 +1,4 @@
-import { readBoundedBody } from "../readBoundedBody";
+import { readBoundedBody } from "../readBoundedBody.js";
 
 /**
  * Reads the dashboard's Atreides vs Harkonnen split (`GET /api/v1/bot/factions`, Bearer `DASHBOARD_API_TOKEN`): how

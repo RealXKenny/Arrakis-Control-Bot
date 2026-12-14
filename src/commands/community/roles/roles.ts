@@ -1,12 +1,12 @@
 import { Command } from "@sapphire/framework";
 import { InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, escapeMarkdown, type AutocompleteInteraction, type ChatInputCommandInteraction, type Role } from "discord.js";
 
-import { describeCatalog, normalizeDescription, normalizeEmoji, refuseCapacity, refuseRole, MAX_DESCRIPTION_LENGTH } from "../../../modules/community/roles/roleAdmin";
-import { MAX_CATEGORY_LENGTH, normalizeCategory } from "../../../modules/community/roles/roleCatalog";
-import { ensureRolePanel } from "../../../modules/community/roles/rolePanel";
-import { DEFAULT_CATEGORIES } from "../../../modules/community/roles/selfAssignableRoles";
-import { resolveActingMember } from "../../../support/access/staffAccess";
-import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
+import { describeCatalog, normalizeDescription, normalizeEmoji, refuseCapacity, refuseRole, MAX_DESCRIPTION_LENGTH } from "../../../modules/community/roles/roleAdmin.js";
+import { MAX_CATEGORY_LENGTH, normalizeCategory } from "../../../modules/community/roles/roleCatalog.js";
+import { ensureRolePanel } from "../../../modules/community/roles/rolePanel.js";
+import { DEFAULT_CATEGORIES } from "../../../modules/community/roles/selfAssignableRoles.js";
+import { resolveActingMember } from "../../../support/access/staffAccess.js";
+import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
 
 const DESCRIPTION = "Choose which roles members can pick on the role panel.";
 

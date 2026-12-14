@@ -1,7 +1,7 @@
-import { isPrimaryShard } from "../../shared/process/shardIdentity";
+import { isPrimaryShard } from "../../shared/process/shardIdentity.js";
 import { RegisterBehavior, type Command } from "@sapphire/framework";
 import { ApplicationCommandType, ApplicationIntegrationType, InteractionContextType, type MessageApplicationCommandData, type UserApplicationCommandData } from "discord.js";
-import { localizeCommandData } from "../i18n/commandLocalizations";
+import { localizeCommandData } from "../i18n/commandLocalizations.js";
 
 type ChatInputCommandDefinition = Parameters<Command.Registry["registerChatInputCommand"]>[0];
 

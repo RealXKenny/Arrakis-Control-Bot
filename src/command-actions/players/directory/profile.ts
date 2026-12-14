@@ -2,12 +2,12 @@ import { container } from "@sapphire/framework";
 import { filterNullish } from "@sapphire/utilities";
 import { ChatInputCommandInteraction, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, SeparatorSpacingSize, SlashCommandBuilder } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import { createV2Response } from "../../../shared/discord/componentFactory";
-import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { createActorContext } from "../../../shared/actors/createActorContext";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { scopedLogger } from "../../../client/logger.js";
+import { createV2Response } from "../../../shared/discord/componentFactory.js";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { createActorContext } from "../../../shared/actors/createActorContext.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
 const IMAGE_NAME = "dune-profile.png";
 const UNAVAILABLE = "Unavailable";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PANEL_ACCENT_ROTATION, PANEL_COLORS, panelFooter, panelHeading, pickPanelAccent, statusDot } from "../../../src/shared/discord/panelStyle";
+import { PANEL_ACCENT_ROTATION, PANEL_COLORS, panelFooter, panelHeading, pickPanelAccent, statusDot } from "../../../src/shared/discord/panelStyle.js";
 
 describe("panelStyle", () => {
   it("keeps semantic colors distinct and within the 24-bit range", () => {

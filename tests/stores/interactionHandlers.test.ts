@@ -1,8 +1,8 @@
 import type { ModalSubmitInteraction } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
-import { execute } from "../../src/interaction-handlers/players/blueprints/blueprint-upload-modal";
-import { getStoreSnapshot } from "../helpers/storeSnapshot";
+import { execute } from "../../src/interaction-handlers/players/blueprints/blueprint-upload-modal.js";
+import { getStoreSnapshot } from "../helpers/storeSnapshot.js";
 
 describe("blueprint upload modal", () => {
   it("matches the linked pawn instead of an unrelated row with missing IDs", async () => {
@@ -98,7 +98,6 @@ describe("Sapphire interaction-handler store", () => {
         "voice-modal",
         "blueprint-upload-button",
         "help-page-button",
-        "member-captcha-button",
         "market-page-button",
         "leaderboard-page-button",
         "giveaway-enter-button",
@@ -118,7 +117,6 @@ describe("Sapphire interaction-handler store", () => {
         "market-category-menu",
         "ticket-category-menu",
         "blueprint-upload-modal",
-        "member-captcha-modal",
         "player-link-modal",
         "player-verify-modal",
         "ticket-create-modal",
@@ -150,6 +148,6 @@ describe("Sapphire interaction-handler store", () => {
         "base-import-modal",
       ]),
     );
-    expect(handlers).toHaveLength(60);
+    expect(handlers).toHaveLength(58);
   });
 });

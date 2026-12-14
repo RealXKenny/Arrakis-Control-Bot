@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createActorContext } from "../../../src/shared/actors/createActorContext";
+import { createActorContext } from "../../../src/shared/actors/createActorContext.js";
 
 describe("createActorContext", () => {
   it("captures guild identity and role ids for audit records", () => {

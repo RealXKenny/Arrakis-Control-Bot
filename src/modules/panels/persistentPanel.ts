@@ -1,4 +1,4 @@
-import { withTranslateButton } from "../../shared/discord/translateButton";
+import { withTranslateButton } from "../../shared/discord/translateButton.js";
 import { MessageFlags, type Client, type Message, type MessageCreateOptions, type MessageEditOptions, type SendableChannels } from "discord.js";
 
 interface PanelOptions {

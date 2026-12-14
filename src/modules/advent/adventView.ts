@@ -1,6 +1,6 @@
 import { ButtonBuilder, ButtonStyle, ContainerBuilder, SeparatorSpacingSize } from "discord.js";
 
-import type { AdventSnapshot } from "../../infrastructure/http/dashboard/DashboardAdventClient";
+import type { AdventSnapshot } from "../../infrastructure/http/dashboard/DashboardAdventClient.js";
 
 const CHRISTMAS_RED = 0xc8323c;
 const quantity = (value: number) => value.toLocaleString("en-US");

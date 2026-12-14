@@ -1,9 +1,9 @@
 import { ButtonStyle, ComponentType, type APIActionRowComponent, type APIButtonComponent, type APIMessageTopLevelComponent } from "discord.js";
 
-import { postText, replyPartsFor } from "../../../shared/discord/translateButton";
-import { translate } from "../../../shared/i18n/botPhrases";
-import { DISCORD_LOCALES, type BotLanguage } from "../../../shared/i18n/languages";
-import type { AiMessageTranslator } from "./aiMessageTranslator";
+import { postText, replyPartsFor } from "../../../shared/discord/translateButton.js";
+import { translate } from "../../../shared/i18n/botPhrases.js";
+import { DISCORD_LOCALES, type BotLanguage } from "../../../shared/i18n/languages.js";
+import type { AiMessageTranslator } from "./aiMessageTranslator.js";
 
 /** The "Apps" entry on every message. Discord shows it by name only, so the name is what gets translated. */
 const TRANSLATE_MESSAGE_COMMAND = "Translate";

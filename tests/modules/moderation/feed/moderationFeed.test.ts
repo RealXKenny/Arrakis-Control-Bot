@@ -1,7 +1,7 @@
 import { AuditLogEvent } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
-import { ModerationFeed, moderationEvent } from "../../../../src/modules/moderation/feed/ModerationFeed";
-import { ModerationFeedUnsupportedError } from "../../../../src/infrastructure/http/dashboard/DashboardModerationClient";
+import { ModerationFeed, moderationEvent } from "../../../../src/modules/moderation/feed/ModerationFeed.js";
+import { ModerationFeedUnsupportedError } from "../../../../src/infrastructure/http/dashboard/DashboardModerationClient.js";
 
 const bot = "100000000000000001";
 const target = "200000000000000002";

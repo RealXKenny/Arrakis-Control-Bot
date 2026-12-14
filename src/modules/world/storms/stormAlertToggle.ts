@@ -1,6 +1,6 @@
 import { MessageFlags, type ButtonInteraction } from "discord.js";
-import { createLogger } from "../../../client/logger";
-import { safeStormAlertConfig } from "./stormAnnouncement";
+import { createLogger } from "../../../client/logger.js";
+import { safeStormAlertConfig } from "./stormAnnouncement.js";
 
 const logger = createLogger("CORIOLIS STORM");
 

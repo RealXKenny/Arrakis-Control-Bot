@@ -1,5 +1,5 @@
-import { isRecord } from "../../../shared/validation/isRecord";
-import { readBoundedBody } from "../readBoundedBody";
+import { isRecord } from "../../../shared/validation/isRecord.js";
+import { readBoundedBody } from "../readBoundedBody.js";
 
 /** One patch notes article from Funcom's Dune: Awakening site, as the site serves it (the body is HTML). */
 interface FuncomPatchNotesPost {

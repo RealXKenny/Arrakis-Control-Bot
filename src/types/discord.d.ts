@@ -1,51 +1,57 @@
-import type { PanelStorage } from "../infrastructure/database/panels/PanelRepository";
-import type { ReleaseAnnouncementStorage } from "../infrastructure/database/releases/ReleaseAnnouncementRepository";
-import type { DashboardChangelogClient } from "../infrastructure/http/dashboard/DashboardChangelogClient";
-import type { DashboardAdventClient } from "../infrastructure/http/dashboard/DashboardAdventClient";
-import type { DashboardRoadmapClient } from "../infrastructure/http/dashboard/DashboardRoadmapClient";
-import type { DashboardWeeklyClient } from "../infrastructure/http/dashboard/DashboardWeeklyClient";
-import type { DashboardHallOfFameClient } from "../infrastructure/http/dashboard/DashboardHallOfFameClient";
-import type { DashboardFactionsClient } from "../infrastructure/http/dashboard/DashboardFactionsClient";
-import type { DashboardSpiceClient } from "../infrastructure/http/dashboard/DashboardSpiceClient";
-import type { DashboardServerConfigClient } from "../infrastructure/http/dashboard/DashboardServerConfigClient";
-import type { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient";
-import type { DashboardBankClient } from "../infrastructure/http/dashboard/DashboardBankClient";
-import type { DashboardBountyClient } from "../infrastructure/http/dashboard/DashboardBountyClient";
-import type { DashboardBaseBackupsClient } from "../infrastructure/http/dashboard/DashboardBaseBackupsClient";
-import type { DashboardBasesClient } from "../infrastructure/http/dashboard/DashboardBasesClient";
-import type { DashboardMarketHistoryClient } from "../infrastructure/http/dashboard/DashboardMarketHistoryClient";
-import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger";
-import type { HoneypotService } from "../modules/moderation/honeypot/HoneypotService";
-import type { DiscordAdapterClient } from "../infrastructure/http/discord-adapter/DiscordAdapterClient";
-import type { ConvoyClient } from "../infrastructure/http/convoy/ConvoyClient";
-import type { DuneApi } from "../infrastructure/http/dune-console/DuneApi";
-import type { RuntimeMonitor } from "../modules/system/RuntimeMonitor";
-import type { RateLimiter } from "../infrastructure/rate-limit/InMemoryRateLimiter";
-import type { TicketRepository } from "../infrastructure/database/tickets/TicketRepository";
-import type { DiscordGameChatBridge } from "../modules/chat/DiscordGameChatBridge";
-import type { VoiceService } from "../modules/voice/VoiceService";
-import type { MusicService } from "../modules/music/MusicService";
-import type { DonationPanelConfig } from "../infrastructure/config/donations";
-import type { LevelingService } from "../modules/community/leveling/LevelingService";
-import type { StaffApplicationService } from "../modules/community/applications/StaffApplicationService";
-import type { SuggestionService } from "../modules/community/suggestions/SuggestionService";
-import type { MessageArchiveService } from "../modules/audit/MessageArchiveService";
-import type { TicketAssistantService } from "../modules/tickets/assistant/TicketAssistantService";
-import type { ChatbotService } from "../modules/community/chatbot/ChatbotService";
-import type { ReminderService } from "../modules/community/reminders/ReminderService";
-import type { GiveawayService } from "../modules/community/giveaways/GiveawayService";
-import type { SelfRoleService } from "../modules/community/roles/SelfRoleService";
-import type { ChatAvatars } from "../modules/chat/ChatAvatars";
-import type { ChatChannelCleanup } from "../modules/chat/ChatChannelCleanup";
-import type { GuideForumService } from "../modules/community/guides/GuideForumService";
-import type { PatchNotesService } from "../modules/updates/patch-notes/PatchNotesService";
-import type { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService";
-import type { MemberLanguages } from "../modules/community/language/MemberLanguages";
-import type { ModerationFeed } from "../modules/moderation/feed/ModerationFeed";
-import type { PlayerReportService } from "../modules/tickets/reports/PlayerReportService";
+import type { PanelStorage } from "../infrastructure/database/panels/PanelRepository.js";
+import type { ReleaseAnnouncementStorage } from "../infrastructure/database/releases/ReleaseAnnouncementRepository.js";
+import type { DashboardChangelogClient } from "../infrastructure/http/dashboard/DashboardChangelogClient.js";
+import type { DashboardAdventClient } from "../infrastructure/http/dashboard/DashboardAdventClient.js";
+import type { DashboardRoadmapClient } from "../infrastructure/http/dashboard/DashboardRoadmapClient.js";
+import type { DashboardWeeklyClient } from "../infrastructure/http/dashboard/DashboardWeeklyClient.js";
+import type { DashboardHallOfFameClient } from "../infrastructure/http/dashboard/DashboardHallOfFameClient.js";
+import type { DashboardFactionsClient } from "../infrastructure/http/dashboard/DashboardFactionsClient.js";
+import type { DashboardSpiceClient } from "../infrastructure/http/dashboard/DashboardSpiceClient.js";
+import type { DashboardServerConfigClient } from "../infrastructure/http/dashboard/DashboardServerConfigClient.js";
+import type { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient.js";
+import type { DashboardBankClient } from "../infrastructure/http/dashboard/DashboardBankClient.js";
+import type { DashboardBountyClient } from "../infrastructure/http/dashboard/DashboardBountyClient.js";
+import type { DashboardBaseBackupsClient } from "../infrastructure/http/dashboard/DashboardBaseBackupsClient.js";
+import type { DashboardBasesClient } from "../infrastructure/http/dashboard/DashboardBasesClient.js";
+import type { DashboardMarketHistoryClient } from "../infrastructure/http/dashboard/DashboardMarketHistoryClient.js";
+import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger.js";
+import type { HoneypotService } from "../modules/moderation/honeypot/HoneypotService.js";
+import type { LinkPreviewService } from "../modules/community/link-previews/LinkPreviewService.js";
+import type { BotThreadRecords } from "../infrastructure/database/threads/BotThreadRecordRepository.js";
+import type { DiscordAdapterClient } from "../infrastructure/http/discord-adapter/DiscordAdapterClient.js";
+import type { ConvoyClient } from "../infrastructure/http/convoy/ConvoyClient.js";
+import type { DuneApi } from "../infrastructure/http/dune-console/DuneApi.js";
+import type { RuntimeMonitor } from "../modules/system/RuntimeMonitor.js";
+import type { BotModuleSwitches } from "../modules/system/BotModuleSwitches.js";
+import type { RateLimiter } from "../infrastructure/rate-limit/InMemoryRateLimiter.js";
+import type { TicketRepository } from "../infrastructure/database/tickets/TicketRepository.js";
+import type { DiscordGameChatBridge } from "../modules/chat/DiscordGameChatBridge.js";
+import type { VoiceService } from "../modules/voice/VoiceService.js";
+import type { MusicService } from "../modules/music/MusicService.js";
+import type { DonationPanelConfig } from "../infrastructure/config/donations.js";
+import type { ServerSettingsPanelConfig, TradeRatesPanelConfig } from "../infrastructure/config/communityPanels.js";
+import type { LevelingService } from "../modules/community/leveling/LevelingService.js";
+import type { StaffApplicationService } from "../modules/community/applications/StaffApplicationService.js";
+import type { SuggestionService } from "../modules/community/suggestions/SuggestionService.js";
+import type { MessageArchiveService } from "../modules/audit/MessageArchiveService.js";
+import type { TicketAssistantService } from "../modules/tickets/assistant/TicketAssistantService.js";
+import type { ChatbotService } from "../modules/community/chatbot/ChatbotService.js";
+import type { ReminderService } from "../modules/community/reminders/ReminderService.js";
+import type { GiveawayService } from "../modules/community/giveaways/GiveawayService.js";
+import type { SelfRoleService } from "../modules/community/roles/SelfRoleService.js";
+import type { StickyMessageService } from "../modules/community/sticky/StickyMessageService.js";
+import type { ChatAvatars } from "../modules/chat/ChatAvatars.js";
+import type { ChatChannelCleanup } from "../modules/chat/ChatChannelCleanup.js";
+import type { GuideForumService } from "../modules/community/guides/GuideForumService.js";
+import type { PatchNotesService } from "../modules/updates/patch-notes/PatchNotesService.js";
+import type { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService.js";
+import type { DonationThanksService } from "../modules/community/donations/donationThanks.js";
+import type { MemberLanguages } from "../modules/community/language/MemberLanguages.js";
+import type { ModerationFeed } from "../modules/moderation/feed/ModerationFeed.js";
+import type { PlayerReportService } from "../modules/tickets/reports/PlayerReportService.js";
 
-import type { ReleaseTextTranslator } from "../modules/changelog/releaseTranslation";
-import type { AiMessageTranslator } from "../modules/community/translation/aiMessageTranslator";
+import type { ReleaseTextTranslator } from "../modules/changelog/releaseTranslation.js";
+import type { AiMessageTranslator } from "../modules/community/translation/aiMessageTranslator.js";
 
 declare module "discord.js" {
   interface Client {
@@ -80,7 +86,11 @@ declare module "discord.js" {
     dashboardBaseBackups?: DashboardBaseBackupsClient;
     panelStorage?: PanelStorage;
     releaseAnnouncements?: ReleaseAnnouncementStorage;
+    /** Thread IDs the bot's features saved as theirs, so the duplicate thread cleanup keeps them. */
+    threadRecords?: BotThreadRecords;
     honeypot?: HoneypotService;
+    /** Previews for links to this server's threads and messages (LINK_PREVIEW_THREADS, LINK_PREVIEW_MESSAGES). */
+    linkPreviews?: LinkPreviewService;
     music?: MusicService;
     leveling?: LevelingService;
     staffApplications?: StaffApplicationService;
@@ -90,11 +100,15 @@ declare module "discord.js" {
     reminders?: ReminderService;
     giveaways?: GiveawayService;
     selfRoles?: SelfRoleService;
+    /** Sticky notes staff keep at the bottom of channels with `/sticky` (needs DATABASE_URL). */
+    stickyMessages?: StickyMessageService;
     /** Game guide forums (GUIDES_CHANNEL_ID and the other guide forum settings). */
     guideForums?: GuideForumService;
     /** Funcom's Dune: Awakening patch notes in the Dune updates channel (DUNE_UPDATES_CHANNEL_ID). */
     patchNotes?: PatchNotesService;
     dashboardReminders?: DashboardReminderService;
+    /** Ko-fi thank-you posts from the dashboard's donations feed (DONATION_ANNOUNCE_CHANNEL_ID). */
+    donationThanks?: DonationThanksService;
     /** Each member's last Discord language, for DMs the bot sends on its own. */
     memberLanguages?: MemberLanguages;
     /** Sends Discord moderation actions to the dashboard's member timelines (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
@@ -123,6 +137,8 @@ declare module "discord.js" {
     botControlStatsInterval?: NodeJS.Timeout;
     /** Process health samples for the bot control panel and the dashboard heartbeat. */
     runtimeMonitor?: RuntimeMonitor;
+    /** Modules staff paused on the dashboard's Discord bot page (needs DASHBOARD_URL and DASHBOARD_API_TOKEN to change). */
+    moduleSwitches?: BotModuleSwitches;
     discordAdapter: DiscordAdapterClient | null;
     discordAdapterLinkPanelChannelId?: string;
     discordAdapterBlueprintPanelChannelId?: string;
@@ -135,6 +151,9 @@ declare module "discord.js" {
     discordFaqPanelChannelId?: string;
     /** The "Support the server" donation panel (DONATION_PANEL_CHANNEL_ID). */
     donationPanel?: DonationPanelConfig;
+    serverSettingsPanel?: ServerSettingsPanelConfig;
+    tradeRatesPanel?: TradeRatesPanelConfig;
+    tradeRatesInterval?: NodeJS.Timeout;
     discordAnnouncementChannelId?: string;
     discordTicketPanelChannelId?: string;
     discordBotControlChannelId?: string;

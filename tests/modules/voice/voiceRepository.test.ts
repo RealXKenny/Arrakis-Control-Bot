@@ -1,6 +1,6 @@
 import type { Pool } from "pg";
 import { expect, it, vi } from "vitest";
-import { VoiceRepository, type VoiceRoom } from "../../../src/infrastructure/database/voice/VoiceRepository";
+import { VoiceRepository, type VoiceRoom } from "../../../src/infrastructure/database/voice/VoiceRepository.js";
 
 it("creates durable tables with one room per owner and unique Discord channel IDs", async () => {
   const query = vi.fn().mockResolvedValue({ rows: [] });

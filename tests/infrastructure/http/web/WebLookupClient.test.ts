@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { WebLookupBusyError, WebLookupClient, firstParagraph, gameSearchPhrases, matchScore, researchQuery, steamText } from "../../../../src/infrastructure/http/web/WebLookupClient";
+import { WebLookupBusyError, WebLookupClient, firstParagraph, gameSearchPhrases, matchScore, researchQuery, steamText } from "../../../../src/infrastructure/http/web/WebLookupClient.js";
 
 function json(value: unknown, url: string): Response {
   const response = new Response(JSON.stringify(value), { status: 200, headers: { "Content-Type": "application/json" } });

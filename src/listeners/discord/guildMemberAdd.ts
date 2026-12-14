@@ -1,10 +1,12 @@
-import { withTranslateButton } from "../../shared/discord/translateButton";
+import { withTranslateButton } from "../../shared/discord/translateButton.js";
 import { Events, Listener } from "@sapphire/framework";
 import { GuildMember, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, type MessageCreateOptions } from "discord.js";
 
-import { createContainer, createV2Response } from "../../shared/discord/componentFactory";
-import { createMemberBanner } from "../../shared/discord/imageFactory";
-import { PANEL_COLORS } from "../../shared/discord/panelStyle";
+import { createContainer, createV2Response } from "../../shared/discord/componentFactory.js";
+import { createMemberBanner } from "../../shared/discord/imageFactory.js";
+import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
+import { grantVerifiedRole, readVerifiedRoleId } from "../../modules/community/verification/autoVerify.js";
+import { scopedLogger } from "../../client/logger.js";
 
 class GuildMemberAdd extends Listener<typeof Events.GuildMemberAdd> {
   public constructor(context: Listener.LoaderContext) {
@@ -12,6 +14,13 @@ class GuildMemberAdd extends Listener<typeof Events.GuildMemberAdd> {
   }
 
   public override async run(member: GuildMember): Promise<void> {
+    const verifiedRoleId = readVerifiedRoleId();
+    if (verifiedRoleId) {
+      // Members still on Discord's rules screen get the role from the member update listener once they accept.
+      const logger = scopedLogger(this.container.logger, "COMMUNITY");
+      await grantVerifiedRole(member, verifiedRoleId, { info: (message) => logger.info(message), warn: (message, error) => logger.warn(message, error) });
+    }
+
     const { auditLogger } = this.container.client;
 
     if (auditLogger) {

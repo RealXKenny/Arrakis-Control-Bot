@@ -1,114 +1,131 @@
-import { PanelRepository } from "../infrastructure/database/panels/PanelRepository";
-import { ReleaseAnnouncementRepository } from "../infrastructure/database/releases/ReleaseAnnouncementRepository";
-import { DashboardChangelogClient } from "../infrastructure/http/dashboard/DashboardChangelogClient";
-import { DashboardRoadmapClient } from "../infrastructure/http/dashboard/DashboardRoadmapClient";
-import { DashboardAdventClient } from "../infrastructure/http/dashboard/DashboardAdventClient";
-import { DashboardWeeklyClient } from "../infrastructure/http/dashboard/DashboardWeeklyClient";
-import { DashboardHallOfFameClient } from "../infrastructure/http/dashboard/DashboardHallOfFameClient";
-import { DashboardFactionsClient } from "../infrastructure/http/dashboard/DashboardFactionsClient";
-import { DashboardSpiceClient } from "../infrastructure/http/dashboard/DashboardSpiceClient";
-import { DashboardServerConfigClient } from "../infrastructure/http/dashboard/DashboardServerConfigClient";
-import { DashboardAchievementsClient } from "../infrastructure/http/dashboard/DashboardAchievementsClient";
-import { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient";
-import { DashboardBankClient } from "../infrastructure/http/dashboard/DashboardBankClient";
-import { DashboardBountyClient } from "../infrastructure/http/dashboard/DashboardBountyClient";
-import { DashboardBaseBackupsClient } from "../infrastructure/http/dashboard/DashboardBaseBackupsClient";
-import { DashboardBasesClient } from "../infrastructure/http/dashboard/DashboardBasesClient";
-import { DashboardMarketHistoryClient } from "../infrastructure/http/dashboard/DashboardMarketHistoryClient";
-import { DashboardHeartbeatClient } from "../infrastructure/http/dashboard/DashboardHeartbeatClient";
-import { DashboardStatsClient } from "../infrastructure/http/dashboard/DashboardStatsClient";
-import { DashboardStaffRolesClient } from "../infrastructure/http/dashboard/DashboardStaffRolesClient";
-import { BotStatsRepository } from "../infrastructure/database/stats/BotStatsRepository";
-import { cleanupResources } from "../shared/process/cleanupResources";
+import { PanelRepository } from "../infrastructure/database/panels/PanelRepository.js";
+import { ReleaseAnnouncementRepository } from "../infrastructure/database/releases/ReleaseAnnouncementRepository.js";
+import { DashboardChangelogClient } from "../infrastructure/http/dashboard/DashboardChangelogClient.js";
+import { DashboardRoadmapClient } from "../infrastructure/http/dashboard/DashboardRoadmapClient.js";
+import { DashboardAdventClient } from "../infrastructure/http/dashboard/DashboardAdventClient.js";
+import { DashboardWeeklyClient } from "../infrastructure/http/dashboard/DashboardWeeklyClient.js";
+import { DashboardHallOfFameClient } from "../infrastructure/http/dashboard/DashboardHallOfFameClient.js";
+import { DashboardFactionsClient } from "../infrastructure/http/dashboard/DashboardFactionsClient.js";
+import { DashboardSpiceClient } from "../infrastructure/http/dashboard/DashboardSpiceClient.js";
+import { DashboardServerConfigClient } from "../infrastructure/http/dashboard/DashboardServerConfigClient.js";
+import { DashboardAchievementsClient } from "../infrastructure/http/dashboard/DashboardAchievementsClient.js";
+import { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient.js";
+import { DashboardBankClient } from "../infrastructure/http/dashboard/DashboardBankClient.js";
+import { DashboardBountyClient } from "../infrastructure/http/dashboard/DashboardBountyClient.js";
+import { DashboardBaseBackupsClient } from "../infrastructure/http/dashboard/DashboardBaseBackupsClient.js";
+import { DashboardBasesClient } from "../infrastructure/http/dashboard/DashboardBasesClient.js";
+import { DashboardMarketHistoryClient } from "../infrastructure/http/dashboard/DashboardMarketHistoryClient.js";
+import { DashboardHeartbeatClient } from "../infrastructure/http/dashboard/DashboardHeartbeatClient.js";
+import { DashboardStatsClient } from "../infrastructure/http/dashboard/DashboardStatsClient.js";
+import { DashboardStaffRolesClient } from "../infrastructure/http/dashboard/DashboardStaffRolesClient.js";
+import { BotStatsRepository } from "../infrastructure/database/stats/BotStatsRepository.js";
+import { cleanupResources } from "../shared/process/cleanupResources.js";
 import { GatewayIntentBits, Options, Partials } from "discord.js";
-import { DuneApi } from "../infrastructure/http/dune-console/DuneApi";
-import { DiscordAdapterClient } from "../infrastructure/http/discord-adapter/DiscordAdapterClient";
-import { ConvoyClient } from "../infrastructure/http/convoy/ConvoyClient";
-import { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger";
-import { createLogger, createSapphireLogger } from "./logger";
-import { getBotVersion } from "../infrastructure/config/version";
-import { InMemoryRateLimitStore, RateLimiter } from "../infrastructure/rate-limit/InMemoryRateLimiter";
-import { TicketRepository, type DatabasePoolOptions } from "../infrastructure/database/tickets/TicketRepository";
-import { ArrakisClient } from "./ArrakisClient";
-import type { ChatBridgeConfig } from "../infrastructure/config/chatBridge";
-import { DiscordGameChatBridge } from "../modules/chat/DiscordGameChatBridge";
-import { GameChatAssistant } from "../modules/chat/GameChatAssistant";
-import { listGameGuildIds } from "../modules/chat/gameGuildIds";
-import type { GameChatAiConfig } from "../infrastructure/config/gameChatAi";
-import type { GuidesConfig } from "../infrastructure/config/guides";
-import { GuidePostRepository } from "../infrastructure/database/guides/GuidePostRepository";
-import { GuideForumService } from "../modules/community/guides/GuideForumService";
-import { GuideScout } from "../modules/community/guides/GuideScout";
-import type { PatchNotesConfig } from "../infrastructure/config/patchNotes";
-import type { DonationPanelConfig } from "../infrastructure/config/donations";
-import { PatchNotesRepository } from "../infrastructure/database/patch-notes/PatchNotesRepository";
-import { FuncomPatchNotesClient } from "../infrastructure/http/funcom/FuncomPatchNotesClient";
-import { PatchNotesService } from "../modules/updates/patch-notes/PatchNotesService";
-import { ChatPlayerNames } from "../modules/chat/ChatPlayerNames";
-import { VoiceRepository } from "../infrastructure/database/voice/VoiceRepository";
-import { VoiceService } from "../modules/voice/VoiceService";
-import type { VoiceSetupConfig } from "../infrastructure/config/voiceRooms";
-import type { MusicConfig } from "../infrastructure/config/music";
-import { MusicService } from "../modules/music/MusicService";
-import { MusicRepository } from "../infrastructure/database/music/MusicRepository";
-import { MusicMuteRepository } from "../infrastructure/database/music/MusicMuteRepository";
-import { MusicVoiceMute } from "../modules/music/MusicVoiceMute";
-import { LevelRepository } from "../infrastructure/database/leveling/LevelRepository";
-import { LevelingService } from "../modules/community/leveling/LevelingService";
-import type { LevelRoleConfig } from "../infrastructure/config/leveling";
-import type { StaffApplicationConfig } from "../infrastructure/config/staffApplications";
-import { StaffApplicationRepository } from "../infrastructure/database/applications/StaffApplicationRepository";
-import { StaffApplicationService } from "../modules/community/applications/StaffApplicationService";
-import { MessageArchiveRepository } from "../infrastructure/database/messages/MessageArchiveRepository";
-import { MessageArchiveService } from "../modules/audit/MessageArchiveService";
-import { HoneypotService } from "../modules/moderation/honeypot/HoneypotService";
-import { HoneypotRepository } from "../infrastructure/database/honeypot/HoneypotRepository";
-import { ReminderRepository } from "../infrastructure/database/reminders/ReminderRepository";
-import { ReminderService } from "../modules/community/reminders/ReminderService";
-import { GiveawayRepository } from "../infrastructure/database/giveaways/GiveawayRepository";
-import { GiveawayService } from "../modules/community/giveaways/GiveawayService";
-import { SelfRoleRepository } from "../infrastructure/database/roles/SelfRoleRepository";
-import { SelfRoleService } from "../modules/community/roles/SelfRoleService";
-import { ensureRolePanel } from "../modules/community/roles/rolePanel";
-import { ChatAvatarRepository } from "../infrastructure/database/chat/ChatAvatarRepository";
-import { ChatAvatars } from "../modules/chat/ChatAvatars";
-import { ChatCleanupRepository } from "../infrastructure/database/chat/ChatCleanupRepository";
-import { ChatChannelCleanup } from "../modules/chat/ChatChannelCleanup";
-import { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService";
-import { DashboardNoticeRepository } from "../infrastructure/database/reminders/DashboardNoticeRepository";
-import { DashboardReminderClient } from "../infrastructure/http/dashboard/DashboardReminderClient";
-import { RuntimeMonitor } from "../modules/system/RuntimeMonitor";
-import { enabledBotStatsSections } from "../modules/administration/control/botControlStats";
-import { DashboardHeartbeat } from "../modules/system/DashboardHeartbeat";
-import { checkStaffRoleMapping } from "../modules/system/staffRoleMapping";
-import { isPrimaryShard } from "../shared/process/shardIdentity";
-import { DashboardStatsFeed } from "../modules/system/DashboardStatsFeed";
-import { ModerationFeed } from "../modules/moderation/feed/ModerationFeed";
-import { PlayerReportRepository } from "../infrastructure/database/tickets/PlayerReportRepository";
-import { DashboardPlayerReportsClient } from "../infrastructure/http/dashboard/DashboardPlayerReportsClient";
-import { PlayerReportService } from "../modules/tickets/reports/PlayerReportService";
-import { DashboardModerationClient } from "../infrastructure/http/dashboard/DashboardModerationClient";
-import { MemberLanguages } from "../modules/community/language/MemberLanguages";
-import { MemberLanguageRepository } from "../infrastructure/database/members/MemberLanguageRepository";
-import { retryWithBackoff } from "../shared/async/retryWithBackoff";
-import { runMigrations, SchemaTooNewError } from "../infrastructure/database/migrations/MigrationRunner";
-import { MIGRATIONS } from "../infrastructure/database/migrations/migrations";
-import type { HoneypotConfig } from "../infrastructure/config/honeypot";
-import type { SuggestionConfig } from "../infrastructure/config/suggestions";
-import { SuggestionRepository } from "../infrastructure/database/suggestions/SuggestionRepository";
-import { SuggestionService } from "../modules/community/suggestions/SuggestionService";
-import { SuggestionAutopilot } from "../modules/community/suggestions/SuggestionAutopilot";
-import { GitHubActivityClient } from "../infrastructure/http/github/GitHubActivityClient";
-import type { ChatbotConfig } from "../infrastructure/config/chatbot";
-import type { TicketAssistantConfig } from "../infrastructure/config/ticketAssistant";
-import { TicketAssistantService } from "../modules/tickets/assistant/TicketAssistantService";
-import { ChatbotRepository } from "../infrastructure/database/chatbot/ChatbotRepository";
-import { ChatbotService } from "../modules/community/chatbot/ChatbotService";
-import { WebLookupClient } from "../infrastructure/http/web/WebLookupClient";
-import { WebDataClient } from "../infrastructure/http/web/WebDataClient";
-import { LocalLanguageModel } from "../infrastructure/ai/LocalLanguageModel";
-import { AiReleaseTranslator } from "../modules/changelog/aiReleaseTranslator";
-import { AiMessageTranslator } from "../modules/community/translation/aiMessageTranslator";
+import { DuneApi } from "../infrastructure/http/dune-console/DuneApi.js";
+import { DiscordAdapterClient } from "../infrastructure/http/discord-adapter/DiscordAdapterClient.js";
+import { ConvoyClient } from "../infrastructure/http/convoy/ConvoyClient.js";
+import { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger.js";
+import { createLogger, createSapphireLogger } from "./logger.js";
+import { getBotVersion } from "../infrastructure/config/version.js";
+import { InMemoryRateLimitStore, RateLimiter } from "../infrastructure/rate-limit/InMemoryRateLimiter.js";
+import { TicketRepository, type DatabasePoolOptions } from "../infrastructure/database/tickets/TicketRepository.js";
+import { ArrakisClient } from "./ArrakisClient.js";
+import type { ChatBridgeConfig } from "../infrastructure/config/chatBridge.js";
+import { DiscordGameChatBridge } from "../modules/chat/DiscordGameChatBridge.js";
+import { GameChatAssistant } from "../modules/chat/GameChatAssistant.js";
+import { listGameGuildIds } from "../modules/chat/gameGuildIds.js";
+import type { GameChatAiConfig } from "../infrastructure/config/gameChatAi.js";
+import type { GuidesConfig } from "../infrastructure/config/guides.js";
+import { GuidePostRepository } from "../infrastructure/database/guides/GuidePostRepository.js";
+import { GuideForumService } from "../modules/community/guides/GuideForumService.js";
+import { GuideScout } from "../modules/community/guides/GuideScout.js";
+import type { PatchNotesConfig } from "../infrastructure/config/patchNotes.js";
+import type { DonationPanelConfig, DonationThanksConfig } from "../infrastructure/config/donations.js";
+import type { ServerSettingsPanelConfig, TradeRatesPanelConfig } from "../infrastructure/config/communityPanels.js";
+import { DonationThanksService } from "../modules/community/donations/donationThanks.js";
+import { DashboardDonationsClient } from "../infrastructure/http/dashboard/DashboardDonationsClient.js";
+import { PatchNotesRepository } from "../infrastructure/database/patch-notes/PatchNotesRepository.js";
+import { FuncomPatchNotesClient } from "../infrastructure/http/funcom/FuncomPatchNotesClient.js";
+import { PatchNotesService } from "../modules/updates/patch-notes/PatchNotesService.js";
+import { ChatPlayerNames } from "../modules/chat/ChatPlayerNames.js";
+import { VoiceRepository } from "../infrastructure/database/voice/VoiceRepository.js";
+import { VoiceService } from "../modules/voice/VoiceService.js";
+import type { VoiceSetupConfig } from "../infrastructure/config/voiceRooms.js";
+import type { MusicConfig } from "../infrastructure/config/music.js";
+import { MusicService } from "../modules/music/MusicService.js";
+import { MusicRepository } from "../infrastructure/database/music/MusicRepository.js";
+import { MusicMuteRepository } from "../infrastructure/database/music/MusicMuteRepository.js";
+import { MusicVoiceMute } from "../modules/music/MusicVoiceMute.js";
+import { LevelRepository } from "../infrastructure/database/leveling/LevelRepository.js";
+import { LevelingService } from "../modules/community/leveling/LevelingService.js";
+import type { LevelRoleConfig } from "../infrastructure/config/leveling.js";
+import type { StaffApplicationConfig } from "../infrastructure/config/staffApplications.js";
+import { StaffApplicationRepository } from "../infrastructure/database/applications/StaffApplicationRepository.js";
+import { StaffApplicationService } from "../modules/community/applications/StaffApplicationService.js";
+import { MessageArchiveRepository } from "../infrastructure/database/messages/MessageArchiveRepository.js";
+import { MessageArchiveService } from "../modules/audit/MessageArchiveService.js";
+import { HoneypotService } from "../modules/moderation/honeypot/HoneypotService.js";
+import { HoneypotRepository } from "../infrastructure/database/honeypot/HoneypotRepository.js";
+import { ReminderRepository } from "../infrastructure/database/reminders/ReminderRepository.js";
+import { ReminderService } from "../modules/community/reminders/ReminderService.js";
+import { GiveawayRepository } from "../infrastructure/database/giveaways/GiveawayRepository.js";
+import { GiveawayService } from "../modules/community/giveaways/GiveawayService.js";
+import { SelfRoleRepository } from "../infrastructure/database/roles/SelfRoleRepository.js";
+import { SelfRoleService } from "../modules/community/roles/SelfRoleService.js";
+import { StickyMessageService, discordStickyGateway } from "../modules/community/sticky/StickyMessageService.js";
+import { StickyMessageRepository } from "../infrastructure/database/sticky/StickyMessageRepository.js";
+import { ensureRolePanel } from "../modules/community/roles/rolePanel.js";
+import { ChatAvatarRepository } from "../infrastructure/database/chat/ChatAvatarRepository.js";
+import { ChatAvatars } from "../modules/chat/ChatAvatars.js";
+import { ChatCleanupRepository } from "../infrastructure/database/chat/ChatCleanupRepository.js";
+import { ChatChannelCleanup } from "../modules/chat/ChatChannelCleanup.js";
+import { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService.js";
+import { DashboardNoticeRepository } from "../infrastructure/database/reminders/DashboardNoticeRepository.js";
+import { DashboardReminderClient } from "../infrastructure/http/dashboard/DashboardReminderClient.js";
+import { RuntimeMonitor } from "../modules/system/RuntimeMonitor.js";
+import { enabledBotStatsSections } from "../modules/administration/control/botControlStats.js";
+import { DashboardHeartbeat } from "../modules/system/DashboardHeartbeat.js";
+import { BotModuleSwitches } from "../modules/system/BotModuleSwitches.js";
+import { DashboardControlClient } from "../infrastructure/http/dashboard/DashboardControlClient.js";
+import { BotControlRepository } from "../infrastructure/database/control/BotControlRepository.js";
+import { runDashboardAction } from "../modules/system/dashboardJobs.js";
+import { GuildDirectoryReporter } from "../modules/system/guildDirectory.js";
+import { appliedSettingsRevision } from "../modules/system/settingOverrides.js";
+import { DatabaseViewer } from "../modules/system/DatabaseViewer.js";
+import { DashboardDatabaseClient } from "../infrastructure/http/dashboard/DashboardDatabaseClient.js";
+import { DatabaseViewerRepository } from "../infrastructure/database/viewer/DatabaseViewerRepository.js";
+import { checkStaffRoleMapping } from "../modules/system/staffRoleMapping.js";
+import { isPrimaryShard } from "../shared/process/shardIdentity.js";
+import { DashboardStatsFeed } from "../modules/system/DashboardStatsFeed.js";
+import { ModerationFeed } from "../modules/moderation/feed/ModerationFeed.js";
+import { PlayerReportRepository } from "../infrastructure/database/tickets/PlayerReportRepository.js";
+import { DashboardPlayerReportsClient } from "../infrastructure/http/dashboard/DashboardPlayerReportsClient.js";
+import { PlayerReportService } from "../modules/tickets/reports/PlayerReportService.js";
+import { DashboardModerationClient } from "../infrastructure/http/dashboard/DashboardModerationClient.js";
+import { MemberLanguages } from "../modules/community/language/MemberLanguages.js";
+import { MemberLanguageRepository } from "../infrastructure/database/members/MemberLanguageRepository.js";
+import { retryWithBackoff } from "../shared/async/retryWithBackoff.js";
+import { runMigrations, SchemaTooNewError } from "../infrastructure/database/migrations/MigrationRunner.js";
+import { MIGRATIONS } from "../infrastructure/database/migrations/migrations.js";
+import type { HoneypotConfig } from "../infrastructure/config/honeypot.js";
+import type { LinkPreviewConfig } from "../infrastructure/config/linkPreviews.js";
+import { LinkPreviewService } from "../modules/community/link-previews/LinkPreviewService.js";
+import { BotThreadRecordRepository } from "../infrastructure/database/threads/BotThreadRecordRepository.js";
+import type { SuggestionConfig } from "../infrastructure/config/suggestions.js";
+import { SuggestionRepository } from "../infrastructure/database/suggestions/SuggestionRepository.js";
+import { SuggestionService } from "../modules/community/suggestions/SuggestionService.js";
+import { SuggestionAutopilot } from "../modules/community/suggestions/SuggestionAutopilot.js";
+import { GitHubActivityClient } from "../infrastructure/http/github/GitHubActivityClient.js";
+import type { ChatbotConfig } from "../infrastructure/config/chatbot.js";
+import type { TicketAssistantConfig } from "../infrastructure/config/ticketAssistant.js";
+import { TicketAssistantService } from "../modules/tickets/assistant/TicketAssistantService.js";
+import { ChatbotRepository } from "../infrastructure/database/chatbot/ChatbotRepository.js";
+import { ChatbotService } from "../modules/community/chatbot/ChatbotService.js";
+import { WebLookupClient } from "../infrastructure/http/web/WebLookupClient.js";
+import { WebDataClient } from "../infrastructure/http/web/WebDataClient.js";
+import { LocalLanguageModel } from "../infrastructure/ai/LocalLanguageModel.js";
+import { AiReleaseTranslator } from "../modules/changelog/aiReleaseTranslator.js";
+import { AiMessageTranslator } from "../modules/community/translation/aiMessageTranslator.js";
 
 type BotClient = ArrakisClient;
 
@@ -117,6 +134,8 @@ interface BotConfig {
   music?: MusicConfig;
   voiceSetup?: VoiceSetupConfig;
   voicePanelPublic?: boolean;
+  /** Request the privileged presence intent (stat counter status breakdown); off unless enabled. */
+  presenceIntent?: boolean;
   chatBridge?: ChatBridgeConfig;
   levelingEnabled: boolean;
   levelRoles: Readonly<LevelRoleConfig>;
@@ -129,6 +148,10 @@ interface BotConfig {
   guides?: GuidesConfig;
   patchNotes?: PatchNotesConfig;
   donationPanel?: DonationPanelConfig;
+  serverSettingsPanel?: ServerSettingsPanelConfig;
+  tradeRatesPanel?: TradeRatesPanelConfig;
+  linkPreviews?: LinkPreviewConfig;
+  donationThanks?: DonationThanksConfig;
   logLevel?: string;
   duneConsoleApiKey: string;
   duneConsoleTimeoutMs?: number;
@@ -178,7 +201,7 @@ function createBotApplication(config: BotConfig) {
 
   systemLogger.header(`ARRAKIS CONTROL v${getBotVersion()}`, "Dune: Awakening Bot");
 
-  const client = createClient(config.logLevel);
+  const client = createClient(config.logLevel, config.presenceIntent ?? false);
   const metricsLogger = createLogger("METRICS", config.logLevel);
   const runtimeMonitor = new RuntimeMonitor({
     gatewayReady: () => client.isReady(),
@@ -216,6 +239,46 @@ function createBotApplication(config: BotConfig) {
       }),
       warn: (message) => metricsLogger.warn(message),
       info: (message) => metricsLogger.info(message),
+    })
+    : undefined;
+
+  // Staff pause or resume modules on the dashboard's Discord bot page; every shard pulls the switches (the
+  // dashboard never calls the bot) and keeps the last ones in PostgreSQL for restarts while the dashboard is down.
+  const controlClient = config.dashboardUrl && config.dashboardApiToken ? new DashboardControlClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  // Jobs from the Bot page (panel refreshes, announcements, restart) run on the primary shard once it is ready.
+  client.moduleSwitches = new BotModuleSwitches(
+    controlClient,
+    client.tickets ? new BotControlRepository(client.tickets.pool) : undefined,
+    {
+      intervalMs: 15_000,
+      version: () => getBotVersion(),
+      configured: () => ({
+        chatbot: Boolean(client.chatbot),
+        "ticket-assistant": Boolean(client.ticketAssistant),
+        leveling: Boolean(client.leveling),
+        suggestions: Boolean(client.suggestions),
+        "music-requests": Boolean(client.music),
+        honeypot: Boolean(client.honeypot),
+      }),
+      warn: (message) => metricsLogger.warn(message),
+      info: (message) => metricsLogger.info(message),
+      takesActions: () => isPrimaryShard() && client.isReady(),
+      runAction: (action) => runDashboardAction(client, action),
+      appliedSettingsRevision,
+    },
+  );
+  // The Bot page's channel and role pickers read this list (shard 0, every five minutes).
+  const guildDirectory = controlClient
+    ? new GuildDirectoryReporter(client, controlClient, { warn: (message) => metricsLogger.warn(message), info: (message) => metricsLogger.info(message) })
+    : undefined;
+
+  // Owners browse this bot's PostgreSQL read-only from the dashboard's Database page: shard 0 pulls their requests
+  // (the dashboard never calls the bot or connects to PostgreSQL) and answers from the background pool.
+  const databaseViewer = config.dashboardUrl && config.dashboardApiToken && client.tickets && isPrimaryShard()
+    ? new DatabaseViewer(new DashboardDatabaseClient(config.dashboardUrl, config.dashboardApiToken), new DatabaseViewerRepository(client.tickets.backgroundPool), {
+      version: () => getBotVersion(),
+      warn: (message) => storageLogger.warn(message),
+      info: (message) => storageLogger.info(message),
     })
     : undefined;
 
@@ -275,13 +338,16 @@ function createBotApplication(config: BotConfig) {
       await client.reminders?.initialize();
       await client.giveaways?.initialize();
       await client.selfRoles?.initialize();
+      await client.stickyMessages?.initialize();
       await client.chatAvatars?.initialize();
       await client.chatCleanup?.initialize();
       await client.guideForums?.initialize();
       await client.patchNotes?.initialize();
       await client.dashboardReminders?.initialize();
+      await client.donationThanks?.initialize();
       await client.memberLanguages?.initialize();
       await client.messageArchive?.initialize();
+      await client.moduleSwitches?.initialize();
     }, {
       shouldStop: () => isShuttingDown,
       retryIf: (error) => !(error instanceof SchemaTooNewError),
@@ -302,6 +368,9 @@ function createBotApplication(config: BotConfig) {
     await client.login(config.discordToken);
     runtimeMonitor.start();
     heartbeat?.start();
+    client.moduleSwitches?.start();
+    guildDirectory?.start();
+    databaseViewer?.start();
     statsFeed?.start();
     client.moderationFeed?.start();
     // Verdicts the dashboard missed are retried by one shard only.
@@ -332,6 +401,9 @@ function createBotApplication(config: BotConfig) {
 
     runtimeMonitor.stop();
     heartbeat?.stop();
+    client.moduleSwitches?.stop();
+    guildDirectory?.stop();
+    databaseViewer?.stop();
     statsFeed?.stop();
     client.playerReports?.stop();
     if (client.moderationFeed) {
@@ -351,6 +423,7 @@ function createBotApplication(config: BotConfig) {
     if (client.healthAlertInterval) clearInterval(client.healthAlertInterval);
     if (client.weeklyRecapInterval) clearInterval(client.weeklyRecapInterval);
     if (client.serverInfoRefreshInterval) clearInterval(client.serverInfoRefreshInterval);
+    if (client.tradeRatesInterval) clearInterval(client.tradeRatesInterval);
     if (client.botControlStatsInterval) clearInterval(client.botControlStatsInterval);
 
     // Dev note: Share one stop promise; asking the DJ twice does not make teardown a duet.
@@ -362,9 +435,11 @@ function createBotApplication(config: BotConfig) {
     client.reminders?.stop();
     client.giveaways?.stop();
     client.selfRoles?.destroy();
+    client.stickyMessages?.stop();
     client.guideForums?.stop();
     client.patchNotes?.stop();
     client.dashboardReminders?.stop();
+    client.donationThanks?.stop();
     await cleanupResources(
       [
         { name: "RabbitMQ chat bridge", run: () => client.chatBridge?.stop() },
@@ -408,9 +483,12 @@ function createBotApplication(config: BotConfig) {
   };
 }
 
-function createClient(logLevel?: string): BotClient {
+function createClient(logLevel?: string, presenceIntent = false): BotClient {
+  const intents = [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildVoiceStates, GatewayIntentBits.GuildModeration];
+  // Privileged: Discord refuses the login if it is requested but not switched on in the Developer Portal, so it is opt-in.
+  if (presenceIntent) intents.push(GatewayIntentBits.GuildPresences);
   return new ArrakisClient({
-    intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildVoiceStates, GatewayIntentBits.GuildModeration],
+    intents,
     partials: [Partials.Channel, Partials.Message, Partials.User],
     // Generated and external text must never ping; intentional pings opt in per message.
     allowedMentions: { parse: [] },
@@ -468,6 +546,8 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.discordServerInfoChannelId = config.discordServerInfoChannelId ?? undefined;
   client.discordFaqPanelChannelId = config.discordFaqPanelChannelId ?? undefined;
   client.donationPanel = config.donationPanel;
+  client.serverSettingsPanel = config.serverSettingsPanel;
+  client.tradeRatesPanel = config.tradeRatesPanel;
   client.discordAnnouncementChannelId = config.discordAnnouncementChannelId ?? undefined;
   client.discordTicketPanelChannelId = config.discordTicketPanelChannelId ?? undefined;
   client.discordBotControlChannelId = config.discordBotControlChannelId ?? undefined;
@@ -494,6 +574,11 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.dashboardBaseBackups = config.dashboardUrl && config.dashboardApiToken ? new DashboardBaseBackupsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.panelStorage = client.tickets ? new PanelRepository(client.tickets.pool) : undefined;
   client.releaseAnnouncements = client.tickets ? new ReleaseAnnouncementRepository(client.tickets.pool) : undefined;
+  client.threadRecords = client.tickets ? new BotThreadRecordRepository(client.tickets.pool) : undefined;
+  const linkPreviewLogger = createLogger("LINK PREVIEWS", config.logLevel);
+  client.linkPreviews = config.linkPreviews && (config.linkPreviews.threads !== "off" || config.linkPreviews.messages !== "off")
+    ? new LinkPreviewService(config.linkPreviews, { debug: (message) => linkPreviewLogger.debug(message), warn: (message) => linkPreviewLogger.warn(message) })
+    : undefined;
   client.honeypot = config.honeypot ? new HoneypotService(client, config.honeypot, client.tickets ? new HoneypotRepository(client.tickets.pool) : undefined) : undefined;
   client.voiceRooms = client.tickets ? new VoiceService(client, new VoiceRepository(client.tickets.pool), config.voicePanelPublic ?? true, config.voiceSetup) : undefined;
   const reminderLogger = createLogger("REMINDERS", config.logLevel);
@@ -502,6 +587,8 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.giveaways = client.tickets ? new GiveawayService(client, new GiveawayRepository(client.tickets.pool), { error: (message, error) => giveawayLogger.error(message, error) }) : undefined;
   const roleLogger = createLogger("ROLES", config.logLevel);
   client.selfRoles = new SelfRoleService(client, client.tickets ? new SelfRoleRepository(client.tickets.pool) : undefined, () => ensureRolePanel(client, client.discordRolePanelChannelId), { warn: (message, error) => roleLogger.warn(message, error) });
+  const stickyLogger = createLogger("STICKY", config.logLevel);
+  client.stickyMessages = client.tickets ? new StickyMessageService(discordStickyGateway(client), new StickyMessageRepository(client.tickets.pool), { warn: (message, error) => stickyLogger.warn(message, error) }) : undefined;
   // Each game player keeps one Dune icon of their own on relayed chat; the dashboard serves the pictures.
   if (client.chatBridge && client.tickets && config.dashboardUrl && config.chatBridge?.webhooks !== false) {
     const avatarLogger = createLogger("CHAT BRIDGE", config.logLevel);
@@ -539,6 +626,14 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     ? new DashboardReminderService(client, new DashboardReminderClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), {
       warn: (message) => reminderLogger.warn(message),
       error: (message, error) => reminderLogger.error(message, error),
+    })
+    : undefined;
+  // Ko-fi thank-you posts: the dashboard receives Ko-fi's webhook, the bot thanks each payment once.
+  const donationLogger = createLogger("DONATIONS", config.logLevel);
+  client.donationThanks = client.tickets && config.donationThanks && config.dashboardUrl && config.dashboardApiToken
+    ? new DonationThanksService(client, new DashboardDonationsClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), config.donationThanks, {
+      warn: (message) => donationLogger.warn(message),
+      error: (message, error) => donationLogger.error(message, error),
     })
     : undefined;
   const levelingLogger = createLogger("LEVELING", config.logLevel);

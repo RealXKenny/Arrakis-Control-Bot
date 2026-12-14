@@ -1,6 +1,6 @@
 import { AuditLogEvent, type Client } from "discord.js";
 
-import { createLogger } from "../../client/logger";
+import { createLogger } from "../../client/logger.js";
 
 const logger = createLogger("DISCORD AUDIT LOG");
 

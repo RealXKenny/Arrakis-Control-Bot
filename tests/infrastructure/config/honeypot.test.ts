@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadHoneypotConfig } from "../../../src/infrastructure/config/honeypot";
+import { loadHoneypotConfig } from "../../../src/infrastructure/config/honeypot.js";
 
 const env = { GUILD_ID: "123456789012345678", HONEYPOT_CHANNEL_ID: "223456789012345678", HONEYPOT_LOG_CHANNEL_ID: "323456789012345678" };
 

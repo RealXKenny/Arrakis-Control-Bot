@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { PANEL_ARTWORK_KEYS, createPanelBanner } from "../../../src/shared/discord/imageFactory";
+import { PANEL_ARTWORK_KEYS, createPanelBanner } from "../../../src/shared/discord/imageFactory.js";
 
 describe("panel artwork factory", () => {
   it("renders a unique bounded PNG for every registered panel family", () => {
@@ -16,7 +16,7 @@ describe("panel artwork factory", () => {
       hashes.add(createHash("sha256").update(image as Buffer).digest("hex"));
     }
 
-    expect(PANEL_ARTWORK_KEYS).toHaveLength(25);
+    expect(PANEL_ARTWORK_KEYS).toHaveLength(33);
     expect(hashes).toHaveLength(PANEL_ARTWORK_KEYS.length);
   }, 15_000);
 });

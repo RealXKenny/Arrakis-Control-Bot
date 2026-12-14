@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { messageStance, summarizeDiscussion } from "../../../../src/modules/community/suggestions/discussionSummary";
+import { messageStance, summarizeDiscussion } from "../../../../src/modules/community/suggestions/discussionSummary.js";
 
 const at = (minute: number) => new Date(Date.UTC(2026, 10, 1, 12, minute));
 

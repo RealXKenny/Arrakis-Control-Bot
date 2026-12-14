@@ -1,9 +1,9 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import { MessageFlags, type ButtonInteraction } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import { UPKEEP_ALERTS_OFF_ID, upkeepAlertReply } from "../../../modules/players/bases/upkeepAlerts";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
+import { scopedLogger } from "../../../client/logger.js";
+import { UPKEEP_ALERTS_OFF_ID, upkeepAlertReply } from "../../../modules/players/bases/upkeepAlerts.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
 
 /**
  * Turn off under a low-upkeep DM. Pressed in the member's DMs, so there is no guild or roles: turning DMs off needs

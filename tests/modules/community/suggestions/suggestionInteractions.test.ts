@@ -1,6 +1,6 @@
 import { MessageFlags, PermissionsBitField } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
-import { FEATURE_SESSION_MS, handleFeatureMenu, handleStaffStatusButton, handleStatusButton, parseReferenceUrl } from "../../../../src/modules/community/suggestions/suggestionInteractions";
+import { FEATURE_SESSION_MS, handleFeatureMenu, handleStaffStatusButton, handleStatusButton, parseReferenceUrl } from "../../../../src/modules/community/suggestions/suggestionInteractions.js";
 
 function button(customId: string, staff: boolean) {
   const service = { isSuggestionThread: () => true, setStatus: vi.fn().mockResolvedValue(undefined) };

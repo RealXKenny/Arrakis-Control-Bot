@@ -1,7 +1,7 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, EmbedBuilder, MessagePayload, ModalBuilder, StringSelectMenuBuilder, TextInputBuilder, TextInputStyle } from "discord.js";
 import { describe, expect, it } from "vitest";
 
-import { localizeChoices, localizeMessagePayload, localizeModal } from "../../../src/support/i18n/localizePayload";
+import { localizeChoices, localizeMessagePayload, localizeModal } from "../../../src/support/i18n/localizePayload.js";
 
 describe("localizeMessagePayload", () => {
   it("leaves English payloads untouched", () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isAutomatedAction } from "../../../src/modules/audit/DiscordAuditLogForwarder";
+import { isAutomatedAction } from "../../../src/modules/audit/DiscordAuditLogForwarder.js";
 
 const BOT = "111111111111111111";
 const MEMBER = "333333333333333333";

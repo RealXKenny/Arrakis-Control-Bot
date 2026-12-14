@@ -9,8 +9,8 @@ import {
   parseOwnedBaseRows,
   parseProcessedIce,
   resetHoldingsSnapshotCache,
-} from "../../../../src/modules/players/leaderboard/holdingsLeaderboard";
-import { translate } from "../../../../src/shared/i18n/botPhrases";
+} from "../../../../src/modules/players/leaderboard/holdingsLeaderboard.js";
+import { translate } from "../../../../src/shared/i18n/botPhrases.js";
 
 afterEach(() => resetHoldingsSnapshotCache());
 

@@ -1,6 +1,6 @@
 import { Events, Listener } from "@sapphire/framework";
 import type { AnyThreadChannel } from "discord.js";
-import { scopedLogger } from "../../client/logger";
+import { scopedLogger } from "../../client/logger.js";
 
 class SuggestionThreadCreate extends Listener<typeof Events.ThreadCreate> {
   public constructor(context: Listener.LoaderContext) {
@@ -8,6 +8,7 @@ class SuggestionThreadCreate extends Listener<typeof Events.ThreadCreate> {
   }
 
   public override async run(thread: AnyThreadChannel, newlyCreated: boolean): Promise<void> {
+    if (this.container.client.moduleSwitches?.isPaused("suggestions")) return;
     try {
       await this.container.client.suggestions?.handleThreadCreate(thread, newlyCreated);
     } catch (error: unknown) {

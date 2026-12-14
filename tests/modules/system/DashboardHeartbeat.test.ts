@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { DashboardHeartbeatClient, HeartbeatUnsupportedError } from "../../../src/infrastructure/http/dashboard/DashboardHeartbeatClient";
-import { DashboardHeartbeat } from "../../../src/modules/system/DashboardHeartbeat";
+import { DashboardHeartbeatClient, HeartbeatUnsupportedError } from "../../../src/infrastructure/http/dashboard/DashboardHeartbeatClient.js";
+import { DashboardHeartbeat } from "../../../src/modules/system/DashboardHeartbeat.js";
 
 const snapshot = {
   at: "2026-12-08T03:00:00.000Z",

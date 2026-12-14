@@ -1,27 +1,30 @@
-import { guildListLabel } from "../../shared/discord/logLabels";
+import { guildListLabel } from "../../shared/discord/logLabels.js";
 import { Events, Listener, container } from "@sapphire/framework";
 import { ActivityType, PermissionFlagsBits } from "discord.js";
 
-import { startAuditLogForwarder } from "../../modules/audit/DiscordAuditLogForwarder";
-import { persistentPanelTasks } from "../../modules/administration/control/panelRefresh";
-import { announceCurrentVersion, repairReleaseAnnouncements } from "../../modules/changelog/changelogAnnouncements";
-import { startStormAnnouncements } from "../../modules/world/storms/stormAnnouncement";
-import { startStormCountdown } from "../../modules/world/storms/stormCountdown";
-import { startRebootAlerts } from "../../modules/world/reboots/rebootAlerts";
-import { startSpiceAlerts } from "../../modules/world/spice/spiceAlerts";
-import { startHealthAlerts } from "../../modules/server/health/healthAlerts";
-import { startBotControlStatsRefresh } from "../../modules/administration/control/botControlRefresh";
-import { startWeeklyRecaps } from "../../modules/players/leaderboard/weeklyRecap";
-import { startLeaderboardPanels } from "../../modules/players/leaderboard/leaderboardPanel";
-import { startPlayerActivity } from "../../modules/players/activity/playerListPanel";
-import { startStatCounters } from "../../modules/community/stat-counters/statCounterDock";
-import { startServerInfoRefresh } from "../../modules/server/information/serverInfoRefresh";
-import { scopedLogger } from "../../client/logger";
-import { discordValidationIssues } from "../../shared/discord/discordValidation";
-import { ensureHoneypotPanel } from "../../modules/moderation/honeypot/honeypotPanel";
-import { applyAutoModRules } from "../../modules/moderation/automod/automodRules";
-import { leaveUnauthorizedGuilds } from "../../modules/administration/guildAllowlist";
-import { checkAdapterCredential } from "../../modules/players/linking/adapterCredentialCheck";
+import { startAuditLogForwarder } from "../../modules/audit/DiscordAuditLogForwarder.js";
+import { persistentPanelTasks } from "../../modules/administration/control/panelRefresh.js";
+import { announceCurrentVersion, repairReleaseAnnouncements } from "../../modules/changelog/changelogAnnouncements.js";
+import { startStormAnnouncements } from "../../modules/world/storms/stormAnnouncement.js";
+import { startStormCountdown } from "../../modules/world/storms/stormCountdown.js";
+import { startRebootAlerts } from "../../modules/world/reboots/rebootAlerts.js";
+import { startSpiceAlerts } from "../../modules/world/spice/spiceAlerts.js";
+import { startHealthAlerts } from "../../modules/server/health/healthAlerts.js";
+import { startBotControlStatsRefresh } from "../../modules/administration/control/botControlRefresh.js";
+import { startWeeklyRecaps } from "../../modules/players/leaderboard/weeklyRecap.js";
+import { startLeaderboardPanels } from "../../modules/players/leaderboard/leaderboardPanel.js";
+import { startTradeRatesPanel } from "../../modules/market/tradeRatesPanel.js";
+import { startPlayerActivity } from "../../modules/players/activity/playerListPanel.js";
+import { startStatCounters } from "../../modules/community/stat-counters/statCounterDock.js";
+import { backfillVerifiedRole, readVerifiedRoleId } from "../../modules/community/verification/autoVerify.js";
+import { removeVerificationPanel } from "../../modules/community/verification/verificationPanel.js";
+import { startServerInfoRefresh } from "../../modules/server/information/serverInfoRefresh.js";
+import { scopedLogger } from "../../client/logger.js";
+import { discordValidationIssues } from "../../shared/discord/discordValidation.js";
+import { ensureHoneypotPanel } from "../../modules/moderation/honeypot/honeypotPanel.js";
+import { applyAutoModRules } from "../../modules/moderation/automod/automodRules.js";
+import { leaveUnauthorizedGuilds } from "../../modules/administration/guildAllowlist.js";
+import { checkAdapterCredential } from "../../modules/players/linking/adapterCredentialCheck.js";
 
 const PRESENCE_INTERVAL_MS = 30_000;
 const DEFAULT_SERVER_NAME = "Dune: Awakening Community Server";
@@ -87,6 +90,7 @@ class Ready extends Listener<typeof Events.ClientReady> {
     client.guideForums?.start();
     client.patchNotes?.start();
     client.dashboardReminders?.start();
+    client.donationThanks?.start();
     if (client.moderationFeed) {
       const missing = client.guilds.cache.filter((guild) => !guild.members.me?.permissions.has(PermissionFlagsBits.ViewAuditLog));
       if (missing.size > 0) scopedLogger(this.container.logger, "MODERATION").warn(`Member histories on the dashboard need the View Audit Log permission, which the bot lacks in ${missing.map((guild) => guild.name).join(", ")}.`);
@@ -153,6 +157,11 @@ class Ready extends Listener<typeof Events.ClientReady> {
       return Promise.resolve();
     });
 
+    await runReadyTask("configure the trade rates post", () => {
+      client.tradeRatesInterval = startTradeRatesPanel(client);
+      return Promise.resolve();
+    });
+
     await runReadyTask("configure the live player list", () => {
       client.playerActivityInterval = startPlayerActivity(client);
       return Promise.resolve();
@@ -162,6 +171,21 @@ class Ready extends Listener<typeof Events.ClientReady> {
       client.statCountersInterval = startStatCounters(client);
       return Promise.resolve();
     });
+
+    // Members get the verified role when they join; the old captcha panel goes away on the shard that holds it.
+    if (client.discordVerifyChannelId && client.channels.cache.has(client.discordVerifyChannelId)) {
+      void runReadyTask("remove the old verification panel", async () => {
+        const removed = await removeVerificationPanel(client, client.discordVerifyChannelId);
+        if (removed > 0) communityLogger.info(`Removed the old Verify Your Membership panel (${removed} message${removed === 1 ? "" : "s"}).`);
+      });
+    }
+    const verifiedRoleId = readVerifiedRoleId();
+    if (verifiedRoleId) {
+      const verifyLogger = { info: (message: string) => communityLogger.info(message), warn: (message: string, error?: unknown) => communityLogger.warn(message, error) };
+      for (const guild of client.guilds.cache.values()) {
+        void runReadyTask(`verify existing members in ${guild.name}`, () => backfillVerifiedRole(guild, verifiedRoleId, verifyLogger));
+      }
+    }
 
     await runReadyTask("configure weekly race results posts", () => {
       client.weeklyRecapInterval = startWeeklyRecaps(client);

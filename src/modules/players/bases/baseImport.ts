@@ -1,17 +1,17 @@
 import { randomUUID } from "node:crypto";
 import type { ModalSubmitInteraction } from "discord.js";
 
-import { downloadDiscordAttachment } from "../../../infrastructure/http/discord/discordAttachment";
+import { downloadDiscordAttachment } from "../../../infrastructure/http/discord/discordAttachment.js";
 import {
   BaseImportRefusedError,
   BaseImportUnavailableError,
   MAX_BASE_FILE_BYTES,
   type BaseImportResult,
   type DashboardBaseBackupsClient,
-} from "../../../infrastructure/http/dashboard/DashboardBaseBackupsClient";
-import type { BankMember } from "../../../infrastructure/http/dashboard/DashboardBankClient";
-import { createActorContext } from "../../../shared/actors/createActorContext";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
+} from "../../../infrastructure/http/dashboard/DashboardBaseBackupsClient.js";
+import type { BankMember } from "../../../infrastructure/http/dashboard/DashboardBankClient.js";
+import { createActorContext } from "../../../shared/actors/createActorContext.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
 
 export const BASE_IMPORT_BUTTON_ID = "base-import";
 export const BASE_IMPORT_MODAL_ID = "base-import-modal";

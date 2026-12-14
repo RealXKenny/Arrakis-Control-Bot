@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Pool } from "pg";
-import { CHAT_AVATAR_IDLE_DAYS, ChatAvatarRepository } from "../../../../src/infrastructure/database/chat/ChatAvatarRepository";
+import { CHAT_AVATAR_IDLE_DAYS, ChatAvatarRepository } from "../../../../src/infrastructure/database/chat/ChatAvatarRepository.js";
 
 const DAY_MS = 24 * 60 * 60_000;
 

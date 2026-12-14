@@ -1,7 +1,7 @@
 import { Collection, type Client, type Message } from "discord.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { PlayerActivityConfig } from "../../../../src/infrastructure/config/playerActivity";
+import type { PlayerActivityConfig } from "../../../../src/infrastructure/config/playerActivity.js";
 import {
   buildPlayerListPanel,
   createPlayerActivityTick,
@@ -11,10 +11,10 @@ import {
   splitOffline,
   withoutHiddenPlayers,
   type PlayerListView,
-} from "../../../../src/modules/players/activity/playerListPanel";
-import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits";
-import { translate } from "../../../../src/shared/i18n/botPhrases";
-import { createPanelStorage } from "../../../helpers/panelStorage";
+} from "../../../../src/modules/players/activity/playerListPanel.js";
+import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits.js";
+import { translate } from "../../../../src/shared/i18n/botPhrases.js";
+import { createPanelStorage } from "../../../helpers/panelStorage.js";
 
 const listChannelId = "123456789012345678";
 const config: PlayerActivityConfig = { listChannelId, countChannelId: null, refreshMinutes: 2, maxPlayers: 60, countChannelName: null, hiddenPlayers: [] };

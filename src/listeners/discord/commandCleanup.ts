@@ -1,7 +1,7 @@
 import { Events, Listener, ApplicationCommandRegistries } from "@sapphire/framework";
-import { isPrimaryShard } from "../../shared/process/shardIdentity";
-import { cleanupLegacyCommands } from "../../support/commands/cleanupLegacyCommands";
-import { scopedLogger } from "../../client/logger";
+import { isPrimaryShard } from "../../shared/process/shardIdentity.js";
+import { cleanupLegacyCommands } from "../../support/commands/cleanupLegacyCommands.js";
+import { scopedLogger } from "../../client/logger.js";
 
 export class CommandCleanup extends Listener<typeof Events.ApplicationCommandRegistriesBulkOverwrite> {
   private running = false;

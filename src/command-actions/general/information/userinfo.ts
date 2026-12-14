@@ -1,6 +1,8 @@
 import { ChatInputCommandInteraction, ContainerBuilder, SlashCommandBuilder } from "discord.js";
-import { createV2Response } from "../../../shared/discord/componentFactory";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+
+const RESPONSE_BANNER: ResponseBanner = { artwork: "profile", title: "Member profile", subtitle: "Discord account", detail: "Arrakis Control" };
 
 
 const ACCENT_COLOR = PANEL_COLORS.accent;
@@ -31,7 +33,7 @@ const command = {
       .addTextDisplayComponents((text) => text.setContent([`**User ID:** \`${user.id}\``, `**Account created:** ${createdAt}`, `**Joined this server:** ${joinedAt}`, `**Bot account:** ${user.bot ? "Yes" : "No"}`].join("\n")));
 
     await interaction.reply({
-      ...createV2Response([card]),
+      ...createV2Response([card], [], RESPONSE_BANNER),
       allowedMentions: {
         parse: [],
       },

@@ -1,0 +1,103 @@
+/**
+ * Channel, category and role settings staff may change from the portal's Bot page. Each key is read from the
+ * environment at start; a saved portal override replaces the value the next time the bot starts. Keep in step with
+ * `.env.example` (a test checks every `*_CHANNEL_ID`, `*_ROLE_ID` and `*_CATEGORY_ID` there is listed here or in
+ * `ENV_ONLY_SETTINGS`).
+ */
+export type BotSettingKind = "channel" | "role" | "category";
+
+export interface BotSettingDefinition {
+  key: string;
+  kind: BotSettingKind;
+  group: string;
+  label: string;
+}
+
+export const BOT_SETTINGS: readonly BotSettingDefinition[] = Object.freeze([
+  { key: "LINK_PANEL_CHANNEL_ID", kind: "channel", group: "Panels", label: "Link panel channel" },
+  { key: "BLUEPRINT_PANEL_CHANNEL_ID", kind: "channel", group: "Panels", label: "Blueprint panel channel" },
+  { key: "BASE_IMPORT_PANEL_CHANNEL_ID", kind: "channel", group: "Panels", label: "Base import panel channel" },
+  { key: "ROLE_PANEL_CHANNEL_ID", kind: "channel", group: "Panels", label: "Role panel channel" },
+  { key: "VERIFY_CHANNEL_ID", kind: "channel", group: "Panels", label: "Old verify panel channel" },
+  { key: "RULES_CHANNEL_ID", kind: "channel", group: "Panels", label: "Rules channel" },
+  { key: "SERVER_INFO_CHANNEL_ID", kind: "channel", group: "Panels", label: "Server info channel" },
+  { key: "FAQ_PANEL_CHANNEL_ID", kind: "channel", group: "Panels", label: "FAQ panel channel" },
+  { key: "SERVER_SETTINGS_CHANNEL_ID", kind: "channel", group: "Panels", label: "Server settings channel" },
+  { key: "TRADE_RATES_CHANNEL_ID", kind: "channel", group: "Panels", label: "Trade rates channel" },
+  { key: "DONATION_PANEL_CHANNEL_ID", kind: "channel", group: "Panels", label: "Donation panel channel" },
+  { key: "TICKET_PANEL_CHANNEL_ID", kind: "channel", group: "Panels", label: "Ticket panel channel" },
+  { key: "STAFF_APPLICATION_PANEL_CHANNEL_ID", kind: "channel", group: "Panels", label: "Staff application panel channel" },
+  { key: "VOICE_PANEL_CHANNEL_ID", kind: "channel", group: "Panels", label: "Voice panel channel" },
+  { key: "ANNOUNCEMENT_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Changelog channel" },
+  { key: "DONATION_ANNOUNCE_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Donation thank-you channel" },
+  { key: "DUNE_UPDATES_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Dune updates channel" },
+  { key: "LEVEL_ANNOUNCEMENT_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Level announcement channel" },
+  { key: "STORM_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Storm channel" },
+  { key: "STORM_COUNTDOWN_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Storm countdown channel" },
+  { key: "STORM_ALERT_ROLE_ID", kind: "role", group: "Announcements and alerts", label: "Storm alert role" },
+  { key: "REBOOT_ALERT_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Reboot alert channel" },
+  { key: "REBOOT_ALERT_ROLE_ID", kind: "role", group: "Announcements and alerts", label: "Reboot alert role" },
+  { key: "SPICE_ALERT_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Spice alert channel" },
+  { key: "SPICE_ALERT_ROLE_ID", kind: "role", group: "Announcements and alerts", label: "Spice alert role" },
+  { key: "HEALTH_ALERT_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Health alert channel" },
+  { key: "HEALTH_ALERT_ROLE_ID", kind: "role", group: "Announcements and alerts", label: "Health alert role" },
+  { key: "WEEKLY_RECAP_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Weekly recap channel" },
+  { key: "WEEKLY_RECAP_ROLE_ID", kind: "role", group: "Announcements and alerts", label: "Weekly recap role" },
+  { key: "LEADERBOARD_SOLARIS_CHANNEL_ID", kind: "channel", group: "Leaderboards and live posts", label: "Solaris leaderboard channel" },
+  { key: "LEADERBOARD_DUNGEONS_CHANNEL_ID", kind: "channel", group: "Leaderboards and live posts", label: "Dungeon leaderboard channel" },
+  { key: "LEADERBOARD_PLAYTIME_CHANNEL_ID", kind: "channel", group: "Leaderboards and live posts", label: "Playtime leaderboard channel" },
+  { key: "LEADERBOARD_PVP_CHANNEL_ID", kind: "channel", group: "Leaderboards and live posts", label: "PvP leaderboard channel" },
+  { key: "LEADERBOARD_ICE_CHANNEL_ID", kind: "channel", group: "Leaderboards and live posts", label: "Ice leaderboard channel" },
+  { key: "LEADERBOARD_BUILDERS_CHANNEL_ID", kind: "channel", group: "Leaderboards and live posts", label: "Builders leaderboard channel" },
+  { key: "PLAYER_LIST_CHANNEL_ID", kind: "channel", group: "Leaderboards and live posts", label: "Player list channel" },
+  { key: "PLAYER_COUNT_CHANNEL_ID", kind: "channel", group: "Leaderboards and live posts", label: "Player count channel" },
+  { key: "STAT_COUNTERS_CATEGORY_ID", kind: "category", group: "Leaderboards and live posts", label: "Stat counters category" },
+  { key: "GUIDES_CHANNEL_ID", kind: "channel", group: "Guides", label: "Guides channel" },
+  { key: "GAME_TIPS_CHANNEL_ID", kind: "channel", group: "Guides", label: "Game tips channel" },
+  { key: "BUILDS_CHANNEL_ID", kind: "channel", group: "Guides", label: "Builds channel" },
+  { key: "CRAFTING_CHANNEL_ID", kind: "channel", group: "Guides", label: "Crafting channel" },
+  { key: "RESOURCES_CHANNEL_ID", kind: "channel", group: "Guides", label: "Resources channel" },
+  { key: "HOW_TO_CHANNEL_ID", kind: "channel", group: "Guides", label: "How-to channel" },
+  { key: "WELCOME_CHANNEL_ID", kind: "channel", group: "Members", label: "Welcome channel" },
+  { key: "GOODBYE_CHANNEL_ID", kind: "channel", group: "Members", label: "Goodbye channel" },
+  { key: "VERIFIED_MEMBER_ROLE_ID", kind: "role", group: "Members", label: "Verified member role" },
+  { key: "LINKED_PLAYER_ROLE_ID", kind: "role", group: "Members", label: "Linked player role" },
+  { key: "STAFF_APPLICATION_PENDING_ROLE_ID", kind: "role", group: "Members", label: "Staff applicant role" },
+  { key: "TICKET_CATEGORY_ID", kind: "category", group: "Tickets and suggestions", label: "Ticket category" },
+  { key: "TICKET_TRANSCRIPT_CHANNEL_ID", kind: "channel", group: "Tickets and suggestions", label: "Ticket transcript channel" },
+  { key: "SUGGESTIONS_FORUM_CHANNEL_ID", kind: "channel", group: "Tickets and suggestions", label: "Suggestions forum channel" },
+  { key: "SUGGESTIONS_STAFF_CHANNEL_ID", kind: "channel", group: "Tickets and suggestions", label: "Suggestions staff channel" },
+  { key: "ACTIVITY_LOG_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "Activity log channel" },
+  { key: "STAFF_APPLICATION_REVIEW_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "Staff application review channel" },
+  { key: "AUTOMOD_ALERT_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "AutoMod alert channel" },
+  { key: "HONEYPOT_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "Honeypot channel" },
+  { key: "HONEYPOT_LOG_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "Honeypot log channel" },
+  { key: "VOICE_JOIN_CHANNEL_ID", kind: "channel", group: "Voice and music", label: "Join-to-create voice channel" },
+  { key: "VOICE_CATEGORY_ID", kind: "category", group: "Voice and music", label: "Voice room category" },
+  { key: "MUSIC_VOICE_CHANNEL_ID", kind: "channel", group: "Voice and music", label: "Music voice channel" },
+  { key: "MUSIC_REQUEST_CHANNEL_ID", kind: "channel", group: "Voice and music", label: "Music request channel" },
+]);
+
+/**
+ * Settings that stay in the environment only. Staff tier roles and the roles that grant review or staff access
+ * decide who can moderate, and the bot control and audit channels hold staff-only tools and records: changing them
+ * from a web page would let one administrator hand out power or hide the trail.
+ */
+export const ENV_ONLY_SETTINGS: readonly string[] = Object.freeze([
+  "OWNER_ROLE_ID",
+  "HEAD_ADMINISTRATOR_ROLE_ID",
+  "ADMINISTRATOR_ROLE_ID",
+  "SENIOR_MODERATOR_ROLE_ID",
+  "MODERATOR_ROLE_ID",
+  "TRIAL_STAFF_ROLE_ID",
+  "STAFF_APPLICATION_REVIEWER_ROLE_ID",
+  "STAFF_APPLICATION_ACCEPTED_ROLE_ID",
+  "BOT_CONTROL_CHANNEL_ID",
+  "AUDIT_CHANNEL_ID",
+]);
+
+const byKey = new Map(BOT_SETTINGS.map((setting) => [setting.key, setting]));
+
+export function botSetting(key: string): BotSettingDefinition | undefined {
+  return byKey.get(key);
+}

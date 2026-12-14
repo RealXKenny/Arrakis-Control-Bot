@@ -1,10 +1,10 @@
 import { container } from "@sapphire/framework";
 import { ChannelType, MessageFlags, type ChatInputCommandInteraction, type GuildMember, type VoiceBasedChannel } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import { EventAttendanceRefusedError, type EventAttendanceResult } from "../../../infrastructure/http/dashboard/DashboardEventsClient";
-import { createContainer } from "../../../shared/discord/componentFactory";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { scopedLogger } from "../../../client/logger.js";
+import { EventAttendanceRefusedError, type EventAttendanceResult } from "../../../infrastructure/http/dashboard/DashboardEventsClient.js";
+import { createContainer } from "../../../shared/discord/componentFactory.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
 const TITLE = "## Event attendance";
 const EVENT_ID = /^[a-z0-9][a-z0-9-]{0,79}$/;

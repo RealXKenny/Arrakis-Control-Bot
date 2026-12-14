@@ -11,8 +11,8 @@ import {
   type Guild,
 } from "discord.js";
 
-import { loadAutoModConfig, type AutoModConfig } from "../../../infrastructure/config/automod";
-import { getConfiguredStaffRoleIds } from "../../../support/access/staffAccess";
+import { loadAutoModConfig, type AutoModConfig } from "../../../infrastructure/config/automod.js";
+import { getConfiguredStaffRoleIds } from "../../../support/access/staffAccess.js";
 
 /** Every rule the bot owns starts with this, so it never touches rules staff made by hand. */
 const RULE_PREFIX = "Arrakis Control: ";

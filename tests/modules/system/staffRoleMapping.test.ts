@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { StaffRolesUnsupportedError } from "../../../src/infrastructure/http/dashboard/DashboardStaffRolesClient";
-import { checkStaffRoleMapping, compareStaffRoles } from "../../../src/modules/system/staffRoleMapping";
+import { StaffRolesUnsupportedError } from "../../../src/infrastructure/http/dashboard/DashboardStaffRolesClient.js";
+import { checkStaffRoleMapping, compareStaffRoles } from "../../../src/modules/system/staffRoleMapping.js";
 
 const env = {
   OWNER_ROLE_ID: "300000000000000001",

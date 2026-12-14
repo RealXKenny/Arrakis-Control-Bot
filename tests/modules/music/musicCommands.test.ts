@@ -1,7 +1,7 @@
 import { ApplicationCommandOptionType } from "discord.js";
 import { expect, it } from "vitest";
-import { MUSIC_COMMANDS, type MusicCommandName } from "../../../src/modules/music/musicCommands";
-import { musicCommandDefinition, musicGroupDefinition } from "../../../src/support/commands/musicCommandFactory";
+import { MUSIC_COMMANDS, type MusicCommandName } from "../../../src/modules/music/musicCommands.js";
+import { musicCommandDefinition, musicGroupDefinition } from "../../../src/support/commands/musicCommandFactory.js";
 
 it("groups music actions with their original options", () => {
   expect(musicGroupDefinition().toJSON().options).toHaveLength(10);

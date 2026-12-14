@@ -1,4 +1,4 @@
-import { TICKET_CATEGORIES } from "../../modules/tickets/ticketCategories";
+import { TICKET_CATEGORIES } from "../../modules/tickets/ticketCategories.js";
 
 /**
  * The AI ticket helper answers a member first in their ticket and hands the ticket to staff

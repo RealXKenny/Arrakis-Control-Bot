@@ -1,10 +1,10 @@
 import { ChannelType, PermissionFlagsBits, type Client } from "discord.js";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 
-import type { StatCountersConfig } from "../../../../src/infrastructure/config/statCounters";
-import type { PanelStorage, StoredPanel } from "../../../../src/infrastructure/database/panels/PanelRepository";
-import { createStatCounterTick, MIN_RENAME_GAP_MS, parseChannelMap, serializeChannelMap, usableConfig } from "../../../../src/modules/community/stat-counters/statCounterDock";
-import type { StatSources } from "../../../../src/modules/community/stat-counters/statCounterSources";
+import type { StatCountersConfig } from "../../../../src/infrastructure/config/statCounters.js";
+import type { PanelStorage, StoredPanel } from "../../../../src/infrastructure/database/panels/PanelRepository.js";
+import { createStatCounterTick, MIN_RENAME_GAP_MS, parseChannelMap, serializeChannelMap, usableConfig } from "../../../../src/modules/community/stat-counters/statCounterDock.js";
+import type { StatSources } from "../../../../src/modules/community/stat-counters/statCounterSources.js";
 
 const guildId = "123456789012345678";
 const botId = "999999999999999999";

@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { loadPatchNotesConfig } from "../../../../src/infrastructure/config/patchNotes";
-import type { PatchNotesRecord, PatchNotesStorage } from "../../../../src/infrastructure/database/patch-notes/PatchNotesRepository";
-import { FuncomPatchNotesClient, parsePost, type FuncomPatchNotesPost } from "../../../../src/infrastructure/http/funcom/FuncomPatchNotesClient";
-import { ADDED_NOTE, PatchNotesService } from "../../../../src/modules/updates/patch-notes/PatchNotesService";
-import { htmlToMarkdown, patchNotesHash, patchNotesMessages, patchNotesTitle, toPatchNotes } from "../../../../src/modules/updates/patch-notes/patchNotesFormat";
+import { loadPatchNotesConfig } from "../../../../src/infrastructure/config/patchNotes.js";
+import type { PatchNotesRecord, PatchNotesStorage } from "../../../../src/infrastructure/database/patch-notes/PatchNotesRepository.js";
+import { FuncomPatchNotesClient, parsePost, type FuncomPatchNotesPost } from "../../../../src/infrastructure/http/funcom/FuncomPatchNotesClient.js";
+import { ADDED_NOTE, PatchNotesService } from "../../../../src/modules/updates/patch-notes/PatchNotesService.js";
+import { htmlToMarkdown, patchNotesHash, patchNotesMessages, patchNotesTitle, toPatchNotes } from "../../../../src/modules/updates/patch-notes/patchNotesFormat.js";
 
 const ID = "123456789012345678";
 const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };

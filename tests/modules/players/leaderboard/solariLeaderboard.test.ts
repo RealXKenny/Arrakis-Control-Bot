@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { data } from "../../../../src/commands/economy/leaderboard/leaderboard";
+import { data } from "../../../../src/commands/economy/leaderboard/leaderboard.js";
 import {
   CACHE_TTL_MS,
   compareBalances,
@@ -18,10 +18,10 @@ import {
   readId,
   resetSolariSnapshotCache,
   sortEntries,
-} from "../../../../src/modules/players/leaderboard/solariLeaderboard";
-import { PAGE_SIZE, createLeaderboardCard } from "../../../../src/modules/players/leaderboard/solariLeaderboardBrowser";
-import { createLeaderboardSession, getLeaderboardSession } from "../../../../src/modules/players/leaderboard/solariLeaderboardSessions";
-import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits";
+} from "../../../../src/modules/players/leaderboard/solariLeaderboard.js";
+import { PAGE_SIZE, createLeaderboardCard } from "../../../../src/modules/players/leaderboard/solariLeaderboardBrowser.js";
+import { createLeaderboardSession, getLeaderboardSession } from "../../../../src/modules/players/leaderboard/solariLeaderboardSessions.js";
+import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits.js";
 
 type Call = (method: string, route: string, options?: { query?: Record<string, unknown>; routeParams?: Record<string, unknown> }) => Promise<unknown>;
 

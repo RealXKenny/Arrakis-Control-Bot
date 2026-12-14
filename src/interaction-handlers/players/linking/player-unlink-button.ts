@@ -1,11 +1,11 @@
 import { InteractionHandler, InteractionHandlerTypes, container } from "@sapphire/framework";
 import { ButtonInteraction, MessageFlags } from "discord.js";
 
-import { createActorContext } from "../../../shared/actors/createActorContext";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
-import { replyWithAdapterFailure } from "../../../support/interactions/adapterFailureReply";
-import { matchesCustomId } from "../../../support/interactions/componentCustomIds";
+import { createActorContext } from "../../../shared/actors/createActorContext.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
+import { replyWithAdapterFailure } from "../../../support/interactions/adapterFailureReply.js";
+import { matchesCustomId } from "../../../support/interactions/componentCustomIds.js";
 
 const handler = {
   customId: "player-unlink",

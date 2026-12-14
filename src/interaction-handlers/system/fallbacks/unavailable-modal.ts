@@ -1,10 +1,10 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import type { ModalSubmitInteraction } from "discord.js";
 
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
-import { isKnownComponentInteraction } from "../../../support/interactions/componentCustomIds";
-import { respondWithUnavailableControl } from "./unavailable-component";
-import { scopedLogger } from "../../../client/logger";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
+import { isKnownComponentInteraction } from "../../../support/interactions/componentCustomIds.js";
+import { respondWithUnavailableControl } from "./unavailable-component.js";
+import { scopedLogger } from "../../../client/logger.js";
 
 class UnavailableModal extends RateLimitedInteractionHandler<ModalSubmitInteraction> {
   public constructor(context: InteractionHandler.LoaderContext, options: InteractionHandler.Options) {

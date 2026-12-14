@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ call: vi.fn(), error: vi.fn() }));
 vi.mock("@sapphire/framework", () => ({ container: { client: { duneApi: { call: mocks.call } }, logger: { error: mocks.error } } }));
 
-import { executeServerAction } from "../../../../src/modules/server/operations/serverActions";
+import { executeServerAction } from "../../../../src/modules/server/operations/serverActions.js";
 
 function interaction() {
   return { deferReply: vi.fn().mockResolvedValue(undefined), editReply: vi.fn().mockResolvedValue(undefined) };

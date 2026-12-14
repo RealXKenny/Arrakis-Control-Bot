@@ -1,8 +1,8 @@
 import { Command } from "@sapphire/framework";
 import { MessageFlags, PermissionFlagsBits, SlashCommandBuilder, SlashCommandSubcommandBuilder } from "discord.js";
-import { registerApplicationCommand } from "./registerApplicationCommand";
-import type { MusicAction } from "../../modules/music/MusicService";
-import { MUSIC_COMMANDS, type MusicCommandName } from "../../modules/music/musicCommands";
+import { registerApplicationCommand } from "./registerApplicationCommand.js";
+import type { MusicAction } from "../../modules/music/MusicService.js";
+import { MUSIC_COMMANDS, type MusicCommandName } from "../../modules/music/musicCommands.js";
 
 export function musicCommandDefinition(name: MusicCommandName) {
   const command = new SlashCommandSubcommandBuilder().setName(name === "music-panel" ? "panel" : name).setDescription(MUSIC_COMMANDS[name]);

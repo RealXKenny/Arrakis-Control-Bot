@@ -1,6 +1,6 @@
 import type { Pool } from "pg";
 import { describe, expect, it, vi } from "vitest";
-import { PanelRepository } from "../../../../src/infrastructure/database/panels/PanelRepository";
+import { PanelRepository } from "../../../../src/infrastructure/database/panels/PanelRepository.js";
 
 function setup(locked = true) {
   const query = vi.fn().mockResolvedValue({ rows: [] });

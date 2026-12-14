@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { composeNewPostReply, composeStatusReply, extractTopic, formatCategories, seededRandom } from "../../../../src/modules/community/suggestions/replyComposer";
-import { SUGGESTION_STATUSES } from "../../../../src/modules/community/suggestions/suggestionTags";
+import { composeNewPostReply, composeStatusReply, extractTopic, formatCategories, seededRandom } from "../../../../src/modules/community/suggestions/replyComposer.js";
+import { SUGGESTION_STATUSES } from "../../../../src/modules/community/suggestions/suggestionTags.js";
 
 const base = { title: "Desert heat", body: "Turn on desert heat for RP", authorId: "123456789012345678", categories: ["server" as const] };
 

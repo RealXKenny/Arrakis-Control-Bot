@@ -1,6 +1,6 @@
 import { Events, Listener } from "@sapphire/framework";
 import type { Message, PartialMessage } from "discord.js";
-import { scopedLogger } from "../../client/logger";
+import { scopedLogger } from "../../client/logger.js";
 
 class MessageArchiveDelete extends Listener<typeof Events.MessageDelete> {
   public constructor(context: Listener.LoaderContext) { super(context, { event: Events.MessageDelete }); }

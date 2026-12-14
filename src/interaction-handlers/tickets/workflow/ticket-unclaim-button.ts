@@ -1,11 +1,11 @@
 import { InteractionHandler, InteractionHandlerTypes, container } from "@sapphire/framework";
 import { ChannelType, MessageFlags, type ButtonInteraction } from "discord.js";
 
-import { parseTicketId } from "../../../modules/tickets/ticketReview";
-import { buildTicketCard } from "../../../modules/tickets/ticketService";
-import { hasStaffRole } from "../../../support/access/staffAccess";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
-import { matchesCustomId } from "../../../support/interactions/componentCustomIds";
+import { parseTicketId } from "../../../modules/tickets/ticketReview.js";
+import { buildTicketCard } from "../../../modules/tickets/ticketService.js";
+import { hasStaffRole } from "../../../support/access/staffAccess.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
+import { matchesCustomId } from "../../../support/interactions/componentCustomIds.js";
 
 const handler = {
   customId: "ticket-unclaim",

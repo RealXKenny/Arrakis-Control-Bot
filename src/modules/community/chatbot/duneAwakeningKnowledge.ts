@@ -1,4 +1,4 @@
-import type { KnowledgeEntry } from "./chatbotKnowledge";
+import type { KnowledgeEntry } from "./chatbotKnowledge.js";
 
 /**
  * Built-in Dune: Awakening game knowledge, so common game questions get the game's answer even

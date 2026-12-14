@@ -1,7 +1,7 @@
 import { Collection, MessageFlags, type Client, type Message, type SendableChannels } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
-import { publishPersistentPanel } from "../../../src/modules/panels/persistentPanel";
-import { createPanelStorage } from "../../helpers/panelStorage";
+import { publishPersistentPanel } from "../../../src/modules/panels/persistentPanel.js";
+import { createPanelStorage } from "../../helpers/panelStorage.js";
 
 function setup() {
   const messages = new Collection<string, Message>();

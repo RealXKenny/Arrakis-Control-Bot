@@ -1,9 +1,9 @@
 import type { Client, SendableChannels } from "discord.js";
-import { createLogger } from "../../../client/logger";
-import { isPrimaryShard } from "../../../shared/process/shardIdentity";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { nextReboot } from "../../world/reboots/rebootSchedule";
-import { findHealthIssues, readHealthAlertConfig, scopeOfKey, type HealthAlertConfig, type HealthIssue, type HealthSample } from "./healthChecks";
+import { createLogger } from "../../../client/logger.js";
+import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { nextReboot } from "../../world/reboots/rebootSchedule.js";
+import { findHealthIssues, readHealthAlertConfig, scopeOfKey, type HealthAlertConfig, type HealthIssue, type HealthSample } from "./healthChecks.js";
 
 const logger = createLogger("SERVER HEALTH");
 const MINUTE = 60_000;

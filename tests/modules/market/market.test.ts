@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { data } from "../../../src/commands/economy/market/market";
-import { calculateBuybackPrice, formatMarketNumber, formatMarketRows, parseBuybackPercent, parseMarketPage } from "../../../src/modules/market/marketFormatter";
-import { createMarketCard } from "../../../src/modules/market/marketBrowser";
-import { createMarketSession, getMarketSession } from "../../../src/modules/market/marketSessions";
-import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../src/shared/discord/discordLimits";
+import { data } from "../../../src/commands/economy/market/market.js";
+import { calculateBuybackPrice, formatMarketNumber, formatMarketRows, parseBuybackPercent, parseMarketPage } from "../../../src/modules/market/marketFormatter.js";
+import { createMarketCard } from "../../../src/modules/market/marketBrowser.js";
+import { createMarketSession, getMarketSession } from "../../../src/modules/market/marketSessions.js";
+import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../src/shared/discord/discordLimits.js";
 
 describe("market formatter", () => {
   it("registers public market browsing options", () => {

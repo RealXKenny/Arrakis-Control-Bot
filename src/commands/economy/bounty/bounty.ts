@@ -1,16 +1,16 @@
 import { Command, container } from "@sapphire/framework";
 import { MessageFlags, SlashCommandBuilder, type AutocompleteInteraction, type ChatInputCommandInteraction } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import type { BankMember } from "../../../infrastructure/http/dashboard/DashboardBankClient";
-import { BountyRefusedError, BountyUnavailableError } from "../../../infrastructure/http/dashboard/DashboardBountyClient";
-import { parseSolarisAmount } from "../../../modules/players/bank/bankCard";
-import { bountyBoardBody, bountyKey, cancelledBody, collectBody, ownBountyChoices, postedBody } from "../../../modules/players/bounty/bountyCard";
-import { createActorContext } from "../../../shared/actors/createActorContext";
-import { withDeadline } from "../../../shared/async/withDeadline";
-import { createContainer } from "../../../shared/discord/componentFactory";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
+import { scopedLogger } from "../../../client/logger.js";
+import type { BankMember } from "../../../infrastructure/http/dashboard/DashboardBankClient.js";
+import { BountyRefusedError, BountyUnavailableError } from "../../../infrastructure/http/dashboard/DashboardBountyClient.js";
+import { parseSolarisAmount } from "../../../modules/players/bank/bankCard.js";
+import { bountyBoardBody, bountyKey, cancelledBody, collectBody, ownBountyChoices, postedBody } from "../../../modules/players/bounty/bountyCard.js";
+import { createActorContext } from "../../../shared/actors/createActorContext.js";
+import { withDeadline } from "../../../shared/async/withDeadline.js";
+import { createContainer } from "../../../shared/discord/componentFactory.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
 
 const DESCRIPTION = "Put Solaris on another player's head, or collect a bounty you earned in PvP.";
 const TITLE = "## Bounty board";

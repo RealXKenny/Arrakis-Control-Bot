@@ -1,9 +1,9 @@
 import { ChannelType, ContainerBuilder, escapeMarkdown, FileBuilder, MessageFlags, SeparatorSpacingSize, type Client, type Interaction, type MessageCreateOptions } from "discord.js";
-import type { MusicAuditSnapshot } from "../music/MusicService";
+import type { MusicAuditSnapshot } from "../music/MusicService.js";
 
-import { createLogger } from "../../client/logger";
-import { DISCORD_LIMITS, sanitizeAttachmentName, truncateDiscordText } from "../../shared/discord/discordLimits";
-import { PANEL_COLORS } from "../../shared/discord/panelStyle";
+import { createLogger } from "../../client/logger.js";
+import { DISCORD_LIMITS, sanitizeAttachmentName, truncateDiscordText } from "../../shared/discord/discordLimits.js";
+import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
 
 const logger = createLogger("DISCORD AUDIT");
 

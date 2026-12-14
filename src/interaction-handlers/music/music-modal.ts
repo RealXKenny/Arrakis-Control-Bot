@@ -1,7 +1,7 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import type { ModalSubmitInteraction } from "discord.js";
-import { RateLimitedInteractionHandler } from "../../support/interactions/RateLimitedInteractionHandler";
-import { handleMusicInteraction } from "../../modules/music/musicInteractions";
+import { RateLimitedInteractionHandler } from "../../support/interactions/RateLimitedInteractionHandler.js";
+import { handleMusicInteraction } from "../../modules/music/musicInteractions.js";
 
 export class MusicModal extends RateLimitedInteractionHandler<ModalSubmitInteraction> {
   public constructor(context: InteractionHandler.LoaderContext, options: InteractionHandler.Options) {

@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Client, Message } from "discord.js";
-import { HoneypotService } from "../../../../src/modules/moderation/honeypot/HoneypotService";
-import type { HoneypotConfig } from "../../../../src/infrastructure/config/honeypot";
-import type { HoneypotStorage } from "../../../../src/infrastructure/database/honeypot/HoneypotRepository";
+import { HoneypotService } from "../../../../src/modules/moderation/honeypot/HoneypotService.js";
+import type { HoneypotConfig } from "../../../../src/infrastructure/config/honeypot.js";
+import type { HoneypotStorage } from "../../../../src/infrastructure/database/honeypot/HoneypotRepository.js";
 
-vi.mock("../../../../src/client/logger", () => ({ createLogger: () => ({ error: vi.fn(), warn: vi.fn(), debug: vi.fn(), info: vi.fn() }) }));
+vi.mock("../../../../src/client/logger.js", () => ({ createLogger: () => ({ error: vi.fn(), warn: vi.fn(), debug: vi.fn(), info: vi.fn() }) }));
 const scheduleRefresh = vi.hoisted(() => vi.fn());
-vi.mock("../../../../src/modules/moderation/honeypot/honeypotPanel", () => ({ scheduleHoneypotPanelRefresh: scheduleRefresh }));
+vi.mock("../../../../src/modules/moderation/honeypot/honeypotPanel.js", () => ({ scheduleHoneypotPanelRefresh: scheduleRefresh }));
 
 const config: HoneypotConfig = { guildId: "123456789012345678", channelId: "223456789012345678", logChannelId: "323456789012345678", action: "softban", timeoutMinutes: 1440, deleteMessageMinutes: 60, timeoutFirst: false, dmMember: true, forwardMessage: false };
 function fixture(overrides: Partial<HoneypotConfig> = {}, storage?: HoneypotStorage) {

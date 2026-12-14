@@ -1,9 +1,9 @@
 import { ComponentType } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
-import { AiMessageTranslator, cleanAnswer } from "../../../../src/modules/community/translation/aiMessageTranslator";
-import { googleTranslateRow, translateCommandNames, translateMessage, type Reply } from "../../../../src/modules/community/translation/messageTranslation";
-import { DISCORD_LOCALES } from "../../../../src/shared/i18n/languages";
+import { AiMessageTranslator, cleanAnswer } from "../../../../src/modules/community/translation/aiMessageTranslator.js";
+import { googleTranslateRow, translateCommandNames, translateMessage, type Reply } from "../../../../src/modules/community/translation/messageTranslation.js";
+import { DISCORD_LOCALES } from "../../../../src/shared/i18n/languages.js";
 
 function model(answer: string | null, ready = true) {
   return { ready, generate: vi.fn().mockResolvedValue(answer) };

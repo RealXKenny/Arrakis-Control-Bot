@@ -1,7 +1,7 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, ModalBuilder, TextInputBuilder, TextInputStyle, type ButtonInteraction, type ModalSubmitInteraction } from "discord.js";
-import { isUnknownInteractionError } from "../../support/interactions/interactionResponses";
-import type { MusicInteractionRecord } from "../audit/DiscordAuditLogger";
-import type { MusicAction } from "./MusicService";
+import { isUnknownInteractionError } from "../../support/interactions/interactionResponses.js";
+import type { MusicInteractionRecord } from "../audit/DiscordAuditLogger.js";
+import type { MusicAction } from "./MusicService.js";
 
 export async function handleMusicInteraction(interaction: ButtonInteraction | ModalSubmitInteraction): Promise<void> {
   const service = interaction.client.music;

@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
-import { selectVoiceMember } from "../../../src/interaction-handlers/voice/voice-member-menu";
-import { confirmVoiceClose } from "../../../src/interaction-handlers/voice/voice-close-button";
-import { VoiceUserError } from "../../../src/modules/voice/VoiceService";
+import { selectVoiceMember } from "../../../src/interaction-handlers/voice/voice-member-menu.js";
+import { confirmVoiceClose } from "../../../src/interaction-handlers/voice/voice-close-button.js";
+import { VoiceUserError } from "../../../src/modules/voice/VoiceService.js";
 
 function interaction(customId: string) {
   return {

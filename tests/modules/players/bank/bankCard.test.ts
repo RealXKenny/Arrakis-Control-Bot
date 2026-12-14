@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { BankLot, BankTransfer, BankView } from "../../../../src/infrastructure/http/dashboard/DashboardBankClient";
+import type { BankLot, BankTransfer, BankView } from "../../../../src/infrastructure/http/dashboard/DashboardBankClient.js";
 import {
   BANK_CARD_LOTS,
   bankBalanceBody,
@@ -11,7 +11,7 @@ import {
   parseSolarisAmount,
   withdrawalKey,
   withdrawalResult,
-} from "../../../../src/modules/players/bank/bankCard";
+} from "../../../../src/modules/players/bank/bankCard.js";
 
 const URL = "https://dashboard.example.com/bank";
 const lot = (name: string, extra: Partial<BankLot> = {}): BankLot => ({

@@ -1,4 +1,4 @@
-import { defaultModelThreads, usableCpus } from "../ai/cpuLimit";
+import { defaultModelThreads, usableCpus } from "../ai/cpuLimit.js";
 
 type ChatbotAccess = "staff" | "roles" | "everyone";
 

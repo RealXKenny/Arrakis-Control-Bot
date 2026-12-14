@@ -1,12 +1,12 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, type Client } from "discord.js";
-import { rsvpButtonId } from "../events/eventRsvp";
-import { upkeepAlertComponents } from "../../players/bases/upkeepAlerts";
-import type { DashboardReminder } from "../../../infrastructure/http/dashboard/DashboardReminderClient";
-import { translate } from "../../../shared/i18n/botPhrases";
-import type { BotLanguage } from "../../../shared/i18n/languages";
-import { memberLanguage } from "../../../shared/discord/memberDm";
-import { localizeMessagePayload } from "../../../support/i18n/localizePayload";
-import type { DashboardNoticeStorage } from "../../../infrastructure/database/reminders/DashboardNoticeRepository";
+import { rsvpButtonId } from "../events/eventRsvp.js";
+import { upkeepAlertComponents } from "../../players/bases/upkeepAlerts.js";
+import type { DashboardReminder } from "../../../infrastructure/http/dashboard/DashboardReminderClient.js";
+import { translate } from "../../../shared/i18n/botPhrases.js";
+import type { BotLanguage } from "../../../shared/i18n/languages.js";
+import { memberLanguage } from "../../../shared/discord/memberDm.js";
+import { localizeMessagePayload } from "../../../support/i18n/localizePayload.js";
+import type { DashboardNoticeStorage } from "../../../infrastructure/database/reminders/DashboardNoticeRepository.js";
 
 const POLL_INTERVAL_MS = 60_000;
 const KEEP_SENT_MS = 3 * 86_400_000;

@@ -1,4 +1,4 @@
-import type { GameChatAiConfig } from "../../infrastructure/config/gameChatAi";
+import type { GameChatAiConfig } from "../../infrastructure/config/gameChatAi.js";
 
 /** What the assistant needs from the chatbot: one answer to one question. */
 export interface GameChatAnswerer {

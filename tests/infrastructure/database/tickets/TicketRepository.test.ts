@@ -19,7 +19,7 @@ vi.mock("pg", () => ({
   },
 }));
 
-import { TicketRepository } from "../../../../src/infrastructure/database/tickets/TicketRepository";
+import { TicketRepository } from "../../../../src/infrastructure/database/tickets/TicketRepository.js";
 
 const row = {
   id: "42", guild_id: "guild", channel_id: "channel", ticket_message_id: "message", opener_id: "opener",

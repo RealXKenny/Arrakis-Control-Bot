@@ -1,7 +1,7 @@
 import { escapeMarkdown } from "discord.js";
-import { splitSentences } from "./discussionSummary";
-import { tokenize } from "./textAnalysis";
-import { CATEGORY_TAG_NAMES, type SuggestionCategory, type SuggestionStatus } from "./suggestionTags";
+import { splitSentences } from "./discussionSummary.js";
+import { tokenize } from "./textAnalysis.js";
+import { CATEGORY_TAG_NAMES, type SuggestionCategory, type SuggestionStatus } from "./suggestionTags.js";
 
 /**
  * The assistant's voice. Replies are composed from small phrase banks, the suggestion's own

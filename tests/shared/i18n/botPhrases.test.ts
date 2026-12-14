@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { BOT_PHRASE_ROWS } from "../../../src/shared/i18n/phrases/botPhraseRows";
-import { translate } from "../../../src/shared/i18n/botPhrases";
+import { BOT_PHRASE_ROWS } from "../../../src/shared/i18n/phrases/botPhraseRows.js";
+import { translate } from "../../../src/shared/i18n/botPhrases.js";
 
 const placeholders = (text: string): string[] => [...new Set(text.match(/\{\d\}/g) ?? [])].sort();
 

@@ -1,5 +1,5 @@
-import type { LevelProfile } from "../../../infrastructure/database/leveling/LevelRepository";
-import { levelForXp } from "./levelProgress";
+import type { LevelProfile } from "../../../infrastructure/database/leveling/LevelRepository.js";
+import { levelForXp } from "./levelProgress.js";
 
 type AchievementKind = "level" | "message" | "voice";
 type AchievementTier = "Bronze" | "Silver" | "Gold";

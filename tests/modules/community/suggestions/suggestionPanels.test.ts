@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits";
+import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits.js";
 import {
   createAssistantPanel, createFeatureMatchPanel, createOutcomePanel, createSimilarPanel, createSummaryPanel,
-} from "../../../../src/modules/community/suggestions/suggestionPanels";
-import { PANEL_STATUSES } from "../../../../src/modules/community/suggestions/suggestionTags";
+} from "../../../../src/modules/community/suggestions/suggestionPanels.js";
+import { PANEL_STATUSES } from "../../../../src/modules/community/suggestions/suggestionTags.js";
 
 const related = Array.from({ length: 10 }, (_, index) => ({ threadId: `12345678901234567${index}`, title: `Post ${index} ${"x".repeat(150)}`, score: 0.5, status: "planned" as const }));
 

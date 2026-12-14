@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { MessageFlags, PermissionFlagsBits, PermissionsBitField, type ButtonInteraction } from "discord.js";
-import { handleHoneypotUnban } from "../../../../src/modules/moderation/honeypot/honeypotUnban";
+import { handleHoneypotUnban } from "../../../../src/modules/moderation/honeypot/honeypotUnban.js";
 
-vi.mock("../../../../src/client/logger", () => ({ createLogger: () => ({ error: vi.fn(), warn: vi.fn() }) }));
+vi.mock("../../../../src/client/logger.js", () => ({ createLogger: () => ({ error: vi.fn(), warn: vi.fn() }) }));
 
 const target = "423456789012345678";
 function fixture() {

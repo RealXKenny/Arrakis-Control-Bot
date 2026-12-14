@@ -1,5 +1,5 @@
 import { LabelBuilder, ModalBuilder, TextInputBuilder, TextInputStyle } from "discord.js";
-import type { StaffApplicationAnswers, StaffApplicationStatus } from "../../../infrastructure/database/applications/StaffApplicationRepository";
+import type { StaffApplicationAnswers, StaffApplicationStatus } from "../../../infrastructure/database/applications/StaffApplicationRepository.js";
 
 const FIELD_IDS = ["staff-identity", "staff-experience", "staff-motivation", "staff-scenario", "staff-availability"] as const;
 

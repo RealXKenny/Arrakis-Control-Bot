@@ -1,4 +1,4 @@
-import { readBoundedBody } from "../readBoundedBody";
+import { readBoundedBody } from "../readBoundedBody.js";
 
 /**
  * Reads the active Deep Desert spice fields from the dashboard (`GET /api/v1/bot/spice`, Bearer

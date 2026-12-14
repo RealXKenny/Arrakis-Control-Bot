@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { containsText } from "../../../src/shared/discord/containsText";
+import { containsText } from "../../../src/shared/discord/containsText.js";
 
 describe("component marker matching", () => {
   it("finds text nested inside containers and raw component data", () => {

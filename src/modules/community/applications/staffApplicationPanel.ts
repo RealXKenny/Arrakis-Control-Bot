@@ -1,8 +1,8 @@
-import { publishPersistentPanel } from "../../panels/persistentPanel";
+import { publishPersistentPanel } from "../../panels/persistentPanel.js";
 import { ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, SeparatorSpacingSize, type Client } from "discord.js";
-import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { containsText } from "../../../shared/discord/containsText";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { containsText } from "../../../shared/discord/containsText.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
 const PANEL_MARKER = "## Join the Crimson Skies staff";
 const PANEL_IMAGE_NAME = "arrakis-staff-applications.png";

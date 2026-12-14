@@ -1,8 +1,8 @@
 import { escapeMarkdown } from "discord.js";
 
-import type { DuneApi } from "../../../infrastructure/http/dune-console/DuneApi";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { isRecord } from "../../../shared/validation/isRecord";
+import type { DuneApi } from "../../../infrastructure/http/dune-console/DuneApi.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { isRecord } from "../../../shared/validation/isRecord.js";
 
 /**
  * Dungeon records for `/leaderboard dungeons`: the fastest run per dungeon and difficulty, from the Console's

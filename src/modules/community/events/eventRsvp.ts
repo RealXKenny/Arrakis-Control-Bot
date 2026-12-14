@@ -1,5 +1,5 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
-import type { EventRsvpAction, EventRsvpResult } from "../../../infrastructure/http/dashboard/DashboardEventsClient";
+import type { EventRsvpAction, EventRsvpResult } from "../../../infrastructure/http/dashboard/DashboardEventsClient.js";
 
 /**
  * Join / Leave / My status buttons under a dashboard community event post (the dashboard posts it with this bot's

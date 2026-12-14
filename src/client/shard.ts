@@ -1,13 +1,18 @@
-import { shardId as currentShardId } from "../shared/process/shardIdentity";
-import { loadEnvironment } from "../infrastructure/config/environment";
-import { createBotApplication } from "./BotApplication";
-import { createLogger, type Logger } from "./logger";
-import { monitorParentProcess } from "../shared/process/parentProcessMonitor";
+import { shardId as currentShardId } from "../shared/process/shardIdentity.js";
+import { loadEnvironment } from "../infrastructure/config/environment.js";
+import { createBotApplication } from "./BotApplication.js";
+import { createLogger, type Logger } from "./logger.js";
+import { monitorParentProcess } from "../shared/process/parentProcessMonitor.js";
+import { applySavedSettingOverrides } from "../modules/system/settingOverrides.js";
 
 const REQUIRED_ENVIRONMENT = ["TOKEN", "CONSOLE_URL", "CONSOLE_API_KEY"] as const;
+// Channel and role picks saved from the portal's Bot page replace the environment values before they are checked.
+const overrides = await applySavedSettingOverrides();
 const config = loadEnvironment([...REQUIRED_ENVIRONMENT]);
 const shardId = currentShardId();
 const logger = createLogger(`SHARD ${shardId}`, config.logLevel);
+if (overrides.error) logger.warn(`Saved portal settings could not be read; using the environment values. ${overrides.error}`);
+else if (overrides.changed.length) logger.info(`Using ${overrides.changed.length} channel and role setting(s) from the portal: ${overrides.changed.join(", ")}.`);
 const application = createBotApplication(config);
 
 registerProcessHandlers(application, logger);

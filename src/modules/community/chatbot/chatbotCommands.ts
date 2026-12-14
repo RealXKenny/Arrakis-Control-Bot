@@ -1,6 +1,6 @@
 import { MessageFlags, escapeMarkdown, type AutocompleteInteraction, type ChatInputCommandInteraction } from "discord.js";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import type { AccessSubject, ChatbotService } from "./ChatbotService";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import type { AccessSubject, ChatbotService } from "./ChatbotService.js";
 
 const UNAVAILABLE = "The chatbot is turned off on this server.";
 const STAFF_ONLY = "Only staff can change what the chatbot knows.";

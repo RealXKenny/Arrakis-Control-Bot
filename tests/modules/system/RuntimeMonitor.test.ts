@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { formatSnapshot, RuntimeMonitor, snapshotWarnings, type RuntimeProbes } from "../../../src/modules/system/RuntimeMonitor";
+import { formatSnapshot, RuntimeMonitor, snapshotWarnings, type RuntimeProbes } from "../../../src/modules/system/RuntimeMonitor.js";
 
 const pools = { interactive: { total: 10, idle: 2, waiting: 3 }, background: { total: 5, idle: 5, waiting: 0 } };
 const probes = (overrides: Partial<RuntimeProbes> = {}): RuntimeProbes => ({

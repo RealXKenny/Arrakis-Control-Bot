@@ -1,8 +1,8 @@
-import { createPanelStorage } from "../../../helpers/panelStorage";
+import { createPanelStorage } from "../../../helpers/panelStorage.js";
 import { Collection, type Client, type MessageCreateOptions } from "discord.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildStormPanel, createStormAnnouncer, loadStormTimeline, parseCoriolisEnd, readStormChannelId, stormWindowFromEnd } from "../../../../src/modules/world/storms/stormAnnouncement";
-import { timelineFromWipe } from "../../../../src/modules/world/storms/stormTimeline";
+import { buildStormPanel, createStormAnnouncer, loadStormTimeline, parseCoriolisEnd, readStormChannelId, stormWindowFromEnd } from "../../../../src/modules/world/storms/stormAnnouncement.js";
+import { timelineFromWipe } from "../../../../src/modules/world/storms/stormTimeline.js";
 
 const channelId = "123456789012345678";
 const end = Date.parse("2026-09-15T11:00:00Z");

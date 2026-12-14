@@ -1,12 +1,12 @@
 import { PermissionFlagsBits, SnowflakeUtil, type Client, type GuildMember, type Message, type MessageCreateOptions } from "discord.js";
-import type { HoneypotConfig } from "../../../infrastructure/config/honeypot";
-import { createLogger } from "../../../client/logger";
-import { hasStaffRole } from "../../../support/access/staffAccess";
-import { withDeadline } from "../../../shared/async/withDeadline";
-import { InMemoryHoneypotStorage, type HoneypotStorage, type HoneypotOutcome, type HoneypotStats } from "../../../infrastructure/database/honeypot/HoneypotRepository";
-import { honeypotDm, honeypotLog, type LogKind } from "./honeypotCopy";
-import { scheduleHoneypotPanelRefresh } from "./honeypotPanel";
-import { sendMemberDm } from "../../../shared/discord/memberDm";
+import type { HoneypotConfig } from "../../../infrastructure/config/honeypot.js";
+import { createLogger } from "../../../client/logger.js";
+import { hasStaffRole } from "../../../support/access/staffAccess.js";
+import { withDeadline } from "../../../shared/async/withDeadline.js";
+import { InMemoryHoneypotStorage, type HoneypotStorage, type HoneypotOutcome, type HoneypotStats } from "../../../infrastructure/database/honeypot/HoneypotRepository.js";
+import { honeypotDm, honeypotLog, type LogKind } from "./honeypotCopy.js";
+import { scheduleHoneypotPanelRefresh } from "./honeypotPanel.js";
+import { sendMemberDm } from "../../../shared/discord/memberDm.js";
 
 const logger = createLogger("HONEYPOT");
 const MODERATION_PERMISSIONS = [PermissionFlagsBits.Administrator, PermissionFlagsBits.ManageGuild, PermissionFlagsBits.BanMembers, PermissionFlagsBits.KickMembers, PermissionFlagsBits.ModerateMembers];

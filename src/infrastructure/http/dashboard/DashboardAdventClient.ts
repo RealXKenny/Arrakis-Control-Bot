@@ -1,4 +1,4 @@
-import { readBoundedBody } from "../readBoundedBody";
+import { readBoundedBody } from "../readBoundedBody.js";
 
 /** One opened door's gift, as the dashboard publishes it on `/api/v2/advent?view=public`. Closed doors carry none. */
 export interface AdventGift {

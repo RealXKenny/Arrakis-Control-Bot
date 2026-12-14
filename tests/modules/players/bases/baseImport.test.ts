@@ -1,11 +1,11 @@
 import { Collection, MessageFlags } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
-import { BaseImportRefusedError, BaseImportUnavailableError, MAX_BASE_FILE_BYTES, type BaseImportResult } from "../../../../src/infrastructure/http/dashboard/DashboardBaseBackupsClient";
-import { BaseFileError, baseImportErrorReply, baseImportReply, readBaseFile, runBaseImport } from "../../../../src/modules/players/bases/baseImport";
-import { buildBaseImportPanel } from "../../../../src/modules/players/bases/baseImportPanel";
-import { execute } from "../../../../src/interaction-handlers/players/bases/base-import-modal";
-import { countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits";
+import { BaseImportRefusedError, BaseImportUnavailableError, MAX_BASE_FILE_BYTES, type BaseImportResult } from "../../../../src/infrastructure/http/dashboard/DashboardBaseBackupsClient.js";
+import { BaseFileError, baseImportErrorReply, baseImportReply, readBaseFile, runBaseImport } from "../../../../src/modules/players/bases/baseImport.js";
+import { buildBaseImportPanel } from "../../../../src/modules/players/bases/baseImportPanel.js";
+import { execute } from "../../../../src/interaction-handlers/players/bases/base-import-modal.js";
+import { countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits.js";
 
 const URL_OK = "https://cdn.discordapp.com/ephemeral-attachments/1/2/base.json";
 const base = { base_id: "7001", x: 1, y: 2, z: 3, instances: [], placeables: [] };

@@ -1,7 +1,7 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import type { ButtonInteraction } from "discord.js";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
-import { SPICE_ALERT_TOGGLE_ID, handleSpiceAlertToggle } from "../../../modules/world/spice/spiceAlerts";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
+import { SPICE_ALERT_TOGGLE_ID, handleSpiceAlertToggle } from "../../../modules/world/spice/spiceAlerts.js";
 
 export class SpiceAlertButton extends RateLimitedInteractionHandler<ButtonInteraction> {
   public constructor(context: InteractionHandler.LoaderContext, options: InteractionHandler.Options) {

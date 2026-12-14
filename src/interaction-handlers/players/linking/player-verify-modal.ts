@@ -1,14 +1,14 @@
 import { InteractionHandler, InteractionHandlerTypes, container } from "@sapphire/framework";
 import { MessageFlags, ModalSubmitInteraction } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import { createActorContext } from "../../../shared/actors/createActorContext";
-import { readPlayerLinkingConfig } from "../../../infrastructure/config/playerLinking";
-import type { DiscordAdapterVerifyResult } from "../../../infrastructure/http/discord-adapter/DiscordAdapterClient";
-import { DISCORD_LIMITS, truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
-import { replyWithAdapterFailure } from "../../../support/interactions/adapterFailureReply";
-import { matchesCustomId } from "../../../support/interactions/componentCustomIds";
+import { scopedLogger } from "../../../client/logger.js";
+import { createActorContext } from "../../../shared/actors/createActorContext.js";
+import { readPlayerLinkingConfig } from "../../../infrastructure/config/playerLinking.js";
+import type { DiscordAdapterVerifyResult } from "../../../infrastructure/http/discord-adapter/DiscordAdapterClient.js";
+import { DISCORD_LIMITS, truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
+import { replyWithAdapterFailure } from "../../../support/interactions/adapterFailureReply.js";
+import { matchesCustomId } from "../../../support/interactions/componentCustomIds.js";
 
 type VerifiedPlayerLink = Extract<DiscordAdapterVerifyResult, { ok: true }>;
 

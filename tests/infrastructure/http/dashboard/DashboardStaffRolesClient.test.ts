@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { DashboardStaffRolesClient, parseStaffRoles, StaffRolesUnsupportedError } from "../../../../src/infrastructure/http/dashboard/DashboardStaffRolesClient";
+import { DashboardStaffRolesClient, parseStaffRoles, StaffRolesUnsupportedError } from "../../../../src/infrastructure/http/dashboard/DashboardStaffRolesClient.js";
 
 const body = { ok: true, apiVersion: "1", tiers: { owner: ["200000000000000001"], administrator: ["200000000000000002", "not-a-role"], moderator: [] } };
 const ok = (value: unknown) => new Response(JSON.stringify(value), { status: 200, headers: { "content-type": "application/json" } });

@@ -1,6 +1,6 @@
 import { InteractionHandler } from "@sapphire/framework";
 import { MessageFlags, type AnySelectMenuInteraction, type ButtonInteraction, type Interaction, type ModalSubmitInteraction } from "discord.js";
-import { isUnknownInteractionError } from "./interactionResponses";
+import { isUnknownInteractionError } from "./interactionResponses.js";
 
 type SupportedInteraction = ButtonInteraction | AnySelectMenuInteraction | ModalSubmitInteraction;
 

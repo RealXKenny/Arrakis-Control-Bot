@@ -1,7 +1,7 @@
 import type { Client } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
-import { createPlayerCountUpdater, MIN_RENAME_GAP_MS, playerCountChannelName } from "../../../../src/modules/players/activity/playerCountChannel";
+import { createPlayerCountUpdater, MIN_RENAME_GAP_MS, playerCountChannelName } from "../../../../src/modules/players/activity/playerCountChannel.js";
 
 const channelId = "223456789012345678";
 

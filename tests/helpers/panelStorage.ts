@@ -1,4 +1,4 @@
-import type { PanelStorage, StoredPanel } from "../../src/infrastructure/database/panels/PanelRepository";
+import type { PanelStorage, StoredPanel } from "../../src/infrastructure/database/panels/PanelRepository.js";
 
 function createPanelStorage(): PanelStorage {
   const records = new Map<string, StoredPanel>();

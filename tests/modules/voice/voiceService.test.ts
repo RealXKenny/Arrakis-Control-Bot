@@ -1,10 +1,10 @@
 import { Collection, ChannelType, PermissionFlagsBits, type Client, type Guild, type VoiceState } from "discord.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { VoiceService } from "../../../src/modules/voice/VoiceService";
-import type { VoiceRepository, VoiceRoom } from "../../../src/infrastructure/database/voice/VoiceRepository";
-import { voicePanel } from "../../../src/modules/voice/voicePanel";
-import { createVoiceCommand, voiceCommandDefinition } from "../../../src/support/commands/voiceCommandFactory";
-import { VOICE_COMMANDS, type VoiceCommandAction } from "../../../src/modules/voice/voiceCommands";
+import { VoiceService } from "../../../src/modules/voice/VoiceService.js";
+import type { VoiceRepository, VoiceRoom } from "../../../src/infrastructure/database/voice/VoiceRepository.js";
+import { voicePanel } from "../../../src/modules/voice/voicePanel.js";
+import { createVoiceCommand, voiceCommandDefinition } from "../../../src/support/commands/voiceCommandFactory.js";
+import { VOICE_COMMANDS, type VoiceCommandAction } from "../../../src/modules/voice/voiceCommands.js";
 const VoiceCommand = createVoiceCommand();
 
 function fixture() {

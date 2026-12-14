@@ -1,6 +1,6 @@
 import { Events, Listener } from "@sapphire/framework";
-import { isPrimaryShard } from "../../shared/process/shardIdentity";
-import { preserveEntryPointCommand } from "../../support/commands/preserveEntryPointCommand";
+import { isPrimaryShard } from "../../shared/process/shardIdentity.js";
+import { preserveEntryPointCommand } from "../../support/commands/preserveEntryPointCommand.js";
 
 /** Runs synchronously before Sapphire's global bulk overwrite so the Activity entry point is kept. */
 export class EntryPointGuard extends Listener<typeof Events.ApplicationCommandRegistriesInitialising> {

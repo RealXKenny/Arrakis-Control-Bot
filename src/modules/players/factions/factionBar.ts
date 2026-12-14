@@ -1,4 +1,4 @@
-import type { FactionSplit } from "../../../infrastructure/http/dashboard/DashboardFactionsClient";
+import type { FactionSplit } from "../../../infrastructure/http/dashboard/DashboardFactionsClient.js";
 
 const CELLS = 20;
 const SIDES = [

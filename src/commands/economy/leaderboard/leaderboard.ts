@@ -1,14 +1,16 @@
 import { Command, container } from "@sapphire/framework";
 import { SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import { formatHallOfFame } from "../../../modules/players/leaderboard/hallOfFame";
-import { createContainer, createV2Response } from "../../../shared/discord/componentFactory";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { scopedLogger } from "../../../client/logger.js";
+import { formatHallOfFame } from "../../../modules/players/leaderboard/hallOfFame.js";
+import { createContainer, createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
-import { renderSolariLeaderboard } from "../../../modules/players/leaderboard/solariLeaderboardBrowser";
-import { createLeaderboardSession, isLeaderboardKind, type LeaderboardKind } from "../../../modules/players/leaderboard/solariLeaderboardSessions";
-import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
+import { renderSolariLeaderboard } from "../../../modules/players/leaderboard/solariLeaderboardBrowser.js";
+import { createLeaderboardSession, isLeaderboardKind, type LeaderboardKind } from "../../../modules/players/leaderboard/solariLeaderboardSessions.js";
+import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
+
+const RESPONSE_BANNER: ResponseBanner = { artwork: "achievements", title: "Hall of Fame", subtitle: "Community records", detail: "Arrakis Control" };
 
 const data = new SlashCommandBuilder()
   .setName("leaderboard")
@@ -62,7 +64,7 @@ function subcommandKind(name: string | null): LeaderboardKind {
 
 async function showHallOfFame(interaction: ChatInputCommandInteraction): Promise<void> {
   const source = interaction.client.dashboardHallOfFame;
-  const reply = (body: string, color: number = PANEL_COLORS.accent) => ({ ...createV2Response([createContainer({ title: "## 🏛️ Hall of Fame", body, color })]), allowedMentions: { parse: [] } });
+  const reply = (body: string, color: number = PANEL_COLORS.accent) => ({ ...createV2Response([createContainer({ title: "## 🏛️ Hall of Fame", body, color })], [], RESPONSE_BANNER), allowedMentions: { parse: [] } });
   if (!source) {
     await interaction.editReply(reply("The hall of fame needs the dashboard (`DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).", PANEL_COLORS.warning));
     return;
