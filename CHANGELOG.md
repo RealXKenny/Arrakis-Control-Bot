@@ -28,6 +28,8 @@ All notable changes to Arrakis Control Bot are documented here.
 
 - Sticky notes that expire. `/sticky set` has a new optional `ends:` option (a delay such as `3d`, or a date such as `12-31 6pm` Eastern, up to a year ahead). At that time the bot removes the note and deletes its last copy; a note that ended while the bot was off goes on the next start. `ends:never` takes the end date off, and `/sticky list` shows each note's end. The new `ends_at` column is added on startup; no new setting.
 
+- Tags on patch notes threads. In a forum updates channel, patch notes threads now also get **Hotfix**, **Update** or **Chapter** tags picked from the update's title, next to **Patch notes** or **Test client**, so members can filter them. The bot creates the tags (Manage Channels) and tags the threads it posted before on its next start, keeping any tags staff added. No new setting.
+
 ### Changed
 
 - The bot API contract is checked on every pull request. A new Bot API Contract workflow runs the bot's dashboard API contract test and the dashboard's own contract test against the shared examples in `tests/fixtures/bot-api/` on every pull request and on pushes to `main`. The dashboard is tested at its `main` branch, or at the head of an open dashboard pull request that carries the same examples, so a change to a bot route's request or answer that the dashboard does not answer now fails in the bot as well as in the dashboard. Both tests finish in about a minute, and the check stays outside the required checks so a change waiting in the dashboard repository never blocks unrelated bot pull requests. No setting changes.

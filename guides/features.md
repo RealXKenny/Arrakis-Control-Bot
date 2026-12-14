@@ -184,7 +184,7 @@ The scout only ever reads the guide site built into the bot, never a link someon
 
 Set `DUNE_UPDATES_CHANNEL_ID` and the bot posts Funcom's patch notes for every new Dune: Awakening update there, in full, one thread per update named for it (such as "1.5.20.0 Patch Notes"):
 
-- In a **forum** channel each update is its own forum post, the way the guide forums work, tagged **Patch notes** or **Test client**. The bot creates those two tags when it has Manage Channels.
+- In a **forum** channel each update is its own forum post, the way the guide forums work, tagged **Patch notes** or **Test client**, plus a topic tag picked from the update's title so members can filter them: **Hotfix** for hotfixes, **Update** for any other update or patch notes, and **Chapter** when the title names a chapter (a chapter update gets both). The bot creates these five tags when it has Manage Channels (reusing tags with the same names). The first check after each start adds missing tags to the threads it posted before, reading Funcom's whole list for that, and never removes a tag staff added.
 - In a **text or announcement** channel the bot posts the update's name with a link to Funcom's article, then starts a thread on that message holding the full notes.
 
 The notes come from Funcom's own site, duneawakening.com: its articles tagged Patch Notes, read through the site's standard WordPress API every `PATCH_NOTES_CHECK_MINUTES` (5 to 1440, default 30; the first check is a minute after the bot starts). Headings, lists, bold text and links carry over; pictures and embedded video are left out, and long notes are split over several messages. The last message says when Funcom posted them and links to the article. The bot only ever reads that site.
