@@ -1859,6 +1859,26 @@
       "field_type": "text"
     },
     {
+      "name": "Link Preview Threads",
+      "description": "Optional bot setting (LINK_PREVIEW_THREADS). See the notes beside it in .env.example.",
+      "env_variable": "LINK_PREVIEW_THREADS",
+      "default_value": "everyone",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Link Preview Messages",
+      "description": "Optional bot setting (LINK_PREVIEW_MESSAGES). See the notes beside it in .env.example.",
+      "env_variable": "LINK_PREVIEW_MESSAGES",
+      "default_value": "staff",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Honeypot Channel ID",
       "description": "Optional bot setting (HONEYPOT_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "HONEYPOT_CHANNEL_ID",

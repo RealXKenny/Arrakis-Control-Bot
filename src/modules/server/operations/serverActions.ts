@@ -2,9 +2,11 @@ import { container } from "@sapphire/framework";
 import { ContainerBuilder, MessageFlags, SeparatorSpacingSize, type ChatInputCommandInteraction } from "discord.js";
 
 import { scopedLogger } from "../../../client/logger";
-import { createV2Response } from "../../../shared/discord/componentFactory";
+import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory";
 import { truncateDiscordText } from "../../../shared/discord/discordLimits";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+
+const RESPONSE_BANNER: ResponseBanner = { artwork: "server-status", title: "Server control", subtitle: "Server action", detail: "Dune Console operations" };
 
 const SERVER_ACTIONS = {
   "start-server": {
@@ -98,7 +100,7 @@ async function executeServerAction(interaction: ChatInputCommandInteraction, act
     const detail = getResponseMessage(response) ?? (queued ? "The restart was queued behind the active restart countdown." : `${action.present} the Dune server was accepted by the Console.`);
 
     await interaction.editReply({
-      ...createV2Response([createResultCard(`${queued ? "⏳" : "✅"} Server ${action.complete}`, detail, true)]),
+      ...createV2Response([createResultCard(`${queued ? "⏳" : "✅"} Server ${action.complete}`, detail, true)], [], RESPONSE_BANNER),
       allowedMentions: { parse: [] },
     });
   } catch (error: unknown) {
@@ -106,7 +108,7 @@ async function executeServerAction(interaction: ChatInputCommandInteraction, act
 
     scopedLogger(container.logger, "SERVER").error(`Unable to run /${actionName}.`, error);
     await interaction.editReply({
-      ...createV2Response([createResultCard(`❌ ${actionName} failed`, `${action.failure}\n\n${detail}`, false)]),
+      ...createV2Response([createResultCard(`❌ ${actionName} failed`, `${action.failure}\n\n${detail}`, false)], [], RESPONSE_BANNER),
       allowedMentions: { parse: [] },
     });
   }

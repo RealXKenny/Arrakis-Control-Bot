@@ -3,12 +3,14 @@ import { SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.j
 
 import { scopedLogger } from "../../../client/logger";
 import { formatHallOfFame } from "../../../modules/players/leaderboard/hallOfFame";
-import { createContainer, createV2Response } from "../../../shared/discord/componentFactory";
+import { createContainer, createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
 
 import { renderSolariLeaderboard } from "../../../modules/players/leaderboard/solariLeaderboardBrowser";
 import { createLeaderboardSession, isLeaderboardKind, type LeaderboardKind } from "../../../modules/players/leaderboard/solariLeaderboardSessions";
 import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
+
+const RESPONSE_BANNER: ResponseBanner = { artwork: "achievements", title: "Hall of Fame", subtitle: "Community records", detail: "Arrakis Control" };
 
 const data = new SlashCommandBuilder()
   .setName("leaderboard")
@@ -62,7 +64,7 @@ function subcommandKind(name: string | null): LeaderboardKind {
 
 async function showHallOfFame(interaction: ChatInputCommandInteraction): Promise<void> {
   const source = interaction.client.dashboardHallOfFame;
-  const reply = (body: string, color: number = PANEL_COLORS.accent) => ({ ...createV2Response([createContainer({ title: "## 🏛️ Hall of Fame", body, color })]), allowedMentions: { parse: [] } });
+  const reply = (body: string, color: number = PANEL_COLORS.accent) => ({ ...createV2Response([createContainer({ title: "## 🏛️ Hall of Fame", body, color })], [], RESPONSE_BANNER), allowedMentions: { parse: [] } });
   if (!source) {
     await interaction.editReply(reply("The hall of fame needs the dashboard (`DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).", PANEL_COLORS.warning));
     return;

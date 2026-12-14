@@ -2,9 +2,11 @@ import { container } from "@sapphire/framework";
 import { ContainerBuilder, MessageFlags, SeparatorSpacingSize, type ChatInputCommandInteraction } from "discord.js";
 
 import { scopedLogger } from "../../client/logger";
-import { createV2Response } from "../../shared/discord/componentFactory";
+import { createV2Response, type ResponseBanner } from "../../shared/discord/componentFactory";
 import { truncateDiscordText } from "../../shared/discord/discordLimits";
 import { PANEL_COLORS } from "../../shared/discord/panelStyle";
+
+const RESPONSE_BANNER: ResponseBanner = { artwork: "updates", title: "Game updates", subtitle: "Update action", detail: "Dune Console updates" };
 
 const UPDATE_ACTIONS = {
   "check-game-update": { method: "POST", route: "/api/updates/check-game", body: {}, description: "Check for Dune game updates.", complete: "Game update check complete" },
@@ -55,7 +57,7 @@ async function executeUpdateAction(interaction: ChatInputCommandInteraction, act
     const response = await container.client.duneApi.call(action.method, action.route, options);
 
     await interaction.editReply({
-      ...createV2Response([createUpdateCard(`✅ ${action.complete}`, formatUpdateResponse(response), true)]),
+      ...createV2Response([createUpdateCard(`✅ ${action.complete}`, formatUpdateResponse(response), true)], [], RESPONSE_BANNER),
       allowedMentions: { parse: [] },
     });
   } catch (error: unknown) {
@@ -63,7 +65,7 @@ async function executeUpdateAction(interaction: ChatInputCommandInteraction, act
 
     scopedLogger(container.logger, "UPDATES").error(`Unable to run /${actionName}.`, error);
     await interaction.editReply({
-      ...createV2Response([createUpdateCard(`❌ ${actionName} failed`, detail, false)]),
+      ...createV2Response([createUpdateCard(`❌ ${actionName} failed`, detail, false)], [], RESPONSE_BANNER),
       allowedMentions: { parse: [] },
     });
   }

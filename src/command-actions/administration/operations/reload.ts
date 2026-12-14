@@ -1,8 +1,10 @@
 import { container } from "@sapphire/framework";
 import { ChatInputCommandInteraction, ContainerBuilder, SlashCommandBuilder } from "discord.js";
 
-import { createV2Response } from "../../../shared/discord/componentFactory";
+import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory";
 import { pickPanelAccent } from "../../../shared/discord/panelStyle";
+
+const RESPONSE_BANNER: ResponseBanner = { artwork: "bot-control", title: "Bot maintenance", subtitle: "Reload", detail: "Commands and listeners" };
 
 interface ReloadResults {
   commands: number;
@@ -36,7 +38,7 @@ const command = {
 
     const infoCard = new ContainerBuilder().setAccentColor(accentColor).addTextDisplayComponents((text) => text.setContent(`Reloaded ${results.commands} commands and ` + `${results.components} component handlers.`));
 
-    await interaction.editReply(createV2Response([infoCard]));
+    await interaction.editReply(createV2Response([infoCard], [], RESPONSE_BANNER));
   },
 };
 

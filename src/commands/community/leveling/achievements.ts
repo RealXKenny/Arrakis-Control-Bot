@@ -1,12 +1,15 @@
 import { Command } from "@sapphire/framework";
-import { MessageFlags, SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
+import { SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
 import { achievementPanel } from "../../../modules/community/leveling/achievementPanel";
+import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory";
 import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
 
 const data = new SlashCommandBuilder()
   .setName("achievements")
   .setDescription("View your community achievements or another member's progress.")
   .addUserOption((option) => option.setName("member").setDescription("Member whose achievements you want to view."));
+
+const RESPONSE_BANNER: ResponseBanner = { artwork: "achievements", title: "Achievements", subtitle: "Community milestones", detail: "Messages, voice time and levels" };
 
 async function execute(interaction: ChatInputCommandInteraction): Promise<void> {
   await interaction.deferReply();
@@ -20,8 +23,7 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
     const { profile, unlockedIds } = await interaction.client.leveling.achievements(interaction.guildId, user.id);
     const member = await interaction.guild?.members.fetch(user.id).catch(() => null) ?? null;
     const displayName = member?.displayName ?? user.globalName ?? user.username;
-    await interaction.editReply({ content: null, components: [achievementPanel(displayName, profile, unlockedIds)],
-      flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } });
+    await interaction.editReply({ content: null, ...createV2Response([achievementPanel(displayName, profile, unlockedIds)], [], RESPONSE_BANNER), allowedMentions: { parse: [] } });
   } catch {
     await interaction.editReply({ content: "Achievements could not be loaded right now. Please try again shortly.", components: [], allowedMentions: { parse: [] } });
   }

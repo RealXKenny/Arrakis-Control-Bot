@@ -16,7 +16,7 @@ describe("panel artwork factory", () => {
       hashes.add(createHash("sha256").update(image as Buffer).digest("hex"));
     }
 
-    expect(PANEL_ARTWORK_KEYS).toHaveLength(25);
+    expect(PANEL_ARTWORK_KEYS).toHaveLength(33);
     expect(hashes).toHaveLength(PANEL_ARTWORK_KEYS.length);
   }, 15_000);
 });
