@@ -322,6 +322,14 @@ An announcement's link buttons (dashboard 2.0.43) arrive as `params.buttons`, a 
 posts only `https://` links with labels of up to 80 characters, five at most, and the labels come out of the text's
 3,500 characters; a job whose buttons it cannot read fails instead of posting without them.
 
+Announcements also carry a **Translate · Übersetzen · Traduire** button after the link buttons (in a row of its own when
+five links fill the first). A member who presses it gets a private copy of the announcement's title and text in their
+Discord language, written by the chatbot's AI model (`CHATBOT_AI`); each translation is kept in memory per text and
+language, so the model works once per language, not once per press. Members whose Discord language is English are told
+how to change it, and with the model off or busy they get a Google Translate link instead. Staff can untick the button on
+the dashboard, which sends `params.translate` = `off`; jobs without that param (older dashboards) get the button. Its
+label comes out of the text's 3,500 characters like the link buttons.
+
 | Job                 | What the bot does                                                                                                |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | Refresh panel       | Updates (or posts again) one of the panels it keeps, like the control center's refresh menu                      |

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const panels = vi.hoisted(() => ({ refreshPersistentPanel: vi.fn(), refreshPersistentPanels: vi.fn() }));
 vi.mock("../../../src/modules/administration/control/panelRefresh.js", () => panels);
 
-import { buildAnnouncement, parseAnnouncementButtons, runDashboardAction } from "../../../src/modules/system/dashboardJobs.js";
+import { announcementSource, buildAnnouncement, parseAnnouncementButtons, parseAnnouncementTranslate, runDashboardAction } from "../../../src/modules/system/dashboardJobs.js";
 import { countDisplayableText } from "../../../src/shared/discord/discordLimits.js";
 
 const GUILD = "200000000000000000";
@@ -57,7 +57,7 @@ describe("dashboard jobs", () => {
     });
   });
 
-  it("adds link buttons from the dashboard in one row under the text", async () => {
+  it("adds link buttons from the dashboard and the Translate button in one row under the text", async () => {
     const channel = textChannel();
     const buttons = [
       { label: "Submit your ideas", url: "https://github.com/example/repo/issues" },
@@ -71,14 +71,45 @@ describe("dashboard jobs", () => {
     expect(rows[0]!.components).toEqual([
       expect.objectContaining({ type: 2, style: 5, label: "Submit your ideas", url: "https://github.com/example/repo/issues" }),
       expect.objectContaining({ type: 2, style: 5, label: "Roadmap", url: "https://dashboard.example.com/roadmap" }),
+      expect.objectContaining({ type: 2, style: 2, custom_id: "translate-announcement" }),
     ]);
   });
 
-  it("posts no button row without buttons, and fails rather than drop buttons it cannot read", async () => {
+  it("leaves the Translate button out when staff turned it off, and puts it in its own row after five links", async () => {
+    const channel = textChannel();
+    await runDashboardAction(client(channel), job("announce", { channelId: CHANNEL, title: "Hi", body: "Text", translate: "off" }));
+    const plain = (channel.send.mock.calls[0]![0] as { components: Array<{ toJSON(): unknown }> }).components[0]!.toJSON();
+    expect(JSON.stringify(plain)).not.toContain("translate-announcement");
+    const links = Array.from({ length: 5 }, (_, index) => ({ label: `Link ${index}`, url: "https://example.com" }));
+    const rows = buildAnnouncement("Hi", "Text", undefined, links, true).toJSON().components.filter((part) => part.type === 1) as Array<{ components: Array<{ custom_id?: string }> }>;
+    expect(rows.map((row) => row.components.length)).toEqual([5, 1]);
+    expect(rows[1]!.components[0]!.custom_id).toBe("translate-announcement");
+    expect(await runDashboardAction(client(channel), job("announce", { channelId: CHANNEL, title: "Hi", body: "Text", translate: "maybe" }))).toEqual({
+      ok: false,
+      message: "The Translate button setting was not valid.",
+    });
+    expect(channel.send).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads the Translate setting as on unless the dashboard sends off", () => {
+    expect(parseAnnouncementTranslate(undefined)).toBe(true);
+    expect(parseAnnouncementTranslate("on")).toBe(true);
+    expect(parseAnnouncementTranslate("off")).toBe(false);
+    expect(parseAnnouncementTranslate("false")).toBeNull();
+  });
+
+  it("translates the title and text of an announcement, not its footer", () => {
+    const card = buildAnnouncement("Wipe", "Tuesday after the reboot.", ROLE, [], true).toJSON() as { components: Array<{ type: number; content?: string }> };
+    const blocks = card.components.filter((part) => part.type === 10).map((part) => part.content!);
+    expect(announcementSource(blocks)).toBe(`<@&${ROLE}>\n## Wipe\n\nTuesday after the reboot.`);
+  });
+
+  it("posts only the Translate row without link buttons, and fails rather than drop buttons it cannot read", async () => {
     const channel = textChannel();
     await runDashboardAction(client(channel), job("announce", { channelId: CHANNEL, title: "Hi", body: "Text" }));
     const card = (channel.send.mock.calls[0]![0] as { components: Array<{ toJSON(): { components: Array<{ type: number }> } }> }).components[0]!.toJSON();
-    expect(card.components.some((part) => part.type === 1)).toBe(false);
+    // The Translate button is on by default, so the only row holds it.
+    expect(card.components.filter((part) => part.type === 1)).toHaveLength(1);
     expect(await runDashboardAction(client(channel), job("announce", { channelId: CHANNEL, title: "Hi", body: "Text", buttons: "not json" }))).toEqual({
       ok: false,
       message: "The link buttons were not valid.",
@@ -101,7 +132,7 @@ describe("dashboard jobs", () => {
   });
 
   it("keeps the longest announcement under the Components V2 text limit", () => {
-    const card = buildAnnouncement("T".repeat(200), "B".repeat(3_500), ROLE, Array.from({ length: 5 }, () => ({ label: "L".repeat(80), url: "https://example.com" })));
+    const card = buildAnnouncement("T".repeat(200), "B".repeat(3_500), ROLE, Array.from({ length: 5 }, () => ({ label: "L".repeat(80), url: "https://example.com" })), true);
     expect(countDisplayableText(card.toJSON())).toBeLessThanOrEqual(4_000);
   });
 

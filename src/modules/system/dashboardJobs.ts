@@ -3,6 +3,7 @@ import { ButtonBuilder, ButtonStyle, ChannelType, ContainerBuilder, MessageFlags
 import type { BotAction } from "../../infrastructure/http/dashboard/DashboardControlClient.js";
 import { PANEL_COLORS, panelFooter, panelHeading } from "../../shared/discord/panelStyle.js";
 import { truncateDiscordText } from "../../shared/discord/discordLimits.js";
+import { TRANSLATE_LABEL } from "../../shared/discord/translateButton.js";
 import { refreshPersistentPanel, refreshPersistentPanels } from "../administration/control/panelRefresh.js";
 import type { ActionOutcome } from "./BotModuleSwitches.js";
 
@@ -17,6 +18,20 @@ export type AnnouncementButton = { label: string; url: string };
 
 /** One action row: Discord allows five buttons per row. */
 const MAX_BUTTONS = 5;
+
+/** The Translate button on dashboard announcements: a private AI translation for the member who presses it. */
+export const TRANSLATE_ANNOUNCEMENT_ID = "translate-announcement";
+const ANNOUNCEMENT_FOOTER = panelFooter(undefined, "Announcement");
+
+/**
+ * Reads `params.translate`: the Translate button is on unless the dashboard sends `off` (the job params are strings).
+ * Jobs from dashboards before 2.0.43 carry no such param and get the button. Anything else returns null so the job
+ * fails rather than post differently from what staff picked.
+ */
+export function parseAnnouncementTranslate(raw: string | undefined): boolean | null {
+  if (raw === undefined || raw === "on") return true;
+  return raw === "off" ? false : null;
+}
 
 function isHttpsLink(value: string): boolean {
   if (value.length > 512 || !URL.canParse(value)) return false;
@@ -50,22 +65,31 @@ export function parseAnnouncementButtons(raw: string | undefined): AnnouncementB
   return buttons;
 }
 
-/** The announcement card: optional role ping first, then the title, the staff-written text and any link buttons. */
-export function buildAnnouncement(title: string, body: string, roleId?: string, buttons: readonly AnnouncementButton[] = []): ContainerBuilder {
+/**
+ * The announcement card: optional role ping first, then the title, the staff-written text and one row of buttons:
+ * any link buttons, then the Translate button (in a row of its own when five links fill the first).
+ */
+export function buildAnnouncement(title: string, body: string, roleId?: string, buttons: readonly AnnouncementButton[] = [], translate = false): ContainerBuilder {
   const card = new ContainerBuilder().setAccentColor(PANEL_COLORS.accent);
   const heading = panelHeading(truncateDiscordText(title.trim(), 200, "…"));
   card.addTextDisplayComponents((text) => text.setContent(roleId ? `<@&${roleId}>\n${heading}` : heading));
+  const links = buttons.slice(0, MAX_BUTTONS).map((button) => new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(button.label).setURL(button.url));
+  const controls = translate ? [new ButtonBuilder().setCustomId(TRANSLATE_ANNOUNCEMENT_ID).setStyle(ButtonStyle.Secondary).setEmoji("🌐").setLabel(TRANSLATE_LABEL)] : [];
   // Button labels count toward Discord's 4,000-character card limit, so they come out of the text's 3,500.
-  const labels = buttons.slice(0, MAX_BUTTONS).reduce((total, button) => total + button.label.length, 0);
+  const labels = buttons.slice(0, MAX_BUTTONS).reduce((total, button) => total + button.label.length, 0) + (translate ? TRANSLATE_LABEL.length : 0);
   card.addTextDisplayComponents((text) => text.setContent(truncateDiscordText(body.trim(), 3_500 - labels)));
-  if (buttons.length) {
-    card.addActionRowComponents((row) =>
-      row.addComponents(buttons.slice(0, MAX_BUTTONS).map((button) => new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(button.label).setURL(button.url))),
-    );
+  const all = [...links, ...controls];
+  for (let start = 0; start < all.length; start += MAX_BUTTONS) {
+    card.addActionRowComponents((row) => row.addComponents(all.slice(start, start + MAX_BUTTONS)));
   }
   card.addSeparatorComponents((separator) => separator.setDivider(true).setSpacing(SeparatorSpacingSize.Small));
-  card.addTextDisplayComponents((text) => text.setContent(panelFooter(undefined, "Announcement")));
+  card.addTextDisplayComponents((text) => text.setContent(ANNOUNCEMENT_FOOTER));
   return card;
+}
+
+/** The text a member translates: the title and staff-written text of an announcement, without the footer line. */
+export function announcementSource(blocks: readonly string[]): string {
+  return blocks.filter((block) => block.trim() !== ANNOUNCEMENT_FOOTER).join("\n\n").trim();
 }
 
 async function announce(client: Client, params: Record<string, string>): Promise<ActionOutcome> {
@@ -74,6 +98,8 @@ async function announce(client: Client, params: Record<string, string>): Promise
   if (roleId !== undefined && !SNOWFLAKE.test(roleId)) return { ok: false, message: "The role to ping was not valid." };
   const buttons = parseAnnouncementButtons(params.buttons);
   if (!buttons) return { ok: false, message: "The link buttons were not valid." };
+  const translate = parseAnnouncementTranslate(params.translate);
+  if (translate === null) return { ok: false, message: "The Translate button setting was not valid." };
   const channel = await client.channels.fetch(channelId).catch(() => null);
   if (
     !channel ||
@@ -84,7 +110,7 @@ async function announce(client: Client, params: Record<string, string>): Promise
   }
   // @everyone shares the server's id and is never pinged from the portal.
   const ping = roleId && roleId !== channel.guildId ? roleId : undefined;
-  const card = buildAnnouncement(title, body, ping, buttons);
+  const card = buildAnnouncement(title, body, ping, buttons, translate);
   try {
     const message = await channel.send({
       components: [card],
