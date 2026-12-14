@@ -351,7 +351,7 @@
   "Bot Administration": "機器人管理",
   "Bot information": "機器人資訊",
   "Bot information and member utilities.": "機器人資訊與成員工具。",
-  "Bot restart cancelled.": "已取消重新啟動機器人。",
+  "Cancelled. Nothing was changed.": "已取消。沒有任何變更。",
   "Briefly summarize the request": "簡要說明你的請求",
   "Browse active CHOAM Exchange sell orders and lowest asking prices.": "瀏覽 CHOAM 交易所的有效賣單與最低賣價。",
   "Browse active CHOAM Exchange sell orders.": "瀏覽 CHOAM 交易所的有效賣單。",
@@ -1829,5 +1829,14 @@
   "Choose {0} roles": "選擇 {0} 身分組",
   "No {0} roles": "不要 {0} 身分組",
   "Remove every {0} role.": "移除所有 {0} 身分組。",
-  "The panel already shows {0} roles, the most that fit in one post. Take one off first.": "面板已顯示 {0} 個身分組，這是一則貼文能容納的上限。請先移除一個。"
+  "The panel already shows {0} roles, the most that fit in one post. Take one off first.": "面板已顯示 {0} 個身分組，這是一則貼文能容納的上限。請先移除一個。",
+  "Start the Dune server?": "要啟動 Dune 伺服器嗎？",
+  "Restart every Dune server service? Players online will be disconnected.": "要重新啟動 Dune 伺服器的所有服務嗎？線上玩家將會斷線。",
+  "Stop the Dune server? Players online will be disconnected and nobody can join until it is started again.": "要停止 Dune 伺服器嗎？線上玩家將會斷線，在重新啟動之前沒有人能加入。",
+  "Start Server": "啟動伺服器",
+  "Restart Server": "重新啟動伺服器",
+  "Stop Server": "停止伺服器",
+  "That panel is no longer set up. Refresh the control panel and try again.": "該面板已不再設定。請重新整理控制面板後再試一次。",
+  "Updated the {0}.": "已更新：{0}。",
+  "Community stats need `DATABASE_URL`.": "社群統計需要 `DATABASE_URL`。"
 }

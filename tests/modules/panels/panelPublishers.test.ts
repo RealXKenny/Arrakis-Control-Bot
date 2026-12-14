@@ -8,6 +8,7 @@ import { ensureRolePanel } from "../../../src/modules/community/roles/rolePanel"
 import { ensureRulesPanel } from "../../../src/modules/community/rules/rulesPanel";
 import { ensureVerificationPanel } from "../../../src/modules/community/verification/verificationPanel";
 import { ensureBlueprintUploadPanel } from "../../../src/modules/players/blueprints/blueprintUploadPanel";
+import { ensureBaseImportPanel } from "../../../src/modules/players/bases/baseImportPanel";
 import { ensurePlayerLinkPanel } from "../../../src/modules/players/linking/playerLinkPanel";
 import { ensureServerInfoPanel } from "../../../src/modules/server/information/serverInfoPanel";
 import { ensureTicketPanel } from "../../../src/modules/tickets/ticketPanel";
@@ -51,6 +52,7 @@ it.each([
   ["rules", ensureRulesPanel, 1, 1],
   ["verification", ensureVerificationPanel, 1, 1],
   ["blueprints", ensureBlueprintUploadPanel, 1, 1],
+  ["base import", ensureBaseImportPanel, 1, 1],
   ["account links", ensurePlayerLinkPanel, 1, 1],
   // The server info panel keeps a render key, so an unchanged panel is not edited again.
   ["server information", ensureServerInfoPanel, 2, 0],

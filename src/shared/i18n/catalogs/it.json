@@ -351,7 +351,7 @@
   "Bot Administration": "Amministrazione del bot",
   "Bot information": "Informazioni sul bot",
   "Bot information and member utilities.": "Informazioni sul bot e strumenti per i membri.",
-  "Bot restart cancelled.": "Riavvio del bot annullato.",
+  "Cancelled. Nothing was changed.": "Annullato. Non è stato modificato nulla.",
   "Briefly summarize the request": "Riassumi brevemente la richiesta",
   "Browse active CHOAM Exchange sell orders and lowest asking prices.": "Sfoglia gli ordini di vendita attivi della Borsa CHOAM e i prezzi richiesti più bassi.",
   "Browse active CHOAM Exchange sell orders.": "Sfoglia gli ordini di vendita attivi della Borsa CHOAM.",
@@ -1829,5 +1829,14 @@
   "Choose {0} roles": "Scegli ruoli {0}",
   "No {0} roles": "Nessun ruolo {0}",
   "Remove every {0} role.": "Rimuovi tutti i ruoli {0}.",
-  "The panel already shows {0} roles, the most that fit in one post. Take one off first.": "Il pannello mostra già {0} ruoli, il massimo per un post. Togline prima uno."
+  "The panel already shows {0} roles, the most that fit in one post. Take one off first.": "Il pannello mostra già {0} ruoli, il massimo per un post. Togline prima uno.",
+  "Start the Dune server?": "Avviare il server di Dune?",
+  "Restart every Dune server service? Players online will be disconnected.": "Riavviare tutti i servizi del server di Dune? I giocatori online verranno disconnessi.",
+  "Stop the Dune server? Players online will be disconnected and nobody can join until it is started again.": "Arrestare il server di Dune? I giocatori online verranno disconnessi e nessuno potrà entrare finché non verrà riavviato.",
+  "Start Server": "Avvia server",
+  "Restart Server": "Riavvia server",
+  "Stop Server": "Arresta server",
+  "That panel is no longer set up. Refresh the control panel and try again.": "Quel pannello non è più configurato. Aggiorna il pannello di controllo e riprova.",
+  "Updated the {0}.": "Aggiornato: {0}.",
+  "Community stats need `DATABASE_URL`.": "Le statistiche della community richiedono `DATABASE_URL`."
 }

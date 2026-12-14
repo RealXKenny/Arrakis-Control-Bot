@@ -351,7 +351,7 @@
   "Bot Administration": "Администрирование бота",
   "Bot information": "Информация о боте",
   "Bot information and member utilities.": "Информация о боте и утилиты для участников.",
-  "Bot restart cancelled.": "Перезапуск бота отменён.",
+  "Cancelled. Nothing was changed.": "Отменено. Ничего не изменено.",
   "Briefly summarize the request": "Кратко опишите запрос",
   "Browse active CHOAM Exchange sell orders and lowest asking prices.": "Просмотр активных ордеров на продажу на бирже CHOAM и самых низких цен.",
   "Browse active CHOAM Exchange sell orders.": "Просмотр активных ордеров на продажу на бирже CHOAM.",
@@ -1829,5 +1829,14 @@
   "Choose {0} roles": "Выбрать роли: {0}",
   "No {0} roles": "Без ролей: {0}",
   "Remove every {0} role.": "Убрать все роли: {0}.",
-  "The panel already shows {0} roles, the most that fit in one post. Take one off first.": "В панели уже {0} ролей, это максимум для одной публикации. Сначала уберите одну."
+  "The panel already shows {0} roles, the most that fit in one post. Take one off first.": "В панели уже {0} ролей, это максимум для одной публикации. Сначала уберите одну.",
+  "Start the Dune server?": "Запустить сервер Dune?",
+  "Restart every Dune server service? Players online will be disconnected.": "Перезапустить все службы сервера Dune? Игроки в сети будут отключены.",
+  "Stop the Dune server? Players online will be disconnected and nobody can join until it is started again.": "Остановить сервер Dune? Игроки в сети будут отключены, и никто не сможет войти, пока сервер не запустят снова.",
+  "Start Server": "Запустить сервер",
+  "Restart Server": "Перезапустить сервер",
+  "Stop Server": "Остановить сервер",
+  "That panel is no longer set up. Refresh the control panel and try again.": "Эта панель больше не настроена. Обновите панель управления и попробуйте снова.",
+  "Updated the {0}.": "Обновлено: {0}.",
+  "Community stats need `DATABASE_URL`.": "Для статистики сообщества нужен `DATABASE_URL`."
 }

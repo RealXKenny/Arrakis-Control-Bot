@@ -351,7 +351,7 @@
   "Bot Administration": "Bot Yönetimi",
   "Bot information": "Bot bilgisi",
   "Bot information and member utilities.": "Bot bilgileri ve üye araçları.",
-  "Bot restart cancelled.": "Bot yeniden başlatması iptal edildi.",
+  "Cancelled. Nothing was changed.": "İptal edildi. Hiçbir şey değiştirilmedi.",
   "Briefly summarize the request": "Talebi kısaca özetle",
   "Browse active CHOAM Exchange sell orders and lowest asking prices.": "Aktif CHOAM Borsası satış emirlerine ve en düşük satış fiyatlarına göz at.",
   "Browse active CHOAM Exchange sell orders.": "Aktif CHOAM Borsası satış emirlerine göz at.",
@@ -1829,5 +1829,14 @@
   "Choose {0} roles": "{0} rollerini seç",
   "No {0} roles": "{0} rolü yok",
   "Remove every {0} role.": "Tüm {0} rollerini kaldır.",
-  "The panel already shows {0} roles, the most that fit in one post. Take one off first.": "Panel zaten {0} rol gösteriyor, bir gönderiye sığan en fazla bu. Önce birini kaldırın."
+  "The panel already shows {0} roles, the most that fit in one post. Take one off first.": "Panel zaten {0} rol gösteriyor, bir gönderiye sığan en fazla bu. Önce birini kaldırın.",
+  "Start the Dune server?": "Dune sunucusu başlatılsın mı?",
+  "Restart every Dune server service? Players online will be disconnected.": "Dune sunucusunun tüm servisleri yeniden başlatılsın mı? Çevrimiçi oyuncuların bağlantısı kesilecek.",
+  "Stop the Dune server? Players online will be disconnected and nobody can join until it is started again.": "Dune sunucusu durdurulsun mu? Çevrimiçi oyuncuların bağlantısı kesilecek ve sunucu yeniden başlatılana kadar kimse katılamayacak.",
+  "Start Server": "Sunucuyu başlat",
+  "Restart Server": "Sunucuyu yeniden başlat",
+  "Stop Server": "Sunucuyu durdur",
+  "That panel is no longer set up. Refresh the control panel and try again.": "Bu panel artık ayarlı değil. Kontrol panelini yenileyip tekrar deneyin.",
+  "Updated the {0}.": "{0} güncellendi.",
+  "Community stats need `DATABASE_URL`.": "Topluluk istatistikleri için `DATABASE_URL` gerekir."
 }

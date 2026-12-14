@@ -27,6 +27,7 @@ import type { PatchNotesService } from "../modules/updates/patch-notes/PatchNote
 import type { ConvoyClient } from "../infrastructure/http/convoy/ConvoyClient";
 import type { DiscordAdapterClient } from "../infrastructure/http/discord-adapter/DiscordAdapterClient";
 import type { DuneApi } from "../infrastructure/http/dune-console/DuneApi";
+import type { RuntimeMonitor } from "../modules/system/RuntimeMonitor";
 import type { TicketRepository } from "../infrastructure/database/tickets/TicketRepository";
 import type { RateLimiter } from "../infrastructure/rate-limit/InMemoryRateLimiter";
 import type { DonationPanelConfig } from "../infrastructure/config/donations";
@@ -65,6 +66,7 @@ class ArrakisClient extends SapphireClient {
   public discordAdapter: DiscordAdapterClient | null = null;
   public discordAdapterLinkPanelChannelId?: string;
   public discordAdapterBlueprintPanelChannelId?: string;
+  public baseImportPanelChannelId?: string;
   public discordRolePanelChannelId?: string;
   public discordVerifyChannelId?: string;
   public discordRulesChannelId?: string;
@@ -90,6 +92,8 @@ class ArrakisClient extends SapphireClient {
   public healthAlertInterval?: NodeJS.Timeout;
   public weeklyRecapInterval?: NodeJS.Timeout;
   public serverInfoRefreshInterval?: NodeJS.Timeout;
+  public botControlStatsInterval?: NodeJS.Timeout;
+  public runtimeMonitor?: RuntimeMonitor;
   public presenceInterval?: NodeJS.Timeout;
   public interactionRateLimiter!: RateLimiter;
   public tickets: TicketRepository | null = null;

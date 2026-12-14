@@ -351,7 +351,7 @@
   "Bot Administration": "Administracja botem",
   "Bot information": "Informacje o bocie",
   "Bot information and member utilities.": "Informacje o bocie i narzędzia dla członków.",
-  "Bot restart cancelled.": "Anulowano restart bota.",
+  "Cancelled. Nothing was changed.": "Anulowano. Nic nie zostało zmienione.",
   "Briefly summarize the request": "Krótko opisz prośbę",
   "Browse active CHOAM Exchange sell orders and lowest asking prices.": "Przeglądaj aktywne zlecenia sprzedaży na giełdzie CHOAM i najniższe ceny.",
   "Browse active CHOAM Exchange sell orders.": "Przeglądaj aktywne zlecenia sprzedaży na giełdzie CHOAM.",
@@ -1829,5 +1829,14 @@
   "Choose {0} roles": "Wybierz role: {0}",
   "No {0} roles": "Brak ról: {0}",
   "Remove every {0} role.": "Usuń wszystkie role: {0}.",
-  "The panel already shows {0} roles, the most that fit in one post. Take one off first.": "Panel pokazuje już {0} ról, najwięcej, ile mieści się w jednym poście. Najpierw usuń jedną."
+  "The panel already shows {0} roles, the most that fit in one post. Take one off first.": "Panel pokazuje już {0} ról, najwięcej, ile mieści się w jednym poście. Najpierw usuń jedną.",
+  "Start the Dune server?": "Uruchomić serwer Dune?",
+  "Restart every Dune server service? Players online will be disconnected.": "Zrestartować wszystkie usługi serwera Dune? Gracze online zostaną rozłączeni.",
+  "Stop the Dune server? Players online will be disconnected and nobody can join until it is started again.": "Zatrzymać serwer Dune? Gracze online zostaną rozłączeni i nikt nie dołączy, dopóki serwer nie zostanie ponownie uruchomiony.",
+  "Start Server": "Uruchom serwer",
+  "Restart Server": "Zrestartuj serwer",
+  "Stop Server": "Zatrzymaj serwer",
+  "That panel is no longer set up. Refresh the control panel and try again.": "Ten panel nie jest już skonfigurowany. Odśwież panel sterowania i spróbuj ponownie.",
+  "Updated the {0}.": "Zaktualizowano: {0}.",
+  "Community stats need `DATABASE_URL`.": "Statystyki społeczności wymagają `DATABASE_URL`."
 }
