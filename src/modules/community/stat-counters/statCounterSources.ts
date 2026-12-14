@@ -4,6 +4,8 @@ import type { StatCounterKey } from "../../../infrastructure/config/statCounters
 import type { DuneApi } from "../../../infrastructure/http/dune-console/DuneApi.js";
 import { isRecord } from "../../../shared/validation/isRecord.js";
 import { fetchOnlinePlayerCount } from "../../players/activity/playerActivity.js";
+import { loadStormTimeline } from "../../world/storms/stormAnnouncement.js";
+import type { StormTimeline } from "../../world/storms/stormTimeline.js";
 import { serverStateFromOverall, type PresenceCounts, type ServerState, type StatValues } from "./statCounterNames.js";
 
 /**
@@ -18,6 +20,8 @@ import { serverStateFromOverall, type PresenceCounts, type ServerState, type Sta
  *   online, idle, do not disturb and offline members, again without bots.
  * - messages: the bot's message archive (needs DATABASE_URL), members' messages over the last 7 days.
  * - boosts: the server's boost count.
+ * - storm: the next Coriolis storm, read exactly like /storm (the Console's cycle boundary, else
+ *   `STORM_FALLBACK_SCHEDULE`).
  */
 type DuneCaller = Pick<DuneApi, "call">;
 
@@ -27,6 +31,8 @@ interface StatSources {
   fetchGuild: (guildId: string) => Promise<Pick<Guild, "memberCount" | "approximateMemberCount" | "approximatePresenceCount" | "premiumSubscriptionCount">>;
   /** Members without bots, and their statuses when presences are known. Left out, the approximate counts are used. */
   countMembers?: (guildId: string) => Promise<MemberCount>;
+  /** The storm timeline /storm shows; left out, the storm counter keeps its last name. */
+  loadStorm?: () => Promise<StormTimeline>;
 }
 
 interface MemberCount {
@@ -40,7 +46,7 @@ interface RosterEntry {
   status: string | null;
 }
 
-type SourceName = "status" | "players" | "guild" | "messages";
+type SourceName = "status" | "players" | "guild" | "messages" | "storm";
 
 const SOURCE_OF: Record<StatCounterKey, SourceName | null> = {
   time: null,
@@ -51,6 +57,7 @@ const SOURCE_OF: Record<StatCounterKey, SourceName | null> = {
   online: "guild",
   messages: "messages",
   boosts: "guild",
+  storm: "storm",
 };
 
 const MESSAGE_DAYS = 7;
@@ -90,6 +97,7 @@ function sourcesFromClient(client: Client): StatSources {
     // withCounts returns Discord's member and online counts; force skips the cache so the counts are fresh.
     fetchGuild: (guildId) => client.guilds.fetch({ guild: guildId, withCounts: true, force: true }),
     countMembers: client.options.intents.has(GatewayIntentBits.GuildMembers) ? (guildId) => countClientMembers(client, guildId) : undefined,
+    loadStorm: () => loadStormTimeline(client),
   };
 }
 
@@ -142,6 +150,10 @@ async function readStatValues(sources: StatSources, counters: readonly StatCount
       values.membersOnline = counted?.presence ? counted.presence.online + counted.presence.idle + counted.presence.dnd : nonNegative(guild.approximatePresenceCount);
       values.presence = counted?.presence ?? null;
       values.boosts = nonNegative(guild.premiumSubscriptionCount) ?? 0;
+    }),
+    read("storm", async () => {
+      if (!sources.loadStorm) throw new Error("The storm counter cannot read the storm schedule.");
+      values.storm = await sources.loadStorm();
     }),
     read("messages", async () => {
       if (!sources.countMessages) throw new Error("The message counter needs DATABASE_URL (the message archive).");

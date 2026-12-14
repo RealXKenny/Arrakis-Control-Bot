@@ -1892,5 +1892,6 @@
   "End a giveaway now and draw its winners, or cancel one that hasn't been posted yet.": "경품 행사를 지금 끝내고 당첨자를 뽑거나, 아직 게시되지 않은 행사를 취소합니다.",
   "Unban a member, and lift their linked character's game ban.": "멤버 차단을 해제하고 연결된 캐릭터의 게임 차단도 해제합니다.",
   "Member to unban (pick them or paste their user ID).": "차단 해제할 멤버(선택하거나 사용자 ID 붙여넣기).",
-  "Reason for the unban.": "차단 해제 사유."
+  "Reason for the unban.": "차단 해제 사유.",
+  "Deep Desert wipe in {0}": "딥 데저트 초기화까지 {0}"
 }

@@ -1892,5 +1892,6 @@
   "End a giveaway now and draw its winners, or cancel one that hasn't been posted yet.": "Termina un sorteo y elige ganadores, o cancela uno que aún no se ha publicado.",
   "Unban a member, and lift their linked character's game ban.": "Desbanea a un miembro y levanta el baneo en el juego de su personaje vinculado.",
   "Member to unban (pick them or paste their user ID).": "Miembro a desbanear (elígelo o pega su ID de usuario).",
-  "Reason for the unban.": "Motivo del desbaneo."
+  "Reason for the unban.": "Motivo del desbaneo.",
+  "Deep Desert wipe in {0}": "Reinicio del Desierto Profundo en {0}"
 }

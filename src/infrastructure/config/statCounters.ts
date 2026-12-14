@@ -3,7 +3,7 @@
  * "🎮 Players online: 12/60" or "👥 Members: 1,234". `STAT_COUNTERS` lists the counters in the order they appear;
  * empty turns the feature off.
  */
-const STAT_COUNTER_KEYS = ["time", "status", "players", "members", "goal", "online", "messages", "boosts"] as const;
+const STAT_COUNTER_KEYS = ["time", "status", "players", "members", "goal", "online", "messages", "boosts", "storm"] as const;
 
 type StatCounterKey = typeof STAT_COUNTER_KEYS[number];
 

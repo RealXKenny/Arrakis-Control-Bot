@@ -1902,6 +1902,7 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Unban a member, and lift their linked character's game ban.", "Ein Mitglied entbannen und die Spielsperre seines verknüpften Charakters aufheben.", "Débannir un membre et lever le bannissement en jeu de son personnage lié."],
   ["Member to unban (pick them or paste their user ID).", "Zu entbannendes Mitglied (auswählen oder Benutzer-ID einfügen).", "Membre à débannir (choisissez-le ou collez son identifiant)."],
   ["Reason for the unban.", "Grund für die Entbannung.", "Raison du débannissement."],
+  ["Deep Desert wipe in {0}", "Tiefe Wüste wird gelöscht in {0}", "Réinitialisation du Désert profond dans {0}"],
 ];
 
 export { BOT_PHRASE_ROWS };

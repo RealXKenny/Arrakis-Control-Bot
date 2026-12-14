@@ -1892,5 +1892,6 @@
   "End a giveaway now and draw its winners, or cancel one that hasn't been posted yet.": "Bir çekilişi şimdi bitirip kazananları seç ya da henüz yayınlanmamış olanı iptal et.",
   "Unban a member, and lift their linked character's game ban.": "Bir üyenin yasağını kaldır ve bağlı karakterinin oyun yasağını da kaldır.",
   "Member to unban (pick them or paste their user ID).": "Yasağı kaldırılacak üye (seçin ya da kullanıcı kimliğini yapıştırın).",
-  "Reason for the unban.": "Yasak kaldırma nedeni."
+  "Reason for the unban.": "Yasak kaldırma nedeni.",
+  "Deep Desert wipe in {0}": "Derin Çöl sıfırlamasına {0}"
 }

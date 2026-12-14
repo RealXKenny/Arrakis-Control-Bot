@@ -1,6 +1,7 @@
 import type { StatCounterKey } from "../../../infrastructure/config/statCounters.js";
 import { translate } from "../../../shared/i18n/botPhrases.js";
 import type { BotLanguage } from "../../../shared/i18n/languages.js";
+import { stormStage, type StormTimeline } from "../../world/storms/stormTimeline.js";
 
 /**
  * Channel names for the stat counters. Every name is built from numbers the bot read, in the server's language
@@ -27,6 +28,8 @@ interface StatValues {
   presence: PresenceCounts | null;
   messages7d: number | null;
   boosts: number | null;
+  /** The next Coriolis storm, timed the same way as /storm (Console cycle, else STORM_FALLBACK_SCHEDULE). */
+  storm: StormTimeline | null;
 }
 
 interface NameOptions {
@@ -110,6 +113,39 @@ function timeName(now: number, timeZone: string, language: BotLanguage): string 
   return `${clockFace(hour, minute)} ${time}`;
 }
 
+const HOUR = 60 * 60_000;
+const DAY = 24 * HOUR;
+
+/**
+ * Time left as "2d 5h", "5h 20m" or "40m", rounded down to whole hours past a day and to 10 minutes under one, so the
+ * name changes at most every 10 minutes (Discord allows two renames per 10 minutes).
+ */
+function countdown(ms: number): string {
+  const left = Math.max(0, ms);
+  if (left >= DAY) return `${Math.floor(left / DAY)}d ${Math.floor((left % DAY) / HOUR)}h`;
+  const minutes = Math.floor((left % HOUR) / TEN_MINUTES) * 10;
+  if (left >= HOUR) return `${Math.floor(left / HOUR)}h ${minutes}m`;
+  return `${minutes}m`;
+}
+
+/**
+ * The storm counter, with the same stages as /storm: counting down to the storm forming (build-up), then to the Deep
+ * Desert wipe once it has formed, and "reset" for the hours after the wipe.
+ */
+function stormName(timeline: StormTimeline, now: number, language: BotLanguage): string {
+  switch (stormStage(timeline, now)) {
+    case "calm":
+      return `🌪️ ${translate(language, `Storm in ${countdown(timeline.buildUpAt - now)}`)}`;
+    case "warning":
+      return `⚠️ ${translate(language, `Storm in ${countdown(timeline.buildUpAt - now)}`)}`;
+    case "buildUp":
+    case "peak":
+      return `🔴 ${translate(language, `Deep Desert wipe in ${countdown(timeline.wipeAt - now)}`)}`;
+    case "postStorm":
+      return `🟢 ${translate(language, "Deep Desert reset")}`;
+  }
+}
+
 const STATE_NAMES: Record<ServerState, string> = {
   online: "🟢 Server online",
   starting: "🟡 Server starting",
@@ -142,10 +178,12 @@ function statCounterName(key: StatCounterKey, values: StatValues, options: NameO
         return values.messages7d === null ? null : `✉️ ${translate(language, `Messages (7 days): ${whole(values.messages7d, language)}`)}`;
       case "boosts":
         return values.boosts === null ? null : `💎 ${translate(language, `Boosts: ${whole(values.boosts, language)}`)}`;
+      case "storm":
+        return values.storm === null ? null : stormName(values.storm, options.now, language);
     }
   })();
   return name === null ? null : Array.from(name).slice(0, NAME_LIMIT).join("");
 }
 
-export { memberGoalFor, nextMilestone, progressBar, serverStateFromOverall, statCounterName, timeName };
+export { countdown, memberGoalFor, nextMilestone, progressBar, serverStateFromOverall, statCounterName, stormName, timeName };
 export type { NameOptions, PresenceCounts, ServerState, StatValues };

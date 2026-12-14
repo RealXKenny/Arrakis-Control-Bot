@@ -1892,5 +1892,6 @@
   "End a giveaway now and draw its winners, or cancel one that hasn't been posted yet.": "Завершить розыгрыш и выбрать победителей или отменить ещё не опубликованный.",
   "Unban a member, and lift their linked character's game ban.": "Разбанить участника и снять игровой бан с его привязанного персонажа.",
   "Member to unban (pick them or paste their user ID).": "Участник для разбана (выберите или вставьте ID).",
-  "Reason for the unban.": "Причина разбана."
+  "Reason for the unban.": "Причина разбана.",
+  "Deep Desert wipe in {0}": "Сброс Глубокой пустыни через {0}"
 }

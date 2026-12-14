@@ -1892,5 +1892,6 @@
   "End a giveaway now and draw its winners, or cancel one that hasn't been posted yet.": "立即结束抽奖并抽出得主，或取消尚未发布的抽奖。",
   "Unban a member, and lift their linked character's game ban.": "解除成员封禁，并解除其关联角色的游戏封禁。",
   "Member to unban (pick them or paste their user ID).": "要解封的成员（选择或粘贴其用户 ID）。",
-  "Reason for the unban.": "解封原因。"
+  "Reason for the unban.": "解封原因。",
+  "Deep Desert wipe in {0}": "深漠重置倒计时 {0}"
 }

@@ -20,6 +20,8 @@ All notable changes to Arrakis Control Bot are documented here.
 
 - `/moderation unban`. Unbanning now works like banning: staff pick the member (or paste their user ID) and the bot lifts the Discord ban and the linked character's game ban together. The game ban is lifted first, so the unban's reason in Discord's audit log ends with what happened in game (such as "game ban lifted (player 42)"), and the dashboard shows that on the member's history like any other unban. A member with no linked character is unbanned on Discord only; if the Console refuses, the Discord unban still goes through and staff are told to run `/player actions unban`. No new setting.
 
+- Storm countdown stat counter. Add `storm` to `STAT_COUNTERS` for a locked voice channel that counts down to the next Coriolis storm, such as "🌪️ Storm in 2d 5h" (⚠️ once the Communinet warning is out). When the storm forms it counts down to the Deep Desert wipe ("🔴 Deep Desert wipe in 3h 20m") and shows "🟢 Deep Desert reset" for six hours after it. It uses the same timing as `/storm`: the game console's cycle, else `STORM_FALLBACK_SCHEDULE`. Whole hours past a day and 10-minute steps under one, so it stays within Discord's rename limit.
+
 ### Changed
 
 - The bot API contract is checked on every pull request. A new Bot API Contract workflow runs the bot's dashboard API contract test and the dashboard's own contract test against the shared examples in `tests/fixtures/bot-api/` on every pull request and on pushes to `main`. The dashboard is tested at its `main` branch, or at the head of an open dashboard pull request that carries the same examples, so a change to a bot route's request or answer that the dashboard does not answer now fails in the bot as well as in the dashboard. Both tests finish in about a minute, and the check stays outside the required checks so a change waiting in the dashboard repository never blocks unrelated bot pull requests. No setting changes.
@@ -27,8 +29,8 @@ All notable changes to Arrakis Control Bot are documented here.
 ### Fixed
 
 - Game guide headers are plain YAML again. Titles with a colon (such as "Early and midgame build (Hagga Basin): melee and ranged setups") are quoted and guides with several sources list them, so editors and the documentation site read the headers without repairs. The bot reads both the new and the older form, nothing is reposted, and a test now checks every guide header.
-
 - The how-to guides no longer tell members to press **Verify** and solve a captcha, which has been gone since 2.0.31. *Start here* now says access is automatic on joining (or on accepting Discord's rules screen), *Sign in to the dashboard* explains what to do when the role is missing, and the cheat sheet drops the Verify button. The bot edits the three guide posts on its next start.
+
 ## [2.0.31] - 2026-12-14
 
 ### Added
