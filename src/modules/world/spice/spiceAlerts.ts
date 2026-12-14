@@ -1,10 +1,12 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, type ButtonInteraction, type Client, type MessageCreateOptions } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, type ButtonInteraction, type Client, type MessageCreateOptions } from "discord.js";
 import { createLogger } from "../../../client/logger";
 import { isPrimaryShard } from "../../../shared/process/shardIdentity";
 import { withTranslateButton } from "../../../shared/discord/translateButton";
 import type { SpiceField, SpiceReading, SpiceSize } from "../../../infrastructure/http/dashboard/DashboardSpiceClient";
 import { readStormChannelId } from "../storms/stormAnnouncement";
 import { toggleStormAlertRole } from "../storms/stormAlertToggle";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { createSpiceMapImage, describeSizes, sectorCell, sectorZone, summarizeSectors } from "./spiceMap";
 
 export const SPICE_ALERT_TOGGLE_ID = "spice:alerts";
 const CHECK_MS = 2 * 60_000;
@@ -17,6 +19,7 @@ const MAX_SECTORS_LISTED = 8;
 const SIZE_ORDER: readonly SpiceSize[] = ["large", "medium", "small"];
 const SIZE_NAMES: Record<SpiceSize, string> = { large: "Large", medium: "Medium", small: "Small" };
 const logger = createLogger("SPICE FIELDS");
+const SECTOR_NOTE = "Fields are reported by sector, not exact spot: sweep the whole square and keep an eye out for sandworms.";
 
 export interface SpiceAlertConfig { roleId: string; channelId: string; sizes: ReadonlySet<SpiceSize> }
 
@@ -53,35 +56,80 @@ export function safeSpiceAlertConfig(env: NodeJS.ProcessEnv = process.env): Spic
 
 /** "D5 (2 Large), F3 (1 Large)", richest sector first, then grid order. Fields without a sector are counted apart. */
 function describeSectors(fields: readonly SpiceField[]): string {
-  const sectors = new Map<string, SpiceField[]>();
-  let unplaced = 0;
-  for (const field of fields) {
-    if (!field.sector) {
-      unplaced += 1;
-      continue;
-    }
-    sectors.set(field.sector, [...(sectors.get(field.sector) ?? []), field]);
-  }
-  const rank = (list: SpiceField[]): number => list.reduce((sum, field) => sum + (field.size ? 3 - SIZE_ORDER.indexOf(field.size) : 0), 0);
-  const ordered = [...sectors.entries()].sort(([a, left], [b, right]) => rank(right) - rank(left) || a.localeCompare(b));
-  const parts = ordered.slice(0, MAX_SECTORS_LISTED).map(([sector, list]) => {
-    const sizes = SIZE_ORDER.flatMap((size) => {
-      const count = list.filter((field) => field.size === size).length;
-      return count ? [`${count} ${SIZE_NAMES[size]}`] : [];
-    });
-    return `**${sector}** (${sizes.join(", ") || list.length})`;
-  });
-  if (ordered.length > MAX_SECTORS_LISTED) parts.push(`and ${ordered.length - MAX_SECTORS_LISTED} more sectors`);
+  const sectors = summarizeSectors(fields);
+  const unplaced = fields.filter((field) => !field.sector || !sectorCell(field.sector)).length;
+  const parts = sectors.slice(0, MAX_SECTORS_LISTED).map((entry) => `**${entry.sector}** (${describeSizes(entry) || entry.total})`);
+  if (sectors.length > MAX_SECTORS_LISTED) parts.push(`and ${sectors.length - MAX_SECTORS_LISTED} more sectors`);
   if (unplaced) parts.push(`${unplaced} outside the sector grid`);
   return parts.join(", ");
 }
 
-/** The ping for the new fields of one reading, in one message. */
+/** The plain-text summary of one reading's new fields (also the map picture's alt text and the legacy alert text). */
 export function buildSpiceAlertContent(roleId: string, fields: readonly SpiceField[]): string {
+  return `🟠 <@&${roleId}> **${spiceHeadline(fields)} in the Deep Desert**: ${describeSectors(fields)}.\n-# ${SECTOR_NOTE}`;
+}
+
+function spiceKind(fields: readonly SpiceField[]): string {
   const sizes = SIZE_ORDER.filter((size) => fields.some((field) => field.size === size)).map((size) => SIZE_NAMES[size]);
-  const kind = sizes.length === 1 ? `${sizes[0]} spice field` : "spice field";
-  const headline = fields.length === 1 ? `New ${kind} in the Deep Desert` : `${fields.length} new ${kind}s in the Deep Desert`;
-  return `🟠 <@&${roleId}> **${headline}**: ${describeSectors(fields)}.\n-# Spice fields are positioned by sector; check the live map before you fly out.`;
+  return sizes.length === 1 ? `${sizes[0]} spice field` : "spice field";
+}
+
+function spiceHeadline(fields: readonly SpiceField[]): string {
+  return fields.length === 1 ? `New ${spiceKind(fields)}` : `${fields.length} new ${spiceKind(fields)}s`;
+}
+
+/** The dashboard's Deep Desert live map, when `DASHBOARD_URL` is a plain HTTPS origin. */
+export function liveMapUrl(dashboardUrl: string | undefined): string | null {
+  try {
+    const url = new URL(dashboardUrl?.trim() ?? "");
+    if (url.protocol !== "https:" || url.username || url.password) return null;
+    return new URL("/map/deep-desert", url.origin).toString();
+  } catch {
+    return null;
+  }
+}
+
+function sectorLines(fields: readonly SpiceField[], observedAt: number): string {
+  const sectors = summarizeSectors(fields);
+  const unplaced = fields.filter((field) => !field.sector || !sectorCell(field.sector)).length;
+  const seen = Math.floor(observedAt / 1000);
+  const spotted = `**Spotted:** <t:${seen}:t> (<t:${seen}:R>)`;
+  if (fields.length === 1 && sectors.length === 1) {
+    const [only] = sectors;
+    return [`**Sector:** ${only!.sector} · **Size:** ${fields[0]!.size ? SIZE_NAMES[fields[0]!.size] : "Unknown"} · **Zone:** ${sectorZone(only!.sector)}`, spotted].join("\n");
+  }
+  const lines = sectors.slice(0, MAX_SECTORS_LISTED).map((entry) => `- **${entry.sector}** · ${describeSizes(entry)} · ${sectorZone(entry.sector)} zone`);
+  if (sectors.length > MAX_SECTORS_LISTED) lines.push(`- and ${sectors.length - MAX_SECTORS_LISTED} more sectors`);
+  if (unplaced) lines.push(`- ${unplaced} outside the sector grid`);
+  return [...lines, spotted].join("\n");
+}
+
+/**
+ * The spice alert: a Components V2 card with the role ping, the Deep Desert map with every new field's sector lit up
+ * and a close-up of the richest one, the sector list, and the alert toggle plus a live map link.
+ */
+export async function buildSpiceAlert(roleId: string, fields: readonly SpiceField[], observedAt: number, dashboardUrl?: string): Promise<MessageCreateOptions> {
+  const filename = "spice-field.png";
+  const image = await createSpiceMapImage(fields, filename);
+  const sectors = summarizeSectors(fields);
+  const heading = fields.length === 1 && sectors.length === 1 ? `${spiceHeadline(fields)} in sector ${sectors[0]!.sector}` : `${spiceHeadline(fields)} in the Deep Desert`;
+  const card = new ContainerBuilder()
+    .setAccentColor(PANEL_COLORS.warning)
+    .addTextDisplayComponents((text) => text.setContent(`-# <@&${roleId}> · Deep Desert spice alert\n## ${heading}`));
+  if (image) card.addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(`attachment://${filename}`).setDescription(buildSpiceAlertContent(roleId, fields).replace(/<@&\d+> /, "").slice(0, 1000))));
+  card.addTextDisplayComponents((text) => text.setContent(sectorLines(fields, observedAt)))
+    .addSeparatorComponents((separator) => separator)
+    .addTextDisplayComponents((text) => text.setContent(`-# ${SECTOR_NOTE}`));
+  const buttons = [new ButtonBuilder().setCustomId(SPICE_ALERT_TOGGLE_ID).setLabel("Spice alerts").setEmoji("🔔").setStyle(ButtonStyle.Secondary)];
+  const map = liveMapUrl(dashboardUrl);
+  if (map) buttons.push(new ButtonBuilder().setLabel("Live map").setEmoji("🗺️").setStyle(ButtonStyle.Link).setURL(map));
+  card.addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(buttons));
+  return withTranslateButton<MessageCreateOptions>({
+    components: [card],
+    files: image ? [image] : [],
+    flags: MessageFlags.IsComponentsV2,
+    allowedMentions: { parse: [], roles: [roleId] },
+  });
 }
 
 /**
@@ -106,26 +154,19 @@ export class SpiceFieldTracker {
   }
 }
 
-function toggleRow(): ActionRowBuilder<ButtonBuilder> {
-  return new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder().setCustomId(SPICE_ALERT_TOGGLE_ID).setLabel("Spice alerts").setEmoji("🔔").setStyle(ButtonStyle.Secondary));
-}
-
-export function createSpiceAlerter(client: Client, config: SpiceAlertConfig, read: () => Promise<SpiceReading>): (now?: number) => Promise<boolean> {
+export function createSpiceAlerter(client: Client, config: SpiceAlertConfig, read: () => Promise<SpiceReading>, dashboardUrl = process.env.DASHBOARD_URL): (now?: number) => Promise<boolean> {
   const tracker = new SpiceFieldTracker(config.sizes);
   let busy = false;
   return async (now = Date.now()): Promise<boolean> => {
     if (busy || !client.user || !isPrimaryShard()) return false;
     busy = true;
     try {
-      const fresh = tracker.update(await read(), now);
+      const reading = await read();
+      const fresh = tracker.update(reading, now);
       if (!fresh.length) return false;
       const channel = await client.channels.fetch(config.channelId);
       if (!channel?.isSendable()) throw new Error(`Spice alert channel ${config.channelId} is not sendable.`);
-      await channel.send(withTranslateButton<MessageCreateOptions>({
-        content: buildSpiceAlertContent(config.roleId, fresh),
-        components: [toggleRow()],
-        allowedMentions: { parse: [], roles: [config.roleId] },
-      }));
+      await channel.send(await buildSpiceAlert(config.roleId, fresh, reading.observedAt || now, dashboardUrl));
       return true;
     } finally {
       busy = false;
