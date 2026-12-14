@@ -161,6 +161,8 @@ declare module "discord.js" {
     serverSettingsPanel?: ServerSettingsPanelConfig;
     tradeRatesPanel?: TradeRatesPanelConfig;
     tradeRatesInterval?: NodeJS.Timeout;
+    /** The one duplicate thread check after a start. */
+    duplicateThreadCheckTimer?: NodeJS.Timeout;
     discordAnnouncementChannelId?: string;
     discordTicketPanelChannelId?: string;
     discordBotControlChannelId?: string;

@@ -82,6 +82,7 @@ class ArrakisClient extends SapphireClient {
   public serverSettingsPanel?: ServerSettingsPanelConfig;
   public tradeRatesPanel?: TradeRatesPanelConfig;
   public tradeRatesInterval?: NodeJS.Timeout;
+  public duplicateThreadCheckTimer?: NodeJS.Timeout;
   public discordAnnouncementChannelId?: string;
   public discordTicketPanelChannelId?: string;
   public discordBotControlChannelId?: string;

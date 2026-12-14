@@ -427,6 +427,7 @@ function createBotApplication(config: BotConfig) {
     if (client.serverInfoRefreshInterval) clearInterval(client.serverInfoRefreshInterval);
     if (client.rulesRefreshInterval) clearInterval(client.rulesRefreshInterval);
     if (client.tradeRatesInterval) clearInterval(client.tradeRatesInterval);
+    if (client.duplicateThreadCheckTimer) clearTimeout(client.duplicateThreadCheckTimer);
     if (client.botControlStatsInterval) clearInterval(client.botControlStatsInterval);
 
     // Dev note: Share one stop promise; asking the DJ twice does not make teardown a duet.

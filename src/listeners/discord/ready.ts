@@ -14,6 +14,7 @@ import { startBotControlStatsRefresh } from "../../modules/administration/contro
 import { startWeeklyRecaps } from "../../modules/players/leaderboard/weeklyRecap.js";
 import { startLeaderboardPanels } from "../../modules/players/leaderboard/leaderboardPanel.js";
 import { startTradeRatesPanel } from "../../modules/market/tradeRatesPanel.js";
+import { scheduleDuplicateThreadCheck } from "../../modules/administration/threads/duplicateThreadCheck.js";
 import { startPlayerActivity } from "../../modules/players/activity/playerListPanel.js";
 import { startStatCounters } from "../../modules/community/stat-counters/statCounterDock.js";
 import { backfillVerifiedRole, readVerifiedRoleId } from "../../modules/community/verification/autoVerify.js";
@@ -155,6 +156,11 @@ class Ready extends Listener<typeof Events.ClientReady> {
 
     await runReadyTask("configure live leaderboard posts", () => {
       client.leaderboardPanelInterval = startLeaderboardPanels(client);
+      return Promise.resolve();
+    });
+
+    await runReadyTask("schedule the duplicate thread check", () => {
+      client.duplicateThreadCheckTimer = scheduleDuplicateThreadCheck(client);
       return Promise.resolve();
     });
 
