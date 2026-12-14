@@ -121,6 +121,27 @@ const STICKY_PRESETS: readonly StickyPreset[] = Object.freeze([
     ].join("\n"),
   },
   {
+    key: "war-room",
+    label: "War room",
+    content: [
+      "### War room",
+      "Plan raids, defences and Deep Desert pushes.",
+      "- Keep plans here, not in public channels.",
+      "- Rules still apply: no exploits, no harassment. Problems go to {#open-a-ticket}.",
+      "- Need more people? Post in {#looking-for-group}.",
+    ].join("\n"),
+  },
+  {
+    key: "community-events",
+    label: "Community events",
+    content: [
+      "### Community events",
+      "Talk about upcoming and past server events here.",
+      "- Event plans and sign-ups: {#event-planning}. Big news: {#announcements}.",
+      "- Got an idea for an event? Share it in {#suggestions}.",
+    ].join("\n"),
+  },
+  {
     key: "alliances",
     label: "Alliances",
     content: [
