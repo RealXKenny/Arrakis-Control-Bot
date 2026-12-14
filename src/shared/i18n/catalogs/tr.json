@@ -1879,5 +1879,16 @@
   "Your character, Hagga Basin bases and storage are kept.": "Karakteriniz, Hagga Basin üsleriniz ve depolarınız korunur.",
   "This reboot has passed. The next warning is posted before the next reboot.": "Bu yeniden başlatmanın zamanı geçti. Bir sonraki uyarı, bir sonraki yeniden başlatmadan önce paylaşılır.",
   "{0}-minute reboot warning": "{0} dakika önceden yeniden başlatma uyarısı",
-  "Live map": "Canlı harita"
+  "Live map": "Canlı harita",
+  "Keep a note at the bottom of a channel that moves down as members chat.": "Üyeler yazdıkça kanalın en altına inen sabit bir not tut.",
+  "Add or change a channel's sticky note, from a ready-made text or your own.": "Bir kanalın sabit notunu hazır metinle ya da kendi metninle ekle veya değiştir.",
+  "The text channel for the sticky note.": "Sabit notun olacağı metin kanalı.",
+  "A ready-made text for a common channel.": "Yaygın bir kanal için hazır metin.",
+  "Your own text. Write \\n for a new line and {#channel-name} for a channel link.": "Kendi metnin. Yeni satır için \\n, kanal bağlantısı için {#channel-name} yaz.",
+  "Member messages before the note moves down again (default 4).": "Not yeniden aşağı inmeden önceki üye mesajı sayısı (varsayılan 4).",
+  "Remove a channel's sticky note and delete its message.": "Bir kanalın sabit notunu kaldır ve mesajını sil.",
+  "The channel to remove the sticky note from.": "Sabit notun kaldırılacağı kanal.",
+  "See every channel with a sticky note.": "Sabit notu olan tüm kanalları gör.",
+  "Move a channel's sticky note to the bottom now.": "Bir kanalın sabit notunu şimdi en alta taşı.",
+  "The channel whose sticky note to move.": "Sabit notu taşınacak kanal."
 }

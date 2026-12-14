@@ -1879,5 +1879,16 @@
   "Your character, Hagga Basin bases and storage are kept.": "你的角色、Hagga Basin 基地和儲存都會保留。",
   "This reboot has passed. The next warning is posted before the next reboot.": "此次重啟已過。下一次警報會在下一次重啟前發布。",
   "{0}-minute reboot warning": "提前 {0} 分鐘的重啟警報",
-  "Live map": "即時地圖"
+  "Live map": "即時地圖",
+  "Keep a note at the bottom of a channel that moves down as members chat.": "在頻道底部保留一則備註，成員聊天時它會重新移到底部。",
+  "Add or change a channel's sticky note, from a ready-made text or your own.": "使用現成文字或自訂文字，新增或修改頻道的置底備註。",
+  "The text channel for the sticky note.": "放置置底備註的文字頻道。",
+  "A ready-made text for a common channel.": "適用於常見頻道的現成文字。",
+  "Your own text. Write \\n for a new line and {#channel-name} for a channel link.": "自訂文字。用 \\n 換行，用 {#channel-name} 連結頻道。",
+  "Member messages before the note moves down again (default 4).": "備註再次移到底部前所需的成員訊息數（預設 4）。",
+  "Remove a channel's sticky note and delete its message.": "移除頻道的置底備註並刪除其訊息。",
+  "The channel to remove the sticky note from.": "要移除置底備註的頻道。",
+  "See every channel with a sticky note.": "查看所有帶置底備註的頻道。",
+  "Move a channel's sticky note to the bottom now.": "立即把頻道的置底備註移到底部。",
+  "The channel whose sticky note to move.": "要移動置底備註的頻道。"
 }

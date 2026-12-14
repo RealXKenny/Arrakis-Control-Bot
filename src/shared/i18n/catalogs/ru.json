@@ -1879,5 +1879,16 @@
   "Your character, Hagga Basin bases and storage are kept.": "Ваш персонаж, базы в Hagga Basin и хранилище сохраняются.",
   "This reboot has passed. The next warning is posted before the next reboot.": "Этот перезапуск уже прошёл. Следующее предупреждение появится перед следующим перезапуском.",
   "{0}-minute reboot warning": "Предупреждение о перезапуске за {0} мин",
-  "Live map": "Живая карта"
+  "Live map": "Живая карта",
+  "Keep a note at the bottom of a channel that moves down as members chat.": "Заметка внизу канала, которая опускается вниз, когда участники пишут.",
+  "Add or change a channel's sticky note, from a ready-made text or your own.": "Добавить или изменить закреплённую заметку канала: готовый текст или свой.",
+  "The text channel for the sticky note.": "Текстовый канал для закреплённой заметки.",
+  "A ready-made text for a common channel.": "Готовый текст для типичного канала.",
+  "Your own text. Write \\n for a new line and {#channel-name} for a channel link.": "Свой текст. \\n — новая строка, {#channel-name} — ссылка на канал.",
+  "Member messages before the note moves down again (default 4).": "Сообщений участников, после которых заметка снова опустится (по умолчанию 4).",
+  "Remove a channel's sticky note and delete its message.": "Убрать закреплённую заметку канала и удалить её сообщение.",
+  "The channel to remove the sticky note from.": "Канал, из которого убрать закреплённую заметку.",
+  "See every channel with a sticky note.": "Показать все каналы с закреплённой заметкой.",
+  "Move a channel's sticky note to the bottom now.": "Сразу опустить закреплённую заметку канала вниз.",
+  "The channel whose sticky note to move.": "Канал, чью закреплённую заметку переместить."
 }

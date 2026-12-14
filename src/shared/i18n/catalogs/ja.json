@@ -1879,5 +1879,16 @@
   "Your character, Hagga Basin bases and storage are kept.": "キャラクター、Hagga Basin の拠点、保管庫は保持されます。",
   "This reboot has passed. The next warning is posted before the next reboot.": "この再起動は終了しました。次の警報は次の再起動の前に投稿されます。",
   "{0}-minute reboot warning": "{0}分前の再起動警報",
-  "Live map": "ライブマップ"
+  "Live map": "ライブマップ",
+  "Keep a note at the bottom of a channel that moves down as members chat.": "メンバーの会話に合わせて下に移動する、チャンネル下部の固定メモを管理します。",
+  "Add or change a channel's sticky note, from a ready-made text or your own.": "チャンネルの固定メモを、用意された文面か自作の文面で追加・変更します。",
+  "The text channel for the sticky note.": "固定メモを置くテキストチャンネル。",
+  "A ready-made text for a common channel.": "よくあるチャンネル向けの用意された文面。",
+  "Your own text. Write \\n for a new line and {#channel-name} for a channel link.": "自作の文面。改行は \\n、チャンネルリンクは {#channel-name} と書きます。",
+  "Member messages before the note moves down again (default 4).": "メモが再び下に移動するまでのメンバーのメッセージ数（既定は 4）。",
+  "Remove a channel's sticky note and delete its message.": "チャンネルの固定メモを外し、そのメッセージを削除します。",
+  "The channel to remove the sticky note from.": "固定メモを外すチャンネル。",
+  "See every channel with a sticky note.": "固定メモのあるチャンネルをすべて表示します。",
+  "Move a channel's sticky note to the bottom now.": "チャンネルの固定メモを今すぐ一番下に移動します。",
+  "The channel whose sticky note to move.": "固定メモを移動するチャンネル。"
 }

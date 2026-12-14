@@ -1879,5 +1879,16 @@
   "Your character, Hagga Basin bases and storage are kept.": "캐릭터, Hagga Basin 기지, 보관함은 유지됩니다.",
   "This reboot has passed. The next warning is posted before the next reboot.": "이 재시작은 지났습니다. 다음 경보는 다음 재시작 전에 게시됩니다.",
   "{0}-minute reboot warning": "{0}분 전 재시작 경보",
-  "Live map": "라이브 지도"
+  "Live map": "라이브 지도",
+  "Keep a note at the bottom of a channel that moves down as members chat.": "멤버가 대화하면 다시 아래로 내려오는 채널 하단 고정 메모를 관리합니다.",
+  "Add or change a channel's sticky note, from a ready-made text or your own.": "준비된 문구나 직접 쓴 문구로 채널의 고정 메모를 추가하거나 바꿉니다.",
+  "The text channel for the sticky note.": "고정 메모를 둘 텍스트 채널.",
+  "A ready-made text for a common channel.": "자주 쓰는 채널용으로 준비된 문구.",
+  "Your own text. Write \\n for a new line and {#channel-name} for a channel link.": "직접 쓴 문구. 줄바꿈은 \\n, 채널 링크는 {#channel-name}로 씁니다.",
+  "Member messages before the note moves down again (default 4).": "메모가 다시 아래로 내려오기 전 멤버 메시지 수(기본 4).",
+  "Remove a channel's sticky note and delete its message.": "채널의 고정 메모를 없애고 그 메시지를 삭제합니다.",
+  "The channel to remove the sticky note from.": "고정 메모를 없앨 채널.",
+  "See every channel with a sticky note.": "고정 메모가 있는 모든 채널을 봅니다.",
+  "Move a channel's sticky note to the bottom now.": "채널의 고정 메모를 지금 맨 아래로 옮깁니다.",
+  "The channel whose sticky note to move.": "고정 메모를 옮길 채널."
 }

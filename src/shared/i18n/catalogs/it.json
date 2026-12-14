@@ -1879,5 +1879,16 @@
   "Your character, Hagga Basin bases and storage are kept.": "Il tuo personaggio, le basi di Hagga Basin e il magazzino vengono conservati.",
   "This reboot has passed. The next warning is posted before the next reboot.": "Questo riavvio è passato. Il prossimo avviso verrà pubblicato prima del prossimo riavvio.",
   "{0}-minute reboot warning": "Avviso di riavvio {0} minuti prima",
-  "Live map": "Mappa live"
+  "Live map": "Mappa live",
+  "Keep a note at the bottom of a channel that moves down as members chat.": "Tieni una nota in fondo a un canale che si sposta giù mentre i membri scrivono.",
+  "Add or change a channel's sticky note, from a ready-made text or your own.": "Aggiungi o cambia la nota fissa di un canale, con un testo pronto o il tuo.",
+  "The text channel for the sticky note.": "Il canale di testo per la nota fissa.",
+  "A ready-made text for a common channel.": "Un testo pronto per un canale comune.",
+  "Your own text. Write \\n for a new line and {#channel-name} for a channel link.": "Il tuo testo. \\n per andare a capo e {#channel-name} per un link al canale.",
+  "Member messages before the note moves down again (default 4).": "Messaggi dei membri prima che la nota torni giù (predefinito 4).",
+  "Remove a channel's sticky note and delete its message.": "Rimuovi la nota fissa di un canale ed elimina il suo messaggio.",
+  "The channel to remove the sticky note from.": "Il canale da cui rimuovere la nota fissa.",
+  "See every channel with a sticky note.": "Vedi tutti i canali con una nota fissa.",
+  "Move a channel's sticky note to the bottom now.": "Porta subito in fondo la nota fissa di un canale.",
+  "The channel whose sticky note to move.": "Il canale di cui spostare la nota fissa."
 }

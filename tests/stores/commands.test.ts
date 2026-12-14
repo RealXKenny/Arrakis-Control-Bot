@@ -83,9 +83,9 @@ describe("Sapphire command store", () => {
     expect(slashCommands).not.toContain("translate-message");
     expect(commands).toContain("report-player");
     expect(slashCommands).not.toContain("report-player");
-    expect(slashCommands).toHaveLength(30);
-    expect(commands).toEqual(expect.arrayContaining(["server-usage", "help", "level", "achievements", "music", "voice", "market", "market-history", "leaderboard", "storm", "poker", "suggestions", "chat", "bot", "player", "backup", "server", "update", "moderation", "remind", "changelog", "roadmap", "advent", "dune", "giveaway", "factions", "base", "bank", "bounty", "roles"]));
-    expect(commands).toHaveLength(32);
+    expect(slashCommands).toHaveLength(31);
+    expect(commands).toEqual(expect.arrayContaining(["server-usage", "help", "level", "achievements", "music", "voice", "market", "market-history", "leaderboard", "storm", "poker", "suggestions", "chat", "bot", "player", "backup", "server", "update", "moderation", "remind", "changelog", "roadmap", "advent", "dune", "giveaway", "factions", "base", "bank", "bounty", "roles", "sticky"]));
+    expect(commands).toHaveLength(33);
     expect(commands.length).toBeLessThan(100);
   });
 

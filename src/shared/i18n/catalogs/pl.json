@@ -1879,5 +1879,16 @@
   "Your character, Hagga Basin bases and storage are kept.": "Twoja postać, bazy w Hagga Basin i magazyn zostają zachowane.",
   "This reboot has passed. The next warning is posted before the next reboot.": "Ten restart już minął. Następne ostrzeżenie pojawi się przed kolejnym restartem.",
   "{0}-minute reboot warning": "Ostrzeżenie przed restartem na {0} min",
-  "Live map": "Mapa na żywo"
+  "Live map": "Mapa na żywo",
+  "Keep a note at the bottom of a channel that moves down as members chat.": "Trzymaj notatkę na dole kanału, która przesuwa się w dół, gdy członkowie piszą.",
+  "Add or change a channel's sticky note, from a ready-made text or your own.": "Dodaj lub zmień przypiętą notatkę kanału z gotowego tekstu lub własnego.",
+  "The text channel for the sticky note.": "Kanał tekstowy dla przypiętej notatki.",
+  "A ready-made text for a common channel.": "Gotowy tekst dla typowego kanału.",
+  "Your own text. Write \\n for a new line and {#channel-name} for a channel link.": "Własny tekst. \\n to nowa linia, {#channel-name} to link do kanału.",
+  "Member messages before the note moves down again (default 4).": "Liczba wiadomości członków, zanim notatka znów zjedzie w dół (domyślnie 4).",
+  "Remove a channel's sticky note and delete its message.": "Usuń przypiętą notatkę kanału i jej wiadomość.",
+  "The channel to remove the sticky note from.": "Kanał, z którego usunąć przypiętą notatkę.",
+  "See every channel with a sticky note.": "Zobacz wszystkie kanały z przypiętą notatką.",
+  "Move a channel's sticky note to the bottom now.": "Przenieś teraz przypiętą notatkę kanału na dół.",
+  "The channel whose sticky note to move.": "Kanał, którego przypiętą notatkę przenieść."
 }

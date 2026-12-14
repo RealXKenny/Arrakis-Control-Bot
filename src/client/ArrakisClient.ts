@@ -21,6 +21,7 @@ import type { ChatbotService } from "../modules/community/chatbot/ChatbotService
 import type { ReminderService } from "../modules/community/reminders/ReminderService";
 import type { GiveawayService } from "../modules/community/giveaways/GiveawayService";
 import type { SelfRoleService } from "../modules/community/roles/SelfRoleService";
+import type { StickyMessageService } from "../modules/community/sticky/StickyMessageService";
 import type { GuideForumService } from "../modules/community/guides/GuideForumService";
 import type { PatchNotesService } from "../modules/updates/patch-notes/PatchNotesService";
 
@@ -58,6 +59,7 @@ class ArrakisClient extends SapphireClient {
   public reminders?: ReminderService;
   public giveaways?: GiveawayService;
   public selfRoles?: SelfRoleService;
+  public stickyMessages?: StickyMessageService;
   public guideForums?: GuideForumService;
   public patchNotes?: PatchNotesService;
   public messageArchive?: MessageArchiveService;

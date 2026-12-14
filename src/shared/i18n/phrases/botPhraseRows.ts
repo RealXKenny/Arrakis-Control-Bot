@@ -1889,6 +1889,17 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["This reboot has passed. The next warning is posted before the next reboot.", "Dieser Neustart ist vorbei. Die nächste Warnung kommt vor dem nächsten Neustart.", "Ce redémarrage est passé. La prochaine alerte sera publiée avant le prochain redémarrage."],
   ["{0}-minute reboot warning", "Neustart-Warnung {0} Minuten vorher", "Alerte de redémarrage {0} minutes avant"],
   ["Live map", "Live-Karte", "Carte en direct"],
+  ["Keep a note at the bottom of a channel that moves down as members chat.", "Eine Notiz unten im Kanal halten, die beim Chatten wieder nach unten wandert.", "Garder une note en bas d'un salon, qui redescend quand les membres discutent."],
+  ["Add or change a channel's sticky note, from a ready-made text or your own.", "Sticky-Notiz eines Kanals hinzufügen oder ändern, mit Vorlage oder eigenem Text.", "Ajouter ou modifier la note épinglée d'un salon, avec un texte prêt ou le vôtre."],
+  ["The text channel for the sticky note.", "Der Textkanal für die Sticky-Notiz.", "Le salon textuel de la note épinglée."],
+  ["A ready-made text for a common channel.", "Ein fertiger Text für einen üblichen Kanal.", "Un texte prêt pour un salon courant."],
+  ["Your own text. Write \\n for a new line and {#channel-name} for a channel link.", "Eigener Text. \\n für eine neue Zeile, {#channel-name} für einen Kanal-Link.", "Votre texte. \\n pour une nouvelle ligne, {#channel-name} pour un lien de salon."],
+  ["Member messages before the note moves down again (default 4).", "Nachrichten von Mitgliedern, bevor die Notiz wieder nach unten wandert (Standard 4).", "Messages de membres avant que la note redescende (4 par défaut)."],
+  ["Remove a channel's sticky note and delete its message.", "Sticky-Notiz eines Kanals entfernen und ihre Nachricht löschen.", "Retirer la note épinglée d'un salon et supprimer son message."],
+  ["The channel to remove the sticky note from.", "Der Kanal, aus dem die Sticky-Notiz entfernt wird.", "Le salon dont retirer la note épinglée."],
+  ["See every channel with a sticky note.", "Alle Kanäle mit Sticky-Notiz anzeigen.", "Voir tous les salons avec une note épinglée."],
+  ["Move a channel's sticky note to the bottom now.", "Sticky-Notiz eines Kanals jetzt nach unten verschieben.", "Remettre tout de suite la note épinglée d'un salon en bas."],
+  ["The channel whose sticky note to move.", "Der Kanal, dessen Sticky-Notiz verschoben wird.", "Le salon dont déplacer la note épinglée."],
 ];
 
 export { BOT_PHRASE_ROWS };

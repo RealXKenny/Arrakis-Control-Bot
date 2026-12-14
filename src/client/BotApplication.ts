@@ -72,6 +72,8 @@ import { GiveawayRepository } from "../infrastructure/database/giveaways/Giveawa
 import { GiveawayService } from "../modules/community/giveaways/GiveawayService";
 import { SelfRoleRepository } from "../infrastructure/database/roles/SelfRoleRepository";
 import { SelfRoleService } from "../modules/community/roles/SelfRoleService";
+import { StickyMessageService, discordStickyGateway } from "../modules/community/sticky/StickyMessageService";
+import { StickyMessageRepository } from "../infrastructure/database/sticky/StickyMessageRepository";
 import { ensureRolePanel } from "../modules/community/roles/rolePanel";
 import { ChatAvatarRepository } from "../infrastructure/database/chat/ChatAvatarRepository";
 import { ChatAvatars } from "../modules/chat/ChatAvatars";
@@ -311,6 +313,7 @@ function createBotApplication(config: BotConfig) {
       await client.reminders?.initialize();
       await client.giveaways?.initialize();
       await client.selfRoles?.initialize();
+      await client.stickyMessages?.initialize();
       await client.chatAvatars?.initialize();
       await client.chatCleanup?.initialize();
       await client.guideForums?.initialize();
@@ -403,6 +406,7 @@ function createBotApplication(config: BotConfig) {
     client.reminders?.stop();
     client.giveaways?.stop();
     client.selfRoles?.destroy();
+    client.stickyMessages?.stop();
     client.guideForums?.stop();
     client.patchNotes?.stop();
     client.dashboardReminders?.stop();
@@ -554,6 +558,8 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.giveaways = client.tickets ? new GiveawayService(client, new GiveawayRepository(client.tickets.pool), { error: (message, error) => giveawayLogger.error(message, error) }) : undefined;
   const roleLogger = createLogger("ROLES", config.logLevel);
   client.selfRoles = new SelfRoleService(client, client.tickets ? new SelfRoleRepository(client.tickets.pool) : undefined, () => ensureRolePanel(client, client.discordRolePanelChannelId), { warn: (message, error) => roleLogger.warn(message, error) });
+  const stickyLogger = createLogger("STICKY", config.logLevel);
+  client.stickyMessages = client.tickets ? new StickyMessageService(discordStickyGateway(client), new StickyMessageRepository(client.tickets.pool), { warn: (message, error) => stickyLogger.warn(message, error) }) : undefined;
   // Each game player keeps one Dune icon of their own on relayed chat; the dashboard serves the pictures.
   if (client.chatBridge && client.tickets && config.dashboardUrl && config.chatBridge?.webhooks !== false) {
     const avatarLogger = createLogger("CHAT BRIDGE", config.logLevel);
