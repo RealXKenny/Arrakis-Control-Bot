@@ -1,5 +1,5 @@
 ---
-title: Class trainers: where to find every basic and advanced trainer
+title: "Class trainers: where to find every basic and advanced trainer"
 tags: Classes, Quests
 source: https://www.method.gg/dune-awakening/dune-awakening-all-trainer-locations-how-to-unlock-each-secondary-class-fast
 updated: 2026-12-06 (game version 1.6.0)

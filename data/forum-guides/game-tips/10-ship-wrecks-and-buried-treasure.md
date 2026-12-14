@@ -1,9 +1,10 @@
 ---
-title: Downed ships, ship manifests and buried treasure: free loot in the open desert
+title: "Downed ships, ship manifests and buried treasure: free loot in the open desert"
 tags: Loot, Landsraad
-source: https://www.method.gg/dune-awakening/ship-manifests-in-dune-awakening-what-are-they-for
-source: https://www.method.gg/dune-awakening/how-to-find-buried-treasure-in-dune-awakening
-source: https://duneawakening.com/uk/news/dune-awakening-1-6-0-0-patch-notes/
+source:
+  - https://www.method.gg/dune-awakening/ship-manifests-in-dune-awakening-what-are-they-for
+  - https://www.method.gg/dune-awakening/how-to-find-buried-treasure-in-dune-awakening
+  - https://duneawakening.com/uk/news/dune-awakening-1-6-0-0-patch-notes/
 updated: 2026-12-06 (game version 1.6.0)
 ---
 ## Downed ships

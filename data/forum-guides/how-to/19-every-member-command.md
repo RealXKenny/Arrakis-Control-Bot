@@ -1,5 +1,5 @@
 ---
-title: Every member command: a cheat sheet
+title: "Every member command: a cheat sheet"
 tags: Commands
 updated: 2026-12-06
 ---

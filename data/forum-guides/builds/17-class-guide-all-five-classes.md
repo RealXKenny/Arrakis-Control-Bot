@@ -1,11 +1,12 @@
 ---
-title: Class guide: all five classes, their skill trees and best pairings
+title: "Class guide: all five classes, their skill trees and best pairings"
 tags: Character Build, Classes, Beginner
-source: https://www.method.gg/dune-awakening/dune-awakening-trooper-class-guide-and-best-skills
-source: https://www.method.gg/dune-awakening/dune-awakening-swordmaster-class-guide-and-best-skills
-source: https://www.method.gg/dune-awakening/dune-awakening-mentat-class-guide-and-best-skills
-source: https://www.method.gg/dune-awakening/dune-awakening-bene-gesserit-class-guide-and-best-skills
-source: https://www.method.gg/dune-awakening/dune-awakening-planetologist-class-guide-and-best-skills
+source:
+  - https://www.method.gg/dune-awakening/dune-awakening-trooper-class-guide-and-best-skills
+  - https://www.method.gg/dune-awakening/dune-awakening-swordmaster-class-guide-and-best-skills
+  - https://www.method.gg/dune-awakening/dune-awakening-mentat-class-guide-and-best-skills
+  - https://www.method.gg/dune-awakening/dune-awakening-bene-gesserit-class-guide-and-best-skills
+  - https://www.method.gg/dune-awakening/dune-awakening-planetologist-class-guide-and-best-skills
 updated: 2026-12-07 (game version 1.6.0)
 ---
 Every class has **three skill trees**. Your starting class is fixed, but once you learn the others from their trainers you can spend points in any tree, so a "build" is really a mix of trees. There are no healer or tank roles: each class is a play style. This guide covers what each class does, its trees, and which second class to unlock first.

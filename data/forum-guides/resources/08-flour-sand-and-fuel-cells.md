@@ -1,9 +1,10 @@
 ---
 title: Flour Sand and Fuel Cells
 tags: Farming, Beginner
-source: https://www.method.gg/dune-awakening/flour-sand-farming-spot-dune-awakening-dont-die-to-the-worm-with-these-handy-tips
-source: https://www.method.gg/dune-awakening/dune-awakening-where-to-farm-salvaged-fuel-cells
-source: https://www.method.gg/dune-awakening/how-to-power-your-base-efficiently-in-dune-awakening
+source:
+  - https://www.method.gg/dune-awakening/flour-sand-farming-spot-dune-awakening-dont-die-to-the-worm-with-these-handy-tips
+  - https://www.method.gg/dune-awakening/dune-awakening-where-to-farm-salvaged-fuel-cells
+  - https://www.method.gg/dune-awakening/how-to-power-your-base-efficiently-in-dune-awakening
 updated: 2026-12-06 (game version 1.6.0)
 ---
 ## Flour Sand

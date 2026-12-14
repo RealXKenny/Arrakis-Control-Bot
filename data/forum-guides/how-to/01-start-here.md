@@ -1,5 +1,5 @@
 ---
-title: Start here: how to use Arrakis Control (bot and dashboard)
+title: "Start here: how to use Arrakis Control (bot and dashboard)"
 tags: Start here
 pinned: yes
 updated: 2026-12-06

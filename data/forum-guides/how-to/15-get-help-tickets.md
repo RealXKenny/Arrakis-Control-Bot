@@ -1,5 +1,5 @@
 ---
-title: Get help: support tickets and asking the bot
+title: "Get help: support tickets and asking the bot"
 tags: Support, Start here
 updated: 2026-12-06
 ---

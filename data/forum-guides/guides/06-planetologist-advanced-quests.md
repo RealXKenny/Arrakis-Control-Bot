@@ -1,8 +1,9 @@
 ---
-title: Planetologist advanced trainer: all 9 quests
+title: "Planetologist advanced trainer: all 9 quests"
 tags: Classes, Quests
-source: https://www.method.gg/dune-awakening/planetologist-advanced-trainer-quest-guide-for-dune-awakening
-source: https://www.method.gg/dune-awakening/how-to-unlock-the-planetologist-in-dune-awakening-and-get-the-best-pve-subclass
+source:
+  - https://www.method.gg/dune-awakening/planetologist-advanced-trainer-quest-guide-for-dune-awakening
+  - https://www.method.gg/dune-awakening/how-to-unlock-the-planetologist-in-dune-awakening-and-get-the-best-pve-subclass
 updated: 2026-12-06 (game version 1.6.0)
 ---
 **Trainer:** Derek Chinara. Talk to him after every quest for the next one. If he doesn't give you new skills, pick **"You owe me some training"**.

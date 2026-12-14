@@ -1,8 +1,9 @@
 ---
 title: Where to build your base (and when to move)
 tags: Base Building, Beginner
-source: https://www.method.gg/dune-awakening/where-to-build-your-base-dune-awakening-and-when-to-move
-source: https://www.method.gg/dune-awakening/dune-awakening-best-first-base-location-in-hagga-basin-south
+source:
+  - https://www.method.gg/dune-awakening/where-to-build-your-base-dune-awakening-and-when-to-move
+  - https://www.method.gg/dune-awakening/dune-awakening-best-first-base-location-in-hagga-basin-south
 updated: 2026-12-06 (game version 1.6.0)
 ---
 Your base decides how fast you progress. A good spot saves hours of travel; a bad one means packing everything up again later.

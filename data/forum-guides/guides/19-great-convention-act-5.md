@@ -1,5 +1,5 @@
 ---
-title: The Great Convention, Act 5: Zanovar, Fenring and the end of Book One
+title: "The Great Convention, Act 5: Zanovar, Fenring and the end of Book One"
 tags: Quests, Deep Desert
 source: https://www.method.gg/dune-awakening/dune-awakening-the-great-convention-part-3-act-5-walkthrough-dune-awakening
 updated: 2026-12-07 (game version 1.6.0)

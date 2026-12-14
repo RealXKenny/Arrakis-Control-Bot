@@ -1,9 +1,10 @@
 ---
-title: Polar Sink (Blood and Ice): unlock it and finish the campaign
+title: "Polar Sink (Blood and Ice): unlock it and finish the campaign"
 tags: Polar Sink, Quests
-source: https://www.method.gg/dune-awakening/how-to-unlock-and-get-to-the-polar-cap-new-zone-in-dune-awakening
-source: https://www.method.gg/dune-awakening/dune-awakening-blood-and-ice-walkthrough-polar-cap-campaign
-source: https://duneawakening.com/uk/news/dune-awakening-1-6-0-0-patch-notes/
+source:
+  - https://www.method.gg/dune-awakening/how-to-unlock-and-get-to-the-polar-cap-new-zone-in-dune-awakening
+  - https://www.method.gg/dune-awakening/dune-awakening-blood-and-ice-walkthrough-polar-cap-campaign
+  - https://duneawakening.com/uk/news/dune-awakening-1-6-0-0-patch-notes/
 updated: 2026-12-06 (game version 1.6.0)
 ---
 The **Polar Sink** (also called the Polar Cap) is the frozen map added in the free **Blood and Ice** expansion (1.6.0, December 1). It has a new cold-survival system, new resources (ice, Chromium, Thermocores), new gear and a full story campaign that ends in **The Facility** dungeon. Funcom puts it at up to 35 hours of new play.

@@ -1,5 +1,5 @@
 ---
-title: The Great Convention, Act 4: arena tiers, bosses and walkthrough
+title: "The Great Convention, Act 4: arena tiers, bosses and walkthrough"
 tags: Quests, Hagga Basin, Deep Desert
 source: https://www.method.gg/dune-awakening/dune-awakening-the-great-convention-part-2-act-4-walkthrough
 updated: 2026-12-07 (game version 1.6.0)

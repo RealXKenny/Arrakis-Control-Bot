@@ -1,9 +1,10 @@
 ---
-title: Augmentations: unlocking, crafting and the best augments
+title: "Augmentations: unlocking, crafting and the best augments"
 tags: Augments, Endgame
-source: https://www.method.gg/dune-awakening/augmentations-in-dune-awakening-how-to-unlock-how-they-work-more
-source: https://www.method.gg/dune-awakening/dune-awakening-best-augments-tier-list
-source: https://www.method.gg/dune-awakening/new-augments-in-dune-awakening-1-4-ranked
+source:
+  - https://www.method.gg/dune-awakening/augmentations-in-dune-awakening-how-to-unlock-how-they-work-more
+  - https://www.method.gg/dune-awakening/dune-awakening-best-augments-tier-list
+  - https://www.method.gg/dune-awakening/new-augments-in-dune-awakening-1-4-ranked
 updated: 2026-12-06 (game version 1.6.0)
 ---
 Augments are endgame mods that make Plastanium (Mk6) weapons and armor much stronger. They are permanent once fitted and cost the item **2% max durability** each.

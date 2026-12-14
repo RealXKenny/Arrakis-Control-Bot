@@ -1,12 +1,13 @@
 ---
-title: Spice: harvesting, refining and staying alive doing it
+title: "Spice: harvesting, refining and staying alive doing it"
 tags: Spice, Deep Desert, Endgame
-source: https://www.method.gg/dune-awakening/dune-awakening-how-to-get-spice-and-what-it-does
-source: https://www.method.gg/dune-awakening/the-deep-desert-in-dune-awakening-your-survival-guide
-source: https://www.method.gg/dune-awakening/dune-awakening-best-tools-tier-list
-source: https://www.method.gg/dune-awakening/building-in-the-deep-desert-in-dune-awakening-a-full-guide
-source: https://www.method.gg/dune-awakening/dune-awakening-specializations-how-to-unlock-use-them
-source: https://www.method.gg/dune-awakening/new-specialization-skills-in-dune-awakenings-polar-cap-update
+source:
+  - https://www.method.gg/dune-awakening/dune-awakening-how-to-get-spice-and-what-it-does
+  - https://www.method.gg/dune-awakening/the-deep-desert-in-dune-awakening-your-survival-guide
+  - https://www.method.gg/dune-awakening/dune-awakening-best-tools-tier-list
+  - https://www.method.gg/dune-awakening/building-in-the-deep-desert-in-dune-awakening-a-full-guide
+  - https://www.method.gg/dune-awakening/dune-awakening-specializations-how-to-unlock-use-them
+  - https://www.method.gg/dune-awakening/new-specialization-skills-in-dune-awakenings-polar-cap-update
 updated: 2026-12-06 (game version 1.6.0)
 ---
 Spice (Melange) is the most important crafting material in the endgame. You need it for Mk6 gear, specializations, big refineries and more.

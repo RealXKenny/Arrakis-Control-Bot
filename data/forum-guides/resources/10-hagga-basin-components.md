@@ -1,16 +1,17 @@
 ---
 title: Where to farm crafting components in Hagga Basin
 tags: Components, Farming
-source: https://www.method.gg/dune-awakening/where-to-find-and-farm-emf-generators-in-dune-awakening
-source: https://www.method.gg/dune-awakening/where-to-find-and-farm-mechanical-parts-in-dune-awakening
-source: https://www.method.gg/dune-awakening/where-to-find-farm-complex-machinery-in-dune-awakening
-source: https://www.method.gg/dune-awakening/how-to-farm-hydraulic-pistons-military-power-regulators-best-route
-source: https://www.method.gg/dune-awakening/how-do-you-get-holtzman-actuators-in-dune-awakening
-source: https://www.method.gg/dune-awakening/how-to-find-farm-ray-amplifiers-in-dune-awakening
-source: https://www.method.gg/dune-awakening/where-to-find-industrial-pumps-in-dune-awakening
-source: https://www.method.gg/dune-awakening/where-to-find-and-farm-light-caliber-compressors-in-dune-awakening
-source: https://www.method.gg/dune-awakening/where-to-find-farm-heavy-caliber-compressors-in-dune-awakening
-source: https://www.method.gg/dune-awakening/where-to-find-and-farm-armor-plating-in-dune-awakening
+source:
+  - https://www.method.gg/dune-awakening/where-to-find-and-farm-emf-generators-in-dune-awakening
+  - https://www.method.gg/dune-awakening/where-to-find-and-farm-mechanical-parts-in-dune-awakening
+  - https://www.method.gg/dune-awakening/where-to-find-farm-complex-machinery-in-dune-awakening
+  - https://www.method.gg/dune-awakening/how-to-farm-hydraulic-pistons-military-power-regulators-best-route
+  - https://www.method.gg/dune-awakening/how-do-you-get-holtzman-actuators-in-dune-awakening
+  - https://www.method.gg/dune-awakening/how-to-find-farm-ray-amplifiers-in-dune-awakening
+  - https://www.method.gg/dune-awakening/where-to-find-industrial-pumps-in-dune-awakening
+  - https://www.method.gg/dune-awakening/where-to-find-and-farm-light-caliber-compressors-in-dune-awakening
+  - https://www.method.gg/dune-awakening/where-to-find-farm-heavy-caliber-compressors-in-dune-awakening
+  - https://www.method.gg/dune-awakening/where-to-find-and-farm-armor-plating-in-dune-awakening
 updated: 2026-12-06 (game version 1.6.0)
 ---
 Before farming anything, **check your storage**. Most of these pile up just from playing. The **Exchange** in Arrakeen and Harko Village is often cheaper than vendors.

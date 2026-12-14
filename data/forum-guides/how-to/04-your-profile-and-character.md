@@ -1,5 +1,5 @@
 ---
-title: Your profile and character: /player profile and the Character page
+title: "Your profile and character: /player profile and the Character page"
 tags: Account, Commands, Dashboard
 updated: 2026-12-12
 ---

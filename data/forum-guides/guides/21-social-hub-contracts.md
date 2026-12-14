@@ -1,8 +1,9 @@
 ---
-title: Social hub contracts in Arrakeen and Harko Village: quick walkthroughs
+title: "Social hub contracts in Arrakeen and Harko Village: quick walkthroughs"
 tags: Quests
-source: https://www.method.gg/dune-awakening/arrakeen-social-hub-contracts-quest-guide
-source: https://www.method.gg/dune-awakening/harko-village-social-hub-contracts-quest-guide-how-to-complete-lost-harvest-dlcs-latest-contracts
+source:
+  - https://www.method.gg/dune-awakening/arrakeen-social-hub-contracts-quest-guide
+  - https://www.method.gg/dune-awakening/harko-village-social-hub-contracts-quest-guide-how-to-complete-lost-harvest-dlcs-latest-contracts
 updated: 2026-12-07 (game version 1.6.0)
 ---
 The two cities have short **social hub contracts**. Take all of a city's contracts at once, since they overlap, but keep track of which step belongs to which. Dialogue choices (including class-only lines) are flavour; any answer works.

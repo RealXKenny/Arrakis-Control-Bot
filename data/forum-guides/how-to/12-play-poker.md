@@ -1,5 +1,5 @@
 ---
-title: Play poker in Discord: /poker
+title: "Play poker in Discord: /poker"
 tags: Events, Commands
 updated: 2026-12-06
 ---

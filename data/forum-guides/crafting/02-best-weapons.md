@@ -1,8 +1,9 @@
 ---
 title: Best weapons, including the new 1.6.0 Polar Cap guns
 tags: Weapons, Endgame
-source: https://www.method.gg/dune-awakening/dune-awakening-best-weapons-tier-list
-source: https://www.method.gg/dune-awakening/all-new-weapons-and-armor-in-dune-awakening-polar-cap-update-best-new-items
+source:
+  - https://www.method.gg/dune-awakening/dune-awakening-best-weapons-tier-list
+  - https://www.method.gg/dune-awakening/all-new-weapons-and-armor-in-dune-awakening-polar-cap-update-best-new-items
 updated: 2026-12-06 (game version 1.6.0)
 ---
 These are the unique weapons worth chasing in Testing Stations, the Deep Desert and the Landsraad vendors. Augments change a lot, so pair this with the augment post.

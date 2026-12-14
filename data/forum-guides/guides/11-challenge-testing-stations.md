@@ -1,12 +1,13 @@
 ---
-title: Challenge testing stations 24, 89, 136, 152 and 195: walkthroughs and bosses
+title: "Challenge testing stations 24, 89, 136, 152 and 195: walkthroughs and bosses"
 tags: Dungeons, Hagga Basin
-source: https://www.method.gg/dune-awakening/dune-awakening-testing-station-24-dark-walkthrough-and-boss-guide
-source: https://www.method.gg/dune-awakening/dune-awakening-testing-station-89-radiation-walkthrough-and-boss-guide
-source: https://www.method.gg/dune-awakening/dune-awakening-testing-station-136-fire-walkthrough-and-boss-guide
-source: https://www.method.gg/dune-awakening/dune-awakening-testing-station-152-lightning-walkthrough-and-boss-guide
-source: https://www.method.gg/dune-awakening/dune-awakening-testing-station-195-poison-walkthrough-and-boss-guide
-source: https://duneawakening.com/uk/news/dune-awakening-1-6-0-0-patch-notes/
+source:
+  - https://www.method.gg/dune-awakening/dune-awakening-testing-station-24-dark-walkthrough-and-boss-guide
+  - https://www.method.gg/dune-awakening/dune-awakening-testing-station-89-radiation-walkthrough-and-boss-guide
+  - https://www.method.gg/dune-awakening/dune-awakening-testing-station-136-fire-walkthrough-and-boss-guide
+  - https://www.method.gg/dune-awakening/dune-awakening-testing-station-152-lightning-walkthrough-and-boss-guide
+  - https://www.method.gg/dune-awakening/dune-awakening-testing-station-195-poison-walkthrough-and-boss-guide
+  - https://duneawakening.com/uk/news/dune-awakening-1-6-0-0-patch-notes/
 updated: 2026-12-06 (game version 1.6.0)
 ---
 The five **Challenge Mode** Imperial Testing Stations are repeatable dungeons. You pick a difficulty at the palm lock (up to 100); higher difficulty drops stronger weapons, armor and augmentations. Each has **two lock-in rooms** (you can't leave until every wave is dead) and a boss. **1.6.0 refreshed the loot of all five.**

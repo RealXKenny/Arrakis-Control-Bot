@@ -1,5 +1,5 @@
 ---
-title: Talk to the bot: ping it, /chat and /dune
+title: "Talk to the bot: ping it, /chat and /dune"
 tags: AI, Commands
 updated: 2026-12-06
 ---

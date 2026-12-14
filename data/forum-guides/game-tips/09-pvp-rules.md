@@ -1,9 +1,10 @@
 ---
-title: PvP: where it happens, what you risk, and how to avoid it
+title: "PvP: where it happens, what you risk, and how to avoid it"
 tags: PvP, Deep Desert
-source: https://www.method.gg/dune-awakening/dune-awakening-pvp-overview-how-does-it-work-and-can-you-avoid-it
-source: https://www.method.gg/dune-awakening/dune-awakening-patch-1-1-0-17-brings-first-deep-desert-pve-changes
-source: https://www.method.gg/dune-awakening/the-deep-desert-in-dune-awakening-your-survival-guide
+source:
+  - https://www.method.gg/dune-awakening/dune-awakening-pvp-overview-how-does-it-work-and-can-you-avoid-it
+  - https://www.method.gg/dune-awakening/dune-awakening-patch-1-1-0-17-brings-first-deep-desert-pve-changes
+  - https://www.method.gg/dune-awakening/the-deep-desert-in-dune-awakening-your-survival-guide
 updated: 2026-12-06 (game version 1.6.0)
 ---
 **PvP is optional.** You can reach max level and craft endgame gear without fighting players. Our server's own rules come first, so check the server info too.

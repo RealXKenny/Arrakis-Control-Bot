@@ -1,8 +1,9 @@
 ---
-title: Early and midgame build (Hagga Basin): melee and ranged setups
+title: "Early and midgame build (Hagga Basin): melee and ranged setups"
 tags: Character Build, Beginner
-source: https://www.method.gg/dune-awakening/early-and-midgame-build-guide
-source: https://duneawakening.com/uk/news/dune-awakening-1-6-0-0-patch-notes/
+source:
+  - https://www.method.gg/dune-awakening/early-and-midgame-build-guide
+  - https://duneawakening.com/uk/news/dune-awakening-1-6-0-0-patch-notes/
 updated: 2026-12-06 (game version 1.6.0)
 ---
 A build for Hagga Basin before you have endgame gear. It's about **hitting hard and moving fast**: gap-close and slow-blade in melee, or burst heads at range. Melee is stronger than ranged in the midgame, but you can mix both.

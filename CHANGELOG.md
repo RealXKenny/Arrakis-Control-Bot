@@ -24,6 +24,10 @@ All notable changes to Arrakis Control Bot are documented here.
 
 - The bot API contract is checked on every pull request. A new Bot API Contract workflow runs the bot's dashboard API contract test and the dashboard's own contract test against the shared examples in `tests/fixtures/bot-api/` on every pull request and on pushes to `main`. The dashboard is tested at its `main` branch, or at the head of an open dashboard pull request that carries the same examples, so a change to a bot route's request or answer that the dashboard does not answer now fails in the bot as well as in the dashboard. Both tests finish in about a minute, and the check stays outside the required checks so a change waiting in the dashboard repository never blocks unrelated bot pull requests. No setting changes.
 
+### Fixed
+
+- Game guide headers are plain YAML again. Titles with a colon (such as "Early and midgame build (Hagga Basin): melee and ranged setups") are quoted and guides with several sources list them, so editors and the documentation site read the headers without repairs. The bot reads both the new and the older form, nothing is reposted, and a test now checks every guide header.
+
 ## [2.0.31] - 2026-12-14
 
 ### Added

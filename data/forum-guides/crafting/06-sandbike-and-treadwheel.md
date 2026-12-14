@@ -1,8 +1,9 @@
 ---
-title: Sandbike and Treadwheel: crafting, storing and repairs
+title: "Sandbike and Treadwheel: crafting, storing and repairs"
 tags: Vehicles, Beginner
-source: https://www.method.gg/dune-awakening/your-bike-in-dune-awakening-how-to-make-store-operate-it
-source: https://www.method.gg/dune-awakening/the-treadwheel-dune-awakening-better-than-the-sandbike
+source:
+  - https://www.method.gg/dune-awakening/your-bike-in-dune-awakening-how-to-make-store-operate-it
+  - https://www.method.gg/dune-awakening/the-treadwheel-dune-awakening-better-than-the-sandbike
 updated: 2026-12-06 (game version 1.6.0)
 ---
 ## Unlocking the Sandbike

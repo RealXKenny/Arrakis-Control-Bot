@@ -1,5 +1,5 @@
 ---
-title: Water: staying alive and farming it for crafting
+title: "Water: staying alive and farming it for crafting"
 tags: Water, Beginner
 source: https://www.method.gg/dune-awakening/how-to-farm-water-in-dune-awakening-water-collection-guide
 updated: 2026-12-06 (game version 1.6.0)

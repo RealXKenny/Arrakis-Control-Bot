@@ -1,8 +1,9 @@
 ---
-title: The Facility (Polar Sink dungeon): walkthrough and Lingar Bewt boss
+title: "The Facility (Polar Sink dungeon): walkthrough and Lingar Bewt boss"
 tags: Polar Sink, Dungeons
-source: https://www.method.gg/dune-awakening/dune-awakening-walkthrough-and-boss-guide-for-the-facility
-source: https://duneawakening.com/uk/news/dune-awakening-1-6-0-0-patch-notes/
+source:
+  - https://www.method.gg/dune-awakening/dune-awakening-walkthrough-and-boss-guide-for-the-facility
+  - https://duneawakening.com/uk/news/dune-awakening-1-6-0-0-patch-notes/
 updated: 2026-12-06 (game version 1.6.0)
 ---
 **The Facility** is the cold-themed testing station deep in the Ice Cap, added in 1.6.0. You first enter it in the *Blood and Ice* story (step "The Frozen Heart"); afterwards you can enter it from the overland map or its entrance in the Polar Cap. It drops 2 new armor sets, 8 armor augments, 13 weapons and 16 weapon augments. Clearing it **at level 20** gives the **Paragon of the Polar Sink** armor variant.

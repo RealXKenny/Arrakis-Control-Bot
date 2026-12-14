@@ -1,9 +1,10 @@
 ---
 title: Best armor, archetype class sets and new cold-weather gear
 tags: Armor, Endgame
-source: https://www.method.gg/dune-awakening/dune-awakening-best-armor-tier-list
-source: https://www.method.gg/dune-awakening/dune-awakening-archetype-armor-sets-and-how-to-unlock-them
-source: https://www.method.gg/dune-awakening/all-new-weapons-and-armor-in-dune-awakening-polar-cap-update-best-new-items
+source:
+  - https://www.method.gg/dune-awakening/dune-awakening-best-armor-tier-list
+  - https://www.method.gg/dune-awakening/dune-awakening-archetype-armor-sets-and-how-to-unlock-them
+  - https://www.method.gg/dune-awakening/all-new-weapons-and-armor-in-dune-awakening-polar-cap-update-best-new-items
 updated: 2026-12-06 (game version 1.6.0)
 ---
 ## Top armor pieces

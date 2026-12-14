@@ -1,10 +1,11 @@
 ---
-title: Lost Harvest DLC: every quest from the Mithra wreck to Secrets of the Past
+title: "Lost Harvest DLC: every quest from the Mithra wreck to Secrets of the Past"
 tags: Quests, Hagga Basin, Dungeons
-source: https://www.method.gg/dune-awakening/dune-awakening-lost-within-quest-guide-lost-harvest-dlc
-source: https://www.method.gg/dune-awakening/dune-awakening-boosting-the-signal-no-trespasing-quest-guide-lost-harvest-dlc
-source: https://www.method.gg/dune-awakening/dune-awakening-villaris-prize-quest-guide-digging-deeper-lost-harvest-dlc
-source: https://www.method.gg/dune-awakening/dune-awakening-secrets-of-the-past-quest-guide-lost-harvest-dlc
+source:
+  - https://www.method.gg/dune-awakening/dune-awakening-lost-within-quest-guide-lost-harvest-dlc
+  - https://www.method.gg/dune-awakening/dune-awakening-boosting-the-signal-no-trespasing-quest-guide-lost-harvest-dlc
+  - https://www.method.gg/dune-awakening/dune-awakening-villaris-prize-quest-guide-digging-deeper-lost-harvest-dlc
+  - https://www.method.gg/dune-awakening/dune-awakening-secrets-of-the-past-quest-guide-lost-harvest-dlc
 updated: 2026-12-07 (game version 1.6.0)
 ---
 The **Lost Harvest** DLC chain starts at the crashed ship **Mithra** and ends with **Elara Tuek** in Harko Village. Bring an **Ornithopter** (lots of travel), a **Cutteray** and real combat gear for the later testing stations. Quests in order:

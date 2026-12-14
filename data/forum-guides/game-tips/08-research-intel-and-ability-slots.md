@@ -1,9 +1,10 @@
 ---
 title: Research, intel, schematics and unlocking your third ability slot
 tags: Beginner, Progression
-source: https://www.method.gg/dune-awakening/dune-awakening-should-you-unlock-the-research-menu
-source: https://www.method.gg/dune-awakening/how-to-unlock-the-third-ability-slot-in-dune-awakening
-source: https://www.method.gg/dune-awakening/how-to-unlock-and-get-to-the-polar-cap-new-zone-in-dune-awakening
+source:
+  - https://www.method.gg/dune-awakening/dune-awakening-should-you-unlock-the-research-menu
+  - https://www.method.gg/dune-awakening/how-to-unlock-the-third-ability-slot-in-dune-awakening
+  - https://www.method.gg/dune-awakening/how-to-unlock-and-get-to-the-polar-cap-new-zone-in-dune-awakening
 updated: 2026-12-06 (game version 1.6.0)
 ---
 ## Locked or unlocked research?

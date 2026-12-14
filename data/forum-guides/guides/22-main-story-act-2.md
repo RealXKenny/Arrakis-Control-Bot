@@ -1,10 +1,11 @@
 ---
-title: Main story Act 2: A Sign From Above, Water Fat, The Jackal and Searching for Answers
+title: "Main story Act 2: A Sign From Above, Water Fat, The Jackal and Searching for Answers"
 tags: Quests, Hagga Basin
-source: https://www.method.gg/dune-awakening/a-sign-from-above-quest-guide-dune-awakening
-source: https://www.method.gg/dune-awakening/water-fat-quest-guide-dune-awakening
-source: https://www.method.gg/dune-awakening/the-jackal-quest-guide-dune-awakening
-source: https://www.method.gg/dune-awakening/searching-for-answers-quest-guide-dune-awakening
+source:
+  - https://www.method.gg/dune-awakening/a-sign-from-above-quest-guide-dune-awakening
+  - https://www.method.gg/dune-awakening/water-fat-quest-guide-dune-awakening
+  - https://www.method.gg/dune-awakening/the-jackal-quest-guide-dune-awakening
+  - https://www.method.gg/dune-awakening/searching-for-answers-quest-guide-dune-awakening
 updated: 2026-12-07 (game version 1.6.0)
 ---
 After the last **Trial of Aql** the story continues with **Black Market Tech**, **The Paranoid**, **The Glutton**, **The Next Target** and **Further Instructions**. Then come the four big quests below, which end Act 2. Three of them are **locked-in solo missions** of 45 to 60 minutes, so start them when you have time.

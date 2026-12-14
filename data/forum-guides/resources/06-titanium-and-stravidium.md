@@ -1,8 +1,9 @@
 ---
 title: Titanium and Stravidium (Plastanium) in the Deep Desert
 tags: Ores, Deep Desert, Endgame
-source: https://www.method.gg/dune-awakening/where-to-find-and-farm-stravidium-mass-and-titanium-ore-in-dune-awakening
-source: https://www.method.gg/dune-awakening/building-in-the-deep-desert-in-dune-awakening-a-full-guide
+source:
+  - https://www.method.gg/dune-awakening/where-to-find-and-farm-stravidium-mass-and-titanium-ore-in-dune-awakening
+  - https://www.method.gg/dune-awakening/building-in-the-deep-desert-in-dune-awakening-a-full-guide
 updated: 2026-12-06 (game version 1.6.0)
 ---
 **Plastanium Ingots** (Mk6) are made from **Titanium Ore** and **Stravidium Fiber**. Both only exist in the **Deep Desert**.

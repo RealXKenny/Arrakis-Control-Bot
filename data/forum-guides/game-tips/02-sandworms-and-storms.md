@@ -1,10 +1,11 @@
 ---
-title: Sandworms, drumsand and sandstorms: how not to lose your gear
+title: "Sandworms, drumsand and sandstorms: how not to lose your gear"
 tags: Beginner, Survival
-source: https://www.gamesradar.com/games/survival/dune-awakening-tips/
-source: https://www.method.gg/dune-awakening/flour-sand-farming-spot-dune-awakening-dont-die-to-the-worm-with-these-handy-tips
-source: https://www.method.gg/dune-awakening/where-is-the-fifth-trial-of-aql-in-dune-awakening
-source: https://www.method.gg/dune-awakening/the-deep-desert-in-dune-awakening-your-survival-guide
+source:
+  - https://www.gamesradar.com/games/survival/dune-awakening-tips/
+  - https://www.method.gg/dune-awakening/flour-sand-farming-spot-dune-awakening-dont-die-to-the-worm-with-these-handy-tips
+  - https://www.method.gg/dune-awakening/where-is-the-fifth-trial-of-aql-in-dune-awakening
+  - https://www.method.gg/dune-awakening/the-deep-desert-in-dune-awakening-your-survival-guide
 updated: 2026-12-06 (game version 1.6.0)
 ---
 ## How worms find you

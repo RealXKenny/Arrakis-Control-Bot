@@ -1,9 +1,10 @@
 ---
-title: Surviving the cold in the Polar Sink: every source of cold protection
+title: "Surviving the cold in the Polar Sink: every source of cold protection"
 tags: Polar Sink, Survival
-source: https://www.method.gg/dune-awakening/cold-protection-in-dune-awakening-all-items-augments-and-methods-to-survive-the-cold
-source: https://banrado.de/en/dune-awakening-cold
-source: https://duneawakening.com/uk/news/dune-awakening-1-6-0-0-patch-notes/
+source:
+  - https://www.method.gg/dune-awakening/cold-protection-in-dune-awakening-all-items-augments-and-methods-to-survive-the-cold
+  - https://banrado.de/en/dune-awakening-cold
+  - https://duneawakening.com/uk/news/dune-awakening-1-6-0-0-patch-notes/
 updated: 2026-12-06 (game version 1.6.0)
 ---
 In the **Polar Sink** a **Cold** meter builds up instead of heat. The **Tundra** is manageable; the **Ice Cap** (southeast) builds cold very fast. Your **cold protection** number slows it.

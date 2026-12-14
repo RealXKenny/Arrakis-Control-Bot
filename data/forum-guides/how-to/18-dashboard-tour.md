@@ -1,5 +1,5 @@
 ---
-title: Dashboard tour: everything in the top bar
+title: "Dashboard tour: everything in the top bar"
 tags: Dashboard
 updated: 2026-12-12
 ---

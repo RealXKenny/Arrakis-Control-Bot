@@ -1,24 +1,25 @@
 ---
-title: Deep Desert testing stations and shipwrecks: route for every layout
+title: "Deep Desert testing stations and shipwrecks: route for every layout"
 tags: Deep Desert, Dungeons
-source: https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-cactus-chaos
-source: https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-control-room
-source: https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-mannequin-manor
-source: https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-spice-sanctum
-source: https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-the-agave-farm
-source: https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-the-forgotten-cells
-source: https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-the-furnace
-source: https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-the-hidden-garden
-source: https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-the-living-quarters
-source: https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-the-museum
-source: https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-the-spice-silo
-source: https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-the-water-plant
-source: https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-the-yellow-bunker
-source: https://www.method.gg/dune-awakening/deep-desert-unrecovered-shipwreck-guide-the-command-centre
-source: https://www.method.gg/dune-awakening/deep-desert-unrecovered-shipwreck-guide-the-deep-dark-wreck
-source: https://www.method.gg/dune-awakening/deep-desert-unrecovered-shipwreck-guide-the-holy-wreck
-source: https://www.method.gg/dune-awakening/deep-desert-unrecovered-shipwreck-guide-the-walkway
-source: https://www.method.gg/dune-awakening/deep-desert-unrecovered-shipwreck-guide-the-wrecked-wreck
+source:
+  - https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-cactus-chaos
+  - https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-control-room
+  - https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-mannequin-manor
+  - https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-spice-sanctum
+  - https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-the-agave-farm
+  - https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-the-forgotten-cells
+  - https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-the-furnace
+  - https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-the-hidden-garden
+  - https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-the-living-quarters
+  - https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-the-museum
+  - https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-the-spice-silo
+  - https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-the-water-plant
+  - https://www.method.gg/dune-awakening/deep-desert-testing-station-guide-the-yellow-bunker
+  - https://www.method.gg/dune-awakening/deep-desert-unrecovered-shipwreck-guide-the-command-centre
+  - https://www.method.gg/dune-awakening/deep-desert-unrecovered-shipwreck-guide-the-deep-dark-wreck
+  - https://www.method.gg/dune-awakening/deep-desert-unrecovered-shipwreck-guide-the-holy-wreck
+  - https://www.method.gg/dune-awakening/deep-desert-unrecovered-shipwreck-guide-the-walkway
+  - https://www.method.gg/dune-awakening/deep-desert-unrecovered-shipwreck-guide-the-wrecked-wreck
 updated: 2026-12-06 (game version 1.6.0)
 ---
 Deep Desert dungeons reuse a set of layouts that move every week. Find the layout name on the map, then follow its route below. Loot tables rotate weekly. Bring **Mk5 gear or better**, a **Cutteray**, and a **Suspensor Belt**.

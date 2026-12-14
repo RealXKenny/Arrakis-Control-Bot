@@ -1,10 +1,11 @@
 ---
-title: Fast travel, Arrakeen and Harko Village: costs and what's there
+title: "Fast travel, Arrakeen and Harko Village: costs and what's there"
 tags: Beginner, Travel
-source: https://www.method.gg/dune-awakening/how-to-fast-travel-in-dune-awakening
-source: https://www.method.gg/dune-awakening/how-to-get-to-arrakeen-and-harko-village-in-dune-awakening
-source: https://www.method.gg/dune-awakening/dune-awakening-where-is-griffins-reach-tradepost
-source: https://www.method.gg/dune-awakening/what-is-the-world-map-in-dune-awakening
+source:
+  - https://www.method.gg/dune-awakening/how-to-fast-travel-in-dune-awakening
+  - https://www.method.gg/dune-awakening/how-to-get-to-arrakeen-and-harko-village-in-dune-awakening
+  - https://www.method.gg/dune-awakening/dune-awakening-where-is-griffins-reach-tradepost
+  - https://www.method.gg/dune-awakening/what-is-the-world-map-in-dune-awakening
 updated: 2026-12-07 (game version 1.6.0)
 ---
 ## Unlocking fast travel
