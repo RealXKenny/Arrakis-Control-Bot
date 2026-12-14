@@ -226,3 +226,17 @@ describe("bot control panel", () => {
     expect(labels({ dashboardBaseBackups: {} })).not.toContain("base import panel");
   });
 });
+
+describe("duplicate thread button", () => {
+  it("is on the panel and only lists duplicates until the owner confirms", async () => {
+    expect(JSON.stringify(buildBotControlPanel({} as never).toJSON())).toContain("bot-control:duplicate-threads");
+    const ask = press("bot-control:duplicate-threads", { user: { id: "900000000000000001" } });
+    Object.assign(ask.guild, {
+      members: { me: { id: "900000000000000001" } },
+      channels: { fetchActiveThreads: vi.fn().mockResolvedValue({ threads: new Map() }), fetch: vi.fn().mockResolvedValue(new Map()) },
+    });
+    await handleBotControl(ask as never);
+    expect(ask.deferReply).toHaveBeenCalledOnce();
+    expect(ask.editReply).toHaveBeenLastCalledWith(expect.objectContaining({ content: expect.stringContaining("No duplicates found"), components: [] }));
+  });
+});

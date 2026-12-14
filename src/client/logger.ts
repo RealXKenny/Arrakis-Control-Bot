@@ -98,6 +98,7 @@ const SCOPE_COLORS: Record<string, string> = Object.freeze({
   LAVALINK: COLORS.magenta,
   VOICE: COLORS.brightCyan,
   LEVELING: COLORS.brightGreen,
+  "LINK PREVIEWS": COLORS.brightCyan,
   REMINDERS: COLORS.brightYellow,
   SUGGESTIONS: COLORS.brightMagenta,
   TICKETS: COLORS.green,
@@ -123,6 +124,7 @@ const SCOPE_LABELS: Readonly<Record<string, string>> = Object.freeze({
   "SEASON CLAIMS": "CLAIMS",
   "MESSAGE ARCHIVE": "ARCHIVE",
   "TICKET ARCHIVE": "TRANSCRIPTS",
+  "LINK PREVIEWS": "LINKS",
 });
 const SCOPE_WIDTH = 12;
 /** Visible width of `date time  ● LEVEL SCOPE        │ `, where every message line starts. */

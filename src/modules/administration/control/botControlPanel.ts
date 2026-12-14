@@ -67,6 +67,7 @@ function buildBotControlPanel(client: Client, options: BotControlPanelOptions = 
       button("refresh-panels", "Refresh All Panels", ButtonStyle.Success),
       button("reload", "Reload Modules"),
       button("resync", "Resync Services"),
+      button("duplicate-threads", "Duplicate Threads"),
       button("restart", "Restart Bot", ButtonStyle.Danger),
     ));
 
@@ -94,7 +95,7 @@ function buildBotControlPanel(client: Client, options: BotControlPanelOptions = 
       ));
   }
 
-  return panel.addTextDisplayComponents((text) => text.setContent("-# Restricted to the Discord server owner or configured Owner role. Restarts and stopping the server need a second confirmation. Answers are private, and every operation is recorded in the activity log."));
+  return panel.addTextDisplayComponents((text) => text.setContent("-# Restricted to the Discord server owner or configured Owner role. Restarts, stopping the server and removing duplicate threads need a second confirmation. Answers are private, and every operation is recorded in the activity log."));
 }
 
 function botControlPayload(client: Client, options: BotControlPanelOptions = {}): MessageCreateOptions {

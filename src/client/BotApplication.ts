@@ -97,6 +97,9 @@ import { retryWithBackoff } from "../shared/async/retryWithBackoff";
 import { runMigrations, SchemaTooNewError } from "../infrastructure/database/migrations/MigrationRunner";
 import { MIGRATIONS } from "../infrastructure/database/migrations/migrations";
 import type { HoneypotConfig } from "../infrastructure/config/honeypot";
+import type { LinkPreviewConfig } from "../infrastructure/config/linkPreviews";
+import { LinkPreviewService } from "../modules/community/link-previews/LinkPreviewService";
+import { BotThreadRecordRepository } from "../infrastructure/database/threads/BotThreadRecordRepository";
 import type { SuggestionConfig } from "../infrastructure/config/suggestions";
 import { SuggestionRepository } from "../infrastructure/database/suggestions/SuggestionRepository";
 import { SuggestionService } from "../modules/community/suggestions/SuggestionService";
@@ -132,6 +135,7 @@ interface BotConfig {
   guides?: GuidesConfig;
   patchNotes?: PatchNotesConfig;
   donationPanel?: DonationPanelConfig;
+  linkPreviews?: LinkPreviewConfig;
   logLevel?: string;
   duneConsoleApiKey: string;
   duneConsoleTimeoutMs?: number;
@@ -521,6 +525,11 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.dashboardBaseBackups = config.dashboardUrl && config.dashboardApiToken ? new DashboardBaseBackupsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.panelStorage = client.tickets ? new PanelRepository(client.tickets.pool) : undefined;
   client.releaseAnnouncements = client.tickets ? new ReleaseAnnouncementRepository(client.tickets.pool) : undefined;
+  client.threadRecords = client.tickets ? new BotThreadRecordRepository(client.tickets.pool) : undefined;
+  const linkPreviewLogger = createLogger("LINK PREVIEWS", config.logLevel);
+  client.linkPreviews = config.linkPreviews && (config.linkPreviews.threads !== "off" || config.linkPreviews.messages !== "off")
+    ? new LinkPreviewService(config.linkPreviews, { debug: (message) => linkPreviewLogger.debug(message), warn: (message) => linkPreviewLogger.warn(message) })
+    : undefined;
   client.honeypot = config.honeypot ? new HoneypotService(client, config.honeypot, client.tickets ? new HoneypotRepository(client.tickets.pool) : undefined) : undefined;
   client.voiceRooms = client.tickets ? new VoiceService(client, new VoiceRepository(client.tickets.pool), config.voicePanelPublic ?? true, config.voiceSetup) : undefined;
   const reminderLogger = createLogger("REMINDERS", config.logLevel);
