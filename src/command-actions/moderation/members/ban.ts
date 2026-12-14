@@ -3,6 +3,7 @@ import { ChatInputCommandInteraction, ContainerBuilder, MessageFlags, SeparatorS
 import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
 import { canModerateMember } from "../../../support/access/staffAccess.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { banLinkedCharacter, describeGameBan, findLinkedCharacter } from "../../../modules/moderation/game-ban/linkedCharacterBan.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "moderation", title: "Moderation", subtitle: "Member ban", detail: "Staff action" };
 
@@ -72,7 +73,12 @@ const command = {
 
     const reason = interaction.options.getString("reason") ?? `Banned by ${interaction.user.tag}`;
 
+    // The rules say a Discord ban applies in game too, so the linked character is found first and banned after.
+    const linked = await findLinkedCharacter(interaction.client.discordAdapter, user.id);
+
     await member.ban({ reason });
+
+    const gameBan = await banLinkedCharacter(interaction.client.duneApi, linked, reason);
 
     await replyWithCard(
       interaction,
@@ -80,7 +86,7 @@ const command = {
         .setAccentColor(ERROR_COLOR)
         .addTextDisplayComponents((text) => text.setContent("## 🔨 Member Banned"))
         .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small))
-        .addTextDisplayComponents((text) => text.setContent(["### 📋 Ban Summary", `**User:** ${user.tag}`, `**Reason:** ${reason}`].join("\n")))
+        .addTextDisplayComponents((text) => text.setContent(["### 📋 Ban Summary", `**User:** ${user.tag}`, `**Reason:** ${reason}`, describeGameBan(gameBan)].join("\n")))
         .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small))
         .addTextDisplayComponents((text) => text.setContent(`-# Banned by ${interaction.user.tag}`)),
     );
