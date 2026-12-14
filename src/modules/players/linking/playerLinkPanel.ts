@@ -1,9 +1,9 @@
-import { publishPersistentPanel } from "../../panels/persistentPanel";
+import { publishPersistentPanel } from "../../panels/persistentPanel.js";
 import { ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, SeparatorSpacingSize, type Client } from "discord.js";
 
-import { containsText } from "../../../shared/discord/containsText";
-import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { containsText } from "../../../shared/discord/containsText.js";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
 
 const PANEL_MARKER = "# Link Account";

@@ -1,4 +1,4 @@
-import { readRebootSchedule, type RebootSchedule } from "../../world/reboots/rebootSchedule";
+import { readRebootSchedule, type RebootSchedule } from "../../world/reboots/rebootSchedule.js";
 
 /**
  * Server health checks for the staff alerts: what the Console's status, services, performance and backup reads say

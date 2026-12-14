@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { loadTicketAssistantConfig } from "../../../src/infrastructure/config/ticketAssistant";
+import { loadTicketAssistantConfig } from "../../../src/infrastructure/config/ticketAssistant.js";
 
 describe("ticket helper settings", () => {
   it("is off unless TICKET_ASSISTANT is on", () => {

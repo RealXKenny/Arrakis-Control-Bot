@@ -1,11 +1,11 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import { ComponentType, MessageFlags, type ButtonInteraction } from "discord.js";
 
-import { parseTranslateReleaseId, TRANSLATE_RELEASE_PREFIX } from "../../../modules/changelog/changelogCard";
-import { findChangelogProject } from "../../../modules/changelog/changelogProjects";
-import { translatedReleaseView } from "../../../modules/changelog/releaseTranslation";
-import { interactionLanguage } from "../../../support/i18n/localizeInteractions";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
+import { parseTranslateReleaseId, TRANSLATE_RELEASE_PREFIX } from "../../../modules/changelog/changelogCard.js";
+import { findChangelogProject } from "../../../modules/changelog/changelogProjects.js";
+import { translatedReleaseView } from "../../../modules/changelog/releaseTranslation.js";
+import { interactionLanguage } from "../../../support/i18n/localizeInteractions.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
 
 const UNAVAILABLE = "The release notes are unavailable right now. Please try again shortly.";
 

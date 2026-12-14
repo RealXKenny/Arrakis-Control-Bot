@@ -1,14 +1,14 @@
 import { InteractionHandler, InteractionHandlerTypes, container } from "@sapphire/framework";
 import { ButtonBuilder, ButtonStyle, ContainerBuilder, MessageFlags, ModalSubmitInteraction, SeparatorSpacingSize } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import { createActorContext } from "../../../shared/actors/createActorContext";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
-import { replyWithAdapterFailure } from "../../../support/interactions/adapterFailureReply";
-import { matchesCustomId } from "../../../support/interactions/componentCustomIds";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { scopedLogger } from "../../../client/logger.js";
+import { createActorContext } from "../../../shared/actors/createActorContext.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
+import { replyWithAdapterFailure } from "../../../support/interactions/adapterFailureReply.js";
+import { matchesCustomId } from "../../../support/interactions/componentCustomIds.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "player-link", title: "Player linking", subtitle: "Link your character", detail: "Discord and Dune: Awakening" };
 

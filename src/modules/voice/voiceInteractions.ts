@@ -1,6 +1,6 @@
 import { MessageFlags, type ButtonInteraction, type ChatInputCommandInteraction, type ModalSubmitInteraction, type UserSelectMenuInteraction, type StringSelectMenuInteraction } from "discord.js";
-import { VoiceUserError, type VoiceService } from "./VoiceService";
-import { scopedLogger } from "../../client/logger";
+import { VoiceUserError, type VoiceService } from "./VoiceService.js";
+import { scopedLogger } from "../../client/logger.js";
 
 type VoiceInteraction = ButtonInteraction | ChatInputCommandInteraction | ModalSubmitInteraction | UserSelectMenuInteraction | StringSelectMenuInteraction;
 

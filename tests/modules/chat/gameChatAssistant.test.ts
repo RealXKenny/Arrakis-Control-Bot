@@ -1,12 +1,12 @@
 import { EventEmitter } from "node:events";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Client } from "discord.js";
-import { loadGameChatAiConfig } from "../../../src/infrastructure/config/gameChatAi";
-import { loadChatBridgeConfig } from "../../../src/infrastructure/config/chatBridge";
-import { GameChatAssistant, parseGameQuestion, toGameChatText, type GameChatAssistantDeps } from "../../../src/modules/chat/GameChatAssistant";
-import { DiscordGameChatBridge } from "../../../src/modules/chat/DiscordGameChatBridge";
-import { encodeMapChat, decodeMapChat, decodeGuildChat, encodeGuildChat, guildChatExchange } from "../../../src/modules/chat/gameChatProtocol";
-import { listGameGuildIds } from "../../../src/modules/chat/gameGuildIds";
+import { loadGameChatAiConfig } from "../../../src/infrastructure/config/gameChatAi.js";
+import { loadChatBridgeConfig } from "../../../src/infrastructure/config/chatBridge.js";
+import { GameChatAssistant, parseGameQuestion, toGameChatText, type GameChatAssistantDeps } from "../../../src/modules/chat/GameChatAssistant.js";
+import { DiscordGameChatBridge } from "../../../src/modules/chat/DiscordGameChatBridge.js";
+import { encodeMapChat, decodeMapChat, decodeGuildChat, encodeGuildChat, guildChatExchange } from "../../../src/modules/chat/gameChatProtocol.js";
+import { listGameGuildIds } from "../../../src/modules/chat/gameGuildIds.js";
 
 const { connect } = vi.hoisted(() => ({ connect: vi.fn() }));
 vi.mock("amqplib", () => ({ connect }));

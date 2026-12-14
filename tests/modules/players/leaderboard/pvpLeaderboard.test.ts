@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { formatKd, formatPvpPage, getPvpSnapshot, parsePvpBoard, resetPvpSnapshotCache } from "../../../../src/modules/players/leaderboard/pvpLeaderboard";
-import { translate } from "../../../../src/shared/i18n/botPhrases";
+import { formatKd, formatPvpPage, getPvpSnapshot, parsePvpBoard, resetPvpSnapshotCache } from "../../../../src/modules/players/leaderboard/pvpLeaderboard.js";
+import { translate } from "../../../../src/shared/i18n/botPhrases.js";
 
 afterEach(() => resetPvpSnapshotCache());
 

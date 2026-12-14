@@ -1,11 +1,11 @@
 import { container } from "@sapphire/framework";
 import { version as discordJsVersion, type Client } from "discord.js";
 
-import { BotStatsRepository, type BotStatsSection, type BotStatsSections } from "../../../infrastructure/database/stats/BotStatsRepository";
-import { getBotVersion } from "../../../infrastructure/config/version";
-import { withDeadline } from "../../../shared/async/withDeadline";
-import { backupEntries, findHealthIssues, newestBackupAt, readHealthThresholds, type HealthIssue, type HealthSample } from "../../server/health/healthChecks";
-import type { RuntimeSnapshot } from "../../system/RuntimeMonitor";
+import { BotStatsRepository, type BotStatsSection, type BotStatsSections } from "../../../infrastructure/database/stats/BotStatsRepository.js";
+import { getBotVersion } from "../../../infrastructure/config/version.js";
+import { withDeadline } from "../../../shared/async/withDeadline.js";
+import { backupEntries, findHealthIssues, newestBackupAt, readHealthThresholds, type HealthIssue, type HealthSample } from "../../server/health/healthChecks.js";
+import type { RuntimeSnapshot } from "../../system/RuntimeMonitor.js";
 
 /**
  * Numbers for the bot control panel: what the bot process, the Discord gateway, the community and the game server look

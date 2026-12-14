@@ -1,7 +1,7 @@
 import type { Client } from "discord.js";
 
-import { translate } from "../../../shared/i18n/botPhrases";
-import { resolveLanguage, type BotLanguage } from "../../../shared/i18n/languages";
+import { translate } from "../../../shared/i18n/botPhrases.js";
+import { resolveLanguage, type BotLanguage } from "../../../shared/i18n/languages.js";
 
 /**
  * The online count in a channel name (`PLAYER_COUNT_CHANNEL_ID`, usually a locked voice channel), such as

@@ -1,20 +1,20 @@
 import { randomUUID } from "node:crypto";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, escapeMarkdown, GatewayOpcodes, PermissionFlagsBits, type Client, type Guild, type Message, type VoiceState } from "discord.js";
-import type { MusicVoiceMute } from "./MusicVoiceMute";
+import type { MusicVoiceMute } from "./MusicVoiceMute.js";
 import type { Player, Track } from "shoukaku";
-import type { MusicQueueEntry as QueueEntry, MusicState, MusicStorage } from "../../infrastructure/database/music/MusicRepository";
-import { LavalinkConnection } from "../../infrastructure/audio/LavalinkConnection";
-import type { MusicConfig } from "../../infrastructure/config/music";
-import { loadedTracks, musicQuery, MusicUserError } from "./musicTracks";
-import { MusicPanelPublisher } from "./musicPanel";
-import { MusicNowPlayingPanel, NOW_PLAYING_MARKER } from "./MusicNowPlayingPanel";
+import type { MusicQueueEntry as QueueEntry, MusicState, MusicStorage } from "../../infrastructure/database/music/MusicRepository.js";
+import { LavalinkConnection } from "../../infrastructure/audio/LavalinkConnection.js";
+import type { MusicConfig } from "../../infrastructure/config/music.js";
+import { loadedTracks, musicQuery, MusicUserError } from "./musicTracks.js";
+import { MusicPanelPublisher } from "./musicPanel.js";
+import { MusicNowPlayingPanel, NOW_PLAYING_MARKER } from "./MusicNowPlayingPanel.js";
 
-import { MusicLyrics } from "./musicLyrics";
-import { playbackProgress } from "./musicProgress";
-import { scopedLogger, type Logger } from "../../client/logger";
-import { createPanelBanner } from "../../shared/discord/imageFactory";
-import { PANEL_COLORS } from "../../shared/discord/panelStyle";
-import { sendMemberDm } from "../../shared/discord/memberDm";
+import { MusicLyrics } from "./musicLyrics.js";
+import { playbackProgress } from "./musicProgress.js";
+import { scopedLogger, type Logger } from "../../client/logger.js";
+import { createPanelBanner } from "../../shared/discord/imageFactory.js";
+import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
+import { sendMemberDm } from "../../shared/discord/memberDm.js";
 
 export type MusicAction = "skip" | "pause" | "resume" | "stop" | "clear" | "volume";
 

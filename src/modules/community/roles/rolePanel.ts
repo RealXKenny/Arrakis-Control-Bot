@@ -1,13 +1,13 @@
-import { publishPersistentPanel } from "../../panels/persistentPanel";
+import { publishPersistentPanel } from "../../panels/persistentPanel.js";
 import { ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, StringSelectMenuBuilder, StringSelectMenuOptionBuilder, type Client } from "discord.js";
 
-import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { CLEAR_ROLES_VALUE } from "./selfAssignableRoles";
-import { catalogRenderKey, type RoleGroup } from "./roleCatalog";
-import { currentCatalog } from "./roleSelection";
-import { DISCORD_LIMITS, countDisplayableText, truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { containsText } from "../../../shared/discord/containsText";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { CLEAR_ROLES_VALUE } from "./selfAssignableRoles.js";
+import { catalogRenderKey, type RoleGroup } from "./roleCatalog.js";
+import { currentCatalog } from "./roleSelection.js";
+import { DISCORD_LIMITS, countDisplayableText, truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { containsText } from "../../../shared/discord/containsText.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
 const PANEL_MARKER = "## Choose your roles";
 const LEGACY_PANEL_MARKER = "## Choose Your Arrakis Roles";

@@ -1,4 +1,4 @@
-import { readBoundedBody } from "../readBoundedBody";
+import { readBoundedBody } from "../readBoundedBody.js";
 
 /**
  * Reads the dashboard's weekly leaderboards (`GET /api/v1/bot/weekly-leaderboards`, Bearer `DASHBOARD_API_TOKEN`):

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { readStatCountersConfig } from "../../../src/infrastructure/config/statCounters";
+import { readStatCountersConfig } from "../../../src/infrastructure/config/statCounters.js";
 
 const guildId = "123456789012345678";
 const otherGuildId = "223456789012345678";

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { DashboardAdventClient, parseAdvent } from "../../../../src/infrastructure/http/dashboard/DashboardAdventClient";
+import { DashboardAdventClient, parseAdvent } from "../../../../src/infrastructure/http/dashboard/DashboardAdventClient.js";
 
 const DEC_1 = Date.UTC(2026, 11, 1, 5);
 const door = (day: number, open: boolean, name = "Cup of Water") => ({ day, open, opensAt: DEC_1 + (day - 1) * 86_400_000, gift: open ? { itemId: "X", name, quantity: 10, image: null } : null, claim: null });

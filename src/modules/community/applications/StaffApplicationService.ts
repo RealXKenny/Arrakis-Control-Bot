@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { ButtonBuilder, ButtonStyle, ContainerBuilder, PermissionFlagsBits, SeparatorSpacingSize, escapeMarkdown, type ButtonInteraction, type Client, type ModalSubmitInteraction } from "discord.js";
-import type { StaffApplicationConfig } from "../../../infrastructure/config/staffApplications";
-import { StaffApplicationRepository, type StaffApplicationAnswers, type StaffApplicationRecord, type StaffApplicationStatus } from "../../../infrastructure/database/applications/StaffApplicationRepository";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { getConfiguredStaffRoleIds } from "../../../support/access/staffAccess";
-import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { sendMemberDm } from "../../../shared/discord/memberDm";
+import type { StaffApplicationConfig } from "../../../infrastructure/config/staffApplications.js";
+import { StaffApplicationRepository, type StaffApplicationAnswers, type StaffApplicationRecord, type StaffApplicationStatus } from "../../../infrastructure/database/applications/StaffApplicationRepository.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { getConfiguredStaffRoleIds } from "../../../support/access/staffAccess.js";
+import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { sendMemberDm } from "../../../shared/discord/memberDm.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "staff-application", title: "Staff application", subtitle: "Application review", detail: "Handled by the staff team" };
 

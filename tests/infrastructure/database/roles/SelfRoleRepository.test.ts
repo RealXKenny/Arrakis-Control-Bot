@@ -1,7 +1,7 @@
 import type { Pool } from "pg";
 import { describe, expect, it, vi } from "vitest";
 
-import { SelfRoleRepository } from "../../../../src/infrastructure/database/roles/SelfRoleRepository";
+import { SelfRoleRepository } from "../../../../src/infrastructure/database/roles/SelfRoleRepository.js";
 
 describe("self role storage", () => {
   it("creates its table idempotently and maps rows", async () => {

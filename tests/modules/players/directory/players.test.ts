@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatPlayers } from "../../../../src/modules/players/directory/playerFormatter";
+import { formatPlayers } from "../../../../src/modules/players/directory/playerFormatter.js";
 
 describe("formatPlayers", () => {
   it("formats supported player list response shapes", () => {

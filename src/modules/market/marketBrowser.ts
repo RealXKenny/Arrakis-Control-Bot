@@ -1,5 +1,5 @@
 import { container } from "@sapphire/framework";
-import { scopedLogger } from "../../client/logger";
+import { scopedLogger } from "../../client/logger.js";
 import {
   ButtonBuilder,
   ButtonStyle,
@@ -15,12 +15,12 @@ import {
   type StringSelectMenuInteraction,
 } from "discord.js";
 
-import { createV2Response } from "../../shared/discord/componentFactory";
-import { createPanelBanner } from "../../shared/discord/imageFactory";
-import { truncateDiscordText } from "../../shared/discord/discordLimits";
-import { formatMarketRows, parseBuybackPercent, parseMarketPage } from "./marketFormatter";
-import type { MarketSession } from "./marketSessions";
-import { PANEL_COLORS } from "../../shared/discord/panelStyle";
+import { createV2Response } from "../../shared/discord/componentFactory.js";
+import { createPanelBanner } from "../../shared/discord/imageFactory.js";
+import { truncateDiscordText } from "../../shared/discord/discordLimits.js";
+import { formatMarketRows, parseBuybackPercent, parseMarketPage } from "./marketFormatter.js";
+import type { MarketSession } from "./marketSessions.js";
+import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
 
 const PAGE_SIZE = 10;
 const IMAGE_NAME = "choam-market.png";

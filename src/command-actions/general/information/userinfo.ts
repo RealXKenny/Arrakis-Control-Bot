@@ -1,6 +1,6 @@
 import { ChatInputCommandInteraction, ContainerBuilder, SlashCommandBuilder } from "discord.js";
-import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "profile", title: "Member profile", subtitle: "Discord account", detail: "Arrakis Control" };
 

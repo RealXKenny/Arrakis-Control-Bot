@@ -1,8 +1,8 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import type { ButtonInteraction } from "discord.js";
 
-import { handleSystemRestoreButton, SYSTEM_RESTORE_PREFIX } from "../../../modules/server/backups/systemRestore";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
+import { handleSystemRestoreButton, SYSTEM_RESTORE_PREFIX } from "../../../modules/server/backups/systemRestore.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
 
 export class SystemRestoreButton extends RateLimitedInteractionHandler<ButtonInteraction> {
   public constructor(context: InteractionHandler.LoaderContext, options: InteractionHandler.Options) {

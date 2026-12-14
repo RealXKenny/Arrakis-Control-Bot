@@ -1,7 +1,7 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, escapeMarkdown } from "discord.js";
 import type { Track } from "shoukaku";
-import { createPanelBanner } from "../../shared/discord/imageFactory";
-import { PANEL_COLORS } from "../../shared/discord/panelStyle";
+import { createPanelBanner } from "../../shared/discord/imageFactory.js";
+import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
 
 const LRCLIB_API = "https://lrclib.net/api";
 const CACHE_TTL_MS = 15 * 60_000;

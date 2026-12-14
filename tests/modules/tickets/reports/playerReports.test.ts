@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { TicketRecord } from "../../../../src/infrastructure/database/tickets/TicketRepository";
-import type { PlayerReport } from "../../../../src/infrastructure/database/tickets/PlayerReportRepository";
+import type { TicketRecord } from "../../../../src/infrastructure/database/tickets/TicketRepository.js";
+import type { PlayerReport } from "../../../../src/infrastructure/database/tickets/PlayerReportRepository.js";
 import {
   REPORT_OUTCOMES,
   buildPlayerReportModal,
@@ -12,10 +12,10 @@ import {
   parseReportTicketId,
   playerReportIntake,
   summarizeCombat,
-} from "../../../../src/modules/tickets/reports/playerReports";
-import { PLAYER_REPORT_LABEL, ticketFieldLabels } from "../../../../src/modules/tickets/ticketCategories";
-import { buildTicketArchiveContainer } from "../../../../src/modules/tickets/ticketArchive";
-import { buildTicketCard, buildTicketTranscript } from "../../../../src/modules/tickets/ticketService";
+} from "../../../../src/modules/tickets/reports/playerReports.js";
+import { PLAYER_REPORT_LABEL, ticketFieldLabels } from "../../../../src/modules/tickets/ticketCategories.js";
+import { buildTicketArchiveContainer } from "../../../../src/modules/tickets/ticketArchive.js";
+import { buildTicketCard, buildTicketTranscript } from "../../../../src/modules/tickets/ticketService.js";
 import type { GuildMember } from "discord.js";
 
 const TARGET = "123456789012345678";

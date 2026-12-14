@@ -1,8 +1,8 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import type { ButtonInteraction } from "discord.js";
 
-import { handleBotControl } from "../../../modules/administration/control/botControlActions";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
+import { handleBotControl } from "../../../modules/administration/control/botControlActions.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
 
 export class BotControlButton extends RateLimitedInteractionHandler<ButtonInteraction> {
   public constructor(context: InteractionHandler.LoaderContext, options: InteractionHandler.Options) {

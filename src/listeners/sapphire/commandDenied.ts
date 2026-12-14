@@ -1,8 +1,8 @@
 import { Events, Listener, type ChatInputCommandDeniedPayload, type ContextMenuCommandDeniedPayload, type UserError } from "@sapphire/framework";
 import { ContainerBuilder, MessageFlags, SeparatorSpacingSize, type ChatInputCommandInteraction, type ContextMenuCommandInteraction } from "discord.js";
 
-import { createV2Response } from "../../shared/discord/componentFactory";
-import { PANEL_COLORS } from "../../shared/discord/panelStyle";
+import { createV2Response } from "../../shared/discord/componentFactory.js";
+import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
 
 async function respondToCommandDenial(error: UserError, interaction: ChatInputCommandInteraction | ContextMenuCommandInteraction): Promise<void> {
   if (error.identifier === "StaffOnly") {

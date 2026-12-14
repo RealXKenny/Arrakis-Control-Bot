@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildFaqMessages, buildFaqPanel } from "../../../../src/modules/community/faq/faqPanel";
-import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits";
+import { buildFaqMessages, buildFaqPanel } from "../../../../src/modules/community/faq/faqPanel.js";
+import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits.js";
 
 /** Room each post keeps for the shared Translate button row. */
 const TRANSLATE_ROW_COMPONENTS = 2;

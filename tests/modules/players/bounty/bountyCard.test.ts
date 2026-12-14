@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Bounty, BountyBoard } from "../../../../src/infrastructure/http/dashboard/DashboardBountyClient";
-import { bountyBoardBody, bountyKey, collectBody, ownBountyChoices, postedBody } from "../../../../src/modules/players/bounty/bountyCard";
+import type { Bounty, BountyBoard } from "../../../../src/infrastructure/http/dashboard/DashboardBountyClient.js";
+import { bountyBoardBody, bountyKey, collectBody, ownBountyChoices, postedBody } from "../../../../src/modules/players/bounty/bountyCard.js";
 
 const URL = "https://dashboard.example.com/pvp?tab=bounties";
 const bounty = (over: Partial<Bounty> = {}): Bounty => ({

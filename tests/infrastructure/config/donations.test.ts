@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_DONATION_URL, loadDonationPanelConfig, loadDonationThanksConfig } from "../../../src/infrastructure/config/donations";
+import { DEFAULT_DONATION_URL, loadDonationPanelConfig, loadDonationThanksConfig } from "../../../src/infrastructure/config/donations.js";
 
 const channel = "123456789012345678";
 

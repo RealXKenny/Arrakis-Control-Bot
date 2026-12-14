@@ -1,6 +1,6 @@
 import { ContainerBuilder, MessageFlags, SeparatorSpacingSize, type MessageCreateOptions } from "discord.js";
 
-import { PANEL_COLORS, panelFooter } from "../../../shared/discord/panelStyle";
+import { PANEL_COLORS, panelFooter } from "../../../shared/discord/panelStyle.js";
 
 /** Longest sticky text staff can save; well under the 4,000-character Components V2 limit with the footer. */
 const MAX_STICKY_LENGTH = 1_500;

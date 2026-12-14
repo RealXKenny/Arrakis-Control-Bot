@@ -1,9 +1,9 @@
 import { container } from "@sapphire/framework";
 import { ChatInputCommandInteraction, ContainerBuilder, MessageFlags, SeparatorSpacingSize, SlashCommandBuilder } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { scopedLogger } from "../../../client/logger.js";
+import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "moderation", title: "Moderation", subtitle: "Message cleanup", detail: "Staff action" };
 

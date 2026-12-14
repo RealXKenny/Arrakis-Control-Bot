@@ -1,19 +1,19 @@
 import { createHash } from "node:crypto";
 import { ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, SeparatorSpacingSize, type Client, type Message, type MessageCreateOptions } from "discord.js";
 
-import { createLogger } from "../../../client/logger";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { isPrimaryShard } from "../../../shared/process/shardIdentity";
-import { publishPersistentPanel } from "../../panels/persistentPanel";
-import { formatDungeonPage, getDungeonSnapshot } from "./dungeonLeaderboard";
-import { formatBuilderPage, formatIcePage, getHoldingsSnapshot } from "./holdingsLeaderboard";
-import { formatPlaytimePage, getPlaytimeSnapshot } from "./playtimeLeaderboard";
-import { formatPvpPage, getPvpSnapshot } from "./pvpLeaderboard";
-import { countPages, formatLeaderboardPage, getSolariSnapshot } from "./solariLeaderboard";
-import type { LeaderboardKind } from "./solariLeaderboardSessions";
-import { formatWeeklyFeedSection, formatWeeklySection } from "./weeklyLeaderboard";
+import { createLogger } from "../../../client/logger.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
+import { publishPersistentPanel } from "../../panels/persistentPanel.js";
+import { formatDungeonPage, getDungeonSnapshot } from "./dungeonLeaderboard.js";
+import { formatBuilderPage, formatIcePage, getHoldingsSnapshot } from "./holdingsLeaderboard.js";
+import { formatPlaytimePage, getPlaytimeSnapshot } from "./playtimeLeaderboard.js";
+import { formatPvpPage, getPvpSnapshot } from "./pvpLeaderboard.js";
+import { countPages, formatLeaderboardPage, getSolariSnapshot } from "./solariLeaderboard.js";
+import type { LeaderboardKind } from "./solariLeaderboardSessions.js";
+import { formatWeeklyFeedSection, formatWeeklySection } from "./weeklyLeaderboard.js";
 
 /**
  * Live leaderboard posts: one post per board, each in its own channel (`LEADERBOARD_SOLARIS_CHANNEL_ID`,

@@ -1,4 +1,4 @@
-import type { MarketHistory, MarketHistoryHour } from "../../infrastructure/http/dashboard/DashboardMarketHistoryClient";
+import type { MarketHistory, MarketHistoryHour } from "../../infrastructure/http/dashboard/DashboardMarketHistoryClient.js";
 
 /** Width of the text chart in `/market-history`, in characters. */
 export const PRICE_CHART_WIDTH = 30;

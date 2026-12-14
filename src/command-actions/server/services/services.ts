@@ -1,12 +1,12 @@
 import { container } from "@sapphire/framework";
 import { ContainerBuilder, MessageFlags, SeparatorSpacingSize, SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { parseServices } from "../monitoring/status";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { isRecord } from "../../../shared/validation/isRecord";
+import { scopedLogger } from "../../../client/logger.js";
+import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { parseServices } from "../monitoring/status.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { isRecord } from "../../../shared/validation/isRecord.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "vps", title: "Stack services", subtitle: "Service status", detail: "Dune Docker stack" };
 

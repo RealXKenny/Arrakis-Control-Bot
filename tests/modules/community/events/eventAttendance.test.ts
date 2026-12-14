@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { VoiceBasedChannel } from "discord.js";
-import { EventAttendanceRefusedError, type EventAttendanceResult } from "../../../../src/infrastructure/http/dashboard/DashboardEventsClient";
-import { formatAttendanceResult, presentIn, refusalText } from "../../../../src/modules/community/events/eventAttendance";
+import { EventAttendanceRefusedError, type EventAttendanceResult } from "../../../../src/infrastructure/http/dashboard/DashboardEventsClient.js";
+import { formatAttendanceResult, presentIn, refusalText } from "../../../../src/modules/community/events/eventAttendance.js";
 
 const result = (overrides: Partial<EventAttendanceResult["attendance"]> = {}, attendeeSolaris = "25000"): EventAttendanceResult => ({
   event: { id: "race-night", title: "Race *night*", startsAt: "2026-12-08T19:30:00.000Z", attendeeSolaris },

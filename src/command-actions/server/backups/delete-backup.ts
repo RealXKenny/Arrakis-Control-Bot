@@ -1,5 +1,5 @@
 import { MessageFlags, SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
-import { BACKUP_ACTIONS, executeBackupAction } from "../../../modules/server/backups/backupActions";
+import { BACKUP_ACTIONS, executeBackupAction } from "../../../modules/server/backups/backupActions.js";
 
 const data = new SlashCommandBuilder().setName("delete-backup").setDescription(BACKUP_ACTIONS["delete-backup"].description)
   .addStringOption((option) => option.setName("backup").setDescription("Exact backup filename to delete.").setRequired(true))

@@ -1,6 +1,6 @@
 import { createCanvas } from "canvas";
-import type { ServerMetrics } from "./serverMetrics";
-import { metricValue } from "./serverMetrics";
+import type { ServerMetrics } from "./serverMetrics.js";
+import { metricValue } from "./serverMetrics.js";
 
 export function serverUsageImage(metrics: ServerMetrics, server: string): Buffer {
   const canvas = createCanvas(1400, 850);

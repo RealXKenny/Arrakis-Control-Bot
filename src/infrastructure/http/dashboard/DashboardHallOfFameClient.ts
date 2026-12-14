@@ -1,4 +1,4 @@
-import { readBoundedBody } from "../readBoundedBody";
+import { readBoundedBody } from "../readBoundedBody.js";
 
 /**
  * Reads the dashboard's hall of fame (`GET /api/v1/bot/hall-of-fame`, Bearer `DASHBOARD_API_TOKEN`): the podiums of

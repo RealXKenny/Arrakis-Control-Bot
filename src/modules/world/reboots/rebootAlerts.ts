@@ -1,12 +1,12 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, type ButtonInteraction, type Client, type MessageCreateOptions, type MessageEditOptions, type SendableChannels } from "discord.js";
-import { createLogger } from "../../../client/logger";
-import { isPrimaryShard } from "../../../shared/process/shardIdentity";
-import { postText, withTranslateButton } from "../../../shared/discord/translateButton";
-import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { readStormChannelId } from "../storms/stormAnnouncement";
-import { toggleStormAlertRole } from "../storms/stormAlertToggle";
-import { isWipeReboot, nextReboot, readRebootSchedule, type RebootSchedule } from "./rebootSchedule";
+import { createLogger } from "../../../client/logger.js";
+import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
+import { postText, withTranslateButton } from "../../../shared/discord/translateButton.js";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { readStormChannelId } from "../storms/stormAnnouncement.js";
+import { toggleStormAlertRole } from "../storms/stormAlertToggle.js";
+import { isWipeReboot, nextReboot, readRebootSchedule, type RebootSchedule } from "./rebootSchedule.js";
 
 const DEFAULT_LEADS = [30, 5];
 const MAX_ALERT_LEADS = 3;

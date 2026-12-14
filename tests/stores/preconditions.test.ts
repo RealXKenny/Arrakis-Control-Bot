@@ -1,8 +1,8 @@
 import { MessageFlags } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
-import { respondToCommandDenial } from "../../src/listeners/sapphire/commandDenied";
-import { getStoreSnapshot } from "../helpers/storeSnapshot";
+import { respondToCommandDenial } from "../../src/listeners/sapphire/commandDenied.js";
+import { getStoreSnapshot } from "../helpers/storeSnapshot.js";
 
 describe("Sapphire precondition store", () => {
   it("discovers all custom preconditions", async () => {

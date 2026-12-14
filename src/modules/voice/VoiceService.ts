@@ -1,10 +1,10 @@
-import { withTranslateButton } from "../../shared/discord/translateButton";
+import { withTranslateButton } from "../../shared/discord/translateButton.js";
 import { randomUUID } from "node:crypto";
 import { ChannelType, PermissionFlagsBits, type Client, type Guild, type GuildMember, type VoiceChannel, type VoiceState } from "discord.js";
-import { VoiceRepository, type VoiceRoom } from "../../infrastructure/database/voice/VoiceRepository";
-import { voicePanel } from "./voicePanel";
-import type { VoiceSetupConfig } from "../../infrastructure/config/voiceRooms";
-import { scopedLogger, type Logger } from "../../client/logger";
+import { VoiceRepository, type VoiceRoom } from "../../infrastructure/database/voice/VoiceRepository.js";
+import { voicePanel } from "./voicePanel.js";
+import type { VoiceSetupConfig } from "../../infrastructure/config/voiceRooms.js";
+import { scopedLogger, type Logger } from "../../client/logger.js";
 
 export class VoiceUserError extends Error {}
 export type VoiceAction = "rename" | "limit" | "lock" | "unlock" | "hide" | "show" | "permit" | "reject" | "kick" | "delete" | "reset";

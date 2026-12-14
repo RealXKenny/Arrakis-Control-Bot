@@ -1,7 +1,7 @@
 import { Collection, type Guild, type GuildMember } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
-import { backfillVerifiedRole, grantVerifiedRole, readVerifiedRoleId } from "../../../../src/modules/community/verification/autoVerify";
+import { backfillVerifiedRole, grantVerifiedRole, readVerifiedRoleId } from "../../../../src/modules/community/verification/autoVerify.js";
 
 const ROLE = "123456789012345678";
 

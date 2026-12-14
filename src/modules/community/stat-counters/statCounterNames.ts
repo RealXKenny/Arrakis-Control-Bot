@@ -1,6 +1,6 @@
-import type { StatCounterKey } from "../../../infrastructure/config/statCounters";
-import { translate } from "../../../shared/i18n/botPhrases";
-import type { BotLanguage } from "../../../shared/i18n/languages";
+import type { StatCounterKey } from "../../../infrastructure/config/statCounters.js";
+import { translate } from "../../../shared/i18n/botPhrases.js";
+import type { BotLanguage } from "../../../shared/i18n/languages.js";
 
 /**
  * Channel names for the stat counters. Every name is built from numbers the bot read, in the server's language

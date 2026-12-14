@@ -1,5 +1,5 @@
 import type { Client, MessageCreateOptions } from "discord.js";
-import { publishPersistentPanel } from "../panels/persistentPanel";
+import { publishPersistentPanel } from "../panels/persistentPanel.js";
 
 export const NOW_PLAYING_MARKER = "Arrakis Control • Now Playing";
 export class MusicNowPlayingPanel {

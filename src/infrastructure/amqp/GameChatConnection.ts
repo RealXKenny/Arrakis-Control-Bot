@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { connect, type ChannelModel, type ConfirmChannel, type ConsumeMessage, type MessageProperties, type Options } from "amqplib";
-import type { ChatBridgeConfig } from "../config/chatBridge";
-import { describeChatConnectionError } from "./chatConnectionError";
+import type { ChatBridgeConfig } from "../config/chatBridge.js";
+import { describeChatConnectionError } from "./chatConnectionError.js";
 
 type Warn = (message: string) => void;
 

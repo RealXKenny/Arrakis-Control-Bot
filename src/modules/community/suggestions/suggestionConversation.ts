@@ -1,7 +1,7 @@
 import { escapeMarkdown } from "discord.js";
-import { describeDiscussion, type DiscussionSummary } from "./discussionSummary";
-import { STATUS_MARKERS, extractTopic, seededRandom } from "./replyComposer";
-import type { SuggestionStatus } from "./suggestionTags";
+import { describeDiscussion, type DiscussionSummary } from "./discussionSummary.js";
+import { STATUS_MARKERS, extractTopic, seededRandom } from "./replyComposer.js";
+import type { SuggestionStatus } from "./suggestionTags.js";
 
 /**
  * Lets members talk to the assistant inside a suggestion post. A small rule-based intent

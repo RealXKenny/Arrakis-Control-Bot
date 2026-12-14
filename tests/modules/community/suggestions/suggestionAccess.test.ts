@@ -1,6 +1,6 @@
 import { PermissionFlagsBits, PermissionsBitField } from "discord.js";
 import { afterEach, describe, expect, it } from "vitest";
-import { isSuggestionStaff } from "../../../../src/modules/community/suggestions/suggestionAccess";
+import { isSuggestionStaff } from "../../../../src/modules/community/suggestions/suggestionAccess.js";
 
 const subject = (overrides: Partial<Parameters<typeof isSuggestionStaff>[0]> = {}) => ({
   user: { id: "member" }, guild: { ownerId: "owner" }, member: null, memberPermissions: new PermissionsBitField(), ...overrides,

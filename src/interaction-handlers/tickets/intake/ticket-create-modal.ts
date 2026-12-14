@@ -1,12 +1,12 @@
 import { InteractionHandler, InteractionHandlerTypes, container } from "@sapphire/framework";
 import { MessageFlags, type ModalSubmitInteraction } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import { createTicket } from "../../../modules/tickets/ticketService";
-import { playerReportIntake } from "../../../modules/tickets/reports/playerReports";
-import { PLAYER_REPORT_CATEGORY, getTicketCategory } from "../../../modules/tickets/ticketCategories";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
-import { matchesCustomId } from "../../../support/interactions/componentCustomIds";
+import { scopedLogger } from "../../../client/logger.js";
+import { createTicket } from "../../../modules/tickets/ticketService.js";
+import { playerReportIntake } from "../../../modules/tickets/reports/playerReports.js";
+import { PLAYER_REPORT_CATEGORY, getTicketCategory } from "../../../modules/tickets/ticketCategories.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
+import { matchesCustomId } from "../../../support/interactions/componentCustomIds.js";
 
 const handler = {
   customId: "ticket-create-modal",

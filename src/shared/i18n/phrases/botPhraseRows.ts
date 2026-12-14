@@ -1,4 +1,4 @@
-import type { PhraseRow } from "../phraseBook";
+import type { PhraseRow } from "../phraseBook.js";
 
 /**
  * German and French (every other language: `../catalogs/<code>.json`) for the bot's English text, keyed by the English exactly as the code writes it. `{0}`, `{1}`, ...

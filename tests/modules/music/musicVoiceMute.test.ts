@@ -1,6 +1,6 @@
 import { Collection, type Client, type VoiceState } from "discord.js";
 import { afterEach, expect, it, vi } from "vitest";
-import { MusicVoiceMute } from "../../../src/modules/music/MusicVoiceMute";
+import { MusicVoiceMute } from "../../../src/modules/music/MusicVoiceMute.js";
 
 const services: MusicVoiceMute[] = [];
 afterEach(async () => { for (const service of services.splice(0)) await service.stop(); });

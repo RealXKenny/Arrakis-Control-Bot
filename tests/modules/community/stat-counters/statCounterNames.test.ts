@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { memberGoalFor, nextMilestone, progressBar, serverStateFromOverall, statCounterName, timeName, type StatValues } from "../../../../src/modules/community/stat-counters/statCounterNames";
+import { memberGoalFor, nextMilestone, progressBar, serverStateFromOverall, statCounterName, timeName, type StatValues } from "../../../../src/modules/community/stat-counters/statCounterNames.js";
 
 const values: StatValues = { serverState: "online", playersOnline: 12, members: 1234, membersOnline: 87, presence: null, messages7d: 806, boosts: 7 };
 const options = { language: "en" as const, timeZone: "UTC", maxPlayers: 60, memberGoal: null, now: Date.UTC(2026, 11, 11, 9, 7) };

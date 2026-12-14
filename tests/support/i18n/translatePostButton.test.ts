@@ -1,7 +1,7 @@
 import { ComponentType, MessageFlags, type ButtonInteraction } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
-import { handleTranslatePost } from "../../../src/interaction-handlers/system/translation/translate-post-button";
+import { handleTranslatePost } from "../../../src/interaction-handlers/system/translation/translate-post-button.js";
 
 function press(locale: string, components: unknown[]): { interaction: ButtonInteraction; reply: ReturnType<typeof vi.fn> } {
   const reply = vi.fn().mockResolvedValue(undefined);

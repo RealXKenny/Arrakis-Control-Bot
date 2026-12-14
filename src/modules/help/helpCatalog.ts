@@ -1,5 +1,5 @@
-import { GROUPED_ACTIONS } from "../../support/commands/groupedCommandCatalog";
-import { PLAYER_ADMIN_COMMAND_NAMES } from "../../support/commands/playerAdminCommandFactory";
+import { GROUPED_ACTIONS } from "../../support/commands/groupedCommandCatalog.js";
+import { PLAYER_ADMIN_COMMAND_NAMES } from "../../support/commands/playerAdminCommandFactory.js";
 
 type HelpAccess = "Everyone" | "Staff" | "Owner";
 

@@ -2,11 +2,11 @@ import { container } from "@sapphire/framework";
 import { isObject } from "@sapphire/utilities";
 import { ChatInputCommandInteraction, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, SeparatorSpacingSize, SlashCommandBuilder } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import { createV2Response } from "../../../shared/discord/componentFactory";
-import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { PANEL_COLORS, pickPanelAccent } from "../../../shared/discord/panelStyle";
+import { scopedLogger } from "../../../client/logger.js";
+import { createV2Response } from "../../../shared/discord/componentFactory.js";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { PANEL_COLORS, pickPanelAccent } from "../../../shared/discord/panelStyle.js";
 
 const DEFAULT_SERVER_NAME = "Dune: Awakening Community Server";
 const IMAGE_NAME = "dune-server-backups.png";

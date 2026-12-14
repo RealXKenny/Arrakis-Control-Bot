@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadSuggestionConfig } from "../../../src/infrastructure/config/suggestions";
+import { loadSuggestionConfig } from "../../../src/infrastructure/config/suggestions.js";
 
 const env = { GUILD_ID: "123456789012345678", SUGGESTIONS_FORUM_CHANNEL_ID: "223456789012345678" };
 

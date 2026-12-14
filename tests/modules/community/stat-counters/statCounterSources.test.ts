@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { countRoster, parseServerState, readStatValues, type StatSources } from "../../../../src/modules/community/stat-counters/statCounterSources";
+import { countRoster, parseServerState, readStatValues, type StatSources } from "../../../../src/modules/community/stat-counters/statCounterSources.js";
 
 const guildId = "123456789012345678";
 

@@ -1,4 +1,4 @@
-import { channelNameMatches, type NamedChannel } from "./stickyMessage";
+import { channelNameMatches, type NamedChannel } from "./stickyMessage.js";
 
 /**
  * Ready-made sticky texts for `/sticky set preset:<key>`. Channels are written as `{#channel-name}` and become a

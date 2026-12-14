@@ -1,7 +1,7 @@
 import { ChannelType, OverwriteType, PermissionFlagsBits, PermissionsBitField } from "discord.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { LinkPreviewService, audienceCovered, canShare, mayUse, messageText } from "../../../../src/modules/community/link-previews/LinkPreviewService";
+import { LinkPreviewService, audienceCovered, canShare, mayUse, messageText } from "../../../../src/modules/community/link-previews/LinkPreviewService.js";
 
 const GUILD = "100000000000000001";
 const VIEW = PermissionFlagsBits.ViewChannel;

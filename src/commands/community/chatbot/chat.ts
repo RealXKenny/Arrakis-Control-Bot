@@ -1,7 +1,7 @@
 import { Command } from "@sapphire/framework";
 import { InteractionContextType, SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
-import { autocompleteChatAnswer, executeChatCommand } from "../../../modules/community/chatbot/chatbotCommands";
-import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
+import { autocompleteChatAnswer, executeChatCommand } from "../../../modules/community/chatbot/chatbotCommands.js";
+import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
 
 const DESCRIPTION = "Talk to the Arrakis Control chatbot, teach it answers, or manage what it learned.";
 

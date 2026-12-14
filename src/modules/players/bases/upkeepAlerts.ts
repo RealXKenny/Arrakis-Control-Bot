@@ -1,7 +1,7 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 
-import type { DashboardReminder } from "../../../infrastructure/http/dashboard/DashboardReminderClient";
-import type { UpkeepAlertSetting } from "../../../infrastructure/http/dashboard/DashboardBasesClient";
+import type { DashboardReminder } from "../../../infrastructure/http/dashboard/DashboardReminderClient.js";
+import type { UpkeepAlertSetting } from "../../../infrastructure/http/dashboard/DashboardBasesClient.js";
 
 /** The Turn off button under each low-upkeep DM. */
 export const UPKEEP_ALERTS_OFF_ID = "upkeep-alerts:off";

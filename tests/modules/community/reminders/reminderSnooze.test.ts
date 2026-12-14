@@ -1,8 +1,8 @@
 import type { AutocompleteInteraction, ButtonInteraction } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
-import { autocomplete } from "../../../../src/commands/community/reminders/remind";
-import { ReminderLimitError, formatReminder, parseSnoozeId, reminderTextFrom, snoozeButtons } from "../../../../src/modules/community/reminders/ReminderService";
-import { handleReminderSnooze } from "../../../../src/modules/community/reminders/reminderSnooze";
+import { autocomplete } from "../../../../src/commands/community/reminders/remind.js";
+import { ReminderLimitError, formatReminder, parseSnoozeId, reminderTextFrom, snoozeButtons } from "../../../../src/modules/community/reminders/ReminderService.js";
+import { handleReminderSnooze } from "../../../../src/modules/community/reminders/reminderSnooze.js";
 
 const userId = "323456789012345678";
 const now = Date.parse("2026-11-28T23:00:00Z");

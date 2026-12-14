@@ -1,9 +1,9 @@
 import { ChannelType, DiscordAPIError } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
-import type { SuggestionConfig } from "../../../../src/infrastructure/config/suggestions";
-import type { SuggestionFeature, SuggestionPost, SuggestionStorage } from "../../../../src/infrastructure/database/suggestions/SuggestionRepository";
-import { SuggestionError, SuggestionService } from "../../../../src/modules/community/suggestions/SuggestionService";
-import type { WorkItem } from "../../../../src/modules/community/suggestions/githubActivity";
+import type { SuggestionConfig } from "../../../../src/infrastructure/config/suggestions.js";
+import type { SuggestionFeature, SuggestionPost, SuggestionStorage } from "../../../../src/infrastructure/database/suggestions/SuggestionRepository.js";
+import { SuggestionError, SuggestionService } from "../../../../src/modules/community/suggestions/SuggestionService.js";
+import type { WorkItem } from "../../../../src/modules/community/suggestions/githubActivity.js";
 
 const GUILD = "100000000000000001";
 const FORUM = "100000000000000002";

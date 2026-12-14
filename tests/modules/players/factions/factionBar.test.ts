@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { parseFactionSplit } from "../../../../src/infrastructure/http/dashboard/DashboardFactionsClient";
-import { factionBar, factionBody, factionPercents } from "../../../../src/modules/players/factions/factionBar";
+import { parseFactionSplit } from "../../../../src/infrastructure/http/dashboard/DashboardFactionsClient.js";
+import { factionBar, factionBody, factionPercents } from "../../../../src/modules/players/factions/factionBar.js";
 
 describe("faction bar", () => {
   it("puts Atreides left, neutral in the middle and Harkonnen right", () => {

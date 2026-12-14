@@ -1,4 +1,4 @@
-import { createPlayerAdminCommand } from "../../../support/commands/playerAdminCommandFactory";
+import { createPlayerAdminCommand } from "../../../support/commands/playerAdminCommandFactory.js";
 
 const { data, execute } = createPlayerAdminCommand("reset", "clean-inventory");
 

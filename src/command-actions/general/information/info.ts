@@ -1,10 +1,10 @@
 import { ChatInputCommandInteraction, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, SeparatorSpacingSize, SlashCommandBuilder, version as discordJsVersion } from "discord.js";
 
-import { getBotVersion } from "../../../infrastructure/config/version";
-import { legalLinks, legalLinksLine } from "../../../modules/community/legal/legalLinks";
-import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { createV2Response } from "../../../shared/discord/componentFactory";
-import { pickPanelAccent } from "../../../shared/discord/panelStyle";
+import { getBotVersion } from "../../../infrastructure/config/version.js";
+import { legalLinks, legalLinksLine } from "../../../modules/community/legal/legalLinks.js";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { createV2Response } from "../../../shared/discord/componentFactory.js";
+import { pickPanelAccent } from "../../../shared/discord/panelStyle.js";
 
 const DEFAULT_SERVER_NAME = "Dune: Awakening Community Server";
 

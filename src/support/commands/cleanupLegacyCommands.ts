@@ -1,5 +1,5 @@
 import { ApplicationCommandType, type Client } from "discord.js";
-import { scopedLogger } from "../../client/logger";
+import { scopedLogger } from "../../client/logger.js";
 
 export async function cleanupLegacyCommands(client: Client, expected: ReadonlySet<string>): Promise<void> {
   // Dev note: Guild command ghosts can still overshadow their global descendants.

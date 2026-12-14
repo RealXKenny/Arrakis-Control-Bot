@@ -1,7 +1,7 @@
 import type { Pool } from "pg";
 import { describe, expect, it, vi } from "vitest";
 
-import { BotControlRepository } from "../../../../src/infrastructure/database/control/BotControlRepository";
+import { BotControlRepository } from "../../../../src/infrastructure/database/control/BotControlRepository.js";
 
 describe("bot module switch storage", () => {
   it("creates its one-row table idempotently and reads the saved switches", async () => {

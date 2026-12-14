@@ -1,12 +1,12 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, type ButtonInteraction, type Client, type MessageCreateOptions } from "discord.js";
-import { createLogger } from "../../../client/logger";
-import { isPrimaryShard } from "../../../shared/process/shardIdentity";
-import { withTranslateButton } from "../../../shared/discord/translateButton";
-import type { SpiceField, SpiceReading, SpiceSize } from "../../../infrastructure/http/dashboard/DashboardSpiceClient";
-import { readStormChannelId } from "../storms/stormAnnouncement";
-import { toggleStormAlertRole } from "../storms/stormAlertToggle";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { createSpiceMapImage, describeSizes, sectorCell, sectorZone, summarizeSectors } from "./spiceMap";
+import { createLogger } from "../../../client/logger.js";
+import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
+import { withTranslateButton } from "../../../shared/discord/translateButton.js";
+import type { SpiceField, SpiceReading, SpiceSize } from "../../../infrastructure/http/dashboard/DashboardSpiceClient.js";
+import { readStormChannelId } from "../storms/stormAnnouncement.js";
+import { toggleStormAlertRole } from "../storms/stormAlertToggle.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { createSpiceMapImage, describeSizes, sectorCell, sectorZone, summarizeSectors } from "./spiceMap.js";
 
 export const SPICE_ALERT_TOGGLE_ID = "spice:alerts";
 const CHECK_MS = 2 * 60_000;

@@ -1,11 +1,11 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import { MessageFlags, ModalSubmitInteraction } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import { BaseImportRefusedError } from "../../../infrastructure/http/dashboard/DashboardBaseBackupsClient";
-import { BASE_IMPORT_FILE_ID, BASE_IMPORT_MODAL_ID, BaseFileError, baseImportMember, runBaseImport } from "../../../modules/players/bases/baseImport";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
-import { matchesCustomId } from "../../../support/interactions/componentCustomIds";
+import { scopedLogger } from "../../../client/logger.js";
+import { BaseImportRefusedError } from "../../../infrastructure/http/dashboard/DashboardBaseBackupsClient.js";
+import { BASE_IMPORT_FILE_ID, BASE_IMPORT_MODAL_ID, BaseFileError, baseImportMember, runBaseImport } from "../../../modules/players/bases/baseImport.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
+import { matchesCustomId } from "../../../support/interactions/componentCustomIds.js";
 
 /** The uploaded base: always a private answer; the dashboard converts, checks the link and imports. */
 async function execute(interaction: ModalSubmitInteraction): Promise<void> {

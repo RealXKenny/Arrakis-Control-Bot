@@ -1,7 +1,7 @@
 import { InteractionHandler, InteractionHandlerTypes, container } from "@sapphire/framework";
 import { MessageFlags, type ModalSubmitInteraction } from "discord.js";
-import { readStaffApplicationAnswers } from "../../../modules/community/applications/staffApplicationForm";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
+import { readStaffApplicationAnswers } from "../../../modules/community/applications/staffApplicationForm.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
 
 class StaffApplicationModal extends RateLimitedInteractionHandler<ModalSubmitInteraction> {
   public constructor(context: InteractionHandler.LoaderContext, options: InteractionHandler.Options) {

@@ -1,9 +1,9 @@
 import { MessageFlags, type ButtonInteraction } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
-import { UNAVAILABLE_MESSAGE, respondWithUnavailableControl } from "../../src/interaction-handlers/system/fallbacks/unavailable-component";
-import { respondWithRateLimit } from "../../src/support/interactions/RateLimitedInteractionHandler";
-import { isKnownComponentInteraction, matchesCustomId } from "../../src/support/interactions/componentCustomIds";
+import { UNAVAILABLE_MESSAGE, respondWithUnavailableControl } from "../../src/interaction-handlers/system/fallbacks/unavailable-component.js";
+import { respondWithRateLimit } from "../../src/support/interactions/RateLimitedInteractionHandler.js";
+import { isKnownComponentInteraction, matchesCustomId } from "../../src/support/interactions/componentCustomIds.js";
 
 describe("Sapphire interaction routing", () => {
   it("matches exact and ticket-prefixed custom IDs without accepting near misses", () => {

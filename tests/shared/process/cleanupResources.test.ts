@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanupResources } from "../../../src/shared/process/cleanupResources";
+import { cleanupResources } from "../../../src/shared/process/cleanupResources.js";
 
 afterEach(() => vi.useRealTimers());
 

@@ -1,6 +1,6 @@
-import type { DuneApi } from "../../../infrastructure/http/dune-console/DuneApi";
-import { isRecord } from "../../../shared/validation/isRecord";
-import { formatEntryName, readId } from "./solariLeaderboard";
+import type { DuneApi } from "../../../infrastructure/http/dune-console/DuneApi.js";
+import { isRecord } from "../../../shared/validation/isRecord.js";
+import { formatEntryName, readId } from "./solariLeaderboard.js";
 
 /**
  * Playtime ranking for `/leaderboard playtime` and the live playtime post: every character in the Console's player

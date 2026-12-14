@@ -1,12 +1,12 @@
 import { EventEmitter } from "node:events";
 import { describe, expect, it, vi } from "vitest";
 import { Collection, DiscordAPIError, type Client } from "discord.js";
-import { loadChatBridgeConfig } from "../../../src/infrastructure/config/chatBridge";
-import { encodeMapChat } from "../../../src/modules/chat/gameChatProtocol";
-import { DiscordGameChatBridge } from "../../../src/modules/chat/DiscordGameChatBridge";
-import { RELAY_WEBHOOK_NAME } from "../../../src/modules/chat/ChatRelayWebhooks";
-import { ChatAvatars } from "../../../src/modules/chat/ChatAvatars";
-import { relayAvatarUrl, relayFallbackLine, relayWebhookName, relayWebhookText } from "../../../src/modules/chat/chatRelayLook";
+import { loadChatBridgeConfig } from "../../../src/infrastructure/config/chatBridge.js";
+import { encodeMapChat } from "../../../src/modules/chat/gameChatProtocol.js";
+import { DiscordGameChatBridge } from "../../../src/modules/chat/DiscordGameChatBridge.js";
+import { RELAY_WEBHOOK_NAME } from "../../../src/modules/chat/ChatRelayWebhooks.js";
+import { ChatAvatars } from "../../../src/modules/chat/ChatAvatars.js";
+import { relayAvatarUrl, relayFallbackLine, relayWebhookName, relayWebhookText } from "../../../src/modules/chat/chatRelayLook.js";
 
 const route = { guildId: "123456789012345678", channelId: "234567890123456789", map: "HaggaBasin.0" };
 const env = { RABBITMQ_URL: "amqps://5E121CE000000001:secret@remote.example.com:31982/", CHAT_BRIDGE_FUNCOM_ID: "Admin#0001", CHAT_BRIDGE_ROUTES: JSON.stringify([route]) };

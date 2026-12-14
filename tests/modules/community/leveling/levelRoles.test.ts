@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LEVEL_ROLE_TIERS, nextRoleTier, roleTierForLevel } from "../../../../src/modules/community/leveling/levelRoles";
+import { LEVEL_ROLE_TIERS, nextRoleTier, roleTierForLevel } from "../../../../src/modules/community/leveling/levelRoles.js";
 
 describe("community level roles", () => {
   it("preserves all requested role names at increasing thresholds", () => {

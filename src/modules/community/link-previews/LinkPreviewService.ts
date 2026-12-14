@@ -10,10 +10,10 @@ import {
   type Message,
 } from "discord.js";
 
-import type { LinkPreviewAudience, LinkPreviewConfig } from "../../../infrastructure/config/linkPreviews";
-import { hasStaffRole } from "../../../support/access/staffAccess";
-import { findGuildLinks, linkUrl, type DiscordLink } from "./discordLinks";
-import { messagePreviewCard, threadPreviewCard, type MessagePreview, type ThreadPreview } from "./linkPreviewCards";
+import type { LinkPreviewAudience, LinkPreviewConfig } from "../../../infrastructure/config/linkPreviews.js";
+import { hasStaffRole } from "../../../support/access/staffAccess.js";
+import { findGuildLinks, linkUrl, type DiscordLink } from "./discordLinks.js";
+import { messagePreviewCard, threadPreviewCard, type MessagePreview, type ThreadPreview } from "./linkPreviewCards.js";
 
 interface LinkPreviewLog {
   debug(message: string): void;

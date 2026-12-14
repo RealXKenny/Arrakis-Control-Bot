@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { parseMarketHistory } from "../../../src/infrastructure/http/dashboard/DashboardMarketHistoryClient";
-import { formatSolari, priceHistoryBody, priceSparkline } from "../../../src/modules/market/priceHistoryCard";
+import { parseMarketHistory } from "../../../src/infrastructure/http/dashboard/DashboardMarketHistoryClient.js";
+import { formatSolari, priceHistoryBody, priceSparkline } from "../../../src/modules/market/priceHistoryCard.js";
 
 const ORIGIN = "https://dashboard.example.com";
 const hour = (index: number, lowest: string) => ({ at: Date.parse("2026-12-08T00:00:00Z") + index * 3_600_000, lowest });

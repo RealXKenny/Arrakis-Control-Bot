@@ -1,10 +1,10 @@
 import { MessageFlags, type Client, type ForumChannel, type MediaChannel, type Message, type NewsChannel, type TextChannel, type ThreadChannel } from "discord.js";
 
-import type { PatchNotesConfig } from "../../../infrastructure/config/patchNotes";
-import type { PatchNotesRecord, PatchNotesStorage } from "../../../infrastructure/database/patch-notes/PatchNotesRepository";
-import type { PatchNotesSource } from "../../../infrastructure/http/funcom/FuncomPatchNotesClient";
-import { isPrimaryShard } from "../../../shared/process/shardIdentity";
-import { patchNotesHash, patchNotesMessages, toPatchNotes, type PatchNotes } from "./patchNotesFormat";
+import type { PatchNotesConfig } from "../../../infrastructure/config/patchNotes.js";
+import type { PatchNotesRecord, PatchNotesStorage } from "../../../infrastructure/database/patch-notes/PatchNotesRepository.js";
+import type { PatchNotesSource } from "../../../infrastructure/http/funcom/FuncomPatchNotesClient.js";
+import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
+import { patchNotesHash, patchNotesMessages, toPatchNotes, type PatchNotes } from "./patchNotesFormat.js";
 
 interface PatchNotesLog {
   info(message: string): void;

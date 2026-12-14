@@ -1,9 +1,9 @@
 import { Command } from "@sapphire/framework";
 import { MessageFlags, type MessageContextMenuCommandInteraction } from "discord.js";
 
-import { TRANSLATE_MESSAGE_COMMAND, translateCommandNames, translateMessage } from "../../../modules/community/translation/messageTranslation";
-import { registerMessageContextMenuCommand } from "../../../support/commands/registerApplicationCommand";
-import { interactionLanguage } from "../../../support/i18n/localizeInteractions";
+import { TRANSLATE_MESSAGE_COMMAND, translateCommandNames, translateMessage } from "../../../modules/community/translation/messageTranslation.js";
+import { registerMessageContextMenuCommand } from "../../../support/commands/registerApplicationCommand.js";
+import { interactionLanguage } from "../../../support/i18n/localizeInteractions.js";
 
 const PRIVATE_V2 = MessageFlags.Ephemeral | MessageFlags.IsComponentsV2;
 

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { parseWeeklyFeed } from "../../../../src/infrastructure/http/dashboard/DashboardWeeklyClient";
-import { formatWeeklySection } from "../../../../src/modules/players/leaderboard/weeklyLeaderboard";
-import { createLeaderboardCard } from "../../../../src/modules/players/leaderboard/solariLeaderboardBrowser";
-import { createLeaderboardSession } from "../../../../src/modules/players/leaderboard/solariLeaderboardSessions";
-import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits";
+import { parseWeeklyFeed } from "../../../../src/infrastructure/http/dashboard/DashboardWeeklyClient.js";
+import { formatWeeklySection } from "../../../../src/modules/players/leaderboard/weeklyLeaderboard.js";
+import { createLeaderboardCard } from "../../../../src/modules/players/leaderboard/solariLeaderboardBrowser.js";
+import { createLeaderboardSession } from "../../../../src/modules/players/leaderboard/solariLeaderboardSessions.js";
+import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits.js";
 
 const feed = {
   ok: true,

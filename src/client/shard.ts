@@ -1,8 +1,8 @@
-import { shardId as currentShardId } from "../shared/process/shardIdentity";
-import { loadEnvironment } from "../infrastructure/config/environment";
-import { createBotApplication } from "./BotApplication";
-import { createLogger, type Logger } from "./logger";
-import { monitorParentProcess } from "../shared/process/parentProcessMonitor";
+import { shardId as currentShardId } from "../shared/process/shardIdentity.js";
+import { loadEnvironment } from "../infrastructure/config/environment.js";
+import { createBotApplication } from "./BotApplication.js";
+import { createLogger, type Logger } from "./logger.js";
+import { monitorParentProcess } from "../shared/process/parentProcessMonitor.js";
 
 const REQUIRED_ENVIRONMENT = ["TOKEN", "CONSOLE_URL", "CONSOLE_API_KEY"] as const;
 const config = loadEnvironment([...REQUIRED_ENVIRONMENT]);

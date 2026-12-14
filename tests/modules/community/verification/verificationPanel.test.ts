@@ -1,8 +1,8 @@
 import { Collection, ContainerBuilder, type Client, type Message } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
-import { LEGACY_PANEL_MARKER, removeVerificationPanel } from "../../../../src/modules/community/verification/verificationPanel";
-import { createPanelStorage } from "../../../helpers/panelStorage";
+import { LEGACY_PANEL_MARKER, removeVerificationPanel } from "../../../../src/modules/community/verification/verificationPanel.js";
+import { createPanelStorage } from "../../../helpers/panelStorage.js";
 
 function message(id: string, authorId: string, text: string): Message & { delete: ReturnType<typeof vi.fn> } {
   const components = [new ContainerBuilder().addTextDisplayComponents((display) => display.setContent(text)).toJSON()];

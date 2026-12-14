@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 
-import { retryWithBackoff } from "../../../src/shared/async/retryWithBackoff";
+import { retryWithBackoff } from "../../../src/shared/async/retryWithBackoff.js";
 
 it("retries with doubling, capped delays until the work succeeds", async () => {
   const sleep = vi.fn().mockResolvedValue(undefined);

@@ -1,7 +1,7 @@
 import { ChannelType, type Client, type Message, type MessageCreateOptions } from "discord.js";
 
-import type { StickyMessageStorage, StoredStickyMessage } from "../../../infrastructure/database/sticky/StickyMessageRepository";
-import { buildStickyPayload, resolveChannelPlaceholders, stickyDueAt, type NamedChannel, type StickyActivity } from "./stickyMessage";
+import type { StickyMessageStorage, StoredStickyMessage } from "../../../infrastructure/database/sticky/StickyMessageRepository.js";
+import { buildStickyPayload, resolveChannelPlaceholders, stickyDueAt, type NamedChannel, type StickyActivity } from "./stickyMessage.js";
 
 /** What the service needs from Discord, so the timing and storage rules can be tested without a gateway. */
 interface StickyChannelGateway {

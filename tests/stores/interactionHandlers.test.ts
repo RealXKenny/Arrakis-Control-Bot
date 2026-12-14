@@ -1,8 +1,8 @@
 import type { ModalSubmitInteraction } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
-import { execute } from "../../src/interaction-handlers/players/blueprints/blueprint-upload-modal";
-import { getStoreSnapshot } from "../helpers/storeSnapshot";
+import { execute } from "../../src/interaction-handlers/players/blueprints/blueprint-upload-modal.js";
+import { getStoreSnapshot } from "../helpers/storeSnapshot.js";
 
 describe("blueprint upload modal", () => {
   it("matches the linked pawn instead of an unrelated row with missing IDs", async () => {

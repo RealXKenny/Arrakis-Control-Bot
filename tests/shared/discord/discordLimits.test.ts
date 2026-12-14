@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { countComponents, countDisplayableText, sanitizeAttachmentName, truncateDiscordText } from "../../../src/shared/discord/discordLimits";
+import { countComponents, countDisplayableText, sanitizeAttachmentName, truncateDiscordText } from "../../../src/shared/discord/discordLimits.js";
 
 describe("Discord limits", () => {
   it("truncates by Unicode code point without splitting emoji", () => {

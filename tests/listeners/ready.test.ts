@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shouldReportReleaseFailure } from "../../src/listeners/discord/ready";
+import { shouldReportReleaseFailure } from "../../src/listeners/discord/ready.js";
 
 describe("release announcement retry logging", () => {
   it("stays quiet until five consecutive failures and then reports every fifth failure", () => {

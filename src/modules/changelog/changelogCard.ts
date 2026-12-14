@@ -1,10 +1,10 @@
 import { ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, SeparatorSpacingSize, type Message } from "discord.js";
 
-import { DISCORD_LIMITS, sanitizeAttachmentName, truncateDiscordText } from "../../shared/discord/discordLimits";
-import { createPanelBanner } from "../../shared/discord/imageFactory";
-import { TRANSLATE_LABEL } from "../../shared/discord/translateButton";
-import type { ChangelogEntry } from "./changelogEntries";
-import { CHANGELOG_PROJECTS, findChangelogProjectByName, type ChangelogProject } from "./changelogProjects";
+import { DISCORD_LIMITS, sanitizeAttachmentName, truncateDiscordText } from "../../shared/discord/discordLimits.js";
+import { createPanelBanner } from "../../shared/discord/imageFactory.js";
+import { TRANSLATE_LABEL } from "../../shared/discord/translateButton.js";
+import type { ChangelogEntry } from "./changelogEntries.js";
+import { CHANGELOG_PROJECTS, findChangelogProjectByName, type ChangelogProject } from "./changelogProjects.js";
 
 const DISPLAYABLE_TEXT_SAFETY_MARGIN = 200;
 const MAX_RELEASE_SUMMARY_TEXT = 500;

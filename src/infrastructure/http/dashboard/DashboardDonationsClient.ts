@@ -1,4 +1,4 @@
-import { readBoundedBody } from "../readBoundedBody";
+import { readBoundedBody } from "../readBoundedBody.js";
 
 /**
  * Reads the Ko-fi payments the dashboard received (`GET /api/v1/bot/donations`, Bearer `DASHBOARD_API_TOKEN`): the

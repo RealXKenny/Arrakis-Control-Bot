@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DashboardChangelogClient } from "../../../../src/infrastructure/http/dashboard/DashboardChangelogClient";
+import { DashboardChangelogClient } from "../../../../src/infrastructure/http/dashboard/DashboardChangelogClient.js";
 
 const payload = { schemaVersion: 1, generatedAt: "2026-11-16T00:00:00Z", releases: [
   { project: "bot", id: "bot:1.2.3", version: "1.2.3", title: "Bot release", date: null, sections: [{ title: "Fixed", items: ["A fix"] }] },

@@ -1,11 +1,11 @@
 import { MessageFlags, SortOrderType, ThreadAutoArchiveDuration, type Client, type ForumChannel, type MediaChannel, type Message, type SendableChannels, type ThreadChannel } from "discord.js";
 
-import { createLogger } from "../../client/logger";
-import type { ReleaseAnnouncementChannel } from "../../infrastructure/database/releases/ReleaseAnnouncementRepository";
-import { isPrimaryShard } from "../../shared/process/shardIdentity";
-import { hasInlineNotes, hasTranslateReleaseButton, isNotesMessage, isReleaseThreadName, notesMessageText, parseReleaseMarker, releaseNoteMessages, releasePayload, releaseThreadName, releaseType } from "./changelogCard";
-import { loadChangelogEntries, type ChangelogEntry } from "./changelogEntries";
-import { CHANGELOG_PROJECTS } from "./changelogProjects";
+import { createLogger } from "../../client/logger.js";
+import type { ReleaseAnnouncementChannel } from "../../infrastructure/database/releases/ReleaseAnnouncementRepository.js";
+import { isPrimaryShard } from "../../shared/process/shardIdentity.js";
+import { hasInlineNotes, hasTranslateReleaseButton, isNotesMessage, isReleaseThreadName, notesMessageText, parseReleaseMarker, releaseNoteMessages, releasePayload, releaseThreadName, releaseType } from "./changelogCard.js";
+import { loadChangelogEntries, type ChangelogEntry } from "./changelogEntries.js";
+import { CHANGELOG_PROJECTS } from "./changelogProjects.js";
 
 const HISTORY_PAGE_SIZE = 100;
 const MAX_HISTORY_MESSAGES = 10_000;

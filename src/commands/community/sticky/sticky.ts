@@ -1,10 +1,10 @@
 import { Command } from "@sapphire/framework";
 import { ChannelType, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, type AutocompleteInteraction, type ChatInputCommandInteraction } from "discord.js";
 
-import { DEFAULT_MIN_MESSAGES, MAX_MIN_MESSAGES, MAX_STICKY_LENGTH, MIN_MIN_MESSAGES, clampMinMessages, normalizeStickyText } from "../../../modules/community/sticky/stickyMessage";
-import { STICKY_PRESETS, findStickyPreset, matchPresetChannels } from "../../../modules/community/sticky/stickyPresets";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
+import { DEFAULT_MIN_MESSAGES, MAX_MIN_MESSAGES, MAX_STICKY_LENGTH, MIN_MIN_MESSAGES, clampMinMessages, normalizeStickyText } from "../../../modules/community/sticky/stickyMessage.js";
+import { STICKY_PRESETS, findStickyPreset, matchPresetChannels } from "../../../modules/community/sticky/stickyPresets.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
 
 const DESCRIPTION = "Keep a note at the bottom of a channel that moves down as members chat.";
 const STICKY_CHANNEL_TYPES = [ChannelType.GuildText, ChannelType.GuildAnnouncement] as const;

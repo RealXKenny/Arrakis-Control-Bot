@@ -1,11 +1,11 @@
 import { Command, container } from "@sapphire/framework";
 import { MessageFlags, SlashCommandBuilder, type AutocompleteInteraction, type ChatInputCommandInteraction } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import { buildReleaseNotesView, releaseVersionChoices } from "../../../modules/changelog/releaseNotesView";
-import { createContainer, createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
+import { scopedLogger } from "../../../client/logger.js";
+import { buildReleaseNotesView, releaseVersionChoices } from "../../../modules/changelog/releaseNotesView.js";
+import { createContainer, createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "release", title: "Release notes", subtitle: "What's new", detail: "Bot and dashboard" };
 

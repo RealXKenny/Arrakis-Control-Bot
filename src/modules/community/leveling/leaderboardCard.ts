@@ -1,12 +1,12 @@
 import path from "node:path";
 import { AttachmentBuilder, type User } from "discord.js";
 import { createCanvas, loadImage, type CanvasRenderingContext2D, type Image } from "canvas";
-import type { LevelProfile } from "../../../infrastructure/database/leveling/LevelRepository";
-import { canvasDisplayName } from "../../../shared/discord/canvasText";
-import { levelForXp } from "./levelProgress";
-import { encodePng } from "../../../shared/discord/canvasEncoding";
-import { roleTierForLevel } from "./levelRoles";
-import { roundedRect, setFittedFont } from "../../../shared/discord/canvasDrawing";
+import type { LevelProfile } from "../../../infrastructure/database/leveling/LevelRepository.js";
+import { canvasDisplayName } from "../../../shared/discord/canvasText.js";
+import { levelForXp } from "./levelProgress.js";
+import { encodePng } from "../../../shared/discord/canvasEncoding.js";
+import { roleTierForLevel } from "./levelRoles.js";
+import { roundedRect, setFittedFont } from "../../../shared/discord/canvasDrawing.js";
 
 const LEVEL_LEADERBOARD_FILENAME = "arrakis-community-leaderboard.png";
 const LEADERBOARD_BACKGROUND = path.resolve(process.cwd(), "data", "images", "community-level-leaderboard-background.png");

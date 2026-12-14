@@ -1,8 +1,8 @@
 import { Events, Listener } from "@sapphire/framework";
 import type { Interaction } from "discord.js";
 
-import { describeInteraction } from "../../support/interactions/interactionResponses";
-import { scopedLogger } from "../../client/logger";
+import { describeInteraction } from "../../support/interactions/interactionResponses.js";
+import { scopedLogger } from "../../client/logger.js";
 
 class InteractionCreate extends Listener<typeof Events.InteractionCreate> {
   public constructor(context: Listener.LoaderContext) {

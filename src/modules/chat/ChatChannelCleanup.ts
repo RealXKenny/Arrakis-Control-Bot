@@ -1,5 +1,5 @@
 import { DiscordAPIError, type Client, type Message } from "discord.js";
-import type { ChatCleanupStorage } from "../../infrastructure/database/chat/ChatCleanupRepository";
+import type { ChatCleanupStorage } from "../../infrastructure/database/chat/ChatCleanupRepository.js";
 
 /** The cleanup's name in storage; a later cleanup of something else gets a new kind and runs once too. */
 export const OLD_RELAY_CLEANUP = "old-relay-lines-v1";

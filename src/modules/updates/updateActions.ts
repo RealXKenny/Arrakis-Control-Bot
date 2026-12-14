@@ -1,10 +1,10 @@
 import { container } from "@sapphire/framework";
 import { ContainerBuilder, MessageFlags, SeparatorSpacingSize, type ChatInputCommandInteraction } from "discord.js";
 
-import { scopedLogger } from "../../client/logger";
-import { createV2Response, type ResponseBanner } from "../../shared/discord/componentFactory";
-import { truncateDiscordText } from "../../shared/discord/discordLimits";
-import { PANEL_COLORS } from "../../shared/discord/panelStyle";
+import { scopedLogger } from "../../client/logger.js";
+import { createV2Response, type ResponseBanner } from "../../shared/discord/componentFactory.js";
+import { truncateDiscordText } from "../../shared/discord/discordLimits.js";
+import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "updates", title: "Game updates", subtitle: "Update action", detail: "Dune Console updates" };
 

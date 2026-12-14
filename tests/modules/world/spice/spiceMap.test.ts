@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSpiceMapImage, describeSizes, sectorCell, sectorZone, summarizeSectors } from "../../../../src/modules/world/spice/spiceMap";
+import { createSpiceMapImage, describeSizes, sectorCell, sectorZone, summarizeSectors } from "../../../../src/modules/world/spice/spiceMap.js";
 
 describe("spice map", () => {
   it("places sectors the way the game draws them: I at the top, A at the bottom, 1 to 9 left to right", () => {

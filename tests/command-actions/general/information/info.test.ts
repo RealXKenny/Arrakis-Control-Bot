@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { groupedAction } from "../../../../src/command-actions/general/information/info";
+import { groupedAction } from "../../../../src/command-actions/general/information/info.js";
 
 function interaction(reply: ReturnType<typeof vi.fn>) {
   return {

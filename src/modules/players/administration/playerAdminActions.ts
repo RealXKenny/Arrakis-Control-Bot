@@ -1,12 +1,12 @@
-import { validateCatalogGrant } from "./gameCatalogs";
+import { validateCatalogGrant } from "./gameCatalogs.js";
 import { container } from "@sapphire/framework";
 import { ContainerBuilder, MessageFlags, SeparatorSpacingSize, type ChatInputCommandInteraction } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import type { HttpMethod } from "../../../infrastructure/http/dune-console/DuneConsoleClient";
-import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { scopedLogger } from "../../../client/logger.js";
+import type { HttpMethod } from "../../../infrastructure/http/dune-console/DuneConsoleClient.js";
+import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "players", title: "Player administration", subtitle: "Player action", detail: "Dune Console player tools" };
 

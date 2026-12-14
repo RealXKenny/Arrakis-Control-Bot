@@ -1,7 +1,7 @@
 import { PermissionFlagsBits, PermissionsBitField, type PermissionResolvable } from "discord.js";
 
-import type { StoredSelfRole } from "../../../infrastructure/database/roles/SelfRoleRepository";
-import { DEFAULT_CATEGORIES, type SelfRoleEntry } from "./selfAssignableRoles";
+import type { StoredSelfRole } from "../../../infrastructure/database/roles/SelfRoleRepository.js";
+import { DEFAULT_CATEGORIES, type SelfRoleEntry } from "./selfAssignableRoles.js";
 
 
 /** The parts of a live Discord role the catalog needs. */

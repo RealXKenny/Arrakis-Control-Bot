@@ -1,5 +1,5 @@
-import { ControlUnsupportedError, type BotControlAnswer, type BotControlReport, type DashboardControlClient } from "../../infrastructure/http/dashboard/DashboardControlClient";
-import type { SwitchStorage } from "../../infrastructure/database/control/BotControlRepository";
+import { ControlUnsupportedError, type BotControlAnswer, type BotControlReport, type DashboardControlClient } from "../../infrastructure/http/dashboard/DashboardControlClient.js";
+import type { SwitchStorage } from "../../infrastructure/database/control/BotControlRepository.js";
 
 /** Modules staff can pause from the dashboard's Discord bot page. Must match the dashboard's `features/bot/control.ts`. */
 export const BOT_MODULE_IDS = ["chatbot", "ticket-assistant", "leveling", "suggestions", "music-requests", "honeypot"] as const;

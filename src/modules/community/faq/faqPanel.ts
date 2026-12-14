@@ -1,10 +1,10 @@
-import { publishPersistentPanel } from "../../panels/persistentPanel";
+import { publishPersistentPanel } from "../../panels/persistentPanel.js";
 import { ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, SeparatorSpacingSize, type Client } from "discord.js";
-import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { containsText } from "../../../shared/discord/containsText";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { readRebootSchedule } from "../../world/reboots/rebootSchedule";
-import { rebootTime } from "../../server/information/serverSettingsPanel";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { containsText } from "../../../shared/discord/containsText.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { readRebootSchedule } from "../../world/reboots/rebootSchedule.js";
+import { rebootTime } from "../../server/information/serverSettingsPanel.js";
 
 const PANEL_MARKER = "# ❓・CRIMSON SKIES FAQ";
 /** The FAQ grew past one Discord message (4,000 characters, 40 components), so parts 2 and 3 are their own posts. */

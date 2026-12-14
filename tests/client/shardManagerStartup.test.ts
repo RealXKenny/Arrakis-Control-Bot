@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { startShardManager } from "../../src/client/shardManagerStartup";
+import { startShardManager } from "../../src/client/shardManagerStartup.js";
 
 describe("shard manager startup", () => {
   it("stops already spawned shards after a later shard fails", async () => {

@@ -1,9 +1,9 @@
 import { ContainerBuilder, MessageFlags, SeparatorSpacingSize, type Client, type Message, type MessageCreateOptions } from "discord.js";
 
-import { withTranslateButton } from "../../../shared/discord/translateButton";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import type { LiveServerConfig } from "../../../infrastructure/http/dashboard/DashboardServerConfigClient";
-import { LANDSRAAD_SECTION, resolvePlayerConfig, type PlayerConfig } from "./playerConfig";
+import { withTranslateButton } from "../../../shared/discord/translateButton.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import type { LiveServerConfig } from "../../../infrastructure/http/dashboard/DashboardServerConfigClient.js";
+import { LANDSRAAD_SECTION, resolvePlayerConfig, type PlayerConfig } from "./playerConfig.js";
 
 /**
  * Tells players in the server info channel when the client settings (`playerConfig.ts` with the server's live client

@@ -1,7 +1,7 @@
 import { Command } from "@sapphire/framework";
 import { InteractionContextType, SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
-import { launchPokerActivity } from "../../../modules/community/poker/pokerLaunch";
-import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
+import { launchPokerActivity } from "../../../modules/community/poker/pokerLaunch.js";
+import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
 
 export const data = new SlashCommandBuilder()
   .setName("poker")

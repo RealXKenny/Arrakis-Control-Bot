@@ -12,17 +12,17 @@ import {
   type TextChannel,
 } from "discord.js";
 
-import type { TicketDuneAccount, TicketDuneLookupStatus, TicketIntake, TicketRecord } from "../../infrastructure/database/tickets/TicketRepository";
-import { createLogger } from "../../client/logger";
-import { createV2Response, type ResponseBanner } from "../../shared/discord/componentFactory";
-import { createActorContext } from "../../shared/actors/createActorContext";
-import { getConfiguredStaffRoleIds, hasStaffRole } from "../../support/access/staffAccess";
-import { truncateDiscordText } from "../../shared/discord/discordLimits";
-import { escapeDiscordText, publishTicketArchive } from "./ticketArchive";
-import { PANEL_COLORS } from "../../shared/discord/panelStyle";
-import { sendMemberDm } from "../../shared/discord/memberDm";
-import { playerReportButtons } from "./reports/playerReports";
-import { isPlayerReportCategory, ticketFieldLabels } from "./ticketCategories";
+import type { TicketDuneAccount, TicketDuneLookupStatus, TicketIntake, TicketRecord } from "../../infrastructure/database/tickets/TicketRepository.js";
+import { createLogger } from "../../client/logger.js";
+import { createV2Response, type ResponseBanner } from "../../shared/discord/componentFactory.js";
+import { createActorContext } from "../../shared/actors/createActorContext.js";
+import { getConfiguredStaffRoleIds, hasStaffRole } from "../../support/access/staffAccess.js";
+import { truncateDiscordText } from "../../shared/discord/discordLimits.js";
+import { escapeDiscordText, publishTicketArchive } from "./ticketArchive.js";
+import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
+import { sendMemberDm } from "../../shared/discord/memberDm.js";
+import { playerReportButtons } from "./reports/playerReports.js";
+import { isPlayerReportCategory, ticketFieldLabels } from "./ticketCategories.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "tickets", title: "Support ticket", subtitle: "Private help from the staff team", detail: "Private • Tracked • Transcript saved" };
 

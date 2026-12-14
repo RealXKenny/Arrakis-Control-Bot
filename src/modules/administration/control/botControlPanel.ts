@@ -1,4 +1,4 @@
-import { publishPersistentPanel } from "../../panels/persistentPanel";
+import { publishPersistentPanel } from "../../panels/persistentPanel.js";
 import {
   ButtonBuilder,
   ButtonStyle,
@@ -13,10 +13,10 @@ import {
   type MessageCreateOptions,
 } from "discord.js";
 
-import { containsText } from "../../../shared/discord/containsText";
-import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { collectControlPanelStats, formatPanelStats, type ControlPanelStats } from "./botControlStats";
+import { containsText } from "../../../shared/discord/containsText.js";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { collectControlPanelStats, formatPanelStats, type ControlPanelStats } from "./botControlStats.js";
 
 const PANEL_MARKER = "# Bot control center";
 const LEGACY_PANEL_MARKER = "# Arrakis Control Center";

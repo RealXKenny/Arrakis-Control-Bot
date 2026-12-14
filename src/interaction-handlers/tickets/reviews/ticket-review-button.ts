@@ -1,10 +1,10 @@
 import { InteractionHandler, InteractionHandlerTypes, container } from "@sapphire/framework";
 import { LabelBuilder, MessageFlags, ModalBuilder, TextInputBuilder, TextInputStyle, type ButtonInteraction } from "discord.js";
 
-import { parseTicketId } from "../../../modules/tickets/ticketReview";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
-import { DeadlineExceededError, PRE_ACKNOWLEDGEMENT_DEADLINE_MS, withDeadline } from "../../../shared/async/withDeadline";
-import { matchesCustomId } from "../../../support/interactions/componentCustomIds";
+import { parseTicketId } from "../../../modules/tickets/ticketReview.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
+import { DeadlineExceededError, PRE_ACKNOWLEDGEMENT_DEADLINE_MS, withDeadline } from "../../../shared/async/withDeadline.js";
+import { matchesCustomId } from "../../../support/interactions/componentCustomIds.js";
 
 const handler = {
   customId: "ticket-review",

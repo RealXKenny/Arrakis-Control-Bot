@@ -1,9 +1,9 @@
 import { MessageFlags, type Client } from "discord.js";
-import { postText } from "../../../../src/shared/discord/translateButton";
-import { countComponents, countDisplayableText, DISCORD_LIMITS } from "../../../../src/shared/discord/discordLimits";
+import { postText } from "../../../../src/shared/discord/translateButton.js";
+import { countComponents, countDisplayableText, DISCORD_LIMITS } from "../../../../src/shared/discord/discordLimits.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { SpiceField, SpiceReading } from "../../../../src/infrastructure/http/dashboard/DashboardSpiceClient";
-import { buildSpiceAlert, buildSpiceAlertContent, createSpiceAlerter, liveMapUrl, readSpiceAlertConfig, safeSpiceAlertConfig, SPICE_ALERT_TOGGLE_ID, SpiceFieldTracker } from "../../../../src/modules/world/spice/spiceAlerts";
+import type { SpiceField, SpiceReading } from "../../../../src/infrastructure/http/dashboard/DashboardSpiceClient.js";
+import { buildSpiceAlert, buildSpiceAlertContent, createSpiceAlerter, liveMapUrl, readSpiceAlertConfig, safeSpiceAlertConfig, SPICE_ALERT_TOGGLE_ID, SpiceFieldTracker } from "../../../../src/modules/world/spice/spiceAlerts.js";
 
 const roleId = "223456789012345678";
 const channelId = "123456789012345678";

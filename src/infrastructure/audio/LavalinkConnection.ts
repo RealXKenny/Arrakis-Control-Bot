@@ -1,7 +1,7 @@
 import type { Client } from "discord.js";
 import { Connectors, Shoukaku, type Player } from "shoukaku";
-import type { MusicConfig } from "../config/music";
-import { scopedLogger } from "../../client/logger";
+import type { MusicConfig } from "../config/music.js";
+import { scopedLogger } from "../../client/logger.js";
 
 export interface MusicEvents {
   ready: () => void;

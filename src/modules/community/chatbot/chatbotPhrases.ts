@@ -1,5 +1,5 @@
-import type { SmallTalk } from "./chatbotIntents";
-import type { MoodLabel } from "./chatbotMood";
+import type { SmallTalk } from "./chatbotIntents.js";
+import type { MoodLabel } from "./chatbotMood.js";
 
 /**
  * Hand-written phrase banks. `{name}` is the asker's display name and `{server}` the Discord

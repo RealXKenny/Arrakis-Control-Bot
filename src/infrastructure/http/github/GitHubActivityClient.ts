@@ -1,5 +1,5 @@
-import { isRecord } from "../../../shared/validation/isRecord";
-import { readBoundedBody } from "../readBoundedBody";
+import { isRecord } from "../../../shared/validation/isRecord.js";
+import { readBoundedBody } from "../readBoundedBody.js";
 
 /**
  * Read-only GitHub client for the suggestion autopilot. It only issues GET requests to

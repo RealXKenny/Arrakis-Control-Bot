@@ -1,17 +1,17 @@
-import { createPanelStorage } from "../../../helpers/panelStorage";
+import { createPanelStorage } from "../../../helpers/panelStorage.js";
 import { Collection, type Client, type MessageCreateOptions } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
-import type { LiveServerConfig } from "../../../../src/infrastructure/http/dashboard/DashboardServerConfigClient";
-import { currentEntries } from "../../../../src/modules/server/information/clientConfigNotice";
-import { buildConfigScript, resolvePlayerConfig } from "../../../../src/modules/server/information/playerConfig";
-import { buildGlance, glanceLines } from "../../../../src/modules/server/information/serverInfoGlance";
-import { ensureServerInfoPanel } from "../../../../src/modules/server/information/serverInfoPanel";
-import { refreshServerInfo } from "../../../../src/modules/server/information/serverInfoRefresh";
-import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits";
-import { translate } from "../../../../src/shared/i18n/botPhrases";
+import type { LiveServerConfig } from "../../../../src/infrastructure/http/dashboard/DashboardServerConfigClient.js";
+import { currentEntries } from "../../../../src/modules/server/information/clientConfigNotice.js";
+import { buildConfigScript, resolvePlayerConfig } from "../../../../src/modules/server/information/playerConfig.js";
+import { buildGlance, glanceLines } from "../../../../src/modules/server/information/serverInfoGlance.js";
+import { ensureServerInfoPanel } from "../../../../src/modules/server/information/serverInfoPanel.js";
+import { refreshServerInfo } from "../../../../src/modules/server/information/serverInfoRefresh.js";
+import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits.js";
+import { translate } from "../../../../src/shared/i18n/botPhrases.js";
 
-vi.mock("../../../../src/shared/discord/imageFactory", () => ({
+vi.mock("../../../../src/shared/discord/imageFactory.js", () => ({
   createPanelBanner: () => ({ attachment: Buffer.from("banner"), name: "banner.png" }),
 }));
 

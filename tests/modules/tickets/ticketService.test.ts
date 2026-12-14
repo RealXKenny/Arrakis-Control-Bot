@@ -1,12 +1,12 @@
 import type { GuildMember, Message } from "discord.js";
 import { describe, expect, it } from "vitest";
 
-import type { TicketRecord } from "../../../src/infrastructure/database/tickets/TicketRepository";
-import { TICKET_CATEGORIES, buildTicketModal, getTicketCategory } from "../../../src/modules/tickets/ticketCategories";
-import { TicketReviewValidationError, parseTicketId, parseTicketReview } from "../../../src/modules/tickets/ticketReview";
-import { buildTicketArchiveContainer, buildTicketJson } from "../../../src/modules/tickets/ticketArchive";
-import { buildTicketCard, buildTicketChannelName, buildTicketTranscript, formatDuneAccount } from "../../../src/modules/tickets/ticketService";
-import { DISCORD_LIMITS, countDisplayableText } from "../../../src/shared/discord/discordLimits";
+import type { TicketRecord } from "../../../src/infrastructure/database/tickets/TicketRepository.js";
+import { TICKET_CATEGORIES, buildTicketModal, getTicketCategory } from "../../../src/modules/tickets/ticketCategories.js";
+import { TicketReviewValidationError, parseTicketId, parseTicketReview } from "../../../src/modules/tickets/ticketReview.js";
+import { buildTicketArchiveContainer, buildTicketJson } from "../../../src/modules/tickets/ticketArchive.js";
+import { buildTicketCard, buildTicketChannelName, buildTicketTranscript, formatDuneAccount } from "../../../src/modules/tickets/ticketService.js";
+import { DISCORD_LIMITS, countDisplayableText } from "../../../src/shared/discord/discordLimits.js";
 
 describe("ticket channel names", () => {
   it("creates safe, readable Discord channel names", () => {

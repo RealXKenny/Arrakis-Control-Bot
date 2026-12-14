@@ -1,11 +1,11 @@
 import { InteractionHandler, InteractionHandlerTypes, container } from "@sapphire/framework";
 import { MessageFlags, type ButtonInteraction } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import { formatCombatLog, parseReportTicketId, summarizeCombat } from "../../../modules/tickets/reports/playerReports";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { hasStaffRole } from "../../../support/access/staffAccess";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
+import { scopedLogger } from "../../../client/logger.js";
+import { formatCombatLog, parseReportTicketId, summarizeCombat } from "../../../modules/tickets/reports/playerReports.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { hasStaffRole } from "../../../support/access/staffAccess.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
 
 const handler = {
   customIdPrefix: "player-report:combat:",

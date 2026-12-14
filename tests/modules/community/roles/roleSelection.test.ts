@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { describeMemberRoles, planRoleChange, summarizeChange } from "../../../../src/modules/community/roles/roleSelection";
+import { describeMemberRoles, planRoleChange, summarizeChange } from "../../../../src/modules/community/roles/roleSelection.js";
 
 describe("role selection", () => {
   it("changes only the roles of the group that was used", () => {

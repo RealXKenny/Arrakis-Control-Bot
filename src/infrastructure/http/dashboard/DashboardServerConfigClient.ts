@@ -1,4 +1,4 @@
-import { readBoundedBody } from "../readBoundedBody";
+import { readBoundedBody } from "../readBoundedBody.js";
 
 /**
  * Reads the server's live settings from the dashboard (`GET /api/v1/bot/server-config`, Bearer `DASHBOARD_API_TOKEN`):

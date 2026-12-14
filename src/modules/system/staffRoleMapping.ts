@@ -1,4 +1,4 @@
-import { StaffRolesUnsupportedError, type DashboardStaffRoles } from "../../infrastructure/http/dashboard/DashboardStaffRolesClient";
+import { StaffRolesUnsupportedError, type DashboardStaffRoles } from "../../infrastructure/http/dashboard/DashboardStaffRolesClient.js";
 
 type DashboardTier = keyof DashboardStaffRoles;
 

@@ -1,11 +1,11 @@
 import type { Client } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
+import { scopedLogger } from "../../../client/logger.js";
 import { container } from "@sapphire/framework";
-import { isPrimaryShard } from "../../../shared/process/shardIdentity";
-import { ensureBotControlPanel } from "./botControlPanel";
-import { BOT_CONTROL_REFRESH_MINUTES } from "./botControlStats";
-import { persistentPanelLabels } from "./panelRefresh";
+import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
+import { ensureBotControlPanel } from "./botControlPanel.js";
+import { BOT_CONTROL_REFRESH_MINUTES } from "./botControlStats.js";
+import { persistentPanelLabels } from "./panelRefresh.js";
 
 /**
  * Keeps the live stats on the bot control panel current: shard 0 edits only the panel's components every few minutes,

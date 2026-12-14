@@ -1,5 +1,5 @@
 import type { ContainerBuilder } from "discord.js";
-import { TfIdfIndex, normalizeText, tokenize } from "../suggestions/textAnalysis";
+import { TfIdfIndex, normalizeText, tokenize } from "../suggestions/textAnalysis.js";
 
 /**
  * Everything the chatbot can answer from memory: the server FAQ, the command catalog, built-in

@@ -1,6 +1,6 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, type Client } from "discord.js";
-import type { NewReminder, Reminder, ReminderStorage } from "../../../infrastructure/database/reminders/ReminderRepository";
-import { sendMemberDm } from "../../../shared/discord/memberDm";
+import type { NewReminder, Reminder, ReminderStorage } from "../../../infrastructure/database/reminders/ReminderRepository.js";
+import { sendMemberDm } from "../../../shared/discord/memberDm.js";
 
 const POLL_INTERVAL_MS = 30_000;
 const CLAIM_BATCH = 25;

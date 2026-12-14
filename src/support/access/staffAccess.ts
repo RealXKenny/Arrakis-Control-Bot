@@ -1,6 +1,6 @@
 import type { ChatInputCommandInteraction, GuildMember } from "discord.js";
 
-import { PRE_ACKNOWLEDGEMENT_DEADLINE_MS, withDeadline } from "../../shared/async/withDeadline";
+import { PRE_ACKNOWLEDGEMENT_DEADLINE_MS, withDeadline } from "../../shared/async/withDeadline.js";
 
 const STAFF_ROLE_KEYS: string[] = ["TRIAL_STAFF_ROLE_ID", "MODERATOR_ROLE_ID", "SENIOR_MODERATOR_ROLE_ID", "ADMINISTRATOR_ROLE_ID", "HEAD_ADMINISTRATOR_ROLE_ID", "OWNER_ROLE_ID"];
 

@@ -5,7 +5,7 @@ const logger = vi.hoisted(() => ({ debug: vi.fn(), info: vi.fn(), warn: vi.fn(),
 
 vi.mock("@sapphire/framework", () => ({ container: { logger } }));
 
-import { groupedAction } from "../../../../src/command-actions/moderation/messages/purge";
+import { groupedAction } from "../../../../src/command-actions/moderation/messages/purge.js";
 
 type DeferOptions = { flags?: number } | undefined;
 

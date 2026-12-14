@@ -1,4 +1,4 @@
-import { readBoundedBody } from "../readBoundedBody";
+import { readBoundedBody } from "../readBoundedBody.js";
 
 /** One public roadmap entry, as the dashboard publishes it on `/api/v2/roadmap`. */
 export interface RoadmapEntry {

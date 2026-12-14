@@ -1,6 +1,6 @@
 import { Events, Listener } from "@sapphire/framework";
 import type { Message } from "discord.js";
-import { scopedLogger } from "../../client/logger";
+import { scopedLogger } from "../../client/logger.js";
 
 export class HoneypotMessages extends Listener<typeof Events.MessageCreate> {
   public constructor(context: Listener.LoaderContext) { super(context, { event: Events.MessageCreate }); }

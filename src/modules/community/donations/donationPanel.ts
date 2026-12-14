@@ -1,9 +1,9 @@
 import { ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, SectionBuilder, SeparatorSpacingSize, type Client } from "discord.js";
-import { publishPersistentPanel } from "../../panels/persistentPanel";
-import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { containsText } from "../../../shared/discord/containsText";
-import { PANEL_COLORS, panelFooter } from "../../../shared/discord/panelStyle";
-import type { DonationPanelConfig } from "../../../infrastructure/config/donations";
+import { publishPersistentPanel } from "../../panels/persistentPanel.js";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { containsText } from "../../../shared/discord/containsText.js";
+import { PANEL_COLORS, panelFooter } from "../../../shared/discord/panelStyle.js";
+import type { DonationPanelConfig } from "../../../infrastructure/config/donations.js";
 
 const PANEL_MARKER = "## Support the server";
 // Heading of the first version (2.0.30), kept so the panel posted then is edited in place.

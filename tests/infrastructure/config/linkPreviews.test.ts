@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadLinkPreviewConfig } from "../../../src/infrastructure/config/linkPreviews";
+import { loadLinkPreviewConfig } from "../../../src/infrastructure/config/linkPreviews.js";
 
 describe("link preview configuration", () => {
   it("previews thread links for everyone and message links for staff by default", () => {

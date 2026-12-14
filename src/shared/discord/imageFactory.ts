@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { AttachmentBuilder, type GuildMember } from "discord.js";
-import { encodePng, RenderCache } from "./canvasEncoding";
+import { encodePng, RenderCache } from "./canvasEncoding.js";
 import { createCanvas, Image, loadImage, type CanvasRenderingContext2D } from "canvas";
-import { roundedRect, setFittedFont } from "./canvasDrawing";
+import { roundedRect, setFittedFont } from "./canvasDrawing.js";
 
 type PanelArtworkKey = "achievements" | "advent" | "backups" | "blueprint" | "bot-control" | "bot-info" | "faq" | "giveaway" | "goodbye" | "help" | "market" | "moderation" | "music" | "ping" | "player-link" | "players" | "profile" | "release" | "roadmap" | "roles" | "rules" | "server-info" | "server-status" | "staff-application" | "storm" | "support" | "temporary" | "tickets" | "updates" | "verification" | "voice" | "vps" | "welcome";
 

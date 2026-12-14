@@ -1,11 +1,11 @@
 import { Collection, type Client } from "discord.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildStormAlert, buildStormAlertContent, buildStormPanel, createStormAnnouncer, readStormAlertConfig, readStormAlertTimes, safeStormAlertConfig, sendStormAlertIfDue, settlePastStormAlerts, STORM_ALERT_TOGGLE_ID } from "../../../../src/modules/world/storms/stormAnnouncement";
-import { postText } from "../../../../src/shared/discord/translateButton";
-import { countComponents, countDisplayableText, DISCORD_LIMITS } from "../../../../src/shared/discord/discordLimits";
-import { toggleStormAlertRole } from "../../../../src/modules/world/storms/stormAlertToggle";
-import { createPanelStorage } from "../../../helpers/panelStorage";
-import { timelineFromWipe } from "../../../../src/modules/world/storms/stormTimeline";
+import { buildStormAlert, buildStormAlertContent, buildStormPanel, createStormAnnouncer, readStormAlertConfig, readStormAlertTimes, safeStormAlertConfig, sendStormAlertIfDue, settlePastStormAlerts, STORM_ALERT_TOGGLE_ID } from "../../../../src/modules/world/storms/stormAnnouncement.js";
+import { postText } from "../../../../src/shared/discord/translateButton.js";
+import { countComponents, countDisplayableText, DISCORD_LIMITS } from "../../../../src/shared/discord/discordLimits.js";
+import { toggleStormAlertRole } from "../../../../src/modules/world/storms/stormAlertToggle.js";
+import { createPanelStorage } from "../../../helpers/panelStorage.js";
+import { timelineFromWipe } from "../../../../src/modules/world/storms/stormTimeline.js";
 
 const roleId = "223456789012345678";
 const channelId = "123456789012345678";

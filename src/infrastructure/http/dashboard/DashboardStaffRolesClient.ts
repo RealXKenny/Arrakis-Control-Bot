@@ -1,4 +1,4 @@
-import { readBoundedBody } from "../readBoundedBody";
+import { readBoundedBody } from "../readBoundedBody.js";
 
 /** The dashboard's three staff tiers, each with the Discord role IDs that grant it (`GET /api/v1/bot/staff-roles`). */
 export interface DashboardStaffRoles {

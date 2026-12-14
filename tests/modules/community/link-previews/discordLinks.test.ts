@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findGuildLinks, linkUrl } from "../../../../src/modules/community/link-previews/discordLinks";
+import { findGuildLinks, linkUrl } from "../../../../src/modules/community/link-previews/discordLinks.js";
 
 const GUILD = "100000000000000001";
 const OTHER = "100000000000000002";

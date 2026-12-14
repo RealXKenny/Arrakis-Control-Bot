@@ -1,13 +1,13 @@
 import path from "node:path";
 import { Shard, ShardingManager } from "discord.js";
 
-import { loadEnvironment } from "./infrastructure/config/environment";
-import { createLogger } from "./client/logger";
-import { monitorParentProcess } from "./shared/process/parentProcessMonitor";
-import { startShardManager } from "./client/shardManagerStartup";
+import { loadEnvironment } from "./infrastructure/config/environment.js";
+import { createLogger } from "./client/logger.js";
+import { monitorParentProcess } from "./shared/process/parentProcessMonitor.js";
+import { startShardManager } from "./client/shardManagerStartup.js";
 
 const REQUIRED_ENVIRONMENT = ["TOKEN", "CONSOLE_URL", "CONSOLE_API_KEY"];
-const SHARD_ENTRYPOINT = path.join(__dirname, "client", `shard${path.extname(__filename)}`);
+const SHARD_ENTRYPOINT = path.join(import.meta.dirname, "client", `shard${path.extname(import.meta.filename)}`);
 const SHUTDOWN_TIMEOUT_MS = 12_000;
 
 const environment = loadEnvironment(REQUIRED_ENVIRONMENT);

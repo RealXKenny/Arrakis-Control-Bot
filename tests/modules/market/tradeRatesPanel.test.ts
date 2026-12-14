@@ -1,12 +1,12 @@
 import { Collection, type Client, type MessageCreateOptions } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
-import { loadTradeRatesPanelConfig } from "../../../src/infrastructure/config/communityPanels";
-import { buildTradeRatesPanel, loadTradeRatesView, parseMarketCounts, refreshTradeRatesPanel, tradeRatesRenderKey } from "../../../src/modules/market/tradeRatesPanel";
-import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../src/shared/discord/discordLimits";
-import { createPanelStorage } from "../../helpers/panelStorage";
+import { loadTradeRatesPanelConfig } from "../../../src/infrastructure/config/communityPanels.js";
+import { buildTradeRatesPanel, loadTradeRatesView, parseMarketCounts, refreshTradeRatesPanel, tradeRatesRenderKey } from "../../../src/modules/market/tradeRatesPanel.js";
+import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../src/shared/discord/discordLimits.js";
+import { createPanelStorage } from "../../helpers/panelStorage.js";
 
-vi.mock("../../../src/shared/discord/imageFactory", () => ({
+vi.mock("../../../src/shared/discord/imageFactory.js", () => ({
   createPanelBanner: () => ({ attachment: Buffer.from("banner"), name: "banner.png" }),
 }));
 

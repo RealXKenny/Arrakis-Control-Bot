@@ -4,7 +4,7 @@ import {
   type DashboardModerationClient,
   type ModerationAction,
   type ModerationEvent,
-} from "../../../infrastructure/http/dashboard/DashboardModerationClient";
+} from "../../../infrastructure/http/dashboard/DashboardModerationClient.js";
 
 const FLUSH_MS = 10_000;
 const BATCH = 50;

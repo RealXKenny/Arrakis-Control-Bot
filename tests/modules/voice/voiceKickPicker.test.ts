@@ -1,6 +1,6 @@
 import { Collection, type GuildMember, type VoiceChannel } from "discord.js";
 import { expect, it } from "vitest";
-import { voiceKickPicker } from "../../../src/modules/voice/voiceKickPicker";
+import { voiceKickPicker } from "../../../src/modules/voice/voiceKickPicker.js";
 
 function channel(ids: string[]) {
   return {

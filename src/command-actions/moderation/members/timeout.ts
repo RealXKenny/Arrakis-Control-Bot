@@ -1,8 +1,8 @@
 import { ChatInputCommandInteraction, ContainerBuilder, MessageFlags, SeparatorSpacingSize, SlashCommandBuilder } from "discord.js";
 
-import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory";
-import { canModerateMember } from "../../../support/access/staffAccess";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
+import { canModerateMember } from "../../../support/access/staffAccess.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "moderation", title: "Moderation", subtitle: "Member timeout", detail: "Staff action" };
 

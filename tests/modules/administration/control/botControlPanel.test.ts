@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { buildBotControlPanel } from "../../../../src/modules/administration/control/botControlPanel";
-import { botStatus, canControlBot, handleBotControl, handleBotControlPanelMenu } from "../../../../src/modules/administration/control/botControlActions";
-import { formatCommunityStats, formatPanelStats, serverStatsFrom, type ControlPanelStats } from "../../../../src/modules/administration/control/botControlStats";
-import { persistentPanelLabels, persistentPanelTasks, refreshPersistentPanel } from "../../../../src/modules/administration/control/panelRefresh";
-import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits";
+import { buildBotControlPanel } from "../../../../src/modules/administration/control/botControlPanel.js";
+import { botStatus, canControlBot, handleBotControl, handleBotControlPanelMenu } from "../../../../src/modules/administration/control/botControlActions.js";
+import { formatCommunityStats, formatPanelStats, serverStatsFrom, type ControlPanelStats } from "../../../../src/modules/administration/control/botControlStats.js";
+import { persistentPanelLabels, persistentPanelTasks, refreshPersistentPanel } from "../../../../src/modules/administration/control/panelRefresh.js";
+import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits.js";
 
 const STATUS_STDOUT = "=== Dune status ===\nOverall:   READY\nRegion:    Europe\nPopulation: 12 / 60\n";
 const SERVICES_STDOUT = "NAMES              STATUS\ndune-game          Up 3 hours\ndune-db            Exited (1) 2 minutes ago\n";

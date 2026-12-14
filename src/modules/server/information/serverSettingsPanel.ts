@@ -1,16 +1,16 @@
 import { createHash } from "node:crypto";
 import { ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, SeparatorSpacingSize, type Client, type MessageCreateOptions } from "discord.js";
 
-import type { ServerSettingsPanelConfig } from "../../../infrastructure/config/communityPanels";
-import type { LiveServerConfig, LiveServerSetting } from "../../../infrastructure/http/dashboard/DashboardServerConfigClient";
-import { containsText } from "../../../shared/discord/containsText";
-import { DISCORD_LIMITS, countDisplayableText } from "../../../shared/discord/discordLimits";
-import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { publishPersistentPanel } from "../../panels/persistentPanel";
-import { readRebootSchedule, type RebootSchedule } from "../../world/reboots/rebootSchedule";
-import { resolvePlayerConfig } from "./playerConfig";
-import { PVP, PVP_FALLBACK, displayValue, glanceLines, liveSetting } from "./serverInfoGlance";
+import type { ServerSettingsPanelConfig } from "../../../infrastructure/config/communityPanels.js";
+import type { LiveServerConfig, LiveServerSetting } from "../../../infrastructure/http/dashboard/DashboardServerConfigClient.js";
+import { containsText } from "../../../shared/discord/containsText.js";
+import { DISCORD_LIMITS, countDisplayableText } from "../../../shared/discord/discordLimits.js";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { publishPersistentPanel } from "../../panels/persistentPanel.js";
+import { readRebootSchedule, type RebootSchedule } from "../../world/reboots/rebootSchedule.js";
+import { resolvePlayerConfig } from "./playerConfig.js";
+import { PVP, PVP_FALLBACK, displayValue, glanceLines, liveSetting } from "./serverInfoGlance.js";
 
 /**
  * The server settings channel's panel: how to connect, the PvP rules, the server's rates and what it says about mods.

@@ -1,12 +1,12 @@
 import { MessageFlags, type Client, type ForumChannel, type MediaChannel, type Message, type ThreadChannel } from "discord.js";
 
-import type { GuideForum, GuidesConfig, GuideTopic } from "../../../infrastructure/config/guides";
-import type { GuidePostStorage } from "../../../infrastructure/database/guides/GuidePostRepository";
-import { isPrimaryShard } from "../../../shared/process/shardIdentity";
-import { fillGuideLinks, guideHash, guideMessages, loadGuides, normalizeSource, writtenGuideSources, type Guide, type MessageOptions } from "./guideLibrary";
-import type { GuideScout } from "./GuideScout";
-import { isLeftOut } from "./guideSources";
-import { isOutlineStub, webGuideSlug } from "./guideWriter";
+import type { GuideForum, GuidesConfig, GuideTopic } from "../../../infrastructure/config/guides.js";
+import type { GuidePostStorage } from "../../../infrastructure/database/guides/GuidePostRepository.js";
+import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
+import { fillGuideLinks, guideHash, guideMessages, loadGuides, normalizeSource, writtenGuideSources, type Guide, type MessageOptions } from "./guideLibrary.js";
+import type { GuideScout } from "./GuideScout.js";
+import { isLeftOut } from "./guideSources.js";
+import { isOutlineStub, webGuideSlug } from "./guideWriter.js";
 
 interface GuideLog {
   info(message: string): void;

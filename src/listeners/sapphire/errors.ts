@@ -11,8 +11,8 @@ import {
 } from "@sapphire/framework";
 import type { MessageContextMenuCommandInteraction, UserContextMenuCommandInteraction } from "discord.js";
 
-import { describeInteraction, formatError, isUnknownInteractionError, respondWithInteractionError } from "../../support/interactions/interactionResponses";
-import { scopedLogger } from "../../client/logger";
+import { describeInteraction, formatError, isUnknownInteractionError, respondWithInteractionError } from "../../support/interactions/interactionResponses.js";
+import { scopedLogger } from "../../client/logger.js";
 
 async function handleInteractionError(error: unknown, interaction: ChatInputCommandErrorPayload["interaction"] | MessageContextMenuCommandInteraction | UserContextMenuCommandInteraction | AutocompleteInteractionPayload["interaction"] | InteractionHandlerErrorPayload["interaction"]): Promise<void> {
   const logger = scopedLogger(container.logger, "INTERACTIONS");

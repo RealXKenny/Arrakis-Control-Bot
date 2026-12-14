@@ -1,6 +1,6 @@
 import { ChannelType, type Client, type Interaction } from "discord.js";
 import { expect, it, vi } from "vitest";
-import { DiscordAuditLogger } from "../../../src/modules/audit/DiscordAuditLogger";
+import { DiscordAuditLogger } from "../../../src/modules/audit/DiscordAuditLogger.js";
 
 it("renders detailed music interaction context and playback state", async () => {
   const send = vi.fn().mockResolvedValue(undefined);

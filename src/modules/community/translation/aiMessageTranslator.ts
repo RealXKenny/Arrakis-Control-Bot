@@ -1,5 +1,5 @@
-import { LANGUAGE_NAMES, type TranslationModel } from "../../changelog/aiReleaseTranslator";
-import type { BotLanguage } from "../../../shared/i18n/languages";
+import { LANGUAGE_NAMES, type TranslationModel } from "../../changelog/aiReleaseTranslator.js";
+import type { BotLanguage } from "../../../shared/i18n/languages.js";
 
 /** Longest message text sent to the model; Discord messages are at most 4,000 characters (Nitro). */
 const MAX_INPUT = 4_000;

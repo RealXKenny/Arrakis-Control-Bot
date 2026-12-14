@@ -1,17 +1,17 @@
-import { createPanelStorage } from "../../helpers/panelStorage";
+import { createPanelStorage } from "../../helpers/panelStorage.js";
 import { Collection, ChannelType, type Client, type Guild, type Message, type MessageCreateOptions, type VoiceState } from "discord.js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { LoadType, type Track } from "shoukaku";
-import type { MusicConfig } from "../../../src/infrastructure/config/music";
-import type { MusicEvents } from "../../../src/infrastructure/audio/LavalinkConnection";
-import { MusicService } from "../../../src/modules/music/MusicService";
-import type { MusicState } from "../../../src/infrastructure/database/music/MusicRepository";
+import type { MusicConfig } from "../../../src/infrastructure/config/music.js";
+import type { MusicEvents } from "../../../src/infrastructure/audio/LavalinkConnection.js";
+import { MusicService } from "../../../src/modules/music/MusicService.js";
+import type { MusicState } from "../../../src/infrastructure/database/music/MusicRepository.js";
 
 const mocked = vi.hoisted(() => ({ events: undefined as MusicEvents | undefined, connected: false, available: true, me: { voice: { channelId: null as string | null } },
   resolve: vi.fn(), join: vi.fn(), leave: vi.fn(), close: vi.fn(), freezePosition: vi.fn(),
   player: { track: null as string | null, position: 0, playTrack: vi.fn(), stopTrack: vi.fn(), setPaused: vi.fn(), setGlobalVolume: vi.fn() },
 }));
-vi.mock("../../../src/infrastructure/audio/LavalinkConnection", () => ({ LavalinkConnection: class {
+vi.mock("../../../src/infrastructure/audio/LavalinkConnection.js", () => ({ LavalinkConnection: class {
   constructor(_client: unknown, _config: unknown, events: MusicEvents) { mocked.events = events; }
   available() { return mocked.available; }
   player() { return mocked.connected ? mocked.player : undefined; }

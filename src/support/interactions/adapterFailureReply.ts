@@ -1,9 +1,9 @@
 import { container } from "@sapphire/framework";
 import type { ButtonInteraction, ModalSubmitInteraction } from "discord.js";
 
-import { scopedLogger } from "../../client/logger";
-import { DiscordAdapterError } from "../../infrastructure/http/discord-adapter/DiscordAdapterClient";
-import { formatError } from "./interactionResponses";
+import { scopedLogger } from "../../client/logger.js";
+import { DiscordAdapterError } from "../../infrastructure/http/discord-adapter/DiscordAdapterClient.js";
+import { formatError } from "./interactionResponses.js";
 
 const ADAPTER_UNAVAILABLE_MESSAGE = "Character linking is unavailable right now. Please let staff know, then try again later.";
 const ADAPTER_BUSY_MESSAGE = "The game console is not answering right now. Please try again in a few minutes.";

@@ -1,5 +1,5 @@
-import type { GitHubCommit, GitHubIssue, GitHubRelease } from "../../../infrastructure/http/github/GitHubActivityClient";
-import type { SuggestionStatus } from "./suggestionTags";
+import type { GitHubCommit, GitHubIssue, GitHubRelease } from "../../../infrastructure/http/github/GitHubActivityClient.js";
+import type { SuggestionStatus } from "./suggestionTags.js";
 
 /**
  * Turns what happens on GitHub into status evidence for suggestions. An open issue means the

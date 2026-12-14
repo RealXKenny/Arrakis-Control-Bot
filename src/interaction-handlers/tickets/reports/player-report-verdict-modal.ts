@@ -1,10 +1,10 @@
 import { InteractionHandler, InteractionHandlerTypes, container } from "@sapphire/framework";
 import { MessageFlags, type ModalSubmitInteraction } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import { formatVerdictLog, formatVerdictNotice, getOutcome, parseReportTicketId } from "../../../modules/tickets/reports/playerReports";
-import { hasStaffRole } from "../../../support/access/staffAccess";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
+import { scopedLogger } from "../../../client/logger.js";
+import { formatVerdictLog, formatVerdictNotice, getOutcome, parseReportTicketId } from "../../../modules/tickets/reports/playerReports.js";
+import { hasStaffRole } from "../../../support/access/staffAccess.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
 
 const handler = {
   customIdPrefix: "player-report-verdict-modal:",

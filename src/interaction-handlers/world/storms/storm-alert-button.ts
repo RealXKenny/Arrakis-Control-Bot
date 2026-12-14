@@ -1,8 +1,8 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import type { ButtonInteraction } from "discord.js";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
-import { handleStormAlertToggle } from "../../../modules/world/storms/stormAlertToggle";
-import { STORM_ALERT_TOGGLE_ID } from "../../../modules/world/storms/stormAnnouncement";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
+import { handleStormAlertToggle } from "../../../modules/world/storms/stormAlertToggle.js";
+import { STORM_ALERT_TOGGLE_ID } from "../../../modules/world/storms/stormAnnouncement.js";
 
 export class StormAlertButton extends RateLimitedInteractionHandler<ButtonInteraction> {
   public constructor(context: InteractionHandler.LoaderContext, options: InteractionHandler.Options) {

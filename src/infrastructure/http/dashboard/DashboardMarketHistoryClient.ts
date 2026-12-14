@@ -1,4 +1,4 @@
-import { readBoundedBody } from "../readBoundedBody";
+import { readBoundedBody } from "../readBoundedBody.js";
 
 /**
  * Reads an item's observed market price history from the dashboard (`GET /api/v1/bot/market-history`, Bearer

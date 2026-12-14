@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { isQuestion, learnableAnswer, learnableQuestion } from "../../../../src/modules/community/chatbot/chatbotLearning";
-import { BASELINE, adjustRapport, feel, initialMood, moodLabel, settle } from "../../../../src/modules/community/chatbot/chatbotMood";
+import { isQuestion, learnableAnswer, learnableQuestion } from "../../../../src/modules/community/chatbot/chatbotLearning.js";
+import { BASELINE, adjustRapport, feel, initialMood, moodLabel, settle } from "../../../../src/modules/community/chatbot/chatbotMood.js";
 
 describe("chatbot learning rules", () => {
   it("spots real questions", () => {

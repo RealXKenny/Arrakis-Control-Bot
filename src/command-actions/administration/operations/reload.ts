@@ -1,8 +1,8 @@
 import { container } from "@sapphire/framework";
 import { ChatInputCommandInteraction, ContainerBuilder, SlashCommandBuilder } from "discord.js";
 
-import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory";
-import { pickPanelAccent } from "../../../shared/discord/panelStyle";
+import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
+import { pickPanelAccent } from "../../../shared/discord/panelStyle.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "bot-control", title: "Bot maintenance", subtitle: "Reload", detail: "Commands and listeners" };
 

@@ -1,11 +1,11 @@
 import { ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, SeparatorSpacingSize, type Client } from "discord.js";
 
-import { createLogger } from "../../../client/logger";
-import { containsText } from "../../../shared/discord/containsText";
-import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { publishPersistentPanel } from "../../panels/persistentPanel";
-import { BASE_IMPORT_BUTTON_ID } from "./baseImport";
+import { createLogger } from "../../../client/logger.js";
+import { containsText } from "../../../shared/discord/containsText.js";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { publishPersistentPanel } from "../../panels/persistentPanel.js";
+import { BASE_IMPORT_BUTTON_ID } from "./baseImport.js";
 
 const logger = createLogger("BASE IMPORT PANEL");
 

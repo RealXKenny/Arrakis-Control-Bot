@@ -1,9 +1,9 @@
 import { PermissionFlagsBits, type Client, type Guild } from "discord.js";
 
-import type { SelfRoleStorage } from "../../../infrastructure/database/roles/SelfRoleRepository";
-import { getConfiguredStaffRoleIds } from "../../../support/access/staffAccess";
-import { mergeSelfRoles, resolveCatalog, type CatalogContext, type ResolvedCatalog } from "./roleCatalog";
-import { getDefaultRoleEntries, type SelfRoleEntry } from "./selfAssignableRoles";
+import type { SelfRoleStorage } from "../../../infrastructure/database/roles/SelfRoleRepository.js";
+import { getConfiguredStaffRoleIds } from "../../../support/access/staffAccess.js";
+import { mergeSelfRoles, resolveCatalog, type CatalogContext, type ResolvedCatalog } from "./roleCatalog.js";
+import { getDefaultRoleEntries, type SelfRoleEntry } from "./selfAssignableRoles.js";
 
 interface SelfRoleLogger {
   warn(message: string, error?: unknown): void;

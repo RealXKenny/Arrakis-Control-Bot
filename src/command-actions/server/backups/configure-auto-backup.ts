@@ -1,5 +1,5 @@
 import { SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
-import { BACKUP_ACTIONS, executeBackupAction } from "../../../modules/server/backups/backupActions";
+import { BACKUP_ACTIONS, executeBackupAction } from "../../../modules/server/backups/backupActions.js";
 
 const data = new SlashCommandBuilder().setName("configure-auto-backup").setDescription(BACKUP_ACTIONS["configure-auto-backup"].description)
   .addBooleanOption((option) => option.setName("enabled").setDescription("Enable automatic backups.").setRequired(true))

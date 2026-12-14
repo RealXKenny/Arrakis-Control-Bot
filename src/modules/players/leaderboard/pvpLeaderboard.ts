@@ -1,6 +1,6 @@
-import type { DuneApi } from "../../../infrastructure/http/dune-console/DuneApi";
-import { isRecord } from "../../../shared/validation/isRecord";
-import { formatEntryName } from "./solariLeaderboard";
+import type { DuneApi } from "../../../infrastructure/http/dune-console/DuneApi.js";
+import { isRecord } from "../../../shared/validation/isRecord.js";
+import { formatEntryName } from "./solariLeaderboard.js";
 
 /**
  * PvP ranking for `/leaderboard pvp` and the live PvP post, from the Console's recorded combat history

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { fetchPlaytimeSnapshot, formatHours, formatPlaytimePage, rankPlaytime } from "../../../../src/modules/players/leaderboard/playtimeLeaderboard";
+import { fetchPlaytimeSnapshot, formatHours, formatPlaytimePage, rankPlaytime } from "../../../../src/modules/players/leaderboard/playtimeLeaderboard.js";
 
 describe("playtime leaderboard", () => {
   it("ranks characters by total playtime and counts unreadable rows", () => {

@@ -1,6 +1,6 @@
 import { ChannelType, PermissionFlagsBits, type AnyThreadChannel, type Guild } from "discord.js";
 
-import type { BotThreadRecords } from "../../../infrastructure/database/threads/BotThreadRecordRepository";
+import type { BotThreadRecords } from "../../../infrastructure/database/threads/BotThreadRecordRepository.js";
 
 /** The bits of a thread the duplicate plan looks at. */
 interface ThreadSummary {

@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { WeeklyBoard } from "../../../../src/infrastructure/http/dashboard/DashboardWeeklyClient";
-import { buildWeeklyRecap, postWeeklyRecaps, readWeeklyRecapConfig, recapMarker } from "../../../../src/modules/players/leaderboard/weeklyRecap";
-import { parseHallOfFame } from "../../../../src/infrastructure/http/dashboard/DashboardHallOfFameClient";
-import { formatHallOfFame } from "../../../../src/modules/players/leaderboard/hallOfFame";
+import type { WeeklyBoard } from "../../../../src/infrastructure/http/dashboard/DashboardWeeklyClient.js";
+import { buildWeeklyRecap, postWeeklyRecaps, readWeeklyRecapConfig, recapMarker } from "../../../../src/modules/players/leaderboard/weeklyRecap.js";
+import { parseHallOfFame } from "../../../../src/infrastructure/http/dashboard/DashboardHallOfFameClient.js";
+import { formatHallOfFame } from "../../../../src/modules/players/leaderboard/hallOfFame.js";
 
 const board = (winners: WeeklyBoard["last"]): WeeklyBoard => ({ weekId: "2026-11-30", endsAt: 1, standings: [], prizes: [], last: winners });
 const solaris = board({ weekId: "2026-11-23", winners: [{ rank: 1, name: "Vox", gain: "447216", prize: "500000", payment: "paid" }, { rank: 2, name: "Chani", gain: "1000", prize: "0", payment: null }] });
@@ -69,7 +69,7 @@ describe("hall of fame", () => {
   });
 });
 
-import { locatePlayer } from "../../../../src/modules/players/leaderboard/solariLeaderboardBrowser";
+import { locatePlayer } from "../../../../src/modules/players/leaderboard/solariLeaderboardBrowser.js";
 
 describe("leaderboard player search", () => {
   const session = (find: string) => ({ id: "s", kind: "pvp" as const, ownerId: "o", requestedBy: "r", page: 1, totalPages: 1, touchedAt: 0, find });

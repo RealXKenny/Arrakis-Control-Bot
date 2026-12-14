@@ -1,6 +1,6 @@
 import { Events, Listener } from "@sapphire/framework";
 import type { Message, PartialMessage } from "discord.js";
-import { scopedLogger } from "../../client/logger";
+import { scopedLogger } from "../../client/logger.js";
 
 class MessageArchiveUpdate extends Listener<typeof Events.MessageUpdate> {
   public constructor(context: Listener.LoaderContext) { super(context, { event: Events.MessageUpdate }); }

@@ -1,22 +1,22 @@
 import type { Client, Guild } from "discord.js";
 
-import { ensureBotControlPanel } from "./botControlPanel";
-import { ensureHoneypotPanel } from "../../moderation/honeypot/honeypotPanel";
-import { ensureFaqPanel } from "../../community/faq/faqPanel";
-import { ensureDonationPanel } from "../../community/donations/donationPanel";
-import { ensureRolePanel } from "../../community/roles/rolePanel";
-import { ensureRulesPanel } from "../../community/rules/rulesPanel";
-import { ensureBlueprintUploadPanel } from "../../players/blueprints/blueprintUploadPanel";
-import { ensureBaseImportPanel } from "../../players/bases/baseImportPanel";
-import { ensurePlayerLinkPanel } from "../../players/linking/playerLinkPanel";
-import { refreshServerInfo, refreshServerSettings } from "../../server/information/serverInfoRefresh";
-import { refreshTradeRatesPanel } from "../../market/tradeRatesPanel";
-import { ensureTicketPanel } from "../../tickets/ticketPanel";
-import { ensureStaffApplicationPanel } from "../../community/applications/staffApplicationPanel";
-import { refreshReleaseAnnouncements } from "../../changelog/changelogAnnouncements";
-import { readStormChannelId, refreshStormAnnouncement } from "../../world/storms/stormAnnouncement";
-import { readLeaderboardPanelConfig, refreshLeaderboardPanels } from "../../players/leaderboard/leaderboardPanel";
-import { hasPlayerListPanel, refreshPlayerListPanel } from "../../players/activity/playerListPanel";
+import { ensureBotControlPanel } from "./botControlPanel.js";
+import { ensureHoneypotPanel } from "../../moderation/honeypot/honeypotPanel.js";
+import { ensureFaqPanel } from "../../community/faq/faqPanel.js";
+import { ensureDonationPanel } from "../../community/donations/donationPanel.js";
+import { ensureRolePanel } from "../../community/roles/rolePanel.js";
+import { ensureRulesPanel } from "../../community/rules/rulesPanel.js";
+import { ensureBlueprintUploadPanel } from "../../players/blueprints/blueprintUploadPanel.js";
+import { ensureBaseImportPanel } from "../../players/bases/baseImportPanel.js";
+import { ensurePlayerLinkPanel } from "../../players/linking/playerLinkPanel.js";
+import { refreshServerInfo, refreshServerSettings } from "../../server/information/serverInfoRefresh.js";
+import { refreshTradeRatesPanel } from "../../market/tradeRatesPanel.js";
+import { ensureTicketPanel } from "../../tickets/ticketPanel.js";
+import { ensureStaffApplicationPanel } from "../../community/applications/staffApplicationPanel.js";
+import { refreshReleaseAnnouncements } from "../../changelog/changelogAnnouncements.js";
+import { readStormChannelId, refreshStormAnnouncement } from "../../world/storms/stormAnnouncement.js";
+import { readLeaderboardPanelConfig, refreshLeaderboardPanels } from "../../players/leaderboard/leaderboardPanel.js";
+import { hasPlayerListPanel, refreshPlayerListPanel } from "../../players/activity/playerListPanel.js";
 
 interface PersistentPanelTask {
   label: string;

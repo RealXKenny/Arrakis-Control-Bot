@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ConsoleOutageLog, retryAfterMs, retryDelayMs, routeLabel } from "../../../src/infrastructure/http/dune-console/consoleOutageLog";
-import { DuneConsoleClient } from "../../../src/infrastructure/http/dune-console/DuneConsoleClient";
+import { ConsoleOutageLog, retryAfterMs, retryDelayMs, routeLabel } from "../../../src/infrastructure/http/dune-console/consoleOutageLog.js";
+import { DuneConsoleClient } from "../../../src/infrastructure/http/dune-console/DuneConsoleClient.js";
 
 const failure = { method: "GET", route: "/api/server/status?raw=0", kind: "timeout" as const, durationMs: 5_001 };
 

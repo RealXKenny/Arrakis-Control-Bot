@@ -1,6 +1,6 @@
 import { SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
 
-import { SERVER_ACTIONS, executeServerAction } from "../../../modules/server/operations/serverActions";
+import { SERVER_ACTIONS, executeServerAction } from "../../../modules/server/operations/serverActions.js";
 
 const data = new SlashCommandBuilder()
   .setName("restart-server")

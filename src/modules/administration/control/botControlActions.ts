@@ -9,15 +9,15 @@ import {
   type StringSelectMenuInteraction,
 } from "discord.js";
 
-import { reloadPieces } from "../../../command-actions/administration/operations/reload";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { findDuplicateThreads, formatDuplicateReport, formatRemoval, removeDuplicateThreads } from "../threads/duplicateThreads";
-import { BACKUP_ACTIONS, formatBackupResponse } from "../../server/backups/backupActions";
-import { getResponseMessage, SERVER_ACTIONS, type ServerActionName } from "../../server/operations/serverActions";
-import { formatServices } from "../../server/status/serverStatusFormatter";
-import { buildBotControlPanel } from "./botControlPanel";
-import { collectControlPanelStats, formatDiagnostics, formatUptime, readBackupSummary, readCommunityStats, readHealthCheck, readServerSummary } from "./botControlStats";
-import { persistentPanelLabels, refreshPersistentPanel, refreshPersistentPanels, type PanelRefreshResult } from "./panelRefresh";
+import { reloadPieces } from "../../../command-actions/administration/operations/reload.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { findDuplicateThreads, formatDuplicateReport, formatRemoval, removeDuplicateThreads } from "../threads/duplicateThreads.js";
+import { BACKUP_ACTIONS, formatBackupResponse } from "../../server/backups/backupActions.js";
+import { getResponseMessage, SERVER_ACTIONS, type ServerActionName } from "../../server/operations/serverActions.js";
+import { formatServices } from "../../server/status/serverStatusFormatter.js";
+import { buildBotControlPanel } from "./botControlPanel.js";
+import { collectControlPanelStats, formatDiagnostics, formatUptime, readBackupSummary, readCommunityStats, readHealthCheck, readServerSummary } from "./botControlStats.js";
+import { persistentPanelLabels, refreshPersistentPanel, refreshPersistentPanels, type PanelRefreshResult } from "./panelRefresh.js";
 
 function canControlBot(interaction: ButtonInteraction | StringSelectMenuInteraction): boolean {
   if (!interaction.guild || interaction.user.id === interaction.guild.ownerId) return Boolean(interaction.guild);

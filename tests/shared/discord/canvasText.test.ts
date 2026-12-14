@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canvasDisplayName } from "../../../src/shared/discord/canvasText";
+import { canvasDisplayName } from "../../../src/shared/discord/canvasText.js";
 
 describe("canvas display names", () => {
   it("converts mathematical script usernames to glyphs available in the canvas font", () => {

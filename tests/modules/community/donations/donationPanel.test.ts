@@ -1,7 +1,7 @@
 import { ComponentType } from "discord.js";
 import { describe, expect, it } from "vitest";
-import { buildDonationPanel } from "../../../../src/modules/community/donations/donationPanel";
-import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits";
+import { buildDonationPanel } from "../../../../src/modules/community/donations/donationPanel.js";
+import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits.js";
 
 describe("donation panel", () => {
   it("shows the support text and a link button to the donation page within Discord limits", () => {

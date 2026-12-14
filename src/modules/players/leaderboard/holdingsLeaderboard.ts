@@ -1,6 +1,6 @@
-import type { DuneApi } from "../../../infrastructure/http/dune-console/DuneApi";
-import { isRecord } from "../../../shared/validation/isRecord";
-import { formatEntryName, formatSolari, listPlayers, parseBalance } from "./solariLeaderboard";
+import type { DuneApi } from "../../../infrastructure/http/dune-console/DuneApi.js";
+import { isRecord } from "../../../shared/validation/isRecord.js";
+import { formatEntryName, formatSolari, listPlayers, parseBalance } from "./solariLeaderboard.js";
 
 /**
  * Processed Ice and base builder rankings for `/leaderboard ice`, `/leaderboard builders` and their live posts. The

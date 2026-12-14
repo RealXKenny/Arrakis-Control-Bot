@@ -1,9 +1,9 @@
 import { randomInt } from "node:crypto";
 import { ButtonBuilder, ButtonStyle, ContainerBuilder, MessageFlags, SeparatorSpacingSize, escapeMarkdown, type Client, type MessageCreateOptions, type MessageEditOptions } from "discord.js";
 
-import type { Giveaway, GiveawayStorage, NewGiveaway } from "../../../infrastructure/database/giveaways/GiveawayRepository";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { withTranslateButton } from "../../../shared/discord/translateButton";
+import type { Giveaway, GiveawayStorage, NewGiveaway } from "../../../infrastructure/database/giveaways/GiveawayRepository.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { withTranslateButton } from "../../../shared/discord/translateButton.js";
 
 const POLL_INTERVAL_MS = 30_000;
 const CLAIM_BATCH = 10;

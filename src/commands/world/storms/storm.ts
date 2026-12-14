@@ -1,10 +1,10 @@
 import { Command, container } from "@sapphire/framework";
 import { ContainerBuilder, MessageFlags, SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
-import { scopedLogger } from "../../../client/logger";
-import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory";
-import { buildStormPanel, loadStormTimeline, safeStormAlertConfig } from "../../../modules/world/storms/stormAnnouncement";
-import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { scopedLogger } from "../../../client/logger.js";
+import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
+import { buildStormPanel, loadStormTimeline, safeStormAlertConfig } from "../../../modules/world/storms/stormAnnouncement.js";
+import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "storm", title: "Coriolis storm", subtitle: "Deep Desert forecast", detail: "Arrakis Control" };
 

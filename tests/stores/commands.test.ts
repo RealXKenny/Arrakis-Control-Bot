@@ -1,10 +1,10 @@
 import type { ChatInputCommandInteraction, GuildMember } from "discord.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { execute as executeKick } from "../../src/command-actions/moderation/members/kick";
-import { reloadPieces } from "../../src/command-actions/administration/operations/reload";
-import { canModerateMember } from "../../src/support/access/staffAccess";
-import { getStoreSnapshot } from "../helpers/storeSnapshot";
+import { execute as executeKick } from "../../src/command-actions/moderation/members/kick.js";
+import { reloadPieces } from "../../src/command-actions/administration/operations/reload.js";
+import { canModerateMember } from "../../src/support/access/staffAccess.js";
+import { getStoreSnapshot } from "../helpers/storeSnapshot.js";
 
 afterEach(() => {
   delete process.env.MODERATOR_ROLE_ID;

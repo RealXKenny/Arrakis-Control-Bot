@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { SwitchStorage } from "../../../src/infrastructure/database/control/BotControlRepository";
-import { ControlUnsupportedError, type BotControlAnswer } from "../../../src/infrastructure/http/dashboard/DashboardControlClient";
-import { BotModuleSwitches } from "../../../src/modules/system/BotModuleSwitches";
+import type { SwitchStorage } from "../../../src/infrastructure/database/control/BotControlRepository.js";
+import { ControlUnsupportedError, type BotControlAnswer } from "../../../src/infrastructure/http/dashboard/DashboardControlClient.js";
+import { BotModuleSwitches } from "../../../src/modules/system/BotModuleSwitches.js";
 
 const answer = (revision: number, paused: string[]): BotControlAnswer => ({ revision, updatedAt: null, paused });
 

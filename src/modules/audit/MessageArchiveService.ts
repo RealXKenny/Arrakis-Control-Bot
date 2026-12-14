@@ -1,7 +1,7 @@
 import { escapeMarkdown, type Message, type PartialMessage, type Snowflake } from "discord.js";
-import { MessageArchiveRepository, type ArchivedMessage, type ArchivedMessageMetadata, type MessageArchiveInput } from "../../infrastructure/database/messages/MessageArchiveRepository";
-import { truncateDiscordText } from "../../shared/discord/discordLimits";
-import type { DiscordAuditLogger } from "./DiscordAuditLogger";
+import { MessageArchiveRepository, type ArchivedMessage, type ArchivedMessageMetadata, type MessageArchiveInput } from "../../infrastructure/database/messages/MessageArchiveRepository.js";
+import { truncateDiscordText } from "../../shared/discord/discordLimits.js";
+import type { DiscordAuditLogger } from "./DiscordAuditLogger.js";
 
 class MessageArchiveService {
   public constructor(private readonly repository: MessageArchiveRepository, private readonly auditLogger: DiscordAuditLogger) {}

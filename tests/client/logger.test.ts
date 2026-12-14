@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LogLevel } from "@sapphire/framework";
 
-import { compactSapphireMessage, scopeLabel, wrapMessage, createLogger, describeError, createSapphireLogger, fitConsoleLine, formatConsoleEntry, shouldClearConsole, shouldUseColor } from "../../src/client/logger";
+import { compactSapphireMessage, scopeLabel, wrapMessage, createLogger, describeError, createSapphireLogger, fitConsoleLine, formatConsoleEntry, shouldClearConsole, shouldUseColor } from "../../src/client/logger.js";
 
 function stripAnsi(value: string): string {
   return value

@@ -1,4 +1,4 @@
-import { normalizeText, stem, tokenize } from "./textAnalysis";
+import { normalizeText, stem, tokenize } from "./textAnalysis.js";
 
 /**
  * Extractive discussion summary: no generated prose, only the most central sentences that

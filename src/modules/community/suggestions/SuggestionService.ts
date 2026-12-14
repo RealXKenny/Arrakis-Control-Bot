@@ -1,17 +1,17 @@
 import { ChannelType, DiscordAPIError, MessageFlags, type AnyThreadChannel, type Channel, type Client, type ForumChannel, type GuildForumTagData, type Message } from "discord.js";
-import type { SuggestionConfig } from "../../../infrastructure/config/suggestions";
-import type { SuggestionFeature, SuggestionPost, SuggestionStorage } from "../../../infrastructure/database/suggestions/SuggestionRepository";
-import { messageStance, summarizeDiscussion, type DiscussionMessage, type DiscussionSummary } from "./discussionSummary";
-import { canAdvance, happenedAfter, referencedThreadIds, type WorkItem } from "./githubActivity";
-import { composeConversationReply, detectIntent } from "./suggestionConversation";
-import { STATUS_MARKERS, composeNewPostReply, composeStatusReply, type ReplyEvidence } from "./replyComposer";
-import { classifySuggestion } from "./suggestionClassifier";
-import { createAssistantPanel, createStaffPanel, createSummaryPanel, type FeatureCandidate, type LinkOutcome, type RelatedPost } from "./suggestionPanels";
+import type { SuggestionConfig } from "../../../infrastructure/config/suggestions.js";
+import type { SuggestionFeature, SuggestionPost, SuggestionStorage } from "../../../infrastructure/database/suggestions/SuggestionRepository.js";
+import { messageStance, summarizeDiscussion, type DiscussionMessage, type DiscussionSummary } from "./discussionSummary.js";
+import { canAdvance, happenedAfter, referencedThreadIds, type WorkItem } from "./githubActivity.js";
+import { composeConversationReply, detectIntent } from "./suggestionConversation.js";
+import { STATUS_MARKERS, composeNewPostReply, composeStatusReply, type ReplyEvidence } from "./replyComposer.js";
+import { classifySuggestion } from "./suggestionClassifier.js";
+import { createAssistantPanel, createStaffPanel, createSummaryPanel, type FeatureCandidate, type LinkOutcome, type RelatedPost } from "./suggestionPanels.js";
 import {
   CATEGORY_TAG_NAMES, STATUS_DEFINITIONS, currentStatus, missingStatusTagNames, resolveForumTags, sameTags, withCategories, withStatus,
   type ResolvedForumTags, type SuggestionCategory, type SuggestionStatus,
-} from "./suggestionTags";
-import { TfIdfIndex, tokenize } from "./textAnalysis";
+} from "./suggestionTags.js";
+import { TfIdfIndex, tokenize } from "./textAnalysis.js";
 
 interface SuggestionLogger {
   info(message: string): void;

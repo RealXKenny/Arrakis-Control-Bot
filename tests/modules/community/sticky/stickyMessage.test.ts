@@ -13,9 +13,9 @@ import {
   normalizeStickyText,
   resolveChannelPlaceholders,
   stickyDueAt,
-} from "../../../../src/modules/community/sticky/stickyMessage";
-import { STICKY_PRESETS, findStickyPreset, matchPresetChannels } from "../../../../src/modules/community/sticky/stickyPresets";
-import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits";
+} from "../../../../src/modules/community/sticky/stickyMessage.js";
+import { STICKY_PRESETS, findStickyPreset, matchPresetChannels } from "../../../../src/modules/community/sticky/stickyPresets.js";
+import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits.js";
 
 describe("sticky timing", () => {
   const base = { messagesSince: 4, firstPendingAt: 100_000, lastMessageAt: 110_000, lastPostAt: 0 };

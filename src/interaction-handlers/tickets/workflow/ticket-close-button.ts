@@ -1,10 +1,10 @@
 import { InteractionHandler, InteractionHandlerTypes, container } from "@sapphire/framework";
 import { ChannelType, MessageFlags, type ButtonInteraction } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import { TicketClaimedByAnotherStaffError, TicketPermissionError, closeTicket } from "../../../modules/tickets/ticketService";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
-import { matchesCustomId } from "../../../support/interactions/componentCustomIds";
+import { scopedLogger } from "../../../client/logger.js";
+import { TicketClaimedByAnotherStaffError, TicketPermissionError, closeTicket } from "../../../modules/tickets/ticketService.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
+import { matchesCustomId } from "../../../support/interactions/componentCustomIds.js";
 
 const handler = {
   customId: "ticket-close",

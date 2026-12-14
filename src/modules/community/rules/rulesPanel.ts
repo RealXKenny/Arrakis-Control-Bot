@@ -1,13 +1,13 @@
-import { publishPersistentPanel } from "../../panels/persistentPanel";
+import { publishPersistentPanel } from "../../panels/persistentPanel.js";
 import { ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, SeparatorSpacingSize, type Client, type MessageCreateOptions } from "discord.js";
 import { createHash } from "node:crypto";
 
-import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { containsText } from "../../../shared/discord/containsText";
-import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../shared/discord/discordLimits";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { legalLinks, legalLinksLine } from "../legal/legalLinks";
-import { CLOSING, ENFORCEMENT_LADDER, INTRODUCTION, SECTIONS, WARNING_EXPIRY_DAYS, ZERO_TOLERANCE, type RuleSection } from "./rulesCatalog";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { containsText } from "../../../shared/discord/containsText.js";
+import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../shared/discord/discordLimits.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { legalLinks, legalLinksLine } from "../legal/legalLinks.js";
+import { CLOSING, ENFORCEMENT_LADDER, INTRODUCTION, SECTIONS, WARNING_EXPIRY_DAYS, ZERO_TOLERANCE, type RuleSection } from "./rulesCatalog.js";
 
 const PANEL_MARKER = "# 📜・CRIMSON SKIES RULES";
 /** Headings of the single-message rules panels this one replaces; their message becomes part 1. */

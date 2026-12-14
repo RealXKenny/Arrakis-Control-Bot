@@ -1,6 +1,6 @@
-import type { DuneApi } from "../../../infrastructure/http/dune-console/DuneApi";
-import { isRecord } from "../../../shared/validation/isRecord";
-import { readId } from "../leaderboard/solariLeaderboard";
+import type { DuneApi } from "../../../infrastructure/http/dune-console/DuneApi.js";
+import { isRecord } from "../../../shared/validation/isRecord.js";
+import { readId } from "../leaderboard/solariLeaderboard.js";
 
 /**
  * Who is on the game server right now, read from the Console's player directory: `GET /api/players?status=online`

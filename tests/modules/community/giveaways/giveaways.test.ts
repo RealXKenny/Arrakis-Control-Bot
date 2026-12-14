@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { Giveaway, GiveawayStorage } from "../../../../src/infrastructure/database/giveaways/GiveawayRepository";
-import { GiveawayService, buildGiveawayMessage, drawWinners, parseEnterId } from "../../../../src/modules/community/giveaways/GiveawayService";
+import type { Giveaway, GiveawayStorage } from "../../../../src/infrastructure/database/giveaways/GiveawayRepository.js";
+import { GiveawayService, buildGiveawayMessage, drawWinners, parseEnterId } from "../../../../src/modules/community/giveaways/GiveawayService.js";
 
 const base: Giveaway = { id: 7, guildId: "g", channelId: "c", messageId: "m", hostId: "111111111111111111", prize: "10,000 Solari", winnerCount: 2, endsAt: new Date(60_000), ended: false, winnerIds: [] };
 

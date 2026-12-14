@@ -1,7 +1,7 @@
 import type { Client } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
-import { parseDonationReading, type Donation, type DonationMonth } from "../../../../src/infrastructure/http/dashboard/DashboardDonationsClient";
-import { buildDonationThanks, DonationThanksService, formatMoney } from "../../../../src/modules/community/donations/donationThanks";
+import { parseDonationReading, type Donation, type DonationMonth } from "../../../../src/infrastructure/http/dashboard/DashboardDonationsClient.js";
+import { buildDonationThanks, DonationThanksService, formatMoney } from "../../../../src/modules/community/donations/donationThanks.js";
 
 const URL = "https://ko-fi.com/realxkenny";
 const member = "400000000000000001";

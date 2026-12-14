@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_XP_PER_MESSAGE, MIN_XP_PER_MESSAGE, levelForXp, messageXp, progressBar, xpForLevel } from "../../../../src/modules/community/leveling/levelProgress";
+import { MAX_XP_PER_MESSAGE, MIN_XP_PER_MESSAGE, levelForXp, messageXp, progressBar, xpForLevel } from "../../../../src/modules/community/leveling/levelProgress.js";
 
 describe("community level progress", () => {
   it("uses a stable quadratic XP curve", () => {

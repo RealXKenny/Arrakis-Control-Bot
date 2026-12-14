@@ -1,9 +1,9 @@
-import { createPanelStorage } from "../../../helpers/panelStorage";
+import { createPanelStorage } from "../../../helpers/panelStorage.js";
 import { Collection, type Client, type MessageCreateOptions } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
-import { BASELINE_CONFIG, announceClientConfigChange, changesBlock, currentEntries, describeChanges, parseIni } from "../../../../src/modules/server/information/clientConfigNotice";
-import { DISCORD_LIMITS, countDisplayableText } from "../../../../src/shared/discord/discordLimits";
+import { BASELINE_CONFIG, announceClientConfigChange, changesBlock, currentEntries, describeChanges, parseIni } from "../../../../src/modules/server/information/clientConfigNotice.js";
+import { DISCORD_LIMITS, countDisplayableText } from "../../../../src/shared/discord/discordLimits.js";
 
 function setup() {
   let next = 0;

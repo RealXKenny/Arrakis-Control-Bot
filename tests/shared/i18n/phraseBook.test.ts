@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { PhraseBook } from "../../../src/shared/i18n/phraseBook";
-import { BOT_LANGUAGES, DISCORD_LOCALES, resolveLanguage, supportedLanguage } from "../../../src/shared/i18n/languages";
+import { PhraseBook } from "../../../src/shared/i18n/phraseBook.js";
+import { BOT_LANGUAGES, DISCORD_LOCALES, resolveLanguage, supportedLanguage } from "../../../src/shared/i18n/languages.js";
 
 const book = new PhraseBook([
   ["Nothing is playing right now.", "Gerade läuft nichts.", "Rien n'est en cours de lecture."],

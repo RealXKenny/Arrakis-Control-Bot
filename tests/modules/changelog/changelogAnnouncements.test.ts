@@ -1,11 +1,11 @@
-import type { ReleaseAnnouncementChannel, ReleaseAnnouncementRecord, ReleaseAnnouncementStorage } from "../../../src/infrastructure/database/releases/ReleaseAnnouncementRepository";
+import type { ReleaseAnnouncementChannel, ReleaseAnnouncementRecord, ReleaseAnnouncementStorage } from "../../../src/infrastructure/database/releases/ReleaseAnnouncementRepository.js";
 import { Collection, type Client } from "discord.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { RELEASE_LAYOUT_VERSION, announceCurrentVersion, refreshReleaseAnnouncements, releaseType, repairReleaseAnnouncements, replayReleaseAnnouncements } from "../../../src/modules/changelog/changelogAnnouncements";
-import { DISCORD_LIMITS, countDisplayableText } from "../../../src/shared/discord/discordLimits";
+import { RELEASE_LAYOUT_VERSION, announceCurrentVersion, refreshReleaseAnnouncements, releaseType, repairReleaseAnnouncements, replayReleaseAnnouncements } from "../../../src/modules/changelog/changelogAnnouncements.js";
+import { DISCORD_LIMITS, countDisplayableText } from "../../../src/shared/discord/discordLimits.js";
 
-vi.mock("../../../src/shared/discord/imageFactory", () => ({
+vi.mock("../../../src/shared/discord/imageFactory.js", () => ({
   createPanelBanner: () => ({ attachment: Buffer.from("banner") }),
 }));
 

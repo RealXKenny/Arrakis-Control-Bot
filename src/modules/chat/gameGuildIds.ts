@@ -1,5 +1,5 @@
-import type { DuneApi } from "../../infrastructure/http/dune-console/DuneApi";
-import { isRecord } from "../../shared/validation/isRecord";
+import type { DuneApi } from "../../infrastructure/http/dune-console/DuneApi.js";
+import { isRecord } from "../../shared/validation/isRecord.js";
 
 const PAGE_SIZE = 100;
 const MAX_PAGES = 20;

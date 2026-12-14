@@ -1,6 +1,6 @@
 import { AutocompleteInteraction, CommandInteraction, MessageComponentInteraction, ModalSubmitInteraction } from "discord.js";
-import { resolveLanguage, type BotLanguage } from "../../shared/i18n/languages";
-import { localizeChoices, localizeMessagePayload, localizeModal } from "./localizePayload";
+import { resolveLanguage, type BotLanguage } from "../../shared/i18n/languages.js";
+import { localizeChoices, localizeMessagePayload, localizeModal } from "./localizePayload.js";
 
 const INSTALLED = Symbol.for("arrakis.i18n.interactions");
 

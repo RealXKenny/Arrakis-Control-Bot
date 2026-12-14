@@ -1,17 +1,17 @@
 import { createHash } from "node:crypto";
 import { ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, SeparatorSpacingSize, escapeMarkdown, type Client, type Message, type MessageCreateOptions } from "discord.js";
 
-import { createLogger } from "../../client/logger";
-import type { TradeRatesPanelConfig } from "../../infrastructure/config/communityPanels";
-import type { DuneApi } from "../../infrastructure/http/dune-console/DuneApi";
-import { containsText } from "../../shared/discord/containsText";
-import { truncateDiscordText } from "../../shared/discord/discordLimits";
-import { createPanelBanner } from "../../shared/discord/imageFactory";
-import { PANEL_COLORS } from "../../shared/discord/panelStyle";
-import { isPrimaryShard } from "../../shared/process/shardIdentity";
-import { catalogItemName } from "../players/administration/gameCatalogs";
-import { publishPersistentPanel } from "../panels/persistentPanel";
-import { calculateBuybackPrice, formatMarketNumber, parseBuybackPercent, parseMarketPage } from "./marketFormatter";
+import { createLogger } from "../../client/logger.js";
+import type { TradeRatesPanelConfig } from "../../infrastructure/config/communityPanels.js";
+import type { DuneApi } from "../../infrastructure/http/dune-console/DuneApi.js";
+import { containsText } from "../../shared/discord/containsText.js";
+import { truncateDiscordText } from "../../shared/discord/discordLimits.js";
+import { createPanelBanner } from "../../shared/discord/imageFactory.js";
+import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
+import { isPrimaryShard } from "../../shared/process/shardIdentity.js";
+import { catalogItemName } from "../players/administration/gameCatalogs.js";
+import { publishPersistentPanel } from "../panels/persistentPanel.js";
+import { calculateBuybackPrice, formatMarketNumber, parseBuybackPercent, parseMarketPage } from "./marketFormatter.js";
 
 /**
  * The trade rates channel's live post (`TRADE_RATES_CHANNEL_ID`): the CHOAM Exchange right now (listings, items, the

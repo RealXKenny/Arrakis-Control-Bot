@@ -1,7 +1,7 @@
 import type { Client } from "discord.js";
 
-import type { TicketRecord, TicketReviewInput } from "../../infrastructure/database/tickets/TicketRepository";
-import { updateTicketArchive } from "./ticketArchive";
+import type { TicketRecord, TicketReviewInput } from "../../infrastructure/database/tickets/TicketRepository.js";
+import { updateTicketArchive } from "./ticketArchive.js";
 
 class TicketReviewValidationError extends Error {
   constructor(message: string) {

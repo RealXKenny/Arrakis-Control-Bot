@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import type { GitHubIssue } from "../../../../src/infrastructure/http/github/GitHubActivityClient";
-import { GitHubRateLimitedError } from "../../../../src/infrastructure/http/github/GitHubActivityClient";
-import { SuggestionAutopilot } from "../../../../src/modules/community/suggestions/SuggestionAutopilot";
+import type { GitHubIssue } from "../../../../src/infrastructure/http/github/GitHubActivityClient.js";
+import { GitHubRateLimitedError } from "../../../../src/infrastructure/http/github/GitHubActivityClient.js";
+import { SuggestionAutopilot } from "../../../../src/modules/community/suggestions/SuggestionAutopilot.js";
 
 const at = new Date("2026-11-20T00:00:00Z");
 const pull = (number: number): GitHubIssue => ({

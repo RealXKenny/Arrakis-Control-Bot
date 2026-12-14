@@ -1,5 +1,5 @@
-import type { LiveServerConfig, LiveServerSetting } from "../../../infrastructure/http/dashboard/DashboardServerConfigClient";
-import { iniKey, iniSections, type PlayerConfig } from "./playerConfig";
+import type { LiveServerConfig, LiveServerSetting } from "../../../infrastructure/http/dashboard/DashboardServerConfigClient.js";
+import { iniKey, iniSections, type PlayerConfig } from "./playerConfig.js";
 
 /**
  * "Server settings at a glance", written from the settings players are asked to use and the server's live settings,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadLevelRoleConfig } from "../../../src/infrastructure/config/leveling";
+import { loadLevelRoleConfig } from "../../../src/infrastructure/config/leveling.js";
 
 describe("level role environment configuration", () => {
   it("maps configured role IDs and treats blank entries as disabled", () => {

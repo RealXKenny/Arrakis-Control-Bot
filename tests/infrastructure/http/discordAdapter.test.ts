@@ -1,16 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { container } from "@sapphire/framework";
 
-import { DiscordAdapterClient, DiscordAdapterError, normalizeAdapterToken } from "../../../src/infrastructure/http/discord-adapter/DiscordAdapterClient";
-import { checkAdapterCredential } from "../../../src/modules/players/linking/adapterCredentialCheck";
-import { playerUnlinkHandler } from "../../../src/interaction-handlers/players/linking/player-unlink-button";
-import { playerVerifyHandler } from "../../../src/interaction-handlers/players/linking/player-verify-modal";
+import { DiscordAdapterClient, DiscordAdapterError, normalizeAdapterToken } from "../../../src/infrastructure/http/discord-adapter/DiscordAdapterClient.js";
+import { checkAdapterCredential } from "../../../src/modules/players/linking/adapterCredentialCheck.js";
+import { playerUnlinkHandler } from "../../../src/interaction-handlers/players/linking/player-unlink-button.js";
+import { playerVerifyHandler } from "../../../src/interaction-handlers/players/linking/player-verify-modal.js";
 import {
   ADAPTER_BUSY_MESSAGE,
   ADAPTER_FAILED_MESSAGE,
   ADAPTER_UNAVAILABLE_MESSAGE,
   adapterFailureMessage,
-} from "../../../src/support/interactions/adapterFailureReply";
+} from "../../../src/support/interactions/adapterFailureReply.js";
 
 const rejected = { ok: false, code: "invalid_bot_token", error: "Invalid adapter credential." };
 

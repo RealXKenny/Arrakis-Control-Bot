@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { DashboardServerConfigClient, parseServerConfig } from "../../../../src/infrastructure/http/dashboard/DashboardServerConfigClient";
+import { DashboardServerConfigClient, parseServerConfig } from "../../../../src/infrastructure/http/dashboard/DashboardServerConfigClient.js";
 
 const body = {
   ok: true,

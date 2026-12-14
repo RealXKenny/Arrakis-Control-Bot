@@ -1,8 +1,8 @@
 import { ChatInputCommandInteraction, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, SeparatorSpacingSize, SlashCommandBuilder } from "discord.js";
 
-import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { createV2Response } from "../../../shared/discord/componentFactory";
-import { pickPanelAccent } from "../../../shared/discord/panelStyle";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { createV2Response } from "../../../shared/discord/componentFactory.js";
+import { pickPanelAccent } from "../../../shared/discord/panelStyle.js";
 
 const DEFAULT_SERVER_NAME = "Dune: Awakening Community Server";
 

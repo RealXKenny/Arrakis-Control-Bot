@@ -1,5 +1,5 @@
-import { resolveLanguage, supportedLanguage, type BotLanguage } from "../../../shared/i18n/languages";
-import type { MemberLanguageStorage } from "../../../infrastructure/database/members/MemberLanguageRepository";
+import { resolveLanguage, supportedLanguage, type BotLanguage } from "../../../shared/i18n/languages.js";
+import type { MemberLanguageStorage } from "../../../infrastructure/database/members/MemberLanguageRepository.js";
 
 const SNOWFLAKE = /^\d{15,25}$/;
 const LOCALE = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$/;

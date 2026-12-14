@@ -1,11 +1,11 @@
 import type { Client } from "discord.js";
 
-import { createLogger } from "../../../client/logger";
-import type { LiveServerConfig } from "../../../infrastructure/http/dashboard/DashboardServerConfigClient";
-import { isPrimaryShard } from "../../../shared/process/shardIdentity";
-import { announceClientConfigChange } from "./clientConfigNotice";
-import { ensureServerInfoPanel } from "./serverInfoPanel";
-import { ensureServerSettingsPanel } from "./serverSettingsPanel";
+import { createLogger } from "../../../client/logger.js";
+import type { LiveServerConfig } from "../../../infrastructure/http/dashboard/DashboardServerConfigClient.js";
+import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
+import { announceClientConfigChange } from "./clientConfigNotice.js";
+import { ensureServerInfoPanel } from "./serverInfoPanel.js";
+import { ensureServerSettingsPanel } from "./serverSettingsPanel.js";
 
 /** How often the bot asks the dashboard for the server's settings; the panel is only edited when they changed. */
 const REFRESH_MINUTES = 5;

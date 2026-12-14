@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
 const render = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
-vi.mock("../../../src/modules/players/leaderboard/solariLeaderboardBrowser", () => ({ renderSolariLeaderboard: render }));
+vi.mock("../../../src/modules/players/leaderboard/solariLeaderboardBrowser.js", () => ({ renderSolariLeaderboard: render }));
 
-import { execute, targetPage } from "../../../src/interaction-handlers/leaderboard/navigation/leaderboard-page-button";
-import { createLeaderboardSession } from "../../../src/modules/players/leaderboard/solariLeaderboardSessions";
+import { execute, targetPage } from "../../../src/interaction-handlers/leaderboard/navigation/leaderboard-page-button.js";
+import { createLeaderboardSession } from "../../../src/modules/players/leaderboard/solariLeaderboardSessions.js";
 
 function click(customId: string, userId = "1") {
   return { customId, user: { id: userId, tag: `member${userId}` }, reply: vi.fn(), deferReply: vi.fn(), deferUpdate: vi.fn() };

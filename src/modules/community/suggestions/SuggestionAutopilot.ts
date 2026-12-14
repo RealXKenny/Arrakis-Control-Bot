@@ -1,7 +1,7 @@
-import type { SuggestionStorage } from "../../../infrastructure/database/suggestions/SuggestionRepository";
-import { GitHubRateLimitedError, type GitHubActivityClient } from "../../../infrastructure/http/github/GitHubActivityClient";
-import { toWorkItems, type WorkItem } from "./githubActivity";
-import type { SuggestionCompanion, SuggestionLogger, SuggestionService } from "./SuggestionService";
+import type { SuggestionStorage } from "../../../infrastructure/database/suggestions/SuggestionRepository.js";
+import { GitHubRateLimitedError, type GitHubActivityClient } from "../../../infrastructure/http/github/GitHubActivityClient.js";
+import { toWorkItems, type WorkItem } from "./githubActivity.js";
+import type { SuggestionCompanion, SuggestionLogger, SuggestionService } from "./SuggestionService.js";
 
 interface AutopilotOptions {
   repos: readonly string[];

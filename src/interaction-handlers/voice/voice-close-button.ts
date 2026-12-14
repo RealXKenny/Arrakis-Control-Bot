@@ -1,7 +1,7 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import type { ButtonInteraction } from "discord.js";
-import { RateLimitedInteractionHandler } from "../../support/interactions/RateLimitedInteractionHandler";
-import { runVoiceInteraction } from "../../modules/voice/voiceInteractions";
+import { RateLimitedInteractionHandler } from "../../support/interactions/RateLimitedInteractionHandler.js";
+import { runVoiceInteraction } from "../../modules/voice/voiceInteractions.js";
 
 export async function confirmVoiceClose(interaction: ButtonInteraction): Promise<void> {
   await interaction.deferUpdate();

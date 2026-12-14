@@ -1,6 +1,6 @@
 import { Events, Listener } from "@sapphire/framework";
 import type { Message } from "discord.js";
-import { scopedLogger } from "../../client/logger";
+import { scopedLogger } from "../../client/logger.js";
 
 /** Counts member messages in channels with a sticky note; the service moves the note down when it is due. */
 class StickyMessages extends Listener<typeof Events.MessageCreate> {

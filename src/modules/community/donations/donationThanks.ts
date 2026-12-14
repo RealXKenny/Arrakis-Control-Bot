@@ -1,8 +1,8 @@
 import type { Client, MessageCreateOptions } from "discord.js";
-import { withTranslateButton } from "../../../shared/discord/translateButton";
-import type { Donation, DonationMonth, DonationReading } from "../../../infrastructure/http/dashboard/DashboardDonationsClient";
-import type { DashboardNoticeStorage } from "../../../infrastructure/database/reminders/DashboardNoticeRepository";
-import type { DonationThanksConfig } from "../../../infrastructure/config/donations";
+import { withTranslateButton } from "../../../shared/discord/translateButton.js";
+import type { Donation, DonationMonth, DonationReading } from "../../../infrastructure/http/dashboard/DashboardDonationsClient.js";
+import type { DashboardNoticeStorage } from "../../../infrastructure/database/reminders/DashboardNoticeRepository.js";
+import type { DonationThanksConfig } from "../../../infrastructure/config/donations.js";
 
 const POLL_INTERVAL_MS = 60_000;
 /** Claims share `bot_dashboard_notices` with the reminders feed, under their own prefix. */

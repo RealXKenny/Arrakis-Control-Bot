@@ -4,7 +4,7 @@ This file is the repository-wide operating guide for coding agents. It applies t
 
 ## Project Overview
 
-Arrakis Control Bot is a production TypeScript Discord bot for Dune: Awakening communities. It uses Node.js 24+, Sapphire Framework 5, Discord.js 14, PostgreSQL, Shoukaku/Lavalink, RabbitMQ, and several HTTPS integrations.
+Arrakis Control Bot is a production TypeScript Discord bot for Dune: Awakening communities. It uses Node.js 24+, Sapphire Framework 6, Discord.js 14, PostgreSQL, Shoukaku/Lavalink, RabbitMQ, and several HTTPS integrations.
 
 The design is domain-first beneath Sapphire's required piece-store roots. Framework pieces stay thin; domain behavior belongs in modules; external I/O and persistence belong in infrastructure.
 
@@ -170,7 +170,7 @@ Handler filenames state their role with `-button`, `-menu`, or `-modal`. Service
 ## TypeScript and Code Style
 
 - Strict TypeScript is mandatory. Do not weaken `strict`, `noUnusedLocals`, or `noUnusedParameters`.
-- Use ESM-style imports accepted by `moduleResolution: NodeNext`; follow existing extensionless local imports.
+- The package is native ESM (`"type": "module"`) because Sapphire Framework 6 ships as ESM only. Local imports must end in `.js` (`./foo.js`, `./dir/index.js`), JSON imports need `with { type: "json" }`, and use `import.meta.dirname`/`import.meta.filename` instead of `__dirname`/`__filename`. `npm run typecheck` rejects extensionless local imports. Scripts run with `node -e` that load the bot or Sapphire must use `--input-type=module` and `import()`, not `require()`.
 - Prefer explicit types at system boundaries. Narrow `unknown` values before use and avoid `any`.
 - Keep functions focused, use early returns for invalid states, and preserve existing formatting conventions.
 - Await promises or deliberately handle them with `void` plus an error path. Type-aware ESLint rejects floating promises and invalid awaits.

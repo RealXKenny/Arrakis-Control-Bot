@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { DeadlineExceededError, withDeadline } from "../../../src/shared/async/withDeadline";
+import { DeadlineExceededError, withDeadline } from "../../../src/shared/async/withDeadline.js";
 
 describe("withDeadline", () => {
   afterEach(() => vi.useRealTimers());

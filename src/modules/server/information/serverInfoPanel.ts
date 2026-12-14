@@ -1,15 +1,15 @@
-import { publishPersistentPanel } from "../../panels/persistentPanel";
+import { publishPersistentPanel } from "../../panels/persistentPanel.js";
 import { ContainerBuilder, FileBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, type Client, type MessageCreateOptions } from "discord.js";
 
-import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { containsText } from "../../../shared/discord/containsText";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { containsText } from "../../../shared/discord/containsText.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 import { createHash } from "node:crypto";
 
-import type { LiveServerConfig } from "../../../infrastructure/http/dashboard/DashboardServerConfigClient";
-import { DISCORD_LIMITS, countDisplayableText } from "../../../shared/discord/discordLimits";
-import { CONFIG_SCRIPT_NAME, buildConfigScript, resolvePlayerConfig } from "./playerConfig";
-import { MAX_OTHER, buildGlance } from "./serverInfoGlance";
+import type { LiveServerConfig } from "../../../infrastructure/http/dashboard/DashboardServerConfigClient.js";
+import { DISCORD_LIMITS, countDisplayableText } from "../../../shared/discord/discordLimits.js";
+import { CONFIG_SCRIPT_NAME, buildConfigScript, resolvePlayerConfig } from "./playerConfig.js";
+import { MAX_OTHER, buildGlance } from "./serverInfoGlance.js";
 
 const PANEL_MARKER = "# 🩸 CRIMSON SKIES";
 const PANEL_CONTINUATION_MARKER = "-# CRIMSON SKIES SERVER INFO PART 2";

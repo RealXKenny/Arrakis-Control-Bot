@@ -1,9 +1,9 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import { MessageFlags, type ButtonInteraction } from "discord.js";
 
-import { renderSolariLeaderboard } from "../../../modules/players/leaderboard/solariLeaderboardBrowser";
-import { createLeaderboardSession, getLeaderboardSession, isLeaderboardKind, type LeaderboardSession } from "../../../modules/players/leaderboard/solariLeaderboardSessions";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
+import { renderSolariLeaderboard } from "../../../modules/players/leaderboard/solariLeaderboardBrowser.js";
+import { createLeaderboardSession, getLeaderboardSession, isLeaderboardKind, type LeaderboardSession } from "../../../modules/players/leaderboard/solariLeaderboardSessions.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
 
 /**
  * `leaderboard-page:<session>:<action>[:<board>:<page>]`. The board and page let anyone page through any leaderboard:

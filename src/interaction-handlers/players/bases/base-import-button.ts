@@ -1,9 +1,9 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import { ButtonInteraction, FileUploadBuilder, MessageFlags, ModalBuilder } from "discord.js";
 
-import { BASE_IMPORT_BUTTON_ID, BASE_IMPORT_FILE_ID, BASE_IMPORT_MODAL_ID } from "../../../modules/players/bases/baseImport";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
-import { matchesCustomId } from "../../../support/interactions/componentCustomIds";
+import { BASE_IMPORT_BUTTON_ID, BASE_IMPORT_FILE_ID, BASE_IMPORT_MODAL_ID } from "../../../modules/players/bases/baseImport.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
+import { matchesCustomId } from "../../../support/interactions/componentCustomIds.js";
 
 /** Import Base on the panel: opens the upload form, or says why imports are off on this bot. */
 class BaseImportButton extends RateLimitedInteractionHandler<ButtonInteraction> {

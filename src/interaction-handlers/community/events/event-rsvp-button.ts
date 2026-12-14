@@ -1,9 +1,9 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import { MessageFlags, type ButtonInteraction } from "discord.js";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
-import { EventRsvpUnavailableError } from "../../../infrastructure/http/dashboard/DashboardEventsClient";
-import { EVENT_RSVP_PREFIX, formatRsvpReply, parseRsvpId, rsvpLinkRow } from "../../../modules/community/events/eventRsvp";
-import { scopedLogger } from "../../../client/logger";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
+import { EventRsvpUnavailableError } from "../../../infrastructure/http/dashboard/DashboardEventsClient.js";
+import { EVENT_RSVP_PREFIX, formatRsvpReply, parseRsvpId, rsvpLinkRow } from "../../../modules/community/events/eventRsvp.js";
+import { scopedLogger } from "../../../client/logger.js";
 
 /**
  * Join, Leave and My status under a dashboard community event post, and Leave on an event reminder DM. The dashboard

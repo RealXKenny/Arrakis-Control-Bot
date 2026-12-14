@@ -1,8 +1,8 @@
 import { PermissionFlagsBits } from "discord.js";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { describeCatalog, normalizeDescription, normalizeEmoji, refuseCapacity, refuseRole } from "../../../../src/modules/community/roles/roleAdmin";
-import { MAX_GROUPS, MAX_ROLES_PER_GROUP } from "../../../../src/modules/community/roles/roleCatalog";
+import { describeCatalog, normalizeDescription, normalizeEmoji, refuseCapacity, refuseRole } from "../../../../src/modules/community/roles/roleAdmin.js";
+import { MAX_GROUPS, MAX_ROLES_PER_GROUP } from "../../../../src/modules/community/roles/roleCatalog.js";
 
 const guild = { id: "900000000000000000", ownerId: "800000000000000000" };
 const actor = { id: "700000000000000000", roles: { highest: { position: 20 } } };

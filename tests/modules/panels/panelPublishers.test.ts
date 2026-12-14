@@ -1,19 +1,19 @@
 import { Collection, type Client, type Message, type MessageCreateOptions } from "discord.js";
 import { afterEach, expect, it, vi } from "vitest";
-import { ensureBotControlPanel } from "../../../src/modules/administration/control/botControlPanel";
-import { ensureStaffApplicationPanel } from "../../../src/modules/community/applications/staffApplicationPanel";
-import { ensureFaqPanel } from "../../../src/modules/community/faq/faqPanel";
-import { ensureDonationPanel } from "../../../src/modules/community/donations/donationPanel";
-import { ensureRolePanel } from "../../../src/modules/community/roles/rolePanel";
-import { ensureRulesPanel } from "../../../src/modules/community/rules/rulesPanel";
-import { ensureBlueprintUploadPanel } from "../../../src/modules/players/blueprints/blueprintUploadPanel";
-import { ensureBaseImportPanel } from "../../../src/modules/players/bases/baseImportPanel";
-import { ensurePlayerLinkPanel } from "../../../src/modules/players/linking/playerLinkPanel";
-import { ensureServerInfoPanel } from "../../../src/modules/server/information/serverInfoPanel";
-import { ensureTicketPanel } from "../../../src/modules/tickets/ticketPanel";
-import { createPanelStorage } from "../../helpers/panelStorage";
+import { ensureBotControlPanel } from "../../../src/modules/administration/control/botControlPanel.js";
+import { ensureStaffApplicationPanel } from "../../../src/modules/community/applications/staffApplicationPanel.js";
+import { ensureFaqPanel } from "../../../src/modules/community/faq/faqPanel.js";
+import { ensureDonationPanel } from "../../../src/modules/community/donations/donationPanel.js";
+import { ensureRolePanel } from "../../../src/modules/community/roles/rolePanel.js";
+import { ensureRulesPanel } from "../../../src/modules/community/rules/rulesPanel.js";
+import { ensureBlueprintUploadPanel } from "../../../src/modules/players/blueprints/blueprintUploadPanel.js";
+import { ensureBaseImportPanel } from "../../../src/modules/players/bases/baseImportPanel.js";
+import { ensurePlayerLinkPanel } from "../../../src/modules/players/linking/playerLinkPanel.js";
+import { ensureServerInfoPanel } from "../../../src/modules/server/information/serverInfoPanel.js";
+import { ensureTicketPanel } from "../../../src/modules/tickets/ticketPanel.js";
+import { createPanelStorage } from "../../helpers/panelStorage.js";
 
-vi.mock("../../../src/shared/discord/imageFactory", () => ({
+vi.mock("../../../src/shared/discord/imageFactory.js", () => ({
   createPanelBanner: () => ({ attachment: Buffer.from("banner"), name: "banner.png" }),
   createTicketSupportBanner: () => ({ attachment: Buffer.from("banner"), name: "banner.png" }),
 }));

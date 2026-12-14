@@ -1,6 +1,6 @@
 import { createCanvas } from "canvas";
 import { describe, expect, it } from "vitest";
-import { roundedRect, setFittedFont } from "../../../src/shared/discord/canvasDrawing";
+import { roundedRect, setFittedFont } from "../../../src/shared/discord/canvasDrawing.js";
 
 describe("canvas drawing helpers", () => {
   it("shrinks the font until the text fits the width", () => {

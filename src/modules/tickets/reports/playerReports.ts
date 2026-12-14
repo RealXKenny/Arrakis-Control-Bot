@@ -1,10 +1,10 @@
 import { ButtonBuilder, ButtonStyle, LabelBuilder, ModalBuilder, StringSelectMenuBuilder, TextInputBuilder, TextInputStyle } from "discord.js";
 
-import type { TicketIntake } from "../../../infrastructure/database/tickets/TicketRepository";
-import type { PlayerReport, PlayerReportOutcome } from "../../../infrastructure/database/tickets/PlayerReportRepository";
-import { isRecord } from "../../../shared/validation/isRecord";
-import { escapeDiscordText } from "../ticketArchive";
-import { PLAYER_REPORT_CATEGORY, PLAYER_REPORT_LABEL } from "../ticketCategories";
+import type { TicketIntake } from "../../../infrastructure/database/tickets/TicketRepository.js";
+import type { PlayerReport, PlayerReportOutcome } from "../../../infrastructure/database/tickets/PlayerReportRepository.js";
+import { isRecord } from "../../../shared/validation/isRecord.js";
+import { escapeDiscordText } from "../ticketArchive.js";
+import { PLAYER_REPORT_CATEGORY, PLAYER_REPORT_LABEL } from "../ticketCategories.js";
 
 /**
  * Player reports are tickets of the "Report a Player" category with their own form, two staff buttons (combat log and

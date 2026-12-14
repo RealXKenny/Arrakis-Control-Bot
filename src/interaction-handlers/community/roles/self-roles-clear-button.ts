@@ -1,10 +1,10 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import { ButtonInteraction, MessageFlags } from "discord.js";
 
-import { CLEAR_ROLES_BUTTON_ID } from "../../../modules/community/roles/rolePanel";
-import { applyRoleChange, catalogRoleIds, currentCatalog, planRoleChange } from "../../../modules/community/roles/roleSelection";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
-import { matchesCustomId } from "../../../support/interactions/componentCustomIds";
+import { CLEAR_ROLES_BUTTON_ID } from "../../../modules/community/roles/rolePanel.js";
+import { applyRoleChange, catalogRoleIds, currentCatalog, planRoleChange } from "../../../modules/community/roles/roleSelection.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
+import { matchesCustomId } from "../../../support/interactions/componentCustomIds.js";
 
 class SelfRolesClearButton extends RateLimitedInteractionHandler<ButtonInteraction> {
   public constructor(context: InteractionHandler.LoaderContext, options: InteractionHandler.Options) {

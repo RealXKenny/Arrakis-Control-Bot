@@ -32,7 +32,7 @@ function getBotVersion(): string {
     return environmentVersion;
   }
 
-  const packageJsonPath = findPackageJson(__dirname);
+  const packageJsonPath = findPackageJson(import.meta.dirname);
   const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf8")) as PackageJson;
 
   if (!packageJson.version) {

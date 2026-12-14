@@ -1,11 +1,11 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import { MessageFlags, StringSelectMenuInteraction } from "discord.js";
 
-import { ROLE_MENU_ID, ROLE_MENU_PREFIX } from "../../../modules/community/roles/rolePanel";
-import { applyRoleChange, catalogRoleIds, currentCatalog, planRoleChange, summarizeChange } from "../../../modules/community/roles/roleSelection";
-import { selectedRoleIds } from "../../../modules/community/roles/selfAssignableRoles";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
-import { matchesCustomId } from "../../../support/interactions/componentCustomIds";
+import { ROLE_MENU_ID, ROLE_MENU_PREFIX } from "../../../modules/community/roles/rolePanel.js";
+import { applyRoleChange, catalogRoleIds, currentCatalog, planRoleChange, summarizeChange } from "../../../modules/community/roles/roleSelection.js";
+import { selectedRoleIds } from "../../../modules/community/roles/selfAssignableRoles.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
+import { matchesCustomId } from "../../../support/interactions/componentCustomIds.js";
 
 const handler = {
   async execute(interaction: StringSelectMenuInteraction): Promise<void> {

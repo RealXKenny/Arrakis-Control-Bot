@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildFaqPanel } from "../../../../src/modules/community/faq/faqPanel";
-import { ChatBrain, type ChatInput, type ChatSkills } from "../../../../src/modules/community/chatbot/ChatBrain";
-import { ChatKnowledge, commandEntries, faqEntries, joinNumbered, taughtEntry } from "../../../../src/modules/community/chatbot/chatbotKnowledge";
-import { gameWikiEntries, wikiPages } from "../../../../src/modules/community/chatbot/gameWikiSnapshot";
-import { duneAwakeningEntries } from "../../../../src/modules/community/chatbot/duneAwakeningKnowledge";
-import { timelineFromWipe } from "../../../../src/modules/world/storms/stormTimeline";
+import { buildFaqPanel } from "../../../../src/modules/community/faq/faqPanel.js";
+import { ChatBrain, type ChatInput, type ChatSkills } from "../../../../src/modules/community/chatbot/ChatBrain.js";
+import { ChatKnowledge, commandEntries, faqEntries, joinNumbered, taughtEntry } from "../../../../src/modules/community/chatbot/chatbotKnowledge.js";
+import { gameWikiEntries, wikiPages } from "../../../../src/modules/community/chatbot/gameWikiSnapshot.js";
+import { duneAwakeningEntries } from "../../../../src/modules/community/chatbot/duneAwakeningKnowledge.js";
+import { timelineFromWipe } from "../../../../src/modules/world/storms/stormTimeline.js";
 
 const NOW = Date.UTC(2026, 10, 27, 18, 0, 0);
 const USER = "300000000000000003";

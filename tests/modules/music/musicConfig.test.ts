@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { LoadType, type Track } from "shoukaku";
-import { loadMusicConfig } from "../../../src/infrastructure/config/music";
-import { loadedTracks, musicQuery } from "../../../src/modules/music/musicTracks";
+import { loadMusicConfig } from "../../../src/infrastructure/config/music.js";
+import { loadedTracks, musicQuery } from "../../../src/modules/music/musicTracks.js";
 
 const env = { DATABASE_URL: "postgres://test", LAVALINK_URL: "https://audio.example.com:2333", LAVALINK_PASSWORD: "test", GUILD_ID: "123456789012345678", MUSIC_VOICE_CHANNEL_ID: "223456789012345678", MUSIC_REQUEST_CHANNEL_ID: "323456789012345678" };
 it("disables music without a URL and validates complete configuration", () => {

@@ -1,6 +1,6 @@
 import type { Pool } from "pg";
 
-import type { Migration } from "./migrations";
+import type { Migration } from "./migrations.js";
 
 // Fixed advisory-lock key so two bot processes never migrate at the same time.
 const MIGRATION_LOCK_KEY = 0x41524b53; // "ARKS"

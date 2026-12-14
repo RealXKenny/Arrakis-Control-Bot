@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { autocomplete, data, execute } from "../../../src/commands/general/dune/dune";
-import { findDuneAwakeningFact, suggestDuneAwakeningFacts } from "../../../src/modules/community/chatbot/duneAwakeningKnowledge";
+import { autocomplete, data, execute } from "../../../src/commands/general/dune/dune.js";
+import { findDuneAwakeningFact, suggestDuneAwakeningFacts } from "../../../src/modules/community/chatbot/duneAwakeningKnowledge.js";
 
 describe("/dune", () => {
   it("registers a topic with autocomplete", () => {

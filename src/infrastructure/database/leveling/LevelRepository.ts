@@ -1,5 +1,5 @@
 import type { Pool, QueryResultRow } from "pg";
-import { MAX_STORED_XP } from "../../../modules/community/leveling/levelProgress";
+import { MAX_STORED_XP } from "../../../modules/community/leveling/levelProgress.js";
 
 interface LevelProfile {
   guildId: string;

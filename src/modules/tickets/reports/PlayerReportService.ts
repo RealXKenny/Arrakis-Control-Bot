@@ -1,5 +1,5 @@
-import type { NewPlayerReport, PlayerReport, PlayerReportStorage, PlayerReportVerdict } from "../../../infrastructure/database/tickets/PlayerReportRepository";
-import { PlayerReportsUnsupportedError, playerReportPayload, type DashboardPlayerReportsClient } from "../../../infrastructure/http/dashboard/DashboardPlayerReportsClient";
+import type { NewPlayerReport, PlayerReport, PlayerReportStorage, PlayerReportVerdict } from "../../../infrastructure/database/tickets/PlayerReportRepository.js";
+import { PlayerReportsUnsupportedError, playerReportPayload, type DashboardPlayerReportsClient } from "../../../infrastructure/http/dashboard/DashboardPlayerReportsClient.js";
 
 const RETRY_MS = 10 * 60 * 1_000;
 const RETRY_BATCH = 20;

@@ -1,6 +1,6 @@
 import type { Pool } from "pg";
 import { describe, expect, it, vi } from "vitest";
-import { ReleaseAnnouncementRepository } from "../../../../src/infrastructure/database/releases/ReleaseAnnouncementRepository";
+import { ReleaseAnnouncementRepository } from "../../../../src/infrastructure/database/releases/ReleaseAnnouncementRepository.js";
 
 function setup(locked = true) {
   const query = vi.fn().mockResolvedValue({ rows: [] });

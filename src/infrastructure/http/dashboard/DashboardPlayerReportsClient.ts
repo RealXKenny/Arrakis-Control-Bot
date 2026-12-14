@@ -1,4 +1,4 @@
-import type { PlayerReport, PlayerReportOutcome } from "../../database/tickets/PlayerReportRepository";
+import type { PlayerReport, PlayerReportOutcome } from "../../database/tickets/PlayerReportRepository.js";
 
 /**
  * Sends a reviewed player report to the dashboard's audit log (`POST /api/v1/bot/player-reports`, Bearer

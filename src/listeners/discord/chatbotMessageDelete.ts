@@ -1,6 +1,6 @@
 import { Events, Listener } from "@sapphire/framework";
 import type { Message, PartialMessage } from "discord.js";
-import { scopedLogger } from "../../client/logger";
+import { scopedLogger } from "../../client/logger.js";
 
 /** A deleted question or answer is forgotten with it. */
 class ChatbotMessageDelete extends Listener<typeof Events.MessageDelete> {

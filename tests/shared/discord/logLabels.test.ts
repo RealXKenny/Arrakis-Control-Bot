@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { channelLabel, guildListLabel } from "../../../src/shared/discord/logLabels";
+import { channelLabel, guildListLabel } from "../../../src/shared/discord/logLabels.js";
 
 describe("log labels", () => {
   it("shows a cached channel name with its id and falls back to the id", () => {

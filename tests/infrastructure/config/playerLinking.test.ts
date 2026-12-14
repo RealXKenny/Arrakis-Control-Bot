@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { readPlayerLinkingConfig } from "../../../src/infrastructure/config/playerLinking";
+import { readPlayerLinkingConfig } from "../../../src/infrastructure/config/playerLinking.js";
 
 describe("player linking settings", () => {
   it("has no linked role when the setting is empty", () => {

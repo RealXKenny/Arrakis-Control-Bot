@@ -1,9 +1,9 @@
 import type { User } from "discord.js";
 import { describe, expect, it } from "vitest";
-import { LEVEL_LEADERBOARD_FILENAME, createLevelLeaderboardCard } from "../../../../src/modules/community/leveling/leaderboardCard";
-import { LEVEL_CARD_FILENAME, createLevelRankCard } from "../../../../src/modules/community/leveling/levelCard";
-import { ACHIEVEMENTS } from "../../../../src/modules/community/leveling/achievements";
-import { ACHIEVEMENT_CARD_FILENAMES, LEVEL_UP_CARD_FILENAME, createAchievementCard, createLevelUpCard } from "../../../../src/modules/community/leveling/announcementCards";
+import { LEVEL_LEADERBOARD_FILENAME, createLevelLeaderboardCard } from "../../../../src/modules/community/leveling/leaderboardCard.js";
+import { LEVEL_CARD_FILENAME, createLevelRankCard } from "../../../../src/modules/community/leveling/levelCard.js";
+import { ACHIEVEMENTS } from "../../../../src/modules/community/leveling/achievements.js";
+import { ACHIEVEMENT_CARD_FILENAMES, LEVEL_UP_CARD_FILENAME, createAchievementCard, createLevelUpCard } from "../../../../src/modules/community/leveling/announcementCards.js";
 
 describe("community level image card", () => {
   it("renders a bounded PNG and falls back safely when the avatar is unavailable", async () => {

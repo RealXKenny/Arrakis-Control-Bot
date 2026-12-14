@@ -1,9 +1,9 @@
 import { Collection, type Client } from "discord.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildRebootAlert, buildRebootAlertContent, createRebootAlerter, readRebootAlertConfig, readRebootAlertTimes, REBOOT_ALERT_TOGGLE_ID, safeRebootAlertConfig, sendRebootAlertIfDue, settlePastRebootAlerts } from "../../../../src/modules/world/reboots/rebootAlerts";
-import { postText } from "../../../../src/shared/discord/translateButton";
-import { countComponents, countDisplayableText, DISCORD_LIMITS } from "../../../../src/shared/discord/discordLimits";
-import { DEFAULT_REBOOT_SCHEDULE, isWipeReboot, nextReboot, readRebootSchedule } from "../../../../src/modules/world/reboots/rebootSchedule";
+import { buildRebootAlert, buildRebootAlertContent, createRebootAlerter, readRebootAlertConfig, readRebootAlertTimes, REBOOT_ALERT_TOGGLE_ID, safeRebootAlertConfig, sendRebootAlertIfDue, settlePastRebootAlerts } from "../../../../src/modules/world/reboots/rebootAlerts.js";
+import { postText } from "../../../../src/shared/discord/translateButton.js";
+import { countComponents, countDisplayableText, DISCORD_LIMITS } from "../../../../src/shared/discord/discordLimits.js";
+import { DEFAULT_REBOOT_SCHEDULE, isWipeReboot, nextReboot, readRebootSchedule } from "../../../../src/modules/world/reboots/rebootSchedule.js";
 
 const roleId = "223456789012345678";
 const channelId = "123456789012345678";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { messagePreviewCard, threadPreviewCard } from "../../../../src/modules/community/link-previews/linkPreviewCards";
-import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits";
+import { messagePreviewCard, threadPreviewCard } from "../../../../src/modules/community/link-previews/linkPreviewCards.js";
+import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits.js";
 
 const thread = {
   url: "https://discord.com/channels/1/2",

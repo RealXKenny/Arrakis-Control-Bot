@@ -1,5 +1,5 @@
-import { readBoundedBody } from "../readBoundedBody";
-import { isRecord } from "../../../shared/validation/isRecord";
+import { readBoundedBody } from "../readBoundedBody.js";
+import { isRecord } from "../../../shared/validation/isRecord.js";
 
 /**
  * Read-only web lookups for the chatbot. It talks only to a fixed list of free, keyless

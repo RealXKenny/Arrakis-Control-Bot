@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 
-import type { GenerateOptions, ModelRequest } from "../../../infrastructure/ai/LocalLanguageModel";
-import type { GuideTopic } from "../../../infrastructure/config/guides";
-import type { Guide } from "./guideLibrary";
+import type { GenerateOptions, ModelRequest } from "../../../infrastructure/ai/LocalLanguageModel.js";
+import type { GuideTopic } from "../../../infrastructure/config/guides.js";
+import type { Guide } from "./guideLibrary.js";
 
 /** What the scout needs from the chatbot's model. */
 interface WriterModel {

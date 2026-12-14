@@ -1,14 +1,14 @@
 import { Collection, type Client, type MessageCreateOptions } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
-import type { LiveServerConfig } from "../../../../src/infrastructure/http/dashboard/DashboardServerConfigClient";
-import { loadServerSettingsPanelConfig } from "../../../../src/infrastructure/config/communityPanels";
-import { DEFAULT_REBOOT_SCHEDULE } from "../../../../src/modules/world/reboots/rebootSchedule";
-import { buildServerSettingsPanel, ensureServerSettingsPanel, rateLines, rebootTime, serverSettingsSections, serverSettingsTextLength } from "../../../../src/modules/server/information/serverSettingsPanel";
-import { DISCORD_LIMITS, countComponents } from "../../../../src/shared/discord/discordLimits";
-import { createPanelStorage } from "../../../helpers/panelStorage";
+import type { LiveServerConfig } from "../../../../src/infrastructure/http/dashboard/DashboardServerConfigClient.js";
+import { loadServerSettingsPanelConfig } from "../../../../src/infrastructure/config/communityPanels.js";
+import { DEFAULT_REBOOT_SCHEDULE } from "../../../../src/modules/world/reboots/rebootSchedule.js";
+import { buildServerSettingsPanel, ensureServerSettingsPanel, rateLines, rebootTime, serverSettingsSections, serverSettingsTextLength } from "../../../../src/modules/server/information/serverSettingsPanel.js";
+import { DISCORD_LIMITS, countComponents } from "../../../../src/shared/discord/discordLimits.js";
+import { createPanelStorage } from "../../../helpers/panelStorage.js";
 
-vi.mock("../../../../src/shared/discord/imageFactory", () => ({
+vi.mock("../../../../src/shared/discord/imageFactory.js", () => ({
   createPanelBanner: () => ({ attachment: Buffer.from("banner"), name: "banner.png" }),
 }));
 

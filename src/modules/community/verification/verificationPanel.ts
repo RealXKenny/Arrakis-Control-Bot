@@ -1,6 +1,6 @@
 import type { Client, Message } from "discord.js";
 
-import { containsText } from "../../../shared/discord/containsText";
+import { containsText } from "../../../shared/discord/containsText.js";
 
 /** Heading of the old captcha panel; members now get the verified role when they join. */
 const LEGACY_PANEL_MARKER = "## Verify Your Membership";

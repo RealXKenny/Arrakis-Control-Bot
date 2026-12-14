@@ -1,7 +1,7 @@
 import type { Pool } from "pg";
 import { describe, expect, it, vi } from "vitest";
 
-import { StickyMessageRepository } from "../../../../src/infrastructure/database/sticky/StickyMessageRepository";
+import { StickyMessageRepository } from "../../../../src/infrastructure/database/sticky/StickyMessageRepository.js";
 
 describe("sticky message storage", () => {
   it("creates its table idempotently and maps rows", async () => {

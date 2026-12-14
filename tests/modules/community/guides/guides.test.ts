@@ -4,13 +4,13 @@ import path from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 
-import { GUIDE_TOPICS, loadGuidesConfig } from "../../../../src/infrastructure/config/guides";
-import type { GuidePostStorage, GuideSource } from "../../../../src/infrastructure/database/guides/GuidePostRepository";
-import { GuideForumService } from "../../../../src/modules/community/guides/GuideForumService";
-import { GuideScout } from "../../../../src/modules/community/guides/GuideScout";
-import { MESSAGE_LIMIT, fillGuideLinks, guideFooter, guideHash, guideMessages, loadGuides, parseGuide, splitMarkdown } from "../../../../src/modules/community/guides/guideLibrary";
-import { GUIDE_SITES, classifyGuide, guideUrls, isLeftOut, titleFromUrl } from "../../../../src/modules/community/guides/guideSources";
-import { articleParts, extractArticle, isOutlineStub, webGuideSlug, writeUpGuide } from "../../../../src/modules/community/guides/guideWriter";
+import { GUIDE_TOPICS, loadGuidesConfig } from "../../../../src/infrastructure/config/guides.js";
+import type { GuidePostStorage, GuideSource } from "../../../../src/infrastructure/database/guides/GuidePostRepository.js";
+import { GuideForumService } from "../../../../src/modules/community/guides/GuideForumService.js";
+import { GuideScout } from "../../../../src/modules/community/guides/GuideScout.js";
+import { MESSAGE_LIMIT, fillGuideLinks, guideFooter, guideHash, guideMessages, loadGuides, parseGuide, splitMarkdown } from "../../../../src/modules/community/guides/guideLibrary.js";
+import { GUIDE_SITES, classifyGuide, guideUrls, isLeftOut, titleFromUrl } from "../../../../src/modules/community/guides/guideSources.js";
+import { articleParts, extractArticle, isOutlineStub, webGuideSlug, writeUpGuide } from "../../../../src/modules/community/guides/guideWriter.js";
 
 const ID = "123456789012345678";
 const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };

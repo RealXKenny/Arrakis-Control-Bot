@@ -2,9 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { AttachmentBuilder } from "discord.js";
 import { createCanvas, Image, type CanvasRenderingContext2D } from "canvas";
-import type { SpiceField, SpiceSize } from "../../../infrastructure/http/dashboard/DashboardSpiceClient";
-import { encodePng } from "../../../shared/discord/canvasEncoding";
-import { roundedRect, setFittedFont } from "../../../shared/discord/canvasDrawing";
+import type { SpiceField, SpiceSize } from "../../../infrastructure/http/dashboard/DashboardSpiceClient.js";
+import { encodePng } from "../../../shared/discord/canvasEncoding.js";
+import { roundedRect, setFittedFont } from "../../../shared/discord/canvasDrawing.js";
 
 /**
  * The picture under a spice alert: the whole Deep Desert on the left with every sector that has a new field lit up,

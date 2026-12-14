@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { chooseCategories, classifySuggestion, scoreCategories } from "../../../../src/modules/community/suggestions/suggestionClassifier";
-import { TfIdfIndex, tokenize } from "../../../../src/modules/community/suggestions/textAnalysis";
+import { chooseCategories, classifySuggestion, scoreCategories } from "../../../../src/modules/community/suggestions/suggestionClassifier.js";
+import { TfIdfIndex, tokenize } from "../../../../src/modules/community/suggestions/textAnalysis.js";
 
 describe("suggestion classifier", () => {
   it("tags clear posts from the keyword lexicon", () => {

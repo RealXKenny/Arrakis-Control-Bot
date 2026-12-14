@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { CATALOG_NAMES, searchCatalog, adminCatalogOptions, validateCatalogGrant, haggaRegion, catalogItemName } from "../../../../src/modules/players/administration/gameCatalogs";
-import { groupedCommandDefinition } from "../../../../src/support/commands/groupedCommandFactory";
+import { CATALOG_NAMES, searchCatalog, adminCatalogOptions, validateCatalogGrant, haggaRegion, catalogItemName } from "../../../../src/modules/players/administration/gameCatalogs.js";
+import { groupedCommandDefinition } from "../../../../src/support/commands/groupedCommandFactory.js";
 
 it("bundles all eight reference datasets and exposes catalog lookup", () => {
   for (const name of CATALOG_NAMES) expect(searchCatalog(name, "").length).toBeGreaterThan(0);

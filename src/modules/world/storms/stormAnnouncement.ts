@@ -1,11 +1,11 @@
-import { postText, withTranslateButton } from "../../../shared/discord/translateButton";
-import { publishPersistentPanel } from "../../panels/persistentPanel";
-import { isPrimaryShard } from "../../../shared/process/shardIdentity";
+import { postText, withTranslateButton } from "../../../shared/discord/translateButton.js";
+import { publishPersistentPanel } from "../../panels/persistentPanel.js";
+import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, type Client, type MessageCreateOptions, type MessageEditOptions, type SendableChannels } from "discord.js";
-import { createPanelBanner } from "../../../shared/discord/imageFactory";
-import { createLogger } from "../../../client/logger";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { resolveStormTimeline, safeStormFallbackSchedule, stormStage, timelineFromWipe, type StormStage, type StormTimeline } from "./stormTimeline";
+import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
+import { createLogger } from "../../../client/logger.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { resolveStormTimeline, safeStormFallbackSchedule, stormStage, timelineFromWipe, type StormStage, type StormTimeline } from "./stormTimeline.js";
 
 const DEFAULT_ALERT_MINUTES = 60;
 const ALERT_HISTORY_LIMIT = 25;

@@ -1,10 +1,10 @@
 import { ButtonBuilder, ButtonStyle, ContainerBuilder, SeparatorSpacingSize } from "discord.js";
 
-import type { DashboardRelease } from "../../infrastructure/http/dashboard/DashboardChangelogClient";
-import { truncateDiscordText } from "../../shared/discord/discordLimits";
-import { compareVersions } from "./changelogEntries";
-import { findChangelogProject } from "./changelogProjects";
-import { translateReleaseButton } from "./changelogCard";
+import type { DashboardRelease } from "../../infrastructure/http/dashboard/DashboardChangelogClient.js";
+import { truncateDiscordText } from "../../shared/discord/discordLimits.js";
+import { compareVersions } from "./changelogEntries.js";
+import { findChangelogProject } from "./changelogProjects.js";
+import { translateReleaseButton } from "./changelogCard.js";
 
 const MAX_NOTES_TEXT = 3_000;
 const SECTION_ICONS: Readonly<Record<string, string>> = Object.freeze({ "new features": "✨", fixes: "🐛", security: "🔒", "upgrade notes": "📌" });

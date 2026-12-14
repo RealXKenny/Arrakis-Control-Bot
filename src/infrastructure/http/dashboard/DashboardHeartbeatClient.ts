@@ -1,4 +1,4 @@
-import type { RuntimeSnapshot } from "../../../modules/system/RuntimeMonitor";
+import type { RuntimeSnapshot } from "../../../modules/system/RuntimeMonitor.js";
 
 /**
  * Sends the bot's once-a-minute check-in to the dashboard's Service status board (`POST /api/v1/bot/heartbeat`,

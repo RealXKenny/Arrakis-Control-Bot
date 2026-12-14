@@ -1,8 +1,8 @@
 import { createCanvas } from "canvas";
 import { expect, it, vi } from "vitest";
 
-import { encodePng, RenderCache } from "../../../src/shared/discord/canvasEncoding";
-import { createPanelBanner } from "../../../src/shared/discord/imageFactory";
+import { encodePng, RenderCache } from "../../../src/shared/discord/canvasEncoding.js";
+import { createPanelBanner } from "../../../src/shared/discord/imageFactory.js";
 
 it("encodes a PNG without blocking on the main thread", async () => {
   const png = await encodePng(createCanvas(4, 4));

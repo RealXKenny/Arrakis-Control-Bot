@@ -1,6 +1,6 @@
 import type { Client } from "discord.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { MusicConfig } from "../../../src/infrastructure/config/music";
+import type { MusicConfig } from "../../../src/infrastructure/config/music.js";
 
 const mocks = vi.hoisted(() => ({
   joinVoiceChannel: vi.fn(),
@@ -25,7 +25,7 @@ vi.mock("shoukaku", () => ({
   },
 }));
 
-import { LavalinkConnection } from "../../../src/infrastructure/audio/LavalinkConnection";
+import { LavalinkConnection } from "../../../src/infrastructure/audio/LavalinkConnection.js";
 
 const config: MusicConfig = {
   guildId: "100000000000000001",

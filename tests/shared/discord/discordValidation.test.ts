@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { discordValidationIssues } from "../../../src/shared/discord/discordValidation";
+import { discordValidationIssues } from "../../../src/shared/discord/discordValidation.js";
 
 describe("Discord form validation diagnostics", () => {
   it("reports only the field path and code from a rejected message", () => {

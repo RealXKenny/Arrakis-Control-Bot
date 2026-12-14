@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { MAX_BLUEPRINT_BYTES, validateBlueprintUpload } from "../../../../src/modules/players/blueprints/blueprintValidator";
+import { MAX_BLUEPRINT_BYTES, validateBlueprintUpload } from "../../../../src/modules/players/blueprints/blueprintValidator.js";
 
 const attachment = (overrides: Partial<{ name: string; url: string; size: number }> = {}) => ({ name: "base.json", url: "https://uploads.example/base.json", size: 128, ...overrides });
 const json = (value: unknown) => Buffer.from(JSON.stringify(value));

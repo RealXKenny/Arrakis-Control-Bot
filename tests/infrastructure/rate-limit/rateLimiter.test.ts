@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { InMemoryRateLimitStore, RateLimiter } from "../../../src/infrastructure/rate-limit/InMemoryRateLimiter";
+import { InMemoryRateLimitStore, RateLimiter } from "../../../src/infrastructure/rate-limit/InMemoryRateLimiter.js";
 
 describe("RateLimiter", () => {
   it("allows once per TTL and allows again after expiry", () => {

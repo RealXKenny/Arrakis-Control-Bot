@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { StaffApplicationRecord } from "../../../../src/infrastructure/database/applications/StaffApplicationRepository";
-import { applicationBlockReason, buildReviewCard } from "../../../../src/modules/community/applications/StaffApplicationService";
-import { buildStaffApplicationModal } from "../../../../src/modules/community/applications/staffApplicationForm";
-import { buildStaffApplicationPanel } from "../../../../src/modules/community/applications/staffApplicationPanel";
+import type { StaffApplicationRecord } from "../../../../src/infrastructure/database/applications/StaffApplicationRepository.js";
+import { applicationBlockReason, buildReviewCard } from "../../../../src/modules/community/applications/StaffApplicationService.js";
+import { buildStaffApplicationModal } from "../../../../src/modules/community/applications/staffApplicationForm.js";
+import { buildStaffApplicationPanel } from "../../../../src/modules/community/applications/staffApplicationPanel.js";
 
 const record: StaffApplicationRecord = {
   id: "00000000-0000-4000-8000-000000000001",

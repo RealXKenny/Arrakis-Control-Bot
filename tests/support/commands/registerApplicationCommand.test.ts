@@ -2,7 +2,7 @@ import { RegisterBehavior } from "@sapphire/framework";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ApplicationCommandType, ApplicationIntegrationType, InteractionContextType, SlashCommandBuilder } from "discord.js";
-import { registerApplicationCommand, registerMessageContextMenuCommand, restrictToGuilds, withLocalizations } from "../../../src/support/commands/registerApplicationCommand";
+import { registerApplicationCommand, registerMessageContextMenuCommand, restrictToGuilds, withLocalizations } from "../../../src/support/commands/registerApplicationCommand.js";
 
 const originalShard = process.env.DISCORD_SHARD_ID;
 afterEach(() => {

@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import { MessageFlags, type ChatInputCommandInteraction } from "discord.js";
 
-import { data, execute } from "../../../src/commands/general/help/help";
-import { HELP_CATEGORIES, getHelpCategory } from "../../../src/modules/help/helpCatalog";
-import { createHelpCard } from "../../../src/modules/help/helpBrowser";
-import { createHelpSession, getHelpSession, sweepHelpSessions } from "../../../src/modules/help/helpSessions";
-import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../src/shared/discord/discordLimits";
-import { getStoreSnapshot } from "../../helpers/storeSnapshot";
+import { data, execute } from "../../../src/commands/general/help/help.js";
+import { HELP_CATEGORIES, getHelpCategory } from "../../../src/modules/help/helpCatalog.js";
+import { createHelpCard } from "../../../src/modules/help/helpBrowser.js";
+import { createHelpSession, getHelpSession, sweepHelpSessions } from "../../../src/modules/help/helpSessions.js";
+import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../src/shared/discord/discordLimits.js";
+import { getStoreSnapshot } from "../../helpers/storeSnapshot.js";
 
 describe("interactive help browser", () => {
   it("catalogs every command exactly once across professional categories", async () => {

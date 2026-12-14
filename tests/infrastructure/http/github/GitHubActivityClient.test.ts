@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { GitHubActivityClient, GitHubRateLimitedError } from "../../../../src/infrastructure/http/github/GitHubActivityClient";
+import { GitHubActivityClient, GitHubRateLimitedError } from "../../../../src/infrastructure/http/github/GitHubActivityClient.js";
 
 function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(status === 304 ? null : JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });

@@ -1,8 +1,8 @@
 import { ButtonBuilder, ButtonStyle, ContainerBuilder, SeparatorSpacingSize } from "discord.js";
 
-import type { RoadmapEntry } from "../../infrastructure/http/dashboard/DashboardRoadmapClient";
-import { truncateDiscordText } from "../../shared/discord/discordLimits";
-import { PANEL_COLORS } from "../../shared/discord/panelStyle";
+import type { RoadmapEntry } from "../../infrastructure/http/dashboard/DashboardRoadmapClient.js";
+import { truncateDiscordText } from "../../shared/discord/discordLimits.js";
+import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
 
 type RoadmapStatus = RoadmapEntry["status"];
 const STATUS_ORDER: readonly RoadmapStatus[] = ["in-progress", "testing", "planned", "released"];

@@ -1,9 +1,9 @@
 import { Command } from "@sapphire/framework";
 import { MessageFlags, type UserContextMenuCommandInteraction } from "discord.js";
 
-import { buildPlayerReportModal } from "../../../modules/tickets/reports/playerReports";
-import { PRE_ACKNOWLEDGEMENT_DEADLINE_MS, withDeadline } from "../../../shared/async/withDeadline";
-import { registerUserContextMenuCommand } from "../../../support/commands/registerApplicationCommand";
+import { buildPlayerReportModal } from "../../../modules/tickets/reports/playerReports.js";
+import { PRE_ACKNOWLEDGEMENT_DEADLINE_MS, withDeadline } from "../../../shared/async/withDeadline.js";
+import { registerUserContextMenuCommand } from "../../../support/commands/registerApplicationCommand.js";
 
 const REPORT_PLAYER_COMMAND = "Report player";
 const REPORT_PLAYER_NAMES = { de: "Spieler melden", fr: "Signaler le joueur" } as const;

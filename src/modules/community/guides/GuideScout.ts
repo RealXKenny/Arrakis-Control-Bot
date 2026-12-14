@@ -1,9 +1,9 @@
-import type { GuideScoutConfig, GuideTopic } from "../../../infrastructure/config/guides";
-import type { GuidePostStorage, GuideSource } from "../../../infrastructure/database/guides/GuidePostRepository";
-import { readBoundedBody } from "../../../infrastructure/http/readBoundedBody";
-import { GAME_TOPICS, normalizeSource, writtenGuideSources, type Guide } from "./guideLibrary";
-import { GUIDE_SITES, classifyGuide, guideUrls, isLeftOut, titleFromUrl, type GuideSite } from "./guideSources";
-import { extractArticle, writeUpGuide, type WriterModel } from "./guideWriter";
+import type { GuideScoutConfig, GuideTopic } from "../../../infrastructure/config/guides.js";
+import type { GuidePostStorage, GuideSource } from "../../../infrastructure/database/guides/GuidePostRepository.js";
+import { readBoundedBody } from "../../../infrastructure/http/readBoundedBody.js";
+import { GAME_TOPICS, normalizeSource, writtenGuideSources, type Guide } from "./guideLibrary.js";
+import { GUIDE_SITES, classifyGuide, guideUrls, isLeftOut, titleFromUrl, type GuideSite } from "./guideSources.js";
+import { extractArticle, writeUpGuide, type WriterModel } from "./guideWriter.js";
 
 interface ScoutLog {
   info(message: string): void;

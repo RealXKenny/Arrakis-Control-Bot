@@ -16,12 +16,12 @@ import {
   type ModalSubmitInteraction,
 } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import { DuneConsoleApiError } from "../../../infrastructure/http/dune-console/DuneConsoleClient";
-import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { formatBackupResponse } from "./backupActions";
+import { scopedLogger } from "../../../client/logger.js";
+import { DuneConsoleApiError } from "../../../infrastructure/http/dune-console/DuneConsoleClient.js";
+import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { formatBackupResponse } from "./backupActions.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "backups", title: "System restore", subtitle: "Owner restore", detail: "Dune Console system backups" };
 

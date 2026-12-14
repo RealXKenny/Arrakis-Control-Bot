@@ -1,6 +1,6 @@
 import type { Pool } from "pg";
 import { expect, it, vi } from "vitest";
-import { MusicRepository, type MusicState } from "../../../src/infrastructure/database/music/MusicRepository";
+import { MusicRepository, type MusicState } from "../../../src/infrastructure/database/music/MusicRepository.js";
 
 it("stores and restores the JSON state without interpolating guild IDs into SQL", async () => {
   const state: MusicState = { queue: [], position: 0, paused: true, volume: 45 };

@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import type { ChatInputCommandInteraction } from "discord.js";
-import { GROUPED_ACTIONS } from "../../src/support/commands/groupedCommandCatalog";
-import { executeGroupedCommand, groupedCommandDefinition } from "../../src/support/commands/groupedCommandFactory";
+import { GROUPED_ACTIONS } from "../../src/support/commands/groupedCommandCatalog.js";
+import { executeGroupedCommand, groupedCommandDefinition } from "../../src/support/commands/groupedCommandFactory.js";
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); });
 

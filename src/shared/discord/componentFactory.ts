@@ -1,7 +1,7 @@
 import { AttachmentBuilder, ComponentType, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, SeparatorSpacingSize, type AttachmentPayload, type APIContainerComponent, type APIMessageTopLevelComponent } from "discord.js";
-import { truncateDiscordText } from "./discordLimits";
-import { createPanelBanner, type PanelBannerOptions } from "./imageFactory";
-import { PANEL_COLORS } from "./panelStyle";
+import { truncateDiscordText } from "./discordLimits.js";
+import { createPanelBanner, type PanelBannerOptions } from "./imageFactory.js";
+import { PANEL_COLORS } from "./panelStyle.js";
 
 const TEMPORARY_IMAGE_NAME = "arrakis-temporary-response.png";
 

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import type { KnowledgeEntry } from "./chatbotKnowledge";
-import { isRecord } from "../../../shared/validation/isRecord";
+import type { KnowledgeEntry } from "./chatbotKnowledge.js";
+import { isRecord } from "../../../shared/validation/isRecord.js";
 
 /**
  * The bundled snapshot of the Dune: Awakening wiki (data/game-knowledge/awakening-wiki.json,

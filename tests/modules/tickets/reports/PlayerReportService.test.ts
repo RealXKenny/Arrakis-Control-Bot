@@ -1,9 +1,9 @@
 import type { Pool } from "pg";
 import { describe, expect, it, vi } from "vitest";
 
-import { PlayerReportRepository, type PlayerReport, type PlayerReportStorage } from "../../../../src/infrastructure/database/tickets/PlayerReportRepository";
-import { PlayerReportsUnsupportedError } from "../../../../src/infrastructure/http/dashboard/DashboardPlayerReportsClient";
-import { PlayerReportService } from "../../../../src/modules/tickets/reports/PlayerReportService";
+import { PlayerReportRepository, type PlayerReport, type PlayerReportStorage } from "../../../../src/infrastructure/database/tickets/PlayerReportRepository.js";
+import { PlayerReportsUnsupportedError } from "../../../../src/infrastructure/http/dashboard/DashboardPlayerReportsClient.js";
+import { PlayerReportService } from "../../../../src/modules/tickets/reports/PlayerReportService.js";
 
 const report: PlayerReport = {
   ticketId: 7, guildId: "guild", reporterId: "223456789012345678", reportedName: "Feyd", reportedUserId: null, createdAt: new Date("2026-12-08T19:00:00.000Z"),

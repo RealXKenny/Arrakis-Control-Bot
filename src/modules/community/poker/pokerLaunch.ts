@@ -1,9 +1,9 @@
 import { container } from "@sapphire/framework";
 import { MessageFlags, type ChatInputCommandInteraction } from "discord.js";
-import { scopedLogger } from "../../../client/logger";
-import { createContainer, createV2Response } from "../../../shared/discord/componentFactory";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { isUnknownInteractionError } from "../../../support/interactions/interactionResponses";
+import { scopedLogger } from "../../../client/logger.js";
+import { createContainer, createV2Response } from "../../../shared/discord/componentFactory.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { isUnknownInteractionError } from "../../../support/interactions/interactionResponses.js";
 
 const UNAVAILABLE_TITLE = "## Poker is not available";
 const UNAVAILABLE_BODY = [

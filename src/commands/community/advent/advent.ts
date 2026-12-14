@@ -1,11 +1,11 @@
 import { Command, container } from "@sapphire/framework";
 import { MessageFlags, SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import { buildAdventView } from "../../../modules/advent/adventView";
-import { createContainer, createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
+import { scopedLogger } from "../../../client/logger.js";
+import { buildAdventView } from "../../../modules/advent/adventView.js";
+import { createContainer, createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "advent", title: "Advent calendar", subtitle: "A new door every day", detail: "Free in-game gifts" };
 

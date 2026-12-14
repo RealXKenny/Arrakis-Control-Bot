@@ -1,8 +1,8 @@
 import { ComponentType, MessageFlags, type ChatInputCommandInteraction } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
-import { data, execute } from "../../../../src/commands/community/leveling/level";
-import type { LevelProfile } from "../../../../src/infrastructure/database/leveling/LevelRepository";
-import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits";
+import { data, execute } from "../../../../src/commands/community/leveling/level.js";
+import type { LevelProfile } from "../../../../src/infrastructure/database/leveling/LevelRepository.js";
+import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits.js";
 
 describe("level command", () => {
   it("registers rank, leaderboard, event, and role controls", () => {

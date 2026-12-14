@@ -2,11 +2,11 @@ import { EventEmitter } from "node:events";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Client, Message } from "discord.js";
 import { parse as parseDotenv } from "dotenv";
-import { loadChatBridgeConfig } from "../../../src/infrastructure/config/chatBridge";
-import { encodeMapChat, decodeMapChat, decodeGameChat, peekChatChannelType } from "../../../src/modules/chat/gameChatProtocol";
-import { DiscordGameChatBridge } from "../../../src/modules/chat/DiscordGameChatBridge";
-import { GameChatConnection } from "../../../src/infrastructure/amqp/GameChatConnection";
-import { mapChatLabel } from "../../../src/modules/chat/mapChatLabel";
+import { loadChatBridgeConfig } from "../../../src/infrastructure/config/chatBridge.js";
+import { encodeMapChat, decodeMapChat, decodeGameChat, peekChatChannelType } from "../../../src/modules/chat/gameChatProtocol.js";
+import { DiscordGameChatBridge } from "../../../src/modules/chat/DiscordGameChatBridge.js";
+import { GameChatConnection } from "../../../src/infrastructure/amqp/GameChatConnection.js";
+import { mapChatLabel } from "../../../src/modules/chat/mapChatLabel.js";
 
 const { connect } = vi.hoisted(() => ({ connect: vi.fn() }));
 vi.mock("amqplib", () => ({ connect }));

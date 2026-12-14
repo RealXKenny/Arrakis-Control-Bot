@@ -1,5 +1,5 @@
 import { MessageFlags, SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
-import { BACKUP_ACTIONS, executeBackupAction } from "../../../modules/server/backups/backupActions";
+import { BACKUP_ACTIONS, executeBackupAction } from "../../../modules/server/backups/backupActions.js";
 
 const data = new SlashCommandBuilder().setName("delete-all-backups").setDescription(BACKUP_ACTIONS["delete-all-backups"].description)
   .addBooleanOption((option) => option.setName("confirm").setDescription("Confirm permanent deletion of every backup.").setRequired(true));

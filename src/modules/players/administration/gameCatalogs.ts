@@ -1,11 +1,11 @@
-import items from "../../../../data/admin-items.json";
-import skills from "../../../../data/admin-skill-modules.json";
-import vehicles from "../../../../data/admin-vehicles.json";
-import journeys from "../../../../data/journey-tags.json";
-import compatibility from "../../../../data/augment-compatibility.json";
-import xp from "../../../../data/admin-xp-event-tags.json";
-import regions from "../../../../data/hagga-regions.json";
-import market from "../../../../data/market-seed-plan.json";
+import items from "../../../../data/admin-items.json" with { type: "json" };
+import skills from "../../../../data/admin-skill-modules.json" with { type: "json" };
+import vehicles from "../../../../data/admin-vehicles.json" with { type: "json" };
+import journeys from "../../../../data/journey-tags.json" with { type: "json" };
+import compatibility from "../../../../data/augment-compatibility.json" with { type: "json" };
+import xp from "../../../../data/admin-xp-event-tags.json" with { type: "json" };
+import regions from "../../../../data/hagga-regions.json" with { type: "json" };
+import market from "../../../../data/market-seed-plan.json" with { type: "json" };
 
 export const CATALOG_NAMES = ["items", "skills", "vehicles", "journeys", "augments", "xp-events", "regions", "market"] as const;
 export type CatalogName = typeof CATALOG_NAMES[number];

@@ -1,12 +1,12 @@
-import { withTranslateButton } from "../../shared/discord/translateButton";
+import { withTranslateButton } from "../../shared/discord/translateButton.js";
 import { Events, Listener } from "@sapphire/framework";
 import { GuildMember, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, type MessageCreateOptions } from "discord.js";
 
-import { createContainer, createV2Response } from "../../shared/discord/componentFactory";
-import { createMemberBanner } from "../../shared/discord/imageFactory";
-import { PANEL_COLORS } from "../../shared/discord/panelStyle";
-import { grantVerifiedRole, readVerifiedRoleId } from "../../modules/community/verification/autoVerify";
-import { scopedLogger } from "../../client/logger";
+import { createContainer, createV2Response } from "../../shared/discord/componentFactory.js";
+import { createMemberBanner } from "../../shared/discord/imageFactory.js";
+import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
+import { grantVerifiedRole, readVerifiedRoleId } from "../../modules/community/verification/autoVerify.js";
+import { scopedLogger } from "../../client/logger.js";
 
 class GuildMemberAdd extends Listener<typeof Events.GuildMemberAdd> {
   public constructor(context: Listener.LoaderContext) {

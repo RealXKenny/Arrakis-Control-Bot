@@ -1,7 +1,7 @@
 import { escapeMarkdown } from "discord.js";
 
-import type { HallChampion, HallOfFame, HallWinner } from "../../../infrastructure/http/dashboard/DashboardHallOfFameClient";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
+import type { HallChampion, HallOfFame, HallWinner } from "../../../infrastructure/http/dashboard/DashboardHallOfFameClient.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
 
 /** `/leaderboard halloffame`: the most weekly wins and the last few weeks' winners, from the dashboard. */
 const MEDALS = ["🥇", "🥈", "🥉"];

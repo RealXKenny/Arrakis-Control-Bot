@@ -1,7 +1,7 @@
 import { container } from "@sapphire/framework";
 import { AttachmentBuilder, MessageFlags, SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
-import { DISCORD_LIMITS, sanitizeAttachmentName } from "../../../shared/discord/discordLimits";
-import { replyBackupError } from "../../../modules/server/backups/backupActions";
+import { DISCORD_LIMITS, sanitizeAttachmentName } from "../../../shared/discord/discordLimits.js";
+import { replyBackupError } from "../../../modules/server/backups/backupActions.js";
 
 const data = new SlashCommandBuilder().setName("download-backup").setDescription("Download a server backup archive.")
   .addStringOption((option) => option.setName("backup").setDescription("Exact backup filename to download.").setRequired(true));

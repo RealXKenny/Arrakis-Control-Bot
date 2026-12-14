@@ -1,8 +1,8 @@
 import { Command } from "@sapphire/framework";
 import { SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
-import { achievementPanel } from "../../../modules/community/leveling/achievementPanel";
-import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory";
-import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
+import { achievementPanel } from "../../../modules/community/leveling/achievementPanel.js";
+import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
+import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
 
 const data = new SlashCommandBuilder()
   .setName("achievements")

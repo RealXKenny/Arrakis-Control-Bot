@@ -1,5 +1,5 @@
-import { translate } from "../../shared/i18n/botPhrases";
-import type { BotLanguage } from "../../shared/i18n/languages";
+import { translate } from "../../shared/i18n/botPhrases.js";
+import type { BotLanguage } from "../../shared/i18n/languages.js";
 
 /** Discord's limits that translated (usually longer) text must still respect. */
 const CONTENT_LIMIT = 2_000;

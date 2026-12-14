@@ -1,6 +1,6 @@
 import { PermissionFlagsBits, type Client, type VoiceState } from "discord.js";
-import type { MusicMuteStorage } from "../../infrastructure/database/music/MusicMuteRepository";
-import { scopedLogger, type Logger } from "../../client/logger";
+import type { MusicMuteStorage } from "../../infrastructure/database/music/MusicMuteRepository.js";
+import { scopedLogger, type Logger } from "../../client/logger.js";
 
 export class MusicVoiceMute {
   private readonly owned = new Set<string>();

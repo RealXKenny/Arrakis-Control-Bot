@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const query = vi.fn();
-import { LevelRepository } from "../../../../src/infrastructure/database/leveling/LevelRepository";
+import { LevelRepository } from "../../../../src/infrastructure/database/leveling/LevelRepository.js";
 
 const pool = { query };
 const row = {

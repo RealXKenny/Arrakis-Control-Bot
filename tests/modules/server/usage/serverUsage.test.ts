@@ -1,9 +1,9 @@
 import { expect, it, vi } from "vitest";
 import type { ChatInputCommandInteraction } from "discord.js";
-import { parseServerMetrics, metricValue } from "../../../../src/modules/server/usage/serverMetrics";
-import { serverUsageImage } from "../../../../src/modules/server/usage/serverUsageImage";
-import { execute, data } from "../../../../src/commands/server/monitoring/server-usage";
-import { ConvoyApiError } from "../../../../src/infrastructure/http/convoy/ConvoyClient";
+import { parseServerMetrics, metricValue } from "../../../../src/modules/server/usage/serverMetrics.js";
+import { serverUsageImage } from "../../../../src/modules/server/usage/serverUsageImage.js";
+import { execute, data } from "../../../../src/commands/server/monitoring/server-usage.js";
+import { ConvoyApiError } from "../../../../src/infrastructure/http/convoy/ConvoyClient.js";
 const sample = { period: "hour", aggregation: "average", unavailable: null, series: {
   cpu: [{ time: 100, cpu: 0.25 }, { time: 130, cpu: null }], mem: [{ time: 100, mem: 2147483648 }],
   net: [{ time: 100, netin: 1024, netout: 2048 }], disk: [{ time: 100, diskread: 4096, diskwrite: 8192 }],

@@ -1,12 +1,12 @@
 import type { Message } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
-import { MAX_RELEASE_MESSAGES, buildReleaseCard, hasInlineNotes, hasTranslateReleaseButton, parseTranslateReleaseId, isReleaseThreadName, parseReleaseMarker, releaseMarker, releaseNoteMessages, releaseThreadName, splitReleaseNotes } from "../../../src/modules/changelog/changelogCard";
-import type { ChangelogEntry } from "../../../src/modules/changelog/changelogEntries";
-import { CHANGELOG_PROJECTS } from "../../../src/modules/changelog/changelogProjects";
-import { DISCORD_LIMITS, countDisplayableText } from "../../../src/shared/discord/discordLimits";
+import { MAX_RELEASE_MESSAGES, buildReleaseCard, hasInlineNotes, hasTranslateReleaseButton, parseTranslateReleaseId, isReleaseThreadName, parseReleaseMarker, releaseMarker, releaseNoteMessages, releaseThreadName, splitReleaseNotes } from "../../../src/modules/changelog/changelogCard.js";
+import type { ChangelogEntry } from "../../../src/modules/changelog/changelogEntries.js";
+import { CHANGELOG_PROJECTS } from "../../../src/modules/changelog/changelogProjects.js";
+import { DISCORD_LIMITS, countDisplayableText } from "../../../src/shared/discord/discordLimits.js";
 
-vi.mock("../../../src/shared/discord/imageFactory", () => ({ createPanelBanner: () => ({ attachment: Buffer.from("banner") }) }));
+vi.mock("../../../src/shared/discord/imageFactory.js", () => ({ createPanelBanner: () => ({ attachment: Buffer.from("banner") }) }));
 
 const [bot, dashboard] = CHANGELOG_PROJECTS;
 const entry = (project = bot, body = "### Fixed\n- A fix"): ChangelogEntry =>

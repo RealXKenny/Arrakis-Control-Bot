@@ -1,6 +1,6 @@
 import { ButtonBuilder, ButtonStyle, ContainerBuilder, MessageFlags, SectionBuilder, TextDisplayBuilder, type MessageCreateOptions } from "discord.js";
-import type { HoneypotAction, HoneypotConfig } from "../../../infrastructure/config/honeypot";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+import type { HoneypotAction, HoneypotConfig } from "../../../infrastructure/config/honeypot.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
 /** The Unban button on a log entry works for a day after the catch; older bans go through Server Settings. */
 const UNBAN_BUTTON_HOURS = 24;

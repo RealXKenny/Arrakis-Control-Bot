@@ -1,11 +1,11 @@
 import { container } from "@sapphire/framework";
 import { ButtonBuilder, ButtonStyle, ContainerBuilder, SeparatorSpacingSize, StringSelectMenuBuilder, StringSelectMenuOptionBuilder, type ButtonInteraction, type ChatInputCommandInteraction, type StringSelectMenuInteraction } from "discord.js";
 
-import { truncateDiscordText } from "../../shared/discord/discordLimits";
-import { createV2Response, type ResponseBanner } from "../../shared/discord/componentFactory";
-import { HELP_CATEGORIES, getHelpCategory, type HelpAccess } from "./helpCatalog";
-import type { HelpSession } from "./helpSessions";
-import { PANEL_COLORS } from "../../shared/discord/panelStyle";
+import { truncateDiscordText } from "../../shared/discord/discordLimits.js";
+import { createV2Response, type ResponseBanner } from "../../shared/discord/componentFactory.js";
+import { HELP_CATEGORIES, getHelpCategory, type HelpAccess } from "./helpCatalog.js";
+import type { HelpSession } from "./helpSessions.js";
+import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "help", title: "Command help", subtitle: "Every command in one place", detail: "Browse by category" };
 

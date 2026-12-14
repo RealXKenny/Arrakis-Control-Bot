@@ -1,6 +1,6 @@
 import { MessageFlags, PermissionFlagsBits, type ButtonInteraction } from "discord.js";
-import { createLogger } from "../../../client/logger";
-import { UNBAN_BUTTON_HOURS, UNBAN_PREFIX } from "./honeypotCopy";
+import { createLogger } from "../../../client/logger.js";
+import { UNBAN_BUTTON_HOURS, UNBAN_PREFIX } from "./honeypotCopy.js";
 
 const logger = createLogger("HONEYPOT");
 

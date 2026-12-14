@@ -1,10 +1,10 @@
 import { GatewayIntentBits, type Client, type Guild } from "discord.js";
 
-import type { StatCounterKey } from "../../../infrastructure/config/statCounters";
-import type { DuneApi } from "../../../infrastructure/http/dune-console/DuneApi";
-import { isRecord } from "../../../shared/validation/isRecord";
-import { fetchOnlinePlayerCount } from "../../players/activity/playerActivity";
-import { serverStateFromOverall, type PresenceCounts, type ServerState, type StatValues } from "./statCounterNames";
+import type { StatCounterKey } from "../../../infrastructure/config/statCounters.js";
+import type { DuneApi } from "../../../infrastructure/http/dune-console/DuneApi.js";
+import { isRecord } from "../../../shared/validation/isRecord.js";
+import { fetchOnlinePlayerCount } from "../../players/activity/playerActivity.js";
+import { serverStateFromOverall, type PresenceCounts, type ServerState, type StatValues } from "./statCounterNames.js";
 
 /**
  * Where each counter's number comes from. Every source is read on its own, so one that fails (the Console is down,

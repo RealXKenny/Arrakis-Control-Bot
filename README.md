@@ -24,7 +24,7 @@ through the Dune Console API. It is the companion of the
 [Arrakis Control Dashboard](https://github.com/RealXKenny/Arrakis-Control-Dashboard) and the only service that posts
 both projects' changelogs to Discord.
 
-Built on Sapphire Framework 5 and discord.js 14, with PostgreSQL for persistent features. Release history is in
+Built on Sapphire Framework 6 and discord.js 14, with PostgreSQL for persistent features. Release history is in
 [CHANGELOG.md](CHANGELOG.md); repository structure and contributor rules are in [AGENTS.md](AGENTS.md).
 
 ## Documentation
@@ -125,7 +125,7 @@ leaderboards and changelog. Captured from dashboard 2.0.24 with fictional fixtur
 | Area           | Technology                                                 |
 | -------------- | ---------------------------------------------------------- |
 | Runtime        | Node.js 24, TypeScript (strict), ES modules via NodeNext   |
-| Discord        | Sapphire Framework 5, discord.js 14, Components V2 panels  |
+| Discord        | Sapphire Framework 6, discord.js 14, Components V2 panels  |
 | Persistence    | PostgreSQL (`pg`)                                          |
 | Integrations   | Dune Console API, Discord adapter, Convoy, RabbitMQ (`amqplib`), Lavalink (`shoukaku`) |
 | Images         | `canvas` with generated panel artwork                      |

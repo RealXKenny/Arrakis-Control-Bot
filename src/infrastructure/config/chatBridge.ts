@@ -1,4 +1,4 @@
-import { isRecord } from "../../shared/validation/isRecord";
+import { isRecord } from "../../shared/validation/isRecord.js";
 
 export interface ChatRoute {
   guildId: string;

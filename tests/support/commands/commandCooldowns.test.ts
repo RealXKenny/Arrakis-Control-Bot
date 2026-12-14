@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-import { CommandCooldowns, cooldownMessage } from "../../../src/support/commands/commandCooldowns";
+import { CommandCooldowns, cooldownMessage } from "../../../src/support/commands/commandCooldowns.js";
 
 it("cools down expensive commands per user and leaves others alone", () => {
   const cooldowns = new CommandCooldowns();

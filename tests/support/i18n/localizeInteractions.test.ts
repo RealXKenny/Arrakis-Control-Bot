@@ -1,7 +1,7 @@
 import { ChatInputCommandInteraction, CommandInteraction } from "discord.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { installInteractionLocalization, interactionLanguage } from "../../../src/support/i18n/localizeInteractions";
+import { installInteractionLocalization, interactionLanguage } from "../../../src/support/i18n/localizeInteractions.js";
 
 const INSTALLED = Symbol.for("arrakis.i18n.interactions");
 const registry = globalThis as Record<symbol, unknown>;

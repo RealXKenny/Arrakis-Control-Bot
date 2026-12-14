@@ -1,14 +1,14 @@
 import { Command, container } from "@sapphire/framework";
 import { MessageFlags, SlashCommandBuilder, type AutocompleteInteraction, type ChatInputCommandInteraction } from "discord.js";
 
-import { scopedLogger } from "../../../client/logger";
-import { BankRefusedError, BankUnavailableError, type BankMember } from "../../../infrastructure/http/dashboard/DashboardBankClient";
-import { bankBalanceBody, cachedLots, forgetLots, lotChoices, parseSolarisAmount, withdrawalKey, withdrawalResult } from "../../../modules/players/bank/bankCard";
-import { createActorContext } from "../../../shared/actors/createActorContext";
-import { withDeadline } from "../../../shared/async/withDeadline";
-import { createContainer } from "../../../shared/discord/componentFactory";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
-import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
+import { scopedLogger } from "../../../client/logger.js";
+import { BankRefusedError, BankUnavailableError, type BankMember } from "../../../infrastructure/http/dashboard/DashboardBankClient.js";
+import { bankBalanceBody, cachedLots, forgetLots, lotChoices, parseSolarisAmount, withdrawalKey, withdrawalResult } from "../../../modules/players/bank/bankCard.js";
+import { createActorContext } from "../../../shared/actors/createActorContext.js";
+import { withDeadline } from "../../../shared/async/withDeadline.js";
+import { createContainer } from "../../../shared/discord/componentFactory.js";
+import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
 
 const DESCRIPTION = "See your player bank and take Solaris or items out to your character.";
 const TITLE = "## Your bank";

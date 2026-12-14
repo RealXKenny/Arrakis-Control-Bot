@@ -1,7 +1,7 @@
-import { createPanelStorage } from "../../helpers/panelStorage";
+import { createPanelStorage } from "../../helpers/panelStorage.js";
 import { Collection, EmbedBuilder, type Client, type Message } from "discord.js";
 import { expect, it, vi } from "vitest";
-import { MusicNowPlayingPanel, NOW_PLAYING_MARKER } from "../../../src/modules/music/MusicNowPlayingPanel";
+import { MusicNowPlayingPanel, NOW_PLAYING_MARKER } from "../../../src/modules/music/MusicNowPlayingPanel.js";
 
 it("keeps the oldest song card and deletes only the bot's marked duplicates", async () => {
   const card = (id: string, author: string, marked = true) => ({ id, author: { id: author },

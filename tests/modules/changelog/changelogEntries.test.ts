@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { loadChangelogEntries } from "../../../src/modules/changelog/changelogEntries";
+import { loadChangelogEntries } from "../../../src/modules/changelog/changelogEntries.js";
 
 function source(releases: unknown[], stale = false) {
   return { origin: "https://dashboard.example", getReleases: vi.fn().mockResolvedValue({ stale, fetchedAt: 0, releases }) };

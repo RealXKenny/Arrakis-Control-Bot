@@ -1,13 +1,13 @@
 import { Events, type Client, type Message } from "discord.js";
-import type { ChatBridgeConfig } from "../../infrastructure/config/chatBridge";
-import { GameChatConnection } from "../../infrastructure/amqp/GameChatConnection";
+import type { ChatBridgeConfig } from "../../infrastructure/config/chatBridge.js";
+import { GameChatConnection } from "../../infrastructure/amqp/GameChatConnection.js";
 import type { MessageProperties } from "amqplib";
-import { decodeGameChat, decodeGuildChat, decodeProximityChat, encodeGuildChat, encodeMapChat, formatDiscordRelay, guildChatExchange, isProximityChannelType, peekChatChannelType, PROXIMITY_EXCHANGE, type GameChatMessage } from "./gameChatProtocol";
-import { mapChatLabel } from "./mapChatLabel";
-import { ChatRelayWebhooks } from "./ChatRelayWebhooks";
-import type { ChatAvatars } from "./ChatAvatars";
-import { relayAvatarUrl, relayFallbackLine, relayWebhookName, relayWebhookText } from "./chatRelayLook";
-import type { GameChatAssistant, GameChatPlace } from "./GameChatAssistant";
+import { decodeGameChat, decodeGuildChat, decodeProximityChat, encodeGuildChat, encodeMapChat, formatDiscordRelay, guildChatExchange, isProximityChannelType, peekChatChannelType, PROXIMITY_EXCHANGE, type GameChatMessage } from "./gameChatProtocol.js";
+import { mapChatLabel } from "./mapChatLabel.js";
+import { ChatRelayWebhooks } from "./ChatRelayWebhooks.js";
+import type { ChatAvatars } from "./ChatAvatars.js";
+import { relayAvatarUrl, relayFallbackLine, relayWebhookName, relayWebhookText } from "./chatRelayLook.js";
+import type { GameChatAssistant, GameChatPlace } from "./GameChatAssistant.js";
 
 /** Where the guild chat listener learns which game guilds to listen to. */
 export interface GuildChatSource {

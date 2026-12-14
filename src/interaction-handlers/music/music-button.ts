@@ -1,8 +1,8 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import type { ButtonInteraction } from "discord.js";
-import { RateLimitedInteractionHandler } from "../../support/interactions/RateLimitedInteractionHandler";
-import { MUSIC_BUTTON_ACTIONS } from "../../modules/music/musicPanel";
-import { handleMusicInteraction } from "../../modules/music/musicInteractions";
+import { RateLimitedInteractionHandler } from "../../support/interactions/RateLimitedInteractionHandler.js";
+import { MUSIC_BUTTON_ACTIONS } from "../../modules/music/musicPanel.js";
+import { handleMusicInteraction } from "../../modules/music/musicInteractions.js";
 
 export class MusicButton extends RateLimitedInteractionHandler<ButtonInteraction> {
   public constructor(context: InteractionHandler.LoaderContext, options: InteractionHandler.Options) {

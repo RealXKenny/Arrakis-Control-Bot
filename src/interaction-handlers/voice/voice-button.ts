@@ -1,13 +1,13 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, escapeMarkdown, MessageFlags, ModalBuilder, PermissionFlagsBits, TextInputBuilder, TextInputStyle, UserSelectMenuBuilder, type ButtonInteraction } from "discord.js";
-import { RateLimitedInteractionHandler } from "../../support/interactions/RateLimitedInteractionHandler";
-import { VOICE_BUTTON_ACTIONS } from "../../modules/voice/voicePanel";
-import { runVoiceInteraction } from "../../modules/voice/voiceInteractions";
-import { VoiceUserError } from "../../modules/voice/VoiceService";
-import { DeadlineExceededError, PRE_ACKNOWLEDGEMENT_DEADLINE_MS, withDeadline } from "../../shared/async/withDeadline";
-import { voiceKickPicker } from "../../modules/voice/voiceKickPicker";
-import { createPanelBanner } from "../../shared/discord/imageFactory";
-import { PANEL_COLORS } from "../../shared/discord/panelStyle";
+import { RateLimitedInteractionHandler } from "../../support/interactions/RateLimitedInteractionHandler.js";
+import { VOICE_BUTTON_ACTIONS } from "../../modules/voice/voicePanel.js";
+import { runVoiceInteraction } from "../../modules/voice/voiceInteractions.js";
+import { VoiceUserError } from "../../modules/voice/VoiceService.js";
+import { DeadlineExceededError, PRE_ACKNOWLEDGEMENT_DEADLINE_MS, withDeadline } from "../../shared/async/withDeadline.js";
+import { voiceKickPicker } from "../../modules/voice/voiceKickPicker.js";
+import { createPanelBanner } from "../../shared/discord/imageFactory.js";
+import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
 
 export class VoiceButton extends RateLimitedInteractionHandler<ButtonInteraction> {
   public constructor(context: InteractionHandler.LoaderContext, options: InteractionHandler.Options) {

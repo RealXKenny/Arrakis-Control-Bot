@@ -1,12 +1,12 @@
 import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, SeparatorSpacingSize, StringSelectMenuBuilder, StringSelectMenuOptionBuilder, escapeMarkdown,
 } from "discord.js";
-import type { SuggestionFeature } from "../../../infrastructure/database/suggestions/SuggestionRepository";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { PANEL_COLORS, panelFooter, panelHeading } from "../../../shared/discord/panelStyle";
-import { describeDiscussion, type DiscussionSummary } from "./discussionSummary";
-import { STATUS_MARKERS } from "./replyComposer";
-import { PANEL_STATUSES, STATUS_DEFINITIONS, type SuggestionStatus } from "./suggestionTags";
+import type { SuggestionFeature } from "../../../infrastructure/database/suggestions/SuggestionRepository.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { PANEL_COLORS, panelFooter, panelHeading } from "../../../shared/discord/panelStyle.js";
+import { describeDiscussion, type DiscussionSummary } from "./discussionSummary.js";
+import { STATUS_MARKERS } from "./replyComposer.js";
+import { PANEL_STATUSES, STATUS_DEFINITIONS, type SuggestionStatus } from "./suggestionTags.js";
 
 const STATUS_BUTTON_PREFIX = "suggestion-status:";
 const STAFF_STATUS_PREFIX = "suggestion-staff:";

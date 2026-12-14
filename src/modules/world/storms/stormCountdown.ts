@@ -1,11 +1,11 @@
 import type { Client } from "discord.js";
 
-import { createLogger } from "../../../client/logger";
-import { translate } from "../../../shared/i18n/botPhrases";
-import { resolveLanguage, type BotLanguage } from "../../../shared/i18n/languages";
-import { isPrimaryShard } from "../../../shared/process/shardIdentity";
-import { loadStormTimeline } from "./stormAnnouncement";
-import { stormStage, type StormTimeline } from "./stormTimeline";
+import { createLogger } from "../../../client/logger.js";
+import { translate } from "../../../shared/i18n/botPhrases.js";
+import { resolveLanguage, type BotLanguage } from "../../../shared/i18n/languages.js";
+import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
+import { loadStormTimeline } from "./stormAnnouncement.js";
+import { stormStage, type StormTimeline } from "./stormTimeline.js";
 
 /**
  * Optional storm countdown in a channel name (`STORM_COUNTDOWN_CHANNEL_ID`, usually a locked voice channel at the top

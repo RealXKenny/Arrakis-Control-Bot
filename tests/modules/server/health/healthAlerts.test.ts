@@ -1,8 +1,8 @@
 import { Collection, type Client } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
-import { buildHealthAlert, buildHealthRecovery, createHealthMonitor, HealthTracker, inRebootWindow, openKeysFromHistory, safeHealthAlertConfig, type HealthReader } from "../../../../src/modules/server/health/healthAlerts";
-import { findHealthIssues, newestBackupAt, readHealthAlertConfig, type HealthAlertConfig } from "../../../../src/modules/server/health/healthChecks";
-import { DEFAULT_REBOOT_SCHEDULE } from "../../../../src/modules/world/reboots/rebootSchedule";
+import { buildHealthAlert, buildHealthRecovery, createHealthMonitor, HealthTracker, inRebootWindow, openKeysFromHistory, safeHealthAlertConfig, type HealthReader } from "../../../../src/modules/server/health/healthAlerts.js";
+import { findHealthIssues, newestBackupAt, readHealthAlertConfig, type HealthAlertConfig } from "../../../../src/modules/server/health/healthChecks.js";
+import { DEFAULT_REBOOT_SCHEDULE } from "../../../../src/modules/world/reboots/rebootSchedule.js";
 
 const channelId = "123456789012345678";
 const roleId = "223456789012345678";

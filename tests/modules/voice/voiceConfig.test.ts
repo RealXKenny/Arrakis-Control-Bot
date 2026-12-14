@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { loadVoiceSetup } from "../../../src/infrastructure/config/voiceRooms";
+import { loadVoiceSetup } from "../../../src/infrastructure/config/voiceRooms.js";
 
 const env = {
   GUILD_ID: "123456789012345678",

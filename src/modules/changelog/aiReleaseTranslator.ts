@@ -1,6 +1,6 @@
-import type { GenerateOptions, ModelRequest } from "../../infrastructure/ai/LocalLanguageModel";
-import type { BotLanguage } from "../../shared/i18n/languages";
-import type { ReleaseTextTranslator } from "./releaseTranslation";
+import type { GenerateOptions, ModelRequest } from "../../infrastructure/ai/LocalLanguageModel.js";
+import type { BotLanguage } from "../../shared/i18n/languages.js";
+import type { ReleaseTextTranslator } from "./releaseTranslation.js";
 
 /** What the translator needs from the chatbot's model. */
 interface TranslationModel {

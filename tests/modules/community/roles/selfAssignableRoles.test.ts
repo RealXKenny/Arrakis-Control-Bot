@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { CLEAR_ROLES_VALUE, getConfiguredRoleIds, getConfiguredRoleOptions, getDefaultRoleEntries, selectedRoleIds } from "../../../../src/modules/community/roles/selfAssignableRoles";
-import { buildRolePanel } from "../../../../src/modules/community/roles/rolePanel";
-import { MAX_GROUPS, MAX_TOTAL_ROLES, type RoleGroup } from "../../../../src/modules/community/roles/roleCatalog";
-import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits";
+import { CLEAR_ROLES_VALUE, getConfiguredRoleIds, getConfiguredRoleOptions, getDefaultRoleEntries, selectedRoleIds } from "../../../../src/modules/community/roles/selfAssignableRoles.js";
+import { buildRolePanel } from "../../../../src/modules/community/roles/rolePanel.js";
+import { MAX_GROUPS, MAX_TOTAL_ROLES, type RoleGroup } from "../../../../src/modules/community/roles/roleCatalog.js";
+import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits.js";
 
 const keys = ["ROLE_PVP_ID", "ROLE_PVE_ID", "ROLE_BUILDER_ID", "ROLE_CRAFTER_ID", "ROLE_TRADER_ID", "ROLE_EXPLORER_ID", "ROLE_ENDGAME_ID", "ROLE_ATREIDES_ID", "ROLE_HARKONNEN_ID", "ROLE_FREMEN_ID", "ROLE_NEUTRAL_ID", "ROLE_ANNOUNCEMENTS_ID", "ROLE_EVENTS_ID", "ROLE_PVP_ALERTS_ID", "ROLE_MARKET_ALERTS_ID", "ROLE_LFG_ALERTS_ID"];
 const original = Object.fromEntries(keys.map((key) => [key, process.env[key]]));

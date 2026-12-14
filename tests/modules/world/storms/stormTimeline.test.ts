@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { describeSchedule, nextScheduledWipe, readStormFallbackSchedule, resolveStormTimeline, stormStage, timelineFromWipe } from "../../../../src/modules/world/storms/stormTimeline";
+import { describeSchedule, nextScheduledWipe, readStormFallbackSchedule, resolveStormTimeline, stormStage, timelineFromWipe } from "../../../../src/modules/world/storms/stormTimeline.js";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;

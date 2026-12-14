@@ -1,5 +1,5 @@
 import { MessageFlags, SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
-import { BACKUP_ACTIONS, executeBackupAction } from "../../../modules/server/backups/backupActions";
+import { BACKUP_ACTIONS, executeBackupAction } from "../../../modules/server/backups/backupActions.js";
 
 const data = new SlashCommandBuilder().setName("restore-backup").setDescription(BACKUP_ACTIONS["restore-backup"].description)
   .addStringOption((option) => option.setName("backup").setDescription("Exact backup filename to restore.").setRequired(true))

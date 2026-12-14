@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TfIdfIndex, normalizeText, stem, tokenize } from "../../../../src/modules/community/suggestions/textAnalysis";
+import { TfIdfIndex, normalizeText, stem, tokenize } from "../../../../src/modules/community/suggestions/textAnalysis.js";
 
 describe("suggestion text analysis", () => {
   it("drops links, mentions, emoji and stop words", () => {

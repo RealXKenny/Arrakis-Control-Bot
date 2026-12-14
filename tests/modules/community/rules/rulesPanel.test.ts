@@ -1,11 +1,11 @@
 import { Collection, type Client, type Message, type MessageCreateOptions } from "discord.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildRulesMessages, ensureRulesPanel } from "../../../../src/modules/community/rules/rulesPanel";
-import { APPEAL_WINDOW_DAYS, ENFORCEMENT_LADDER, SECTIONS, ZERO_TOLERANCE } from "../../../../src/modules/community/rules/rulesCatalog";
-import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits";
-import { createPanelStorage } from "../../../helpers/panelStorage";
+import { buildRulesMessages, ensureRulesPanel } from "../../../../src/modules/community/rules/rulesPanel.js";
+import { APPEAL_WINDOW_DAYS, ENFORCEMENT_LADDER, SECTIONS, ZERO_TOLERANCE } from "../../../../src/modules/community/rules/rulesCatalog.js";
+import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits.js";
+import { createPanelStorage } from "../../../helpers/panelStorage.js";
 
-vi.mock("../../../../src/shared/discord/imageFactory", () => ({
+vi.mock("../../../../src/shared/discord/imageFactory.js", () => ({
   createPanelBanner: () => ({ attachment: Buffer.from("banner"), name: "community-rules.png" }),
 }));
 afterEach(() => vi.unstubAllEnvs());

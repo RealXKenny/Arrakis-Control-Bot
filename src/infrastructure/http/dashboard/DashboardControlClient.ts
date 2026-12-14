@@ -1,4 +1,4 @@
-import { readBoundedBody } from "../readBoundedBody";
+import { readBoundedBody } from "../readBoundedBody.js";
 
 /** One module as the bot reports it: set up from its environment, and running right now (set up and not paused). */
 export interface BotModuleReport {

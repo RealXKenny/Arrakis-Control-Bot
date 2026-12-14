@@ -1,5 +1,5 @@
-import { readBoundedBody } from "../readBoundedBody";
-import type { BankMember } from "./DashboardBankClient";
+import { readBoundedBody } from "../readBoundedBody.js";
+import type { BankMember } from "./DashboardBankClient.js";
 
 /**
  * The dashboard's bounty board (`POST /api/v1/bot/bounties`, Bearer `DASHBOARD_API_TOKEN`) for `/bounty`. The dashboard

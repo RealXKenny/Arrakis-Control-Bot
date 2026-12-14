@@ -1,4 +1,4 @@
-import { cleanText } from "./chatbotIntents";
+import { cleanText } from "./chatbotIntents.js";
 
 /**
  * Turns how people ask for a search into what to search for. "@bot who is IShowSpeed from

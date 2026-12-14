@@ -1,9 +1,9 @@
 import { Collection, MessageFlags, type Client, type Guild, type GuildMember, type Message } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
-import type { LevelProfile, LevelStorage } from "../../../../src/infrastructure/database/leveling/LevelRepository";
-import { AchievementRewardsRefusedError } from "../../../../src/infrastructure/http/dashboard/DashboardAchievementsClient";
-import { activityMultiplier, LevelingService } from "../../../../src/modules/community/leveling/LevelingService";
-import { MESSAGE_REPEAT_WINDOW_MS, MESSAGE_XP_COOLDOWN_MS, VOICE_XP_COOLDOWN_MS, messageXp } from "../../../../src/modules/community/leveling/levelProgress";
+import type { LevelProfile, LevelStorage } from "../../../../src/infrastructure/database/leveling/LevelRepository.js";
+import { AchievementRewardsRefusedError } from "../../../../src/infrastructure/http/dashboard/DashboardAchievementsClient.js";
+import { activityMultiplier, LevelingService } from "../../../../src/modules/community/leveling/LevelingService.js";
+import { MESSAGE_REPEAT_WINDOW_MS, MESSAGE_XP_COOLDOWN_MS, VOICE_XP_COOLDOWN_MS, messageXp } from "../../../../src/modules/community/leveling/levelProgress.js";
 
 describe("LevelingService", () => {
   it("awards eligible messages and announces a new level without pinging", async () => {

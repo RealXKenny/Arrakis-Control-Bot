@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { createHelpSession, getHelpSession } from "../../src/modules/help/helpSessions";
-import { createMarketSession, getMarketSession } from "../../src/modules/market/marketSessions";
-import { createLeaderboardSession, getLeaderboardSession } from "../../src/modules/players/leaderboard/solariLeaderboardSessions";
+import { createHelpSession, getHelpSession } from "../../src/modules/help/helpSessions.js";
+import { createMarketSession, getMarketSession } from "../../src/modules/market/marketSessions.js";
+import { createLeaderboardSession, getLeaderboardSession } from "../../src/modules/players/leaderboard/solariLeaderboardSessions.js";
 
 afterEach(() => vi.useRealTimers());
 

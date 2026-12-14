@@ -10,8 +10,8 @@ import {
   escapeMarkdown,
 } from "discord.js";
 
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { PANEL_COLORS, panelFooter } from "../../../shared/discord/panelStyle";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { PANEL_COLORS, panelFooter } from "../../../shared/discord/panelStyle.js";
 
 /** What a thread preview shows; read from Discord by `LinkPreviewService`. */
 interface ThreadPreview {

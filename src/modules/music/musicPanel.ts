@@ -1,7 +1,7 @@
-import { publishPersistentPanel } from "../panels/persistentPanel";
+import { publishPersistentPanel } from "../panels/persistentPanel.js";
 import { ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, type Client } from "discord.js";
-import { createPanelBanner } from "../../shared/discord/imageFactory";
-import { PANEL_COLORS } from "../../shared/discord/panelStyle";
+import { createPanelBanner } from "../../shared/discord/imageFactory.js";
+import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
 
 export const MUSIC_BUTTON_ACTIONS = ["request", "now", "queue", "lyrics", "pause", "resume", "skip", "volume", "clear", "stop"] as const;
 

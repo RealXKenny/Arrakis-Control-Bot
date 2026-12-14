@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { composeConversationReply, detectIntent, type ConversationContext } from "../../../../src/modules/community/suggestions/suggestionConversation";
+import { composeConversationReply, detectIntent, type ConversationContext } from "../../../../src/modules/community/suggestions/suggestionConversation.js";
 
 const base: ConversationContext = { seed: "s", askerId: "123456789012345678", title: "Spice tracker", work: [], related: [] };
 

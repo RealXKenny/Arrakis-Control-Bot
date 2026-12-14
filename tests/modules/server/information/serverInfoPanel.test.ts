@@ -1,10 +1,10 @@
-import { createPanelStorage } from "../../../helpers/panelStorage";
+import { createPanelStorage } from "../../../helpers/panelStorage.js";
 import { Collection, type Client, type MessageCreateOptions } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
-import { ensureServerInfoPanel } from "../../../../src/modules/server/information/serverInfoPanel";
-import { CONFIG_SCRIPT_NAME, buildConfigScript } from "../../../../src/modules/server/information/playerConfig";
-import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits";
+import { ensureServerInfoPanel } from "../../../../src/modules/server/information/serverInfoPanel.js";
+import { CONFIG_SCRIPT_NAME, buildConfigScript } from "../../../../src/modules/server/information/playerConfig.js";
+import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits.js";
 
 function setup(existingMessages = new Collection()) {
   const send = vi.fn().mockResolvedValue({ id: "panel" });

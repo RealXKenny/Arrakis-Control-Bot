@@ -1,11 +1,11 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import { MessageFlags, ModalSubmitInteraction } from "discord.js";
 
-import { BLUEPRINT_LIMITS } from "../../../infrastructure/config/limits";
-import { createActorContext } from "../../../shared/actors/createActorContext";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
-import { matchesCustomId } from "../../../support/interactions/componentCustomIds";
+import { BLUEPRINT_LIMITS } from "../../../infrastructure/config/limits.js";
+import { createActorContext } from "../../../shared/actors/createActorContext.js";
+import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
+import { matchesCustomId } from "../../../support/interactions/componentCustomIds.js";
 
 const MINIMUM_OFFLINE_MS = BLUEPRINT_LIMITS.minimumOfflineMs;
 

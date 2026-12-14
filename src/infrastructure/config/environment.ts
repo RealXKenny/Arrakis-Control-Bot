@@ -1,21 +1,21 @@
 import dotenv from "dotenv";
-import { loadHoneypotConfig, type HoneypotConfig } from "./honeypot";
+import { loadHoneypotConfig, type HoneypotConfig } from "./honeypot.js";
 import path from "node:path";
-import { loadChatBridgeConfig, type ChatBridgeConfig } from "./chatBridge";
-import { loadVoiceSetup, type VoiceSetupConfig } from "./voiceRooms";
-import { loadMusicConfig, type MusicConfig } from "./music";
-import { loadLevelRoleConfig, type LevelRoleConfig } from "./leveling";
-import { loadStaffApplicationConfig, type StaffApplicationConfig } from "./staffApplications";
-import { loadSuggestionConfig, type SuggestionConfig } from "./suggestions";
-import { loadChatbotConfig, type ChatbotConfig } from "./chatbot";
-import { loadTicketAssistantConfig, type TicketAssistantConfig } from "./ticketAssistant";
-import { loadGameChatAiConfig, type GameChatAiConfig } from "./gameChatAi";
-import { loadGuidesConfig, type GuidesConfig } from "./guides";
-import { loadPatchNotesConfig, type PatchNotesConfig } from "./patchNotes";
-import { loadServerSettingsPanelConfig, loadTradeRatesPanelConfig, type ServerSettingsPanelConfig, type TradeRatesPanelConfig } from "./communityPanels";
-import { loadDonationPanelConfig, loadDonationThanksConfig, type DonationPanelConfig, type DonationThanksConfig } from "./donations";
-import { loadLinkPreviewConfig, type LinkPreviewConfig } from "./linkPreviews";
-import { DashboardChangelogClient } from "../http/dashboard/DashboardChangelogClient";
+import { loadChatBridgeConfig, type ChatBridgeConfig } from "./chatBridge.js";
+import { loadVoiceSetup, type VoiceSetupConfig } from "./voiceRooms.js";
+import { loadMusicConfig, type MusicConfig } from "./music.js";
+import { loadLevelRoleConfig, type LevelRoleConfig } from "./leveling.js";
+import { loadStaffApplicationConfig, type StaffApplicationConfig } from "./staffApplications.js";
+import { loadSuggestionConfig, type SuggestionConfig } from "./suggestions.js";
+import { loadChatbotConfig, type ChatbotConfig } from "./chatbot.js";
+import { loadTicketAssistantConfig, type TicketAssistantConfig } from "./ticketAssistant.js";
+import { loadGameChatAiConfig, type GameChatAiConfig } from "./gameChatAi.js";
+import { loadGuidesConfig, type GuidesConfig } from "./guides.js";
+import { loadPatchNotesConfig, type PatchNotesConfig } from "./patchNotes.js";
+import { loadServerSettingsPanelConfig, loadTradeRatesPanelConfig, type ServerSettingsPanelConfig, type TradeRatesPanelConfig } from "./communityPanels.js";
+import { loadDonationPanelConfig, loadDonationThanksConfig, type DonationPanelConfig, type DonationThanksConfig } from "./donations.js";
+import { loadLinkPreviewConfig, type LinkPreviewConfig } from "./linkPreviews.js";
+import { DashboardChangelogClient } from "../http/dashboard/DashboardChangelogClient.js";
 
 dotenv.config({
   path: path.resolve(process.cwd(), ".env"),

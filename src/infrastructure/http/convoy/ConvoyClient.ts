@@ -1,8 +1,8 @@
 import { URL } from "node:url";
-import { createLogger } from "../../../client/logger";
-import { readBoundedBody } from "../readBoundedBody";
-import { CircuitBreaker, CircuitOpenError, ConcurrencyLimiter, ConcurrencyLimitError, upstreamArea } from "../resilience";
-import { isRecord } from "../../../shared/validation/isRecord";
+import { createLogger } from "../../../client/logger.js";
+import { readBoundedBody } from "../readBoundedBody.js";
+import { CircuitBreaker, CircuitOpenError, ConcurrencyLimiter, ConcurrencyLimitError, upstreamArea } from "../resilience.js";
+import { isRecord } from "../../../shared/validation/isRecord.js";
 
 const MAX_JSON_BYTES = 5 * 1024 * 1024;
 const MAX_BINARY_BYTES = 25 * 1024 * 1024;

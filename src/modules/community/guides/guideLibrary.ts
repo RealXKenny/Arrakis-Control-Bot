@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
-import type { GuideLinks, GuideTopic } from "../../../infrastructure/config/guides";
+import type { GuideLinks, GuideTopic } from "../../../infrastructure/config/guides.js";
 
 /**
  * The written guides the bot posts in its guide forums. Each guide is one Markdown file in

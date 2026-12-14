@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { buildAdventView } from "../../../src/modules/advent/adventView";
-import { translate } from "../../../src/shared/i18n/botPhrases";
+import { buildAdventView } from "../../../src/modules/advent/adventView.js";
+import { translate } from "../../../src/shared/i18n/botPhrases.js";
 
 const snapshot = {
   phase: "open" as const, enabled: true, opened: 3, startsAt: 1_796_101_200_000, nextDay: 4, nextOpensAt: 1_796_360_400_000,

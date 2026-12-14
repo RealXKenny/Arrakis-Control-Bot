@@ -1,6 +1,6 @@
 import type { ChatInputCommandInteraction } from "discord.js";
 import { afterEach, expect, it, vi } from "vitest";
-import { StaffOnly } from "../../src/preconditions/access/staffOnly";
+import { StaffOnly } from "../../src/preconditions/access/staffOnly.js";
 
 afterEach(() => vi.unstubAllEnvs());
 

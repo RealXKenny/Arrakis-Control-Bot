@@ -1,7 +1,7 @@
-import { BOT_CATALOGS } from "./catalogs";
-import type { BotLanguage } from "./languages";
-import { PhraseBook } from "./phraseBook";
-import { BOT_PHRASE_ROWS } from "./phrases/botPhraseRows";
+import { BOT_CATALOGS } from "./catalogs/index.js";
+import type { BotLanguage } from "./languages.js";
+import { PhraseBook } from "./phraseBook.js";
+import { BOT_PHRASE_ROWS } from "./phrases/botPhraseRows.js";
 
 /** The bot's phrase catalog in every language, built once per process. */
 const BOT_PHRASES = new PhraseBook(BOT_PHRASE_ROWS, BOT_CATALOGS);

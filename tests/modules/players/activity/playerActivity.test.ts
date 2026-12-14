@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { fetchOnlinePlayerCount, fetchPlayerActivity, toPlayers } from "../../../../src/modules/players/activity/playerActivity";
+import { fetchOnlinePlayerCount, fetchPlayerActivity, toPlayers } from "../../../../src/modules/players/activity/playerActivity.js";
 
 const page = (rows: unknown[], totalCount = rows.length) => ({ rows, totalCount });
 

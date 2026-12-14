@@ -1,7 +1,7 @@
 import { ChannelType } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
-import { findDuplicateThreads, formatDuplicateReport, formatRemoval, planDuplicates, removeDuplicateThreads } from "../../../../src/modules/administration/threads/duplicateThreads";
+import { findDuplicateThreads, formatDuplicateReport, formatRemoval, planDuplicates, removeDuplicateThreads } from "../../../../src/modules/administration/threads/duplicateThreads.js";
 
 const BOT = "900000000000000001";
 

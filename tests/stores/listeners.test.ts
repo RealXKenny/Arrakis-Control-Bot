@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getStoreSnapshot } from "../helpers/storeSnapshot";
+import { getStoreSnapshot } from "../helpers/storeSnapshot.js";
 
 describe("Sapphire listener store", () => {
   it("discovers every Arrakis client and framework listener", async () => {

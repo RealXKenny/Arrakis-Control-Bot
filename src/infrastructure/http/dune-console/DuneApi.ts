@@ -1,6 +1,6 @@
-import { DuneConsoleClient, type BinaryResponse, type DuneConsoleClientOptions, type HttpMethod, type RequestOptions } from "./DuneConsoleClient";
-import { loadEndpointCatalog, resolveRoute, type EndpointDefinition } from "./endpointCatalog";
-import { isRecord } from "../../../shared/validation/isRecord";
+import { DuneConsoleClient, type BinaryResponse, type DuneConsoleClientOptions, type HttpMethod, type RequestOptions } from "./DuneConsoleClient.js";
+import { loadEndpointCatalog, resolveRoute, type EndpointDefinition } from "./endpointCatalog.js";
+import { isRecord } from "../../../shared/validation/isRecord.js";
 
 interface BlueprintImportResult {
   message?: string;

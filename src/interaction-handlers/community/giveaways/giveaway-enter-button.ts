@@ -1,7 +1,7 @@
 import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
 import { MessageFlags, type ButtonInteraction } from "discord.js";
-import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
-import { ENTER_PREFIX, parseEnterId } from "../../../modules/community/giveaways/GiveawayService";
+import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
+import { ENTER_PREFIX, parseEnterId } from "../../../modules/community/giveaways/GiveawayService.js";
 
 /** The Enter button under a giveaway: enters the member, or takes them out when they press it again. */
 export class GiveawayEnterButton extends RateLimitedInteractionHandler<ButtonInteraction> {

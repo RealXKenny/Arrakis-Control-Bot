@@ -1,7 +1,7 @@
-import { PANEL_COLORS } from "../../../src/shared/discord/panelStyle";
+import { PANEL_COLORS } from "../../../src/shared/discord/panelStyle.js";
 import { ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags } from "discord.js";
 import { describe, expect, it } from "vitest";
-import { createContainer, createV2Response } from "../../../src/shared/discord/componentFactory";
+import { createContainer, createV2Response } from "../../../src/shared/discord/componentFactory.js";
 
 describe("componentFactory", () => {
   it("truncates text, applies the default accent, and separates children", () => {

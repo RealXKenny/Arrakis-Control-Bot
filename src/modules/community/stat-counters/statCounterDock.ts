@@ -1,12 +1,12 @@
 import { ChannelType, PermissionFlagsBits, type CategoryChannel, type Client, type Guild, type OverwriteResolvable, type VoiceChannel } from "discord.js";
 
-import { createLogger } from "../../../client/logger";
-import { readStatCountersConfig, STAT_COUNTER_KEYS, type StatCounterKey, type StatCountersConfig } from "../../../infrastructure/config/statCounters";
-import type { PanelStorage } from "../../../infrastructure/database/panels/PanelRepository";
-import { resolveLanguage } from "../../../shared/i18n/languages";
-import { isPrimaryShard } from "../../../shared/process/shardIdentity";
-import { statCounterName, type StatValues } from "./statCounterNames";
-import { readStatValues, sourcesFromClient, type SourceName, type StatSources } from "./statCounterSources";
+import { createLogger } from "../../../client/logger.js";
+import { readStatCountersConfig, STAT_COUNTER_KEYS, type StatCounterKey, type StatCountersConfig } from "../../../infrastructure/config/statCounters.js";
+import type { PanelStorage } from "../../../infrastructure/database/panels/PanelRepository.js";
+import { resolveLanguage } from "../../../shared/i18n/languages.js";
+import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
+import { statCounterName, type StatValues } from "./statCounterNames.js";
+import { readStatValues, sourcesFromClient, type SourceName, type StatSources } from "./statCounterSources.js";
 
 /**
  * Stat counter channels: a category of locked voice channels whose names show live numbers. The bot creates the

@@ -1,13 +1,13 @@
-import { createPanelStorage } from "../../../helpers/panelStorage";
+import { createPanelStorage } from "../../../helpers/panelStorage.js";
 import { describe, expect, it, vi } from "vitest";
 import { Collection, MessageFlags, PermissionFlagsBits, PermissionsBitField, ShardClientUtil, type Client } from "discord.js";
-import { buildHoneypotPanel, ensureHoneypotPanel } from "../../../../src/modules/moderation/honeypot/honeypotPanel";
-import { persistentPanelTasks } from "../../../../src/modules/administration/control/panelRefresh";
-import { countComponents, countDisplayableText, DISCORD_LIMITS } from "../../../../src/shared/discord/discordLimits";
-import type { HoneypotConfig } from "../../../../src/infrastructure/config/honeypot";
-import { createPanelBanner } from "../../../../src/shared/discord/imageFactory";
+import { buildHoneypotPanel, ensureHoneypotPanel } from "../../../../src/modules/moderation/honeypot/honeypotPanel.js";
+import { persistentPanelTasks } from "../../../../src/modules/administration/control/panelRefresh.js";
+import { countComponents, countDisplayableText, DISCORD_LIMITS } from "../../../../src/shared/discord/discordLimits.js";
+import type { HoneypotConfig } from "../../../../src/infrastructure/config/honeypot.js";
+import { createPanelBanner } from "../../../../src/shared/discord/imageFactory.js";
 
-vi.mock("../../../../src/shared/discord/imageFactory", () => ({ createPanelBanner: vi.fn(() => ({ attachment: Buffer.from("banner"), name: "honeypot-warning.png" })) }));
+vi.mock("../../../../src/shared/discord/imageFactory.js", () => ({ createPanelBanner: vi.fn(() => ({ attachment: Buffer.from("banner"), name: "honeypot-warning.png" })) }));
 const config: HoneypotConfig = { guildId: "123456789012345678", channelId: "223456789012345678", logChannelId: "323456789012345678", action: "ban", timeoutMinutes: 1440, deleteMessageMinutes: 60, timeoutFirst: false, dmMember: true, forwardMessage: false };
 
 function fixture(existing = false) {

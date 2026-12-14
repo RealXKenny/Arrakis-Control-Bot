@@ -1,9 +1,9 @@
 import type { MessageCreateOptions } from "discord.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { StickyMessageStorage, StoredStickyMessage } from "../../../../src/infrastructure/database/sticky/StickyMessageRepository";
-import { StickyMessageService, type StickyChannelGateway, type StickyMessageInput } from "../../../../src/modules/community/sticky/StickyMessageService";
-import { STICKY_MIN_GAP_MS, STICKY_QUIET_MS } from "../../../../src/modules/community/sticky/stickyMessage";
+import type { StickyMessageStorage, StoredStickyMessage } from "../../../../src/infrastructure/database/sticky/StickyMessageRepository.js";
+import { StickyMessageService, type StickyChannelGateway, type StickyMessageInput } from "../../../../src/modules/community/sticky/StickyMessageService.js";
+import { STICKY_MIN_GAP_MS, STICKY_QUIET_MS } from "../../../../src/modules/community/sticky/stickyMessage.js";
 
 function storage(rows: StoredStickyMessage[] = []): StickyMessageStorage & { saved: Map<string, string | null> } {
   const saved = new Map<string, string | null>();

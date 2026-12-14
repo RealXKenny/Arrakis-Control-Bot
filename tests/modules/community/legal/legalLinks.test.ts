@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { legalLinks, legalLinksLine } from "../../../../src/modules/community/legal/legalLinks";
+import { legalLinks, legalLinksLine } from "../../../../src/modules/community/legal/legalLinks.js";
 
 describe("legal links", () => {
   it("points at the dashboard's public terms and privacy pages", () => {

@@ -1,8 +1,8 @@
 import { Events, Listener } from "@sapphire/framework";
 import type { GuildMember, PartialGuildMember } from "discord.js";
 
-import { scopedLogger } from "../../client/logger";
-import { grantVerifiedRole, readVerifiedRoleId } from "../../modules/community/verification/autoVerify";
+import { scopedLogger } from "../../client/logger.js";
+import { grantVerifiedRole, readVerifiedRoleId } from "../../modules/community/verification/autoVerify.js";
 
 /** A member who just accepted the server's Discord rules screen gets the verified role. */
 class VerifiedRoleUpdate extends Listener<typeof Events.GuildMemberUpdate> {

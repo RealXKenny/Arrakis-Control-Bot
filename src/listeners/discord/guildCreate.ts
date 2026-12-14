@@ -1,8 +1,8 @@
 import { Events, Listener } from "@sapphire/framework";
 import type { Guild } from "discord.js";
 
-import { scopedLogger } from "../../client/logger";
-import { leaveIfUnauthorized } from "../../modules/administration/guildAllowlist";
+import { scopedLogger } from "../../client/logger.js";
+import { leaveIfUnauthorized } from "../../modules/administration/guildAllowlist.js";
 
 class GuildCreate extends Listener<typeof Events.GuildCreate> {
   public constructor(context: Listener.LoaderContext) {
