@@ -27,6 +27,8 @@ interface EnvironmentConfig {
   music?: MusicConfig;
   voiceSetup?: VoiceSetupConfig;
   voicePanelPublic: boolean;
+  /** Request Discord's privileged presence intent (`DISCORD_PRESENCE_INTENT`); it must be on in the Developer Portal. */
+  presenceIntent: boolean;
   chatBridge?: ChatBridgeConfig;
   levelingEnabled: boolean;
   levelRoles: Readonly<LevelRoleConfig>;
@@ -239,6 +241,7 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
     music: loadMusicConfig(process.env),
     voiceSetup: loadVoiceSetup(process.env),
     voicePanelPublic: parseBoolean(process.env.VOICE_PANEL_PUBLIC, true, "VOICE_PANEL_PUBLIC"),
+    presenceIntent: parseBoolean(process.env.DISCORD_PRESENCE_INTENT, false, "DISCORD_PRESENCE_INTENT"),
     chatBridge: loadChatBridgeConfig(process.env),
     levelingEnabled,
     levelRoles: loadLevelRoleConfig(process.env),

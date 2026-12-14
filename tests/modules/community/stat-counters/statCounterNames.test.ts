@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { memberGoalFor, nextMilestone, serverStateFromOverall, statCounterName, timeName, type StatValues } from "../../../../src/modules/community/stat-counters/statCounterNames";
+import { memberGoalFor, nextMilestone, progressBar, serverStateFromOverall, statCounterName, timeName, type StatValues } from "../../../../src/modules/community/stat-counters/statCounterNames";
 
-const values: StatValues = { serverState: "online", playersOnline: 12, members: 1234, membersOnline: 87, messages7d: 806, boosts: 7 };
+const values: StatValues = { serverState: "online", playersOnline: 12, members: 1234, membersOnline: 87, presence: null, messages7d: 806, boosts: 7 };
 const options = { language: "en" as const, timeZone: "UTC", maxPlayers: 60, memberGoal: null, now: Date.UTC(2026, 11, 11, 9, 7) };
 
 describe("stat counter names", () => {
@@ -11,7 +11,7 @@ describe("stat counter names", () => {
     expect(statCounterName("status", values, options)).toBe("🟢 Server online");
     expect(statCounterName("players", values, options)).toBe("🎮 Players online: 12/60");
     expect(statCounterName("members", values, options)).toBe("👥 Members: 1,234");
-    expect(statCounterName("goal", values, options)).toBe("📈 266 members until 1.5K");
+    expect(statCounterName("goal", values, options)).toBe("📈 ▰▰▰▰▰▰▰▰▱▱ 266 members until 1.5K");
     expect(statCounterName("online", values, options)).toBe("💬 Members online: 87");
     expect(statCounterName("messages", values, options)).toBe("✉️ Messages (7 days): 806");
     expect(statCounterName("boosts", values, options)).toBe("💎 Boosts: 7");
@@ -24,7 +24,7 @@ describe("stat counter names", () => {
   });
 
   it("leaves a counter whose number hasn't been read without a name, so it keeps its last one", () => {
-    const empty: StatValues = { serverState: null, playersOnline: null, members: null, membersOnline: null, messages7d: null, boosts: null };
+    const empty: StatValues = { serverState: null, playersOnline: null, members: null, membersOnline: null, presence: null, messages7d: null, boosts: null };
     for (const key of ["status", "players", "members", "goal", "online", "messages", "boosts"] as const) expect(statCounterName(key, empty, options)).toBeNull();
     expect(statCounterName("time", empty, options)).not.toBeNull();
   });
@@ -44,7 +44,24 @@ describe("stat counter names", () => {
     expect(nextMilestone(13_855)).toBe(15_000);
     expect(memberGoalFor(300, 500)).toBe(500);
     expect(memberGoalFor(500, 500)).toBe(550);
-    expect(statCounterName("goal", { ...values, members: 300 }, { ...options, memberGoal: 500 })).toBe("📈 200 members until 500");
+    expect(statCounterName("goal", { ...values, members: 300 }, { ...options, memberGoal: 500 })).toBe("📈 ▰▰▰▰▰▰▱▱▱▱ 200 members until 500");
+  });
+
+  it("draws the members goal progress bar, full only once the goal is reached", () => {
+    expect(progressBar(0, 50)).toBe("▱▱▱▱▱▱▱▱▱▱");
+    expect(progressBar(48, 50)).toBe("▰▰▰▰▰▰▰▰▰▱");
+    expect(progressBar(49.9, 50)).toBe("▰▰▰▰▰▰▰▰▰▱");
+    expect(progressBar(50, 50)).toBe("▰▰▰▰▰▰▰▰▰▰");
+    expect(progressBar(80, 50)).toBe("▰▰▰▰▰▰▰▰▰▰");
+    expect(progressBar(-5, 50)).toBe("▱▱▱▱▱▱▱▱▱▱");
+    expect(progressBar(5, 0)).toBe("▱▱▱▱▱▱▱▱▱▱");
+    expect(statCounterName("goal", { ...values, members: 48 }, { ...options, memberGoal: 50 })).toBe("📈 ▰▰▰▰▰▰▰▰▰▱ 2 members until 50");
+  });
+
+  it("splits the online counter by status when presences are known", () => {
+    const presence = { online: 8, idle: 1, dnd: 1, offline: 1_230 };
+    expect(statCounterName("online", { ...values, presence }, options)).toBe("🟢 8 · 🌙 1 · ⛔ 1 · ⚫ 1,230");
+    expect(statCounterName("online", { ...values, presence }, { ...options, language: "de" })).toBe("🟢 8 · 🌙 1 · ⛔ 1 · ⚫ 1.230");
   });
 
   it("reads the Console's overall word as a server state", () => {

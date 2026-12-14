@@ -174,7 +174,7 @@ function createRenamer(): (key: StatCounterKey, channel: VoiceChannel, name: str
   };
 }
 
-const EMPTY_VALUES: StatValues = { serverState: null, playersOnline: null, members: null, membersOnline: null, messages7d: null, boosts: null };
+const EMPTY_VALUES: StatValues = { serverState: null, playersOnline: null, members: null, membersOnline: null, presence: null, messages7d: null, boosts: null };
 
 /** One check: read the numbers, make sure the channels exist, then start the renames that are due. */
 function createStatCounterTick(client: Client, config: StatCountersConfig, deps: StatCounterDeps = {}): (now?: number) => Promise<TickResult | null> {

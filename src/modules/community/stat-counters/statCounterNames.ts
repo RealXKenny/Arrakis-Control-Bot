@@ -8,12 +8,23 @@ import type { BotLanguage } from "../../../shared/i18n/languages";
  */
 type ServerState = "online" | "starting" | "offline" | "unknown";
 
+/** Members (bots left out) by Discord status; offline also covers invisible members and anyone without a status. */
+interface PresenceCounts {
+  online: number;
+  idle: number;
+  dnd: number;
+  offline: number;
+}
+
 interface StatValues {
   /** Game server state from the Console; null when it hasn't been read yet. */
   serverState: ServerState | null;
   playersOnline: number | null;
+  /** Members without bots when the member list could be read, otherwise Discord's total. */
   members: number | null;
   membersOnline: number | null;
+  /** Status breakdown, only when the bot has the presence intent (`DISCORD_PRESENCE_INTENT`); null otherwise. */
+  presence: PresenceCounts | null;
   messages7d: number | null;
   boosts: number | null;
 }
@@ -27,6 +38,7 @@ interface NameOptions {
 }
 
 const NAME_LIMIT = 100;
+const BAR_SEGMENTS = 10;
 const TEN_MINUTES = 10 * 60_000;
 // Clock faces for 1 o'clock to 12 o'clock, then the half hours.
 const HOUR_CLOCKS = ["🕐", "🕑", "🕒", "🕓", "🕔", "🕕", "🕖", "🕗", "🕘", "🕙", "🕚", "🕛"];
@@ -68,6 +80,20 @@ function compact(value: number, language: BotLanguage): string {
   return new Intl.NumberFormat(language, { notation: "compact", maximumFractionDigits: 1 }).format(value);
 }
 
+/**
+ * A text progress bar of `count` toward `goal`, such as "▰▰▰▰▰▰▰▰▱▱". Rounded down, so it is only full once the
+ * goal is reached; with 10 segments it changes at most 10 times per goal, which keeps renames rare.
+ */
+function progressBar(count: number, goal: number, segments = BAR_SEGMENTS): string {
+  const share = goal > 0 ? Math.max(0, Math.min(1, count / goal)) : 0;
+  const filled = Math.floor(share * segments);
+  return "▰".repeat(filled) + "▱".repeat(segments - filled);
+}
+
+function presenceName(presence: PresenceCounts, language: BotLanguage): string {
+  return `🟢 ${whole(presence.online, language)} · 🌙 ${whole(presence.idle, language)} · ⛔ ${whole(presence.dnd, language)} · ⚫ ${whole(presence.offline, language)}`;
+}
+
 /** The clock face nearest the shown time (rounded down to 10 minutes, so the name changes at most every 10 minutes). */
 function clockFace(hour: number, minute: number): string {
   const index = (hour + 11) % 12;
@@ -107,9 +133,10 @@ function statCounterName(key: StatCounterKey, values: StatValues, options: NameO
       case "goal": {
         if (values.members === null) return null;
         const goal = memberGoalFor(values.members, options.memberGoal);
-        return `📈 ${translate(language, `${whole(goal - values.members, language)} members until ${compact(goal, language)}`)}`;
+        return `📈 ${progressBar(values.members, goal)} ${translate(language, `${whole(goal - values.members, language)} members until ${compact(goal, language)}`)}`;
       }
       case "online":
+        if (values.presence) return presenceName(values.presence, language);
         return values.membersOnline === null ? null : `💬 ${translate(language, `Members online: ${whole(values.membersOnline, language)}`)}`;
       case "messages":
         return values.messages7d === null ? null : `✉️ ${translate(language, `Messages (7 days): ${whole(values.messages7d, language)}`)}`;
@@ -120,5 +147,5 @@ function statCounterName(key: StatCounterKey, values: StatValues, options: NameO
   return name === null ? null : Array.from(name).slice(0, NAME_LIMIT).join("");
 }
 
-export { memberGoalFor, nextMilestone, serverStateFromOverall, statCounterName, timeName };
-export type { NameOptions, ServerState, StatValues };
+export { memberGoalFor, nextMilestone, progressBar, serverStateFromOverall, statCounterName, timeName };
+export type { NameOptions, PresenceCounts, ServerState, StatValues };

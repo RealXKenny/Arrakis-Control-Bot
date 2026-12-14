@@ -205,6 +205,7 @@ const RULES = {
   DATABASE_SSL: "nullable|string|in:true,false,1,0,yes,no,on,off",
   DATABASE_SSL_VERIFY: "nullable|string|in:true,false,1,0,yes,no,on,off",
   VOICE_PANEL_PUBLIC: "nullable|string|in:true,false,1,0,yes,no,on,off",
+  DISCORD_PRESENCE_INTENT: "nullable|string|in:true,false,1,0,yes,no,on,off",
   HONEYPOT_DM: "nullable|string|in:true,false,1,0,yes,no,on,off",
   HONEYPOT_TIMEOUT_FIRST: "nullable|string|in:true,false,1,0,yes,no,on,off",
   HONEYPOT_FORWARD_MESSAGE: "nullable|string|in:true,false,1,0,yes,no,on,off",
