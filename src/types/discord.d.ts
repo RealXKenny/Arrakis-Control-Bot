@@ -8,6 +8,7 @@ import type { DashboardHallOfFameClient } from "../infrastructure/http/dashboard
 import type { DashboardFactionsClient } from "../infrastructure/http/dashboard/DashboardFactionsClient.js";
 import type { DashboardSpiceClient } from "../infrastructure/http/dashboard/DashboardSpiceClient.js";
 import type { DashboardServerConfigClient } from "../infrastructure/http/dashboard/DashboardServerConfigClient.js";
+import type { DashboardRulesClient } from "../infrastructure/http/dashboard/DashboardRulesClient.js";
 import type { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient.js";
 import type { DashboardBankClient } from "../infrastructure/http/dashboard/DashboardBankClient.js";
 import type { DashboardBountyClient } from "../infrastructure/http/dashboard/DashboardBountyClient.js";
@@ -73,6 +74,8 @@ declare module "discord.js" {
     dashboardSpice?: DashboardSpiceClient;
     /** The server's live settings for the server info panel (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardServerConfig?: DashboardServerConfigClient;
+    /** The dashboard's community rule book for the rules post (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
+    dashboardRules?: DashboardRulesClient;
     /** Join/Leave sign-ups for dashboard community events (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardEvents?: DashboardEventsClient;
     /** A member's own bases for `/base` (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
@@ -133,6 +136,7 @@ declare module "discord.js" {
     healthAlertInterval?: NodeJS.Timeout;
     weeklyRecapInterval?: NodeJS.Timeout;
     serverInfoRefreshInterval?: NodeJS.Timeout;
+    rulesRefreshInterval?: NodeJS.Timeout;
     /** Re-reads the live stats on the bot control panel (shard 0, BOT_CONTROL_CHANNEL_ID). */
     botControlStatsInterval?: NodeJS.Timeout;
     /** Process health samples for the bot control panel and the dashboard heartbeat. */

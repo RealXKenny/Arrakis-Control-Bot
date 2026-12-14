@@ -22,6 +22,7 @@ import { DashboardSpiceClient } from "../../../../src/infrastructure/http/dashbo
 import { DashboardDonationsClient } from "../../../../src/infrastructure/http/dashboard/DashboardDonationsClient.js";
 import { DashboardServerConfigClient } from "../../../../src/infrastructure/http/dashboard/DashboardServerConfigClient.js";
 import { DashboardStaffRolesClient } from "../../../../src/infrastructure/http/dashboard/DashboardStaffRolesClient.js";
+import { DashboardRulesClient } from "../../../../src/infrastructure/http/dashboard/DashboardRulesClient.js";
 import { DashboardStatsClient, type BotStats } from "../../../../src/infrastructure/http/dashboard/DashboardStatsClient.js";
 import { DashboardWeeklyClient } from "../../../../src/infrastructure/http/dashboard/DashboardWeeklyClient.js";
 import { moderationEvent } from "../../../../src/modules/moderation/feed/ModerationFeed.js";
@@ -430,6 +431,21 @@ describe("GET feeds", () => {
     });
     const unavailable = answering(botApiExample("server-config.json", "unavailable")).fetcher;
     await expect(new DashboardServerConfigClient(ORIGIN, "token", () => NOW, unavailable).getServerConfig()).rejects.toThrow("HTTP 503");
+  });
+
+  it("rules, the rule book and its notice, or nothing until the first save", async () => {
+    const example = botApiExample("rules.json", "ok");
+    const book = example.response.ruleBook as Record<string, unknown>;
+    const notice = example.response.notice as Record<string, unknown>;
+    const { fetcher, calls } = answering(example);
+    expect(await new DashboardRulesClient(ORIGIN, "token", fetcher).getRules()).toEqual({
+      ruleBook: { ...book, updatedAt: at(book.updatedAt) },
+      notice: { ...notice, createdAt: at(notice.createdAt) },
+    });
+    expect(calls[0]!.url.pathname).toBe(botApiContract("rules.json").path);
+    expect(calls[0]!.url.search).toBe("");
+    const unset = answering(botApiExample("rules.json", "unset")).fetcher;
+    expect(await new DashboardRulesClient(ORIGIN, "token", unset).getRules()).toEqual({ ruleBook: null, notice: null });
   });
 
   it("staff-roles, every tier's role IDs", async () => {

@@ -19,6 +19,7 @@ import { startStatCounters } from "../../modules/community/stat-counters/statCou
 import { backfillVerifiedRole, readVerifiedRoleId } from "../../modules/community/verification/autoVerify.js";
 import { removeVerificationPanel } from "../../modules/community/verification/verificationPanel.js";
 import { startServerInfoRefresh } from "../../modules/server/information/serverInfoRefresh.js";
+import { startRulesRefresh } from "../../modules/community/rules/rulesRefresh.js";
 import { scopedLogger } from "../../client/logger.js";
 import { discordValidationIssues } from "../../shared/discord/discordValidation.js";
 import { ensureHoneypotPanel } from "../../modules/moderation/honeypot/honeypotPanel.js";
@@ -196,6 +197,10 @@ class Ready extends Listener<typeof Events.ClientReady> {
     await ensurePanels();
     await runReadyTask("configure server info updates", () => {
       client.serverInfoRefreshInterval = startServerInfoRefresh(client);
+      return Promise.resolve();
+    });
+    await runReadyTask("configure rules post updates", () => {
+      client.rulesRefreshInterval = startRulesRefresh(client);
       return Promise.resolve();
     });
     await runReadyTask("configure the bot control panel stats", () => {

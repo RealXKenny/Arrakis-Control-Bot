@@ -8,6 +8,7 @@ import { DashboardHallOfFameClient } from "../infrastructure/http/dashboard/Dash
 import { DashboardFactionsClient } from "../infrastructure/http/dashboard/DashboardFactionsClient.js";
 import { DashboardSpiceClient } from "../infrastructure/http/dashboard/DashboardSpiceClient.js";
 import { DashboardServerConfigClient } from "../infrastructure/http/dashboard/DashboardServerConfigClient.js";
+import { DashboardRulesClient } from "../infrastructure/http/dashboard/DashboardRulesClient.js";
 import { DashboardAchievementsClient } from "../infrastructure/http/dashboard/DashboardAchievementsClient.js";
 import { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient.js";
 import { DashboardBankClient } from "../infrastructure/http/dashboard/DashboardBankClient.js";
@@ -423,6 +424,7 @@ function createBotApplication(config: BotConfig) {
     if (client.healthAlertInterval) clearInterval(client.healthAlertInterval);
     if (client.weeklyRecapInterval) clearInterval(client.weeklyRecapInterval);
     if (client.serverInfoRefreshInterval) clearInterval(client.serverInfoRefreshInterval);
+    if (client.rulesRefreshInterval) clearInterval(client.rulesRefreshInterval);
     if (client.tradeRatesInterval) clearInterval(client.tradeRatesInterval);
     if (client.botControlStatsInterval) clearInterval(client.botControlStatsInterval);
 
@@ -566,6 +568,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.dashboardFactions = config.dashboardUrl && config.dashboardApiToken ? new DashboardFactionsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardSpice = config.dashboardUrl && config.dashboardApiToken ? new DashboardSpiceClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardServerConfig = config.dashboardUrl && config.dashboardApiToken ? new DashboardServerConfigClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardRules = config.dashboardUrl && config.dashboardApiToken ? new DashboardRulesClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardEvents = config.dashboardUrl && config.dashboardApiToken ? new DashboardEventsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardBases = config.dashboardUrl && config.dashboardApiToken ? new DashboardBasesClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardMarketHistory = config.dashboardUrl && config.dashboardApiToken ? new DashboardMarketHistoryClient(config.dashboardUrl, config.dashboardApiToken) : undefined;

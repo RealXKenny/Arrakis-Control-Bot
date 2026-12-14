@@ -99,6 +99,7 @@ class ArrakisClient extends SapphireClient {
   public healthAlertInterval?: NodeJS.Timeout;
   public weeklyRecapInterval?: NodeJS.Timeout;
   public serverInfoRefreshInterval?: NodeJS.Timeout;
+  public rulesRefreshInterval?: NodeJS.Timeout;
   public botControlStatsInterval?: NodeJS.Timeout;
   public runtimeMonitor?: RuntimeMonitor;
   public moduleSwitches?: BotModuleSwitches;

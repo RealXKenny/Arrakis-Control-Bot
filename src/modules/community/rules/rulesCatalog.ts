@@ -1,6 +1,7 @@
 /**
- * The Crimson Skies community rules, as data. Edit the wording, the enforcement ladder or the appeal window here;
- * `rulesPanel.ts` lays them out over several messages and the rules channel is edited on the next start.
+ * The Crimson Skies community rules, as data. Since 2.0.32 administrators edit the rules on the dashboard's rule book
+ * (`/admin/rules`), which started from a copy of this file; these built-in rules are posted only until the first save
+ * there, or when the dashboard is older or not set up. `rulesPanel.ts` lays them out over several messages.
  *
  * Rule numbers are what staff cite ("rule 8.2"), so add new rules at the end of a section instead of renumbering.
  */
@@ -178,5 +179,21 @@ const SECTIONS: readonly RuleSection[] = [
 const CLOSING =
   "## 🏜️ RIDE THE SAND, NOT EACH OTHER\n\nThese rules may change as the server grows; changes are posted in this channel, and the current version is always the one that applies.\n\n**The desert is unforgiving — your fellow players don't have to be.**";
 
-export { APPEAL_WINDOW_DAYS, CLOSING, ENFORCEMENT_LADDER, INTRODUCTION, RULES_CHANNELS, SECTIONS, WARNING_EXPIRY_DAYS, ZERO_TOLERANCE };
-export type { EnforcementStep, RuleSection };
+/** The wording of the rules post, whether built in here or edited on the dashboard's rule book (`/admin/rules`). */
+interface RuleBookContent {
+  readonly introduction: string;
+  readonly sections: readonly RuleSection[];
+  readonly enforcement: { readonly steps: readonly EnforcementStep[]; readonly zeroTolerance: readonly string[]; readonly warningExpiryDays: number };
+  readonly closing: string;
+}
+
+/** The built-in rules, used until an administrator saves the dashboard's rule book (or with an older dashboard). */
+const BUILT_IN_RULE_BOOK: RuleBookContent = {
+  introduction: INTRODUCTION,
+  sections: SECTIONS,
+  enforcement: { steps: ENFORCEMENT_LADDER, zeroTolerance: ZERO_TOLERANCE, warningExpiryDays: WARNING_EXPIRY_DAYS },
+  closing: CLOSING,
+};
+
+export { APPEAL_WINDOW_DAYS, BUILT_IN_RULE_BOOK, CLOSING, ENFORCEMENT_LADDER, INTRODUCTION, RULES_CHANNELS, SECTIONS, WARNING_EXPIRY_DAYS, ZERO_TOLERANCE };
+export type { EnforcementStep, RuleBookContent, RuleSection };
