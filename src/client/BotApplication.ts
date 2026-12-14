@@ -40,7 +40,9 @@ import { GuidePostRepository } from "../infrastructure/database/guides/GuidePost
 import { GuideForumService } from "../modules/community/guides/GuideForumService";
 import { GuideScout } from "../modules/community/guides/GuideScout";
 import type { PatchNotesConfig } from "../infrastructure/config/patchNotes";
-import type { DonationPanelConfig } from "../infrastructure/config/donations";
+import type { DonationPanelConfig, DonationThanksConfig } from "../infrastructure/config/donations";
+import { DonationThanksService } from "../modules/community/donations/donationThanks";
+import { DashboardDonationsClient } from "../infrastructure/http/dashboard/DashboardDonationsClient";
 import { PatchNotesRepository } from "../infrastructure/database/patch-notes/PatchNotesRepository";
 import { FuncomPatchNotesClient } from "../infrastructure/http/funcom/FuncomPatchNotesClient";
 import { PatchNotesService } from "../modules/updates/patch-notes/PatchNotesService";
@@ -136,6 +138,7 @@ interface BotConfig {
   patchNotes?: PatchNotesConfig;
   donationPanel?: DonationPanelConfig;
   linkPreviews?: LinkPreviewConfig;
+  donationThanks?: DonationThanksConfig;
   logLevel?: string;
   duneConsoleApiKey: string;
   duneConsoleTimeoutMs?: number;
@@ -308,6 +311,7 @@ function createBotApplication(config: BotConfig) {
       await client.guideForums?.initialize();
       await client.patchNotes?.initialize();
       await client.dashboardReminders?.initialize();
+      await client.donationThanks?.initialize();
       await client.memberLanguages?.initialize();
       await client.messageArchive?.initialize();
       await client.moduleSwitches?.initialize();
@@ -396,6 +400,7 @@ function createBotApplication(config: BotConfig) {
     client.guideForums?.stop();
     client.patchNotes?.stop();
     client.dashboardReminders?.stop();
+    client.donationThanks?.stop();
     await cleanupResources(
       [
         { name: "RabbitMQ chat bridge", run: () => client.chatBridge?.stop() },
@@ -575,6 +580,14 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     ? new DashboardReminderService(client, new DashboardReminderClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), {
       warn: (message) => reminderLogger.warn(message),
       error: (message, error) => reminderLogger.error(message, error),
+    })
+    : undefined;
+  // Ko-fi thank-you posts: the dashboard receives Ko-fi's webhook, the bot thanks each payment once.
+  const donationLogger = createLogger("DONATIONS", config.logLevel);
+  client.donationThanks = client.tickets && config.donationThanks && config.dashboardUrl && config.dashboardApiToken
+    ? new DonationThanksService(client, new DashboardDonationsClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), config.donationThanks, {
+      warn: (message) => donationLogger.warn(message),
+      error: (message, error) => donationLogger.error(message, error),
     })
     : undefined;
   const levelingLogger = createLogger("LEVELING", config.logLevel);

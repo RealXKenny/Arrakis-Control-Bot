@@ -259,6 +259,16 @@
       "field_type": "text"
     },
     {
+      "name": "Donation Announce Channel ID",
+      "description": "Ko-fi thank-you posts: the dashboard receives Ko-fi's webhook (its KOFI_VERIFICATION_TOKEN) and the bot thanks each supporter here. Empty uses DONATION_PANEL_CHANNEL_ID; off turns them off. Needs DASHBOARD_URL, DASHBOARD_API_TOKEN, DATABASE_URL and dashboard 2.0.40 or later.",
+      "env_variable": "DONATION_ANNOUNCE_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Announcement Channel ID",
       "description": "Changelog channel. Use a forum channel for one tagged post per release; text channels get a post plus a notes thread.",
       "env_variable": "ANNOUNCEMENT_CHANNEL_ID",

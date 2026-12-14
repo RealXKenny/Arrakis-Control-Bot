@@ -12,7 +12,7 @@ import { loadTicketAssistantConfig, type TicketAssistantConfig } from "./ticketA
 import { loadGameChatAiConfig, type GameChatAiConfig } from "./gameChatAi";
 import { loadGuidesConfig, type GuidesConfig } from "./guides";
 import { loadPatchNotesConfig, type PatchNotesConfig } from "./patchNotes";
-import { loadDonationPanelConfig, type DonationPanelConfig } from "./donations";
+import { loadDonationPanelConfig, loadDonationThanksConfig, type DonationPanelConfig, type DonationThanksConfig } from "./donations";
 import { loadLinkPreviewConfig, type LinkPreviewConfig } from "./linkPreviews";
 import { DashboardChangelogClient } from "../http/dashboard/DashboardChangelogClient";
 
@@ -44,6 +44,8 @@ interface EnvironmentConfig {
   donationPanel?: DonationPanelConfig;
   /** Previews for links to this server's threads and messages. */
   linkPreviews: LinkPreviewConfig;
+  /** Ko-fi thank-you posts (DONATION_ANNOUNCE_CHANNEL_ID, else the donation panel channel). */
+  donationThanks?: DonationThanksConfig;
   /** Read-only token for the suggestion autopilot. Never logged. */
   suggestionsGitHubToken?: string;
   discordToken: string;
@@ -248,6 +250,7 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
     guides: loadGuidesConfig(process.env),
     patchNotes: loadPatchNotesConfig(process.env),
     donationPanel: loadDonationPanelConfig(process.env),
+    donationThanks: loadDonationThanksConfig(process.env),
     suggestionsGitHubToken: process.env.SUGGESTIONS_GITHUB_TOKEN?.trim() || undefined,
     discordToken,
     clientId: process.env.CLIENT_ID,

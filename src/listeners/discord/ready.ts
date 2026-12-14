@@ -87,6 +87,7 @@ class Ready extends Listener<typeof Events.ClientReady> {
     client.guideForums?.start();
     client.patchNotes?.start();
     client.dashboardReminders?.start();
+    client.donationThanks?.start();
     if (client.moderationFeed) {
       const missing = client.guilds.cache.filter((guild) => !guild.members.me?.permissions.has(PermissionFlagsBits.ViewAuditLog));
       if (missing.size > 0) scopedLogger(this.container.logger, "MODERATION").warn(`Member histories on the dashboard need the View Audit Log permission, which the bot lacks in ${missing.map((guild) => guild.name).join(", ")}.`);
