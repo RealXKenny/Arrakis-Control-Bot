@@ -2,6 +2,12 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.31] - 2026-12-14
+
+### Added
+
+- Terms of Service and Privacy Policy. The bot's terms and privacy policy now live on the dashboard (dashboard 2.0.40) at `/terms` and `/privacy-policy`, written from what the bot and dashboard actually store: the message log, what the chatbot learns and `/chat optout`, levels, tickets, applications, reports and the other features. `/info` shows both links in a new **Legal** section when `DASHBOARD_URL` is set. To show them on the bot's Discord app listing, set the two addresses under **General Information** in the Discord Developer Portal; see [guides/legal.md](https://github.com/RealXKenny/Arrakis-Control-Bot/blob/main/guides/legal.md).
+
 ## [2.0.30] - 2026-12-13
 
 ### Added
