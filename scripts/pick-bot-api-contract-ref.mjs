@@ -5,7 +5,7 @@
  * `main` and an open dashboard pull request from a branch of the dashboard repository (never a fork) carries an
  * identical copy: then a coordinated change is waiting there, and its head commit is picked so both sides of the
  * change are tested together. With no match it stays `main`, so an example the released dashboard does not answer
- * fails the check. The workflow only picks on pull request events; scheduled, push and manual runs always test `main`.
+ * fails the check. The workflow only picks on pull request events; pushes to `main` always test `main`.
  *
  *   node scripts/pick-bot-api-contract-ref.mjs   # prints the ref; also writes ref=<ref> to $GITHUB_OUTPUT
  *

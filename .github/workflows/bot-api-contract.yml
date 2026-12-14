@@ -6,16 +6,14 @@ name: Bot API Contract
 # An example change the dashboard does not answer fails here as well as in the dashboard repository.
 # The dashboard is tested at its main branch. On a pull request it is tested instead at the head of an open dashboard pull
 # request from a branch of the dashboard repository (never a fork) that carries identical examples, so a coordinated
-# change is tested with both of its halves. Like Updater Sync, it stays outside the required PR gate so a change in the
+# change is tested with both of its halves. It runs on pull requests and pushes to main only (no schedule or manual
+# run, which would check out picked code in the default branch's context). Like Updater Sync, it stays outside the required PR gate so a change in the
 # dashboard repository never blocks unrelated bot pull requests.
 on:
-  schedule:
-    - cron: '57 6 * * *'
   push:
     branches:
       - main
   pull_request:
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -55,7 +53,7 @@ jobs:
           node-version: 22
       - name: Pick the dashboard commit to test
         id: pick
-        # Only a pull request run picks an open pull request's branch; runs in the default branch's context test main.
+        # Only a pull request run picks an open pull request's branch; pushes to main test the other repository's main.
         if: github.event_name == 'pull_request'
         run: node bot/scripts/pick-bot-api-contract-ref.mjs
         env:
