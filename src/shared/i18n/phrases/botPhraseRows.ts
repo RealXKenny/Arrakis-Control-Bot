@@ -1897,6 +1897,8 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["The last advent door opens tonight", "Das letzte Adventstürchen öffnet sich heute Nacht", "La dernière case de l'Avent s'ouvre ce soir"],
   ["Door 25 opens {0} ({1} your time). Earlier doors you missed are still open until the end of December.", "Türchen 25 öffnet sich {0} ({1} deine Zeit). Frühere Türchen, die du verpasst hast, bleiben bis Ende Dezember offen.", "La case 25 s'ouvre {0} ({1} chez vous). Les cases précédentes que vous avez manquées restent ouvertes jusqu'à fin décembre."],
   ["Turn this reminder off under the advent calendar on the dashboard.", "Schalte diese Erinnerung unter dem Adventskalender im Dashboard aus.", "Désactivez ce rappel sous le calendrier de l'Avent sur le tableau de bord."],
+  ["Post it later: 2d, or a date such as 12-18 6pm (Eastern time). Now when left out.", "Später posten: 2d oder ein Datum wie 12-18 6pm (Eastern Time). Sonst sofort.", "Publier plus tard : 2d, ou une date comme 12-18 6pm (heure de l'Est). Sinon tout de suite."],
+  ["End a giveaway now and draw its winners, or cancel one that hasn't been posted yet.", "Ein Gewinnspiel jetzt beenden und auslosen oder ein noch nicht gepostetes absagen.", "Terminer un concours et tirer les gagnants, ou annuler un concours pas encore publié."],
 ];
 
 export { BOT_PHRASE_ROWS };

@@ -1887,5 +1887,7 @@
   "-# Request id: {0}. Staff can find it in the bot and dashboard logs.": "-# 請求 ID：{0}。工作人員可以在機器人與儀表板記錄中找到它。",
   "The last advent door opens tonight": "降臨節日曆的最後一扇門今晚打開",
   "Door 25 opens {0} ({1} your time). Earlier doors you missed are still open until the end of December.": "第 25 扇門將於{0}打開（你的時間 {1}）。錯過的門在 12 月底前仍可打開。",
-  "Turn this reminder off under the advent calendar on the dashboard.": "可在儀表板的降臨節日曆下方關閉此提醒。"
+  "Turn this reminder off under the advent calendar on the dashboard.": "可在儀表板的降臨節日曆下方關閉此提醒。",
+  "Post it later: 2d, or a date such as 12-18 6pm (Eastern time). Now when left out.": "稍後發布：2d，或日期如 12-18 6pm（美東時間）。留空則立即發布。",
+  "End a giveaway now and draw its winners, or cancel one that hasn't been posted yet.": "立即結束抽獎並抽出得主，或取消尚未發布的抽獎。"
 }

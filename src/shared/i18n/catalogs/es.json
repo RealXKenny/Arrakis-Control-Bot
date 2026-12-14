@@ -1887,5 +1887,7 @@
   "-# Request id: {0}. Staff can find it in the bot and dashboard logs.": "-# ID de solicitud: {0}. El equipo puede encontrarlo en los registros del bot y del panel.",
   "The last advent door opens tonight": "La última puerta del calendario de Adviento se abre esta noche",
   "Door 25 opens {0} ({1} your time). Earlier doors you missed are still open until the end of December.": "La puerta 25 se abre {0} ({1} en tu hora). Las puertas anteriores que te perdiste siguen abiertas hasta finales de diciembre.",
-  "Turn this reminder off under the advent calendar on the dashboard.": "Desactiva este recordatorio debajo del calendario de Adviento en el panel."
+  "Turn this reminder off under the advent calendar on the dashboard.": "Desactiva este recordatorio debajo del calendario de Adviento en el panel.",
+  "Post it later: 2d, or a date such as 12-18 6pm (Eastern time). Now when left out.": "Publicar más tarde: 2d o una fecha como 12-18 6pm (hora del Este). Si no, ahora.",
+  "End a giveaway now and draw its winners, or cancel one that hasn't been posted yet.": "Termina un sorteo y elige ganadores, o cancela uno que aún no se ha publicado."
 }

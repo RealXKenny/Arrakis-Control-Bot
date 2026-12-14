@@ -1887,5 +1887,7 @@
   "-# Request id: {0}. Staff can find it in the bot and dashboard logs.": "-# ID запроса: {0}. Команда найдёт его в журналах бота и панели.",
   "The last advent door opens tonight": "Последняя дверца адвент-календаря откроется этой ночью",
   "Door 25 opens {0} ({1} your time). Earlier doors you missed are still open until the end of December.": "Дверца 25 откроется {0} ({1} по вашему времени). Пропущенные дверцы открыты до конца декабря.",
-  "Turn this reminder off under the advent calendar on the dashboard.": "Отключить это напоминание можно под адвент-календарём на панели."
+  "Turn this reminder off under the advent calendar on the dashboard.": "Отключить это напоминание можно под адвент-календарём на панели.",
+  "Post it later: 2d, or a date such as 12-18 6pm (Eastern time). Now when left out.": "Опубликовать позже: 2d или дата, например 12-18 6pm (восточное время). Иначе сразу.",
+  "End a giveaway now and draw its winners, or cancel one that hasn't been posted yet.": "Завершить розыгрыш и выбрать победителей или отменить ещё не опубликованный."
 }

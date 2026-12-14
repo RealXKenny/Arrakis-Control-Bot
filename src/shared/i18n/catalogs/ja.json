@@ -1887,5 +1887,7 @@
   "-# Request id: {0}. Staff can find it in the bot and dashboard logs.": "-# リクエスト ID: {0}。スタッフはボットとダッシュボードのログで確認できます。",
   "The last advent door opens tonight": "アドベントカレンダー最後の扉が今夜開きます",
   "Door 25 opens {0} ({1} your time). Earlier doors you missed are still open until the end of December.": "25番目の扉は{0}に開きます（あなたの時刻で{1}）。見逃した扉も12月末まで開いています。",
-  "Turn this reminder off under the advent calendar on the dashboard.": "このリマインダーはダッシュボードのアドベントカレンダーの下でオフにできます。"
+  "Turn this reminder off under the advent calendar on the dashboard.": "このリマインダーはダッシュボードのアドベントカレンダーの下でオフにできます。",
+  "Post it later: 2d, or a date such as 12-18 6pm (Eastern time). Now when left out.": "後で投稿：2d、または 12-18 6pm などの日時（米国東部時間）。省略時は今すぐ。",
+  "End a giveaway now and draw its winners, or cancel one that hasn't been posted yet.": "プレゼント企画を今すぐ終了して当選者を抽選、または未投稿のものを取り消します。"
 }

@@ -1887,5 +1887,7 @@
   "-# Request id: {0}. Staff can find it in the bot and dashboard logs.": "-# İstek kimliği: {0}. Ekip bunu bot ve panel kayıtlarında bulabilir.",
   "The last advent door opens tonight": "Advent takviminin son kapısı bu gece açılıyor",
   "Door 25 opens {0} ({1} your time). Earlier doors you missed are still open until the end of December.": "25. kapı {0} açılıyor (sizin saatinizle {1}). Kaçırdığınız önceki kapılar aralık sonuna kadar açık kalır.",
-  "Turn this reminder off under the advent calendar on the dashboard.": "Bu hatırlatıcıyı paneldeki advent takviminin altından kapatabilirsiniz."
+  "Turn this reminder off under the advent calendar on the dashboard.": "Bu hatırlatıcıyı paneldeki advent takviminin altından kapatabilirsiniz.",
+  "Post it later: 2d, or a date such as 12-18 6pm (Eastern time). Now when left out.": "Sonra yayınla: 2d ya da 12-18 6pm gibi bir tarih (Doğu saati). Boşsa hemen.",
+  "End a giveaway now and draw its winners, or cancel one that hasn't been posted yet.": "Bir çekilişi şimdi bitirip kazananları seç ya da henüz yayınlanmamış olanı iptal et."
 }
