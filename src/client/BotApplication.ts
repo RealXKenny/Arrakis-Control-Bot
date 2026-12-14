@@ -88,6 +88,9 @@ import { DashboardHeartbeat } from "../modules/system/DashboardHeartbeat.js";
 import { BotModuleSwitches } from "../modules/system/BotModuleSwitches.js";
 import { DashboardControlClient } from "../infrastructure/http/dashboard/DashboardControlClient.js";
 import { BotControlRepository } from "../infrastructure/database/control/BotControlRepository.js";
+import { runDashboardAction } from "../modules/system/dashboardJobs.js";
+import { GuildDirectoryReporter } from "../modules/system/guildDirectory.js";
+import { appliedSettingsRevision } from "../modules/system/settingOverrides.js";
 import { checkStaffRoleMapping } from "../modules/system/staffRoleMapping.js";
 import { isPrimaryShard } from "../shared/process/shardIdentity.js";
 import { DashboardStatsFeed } from "../modules/system/DashboardStatsFeed.js";
@@ -238,8 +241,10 @@ function createBotApplication(config: BotConfig) {
 
   // Staff pause or resume modules on the dashboard's Discord bot page; every shard pulls the switches (the
   // dashboard never calls the bot) and keeps the last ones in PostgreSQL for restarts while the dashboard is down.
+  const controlClient = config.dashboardUrl && config.dashboardApiToken ? new DashboardControlClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  // Jobs from the Bot page (panel refreshes, announcements, restart) run on the primary shard once it is ready.
   client.moduleSwitches = new BotModuleSwitches(
-    config.dashboardUrl && config.dashboardApiToken ? new DashboardControlClient(config.dashboardUrl, config.dashboardApiToken) : undefined,
+    controlClient,
     client.tickets ? new BotControlRepository(client.tickets.pool) : undefined,
     {
       intervalMs: 15_000,
@@ -254,8 +259,15 @@ function createBotApplication(config: BotConfig) {
       }),
       warn: (message) => metricsLogger.warn(message),
       info: (message) => metricsLogger.info(message),
+      takesActions: () => isPrimaryShard() && client.isReady(),
+      runAction: (action) => runDashboardAction(client, action),
+      appliedSettingsRevision,
     },
   );
+  // The Bot page's channel and role pickers read this list (shard 0, every five minutes).
+  const guildDirectory = controlClient
+    ? new GuildDirectoryReporter(client, controlClient, { warn: (message) => metricsLogger.warn(message), info: (message) => metricsLogger.info(message) })
+    : undefined;
 
   // The dashboard's moderator, admin and owner dashboards show these counts (numbers only, every five minutes).
   const statsFeed = config.dashboardUrl && config.dashboardApiToken
@@ -344,6 +356,7 @@ function createBotApplication(config: BotConfig) {
     runtimeMonitor.start();
     heartbeat?.start();
     client.moduleSwitches?.start();
+    guildDirectory?.start();
     statsFeed?.start();
     client.moderationFeed?.start();
     // Verdicts the dashboard missed are retried by one shard only.
@@ -375,6 +388,7 @@ function createBotApplication(config: BotConfig) {
     runtimeMonitor.stop();
     heartbeat?.stop();
     client.moduleSwitches?.stop();
+    guildDirectory?.stop();
     statsFeed?.stop();
     client.playerReports?.stop();
     if (client.moderationFeed) {

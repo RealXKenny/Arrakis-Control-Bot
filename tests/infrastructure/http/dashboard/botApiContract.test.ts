@@ -14,7 +14,7 @@ import { DashboardEventsClient, EventAttendanceRefusedError, EventRsvpUnavailabl
 import { DashboardFactionsClient } from "../../../../src/infrastructure/http/dashboard/DashboardFactionsClient.js";
 import { DashboardHallOfFameClient } from "../../../../src/infrastructure/http/dashboard/DashboardHallOfFameClient.js";
 import { buildHeartbeat, DashboardHeartbeatClient } from "../../../../src/infrastructure/http/dashboard/DashboardHeartbeatClient.js";
-import { DashboardControlClient, type BotControlReport } from "../../../../src/infrastructure/http/dashboard/DashboardControlClient.js";
+import { DashboardControlClient, type BotControlReport, type BotGuildDirectory } from "../../../../src/infrastructure/http/dashboard/DashboardControlClient.js";
 import { DashboardModerationClient, type ModerationEvent } from "../../../../src/infrastructure/http/dashboard/DashboardModerationClient.js";
 import { DashboardReminderClient } from "../../../../src/infrastructure/http/dashboard/DashboardReminderClient.js";
 import { DashboardSpiceClient } from "../../../../src/infrastructure/http/dashboard/DashboardSpiceClient.js";
@@ -508,6 +508,16 @@ describe("POST check-ins to the dashboard", () => {
     }
     const refused = botApiExample("control.json", "unavailable");
     await expect(new DashboardControlClient(ORIGIN, "token", answering(refused).fetcher).exchange(refused.request as BotControlReport)).rejects.toThrow("HTTP 503");
+  });
+
+  it("guild: the bot sends exactly the example server directory", async () => {
+    const example = botApiExample("guild.json", "ok");
+    const { fetcher, calls } = answering(example);
+    await new DashboardControlClient(ORIGIN, "token", fetcher).sendDirectory(example.request as BotGuildDirectory);
+    expect(calls[0]!.url.pathname).toBe(botApiContract("guild.json").path);
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    const refused = botApiExample("guild.json", "invalid");
+    await expect(new DashboardControlClient(ORIGIN, "token", answering(refused).fetcher).sendDirectory(refused.request as BotGuildDirectory)).rejects.toThrow("HTTP 400");
   });
 
   it("moderation-events: audit log entries become exactly the example", async () => {

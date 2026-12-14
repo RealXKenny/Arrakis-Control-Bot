@@ -308,6 +308,31 @@ runs on them; a failed check changes nothing.
 A module turned off in the environment stays off; resuming it on the dashboard does not start it. Settings, data and
 slash commands are not affected.
 
+### Panels, announcements and restart
+
+The same page queues jobs for the bot. Only the first shard asks for them (once the bot is ready), runs each one once and
+reports how it went on its next check, which it sends straight away. Nothing is retried, so an announcement is never
+posted twice; a job the bot took but never answered shows "No answer" on the page.
+
+| Job                 | What the bot does                                                                            |
+| ------------------- | -------------------------------------------------------------------------------------------- |
+| Refresh panel       | Updates (or posts again) one of the panels it keeps, like the control center's refresh menu  |
+| Refresh every panel | The same for every panel, one after another                                                  |
+| Announcement        | Posts a Components V2 card in a text or announcement channel; pings only the role picked     |
+| Restart (owner)     | Reports the job, then restarts every shard like the control center's Restart Bot button      |
+
+### Channels and roles
+
+The page also changes the bot's `*_CHANNEL_ID`, `*_CATEGORY_ID` and `*_ROLE_ID` settings with pickers. The first shard
+sends the server's channels and roles (names and ids, and which roles carry moderation or admin permissions), the panels
+it keeps and the settings with their current values to `POST /api/v1/bot/guild` a minute after it starts and every five
+minutes. A change is saved in PostgreSQL (`bot_setting_overrides`, one row) on the next check and applied when the bot
+next starts: each shard lays the saved values over the environment before it checks it. The environment stays the
+default, and **Default** on the page removes a pick. Only keys in `modules/system/botSettingsCatalog.ts` with a Discord id
+are ever applied. Staff tier roles, the staff application reviewer and accepted roles, `BOT_CONTROL_CHANNEL_ID` and
+`AUDIT_CHANNEL_ID` stay environment-only, and the dashboard refuses a role setting that points at a role with moderation
+or admin permissions. If the database cannot be read at start, the bot runs on the environment values and logs a warning.
+
 ## Owner server controls
 
 Members with the configured `OWNER_ROLE_ID` can run `/server start`, `/server stop`, `/server restart`, `/server fix-network`, `/server cleanup-images`, `/server cleanup-build-cache`, `/server services`, and `/server restart-service service:<name>`. Each owner-only subcommand calls the matching Dune Console endpoint and responds ephemerally. `/server services` lists current service status and provides the names accepted by `/server restart-service`. Storage cleanup requests include the Console's exact required confirmation phrase. The Console API key must have permission to execute server operations.
