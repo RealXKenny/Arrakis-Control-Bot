@@ -183,7 +183,8 @@ Handler filenames state their role with `-button`, `-menu`, or `-modal`. Service
 ## Panel Visual Language
 
 - Use `PANEL_COLORS` and helpers from `shared/discord/panelStyle.ts`; never hard-code hex accent colors in panels. Keep headings sentence-case, prefer neutral wording, and avoid themed emoji.
-- Banners come from `createPanelBanner`/`createTicketSupportBanner` in `shared/discord/imageFactory.ts` over the backgrounds in `data/images/`. Regenerate those with `node scripts/generate-panel-artwork.mjs`, keeping filenames stable (the release workflow smoke-checks `panel-welcome.png`).
+- Banners come from `createPanelBanner`/`createTicketSupportBanner` in `shared/discord/imageFactory.ts` over the backgrounds in `data/images/`. Regenerate those with `node scripts/generate-panel-artwork.mjs`, keeping filenames stable (the release workflow smoke-checks `panel-welcome.png`). That script rewrites every PNG and the encoder output can drift between machines, so commit only the backgrounds you added or meant to change.
+- `createV2Response(components, files, banner)` adds a banner inside the first card when the response has no image of its own. Pass a feature banner (`ResponseBanner`: artwork key, title, subtitle, detail) rather than relying on the generic `temporary` one.
 - When renaming a persistent panel heading, keep the old heading as a legacy marker in the panel's `matches` callback.
 
 ## Discord Interaction Rules

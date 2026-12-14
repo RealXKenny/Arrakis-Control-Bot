@@ -3,9 +3,11 @@ import { MessageFlags, SlashCommandBuilder, type AutocompleteInteraction, type C
 
 import { scopedLogger } from "../../../client/logger";
 import { buildReleaseNotesView, releaseVersionChoices } from "../../../modules/changelog/releaseNotesView";
-import { createContainer, createV2Response } from "../../../shared/discord/componentFactory";
+import { createContainer, createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
 import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
+
+const RESPONSE_BANNER: ResponseBanner = { artwork: "release", title: "Release notes", subtitle: "What's new", detail: "Bot and dashboard" };
 
 const DESCRIPTION = "Show the release notes of the bot or the dashboard.";
 
@@ -16,7 +18,7 @@ export const data = new SlashCommandBuilder()
   .addStringOption((option) => option.setName("version").setDescription("A version such as 2.0.10 (default: the newest).").setMaxLength(20).setAutocomplete(true));
 
 function message(title: string, body: string, color: number = PANEL_COLORS.warning) {
-  return { ...createV2Response([createContainer({ title: `## ${title}`, body, color })]), allowedMentions: { parse: [] } };
+  return { ...createV2Response([createContainer({ title: `## ${title}`, body, color })], [], RESPONSE_BANNER), allowedMentions: { parse: [] } };
 }
 
 export async function execute(interaction: ChatInputCommandInteraction): Promise<void> {
@@ -32,7 +34,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
     const snapshot = await source.getReleases();
     const view = buildReleaseNotesView({ releases: snapshot.releases, projectKey, version, origin: source.origin, stale: snapshot.stale });
     await interaction.editReply(view
-      ? { components: [view], flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } }
+      ? { ...createV2Response([view], [], RESPONSE_BANNER), allowedMentions: { parse: [] } }
       : message("Changelog", version ? `There is no ${projectKey === "dashboard" ? "dashboard" : "bot"} release called \`${version.slice(0, 20).replace(/`/g, "")}\`.` : "No releases have been published yet."));
   } catch (error: unknown) {
     scopedLogger(container.logger, "CHANGELOG").warn("Unable to read the dashboard changelog for /changelog.", error);

@@ -4,11 +4,13 @@ import { ButtonBuilder, ButtonStyle, ContainerBuilder, MessageFlags, ModalSubmit
 import { scopedLogger } from "../../../client/logger";
 import { createActorContext } from "../../../shared/actors/createActorContext";
 import { truncateDiscordText } from "../../../shared/discord/discordLimits";
-import { createV2Response } from "../../../shared/discord/componentFactory";
+import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory";
 import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
 import { replyWithAdapterFailure } from "../../../support/interactions/adapterFailureReply";
 import { matchesCustomId } from "../../../support/interactions/componentCustomIds";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+
+const RESPONSE_BANNER: ResponseBanner = { artwork: "player-link", title: "Player linking", subtitle: "Link your character", detail: "Discord and Dune: Awakening" };
 
 interface LinkPlayerResult {
   ok?: boolean;
@@ -74,7 +76,7 @@ const handler = {
 
     await interaction.editReply({
       content: null,
-      ...createV2Response([verificationCard]),
+      ...createV2Response([verificationCard], [], RESPONSE_BANNER),
     });
   },
 };

@@ -3,16 +3,18 @@ import { MessageFlags, SlashCommandBuilder, type ChatInputCommandInteraction } f
 
 import { scopedLogger } from "../../../client/logger";
 import { buildAdventView } from "../../../modules/advent/adventView";
-import { createContainer, createV2Response } from "../../../shared/discord/componentFactory";
+import { createContainer, createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
 import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand";
+
+const RESPONSE_BANNER: ResponseBanner = { artwork: "advent", title: "Advent calendar", subtitle: "A new door every day", detail: "Free in-game gifts" };
 
 const DESCRIPTION = "See today's advent calendar door and the free in-game gifts you can claim.";
 
 export const data = new SlashCommandBuilder().setName("advent").setDescription(DESCRIPTION);
 
 function message(body: string, color: number) {
-  return { ...createV2Response([createContainer({ title: "## Arrakis Advent Calendar", body, color })]), allowedMentions: { parse: [] } };
+  return { ...createV2Response([createContainer({ title: "## Arrakis Advent Calendar", body, color })], [], RESPONSE_BANNER), allowedMentions: { parse: [] } };
 }
 
 export async function execute(interaction: ChatInputCommandInteraction): Promise<void> {
@@ -24,7 +26,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
   await interaction.deferReply();
   try {
     const view = buildAdventView(await source.getAdvent(), source.origin);
-    await interaction.editReply({ components: [view], flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } });
+    await interaction.editReply({ ...createV2Response([view], [], RESPONSE_BANNER), allowedMentions: { parse: [] } });
   } catch (error: unknown) {
     scopedLogger(container.logger, "ADVENT").warn("Unable to read the dashboard advent calendar for /advent.", error);
     await interaction.editReply(message("The advent calendar is unavailable right now. Please try again shortly.", PANEL_COLORS.danger));

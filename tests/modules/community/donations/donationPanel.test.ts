@@ -8,11 +8,11 @@ describe("donation panel", () => {
     const json = [buildDonationPanel("https://ko-fi.com/example").toJSON()];
     const text = JSON.stringify(json);
 
-    expect(text).toContain("Support the Server!");
-    expect(text).toContain("https://ko-fi.com/example");
-    expect(text).toContain("Thank you for being part of our community!");
-    const row = json[0]!.components.find((component) => component.type === ComponentType.ActionRow);
-    expect(row).toMatchObject({ components: [{ type: ComponentType.Button, style: 5, url: "https://ko-fi.com/example", label: "Donate on Ko-fi" }] });
+    expect(text).toContain("## Support the server");
+    expect(text).toContain("[ko-fi.com/example](https://ko-fi.com/example)");
+    expect(text).toContain("Thank you for being part of our community");
+    const section = json[0]!.components.find((component) => component.type === ComponentType.Section);
+    expect(section).toMatchObject({ accessory: { type: ComponentType.Button, style: 5, url: "https://ko-fi.com/example", label: "Donate on Ko-fi" } });
     expect(countComponents(json)).toBeLessThanOrEqual(DISCORD_LIMITS.componentCount);
     expect(countDisplayableText(json)).toBeLessThanOrEqual(DISCORD_LIMITS.componentDisplayableText);
   });

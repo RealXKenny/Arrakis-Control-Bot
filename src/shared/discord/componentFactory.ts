@@ -1,6 +1,6 @@
-import { AttachmentBuilder, ComponentType, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, SeparatorSpacingSize, type AttachmentPayload, type APIMessageTopLevelComponent } from "discord.js";
+import { AttachmentBuilder, ComponentType, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, SeparatorSpacingSize, type AttachmentPayload, type APIContainerComponent, type APIMessageTopLevelComponent } from "discord.js";
 import { truncateDiscordText } from "./discordLimits";
-import { createPanelBanner } from "./imageFactory";
+import { createPanelBanner, type PanelBannerOptions } from "./imageFactory";
 import { PANEL_COLORS } from "./panelStyle";
 
 const TEMPORARY_IMAGE_NAME = "arrakis-temporary-response.png";
@@ -46,20 +46,34 @@ interface V2Response {
   flags: MessageFlags.IsComponentsV2;
 }
 
-function createV2Response(components: V2Component[], files: V2File[] = []): V2Response {
+/** Feature banner shown above a response that brings no image of its own. */
+type ResponseBanner = Omit<PanelBannerOptions, "filename">;
+
+const DEFAULT_RESPONSE_BANNER: ResponseBanner = Object.freeze({ artwork: "temporary", title: "Arrakis Control", subtitle: "Response", detail: "Request received • Action recorded" });
+
+function createV2Response(components: V2Component[], files: V2File[] = [], banner: ResponseBanner = DEFAULT_RESPONSE_BANNER): V2Response {
   // Dev note: Every container needs its V2 passport stamped at Discord's border.
   if (!components.some(hasMediaGallery)) {
-    const visual = new ContainerBuilder().setAccentColor(PANEL_COLORS.accent)
-      .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder()
-        .setURL(`attachment://${TEMPORARY_IMAGE_NAME}`).setDescription("Arrakis Control temporary response banner")));
-    components = [visual, ...components];
-    files = [createPanelBanner({ artwork: "temporary", filename: TEMPORARY_IMAGE_NAME, title: "Arrakis Control", subtitle: "Response", detail: "Request received • Action recorded" }), ...files];
+    const gallery = new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder()
+      .setURL(`attachment://${TEMPORARY_IMAGE_NAME}`).setDescription(`${banner.title} banner`));
+    const [first, ...rest] = components;
+    const card = first ? asContainerJSON(first) : null;
+    // Dev note: The banner sits inside the first card so it shares that card's accent instead of floating in a box of its own.
+    components = card
+      ? [new ContainerBuilder({ ...card, components: [gallery.toJSON(), ...card.components] }), ...rest]
+      : [new ContainerBuilder().setAccentColor(PANEL_COLORS.accent).addMediaGalleryComponents(gallery), ...components];
+    files = [createPanelBanner({ ...banner, filename: TEMPORARY_IMAGE_NAME }), ...files];
   }
   return {
     components,
     files,
     flags: MessageFlags.IsComponentsV2,
   };
+}
+
+function asContainerJSON(component: V2Component): APIContainerComponent | null {
+  const value = component instanceof ContainerBuilder ? component.toJSON() : component;
+  return value.type === ComponentType.Container ? value : null;
 }
 
 function hasMediaGallery(component: V2Component): boolean {
@@ -74,4 +88,5 @@ function containsMediaGallery(value: unknown): boolean {
   return record.type === ComponentType.MediaGallery || Object.values(record).some(containsMediaGallery);
 }
 
+export type { ResponseBanner };
 export { createContainer, createV2Response };

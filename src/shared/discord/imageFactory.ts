@@ -5,30 +5,38 @@ import { encodePng, RenderCache } from "./canvasEncoding";
 import { createCanvas, Image, loadImage, type CanvasRenderingContext2D } from "canvas";
 import { roundedRect, setFittedFont } from "./canvasDrawing";
 
-type PanelArtworkKey = "backups" | "blueprint" | "bot-control" | "bot-info" | "faq" | "goodbye" | "market" | "music" | "ping" | "player-link" | "players" | "profile" | "release" | "roles" | "rules" | "server-info" | "server-status" | "staff-application" | "storm" | "temporary" | "tickets" | "verification" | "voice" | "vps" | "welcome";
+type PanelArtworkKey = "achievements" | "advent" | "backups" | "blueprint" | "bot-control" | "bot-info" | "faq" | "giveaway" | "goodbye" | "help" | "market" | "moderation" | "music" | "ping" | "player-link" | "players" | "profile" | "release" | "roadmap" | "roles" | "rules" | "server-info" | "server-status" | "staff-application" | "storm" | "support" | "temporary" | "tickets" | "updates" | "verification" | "voice" | "vps" | "welcome";
 
 const PANEL_ARTWORK: Readonly<Record<PanelArtworkKey, string>> = Object.freeze({
+  achievements: "panel-achievements.png",
+  advent: "panel-advent.png",
   backups: "panel-backups.png",
   blueprint: "panel-blueprint.png",
   "bot-control": "panel-bot-control.png",
   "bot-info": "panel-bot-info.png",
   faq: "panel-faq.png",
+  giveaway: "panel-giveaway.png",
   goodbye: "panel-goodbye.png",
+  help: "panel-help.png",
   market: "panel-market.png",
+  moderation: "panel-moderation.png",
   music: "panel-music.png",
   ping: "panel-ping.png",
   "player-link": "panel-player-link.png",
   players: "panel-players.png",
   profile: "panel-profile.png",
   release: "panel-release.png",
+  roadmap: "panel-roadmap.png",
   roles: "panel-roles.png",
   rules: "panel-rules.png",
   "server-info": "panel-server-info.png",
   "server-status": "panel-server-status.png",
   "staff-application": "panel-staff-application.png",
   storm: "panel-storm.png",
+  support: "panel-support.png",
   temporary: "panel-temporary.png",
   tickets: "panel-tickets.png",
+  updates: "panel-updates.png",
   verification: "panel-verification.png",
   voice: "panel-voice.png",
   vps: "panel-vps.png",
@@ -67,21 +75,22 @@ function drawPanelBanner(context: CanvasRenderingContext2D, width: number, heigh
   context.fillRect(0, 0, width, height);
 
   context.fillStyle = "#8f9bff";
-  context.fillRect(64, 92, 56, 5);
+  // Dev note: The text block spans 170px, so these offsets keep it centred on the 400px banner.
+  context.fillRect(64, 115, 56, 5);
 
   context.fillStyle = "#ffffff";
   setFittedFont(context, title, 54, 30, 650, "bold");
-  context.fillText(title, 64, 166);
+  context.fillText(title, 64, 189);
 
   context.fillStyle = "#c7cdff";
   const subtitleText = subtitle ?? "Arrakis Control";
   setFittedFont(context, subtitleText, 26, 18, 650, "normal");
-  context.fillText(subtitleText, 66, 214);
+  context.fillText(subtitleText, 66, 237);
 
   context.fillStyle = "#98a2c8";
   const detailText = detail ?? "Community toolkit";
   setFittedFont(context, detailText, 22, 16, 650, "normal");
-  context.fillText(detailText, 66, 262);
+  context.fillText(detailText, 66, 285);
 }
 
 // Panel banners depend only on their text and artwork, so panel refreshes reuse the PNG.
@@ -243,4 +252,5 @@ function drawImageCover(context: CanvasRenderingContext2D, image: Image, width: 
   context.drawImage(image, (width - renderedWidth) / 2, (height - renderedHeight) / 2, renderedWidth, renderedHeight);
 }
 
+export type { PanelArtworkKey, PanelBannerOptions };
 export { PANEL_ARTWORK_KEYS, createPanelBanner, createMemberBanner, createTicketSupportBanner };

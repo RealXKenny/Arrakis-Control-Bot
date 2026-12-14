@@ -306,7 +306,7 @@ Set `FAQ_PANEL_CHANNEL_ID` to publish the persistent Crimson Skies FAQ and banne
 
 ## Donation panel
 
-Set `DONATION_PANEL_CHANNEL_ID` to publish a persistent "Support the Server!" post with the community's donation link and a **Donate on Ko-fi** button. The button opens the page in the member's browser; the bot never sees or handles payments. `DONATION_URL` sets the page (it must be `https`; default `https://ko-fi.com/realxkenny`). On startup and on an owner panel refresh, the bot edits its existing post in place or creates it when missing. Leave the channel empty to turn the panel off; delete the old post yourself if you do.
+Set `DONATION_PANEL_CHANNEL_ID` to publish a persistent "Support the server" post with the community's donation link and a **Donate on Ko-fi** button. The button opens the page in the member's browser; the bot never sees or handles payments. `DONATION_URL` sets the page (it must be `https`; default `https://ko-fi.com/realxkenny`). On startup and on an owner panel refresh, the bot edits its existing post in place or creates it when missing. Leave the channel empty to turn the panel off; delete the old post yourself if you do.
 
 ## Import Base panel
 

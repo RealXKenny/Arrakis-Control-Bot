@@ -3,10 +3,12 @@ import { ButtonBuilder, ButtonStyle, ContainerBuilder, LabelBuilder, MessageFlag
 
 import { createActorContext } from "../../../shared/actors/createActorContext";
 import { PRE_ACKNOWLEDGEMENT_DEADLINE_MS, withDeadline } from "../../../shared/async/withDeadline";
-import { createV2Response } from "../../../shared/discord/componentFactory";
+import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory";
 import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler";
 import { matchesCustomId } from "../../../support/interactions/componentCustomIds";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
+
+const RESPONSE_BANNER: ResponseBanner = { artwork: "player-link", title: "Player linking", subtitle: "Link your character", detail: "Discord and Dune: Awakening" };
 
 const handler = {
   customId: "player-link",
@@ -35,7 +37,7 @@ const handler = {
         .addActionRowComponents((row) => row.setComponents(unlinkButton));
 
       await interaction.reply({
-        ...createV2Response([card]),
+        ...createV2Response([card], [], RESPONSE_BANNER),
         flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
       });
 

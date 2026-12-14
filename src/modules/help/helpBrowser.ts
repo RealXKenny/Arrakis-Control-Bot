@@ -2,10 +2,12 @@ import { container } from "@sapphire/framework";
 import { ButtonBuilder, ButtonStyle, ContainerBuilder, SeparatorSpacingSize, StringSelectMenuBuilder, StringSelectMenuOptionBuilder, type ButtonInteraction, type ChatInputCommandInteraction, type StringSelectMenuInteraction } from "discord.js";
 
 import { truncateDiscordText } from "../../shared/discord/discordLimits";
-import { createV2Response } from "../../shared/discord/componentFactory";
+import { createV2Response, type ResponseBanner } from "../../shared/discord/componentFactory";
 import { HELP_CATEGORIES, getHelpCategory, type HelpAccess } from "./helpCatalog";
 import type { HelpSession } from "./helpSessions";
 import { PANEL_COLORS } from "../../shared/discord/panelStyle";
+
+const RESPONSE_BANNER: ResponseBanner = { artwork: "help", title: "Command help", subtitle: "Every command in one place", detail: "Browse by category" };
 
 const PAGE_SIZE = 6;
 const ACCESS_ICONS: Record<HelpAccess, string> = { Everyone: "🌐", Staff: "🛡️", Owner: "🔒" };
@@ -50,7 +52,7 @@ async function renderHelpBrowser(interaction: HelpInteraction, session: HelpSess
   await interaction.editReply({
     content: null,
     embeds: [],
-    ...createV2Response([createHelpCard(session)]),
+    ...createV2Response([createHelpCard(session)], [], RESPONSE_BANNER),
     attachments: [],
     allowedMentions: { parse: [] },
   });

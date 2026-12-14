@@ -2,6 +2,14 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.31] - 2026-12-14
+
+### Changed
+
+- Cleaner donation panel. The "Support the server" post gets its own warm banner instead of borrowing the welcome artwork, one heading instead of the banner title repeated in large type, the optional note in small print, and the Ko-fi link and **Donate on Ko-fi** button side by side on one row. The thank-you moves into the small footer. The panel already posted is edited in place on the next start or panel refresh.
+- More panel images. Moderation (ban, kick, timeout, purge), `/help`, tickets and ticket archives, staff application reviews, backups and system restore, server, player and update actions, player linking, `/userinfo`, `/services`, `/reload`, `/storm`, `/advent`, `/roadmap`, `/changelog`, `/achievements` and the Hall of Fame now show a banner made for that feature instead of the generic "Arrakis Control / Response" image, and `/advent`, `/roadmap`, `/changelog` and `/achievements` now show one on every answer. Eight new backgrounds (achievements, advent, giveaway, help, moderation, roadmap, support, updates) were added to `data/images/`.
+- Banners sit inside their card. Responses that used to show the banner in a separate box above the card now show it at the top of the card itself, in the card's colour, and the title text on every banner is centred vertically.
+
 ## [2.0.30] - 2026-12-13
 
 ### Added

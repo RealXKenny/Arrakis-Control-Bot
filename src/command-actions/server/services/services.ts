@@ -2,11 +2,13 @@ import { container } from "@sapphire/framework";
 import { ContainerBuilder, MessageFlags, SeparatorSpacingSize, SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
 
 import { scopedLogger } from "../../../client/logger";
-import { createV2Response } from "../../../shared/discord/componentFactory";
+import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory";
 import { truncateDiscordText } from "../../../shared/discord/discordLimits";
 import { parseServices } from "../monitoring/status";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle";
 import { isRecord } from "../../../shared/validation/isRecord";
+
+const RESPONSE_BANNER: ResponseBanner = { artwork: "vps", title: "Stack services", subtitle: "Service status", detail: "Dune Docker stack" };
 
 interface ServiceRow {
   name: string;
@@ -61,7 +63,7 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
     const response = await container.client.duneApi.call("GET", "/api/server/services");
     const rows = normalizeServiceRows(response);
 
-    await interaction.editReply({ ...createV2Response([createServicesCard(rows)]), allowedMentions: { parse: [] } });
+    await interaction.editReply({ ...createV2Response([createServicesCard(rows)], [], RESPONSE_BANNER), allowedMentions: { parse: [] } });
   } catch (error: unknown) {
     scopedLogger(container.logger, "SERVER").error("Unable to retrieve Dune server services.", error);
     await interaction.editReply({
@@ -70,7 +72,7 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
           .setAccentColor(PANEL_COLORS.danger)
           .addTextDisplayComponents((text) => text.setContent("## ❌ Services unavailable"))
           .addTextDisplayComponents((text) => text.setContent("The Dune server service list could not be retrieved.")),
-      ]),
+      ], [], RESPONSE_BANNER),
       allowedMentions: { parse: [] },
     });
   }
