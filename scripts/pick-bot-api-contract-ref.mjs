@@ -2,9 +2,10 @@
 /**
  * Picks the dashboard commit whose contract test the Bot API Contract workflow runs against this repository's shared
  * bot API examples (`tests/fixtures/bot-api/`). That is the dashboard's `main`, unless these examples differ from
- * `main` and an open dashboard pull request carries an identical copy: then a coordinated change is waiting there, and
- * its head commit is picked so both sides of the change are tested together. With no match it stays `main`, so an
- * example the released dashboard does not answer fails the check.
+ * `main` and an open dashboard pull request from a branch of the dashboard repository (never a fork) carries an
+ * identical copy: then a coordinated change is waiting there, and its head commit is picked so both sides of the
+ * change are tested together. With no match it stays `main`, so an example the released dashboard does not answer
+ * fails the check. The workflow only picks on pull request events; scheduled, push and manual runs always test `main`.
  *
  *   node scripts/pick-bot-api-contract-ref.mjs   # prints the ref; also writes ref=<ref> to $GITHUB_OUTPUT
  *
@@ -35,6 +36,8 @@ export async function pickContractRef({ local, fetchImpl = globalThis.fetch, tok
   if (compareCopies(local, await remote('main')).ok)
     return { ref: 'main', message: `${CONTRACT_DIRECTORY}/ matches ${OTHER_REPOSITORY} main.` };
   for (const pull of await fetchOpenPullRequests({ fetchImpl, token })) {
+    // A fork's code is not trusted to run here; only branches pushed by people with write access are picked.
+    if (!pull.sameRepository) continue;
     const copy = await remote(pull.sha).catch(() => undefined);
     if (copy && compareCopies(local, copy).ok)
       return {
@@ -44,7 +47,7 @@ export async function pickContractRef({ local, fetchImpl = globalThis.fetch, tok
   }
   return {
     ref: 'main',
-    message: `${CONTRACT_DIRECTORY}/ differs from ${OTHER_REPOSITORY} main and every open pull request; testing main against these examples.`,
+    message: `${CONTRACT_DIRECTORY}/ differs from ${OTHER_REPOSITORY} main and every open pull request from its own branches; testing main against these examples.`,
   };
 }
 

@@ -103,9 +103,10 @@ export async function fetchRemoteCopy({
 }
 
 /**
- * Open pull requests in the other repository, newest first, as refs the contents API can read.
+ * Open pull requests in the other repository, newest first, as refs the contents API can read. `sameRepository`
+ * is false for a pull request from a fork, whose code nobody with write access has pushed.
  * @param {{ repository?: string; fetchImpl?: typeof globalThis.fetch; token?: string }} [options]
- * @returns {Promise<{ number: number; ref: string; sha: string }[]>}
+ * @returns {Promise<{ number: number; ref: string; sha: string; sameRepository: boolean }[]>}
  */
 export async function fetchOpenPullRequests({
   repository = OTHER_REPOSITORY,
@@ -116,7 +117,12 @@ export async function fetchOpenPullRequests({
   if (!Array.isArray(pulls)) throw new Error(`GitHub returned no pull request list for ${repository}.`);
   return pulls
     .filter((pull) => Number.isInteger(pull?.number) && typeof pull?.head?.sha === 'string')
-    .map((pull) => ({ number: pull.number, ref: String(pull.head.ref ?? ''), sha: pull.head.sha }));
+    .map((pull) => ({
+      number: pull.number,
+      ref: String(pull.head.ref ?? ''),
+      sha: pull.head.sha,
+      sameRepository: pull.head.repo?.full_name === repository,
+    }));
 }
 
 /**

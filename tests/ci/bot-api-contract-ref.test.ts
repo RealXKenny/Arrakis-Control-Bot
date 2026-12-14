@@ -7,12 +7,24 @@ import { CONTRACT_DIRECTORY, pickContractRef } from '../../scripts/pick-bot-api-
 const copy = (entries: Record<string, string>) => new Map(Object.entries(entries));
 
 /** A fake GitHub API answering the dashboard's example listing per ref and its open pull request list. */
-function github(listings: Record<string, Record<string, string>>, pulls: { number: number; sha: string }[] = []) {
+function github(
+  listings: Record<string, Record<string, string>>,
+  pulls: { number: number; sha: string; fork?: boolean }[] = [],
+) {
   return vi.fn((input: string | URL | Request) => {
     const url = new URL(String(input));
     if (url.pathname === `/repos/${OTHER_REPOSITORY}/pulls`)
       return Promise.resolve(
-        Response.json(pulls.map((pull) => ({ ...pull, head: { sha: pull.sha, ref: `release/${pull.number}` } }))),
+        Response.json(
+          pulls.map((pull) => ({
+            number: pull.number,
+            head: {
+              sha: pull.sha,
+              ref: `release/${pull.number}`,
+              repo: { full_name: pull.fork ? 'someone/fork' : OTHER_REPOSITORY },
+            },
+          })),
+        ),
       );
     const listing = listings[url.searchParams.get('ref') ?? ''];
     if (!listing || url.pathname !== `/repos/${OTHER_REPOSITORY}/contents/${CONTRACT_DIRECTORY}`)
@@ -58,6 +70,18 @@ describe('bot API contract ref', () => {
       token: undefined,
     });
     expect(result).toEqual({ ref: 'main', message: expect.stringContaining('differs') });
+  });
+
+  it('never picks a pull request from a fork', async () => {
+    const sha = 'e'.repeat(40);
+    const result = await pickContractRef({
+      local: copy({ 'bases.json': 'new' }),
+      fetchImpl: github({ main: { 'bases.json': 'old' }, [sha]: { 'bases.json': 'new' } }, [
+        { number: 5, sha, fork: true },
+      ]),
+      token: undefined,
+    });
+    expect(result.ref).toBe('main');
   });
 
   it('fails when the dashboard main branch cannot be read', async () => {
