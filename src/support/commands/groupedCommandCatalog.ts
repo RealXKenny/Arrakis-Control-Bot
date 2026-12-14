@@ -4,6 +4,7 @@ import { groupedAction as generalInformationPing } from "../../command-actions/g
 import { groupedAction as generalInformationUserinfo } from "../../command-actions/general/information/userinfo.js";
 import { groupedAction as moderationMembersBan } from "../../command-actions/moderation/members/ban.js";
 import { groupedAction as moderationMembersKick } from "../../command-actions/moderation/members/kick.js";
+import { groupedAction as moderationMembersUnban } from "../../command-actions/moderation/members/unban.js";
 import { groupedAction as moderationMembersTimeout } from "../../command-actions/moderation/members/timeout.js";
 import { groupedAction as moderationMessagesPurge } from "../../command-actions/moderation/messages/purge.js";
 import { groupedAction as playersActionsBanPlayer } from "../../command-actions/players/actions/ban-player.js";
@@ -81,6 +82,7 @@ export const GROUPED_ACTIONS = [
   { legacy: "ping", group: "bot", subgroup: null, name: "ping", access: "Everyone", ...generalInformationPing },
   { legacy: "userinfo", group: "bot", subgroup: null, name: "userinfo", access: "Everyone", ...generalInformationUserinfo },
   { legacy: "ban", group: "moderation", subgroup: null, name: "ban", access: "Staff", ...moderationMembersBan },
+  { legacy: "unban", group: "moderation", subgroup: null, name: "unban", access: "Staff", ...moderationMembersUnban },
   { legacy: "kick", group: "moderation", subgroup: null, name: "kick", access: "Staff", ...moderationMembersKick },
   { legacy: "timeout", group: "moderation", subgroup: null, name: "timeout", access: "Staff", ...moderationMembersTimeout },
   { legacy: "purge", group: "moderation", subgroup: null, name: "purge", access: "Staff", ...moderationMessagesPurge },

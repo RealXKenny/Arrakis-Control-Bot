@@ -1889,5 +1889,8 @@
   "Door 25 opens {0} ({1} your time). Earlier doors you missed are still open until the end of December.": "La porta 25 si apre {0} ({1} ora tua). Le porte precedenti che hai perso restano aperte fino alla fine di dicembre.",
   "Turn this reminder off under the advent calendar on the dashboard.": "Disattiva questo promemoria sotto il calendario dell'Avvento nella dashboard.",
   "Post it later: 2d, or a date such as 12-18 6pm (Eastern time). Now when left out.": "Pubblica più tardi: 2d o una data come 12-18 6pm (ora dell'Est). Altrimenti subito.",
-  "End a giveaway now and draw its winners, or cancel one that hasn't been posted yet.": "Termina un giveaway ed estrai i vincitori, o annullane uno non ancora pubblicato."
+  "End a giveaway now and draw its winners, or cancel one that hasn't been posted yet.": "Termina un giveaway ed estrai i vincitori, o annullane uno non ancora pubblicato.",
+  "Unban a member, and lift their linked character's game ban.": "Revoca il ban di un membro e quello in gioco del suo personaggio collegato.",
+  "Member to unban (pick them or paste their user ID).": "Membro da sbannare (sceglilo o incolla il suo ID utente).",
+  "Reason for the unban.": "Motivo della revoca del ban."
 }

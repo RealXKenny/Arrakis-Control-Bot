@@ -20,7 +20,7 @@ it("registers all 74 migrated actions exactly once with unchanged options within
       count++;
     }
   }
-  expect(count).toBe(76);
+  expect(count).toBe(77);
 });
 
 it.each(GROUPED_ACTIONS.filter((action) => action.access !== "Everyone"))("enforces $access access for $legacy before invoking it", async (action) => {

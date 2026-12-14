@@ -1889,5 +1889,8 @@
   "Door 25 opens {0} ({1} your time). Earlier doors you missed are still open until the end of December.": "第 25 扇门将于{0}打开（你的时间 {1}）。错过的门在 12 月底前仍可打开。",
   "Turn this reminder off under the advent calendar on the dashboard.": "可在仪表板的降临节日历下方关闭此提醒。",
   "Post it later: 2d, or a date such as 12-18 6pm (Eastern time). Now when left out.": "稍后发布：2d，或日期如 12-18 6pm（美东时间）。留空则立即发布。",
-  "End a giveaway now and draw its winners, or cancel one that hasn't been posted yet.": "立即结束抽奖并抽出得主，或取消尚未发布的抽奖。"
+  "End a giveaway now and draw its winners, or cancel one that hasn't been posted yet.": "立即结束抽奖并抽出得主，或取消尚未发布的抽奖。",
+  "Unban a member, and lift their linked character's game ban.": "解除成员封禁，并解除其关联角色的游戏封禁。",
+  "Member to unban (pick them or paste their user ID).": "要解封的成员（选择或粘贴其用户 ID）。",
+  "Reason for the unban.": "解封原因。"
 }

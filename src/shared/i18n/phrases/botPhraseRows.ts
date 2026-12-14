@@ -1899,6 +1899,9 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Turn this reminder off under the advent calendar on the dashboard.", "Schalte diese Erinnerung unter dem Adventskalender im Dashboard aus.", "Désactivez ce rappel sous le calendrier de l'Avent sur le tableau de bord."],
   ["Post it later: 2d, or a date such as 12-18 6pm (Eastern time). Now when left out.", "Später posten: 2d oder ein Datum wie 12-18 6pm (Eastern Time). Sonst sofort.", "Publier plus tard : 2d, ou une date comme 12-18 6pm (heure de l'Est). Sinon tout de suite."],
   ["End a giveaway now and draw its winners, or cancel one that hasn't been posted yet.", "Ein Gewinnspiel jetzt beenden und auslosen oder ein noch nicht gepostetes absagen.", "Terminer un concours et tirer les gagnants, ou annuler un concours pas encore publié."],
+  ["Unban a member, and lift their linked character's game ban.", "Ein Mitglied entbannen und die Spielsperre seines verknüpften Charakters aufheben.", "Débannir un membre et lever le bannissement en jeu de son personnage lié."],
+  ["Member to unban (pick them or paste their user ID).", "Zu entbannendes Mitglied (auswählen oder Benutzer-ID einfügen).", "Membre à débannir (choisissez-le ou collez son identifiant)."],
+  ["Reason for the unban.", "Grund für die Entbannung.", "Raison du débannissement."],
 ];
 
 export { BOT_PHRASE_ROWS };

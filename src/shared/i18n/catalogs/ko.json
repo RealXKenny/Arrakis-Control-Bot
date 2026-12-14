@@ -1889,5 +1889,8 @@
   "Door 25 opens {0} ({1} your time). Earlier doors you missed are still open until the end of December.": "25번 문은 {0} 열립니다(현지 시간 {1}). 놓친 이전 문은 12월 말까지 열려 있습니다.",
   "Turn this reminder off under the advent calendar on the dashboard.": "대시보드의 어드벤트 캘린더 아래에서 이 알림을 끌 수 있습니다.",
   "Post it later: 2d, or a date such as 12-18 6pm (Eastern time). Now when left out.": "나중에 게시: 2d 또는 12-18 6pm 같은 날짜(미국 동부 시간). 비우면 지금.",
-  "End a giveaway now and draw its winners, or cancel one that hasn't been posted yet.": "경품 행사를 지금 끝내고 당첨자를 뽑거나, 아직 게시되지 않은 행사를 취소합니다."
+  "End a giveaway now and draw its winners, or cancel one that hasn't been posted yet.": "경품 행사를 지금 끝내고 당첨자를 뽑거나, 아직 게시되지 않은 행사를 취소합니다.",
+  "Unban a member, and lift their linked character's game ban.": "멤버 차단을 해제하고 연결된 캐릭터의 게임 차단도 해제합니다.",
+  "Member to unban (pick them or paste their user ID).": "차단 해제할 멤버(선택하거나 사용자 ID 붙여넣기).",
+  "Reason for the unban.": "차단 해제 사유."
 }
