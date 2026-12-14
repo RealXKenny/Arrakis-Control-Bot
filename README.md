@@ -43,6 +43,7 @@ Built on Sapphire Framework 5 and discord.js 14, with PostgreSQL for persistent 
 | Manage a suggestions forum                         | [Suggestion assistant](guides/suggestions.md)                                  |
 | Talk to the bot and teach it answers               | [Chatbot](guides/chatbot.md)                                                   |
 | Review security and scale                          | [Security audit](guides/security-audit.md) · [Single-guild scale plan](guides/single-guild-scale-plan.md) |
+| Set the bot's Terms of Service and Privacy Policy  | [Terms and privacy](guides/legal.md)                                           |
 
 All guides are listed in [guides/README.md](guides/README.md).
 

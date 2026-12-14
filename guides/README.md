@@ -15,6 +15,7 @@
 | [Honeypot](honeypot.md)                                  | Spam-trap channels and their consequences                                 |
 | [Suggestion assistant](suggestions.md)                   | Suggestion forum tagging, status panel, summaries and feature linking     |
 | [Chatbot](chatbot.md)                                    | Homemade chatbot: what it knows, who can use it, teaching it answers      |
+| [Terms and privacy](legal.md)                            | Where the Terms of Service and Privacy Policy live and how to list them   |
 | [Poker Activity](poker.md)                               | Launching the dashboard's Hold'em Activity                                |
 | [Convoy](convoy.md)                                      | Server resource graphs                                                    |
 | [Changelog synchronization](changelog-synchronization.md) | Release announcements from the dashboard's changelog API                 |
