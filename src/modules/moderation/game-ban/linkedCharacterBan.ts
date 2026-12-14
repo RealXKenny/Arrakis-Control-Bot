@@ -101,7 +101,7 @@ function describeGameUnban(result: LinkedCharacterUnbanResult): string {
     case "not-linked":
       return "**Game server:** no linked character, Discord unban only";
     case "unavailable":
-      return `**Game server:** not changed. ${escapeMarkdown(result.detail)} Use \`/unban-player\` if they were banned in game.`;
+      return `**Game server:** not changed. ${escapeMarkdown(result.detail)} Use \`/player actions unban\` if they were banned in game.`;
     case "failed":
       return `**Game server:** ⚠️ lifting the ban on ${character(result.characterName, result.playerId)} failed: ${escapeMarkdown(result.detail)} Run \`/player actions unban player-id:${result.playerId}\`.`;
   }
