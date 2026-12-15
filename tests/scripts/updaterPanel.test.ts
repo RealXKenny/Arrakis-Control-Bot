@@ -13,6 +13,7 @@ import {
 } from '../../scripts/updater/updater.mjs';
 import {
   applicationEnvironment,
+  asksForRecaptcha,
   currentEnvironment,
   eggChanges,
   importEggAsAdmin,
@@ -20,6 +21,7 @@ import {
   loadReleaseEgg,
   planSync,
   pterodactylSettings,
+  signInFailure,
   syncEgg,
   syncPanel,
   totpCode,
@@ -406,6 +408,87 @@ describe('egg updates', () => {
     expect(lines.join('\n')).toContain('reCAPTCHA');
   });
 
+
+  it('stops before posting the password when the sign-in page says reCAPTCHA is on', async () => {
+    const settings = { ...base, admin: { user: 'admin', password: 'hunter2-long-password', totpSecret: null } };
+    const posts: string[] = [];
+    // Pterodactyl 1.x prints its site configuration into the sign-in page; reCAPTCHA is on by default there.
+    const page =
+      '<script>window.SiteConfiguration = {"name":"Panel","locale":"en","recaptcha":{"enabled":true,"siteKey":"k"}};</script>';
+    const fetchImpl = (url: string, init: RequestInit) => {
+      const route = url.replace('https://panel.example.com', '');
+      if (init.method === 'POST') posts.push(route);
+      if (route === '/auth/login' && init.method === 'GET')
+        return Promise.resolve(new Response(page, { headers: { 'set-cookie': 'XSRF-TOKEN=abc; path=/' } }));
+      return Promise.resolve(Response.json({ attributes: panelEgg() }));
+    };
+    const lines: string[] = [];
+    const server = { id: 7, uuid, egg: 15, nest: 5 };
+    const options = {
+      root,
+      settings,
+      server,
+      releaseEgg,
+      version: '2.0.20',
+      log: (line: string) => lines.push(line),
+      fetchImpl,
+    };
+    expect(await syncEgg(options)).toEqual({ updated: false });
+    expect(posts).toEqual([]);
+    expect(lines.join('\n')).toContain('asks for a reCAPTCHA at sign-in');
+    expect(lines.join('\n')).not.toMatch(/user (and|or) password/);
+    expect(asksForRecaptcha(page.replace('"enabled":true', '"enabled":false'))).toBe(false);
+    expect(asksForRecaptcha('<html></html>')).toBe(false);
+  });
+
+  it('tells a panel server error apart from a wrong password at sign-in', async () => {
+    const settings = { ...base, admin: { user: 'admin', password: 'hunter2-long-password', totpSecret: null } };
+    const signIn = (answer: Response) => {
+      const fetchImpl = (url: string, init: RequestInit) => {
+        const route = url.replace('https://panel.example.com', '');
+        if (route === '/auth/login' && init.method === 'GET')
+          return Promise.resolve(new Response('<html></html>', { headers: { 'set-cookie': 'XSRF-TOKEN=abc; path=/' } }));
+        if (route === '/auth/login') return Promise.resolve(answer);
+        return Promise.resolve(new Response(null, { status: 204 }));
+      };
+      return importEggAsAdmin({ settings, eggId: 15, releaseEgg, fetchImpl }).then(
+        () => 'signed in',
+        (error: Error) => error.message,
+      );
+    };
+    // What Pterodactyl 1.15 answers when its reCAPTCHA check crashes (FailedCaptcha gets a null domain).
+    const crash = await signIn(
+      Response.json(
+        {
+          errors: [
+            {
+              code: 'TypeError',
+              status: '500',
+              detail: 'An unexpected error was encountered while processing this request, please try again.',
+            },
+          ],
+        },
+        { status: 500 },
+      ),
+    );
+    expect(crash).toContain('server error while signing in (500 TypeError)');
+    expect(crash).toContain('were not checked');
+    expect(crash).not.toContain('check PTERODACTYL_ADMIN');
+    expect(await signIn(new Response('<html>Bad gateway</html>', { status: 502 }))).toContain('server error while signing in (502)');
+    const wrong = await signIn(
+      Response.json(
+        { errors: [{ code: 'DisplayException', status: '400', detail: 'These credentials do not match our records.' }] },
+        { status: 400 },
+      ),
+    );
+    expect(wrong).toBe(
+      'the panel rejected the admin user or password (400); check PTERODACTYL_ADMIN_USER and PTERODACTYL_ADMIN_PASSWORD',
+    );
+    expect(await signIn(new Response(null, { status: 419 }))).toContain('did not accept the sign-in session (419');
+    expect(await signIn(new Response(null, { status: 429 }))).toContain('limiting sign-in attempts');
+    expect(signInFailure(500, { errors: [{ code: '<script>' }] })).toContain('(500)');
+    expect(signInFailure(404, null)).toBe('the panel refused the admin sign-in (404)');
+  });
   it('on Pterodactyl 2 imports the egg through the Admin API with a root administrator client key', async () => {
     const calls: { method: string; url: string; headers: Record<string, string>; body: unknown }[] = [];
     let imported = false;

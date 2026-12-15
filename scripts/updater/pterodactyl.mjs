@@ -379,6 +379,42 @@ async function webJson(response) {
   }
 }
 
+const RECAPTCHA_ADVICE =
+  'the panel asks for a reCAPTCHA at sign-in, which the updater cannot answer; turn reCAPTCHA off under ' +
+  'Admin → Settings → Advanced, or import the egg by hand';
+
+/** Whether the panel's sign-in page says reCAPTCHA is on (`window.SiteConfiguration` on Pterodactyl 1.x). */
+export function asksForRecaptcha(page) {
+  return /"recaptcha"\s*:\s*\{\s*"enabled"\s*:\s*true\b/.test(String(page));
+}
+
+/**
+ * Why the panel turned the admin sign-in down, from its status and JSON error, without quoting anything that could
+ * carry a secret. Wrong credentials (400, 401, 403, 422) are told apart from an expired session (419), rate limiting
+ * (429) and a failure of the panel itself (5xx), which says nothing about the user or password.
+ */
+export function signInFailure(status, answer) {
+  const error = answer?.errors?.[0] ?? {};
+  const detail = String(error.detail ?? answer?.message ?? '');
+  const code = /^[A-Za-z]\w{0,59}$/.test(String(error.code ?? '')) ? ` ${error.code}` : '';
+  if (/recaptcha/i.test(detail)) return RECAPTCHA_ADVICE;
+  if (status === 429) return 'the panel is limiting sign-in attempts; it is tried again later';
+  if (status === 419)
+    return (
+      'the panel did not accept the sign-in session (419: its CSRF cookie was refused or expired); check that ' +
+      "PTERODACTYL_URL is the panel's own address and that nothing in front of the panel drops its cookies"
+    );
+  if (status >= 500)
+    return (
+      `the panel failed with a server error while signing in (${status}${code}), so the admin user and password ` +
+      "were not checked; the panel's own log (storage/logs) names the cause. Pterodactyl 1.x also answers this way " +
+      'while reCAPTCHA is on (Admin → Settings → Advanced)'
+    );
+  if (status === 400 || status === 401 || status === 403 || status === 422)
+    return `the panel rejected the admin user or password (${status}); check PTERODACTYL_ADMIN_USER and PTERODACTYL_ADMIN_PASSWORD`;
+  return `the panel refused the admin sign-in (${status}${code})`;
+}
+
 /** The release egg as the egg file an administrator would upload (`import_file`). */
 function eggFileForm(releaseEgg) {
   const form = new globalThis.FormData();
@@ -423,7 +459,10 @@ export async function importEggAsAdmin({
   const options = { stateful: two };
   const jar = cookieJar();
   const loginPage = await webRequest(settings, jar, 'GET', '/auth/login', undefined, fetchImpl, options);
-  await loginPage.text().catch(() => '');
+  const page = await loginPage.text().catch(() => '');
+  // The updater cannot solve a reCAPTCHA. Stop before posting the password, so no failed attempt is counted: on
+  // Pterodactyl 1.x a sign-in without a reCAPTCHA answer does not even fail cleanly, a panel bug turns it into a 500.
+  if (asksForRecaptcha(page)) throw new Error(RECAPTCHA_ADVICE);
   // Pterodactyl 2's sign-in page is part of its single-page app; Sanctum hands out the CSRF cookie on its own route.
   if (two && !jar.get('XSRF-TOKEN')) {
     const csrf = await webRequest(settings, jar, 'GET', '/sanctum/csrf-cookie', undefined, fetchImpl, options);
@@ -440,13 +479,7 @@ export async function importEggAsAdmin({
     options,
   );
   let answer = await webJson(response);
-  if (!response.ok) {
-    const detail = String(answer?.errors?.[0]?.detail ?? answer?.message ?? '');
-    if (/recaptcha/i.test(detail))
-      throw new Error('the panel asks for reCAPTCHA at sign-in; turn it off under Admin → Settings → Advanced');
-    if (response.status === 429) throw new Error('the panel is limiting sign-in attempts; it is tried again later');
-    throw new Error(`the panel refused the admin sign-in (${response.status}); check the admin user and password`);
-  }
+  if (!response.ok) throw new Error(signInFailure(response.status, answer));
   if (answer?.data?.complete === false) {
     if (!settings.admin.totpSecret)
       throw new Error('the admin account uses two-factor authentication; set PTERODACTYL_ADMIN_TOTP_SECRET');
