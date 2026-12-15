@@ -52,9 +52,31 @@ function formatOfflineAlert(userId: string, username: string | null | undefined,
   ].join("\n");
 }
 
+/** A short, language-neutral length such as `45s`, `12m`, `1h 5m` or `2d 3h`. */
+function formatOfflineDuration(ms: number): string {
+  const totalMinutes = Math.floor(Math.max(0, ms) / 60_000);
+  if (totalMinutes < 1) return `${Math.max(0, Math.floor(ms / 1000))}s`;
+  const days = Math.floor(totalMinutes / 1440);
+  const hours = Math.floor((totalMinutes % 1440) / 60);
+  const minutes = totalMinutes % 60;
+  if (days > 0) return hours > 0 ? `${days}d ${hours}h` : `${days}d`;
+  if (hours > 0) return minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
+  return `${minutes}m`;
+}
+
+/** The back-online DM text, in the recipient's language. */
+function formatBackOnlineAlert(userId: string, username: string | null | undefined, offlineSince: number, backAt: number, language: BotLanguage = "en"): string {
+  const who = username ? `**${escapeName(username)}** (<@${userId}>)` : `<@${userId}>`;
+  return translate(language, "{0} is back online after {1} offline (since <t:{2}:t>).")
+    .replace("{0}", () => who)
+    .replace("{1}", formatOfflineDuration(backAt - offlineSince))
+    .replace("{2}", String(Math.floor(offlineSince / 1000)));
+}
+
 /**
  * Watches the configured Discord accounts and DMs the recipients once per offline period: when an account goes
  * offline a timer starts, coming back online cancels it, and only an account still offline when it fires is reported.
+ * When a reported account is back (online, idle or do not disturb), one back-online DM says how long it was away.
  */
 class PresenceAlertService {
   private readonly watched: ReadonlySet<string>;
@@ -78,10 +100,18 @@ class PresenceAlertService {
     this.states.set(presence.userId, state);
 
     if (!isOffline(presence.status)) {
+      // Idle and do not disturb count as online. Only a stretch that already got its offline DM gets a back-online DM.
       if (state.timer) this.clearTimer(state.timer);
+      const welcomeBack = state.alerted && this.config.backOnline && state.offlineSince !== undefined;
+      const offlineSince = state.offlineSince;
       state.timer = undefined;
       state.offlineSince = undefined;
       state.alerted = false;
+      if (welcomeBack && offlineSince !== undefined) {
+        const username = presence.username ?? null;
+        const backAt = this.now();
+        void this.send(presence.userId, "back online", (language) => formatBackOnlineAlert(presence.userId, username, offlineSince, backAt, language));
+      }
       return;
     }
 
@@ -93,7 +123,8 @@ class PresenceAlertService {
       state.timer = undefined;
       if (this.stopped || state.alerted || state.offlineSince === undefined) return;
       state.alerted = true;
-      void this.notify(presence.userId, username, state.offlineSince);
+      const since = state.offlineSince;
+      void this.send(presence.userId, "offline", (language) => formatOfflineAlert(presence.userId, username, since, this.config.offlineMinutes, language));
     };
     // Dev note: Two minutes of patience; even a sandworm surfaces for a breath before we sound the drums.
     if (this.config.offlineMinutes === 0) fire();
@@ -108,21 +139,21 @@ class PresenceAlertService {
     }
   }
 
-  private async notify(userId: string, username: string | null, offlineSince: number): Promise<void> {
+  private async send(userId: string, kind: "offline" | "back online", render: (language: BotLanguage) => string): Promise<void> {
     const recipients = this.config.recipientUserIds.length ? this.config.recipientUserIds : [userId];
     let sent = 0;
     for (const recipientId of recipients) {
       try {
         const language = await this.deps.languageFor(recipientId);
-        await this.deps.sendDm(recipientId, formatOfflineAlert(userId, username, offlineSince, this.config.offlineMinutes, language));
+        await this.deps.sendDm(recipientId, render(language));
         sent += 1;
       } catch (error: unknown) {
-        this.deps.warn(`Unable to DM offline alert for ${userId} to ${recipientId}.`, error);
+        this.deps.warn(`Unable to DM ${kind} alert for ${userId} to ${recipientId}.`, error);
       }
     }
-    this.deps.info(`Account ${userId} went offline; sent ${sent} of ${recipients.length} offline alert DM(s).`);
+    this.deps.info(`Account ${userId} is ${kind}; sent ${sent} of ${recipients.length} ${kind} alert DM(s).`);
   }
 }
 
-export { formatOfflineAlert, isOffline, PresenceAlertService };
+export { formatBackOnlineAlert, formatOfflineAlert, formatOfflineDuration, isOffline, PresenceAlertService };
 export type { PresenceAlertDeps, PresenceSnapshot };

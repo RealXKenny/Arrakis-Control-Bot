@@ -1,17 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { formatOfflineAlert, PresenceAlertService } from "../../../../src/modules/administration/presence-alerts/PresenceAlertService.js";
+import { formatBackOnlineAlert, formatOfflineAlert, formatOfflineDuration, PresenceAlertService } from "../../../../src/modules/administration/presence-alerts/PresenceAlertService.js";
 
 const WATCHED = "100000000000000001";
 const OTHER = "100000000000000002";
 const OWNER = "100000000000000003";
 const GUILD = "200000000000000001";
 
-function setup(overrides: { recipients?: string[]; minutes?: number; sendDm?: (id: string, content: string) => Promise<void> } = {}) {
+function setup(overrides: { recipients?: string[]; minutes?: number; backOnline?: boolean; sendDm?: (id: string, content: string) => Promise<void> } = {}) {
   const sent: Array<{ to: string; content: string }> = [];
   const warn = vi.fn();
   const service = new PresenceAlertService(
-    { watchedUserIds: [WATCHED], recipientUserIds: overrides.recipients ?? [], offlineMinutes: overrides.minutes ?? 2 },
+    { watchedUserIds: [WATCHED], recipientUserIds: overrides.recipients ?? [], offlineMinutes: overrides.minutes ?? 2, backOnline: overrides.backOnline ?? true },
     {
       guildId: GUILD,
       sendDm: overrides.sendDm ?? ((to, content) => { sent.push({ to, content }); return Promise.resolve(); }),
@@ -61,9 +61,13 @@ describe("offline alerts", () => {
     await vi.advanceTimersByTimeAsync(3 * 60_000);
     expect(sent).toHaveLength(1);
     update("dnd");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(sent).toHaveLength(2);
+    expect(sent[1]!.content).toContain("is back online after 6m offline");
     update("invisible");
     await vi.advanceTimersByTimeAsync(2 * 60_000);
-    expect(sent).toHaveLength(2);
+    expect(sent).toHaveLength(3);
+    expect(sent[2]!.content).toContain("went offline");
   });
 
   it("sends to the configured recipients, at once with a zero wait, and ignores other accounts and servers", async () => {
@@ -89,6 +93,37 @@ describe("offline alerts", () => {
     expect(warn).toHaveBeenCalledOnce();
   });
 
+  it("DMs once when the account is back, with how long it was offline, and idle counts as online", async () => {
+    const { sent, update } = setup();
+    update("offline");
+    await vi.advanceTimersByTimeAsync(65 * 60_000);
+    update("idle");
+    update("online");
+    update("dnd");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(sent).toHaveLength(2);
+    expect(sent[1]).toEqual({
+      to: WATCHED,
+      content: `**kenny** (<@${WATCHED}>) is back online after 1h 5m offline (since <t:${Date.parse("2026-12-15T03:00:00Z") / 1000}:t>).`,
+    });
+  });
+
+  it("sends no back-online DM for a short drop or when it is turned off", async () => {
+    const short = setup();
+    short.update("offline");
+    await vi.advanceTimersByTimeAsync(60_000);
+    short.update("online");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(short.sent).toEqual([]);
+
+    const off = setup({ backOnline: false });
+    off.update("offline");
+    await vi.advanceTimersByTimeAsync(3 * 60_000);
+    off.update("online");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(off.sent).toHaveLength(1);
+  });
+
   it("sends nothing after stop", async () => {
     const { service, sent, update } = setup();
     update("offline");
@@ -98,6 +133,15 @@ describe("offline alerts", () => {
     update("offline");
     await vi.advanceTimersByTimeAsync(5 * 60_000);
     expect(sent).toEqual([]);
+  });
+
+  it("writes short offline lengths", () => {
+    expect(formatOfflineDuration(45_000)).toBe("45s");
+    expect(formatOfflineDuration(12 * 60_000)).toBe("12m");
+    expect(formatOfflineDuration(60 * 60_000)).toBe("1h");
+    expect(formatOfflineDuration(26 * 60 * 60_000)).toBe("1d 2h");
+    expect(formatOfflineDuration(48 * 60 * 60_000 + 5 * 60_000)).toBe("2d");
+    expect(formatBackOnlineAlert(WATCHED, null, 60_000, 60_000 + 3 * 60_000, "de")).toBe(`<@${WATCHED}> ist nach 3m offline wieder online (seit <t:60:t>).`);
   });
 
   it("writes the DM in the recipient's language and escapes the name", () => {

@@ -1903,5 +1903,6 @@
   "Biggest moves: a {0} Solari deposit and a {1} Solari withdrawal": "最大筆交易：存入 {0} Solari，提出 {1} Solari",
   "🎯 Bounties: {0} claimed, about {1} Solari paid out (biggest {2})": "🎯 懸賞：領取 {0} 個，約支付 {1} Solari（最高 {2}）",
   "{0} went offline <t:{1}:R>.": "{0} 已於 <t:{1}:R> 離線。",
-  "Offline alert: you get one message each time this account stays offline for {0} minutes or more.": "離線提醒：此帳號每次離線 {0} 分鐘或更久時，你都會收到一則訊息。"
+  "Offline alert: you get one message each time this account stays offline for {0} minutes or more.": "離線提醒：此帳號每次離線 {0} 分鐘或更久時，你都會收到一則訊息。",
+  "{0} is back online after {1} offline (since <t:{2}:t>).": "{0} 離線 {1} 後已重新上線（自 <t:{2}:t> 起）。"
 }

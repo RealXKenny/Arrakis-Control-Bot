@@ -1903,5 +1903,6 @@
   "Biggest moves: a {0} Solari deposit and a {1} Solari withdrawal": "En büyük hareketler: {0} Solari yatırma ve {1} Solari çekme",
   "🎯 Bounties: {0} claimed, about {1} Solari paid out (biggest {2})": "🎯 Ödüller: {0} alındı, yaklaşık {1} Solari ödendi (en büyüğü {2})",
   "{0} went offline <t:{1}:R>.": "{0} <t:{1}:R> çevrimdışı oldu.",
-  "Offline alert: you get one message each time this account stays offline for {0} minutes or more.": "Çevrimdışı uyarısı: Bu hesap her {0} dakika veya daha uzun süre çevrimdışı kaldığında bir mesaj alırsın."
+  "Offline alert: you get one message each time this account stays offline for {0} minutes or more.": "Çevrimdışı uyarısı: Bu hesap her {0} dakika veya daha uzun süre çevrimdışı kaldığında bir mesaj alırsın.",
+  "{0} is back online after {1} offline (since <t:{2}:t>).": "{0}, {1} çevrimdışı kaldıktan sonra tekrar çevrimiçi (<t:{2}:t> saatinden beri)."
 }

@@ -2,6 +2,12 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.34] - 2026-12-15
+
+### Added
+
+- Back-online alerts. After an offline alert, the bot now sends a second DM when the account comes back, with how long it was offline, such as "**name** (@name) is back online after 1h 5m offline (since 9:12 PM)." Idle and do not disturb count as online. It is only sent after an offline DM went out for that stretch, so a quick drop still sends nothing. On by default; set the new `PRESENCE_ALERT_BACK_ONLINE=false` to keep only the offline DM. See [guides/features.md](https://github.com/RealXKenny/Arrakis-Control-Bot/blob/main/guides/features.md#offline-alerts).
+
 ## [2.0.33] - 2026-12-15
 
 ### Added
