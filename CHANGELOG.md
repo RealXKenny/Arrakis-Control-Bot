@@ -2,6 +2,12 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.1.0] - 2026-12-15
+
+### Changed
+
+- Getting Discord chat back into the game after a server wipe. When a wipe or reinstall of the game server removes the bridge's chat persona from the game database, game chat still reaches Discord but Discord messages stop appearing in game, and RabbitMQ keeps confirming every send, so nothing looks wrong on the bot's side. The RabbitMQ guide now has a **Persona missing after a server wipe** section explaining how to confirm it and how to find the server's new ID. It also adds `guides/sql/restore-chat-persona.sql`, which brings the persona back under its original IDs, so the RabbitMQ user and the bot's settings stay as they are. The script changes all or nothing and undoes itself unless the game's own lookup finds the persona at the end. No bot code or setting changed. See [guides/rabbitmq-discord.md](https://github.com/RealXKenny/Arrakis-Control-Bot/blob/main/guides/rabbitmq-discord.md#persona-missing-after-a-server-wipe).
+
 ## [2.0.34] - 2026-12-15
 
 ### Added

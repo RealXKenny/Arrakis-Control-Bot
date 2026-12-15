@@ -1,6 +1,6 @@
 {
   "name": "Arrakis-Control-Bot",
-  "version": "2.0.34",
+  "version": "2.1.0",
   "description": "A modular Sapphire Framework and Discord.js v14 bot.",
   "type": "module",
   "main": "src/index.ts",
