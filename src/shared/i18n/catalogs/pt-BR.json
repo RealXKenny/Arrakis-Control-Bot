@@ -1901,5 +1901,7 @@
   "## 💰 Weekly bank and bounties": "## 💰 Banco e recompensas da semana",
   "🏦 Bank: {0} deposits (about {1} Solari) and {2} withdrawals (about {3} Solari)": "🏦 Banco: {0} depósitos (cerca de {1} Solari) e {2} saques (cerca de {3} Solari)",
   "Biggest moves: a {0} Solari deposit and a {1} Solari withdrawal": "Maiores movimentações: um depósito de {0} Solari e um saque de {1} Solari",
-  "🎯 Bounties: {0} claimed, about {1} Solari paid out (biggest {2})": "🎯 Recompensas: {0} resgatadas, cerca de {1} Solari pagos (a maior {2})"
+  "🎯 Bounties: {0} claimed, about {1} Solari paid out (biggest {2})": "🎯 Recompensas: {0} resgatadas, cerca de {1} Solari pagos (a maior {2})",
+  "{0} went offline <t:{1}:R>.": "{0} ficou offline <t:{1}:R>.",
+  "Offline alert: you get one message each time this account stays offline for {0} minutes or more.": "Alerta offline: você recebe uma mensagem sempre que esta conta fica offline por {0} minutos ou mais."
 }

@@ -15,6 +15,7 @@ import { loadPatchNotesConfig, type PatchNotesConfig } from "./patchNotes.js";
 import { loadServerSettingsPanelConfig, loadTradeRatesPanelConfig, type ServerSettingsPanelConfig, type TradeRatesPanelConfig } from "./communityPanels.js";
 import { loadDonationPanelConfig, loadDonationThanksConfig, loadSupporterRoleConfig, type DonationPanelConfig, type DonationThanksConfig, type SupporterRoleConfig } from "./donations.js";
 import { loadLinkPreviewConfig, type LinkPreviewConfig } from "./linkPreviews.js";
+import { loadPresenceAlertConfig, type PresenceAlertConfig } from "./presenceAlerts.js";
 import { DashboardChangelogClient } from "../http/dashboard/DashboardChangelogClient.js";
 
 dotenv.config({
@@ -30,6 +31,8 @@ interface EnvironmentConfig {
   voicePanelPublic: boolean;
   /** Request Discord's privileged presence intent (`DISCORD_PRESENCE_INTENT`); it must be on in the Developer Portal. */
   presenceIntent: boolean;
+  /** DMs when a watched Discord account goes offline; off without PRESENCE_ALERT_USER_IDS. */
+  presenceAlerts?: PresenceAlertConfig;
   chatBridge?: ChatBridgeConfig;
   levelingEnabled: boolean;
   levelRoles: Readonly<LevelRoleConfig>;
@@ -249,6 +252,7 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
     voiceSetup: loadVoiceSetup(process.env),
     voicePanelPublic: parseBoolean(process.env.VOICE_PANEL_PUBLIC, true, "VOICE_PANEL_PUBLIC"),
     presenceIntent: parseBoolean(process.env.DISCORD_PRESENCE_INTENT, false, "DISCORD_PRESENCE_INTENT"),
+    presenceAlerts: loadPresenceAlertConfig(process.env),
     chatBridge: loadChatBridgeConfig(process.env),
     levelingEnabled,
     levelRoles: loadLevelRoleConfig(process.env),
