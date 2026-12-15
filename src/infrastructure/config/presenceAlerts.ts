@@ -1,6 +1,7 @@
 /**
- * Offline alerts (`PRESENCE_ALERT_USER_IDS`, `PRESENCE_ALERT_DM_USER_IDS`, `PRESENCE_ALERT_OFFLINE_MINUTES`): the bot
- * DMs someone when a watched Discord account goes offline. Needs `DISCORD_PRESENCE_INTENT=true`.
+ * Offline alerts (`PRESENCE_ALERT_USER_IDS`, `PRESENCE_ALERT_DM_USER_IDS`, `PRESENCE_ALERT_OFFLINE_MINUTES`,
+ * `PRESENCE_ALERT_BACK_ONLINE`): the bot
+ * DMs someone when a watched Discord account goes offline, and again when it is back. Needs `DISCORD_PRESENCE_INTENT=true`.
  */
 interface PresenceAlertConfig {
   /** Discord accounts to watch. */
@@ -9,6 +10,8 @@ interface PresenceAlertConfig {
   recipientUserIds: readonly string[];
   /** How long an account must stay offline before the DM goes out, so short drops send nothing. */
   offlineMinutes: number;
+  /** Also DM when the account is back online, after an offline DM went out for that stretch (`PRESENCE_ALERT_BACK_ONLINE`). */
+  backOnline: boolean;
 }
 
 const USER_ID = /^\d{17,20}$/;
@@ -28,13 +31,22 @@ function minutes(value: string | undefined): number {
   return Number(text);
 }
 
+function toggle(value: string | undefined): boolean {
+  const text = value?.trim().toLowerCase() ?? "";
+  if (!text) return true;
+  if (["true", "1", "yes", "on"].includes(text)) return true;
+  if (["false", "0", "no", "off"].includes(text)) return false;
+  throw new Error("PRESENCE_ALERT_BACK_ONLINE must be true or false.");
+}
+
 /** Off (undefined) unless at least one account is watched. */
 function loadPresenceAlertConfig(env: NodeJS.ProcessEnv): PresenceAlertConfig | undefined {
   const watchedUserIds = userIds("PRESENCE_ALERT_USER_IDS", env.PRESENCE_ALERT_USER_IDS);
   const recipientUserIds = userIds("PRESENCE_ALERT_DM_USER_IDS", env.PRESENCE_ALERT_DM_USER_IDS);
   const offlineMinutes = minutes(env.PRESENCE_ALERT_OFFLINE_MINUTES);
+  const backOnline = toggle(env.PRESENCE_ALERT_BACK_ONLINE);
   if (watchedUserIds.length === 0) return undefined;
-  return Object.freeze({ watchedUserIds, recipientUserIds, offlineMinutes });
+  return Object.freeze({ watchedUserIds, recipientUserIds, offlineMinutes, backOnline });
 }
 
 export { loadPresenceAlertConfig };

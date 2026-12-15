@@ -251,6 +251,7 @@ const RULES = {
   HEALTH_ALERT_LOAD_MINUTES: "nullable|integer|min:0|max:240",
   HEALTH_ALERT_REBOOT_QUIET_MINUTES: "nullable|integer|min:0|max:120",
   PRESENCE_ALERT_OFFLINE_MINUTES: "nullable|integer|min:0|max:60",
+  PRESENCE_ALERT_BACK_ONLINE: "nullable|string|in:true,false,1,0,yes,no,on,off",
   // Positive numbers (decimals allowed) that the bot reads without a fallback for an empty value.
   VERSION_ANNOUNCEMENT_INTERVAL_MINUTES: "required|numeric|gt:0",
   INTERACTION_COOLDOWN_MS: "required|numeric|gt:0",

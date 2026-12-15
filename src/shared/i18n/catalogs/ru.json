@@ -1903,5 +1903,6 @@
   "Biggest moves: a {0} Solari deposit and a {1} Solari withdrawal": "Крупнейшие операции: вклад {0} Solari и снятие {1} Solari",
   "🎯 Bounties: {0} claimed, about {1} Solari paid out (biggest {2})": "🎯 Награды: получено {0}, выплачено около {1} Solari (крупнейшая {2})",
   "{0} went offline <t:{1}:R>.": "{0} вышел из сети <t:{1}:R>.",
-  "Offline alert: you get one message each time this account stays offline for {0} minutes or more.": "Оповещение о выходе из сети: вы получаете одно сообщение каждый раз, когда этот аккаунт остаётся не в сети {0} мин или дольше."
+  "Offline alert: you get one message each time this account stays offline for {0} minutes or more.": "Оповещение о выходе из сети: вы получаете одно сообщение каждый раз, когда этот аккаунт остаётся не в сети {0} мин или дольше.",
+  "{0} is back online after {1} offline (since <t:{2}:t>).": "{0} снова в сети после {1} вне сети (с <t:{2}:t>)."
 }

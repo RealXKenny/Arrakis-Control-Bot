@@ -869,6 +869,16 @@
       "field_type": "text"
     },
     {
+      "name": "Presence Alert Back Online",
+      "description": "Also send a DM when the account is back online (online, idle or do not disturb), with how long it was offline. Only sent after an offline DM went out for that stretch. Default true.",
+      "env_variable": "PRESENCE_ALERT_BACK_ONLINE",
+      "default_value": "true",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|in:true,false,1,0,yes,no,on,off",
+      "field_type": "text"
+    },
+    {
       "name": "Weekly Recap Channel ID",
       "description": "Optional channel where the bot posts each closed week's Solaris race and dungeon runs race winners once. Needs the dashboard. Empty turns it off.",
       "env_variable": "WEEKLY_RECAP_CHANNEL_ID",

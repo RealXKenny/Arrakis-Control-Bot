@@ -49,6 +49,7 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["{0} · Page {1}/{2}", "{0} · Seite {1}/{2}", "{0} · Page {1}/{2}"],
   ["{0} · Solaris Coin: **{1}**", "{0} · Solaris-Münzen: **{1}**", "{0} · Pièces Solaris : **{1}**"],
   ["{0} **Level {1}** — {2}", "{0} **Level {1}** — {2}", "{0} **Niveau {1}** — {2}"],
+  ["{0} is back online after {1} offline (since <t:{2}:t>).", "{0} ist nach {1} offline wieder online (seit <t:{2}:t>).", "{0} est de nouveau en ligne après {1} hors ligne (depuis <t:{2}:t>)."],
   ["{0} went offline <t:{1}:R>.", "{0} ist <t:{1}:R> offline gegangen.", "{0} s'est déconnecté <t:{1}:R>."],
   ["{0} actions.", "{0}: Aktionen.", "Actions : {0}."],
   ["{0} commands and controls.", "{0}: Befehle und Steuerung.", "{0} : commandes et contrôles."],
