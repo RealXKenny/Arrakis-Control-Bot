@@ -42,9 +42,11 @@ import { GuidePostRepository } from "../infrastructure/database/guides/GuidePost
 import { GuideForumService } from "../modules/community/guides/GuideForumService.js";
 import { GuideScout } from "../modules/community/guides/GuideScout.js";
 import type { PatchNotesConfig } from "../infrastructure/config/patchNotes.js";
-import type { DonationPanelConfig, DonationThanksConfig } from "../infrastructure/config/donations.js";
+import type { DonationPanelConfig, DonationThanksConfig, SupporterRoleConfig } from "../infrastructure/config/donations.js";
 import type { ServerSettingsPanelConfig, TradeRatesPanelConfig } from "../infrastructure/config/communityPanels.js";
 import { DonationThanksService } from "../modules/community/donations/donationThanks.js";
+import { SupporterRoleService } from "../modules/community/donations/supporterRole.js";
+import { SupporterRoleOptOutRepository } from "../infrastructure/database/donations/SupporterRoleOptOutRepository.js";
 import { DashboardDonationsClient } from "../infrastructure/http/dashboard/DashboardDonationsClient.js";
 import { PatchNotesRepository } from "../infrastructure/database/patch-notes/PatchNotesRepository.js";
 import { FuncomPatchNotesClient } from "../infrastructure/http/funcom/FuncomPatchNotesClient.js";
@@ -154,6 +156,7 @@ interface BotConfig {
   tradeRatesPanel?: TradeRatesPanelConfig;
   linkPreviews?: LinkPreviewConfig;
   donationThanks?: DonationThanksConfig;
+  supporterRole?: SupporterRoleConfig;
   logLevel?: string;
   duneConsoleApiKey: string;
   duneConsoleTimeoutMs?: number;
@@ -347,6 +350,7 @@ function createBotApplication(config: BotConfig) {
       await client.patchNotes?.initialize();
       await client.dashboardReminders?.initialize();
       await client.donationThanks?.initialize();
+      await client.supporterRole?.initialize();
       await client.memberLanguages?.initialize();
       await client.messageArchive?.initialize();
       await client.moduleSwitches?.initialize();
@@ -444,6 +448,7 @@ function createBotApplication(config: BotConfig) {
     client.patchNotes?.stop();
     client.dashboardReminders?.stop();
     client.donationThanks?.stop();
+    client.supporterRole?.stop();
     await cleanupResources(
       [
         { name: "RabbitMQ chat bridge", run: () => client.chatBridge?.stop() },
@@ -638,6 +643,13 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   const donationLogger = createLogger("DONATIONS", config.logLevel);
   client.donationThanks = client.tickets && config.donationThanks && config.dashboardUrl && config.dashboardApiToken
     ? new DonationThanksService(client, new DashboardDonationsClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), config.donationThanks, {
+      warn: (message) => donationLogger.warn(message),
+      error: (message, error) => donationLogger.error(message, error),
+    })
+    : undefined;
+  // Ko-fi supporter role (#155): the same feed, one grant per public payment that names a Discord account.
+  client.supporterRole = client.tickets && config.supporterRole && config.dashboardUrl && config.dashboardApiToken
+    ? new SupporterRoleService(client, new DashboardDonationsClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), new SupporterRoleOptOutRepository(client.tickets.pool), config.supporterRole, {
       warn: (message) => donationLogger.warn(message),
       error: (message, error) => donationLogger.error(message, error),
     })

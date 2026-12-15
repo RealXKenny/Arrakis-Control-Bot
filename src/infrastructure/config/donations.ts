@@ -44,5 +44,17 @@ function loadDonationThanksConfig(env: NodeJS.ProcessEnv): DonationThanksConfig 
   return { channelId, url: loadDonationPanelConfig({ ...env, DONATION_PANEL_CHANNEL_ID: channelId })!.url };
 }
 
-export { DEFAULT_DONATION_URL, loadDonationPanelConfig, loadDonationThanksConfig };
-export type { DonationPanelConfig, DonationThanksConfig };
+/** The role Ko-fi supporters get (2.0.32, #155); off without `KOFI_SUPPORTER_ROLE_ID`. */
+interface SupporterRoleConfig {
+  roleId: string;
+}
+
+function loadSupporterRoleConfig(env: NodeJS.ProcessEnv): SupporterRoleConfig | undefined {
+  const roleId = env.KOFI_SUPPORTER_ROLE_ID?.trim();
+  if (!roleId) return undefined;
+  if (!/^\d{17,20}$/.test(roleId)) throw new Error("KOFI_SUPPORTER_ROLE_ID must be a valid Discord role ID.");
+  return { roleId };
+}
+
+export { DEFAULT_DONATION_URL, loadDonationPanelConfig, loadDonationThanksConfig, loadSupporterRoleConfig };
+export type { DonationPanelConfig, DonationThanksConfig, SupporterRoleConfig };

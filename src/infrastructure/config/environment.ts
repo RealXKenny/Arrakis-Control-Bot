@@ -13,7 +13,7 @@ import { loadGameChatAiConfig, type GameChatAiConfig } from "./gameChatAi.js";
 import { loadGuidesConfig, type GuidesConfig } from "./guides.js";
 import { loadPatchNotesConfig, type PatchNotesConfig } from "./patchNotes.js";
 import { loadServerSettingsPanelConfig, loadTradeRatesPanelConfig, type ServerSettingsPanelConfig, type TradeRatesPanelConfig } from "./communityPanels.js";
-import { loadDonationPanelConfig, loadDonationThanksConfig, type DonationPanelConfig, type DonationThanksConfig } from "./donations.js";
+import { loadDonationPanelConfig, loadDonationThanksConfig, loadSupporterRoleConfig, type DonationPanelConfig, type DonationThanksConfig, type SupporterRoleConfig } from "./donations.js";
 import { loadLinkPreviewConfig, type LinkPreviewConfig } from "./linkPreviews.js";
 import { DashboardChangelogClient } from "../http/dashboard/DashboardChangelogClient.js";
 
@@ -53,6 +53,8 @@ interface EnvironmentConfig {
   linkPreviews: LinkPreviewConfig;
   /** Ko-fi thank-you posts (DONATION_ANNOUNCE_CHANNEL_ID, else the donation panel channel). */
   donationThanks?: DonationThanksConfig;
+  /** The Ko-fi supporter role (KOFI_SUPPORTER_ROLE_ID). */
+  supporterRole?: SupporterRoleConfig;
   /** Read-only token for the suggestion autopilot. Never logged. */
   suggestionsGitHubToken?: string;
   discordToken: string;
@@ -261,6 +263,7 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
     serverSettingsPanel: loadServerSettingsPanelConfig(process.env),
     tradeRatesPanel: loadTradeRatesPanelConfig(process.env),
     donationThanks: loadDonationThanksConfig(process.env),
+    supporterRole: loadSupporterRoleConfig(process.env),
     suggestionsGitHubToken: process.env.SUGGESTIONS_GITHUB_TOKEN?.trim() || undefined,
     discordToken,
     clientId: process.env.CLIENT_ID,

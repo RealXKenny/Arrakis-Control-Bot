@@ -32,6 +32,8 @@ All notable changes to Arrakis Control Bot are documented here.
 
 - Duplicate thread check after each start. About 10 minutes after the bot starts it looks for duplicate threads by itself, the same way as the control panel's **Duplicate Threads** button. When it finds copies it posts one summary in the bot control channel with a **Review duplicates** button; nothing is deleted until staff press **Remove N duplicates**. When it finds none it posts nothing. Needs `BOT_CONTROL_CHANNEL_ID`; no new setting.
 
+- Supporter role for Ko-fi supporters. Set `KOFI_SUPPORTER_ROLE_ID` and members who support the server on Ko-fi with their Discord account connected and the payment public get that role, with a DM thanking them. The DM has a **Remove supporter role** button: it takes the role off and the bot never gives it back. Private and test payments never give it. The new `bot_supporter_role_optouts` table is added on startup. Needs Manage Roles above the role.
+
 ### Changed
 
 - The bot API contract is checked on every pull request. A new Bot API Contract workflow runs the bot's dashboard API contract test and the dashboard's own contract test against the shared examples in `tests/fixtures/bot-api/` on every pull request and on pushes to `main`. The dashboard is tested at its `main` branch, or at the head of an open dashboard pull request that carries the same examples, so a change to a bot route's request or answer that the dashboard does not answer now fails in the bot as well as in the dashboard. Both tests finish in about a minute, and the check stays outside the required checks so a change waiting in the dashboard repository never blocks unrelated bot pull requests. No setting changes.

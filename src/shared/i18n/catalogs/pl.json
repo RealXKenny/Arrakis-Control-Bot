@@ -1894,5 +1894,8 @@
   "Member to unban (pick them or paste their user ID).": "Członek do odbanowania (wybierz go lub wklej jego ID).",
   "Reason for the unban.": "Powód odbanowania.",
   "Deep Desert wipe in {0}": "Reset Głębokiej Pustyni za {0}",
-  "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "Usuń notatkę wtedy, np. 3d lub 12-31 6pm (Eastern). never ją zostawia."
+  "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "Usuń notatkę wtedy, np. 3d lub 12-31 6pm (Eastern). never ją zostawia.",
+  "Done. The supporter role is off and the bot won't give it to you again. Thank you for your support!": "Gotowe. Rola wspierającego została zdjęta i bot nie nada jej ponownie. Dziękujemy za wsparcie!",
+  "You don't have the supporter role, and the bot won't give it to you again.": "Nie masz roli wspierającego i bot nie nada jej ponownie.",
+  "The supporter role can't be changed right now. Ask a staff member to take it off.": "Nie można teraz zmienić roli wspierającego. Poproś kogoś z ekipy o jej zdjęcie."
 }

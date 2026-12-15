@@ -1894,5 +1894,8 @@
   "Member to unban (pick them or paste their user ID).": "Yasağı kaldırılacak üye (seçin ya da kullanıcı kimliğini yapıştırın).",
   "Reason for the unban.": "Yasak kaldırma nedeni.",
   "Deep Desert wipe in {0}": "Derin Çöl sıfırlamasına {0}",
-  "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "Notu o zaman kaldır, örn. 3d veya 12-31 6pm (Eastern). never tutar."
+  "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "Notu o zaman kaldır, örn. 3d veya 12-31 6pm (Eastern). never tutar.",
+  "Done. The supporter role is off and the bot won't give it to you again. Thank you for your support!": "Tamam. Destekçi rolü kaldırıldı ve bot onu sana bir daha vermeyecek. Desteğin için teşekkürler!",
+  "You don't have the supporter role, and the bot won't give it to you again.": "Destekçi rolün yok ve bot onu sana bir daha vermeyecek.",
+  "The supporter role can't be changed right now. Ask a staff member to take it off.": "Destekçi rolü şu anda değiştirilemiyor. Bir yetkiliden kaldırmasını iste."
 }

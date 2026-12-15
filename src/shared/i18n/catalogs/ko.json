@@ -1894,5 +1894,8 @@
   "Member to unban (pick them or paste their user ID).": "차단 해제할 멤버(선택하거나 사용자 ID 붙여넣기).",
   "Reason for the unban.": "차단 해제 사유.",
   "Deep Desert wipe in {0}": "딥 데저트 초기화까지 {0}",
-  "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "이때 메모 삭제(예: 3d, 12-31 6pm 동부 시간). never는 유지합니다."
+  "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "이때 메모 삭제(예: 3d, 12-31 6pm 동부 시간). never는 유지합니다.",
+  "Done. The supporter role is off and the bot won't give it to you again. Thank you for your support!": "완료했습니다. 후원자 역할을 제거했으며 봇이 다시 부여하지 않습니다. 후원해 주셔서 감사합니다!",
+  "You don't have the supporter role, and the bot won't give it to you again.": "후원자 역할이 없으며 봇이 다시 부여하지 않습니다.",
+  "The supporter role can't be changed right now. Ask a staff member to take it off.": "지금은 후원자 역할을 변경할 수 없습니다. 스태프에게 제거를 요청하세요."
 }

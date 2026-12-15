@@ -1904,6 +1904,9 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Reason for the unban.", "Grund für die Entbannung.", "Raison du débannissement."],
   ["Deep Desert wipe in {0}", "Tiefe Wüste wird gelöscht in {0}", "Réinitialisation du Désert profond dans {0}"],
   ["Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.", "Notiz dann entfernen, z. B. 3d oder 12-31 6pm (Eastern). never behält sie.", "Retirer la note à ce moment, par ex. 3d ou 12-31 6pm (Eastern). never la garde."],
+  ["Done. The supporter role is off and the bot won't give it to you again. Thank you for your support!", "Erledigt. Die Unterstützer-Rolle ist entfernt und der Bot vergibt sie dir nicht erneut. Danke für deine Unterstützung!", "C'est fait. Le rôle de soutien est retiré et le bot ne te le redonnera pas. Merci pour ton soutien !"],
+  ["You don't have the supporter role, and the bot won't give it to you again.", "Du hast die Unterstützer-Rolle nicht, und der Bot vergibt sie dir nicht erneut.", "Tu n'as pas le rôle de soutien, et le bot ne te le redonnera pas."],
+  ["The supporter role can't be changed right now. Ask a staff member to take it off.", "Die Unterstützer-Rolle kann gerade nicht geändert werden. Bitte ein Teammitglied, sie zu entfernen.", "Le rôle de soutien ne peut pas être modifié pour le moment. Demande à un membre du staff de le retirer."],
 ];
 
 export { BOT_PHRASE_ROWS };

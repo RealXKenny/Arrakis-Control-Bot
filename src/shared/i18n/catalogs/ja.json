@@ -1894,5 +1894,8 @@
   "Member to unban (pick them or paste their user ID).": "BAN解除するメンバー（選択するかユーザーIDを貼り付け）。",
   "Reason for the unban.": "BAN解除の理由。",
   "Deep Desert wipe in {0}": "ディープデザートのリセットまで {0}",
-  "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "この時にメモを削除（例: 3d、12-31 6pm 東部時間）。never で残します。"
+  "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "この時にメモを削除（例: 3d、12-31 6pm 東部時間）。never で残します。",
+  "Done. The supporter role is off and the bot won't give it to you again. Thank you for your support!": "完了しました。サポーターロールを外しました。ボットが再び付与することはありません。ご支援ありがとうございます！",
+  "You don't have the supporter role, and the bot won't give it to you again.": "サポーターロールは付いていません。ボットが再び付与することはありません。",
+  "The supporter role can't be changed right now. Ask a staff member to take it off.": "現在サポーターロールを変更できません。スタッフに外してもらってください。"
 }

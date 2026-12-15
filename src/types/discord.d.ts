@@ -48,6 +48,7 @@ import type { GuideForumService } from "../modules/community/guides/GuideForumSe
 import type { PatchNotesService } from "../modules/updates/patch-notes/PatchNotesService.js";
 import type { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService.js";
 import type { DonationThanksService } from "../modules/community/donations/donationThanks.js";
+import type { SupporterRoleService } from "../modules/community/donations/supporterRole.js";
 import type { MemberLanguages } from "../modules/community/language/MemberLanguages.js";
 import type { ModerationFeed } from "../modules/moderation/feed/ModerationFeed.js";
 import type { PlayerReportService } from "../modules/tickets/reports/PlayerReportService.js";
@@ -115,6 +116,7 @@ declare module "discord.js" {
     dashboardReminders?: DashboardReminderService;
     /** Ko-fi thank-you posts from the dashboard's donations feed (DONATION_ANNOUNCE_CHANNEL_ID). */
     donationThanks?: DonationThanksService;
+    supporterRole?: SupporterRoleService;
     /** Each member's last Discord language, for DMs the bot sends on its own. */
     memberLanguages?: MemberLanguages;
     /** Sends Discord moderation actions to the dashboard's member timelines (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */

@@ -1894,5 +1894,8 @@
   "Member to unban (pick them or paste their user ID).": "Miembro a desbanear (elígelo o pega su ID de usuario).",
   "Reason for the unban.": "Motivo del desbaneo.",
   "Deep Desert wipe in {0}": "Reinicio del Desierto Profundo en {0}",
-  "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "Quitar la nota entonces, p. ej. 3d o 12-31 6pm (Eastern). never la mantiene."
+  "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "Quitar la nota entonces, p. ej. 3d o 12-31 6pm (Eastern). never la mantiene.",
+  "Done. The supporter role is off and the bot won't give it to you again. Thank you for your support!": "Hecho. El rol de colaborador se ha quitado y el bot no te lo volverá a dar. ¡Gracias por tu apoyo!",
+  "You don't have the supporter role, and the bot won't give it to you again.": "No tienes el rol de colaborador y el bot no te lo volverá a dar.",
+  "The supporter role can't be changed right now. Ask a staff member to take it off.": "El rol de colaborador no se puede cambiar ahora. Pide a alguien del staff que te lo quite."
 }

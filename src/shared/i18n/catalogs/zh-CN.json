@@ -1894,5 +1894,8 @@
   "Member to unban (pick them or paste their user ID).": "要解封的成员（选择或粘贴其用户 ID）。",
   "Reason for the unban.": "解封原因。",
   "Deep Desert wipe in {0}": "深漠重置倒计时 {0}",
-  "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "届时移除便签，例如 3d 或 12-31 6pm（美东时间）。never 表示保留。"
+  "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "届时移除便签，例如 3d 或 12-31 6pm（美东时间）。never 表示保留。",
+  "Done. The supporter role is off and the bot won't give it to you again. Thank you for your support!": "已完成。支持者身份组已移除，机器人不会再次授予。感谢你的支持！",
+  "You don't have the supporter role, and the bot won't give it to you again.": "你没有支持者身份组，机器人也不会再次授予。",
+  "The supporter role can't be changed right now. Ask a staff member to take it off.": "目前无法更改支持者身份组。请让工作人员帮你移除。"
 }

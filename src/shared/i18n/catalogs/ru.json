@@ -1894,5 +1894,8 @@
   "Member to unban (pick them or paste their user ID).": "Участник для разбана (выберите или вставьте ID).",
   "Reason for the unban.": "Причина разбана.",
   "Deep Desert wipe in {0}": "Сброс Глубокой пустыни через {0}",
-  "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "Удалить заметку тогда, напр. 3d или 12-31 6pm (Eastern). never оставит её."
+  "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "Удалить заметку тогда, напр. 3d или 12-31 6pm (Eastern). never оставит её.",
+  "Done. The supporter role is off and the bot won't give it to you again. Thank you for your support!": "Готово. Роль поддержавшего снята, и бот больше не выдаст её. Спасибо за поддержку!",
+  "You don't have the supporter role, and the bot won't give it to you again.": "У тебя нет роли поддержавшего, и бот больше не выдаст её.",
+  "The supporter role can't be changed right now. Ask a staff member to take it off.": "Сейчас нельзя изменить роль поддержавшего. Попроси кого-нибудь из команды снять её."
 }
