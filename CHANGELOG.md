@@ -2,6 +2,12 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.33] - 2026-12-15
+
+### Fixed
+
+- Clear reason when the egg update can't sign in to Pterodactyl. The automatic egg update through the panel's admin area used to log "the panel refused the admin sign-in (500); check the admin user and password" whatever went wrong. A 500 is the panel failing, not a wrong password: Pterodactyl 1.x answers that way when its reCAPTCHA is on, which it is by default. The updater now reads the sign-in page and, when reCAPTCHA is on, stops before sending the password and says to turn it off under Admin → Settings → Advanced. Other failures are named for what they are: a wrong user or password, a refused session, rate limiting, or a server error of the panel (with the panel's error type), which says nothing about the password. See [guides/automatic-updates.md](https://github.com/RealXKenny/Arrakis-Control-Bot/blob/main/guides/automatic-updates.md).
+
 ## [2.0.32] - 2026-12-14
 
 ### Added
