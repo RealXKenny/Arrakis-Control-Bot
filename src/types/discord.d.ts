@@ -1,3 +1,4 @@
+import type { TradePriceStorage } from "../infrastructure/database/market/TradePriceRepository.js";
 import type { PanelStorage } from "../infrastructure/database/panels/PanelRepository.js";
 import type { ReleaseAnnouncementStorage } from "../infrastructure/database/releases/ReleaseAnnouncementRepository.js";
 import type { DashboardChangelogClient } from "../infrastructure/http/dashboard/DashboardChangelogClient.js";
@@ -8,6 +9,7 @@ import type { DashboardHallOfFameClient } from "../infrastructure/http/dashboard
 import type { DashboardFactionsClient } from "../infrastructure/http/dashboard/DashboardFactionsClient.js";
 import type { DashboardSpiceClient } from "../infrastructure/http/dashboard/DashboardSpiceClient.js";
 import type { DashboardServerConfigClient } from "../infrastructure/http/dashboard/DashboardServerConfigClient.js";
+import type { DashboardRulesClient } from "../infrastructure/http/dashboard/DashboardRulesClient.js";
 import type { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient.js";
 import type { DashboardBankClient } from "../infrastructure/http/dashboard/DashboardBankClient.js";
 import type { DashboardBountyClient } from "../infrastructure/http/dashboard/DashboardBountyClient.js";
@@ -46,6 +48,7 @@ import type { GuideForumService } from "../modules/community/guides/GuideForumSe
 import type { PatchNotesService } from "../modules/updates/patch-notes/PatchNotesService.js";
 import type { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService.js";
 import type { DonationThanksService } from "../modules/community/donations/donationThanks.js";
+import type { SupporterRoleService } from "../modules/community/donations/supporterRole.js";
 import type { MemberLanguages } from "../modules/community/language/MemberLanguages.js";
 import type { ModerationFeed } from "../modules/moderation/feed/ModerationFeed.js";
 import type { PlayerReportService } from "../modules/tickets/reports/PlayerReportService.js";
@@ -73,6 +76,8 @@ declare module "discord.js" {
     dashboardSpice?: DashboardSpiceClient;
     /** The server's live settings for the server info panel (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardServerConfig?: DashboardServerConfigClient;
+    /** The dashboard's community rule book for the rules post (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
+    dashboardRules?: DashboardRulesClient;
     /** Join/Leave sign-ups for dashboard community events (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardEvents?: DashboardEventsClient;
     /** A member's own bases for `/base` (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
@@ -85,6 +90,8 @@ declare module "discord.js" {
     /** The dashboard's base backup import behind the Import Base panel. */
     dashboardBaseBackups?: DashboardBaseBackupsClient;
     panelStorage?: PanelStorage;
+    /** Yesterday's lowest asks for the trade rates panel's price arrows. */
+    tradePrices?: TradePriceStorage;
     releaseAnnouncements?: ReleaseAnnouncementStorage;
     /** Thread IDs the bot's features saved as theirs, so the duplicate thread cleanup keeps them. */
     threadRecords?: BotThreadRecords;
@@ -109,6 +116,7 @@ declare module "discord.js" {
     dashboardReminders?: DashboardReminderService;
     /** Ko-fi thank-you posts from the dashboard's donations feed (DONATION_ANNOUNCE_CHANNEL_ID). */
     donationThanks?: DonationThanksService;
+    supporterRole?: SupporterRoleService;
     /** Each member's last Discord language, for DMs the bot sends on its own. */
     memberLanguages?: MemberLanguages;
     /** Sends Discord moderation actions to the dashboard's member timelines (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
@@ -133,6 +141,7 @@ declare module "discord.js" {
     healthAlertInterval?: NodeJS.Timeout;
     weeklyRecapInterval?: NodeJS.Timeout;
     serverInfoRefreshInterval?: NodeJS.Timeout;
+    rulesRefreshInterval?: NodeJS.Timeout;
     /** Re-reads the live stats on the bot control panel (shard 0, BOT_CONTROL_CHANNEL_ID). */
     botControlStatsInterval?: NodeJS.Timeout;
     /** Process health samples for the bot control panel and the dashboard heartbeat. */
@@ -154,6 +163,8 @@ declare module "discord.js" {
     serverSettingsPanel?: ServerSettingsPanelConfig;
     tradeRatesPanel?: TradeRatesPanelConfig;
     tradeRatesInterval?: NodeJS.Timeout;
+    /** The one duplicate thread check after a start. */
+    duplicateThreadCheckTimer?: NodeJS.Timeout;
     discordAnnouncementChannelId?: string;
     discordTicketPanelChannelId?: string;
     discordBotControlChannelId?: string;

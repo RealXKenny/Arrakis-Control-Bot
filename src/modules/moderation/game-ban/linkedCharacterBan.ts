@@ -31,10 +31,10 @@ const errorDetail = (error: unknown, fallback: string): string => (error instanc
  * Finds the Dune character a Discord member linked, using the same player ID as the dashboard (pawn ID, else
  * controller ID). Runs before the Discord ban so a failed lookup is known before anything changes.
  */
-async function findLinkedCharacter(adapter: LinkedCharacterBanDependencies["adapter"], userId: string): Promise<LinkedCharacterLookup> {
+async function findLinkedCharacter(adapter: LinkedCharacterBanDependencies["adapter"], userId: string, commandName = "moderation-ban"): Promise<LinkedCharacterLookup> {
   if (!adapter) return { status: "unavailable", detail: "Player linking is not set up, so no character could be found." };
   try {
-    const player = await adapter.getCurrentPlayer({ userId, commandName: "moderation-ban" });
+    const player = await adapter.getCurrentPlayer({ userId, commandName });
     if (player?.linked !== true) return { status: "not-linked" };
     const playerId = String(player.pawnId ?? player.controllerId ?? "").trim();
     if (!/^\d+$/.test(playerId)) return { status: "unavailable", detail: "The linked character has no usable player ID." };
@@ -71,5 +71,51 @@ function describeGameBan(result: LinkedCharacterBanResult): string {
   }
 }
 
-export { banLinkedCharacter, describeGameBan, findLinkedCharacter };
-export type { LinkedCharacterBanResult, LinkedCharacterLookup };
+type LinkedCharacterUnbanResult =
+  | { status: "unbanned"; playerId: string; characterName: string | null }
+  | { status: "not-linked" }
+  | { status: "unavailable"; detail: string }
+  | { status: "failed"; playerId: string; characterName: string | null; detail: string };
+
+/**
+ * Lifts the linked character's game ban, the same call `/player actions unban` makes. A Console write, sent once and
+ * never retried. A character that was never banned in game is lifted all the same: the Console treats it as done.
+ */
+async function unbanLinkedCharacter(duneApi: LinkedCharacterBanDependencies["duneApi"], lookup: LinkedCharacterLookup): Promise<LinkedCharacterUnbanResult> {
+  if (lookup.status !== "linked") return lookup;
+  const { playerId, characterName } = lookup;
+  try {
+    await duneApi.call("DELETE", BAN_ROUTE, { routeParams: { playerId } });
+    return { status: "unbanned", playerId, characterName };
+  } catch (error: unknown) {
+    return { status: "failed", playerId, characterName, detail: errorDetail(error, "The Console did not lift the ban.") };
+  }
+}
+
+/** One summary line for the unban card. */
+function describeGameUnban(result: LinkedCharacterUnbanResult): string {
+  const character = (name: string | null, playerId: string): string => (name ? `**${escapeMarkdown(name)}** (player ${playerId})` : `player ${playerId}`);
+  switch (result.status) {
+    case "unbanned":
+      return `**Game server:** lifted the ban on ${character(result.characterName, result.playerId)}`;
+    case "not-linked":
+      return "**Game server:** no linked character, Discord unban only";
+    case "unavailable":
+      return `**Game server:** not changed. ${escapeMarkdown(result.detail)} Use \`/player actions unban\` if they were banned in game.`;
+    case "failed":
+      return `**Game server:** ⚠️ lifting the ban on ${character(result.characterName, result.playerId)} failed: ${escapeMarkdown(result.detail)} Run \`/player actions unban player-id:${result.playerId}\`.`;
+  }
+}
+
+/** A short plain-text note for the Discord audit log reason, which the dashboard shows on the member's history. */
+function gameUnbanNote(result: LinkedCharacterUnbanResult): string {
+  switch (result.status) {
+    case "unbanned": return `game ban lifted (player ${result.playerId})`;
+    case "not-linked": return "no linked character";
+    case "unavailable": return "game ban not checked";
+    case "failed": return `game ban NOT lifted (player ${result.playerId})`;
+  }
+}
+
+export { banLinkedCharacter, describeGameBan, describeGameUnban, findLinkedCharacter, gameUnbanNote, unbanLinkedCharacter };
+export type { LinkedCharacterBanResult, LinkedCharacterLookup, LinkedCharacterUnbanResult };

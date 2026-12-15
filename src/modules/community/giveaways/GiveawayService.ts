@@ -87,12 +87,14 @@ class GiveawayService {
     this.timer = undefined;
   }
 
-  /** Stores the giveaway and posts it in `channelId`. */
+  /** Stores the giveaway and posts it in `channelId`, or, with a future `startsAt`, keeps it until then and posts it on that tick. */
   public async create(giveaway: NewGiveaway): Promise<Giveaway> {
     if (await this.storage.countActive(giveaway.guildId) >= MAX_ACTIVE_PER_GUILD) throw new GiveawayLimitError();
     const channel = await this.client.channels.fetch(giveaway.channelId);
     if (!channel?.isSendable()) throw new Error("I can't post in that channel.");
-    const stored = await this.storage.create(giveaway);
+    const scheduled = giveaway.startsAt && giveaway.startsAt.getTime() > this.now() ? giveaway.startsAt : null;
+    const stored = await this.storage.create({ ...giveaway, startsAt: scheduled });
+    if (scheduled) return stored;
     const message = await channel.send(buildGiveawayMessage(stored, 0));
     await this.storage.setMessage(stored.id, message.id);
     return { ...stored, messageId: message.id };
@@ -111,10 +113,12 @@ class GiveawayService {
     return entered;
   }
 
-  /** Ends a running giveaway now and draws its winners. */
+  /** Ends a running giveaway now and draws its winners. A scheduled giveaway that hasn't been posted yet is cancelled quietly. */
   public async endNow(guildId: string, id: number): Promise<Giveaway | null> {
     const giveaway = await this.storage.endNow(guildId, id);
-    return giveaway ? this.finish(giveaway) : null;
+    if (!giveaway) return null;
+    if (!giveaway.posted) return { ...giveaway, ended: true };
+    return this.finish(giveaway);
   }
 
   /** Draws one more winner for an ended giveaway, leaving out everyone who already won it. */
@@ -135,6 +139,9 @@ class GiveawayService {
     this.busy = true;
     try {
       const guildIds = [...this.client.guilds.cache.keys()];
+      for (const giveaway of await this.storage.claimStarts(guildIds, new Date(this.now()), CLAIM_BATCH)) {
+        await this.post(giveaway).catch((error: unknown) => this.log.error(`Unable to post scheduled giveaway #${giveaway.id}; it still ends on time.`, error));
+      }
       for (const giveaway of await this.storage.claimDue(guildIds, new Date(this.now()), CLAIM_BATCH)) {
         this.dirty.delete(giveaway.id);
         await this.finish(giveaway).catch((error: unknown) => this.log.error(`Unable to finish giveaway #${giveaway.id}.`, error));
@@ -158,6 +165,14 @@ class GiveawayService {
     await this.refresh(ended).catch(() => undefined);
     await this.announce(ended, winners, false).catch((error: unknown) => this.log.error(`Unable to announce the winners of giveaway #${giveaway.id}.`, error));
     return ended;
+  }
+
+  /** Posts a scheduled giveaway whose start time has come. */
+  private async post(giveaway: Giveaway): Promise<void> {
+    const channel = await this.client.channels.fetch(giveaway.channelId);
+    if (!channel?.isSendable()) throw new Error("The giveaway channel can't be posted in.");
+    const message = await channel.send(buildGiveawayMessage({ ...giveaway, posted: true }, 0));
+    await this.storage.setMessage(giveaway.id, message.id);
   }
 
   private async refresh(giveaway: Giveaway): Promise<void> {

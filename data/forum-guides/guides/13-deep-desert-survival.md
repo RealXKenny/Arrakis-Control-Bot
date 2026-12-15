@@ -1,9 +1,10 @@
 ---
-title: Deep Desert survival guide: getting there, loot, spice and staying alive
+title: "Deep Desert survival guide: getting there, loot, spice and staying alive"
 tags: Deep Desert, Endgame
-source: https://www.method.gg/dune-awakening/the-deep-desert-in-dune-awakening-your-survival-guide
-source: https://www.method.gg/dune-awakening/playing-solo-in-dune-awakenings-endgame-the-deep-desert
-source: https://www.method.gg/dune-awakening/dune-awakening-patch-1-1-0-17-brings-first-deep-desert-pve-changes
+source:
+  - https://www.method.gg/dune-awakening/the-deep-desert-in-dune-awakening-your-survival-guide
+  - https://www.method.gg/dune-awakening/playing-solo-in-dune-awakenings-endgame-the-deep-desert
+  - https://www.method.gg/dune-awakening/dune-awakening-patch-1-1-0-17-brings-first-deep-desert-pve-changes
 updated: 2026-12-06 (game version 1.6.0)
 ---
 The **Deep Desert** is the endgame map: a 9 by 9 grid of tiles (A1 to I9, about 576 km²) with the best ores, the hardest dungeons and almost all of the **Spice**. On official rules the **southern half is PvE** and the **northern half is PvP**; control points and shipwrecks are always PvP. Our server's own rules may differ, so check the server info before you fly in.

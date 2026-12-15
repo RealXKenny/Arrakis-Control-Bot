@@ -257,3 +257,23 @@ function patchNotesHash(notes: PatchNotes): string {
 
 export { decodeEntities, htmlToMarkdown, patchNotesHash, patchNotesMessages, patchNotesTitle, toPatchNotes };
 export type { PatchNotes };
+
+/** Forum tags for what kind of update an article is, picked from its title, so members can filter the threads. */
+const TOPIC_TAGS = ["Hotfix", "Update", "Chapter"] as const;
+type TopicTag = typeof TOPIC_TAGS[number];
+
+/**
+ * The topic tags for a title: Hotfix for hotfixes, Chapter for a new chapter, Update for any other update or patch
+ * notes. A title can carry Chapter with either of the others ("Chapter 3 Update").
+ */
+function topicTags(title: string): TopicTag[] {
+  const tags: TopicTag[] = [];
+  const hotfix = /\bhot\s?-?fix(es)?\b/i.test(title);
+  if (hotfix) tags.push("Hotfix");
+  else if (/\bupdate\b|\bpatch(?:\s+notes)?\b|\bexpansion\b/i.test(title)) tags.push("Update");
+  if (/\bchapter\b/i.test(title)) tags.push("Chapter");
+  return tags;
+}
+
+export { TOPIC_TAGS, topicTags };
+export type { TopicTag };

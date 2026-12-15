@@ -125,6 +125,22 @@
             "locales": {
               "100000000000000005": "de"
             }
+          },
+          {
+            "id": "advent:2026:last-door:100000000000000006",
+            "kind": "advent-last-door",
+            "delivery": {
+              "mode": "dm",
+              "channelId": null
+            },
+            "recipients": ["100000000000000006"],
+            "title": "The last advent door opens tonight",
+            "text": "Door 25 opens at midnight Eastern time. Earlier doors you missed are still open until the end of December.",
+            "startsAt": null,
+            "url": "https://dashboard.example.com/advent",
+            "advent": {
+              "opensAt": "2026-12-25T05:00:00.000Z"
+            }
           }
         ]
       }

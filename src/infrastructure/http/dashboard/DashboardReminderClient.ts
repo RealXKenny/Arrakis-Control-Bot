@@ -1,3 +1,4 @@
+import { dashboardRequest } from "./dashboardRequest.js";
 /**
  * Reads the dashboard's Discord reminders feed (`GET /api/v1/bot/reminders`, Bearer `DASHBOARD_API_TOKEN`). The
  * dashboard decides what is due; the bot only posts. Every field is validated before anything reaches Discord.
@@ -12,7 +13,8 @@ export type DashboardReminderKind =
   | "upkeep-low"
   | "market-price"
   | "event-payout"
-  | "bounty";
+  | "bounty"
+  | "advent-last-door";
 
 /** Values of a low-upkeep DM (`upkeep-low`), so the bot can write it in the server's language. */
 export interface DashboardUpkeepAlert {
@@ -47,6 +49,11 @@ export interface DashboardBountyNotice {
   amount: string;
 }
 
+/** Values of the December 24 advent DM (`advent-last-door`): when the last door opens (ISO). */
+export interface DashboardAdventReminder {
+  opensAt: string;
+}
+
 export interface DashboardReminder {
   id: string;
   kind: DashboardReminderKind;
@@ -59,6 +66,7 @@ export interface DashboardReminder {
   market?: DashboardMarketAlert;
   payout?: DashboardEventPayout;
   bounty?: DashboardBountyNotice;
+  advent?: DashboardAdventReminder;
   /** Community event reminders name their event, for the Leave button on the DM. */
   eventId?: string;
   /** Dashboard language each recipient picked (dashboard 2.0.24+), by Discord user id. */
@@ -66,7 +74,7 @@ export interface DashboardReminder {
 }
 
 const KINDS = new Set<DashboardReminderKind>([
-  "operation-reminder", "operation-changed", "operation-cancelled", "poll-opened", "poll-closed", "event-reminder", "upkeep-low", "market-price", "event-payout", "bounty",
+  "operation-reminder", "operation-changed", "operation-cancelled", "poll-opened", "poll-closed", "event-reminder", "upkeep-low", "market-price", "event-payout", "bounty", "advent-last-door",
 ]);
 const SNOWFLAKE = /^\d{15,25}$/;
 const LOCALE = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$/;
@@ -120,6 +128,11 @@ function parseBountyNotice(value: unknown): DashboardBountyNotice | null {
   return { event: value.event, target: value.target, amount: value.amount };
 }
 
+function parseAdventReminder(value: unknown): DashboardAdventReminder | null {
+  if (!record(value) || typeof value.opensAt !== "string" || value.opensAt.length > 40 || !Number.isFinite(Date.parse(value.opensAt))) return null;
+  return { opensAt: value.opensAt };
+}
+
 export function parseReminderFeed(value: unknown, origin: string): DashboardReminder[] {
   if (!record(value) || value.ok !== true || value.apiVersion !== "1" || !Array.isArray(value.items) || value.items.length > 500) {
     throw new Error("Invalid dashboard reminders response");
@@ -155,6 +168,9 @@ export function parseReminderFeed(value: unknown, origin: string): DashboardRemi
     // Bounty DMs likewise: written from their values, only ever to the member who posted the bounty.
     const bounty = entry.kind === "bounty" ? parseBountyNotice(entry.bounty) : null;
     if (entry.kind === "bounty" && (!bounty || entry.delivery.mode !== "dm" || entry.recipients.length !== 1)) continue;
+    // The last advent door reminder likewise: written from its values, one member each.
+    const advent = entry.kind === "advent-last-door" ? parseAdventReminder(entry.advent) : null;
+    if (entry.kind === "advent-last-door" && (!advent || entry.delivery.mode !== "dm" || entry.recipients.length !== 1)) continue;
     const recipients = [...new Set(entry.recipients as string[])];
     const locales = parseLocales(entry.locales, recipients);
     items.push({
@@ -169,6 +185,7 @@ export function parseReminderFeed(value: unknown, origin: string): DashboardRemi
       ...(market ? { market } : {}),
       ...(payout ? { payout } : {}),
       ...(bounty ? { bounty } : {}),
+      ...(advent ? { advent } : {}),
       ...((entry.kind === "event-reminder" || entry.kind === "event-payout") && typeof entry.eventId === "string" && /^[a-z0-9][a-z0-9-]{0,79}$/.test(entry.eventId)
         ? { eventId: entry.eventId }
         : {}),
@@ -192,29 +209,30 @@ export class DashboardReminderClient {
   }
 
   public async fetchDue(): Promise<DashboardReminder[]> {
-    const response = await fetch(this.endpoint, {
+    return dashboardRequest(fetch, this.endpoint, {
       headers: { Authorization: `Bearer ${this.token}`, Accept: "application/json" },
       signal: AbortSignal.timeout(10_000),
       redirect: "error",
-    });
-    if (!response.ok || !response.body) {
-      await response.body?.cancel().catch(() => undefined);
-      throw new Error(`Dashboard reminders unavailable (HTTP ${response.status})`);
-    }
-    const reader = response.body.getReader();
-    const chunks: Uint8Array[] = [];
-    let length = 0;
-    try {
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        length += value.byteLength;
-        if (length > MAX_RESPONSE_BYTES) throw new Error("Dashboard reminders response too large");
-        chunks.push(value);
+    }, async (response) => {
+      if (!response.ok || !response.body) {
+        await response.body?.cancel().catch(() => undefined);
+        throw new Error(`Dashboard reminders unavailable (HTTP ${response.status})`);
       }
-    } finally {
-      await reader.cancel().catch(() => undefined);
-    }
-    return parseReminderFeed(JSON.parse(Buffer.concat(chunks).toString("utf8")), this.origin);
+      const reader = response.body.getReader();
+      const chunks: Uint8Array[] = [];
+      let length = 0;
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          length += value.byteLength;
+          if (length > MAX_RESPONSE_BYTES) throw new Error("Dashboard reminders response too large");
+          chunks.push(value);
+        }
+      } finally {
+        await reader.cancel().catch(() => undefined);
+      }
+      return parseReminderFeed(JSON.parse(Buffer.concat(chunks).toString("utf8")), this.origin);
+    });
   }
 }

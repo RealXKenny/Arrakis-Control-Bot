@@ -21,12 +21,54 @@ const SIZE_NAMES: Record<SpiceSize, string> = { large: "Large", medium: "Medium"
 const logger = createLogger("SPICE FIELDS");
 const SECTOR_NOTE = "Fields are reported by sector, not exact spot: sweep the whole square and keep an eye out for sandworms.";
 
-export interface SpiceAlertConfig { roleId: string; channelId: string; sizes: ReadonlySet<SpiceSize> }
+/** Night hours without pings, as minutes after midnight Eastern; `start` after `end` runs past midnight. */
+export interface QuietHours { start: number; end: number }
+
+export interface SpiceAlertConfig { roleId: string; channelId: string; sizes: ReadonlySet<SpiceSize>; quiet?: QuietHours | null }
+
+const QUIET_ZONE = "America/New_York";
+const MAX_SUMMARY_FIELDS = 60;
+
+/**
+ * `SPICE_ALERT_QUIET_HOURS`: `HH:MM-HH:MM` in Eastern time, such as `23:00-07:00`. Empty or `off` means none.
+ */
+export function readQuietHours(raw: string | undefined): QuietHours | null {
+  const value = raw?.trim().toLowerCase();
+  if (!value || value === "off") return null;
+  const match = /^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})$/.exec(value);
+  const parts = match ? match.slice(1).map(Number) : [];
+  if (!match || parts[0]! > 23 || parts[1]! > 59 || parts[2]! > 23 || parts[3]! > 59) {
+    throw new Error("SPICE_ALERT_QUIET_HOURS must look like 23:00-07:00 (Eastern time), or be empty.");
+  }
+  const start = parts[0]! * 60 + parts[1]!;
+  const end = parts[2]! * 60 + parts[3]!;
+  if (start === end) throw new Error("SPICE_ALERT_QUIET_HOURS needs different start and end times.");
+  return { start, end };
+}
+
+/** Minutes after midnight in Eastern time at `now`. */
+function easternMinutes(now: number): number {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: QUIET_ZONE, hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(now);
+  return Number(parts.find((part) => part.type === "hour")?.value ?? 0) * 60 + Number(parts.find((part) => part.type === "minute")?.value ?? 0);
+}
+
+/** Whether `now` falls in the quiet hours (start included, end not). */
+export function inQuietHours(quiet: QuietHours | null | undefined, now: number): boolean {
+  if (!quiet) return false;
+  const minutes = easternMinutes(now);
+  return quiet.start < quiet.end ? minutes >= quiet.start && minutes < quiet.end : minutes >= quiet.start || minutes < quiet.end;
+}
+
+/** "23:00" for minutes after midnight. */
+function clock(minutes: number): string {
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+}
 
 /**
  * Optional pings when a new rich spice field blooms in the Deep Desert: `SPICE_ALERT_ROLE_ID` (role to ping; empty
  * turns them off), `SPICE_ALERT_CHANNEL_ID` (where; empty uses `STORM_CHANNEL_ID`) and `SPICE_ALERT_SIZES` (which
- * size tiers count, default `large`).
+ * size tiers count, default `large`). `SPICE_ALERT_QUIET_HOURS` (Eastern time) holds the pings overnight and posts one
+ * summary of the fields that bloomed when the quiet hours end.
  */
 export function readSpiceAlertConfig(env: NodeJS.ProcessEnv = process.env): SpiceAlertConfig | null {
   const roleId = env.SPICE_ALERT_ROLE_ID?.trim();
@@ -41,7 +83,7 @@ export function readSpiceAlertConfig(env: NodeJS.ProcessEnv = process.env): Spic
   if (!values.length || !values.every((value): value is SpiceSize => (SIZE_ORDER as readonly string[]).includes(value))) {
     throw new Error("SPICE_ALERT_SIZES must be large, medium or small, or several of them separated by commas (such as large,medium).");
   }
-  return { roleId, channelId, sizes: new Set(values) };
+  return { roleId, channelId, sizes: new Set(values), quiet: readQuietHours(env.SPICE_ALERT_QUIET_HOURS) };
 }
 
 /** The alert config, or null with a logged warning when a setting is wrong, so a typo never stops the bot. */
@@ -132,6 +174,45 @@ export async function buildSpiceAlert(roleId: string, fields: readonly SpiceFiel
   });
 }
 
+/** A field that bloomed during the quiet hours, with when it was first seen. */
+export interface HeldSpiceField extends SpiceField { spottedAt: number }
+
+/**
+ * The morning summary after the quiet hours: one card listing every field that bloomed overnight, with the Deep Desert
+ * map. No ping, so the end of the quiet hours stays quiet; members read it when they look.
+ */
+export async function buildSpiceSummary(fields: readonly HeldSpiceField[], quiet: QuietHours, dashboardUrl?: string): Promise<MessageCreateOptions> {
+  const filename = "spice-fields-overnight.png";
+  const listed = fields.slice(0, MAX_SUMMARY_FIELDS);
+  const image = await createSpiceMapImage(listed, filename);
+  const first = Math.min(...listed.map((entry) => entry.spottedAt));
+  const last = Math.max(...listed.map((entry) => entry.spottedAt));
+  const sectors = summarizeSectors(listed);
+  const lines = sectors.slice(0, MAX_SECTORS_LISTED).map((entry) => `- **${entry.sector}** · ${describeSizes(entry)} · ${sectorZone(entry.sector)} zone`);
+  if (sectors.length > MAX_SECTORS_LISTED) lines.push(`- and ${sectors.length - MAX_SECTORS_LISTED} more sectors`);
+  const unplaced = listed.filter((field) => !field.sector || !sectorCell(field.sector)).length;
+  if (unplaced) lines.push(`- ${unplaced} outside the sector grid`);
+  const window = first === last ? `<t:${Math.floor(first / 1000)}:t>` : `<t:${Math.floor(first / 1000)}:t> to <t:${Math.floor(last / 1000)}:t>`;
+  const count = fields.length === 1 ? "1 spice field" : `${fields.length} spice fields`;
+  const card = new ContainerBuilder()
+    .setAccentColor(PANEL_COLORS.warning)
+    .addTextDisplayComponents((text) => text.setContent(`-# Deep Desert spice summary · quiet hours ${clock(quiet.start)}–${clock(quiet.end)} Eastern\n## ${count} bloomed overnight`));
+  if (image) card.addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(`attachment://${filename}`).setDescription(`${count} bloomed overnight: ${describeSectors(listed)}`.slice(0, 1000))));
+  card.addTextDisplayComponents((text) => text.setContent([...lines, `**Spotted:** ${window}`].join("\n")))
+    .addSeparatorComponents((separator) => separator)
+    .addTextDisplayComponents((text) => text.setContent(`-# Fields can fade before morning, so check the live map before you head out. ${SECTOR_NOTE}`));
+  const buttons = [new ButtonBuilder().setCustomId(SPICE_ALERT_TOGGLE_ID).setLabel("Spice alerts").setEmoji("🔔").setStyle(ButtonStyle.Secondary)];
+  const map = liveMapUrl(dashboardUrl);
+  if (map) buttons.push(new ButtonBuilder().setLabel("Live map").setEmoji("🗺️").setStyle(ButtonStyle.Link).setURL(map));
+  card.addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(buttons));
+  return withTranslateButton<MessageCreateOptions>({
+    components: [card],
+    files: image ? [image] : [],
+    flags: MessageFlags.IsComponentsV2,
+    allowedMentions: { parse: [] },
+  });
+}
+
 /**
  * Remembers which fields have been seen and returns those that are new and of an alerted size. The first reading
  * after a start only fills the memory, so a restart never pings for fields that were already up.
@@ -156,6 +237,8 @@ export class SpiceFieldTracker {
 
 export function createSpiceAlerter(client: Client, config: SpiceAlertConfig, read: () => Promise<SpiceReading>, dashboardUrl = process.env.DASHBOARD_URL): (now?: number) => Promise<boolean> {
   const tracker = new SpiceFieldTracker(config.sizes);
+  // Fields held back during the quiet hours, posted as one summary when they end. Lost on a restart.
+  const held = new Map<string, HeldSpiceField>();
   let busy = false;
   return async (now = Date.now()): Promise<boolean> => {
     if (busy || !client.user || !isPrimaryShard()) return false;
@@ -163,10 +246,20 @@ export function createSpiceAlerter(client: Client, config: SpiceAlertConfig, rea
     try {
       const reading = await read();
       const fresh = tracker.update(reading, now);
-      if (!fresh.length) return false;
+      const spottedAt = reading.observedAt || now;
+      if (inQuietHours(config.quiet, now)) {
+        for (const field of fresh) if (!held.has(field.id)) held.set(field.id, { ...field, spottedAt });
+        return false;
+      }
+      if (!fresh.length && !held.size) return false;
       const channel = await client.channels.fetch(config.channelId);
       if (!channel?.isSendable()) throw new Error(`Spice alert channel ${config.channelId} is not sendable.`);
-      await channel.send(await buildSpiceAlert(config.roleId, fresh, reading.observedAt || now, dashboardUrl));
+      if (held.size && config.quiet) {
+        const overnight = [...held.values()];
+        await channel.send(await buildSpiceSummary(overnight, config.quiet, dashboardUrl));
+        held.clear();
+      }
+      if (fresh.length) await channel.send(await buildSpiceAlert(config.roleId, fresh, spottedAt, dashboardUrl));
       return true;
     } finally {
       busy = false;

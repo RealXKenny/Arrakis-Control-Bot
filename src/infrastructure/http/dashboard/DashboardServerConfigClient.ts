@@ -1,3 +1,4 @@
+import { dashboardRequest } from "./dashboardRequest.js";
 import { readBoundedBody } from "../readBoundedBody.js";
 
 /**
@@ -70,16 +71,17 @@ export class DashboardServerConfigClient {
   public async getServerConfig(): Promise<LiveServerConfig> {
     if (this.cached && this.now() - this.cached.readAt < CACHE_MS) return this.cached.config;
     try {
-      const response = await this.fetcher(this.endpoint, {
+      return await dashboardRequest(this.fetcher, this.endpoint, {
         signal: AbortSignal.timeout(30_000),
         redirect: "error",
         headers: { Authorization: `Bearer ${this.token}`, Accept: "application/json" },
+      }, async (response) => {
+        if (!response.ok) throw new Error(`Dashboard server settings unavailable (HTTP ${response.status})`);
+        const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard server settings response too large");
+        const config = parseServerConfig(JSON.parse(body.toString("utf8")), this.now());
+        this.cached = { config, readAt: this.now() };
+        return config;
       });
-      if (!response.ok) throw new Error(`Dashboard server settings unavailable (HTTP ${response.status})`);
-      const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard server settings response too large");
-      const config = parseServerConfig(JSON.parse(body.toString("utf8")), this.now());
-      this.cached = { config, readAt: this.now() };
-      return config;
     } catch (error) {
       if (this.cached) return this.cached.config;
       throw error;

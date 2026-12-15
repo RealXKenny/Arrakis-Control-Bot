@@ -1,8 +1,9 @@
 ---
 title: Diamondine Dust and Carbide Scraps (Mysa Tarill chest route)
 tags: Components, Farming
-source: https://www.method.gg/dune-awakening/where-to-find-diamondine-dust-in-dune-awakening
-source: https://www.method.gg/dune-awakening/where-to-find-carbide-scraps-in-dune-awakening
+source:
+  - https://www.method.gg/dune-awakening/where-to-find-diamondine-dust-in-dune-awakening
+  - https://www.method.gg/dune-awakening/where-to-find-carbide-scraps-in-dune-awakening
 updated: 2026-12-06 (game version 1.6.0)
 ---
 **Diamondine Dust** (ornithopter, vehicle hulls, short blades) and **Carbide Scraps** (vehicle chassis, bladed weapons) are both looted from containers in **Mysa Tarill**, just southwest of the Eastern Shield Wall. Drive along the cliffs north of West Vermillius Gap to get there.

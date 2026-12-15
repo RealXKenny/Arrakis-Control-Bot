@@ -2,6 +2,49 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.0.32] - 2026-12-14
+
+### Added
+
+- Shared request ids with the dashboard. Every call the bot makes to the dashboard now carries its own request id (`X-Request-ID`, such as `bot-3f2a9c1e-…`), which the dashboard already keeps and logs, so one failure can be found in both consoles. When a call fails, the bot's log line names the id, also in production, and the private error replies of `/server event-attendance`, `/bank`, `/bounty`, event sign-up buttons and base imports end with a small "Request id" line for staff to search. Refusals the dashboard explains itself are unchanged. No new setting; works with every dashboard version (older ones ignore the header). See [guides/operations.md](https://github.com/RealXKenny/Arrakis-Control-Bot/blob/main/guides/operations.md#tracing-a-dashboard-call).
+- Rules from the dashboard rule book. The rules channel post is now built from the rule book administrators edit on the dashboard's new **Admin → Rule book** page (dashboard 2.0.43): the introduction, every numbered section and rule, the enforcement steps, the offences that go straight to a permanent ban and the closing words. A save on the dashboard reaches Discord within about 15 seconds, and the bot also checks every 5 minutes. Only the parts of the post whose text changed are edited, and parts a shorter rule book no longer needs are deleted. Until the rule book is saved for the first time, or with an older dashboard, the bot keeps posting its built-in rules.
+- Rule change notices. When an administrator saves the rule book with **Post a change notice**, the bot posts one "Rules updated" message under the rules with their summary and the changed rule numbers (such as "Changed rule 3.2"), without pinging anyone, and removes its previous notice.
+
+- Link buttons on dashboard announcements. Announcements written on the dashboard's **Discord bot** page can now carry up to five link buttons (each with its own text and an `https://` link), which the bot posts as clickable buttons in one row under the announcement's text instead of a raw link in it. Announcements without buttons look as before. Needs dashboard 2.0.43; no new setting. See [guides/features.md](https://github.com/RealXKenny/Arrakis-Control-Bot/blob/main/guides/features.md).
+
+- Translate button on dashboard announcements. Announcements sent from the dashboard's **Discord bot** page now end with a **Translate** button. Any member who presses it gets a private copy of the announcement in their Discord language, translated by the bot's own AI model (`CHATBOT_AI`). Each translation is kept per language, so the model works once per language however many members press it. Without the model the member gets a Google Translate link instead. Staff can leave the button off with a new tick box on the dashboard (dashboard 2.0.43); announcements from older dashboards get it. No new setting.
+
+- Scheduled giveaways. `/giveaway start` has a new `starts:` option, so staff can set up giveaways ahead of time, such as a Christmas giveaway week with one giveaway a day from December 18 to 24. It takes a delay such as `2d` or a date such as `12-18 6pm` in Eastern time, up to 60 days ahead. The bot posts each giveaway within 30 seconds of its start, runs it for its `duration:` from then and announces the winners in the giveaway channel as usual. `/giveaway list` shows scheduled giveaways with their start time, and `/giveaway end` cancels one that hasn't been posted yet. The two new columns are added on startup; no new setting.
+
+- Last advent door reminder. On December 24 the bot sends a DM to every member who opened at least one advent door: the last door opens at midnight Eastern time, shown in their own time and language, with a link to the calendar. The dashboard decides who gets it (members can turn it off under the calendar) and the bot sends each one once. Needs dashboard 2.0.43; no new setting.
+
+- `/moderation unban`. Unbanning now works like banning: staff pick the member (or paste their user ID) and the bot lifts the Discord ban and the linked character's game ban together. The game ban is lifted first, so the unban's reason in Discord's audit log ends with what happened in game (such as "game ban lifted (player 42)"), and the dashboard shows that on the member's history like any other unban. A member with no linked character is unbanned on Discord only; if the Console refuses, the Discord unban still goes through and staff are told to run `/player actions unban`. No new setting.
+
+- Storm countdown stat counter. Add `storm` to `STAT_COUNTERS` for a locked voice channel that counts down to the next Coriolis storm, such as "🌪️ Storm in 2d 5h" (⚠️ once the Communinet warning is out). When the storm forms it counts down to the Deep Desert wipe ("🔴 Deep Desert wipe in 3h 20m") and shows "🟢 Deep Desert reset" for six hours after it. It uses the same timing as `/storm`: the game console's cycle, else `STORM_FALLBACK_SCHEDULE`. Whole hours past a day and 10-minute steps under one, so it stays within Discord's rename limit.
+
+- Price changes on the trade rates panel. Each of the ten most listed items now shows ▲ or ▼ with how many Solari its lowest ask moved since yesterday (the last reading of the previous day, Eastern time). Items without yesterday's price, or with the same price, show no arrow. The bot keeps eight days of daily prices in a new `bot_trade_prices` table, created on startup; without `DATABASE_URL` it remembers them while it runs. No new setting.
+
+- Quiet hours for spice alerts. Set `SPICE_ALERT_QUIET_HOURS` (Eastern time, such as `23:00-07:00`) and spice field pings stop overnight. When the quiet hours end the bot posts one summary, without a ping, of the fields that bloomed in the night with their sectors, sizes and the map. Empty keeps pinging at any hour.
+
+- Sticky notes that expire. `/sticky set` has a new optional `ends:` option (a delay such as `3d`, or a date such as `12-31 6pm` Eastern, up to a year ahead). At that time the bot removes the note and deletes its last copy; a note that ended while the bot was off goes on the next start. `ends:never` takes the end date off, and `/sticky list` shows each note's end. The new `ends_at` column is added on startup; no new setting.
+
+- Tags on patch notes threads. In a forum updates channel, patch notes threads now also get **Hotfix**, **Update** or **Chapter** tags picked from the update's title, next to **Patch notes** or **Test client**, so members can filter them. The bot creates the tags (Manage Channels) and tags the threads it posted before on its next start, keeping any tags staff added. No new setting.
+
+- Duplicate thread check after each start. About 10 minutes after the bot starts it looks for duplicate threads by itself, the same way as the control panel's **Duplicate Threads** button. When it finds copies it posts one summary in the bot control channel with a **Review duplicates** button; nothing is deleted until staff press **Remove N duplicates**. When it finds none it posts nothing. Needs `BOT_CONTROL_CHANNEL_ID`; no new setting.
+
+- Supporter role for Ko-fi supporters. Set `KOFI_SUPPORTER_ROLE_ID` and members who support the server on Ko-fi with their Discord account connected and the payment public get that role, with a DM thanking them. The DM has a **Remove supporter role** button: it takes the role off and the bot never gives it back. Private and test payments never give it. The new `bot_supporter_role_optouts` table is added on startup. Needs Manage Roles above the role.
+
+- Bank and bounties in the weekly recap. The weekly results channel (`WEEKLY_RECAP_CHANNEL_ID`) also gets a **Weekly bank and bounties** post: last week's deposits and withdrawals with about how many Solari they moved, the biggest single deposit and withdrawal, and the bounties claimed and paid. Amounts are rounded, such as 1.5M, and nobody is named. Only while the dashboard's bank is switched on (dashboard 2.0.43); no new setting.
+
+### Changed
+
+- The bot API contract is checked on every pull request. A new Bot API Contract workflow runs the bot's dashboard API contract test and the dashboard's own contract test against the shared examples in `tests/fixtures/bot-api/` on every pull request and on pushes to `main`. The dashboard is tested at its `main` branch, or at the head of an open dashboard pull request that carries the same examples, so a change to a bot route's request or answer that the dashboard does not answer now fails in the bot as well as in the dashboard. Both tests finish in about a minute, and the check stays outside the required checks so a change waiting in the dashboard repository never blocks unrelated bot pull requests. No setting changes.
+
+### Fixed
+
+- Game guide headers are plain YAML again. Titles with a colon (such as "Early and midgame build (Hagga Basin): melee and ranged setups") are quoted and guides with several sources list them, so editors and the documentation site read the headers without repairs. The bot reads both the new and the older form, nothing is reposted, and a test now checks every guide header.
+- The how-to guides no longer tell members to press **Verify** and solve a captcha, which has been gone since 2.0.31. *Start here* now says access is automatic on joining (or on accepting Discord's rules screen), *Sign in to the dashboard* explains what to do when the role is missing, and the cheat sheet drops the Verify button. The bot edits the three guide posts on its next start.
+
 ## [2.0.31] - 2026-12-14
 
 ### Added

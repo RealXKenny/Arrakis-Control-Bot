@@ -1,10 +1,11 @@
 ---
-title: Endgame components: Deep Desert farming and Regis
+title: "Endgame components: Deep Desert farming and Regis"
 tags: Components, Deep Desert, Endgame
-source: https://www.method.gg/dune-awakening/where-to-find-thermoelectric-coolers-in-dune-awakening
-source: https://www.method.gg/dune-awakening/how-to-get-tri-forged-hydraulic-pistons-in-dune-awakening
-source: https://www.method.gg/dune-awakening/how-to-get-thermo-responsive-ray-amplifiers-in-dune-awakening
-source: https://www.method.gg/dune-awakening/how-to-get-offworld-regis-compound-and-regis-components-in-dune-awakening
+source:
+  - https://www.method.gg/dune-awakening/where-to-find-thermoelectric-coolers-in-dune-awakening
+  - https://www.method.gg/dune-awakening/how-to-get-tri-forged-hydraulic-pistons-in-dune-awakening
+  - https://www.method.gg/dune-awakening/how-to-get-thermo-responsive-ray-amplifiers-in-dune-awakening
+  - https://www.method.gg/dune-awakening/how-to-get-offworld-regis-compound-and-regis-components-in-dune-awakening
 updated: 2026-12-06 (game version 1.6.0)
 ---
 Mk6 crafting runs on parts that mostly come from the **Deep Desert**. A good habit: every week after the storm, sweep **row A from one side to the other** and enter every cave, Testing Station and wreck you pass.

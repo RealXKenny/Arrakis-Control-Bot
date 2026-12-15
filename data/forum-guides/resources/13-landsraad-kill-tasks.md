@@ -1,14 +1,15 @@
 ---
-title: Landsraad kill tasks: where to farm every enemy type fast
+title: "Landsraad kill tasks: where to farm every enemy type fast"
 tags: Farming, Deep Desert, Endgame
-source: https://www.method.gg/dune-awakening/kill-sandflies-landsraad-task-in-dune-awakening-where-to-find-kill-sandflies
-source: https://www.method.gg/dune-awakening/kill-kirab-landsraad-task-in-dune-awakening-where-to-find-kill-kirab
-source: https://www.method.gg/dune-awakening/kill-harkonnen-house-troops-landsraad-task-in-dune-awakening-where-to-find-kill-harkonnen-house-troops
-source: https://www.method.gg/dune-awakening/kill-atreides-house-troops-landsraad-task-in-dune-awakening-where-to-find-kill-atreides-house-troops
-source: https://www.method.gg/dune-awakening/kill-scavengers-landsraad-task-in-dune-awakening-where-to-find-kill-scavengers
-source: https://www.method.gg/dune-awakening/kill-slavers-landsraad-task-in-dune-awakening-where-to-find-kill-slavers
-source: https://www.method.gg/dune-awakening/kill-maas-kharet-landsraad-task-in-dune-awakening-where-to-find-kill-maas-kharet
-source: https://www.method.gg/dune-awakening/kill-deserters-landsraad-task-in-dune-awakening-where-to-find-kill-deserters
+source:
+  - https://www.method.gg/dune-awakening/kill-sandflies-landsraad-task-in-dune-awakening-where-to-find-kill-sandflies
+  - https://www.method.gg/dune-awakening/kill-kirab-landsraad-task-in-dune-awakening-where-to-find-kill-kirab
+  - https://www.method.gg/dune-awakening/kill-harkonnen-house-troops-landsraad-task-in-dune-awakening-where-to-find-kill-harkonnen-house-troops
+  - https://www.method.gg/dune-awakening/kill-atreides-house-troops-landsraad-task-in-dune-awakening-where-to-find-kill-atreides-house-troops
+  - https://www.method.gg/dune-awakening/kill-scavengers-landsraad-task-in-dune-awakening-where-to-find-kill-scavengers
+  - https://www.method.gg/dune-awakening/kill-slavers-landsraad-task-in-dune-awakening-where-to-find-kill-slavers
+  - https://www.method.gg/dune-awakening/kill-maas-kharet-landsraad-task-in-dune-awakening-where-to-find-kill-maas-kharet
+  - https://www.method.gg/dune-awakening/kill-deserters-landsraad-task-in-dune-awakening-where-to-find-kill-deserters
 updated: 2026-12-07 (game version 1.6.0)
 ---
 Every **kill task** in the Landsraad pays **23 points per kill** (before bonuses). That means **457 kills** for the **10,500** tier (the unique schematic) and **609 kills** for the **14,000** tier (the armor swatch). Below is where each enemy lives and the fastest route, easiest first.

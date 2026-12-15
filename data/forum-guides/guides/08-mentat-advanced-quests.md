@@ -1,5 +1,5 @@
 ---
-title: Mentat advanced trainer: all 7 quests
+title: "Mentat advanced trainer: all 7 quests"
 tags: Classes, Quests
 source: https://www.method.gg/dune-awakening/mentat-advanced-trainer-quest-guide-for-dune-awakening
 updated: 2026-12-06 (game version 1.6.0)

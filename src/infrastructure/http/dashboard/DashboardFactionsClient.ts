@@ -1,3 +1,4 @@
+import { dashboardRequest } from "./dashboardRequest.js";
 import { readBoundedBody } from "../readBoundedBody.js";
 
 /**
@@ -37,17 +38,18 @@ export class DashboardFactionsClient {
   public async getFactions(): Promise<FactionSplit> {
     if (this.cached && this.now() - this.cached.readAt < CACHE_MS) return this.cached.split;
     try {
-      const response = await this.fetcher(this.endpoint, {
+      return await dashboardRequest(this.fetcher, this.endpoint, {
         // The dashboard's first count walks every character, so give it longer than the other feeds.
         signal: AbortSignal.timeout(60_000),
         redirect: "error",
         headers: { Authorization: `Bearer ${this.token}`, Accept: "application/json" },
+      }, async (response) => {
+        if (!response.ok) throw new Error(`Dashboard faction count unavailable (HTTP ${response.status})`);
+        const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard faction response too large");
+        const split = parseFactionSplit(JSON.parse(body.toString("utf8")), this.now());
+        this.cached = { split, readAt: this.now() };
+        return split;
       });
-      if (!response.ok) throw new Error(`Dashboard faction count unavailable (HTTP ${response.status})`);
-      const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard faction response too large");
-      const split = parseFactionSplit(JSON.parse(body.toString("utf8")), this.now());
-      this.cached = { split, readAt: this.now() };
-      return split;
     } catch (error) {
       if (this.cached) return this.cached.split;
       throw error;

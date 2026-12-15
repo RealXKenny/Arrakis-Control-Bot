@@ -168,6 +168,24 @@
               }
             ]
           }
+        },
+        "economy": {
+          "last": {
+            "id": "2026-11-30",
+            "bank": {
+              "deposits": 14,
+              "withdrawals": 9,
+              "depositedSolari": "1520400",
+              "withdrawnSolari": "834000",
+              "biggestDeposit": "500000",
+              "biggestWithdrawal": "250000"
+            },
+            "bounties": {
+              "claimed": 3,
+              "paidSolari": "450000",
+              "biggest": "200000"
+            }
+          }
         }
       }
     }

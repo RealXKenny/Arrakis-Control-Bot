@@ -39,7 +39,8 @@
               "channelId": "300000000000000001",
               "title": "Deep Desert wipe",
               "body": "The Deep Desert resets Tuesday after the 4 AM reboot.",
-              "roleId": "400000000000000001"
+              "roleId": "400000000000000001",
+              "buttons": "[{\"label\":\"Wipe schedule\",\"url\":\"https://dashboard.example.com/maps\"}]"
             }
           },
           {

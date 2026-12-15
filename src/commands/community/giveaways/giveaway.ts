@@ -2,6 +2,7 @@ import { Command } from "@sapphire/framework";
 import { ChannelType, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, escapeMarkdown, type AutocompleteInteraction, type ChatInputCommandInteraction } from "discord.js";
 
 import { GiveawayLimitError } from "../../../modules/community/giveaways/GiveawayService.js";
+import { parseGiveawayStart } from "../../../modules/community/giveaways/giveawaySchedule.js";
 import { parseReminderDelay } from "../../../modules/community/reminders/reminderTime.js";
 import { hasStaffRole, resolveActingMember } from "../../../support/access/staffAccess.js";
 import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
@@ -20,10 +21,11 @@ const data = new SlashCommandBuilder()
     .addStringOption((option) => option.setName("prize").setDescription("What the winners get.").setRequired(true).setMaxLength(200))
     .addStringOption((option) => option.setName("duration").setDescription("How long it runs, such as 30m, 2h, 1d or 1 week (up to 60 days).").setRequired(true).setMaxLength(40))
     .addIntegerOption((option) => option.setName("winners").setDescription("How many winners to draw (1 to 20).").setMinValue(1).setMaxValue(20))
-    .addChannelOption((option) => option.setName("channel").setDescription("Where to post it; this channel when left out.").addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement)))
+    .addChannelOption((option) => option.setName("channel").setDescription("Where to post it; this channel when left out.").addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement))
+    .addStringOption((option) => option.setName("starts").setDescription("Post it later: 2d, or a date such as 12-18 6pm (Eastern time). Now when left out.").setMaxLength(40)))
   .addSubcommand((command) => command
     .setName("end")
-    .setDescription("End a giveaway now and draw its winners.")
+    .setDescription("End a giveaway now and draw its winners, or cancel one that hasn't been posted yet.")
     .addIntegerOption((option) => option.setName("id").setDescription("The giveaway; start typing to pick one.").setRequired(true).setMinValue(1).setAutocomplete(true)))
   .addSubcommand((command) => command
     .setName("reroll")
@@ -48,15 +50,19 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
 
   if (subcommand === "list") {
     const running = await service.listActive(guildId);
-    const lines = running.map((giveaway) => `**#${giveaway.id}** ${escapeMarkdown(giveaway.prize)} · <#${giveaway.channelId}> · ends <t:${Math.floor(giveaway.endsAt.getTime() / 1000)}:R>`);
-    await interaction.editReply({ content: lines.length ? `## Running giveaways\n${lines.join("\n")}` : "No giveaways are running. Start one with `/giveaway start`.", allowedMentions: { parse: [] } });
+    const lines = running.map((giveaway) => {
+      const when = !giveaway.posted && giveaway.startsAt ? `starts <t:${Math.floor(giveaway.startsAt.getTime() / 1000)}:f>, ends` : "ends";
+      return `**#${giveaway.id}** ${escapeMarkdown(giveaway.prize)} · <#${giveaway.channelId}> · ${when} <t:${Math.floor(giveaway.endsAt.getTime() / 1000)}:R>`;
+    });
+    await interaction.editReply({ content: lines.length ? `## Running and scheduled giveaways\n${lines.join("\n")}` : "No giveaways are running or scheduled. Start one with `/giveaway start`.", allowedMentions: { parse: [] } });
     return;
   }
 
   if (subcommand === "end") {
     const id = interaction.options.getInteger("id", true);
     const ended = await service.endNow(guildId, id);
-    await interaction.editReply({ content: ended ? `Giveaway #${id} has ended and its winners were drawn.` : `There's no running giveaway #${id}. See them with \`/giveaway list\`.`, allowedMentions: { parse: [] } });
+    const content = !ended ? `There's no running giveaway #${id}. See them with \`/giveaway list\`.` : ended.posted ? `Giveaway #${id} has ended and its winners were drawn.` : `Scheduled giveaway #${id} was cancelled before it was posted.`;
+    await interaction.editReply({ content, allowedMentions: { parse: [] } });
     return;
   }
 
@@ -78,10 +84,21 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
     await interaction.editReply({ content: "Tell me what the prize is.", allowedMentions: { parse: [] } });
     return;
   }
+  const startsText = interaction.options.getString("starts")?.trim();
+  const startsAt = startsText ? parseGiveawayStart(startsText, Date.now()) : null;
+  if (startsText && startsAt === null) {
+    await interaction.editReply({ content: "I couldn't read that start time. Try a delay such as `2d`, or a date such as `12-18 6pm` or `2026-12-18 18:00` (Eastern time, up to 60 days ahead).", allowedMentions: { parse: [] } });
+    return;
+  }
   const channelId = interaction.options.getChannel("channel")?.id ?? interaction.channelId;
   try {
-    const giveaway = await service.create({ guildId, channelId, hostId: interaction.user.id, prize, winnerCount: interaction.options.getInteger("winners") ?? 1, endsAt: new Date(Date.now() + duration) });
-    await interaction.editReply({ content: `🎉 Giveaway **#${giveaway.id}** is live in <#${channelId}> and ends <t:${Math.floor(giveaway.endsAt.getTime() / 1000)}:R>.`, allowedMentions: { parse: [] } });
+    const start = startsAt ?? Date.now();
+    const giveaway = await service.create({ guildId, channelId, hostId: interaction.user.id, prize, winnerCount: interaction.options.getInteger("winners") ?? 1, endsAt: new Date(start + duration), startsAt: startsAt === null ? null : new Date(startsAt) });
+    const ends = `<t:${Math.floor(giveaway.endsAt.getTime() / 1000)}:f>`;
+    const content = giveaway.posted
+      ? `🎉 Giveaway **#${giveaway.id}** is live in <#${channelId}> and ends <t:${Math.floor(giveaway.endsAt.getTime() / 1000)}:R>.`
+      : `📅 Giveaway **#${giveaway.id}** is scheduled: it goes up in <#${channelId}> <t:${Math.floor(start / 1000)}:f> and ends ${ends}. Cancel it with \`/giveaway end\`.`;
+    await interaction.editReply({ content, allowedMentions: { parse: [] } });
   } catch (error: unknown) {
     if (error instanceof GiveawayLimitError) {
       await interaction.editReply({ content: error.message, allowedMentions: { parse: [] } });

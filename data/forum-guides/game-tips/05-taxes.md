@@ -1,5 +1,5 @@
 ---
-title: Base taxes: how much, when, where to pay and what happens if you don't
+title: "Base taxes: how much, when, where to pay and what happens if you don't"
 tags: Base, Economy
 source: https://www.method.gg/dune-awakening/how-taxes-work-in-dune-awakening-and-where-to-pay
 updated: 2026-12-06 (game version 1.6.0)

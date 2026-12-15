@@ -1,3 +1,4 @@
+import { dashboardRequest } from "./dashboardRequest.js";
 import { readBoundedBody } from "../readBoundedBody.js";
 
 /**
@@ -53,13 +54,14 @@ export class DashboardSpiceClient {
   }
 
   public async getSpice(): Promise<SpiceReading> {
-    const response = await this.fetcher(this.endpoint, {
+    return dashboardRequest(this.fetcher, this.endpoint, {
       signal: AbortSignal.timeout(15_000),
       redirect: "error",
       headers: { Authorization: `Bearer ${this.token}`, Accept: "application/json" },
+    }, async (response) => {
+      if (!response.ok) throw new Error(`Dashboard spice fields unavailable (HTTP ${response.status})`);
+      const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard spice response too large");
+      return parseSpiceReading(JSON.parse(body.toString("utf8")), this.now());
     });
-    if (!response.ok) throw new Error(`Dashboard spice fields unavailable (HTTP ${response.status})`);
-    const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard spice response too large");
-    return parseSpiceReading(JSON.parse(body.toString("utf8")), this.now());
   }
 }

@@ -1,8 +1,9 @@
 ---
-title: Sniper build (Trooper and Mentat): Spitdart headshots with a shotgun backup
+title: "Sniper build (Trooper and Mentat): Spitdart headshots with a shotgun backup"
 tags: Character Build, PvP
-source: https://www.method.gg/dune-awakening/the-sniper-trooper-mentat-ranged-build-in-dune-awakening
-source: https://www.method.gg/dune-awakening/dune-awakening-late-game-comprehensive-build-guide
+source:
+  - https://www.method.gg/dune-awakening/the-sniper-trooper-mentat-ranged-build-in-dune-awakening
+  - https://www.method.gg/dune-awakening/dune-awakening-late-game-comprehensive-build-guide
 updated: 2026-12-06 (game version 1.6.0)
 ---
 One shot, one kill: a poison **Spitdart** for range, a shotgun and a sword for anyone who gets close. Very strong in **PvP** (poison goes through shields) and easier to play than melee, but slower than melee for pure PvE because most high-end PvE enemies are shielded and heavies soak a lot of darts.

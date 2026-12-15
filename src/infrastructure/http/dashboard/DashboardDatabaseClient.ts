@@ -1,3 +1,4 @@
+import { dashboardRequest } from "./dashboardRequest.js";
 import { readBoundedBody } from "../readBoundedBody.js";
 
 /** A column as the dashboard's database viewer shows it. `hidden` columns are sent as "[hidden]". */
@@ -120,22 +121,23 @@ export class DashboardDatabaseClient {
   }
 
   public async exchange(exchange: DatabaseExchange): Promise<DatabaseExchangeAnswer> {
-    const response = await this.fetcher(this.endpoint, {
+    return dashboardRequest(this.fetcher, this.endpoint, {
       method: "POST",
       signal: AbortSignal.timeout(15_000),
       redirect: "error",
       headers: { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(exchange),
+    }, async (response) => {
+      if (response.status === 404) {
+        await response.arrayBuffer().catch(() => undefined);
+        throw new DatabaseViewerUnsupportedError();
+      }
+      if (!response.ok) {
+        await response.arrayBuffer().catch(() => undefined);
+        throw new Error(`Dashboard database viewer unavailable (HTTP ${response.status})`);
+      }
+      const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard database response too large");
+      return parseDatabaseAnswer(JSON.parse(body.toString("utf8")));
     });
-    if (response.status === 404) {
-      await response.arrayBuffer().catch(() => undefined);
-      throw new DatabaseViewerUnsupportedError();
-    }
-    if (!response.ok) {
-      await response.arrayBuffer().catch(() => undefined);
-      throw new Error(`Dashboard database viewer unavailable (HTTP ${response.status})`);
-    }
-    const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard database response too large");
-    return parseDatabaseAnswer(JSON.parse(body.toString("utf8")));
   }
 }

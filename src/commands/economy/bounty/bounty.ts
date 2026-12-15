@@ -6,6 +6,7 @@ import type { BankMember } from "../../../infrastructure/http/dashboard/Dashboar
 import { BountyRefusedError, BountyUnavailableError } from "../../../infrastructure/http/dashboard/DashboardBountyClient.js";
 import { parseSolarisAmount } from "../../../modules/players/bank/bankCard.js";
 import { bountyBoardBody, bountyKey, cancelledBody, collectBody, ownBountyChoices, postedBody } from "../../../modules/players/bounty/bountyCard.js";
+import { requestReference } from "../../../modules/system/requestReference.js";
 import { createActorContext } from "../../../shared/actors/createActorContext.js";
 import { withDeadline } from "../../../shared/async/withDeadline.js";
 import { createContainer } from "../../../shared/discord/componentFactory.js";
@@ -91,11 +92,11 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
     // Dev note: a post that timed out is never retried here; the same interaction key would only find the same bounty.
     scopedLogger(container.logger, "PLAYERS").warn("Unable to reach the dashboard bounty board for /bounty.", error);
     await interaction.editReply(reply(
-      older
+      (older
         ? "The dashboard does not have the bounty board yet. Ask staff to update it."
         : sub === "post" || sub === "collect"
           ? "The bounty board did not answer. Check it on the dashboard before trying again."
-          : "The bounty board is unavailable right now. Please try again shortly.",
+          : "The bounty board is unavailable right now. Please try again shortly.") + requestReference(error),
       PANEL_COLORS.danger,
     ));
   }

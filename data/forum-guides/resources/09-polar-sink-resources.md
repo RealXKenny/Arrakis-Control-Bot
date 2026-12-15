@@ -1,13 +1,14 @@
 ---
-title: Polar Sink resources: Ice, Deuterium, Chromium, Thermocores and more
+title: "Polar Sink resources: Ice, Deuterium, Chromium, Thermocores and more"
 tags: Polar Cap, Farming, Endgame
-source: https://www.method.gg/dune-awakening/glacial-ice-processed-ice-and-deuterium-a-guide-to-ice-in-dune-awakening-polar-sink
-source: https://www.method.gg/dune-awakening/how-to-get-and-use-chromium-ingots-chromium-mass-in-dune-awakening
-source: https://www.method.gg/dune-awakening/how-to-get-and-use-thermocores-in-dune-awakening
-source: https://www.method.gg/dune-awakening/how-to-get-and-use-industrial-thermocores-in-dune-awakening-polar-sink-resource
-source: https://www.method.gg/dune-awakening/how-to-get-and-use-thermoweave-in-dune-awakening-polar-cap-resource
-source: https://www.method.gg/dune-awakening/how-to-get-and-use-bjondax-whale-fur-in-dune-awakening-polar-cap-resource
-source: https://www.method.gg/dune-awakening/where-to-find-cold-resistant-grease-in-dune-awakening-and-what-its-used-for
+source:
+  - https://www.method.gg/dune-awakening/glacial-ice-processed-ice-and-deuterium-a-guide-to-ice-in-dune-awakening-polar-sink
+  - https://www.method.gg/dune-awakening/how-to-get-and-use-chromium-ingots-chromium-mass-in-dune-awakening
+  - https://www.method.gg/dune-awakening/how-to-get-and-use-thermocores-in-dune-awakening
+  - https://www.method.gg/dune-awakening/how-to-get-and-use-industrial-thermocores-in-dune-awakening-polar-sink-resource
+  - https://www.method.gg/dune-awakening/how-to-get-and-use-thermoweave-in-dune-awakening-polar-cap-resource
+  - https://www.method.gg/dune-awakening/how-to-get-and-use-bjondax-whale-fur-in-dune-awakening-polar-cap-resource
+  - https://www.method.gg/dune-awakening/where-to-find-cold-resistant-grease-in-dune-awakening-and-what-its-used-for
 updated: 2026-12-06 (game version 1.6.0)
 ---
 The Polar Sink (Blood and Ice, 1.6.0) has its own materials. Once you progress the Polar story, **Xingow at Breaker's Yard** sells most of them for **Processed Ice**.

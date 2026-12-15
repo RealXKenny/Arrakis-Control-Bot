@@ -1,8 +1,9 @@
 ---
-title: Circuits: auto-sorting your storage and crafting
+title: "Circuits: auto-sorting your storage and crafting"
 tags: Base Building, Crafting
-source: https://www.method.gg/dune-awakening/how-do-circuits-work-in-dune-awakening-circuits-explained
-source: https://www.method.gg/dune-awakening/dune-awakening-can-you-build-from-your-storage
+source:
+  - https://www.method.gg/dune-awakening/how-do-circuits-work-in-dune-awakening-circuits-explained
+  - https://www.method.gg/dune-awakening/dune-awakening-can-you-build-from-your-storage
 updated: 2026-12-06 (game version 1.6.0)
 ---
 Circuits link storage containers to your fabricators and refineries. Set up well, refined ingots and crafted parts drop straight into the right chest, and crafting only pulls from the chests you allow.

@@ -1,9 +1,10 @@
 ---
-title: Landsraad: how it works, rewards, decrees and every House representative
+title: "Landsraad: how it works, rewards, decrees and every House representative"
 tags: Landsraad, Endgame
-source: https://www.method.gg/dune-awakening/how-does-the-landsraad-work-in-dune-awakening
-source: https://www.method.gg/dune-awakening/all-landsraad-house-representative-locations-in-dune-awakening
-source: https://duneawakening.com/uk/news/dune-awakening-1-6-0-0-patch-notes/
+source:
+  - https://www.method.gg/dune-awakening/how-does-the-landsraad-work-in-dune-awakening
+  - https://www.method.gg/dune-awakening/all-landsraad-house-representative-locations-in-dune-awakening
+  - https://duneawakening.com/uk/news/dune-awakening-1-6-0-0-patch-notes/
 updated: 2026-12-06 (game version 1.6.0)
 ---
 The **Landsraad** is the weekly faction contest. Atreides and Harkonnen players do House tasks to claim Houses; the faction that wins gets to pass a **decree** that changes the server for a week. Even solo, the personal rewards are some of the best in the game: unique schematics with no PvP needed.

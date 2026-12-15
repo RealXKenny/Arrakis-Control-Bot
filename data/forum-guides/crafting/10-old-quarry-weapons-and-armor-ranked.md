@@ -1,5 +1,5 @@
 ---
-title: The Old Quarry weapons and armor ranked: what is worth crafting
+title: "The Old Quarry weapons and armor ranked: what is worth crafting"
 tags: Weapons, Armor, Endgame
 source: https://www.method.gg/dune-awakening/new-weapons-armor-in-dune-awakening-1-4-ranked
 updated: 2026-12-07 (game version 1.6.0)

@@ -1,3 +1,4 @@
+import { dashboardRequest } from "./dashboardRequest.js";
 import { readBoundedBody } from "../readBoundedBody.js";
 
 /** The dashboard's three staff tiers, each with the Discord role IDs that grant it (`GET /api/v1/bot/staff-roles`). */
@@ -43,14 +44,15 @@ export class DashboardStaffRolesClient {
   }
 
   public async getStaffRoles(): Promise<DashboardStaffRoles> {
-    const response = await this.fetcher(this.endpoint, {
+    return dashboardRequest(this.fetcher, this.endpoint, {
       signal: AbortSignal.timeout(15_000),
       redirect: "error",
       headers: { Authorization: `Bearer ${this.token}`, Accept: "application/json" },
+    }, async (response) => {
+      if (response.status === 404) throw new StaffRolesUnsupportedError();
+      if (!response.ok) throw new Error(`Dashboard staff roles unavailable (HTTP ${response.status})`);
+      const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard staff roles response too large");
+      return parseStaffRoles(JSON.parse(body.toString("utf8")));
     });
-    if (response.status === 404) throw new StaffRolesUnsupportedError();
-    if (!response.ok) throw new Error(`Dashboard staff roles unavailable (HTTP ${response.status})`);
-    const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard staff roles response too large");
-    return parseStaffRoles(JSON.parse(body.toString("utf8")));
   }
 }

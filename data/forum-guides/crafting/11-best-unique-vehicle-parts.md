@@ -1,5 +1,5 @@
 ---
-title: Best unique vehicle parts: tier list for buggy and ornithopter parts
+title: "Best unique vehicle parts: tier list for buggy and ornithopter parts"
 tags: Vehicles, Endgame, Farming
 source: https://www.method.gg/dune-awakening/dune-awakening-best-vehicle-parts-tier-list
 updated: 2026-12-07 (game version 1.6.0)

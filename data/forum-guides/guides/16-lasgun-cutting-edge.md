@@ -1,5 +1,5 @@
 ---
-title: How to get a Lasgun: Cutting Edge quest and the Black Market K-28
+title: "How to get a Lasgun: Cutting Edge quest and the Black Market K-28"
 tags: Quests, Endgame
 source: https://www.method.gg/dune-awakening/how-to-get-a-lasgun-in-dune-awakening-cutting-edge-quest-reward
 updated: 2026-12-06 (game version 1.6.0)

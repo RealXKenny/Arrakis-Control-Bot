@@ -47,7 +47,7 @@ describe("guild wars section", () => {
   });
 
   it("joins the PvP race and the guild wars on the PvP board only", () => {
-    const snapshot: WeeklySnapshot = { solaris: null, dungeons: null, pvp: null, playtime: null, guildWars: parseGuildWars(guildWars), fetchedAt: 0 };
+    const snapshot: WeeklySnapshot = { solaris: null, dungeons: null, pvp: null, playtime: null, guildWars: parseGuildWars(guildWars), economy: null, fetchedAt: 0 };
     expect(formatWeeklyFeedSection(snapshot, "pvp")).toContain("Guild wars this week");
     expect(formatWeeklyFeedSection(snapshot, "playtime")).toBeNull();
     expect(formatWeeklyFeedSection(null, "pvp")).toBeNull();

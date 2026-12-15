@@ -1,5 +1,5 @@
 ---
-title: Swordmaster advanced trainer: all 6 quests
+title: "Swordmaster advanced trainer: all 6 quests"
 tags: Classes, Quests
 source: https://www.method.gg/dune-awakening/swordmaster-advanced-trainer-quest-guide-for-dune-awakening
 updated: 2026-12-06 (game version 1.6.0)

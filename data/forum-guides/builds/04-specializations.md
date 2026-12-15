@@ -1,9 +1,10 @@
 ---
-title: Specializations: how to unlock them, the five tracks and the new 1.6.0 traits
+title: "Specializations: how to unlock them, the five tracks and the new 1.6.0 traits"
 tags: Character Build, Endgame
-source: https://www.method.gg/dune-awakening/dune-awakening-specializations-how-to-unlock-use-them
-source: https://www.method.gg/dune-awakening/new-specialization-skills-in-dune-awakenings-polar-cap-update
-source: https://duneawakening.com/uk/news/dune-awakening-1-6-0-0-patch-notes/
+source:
+  - https://www.method.gg/dune-awakening/dune-awakening-specializations-how-to-unlock-use-them
+  - https://www.method.gg/dune-awakening/new-specialization-skills-in-dune-awakenings-polar-cap-update
+  - https://duneawakening.com/uk/news/dune-awakening-1-6-0-0-patch-notes/
 updated: 2026-12-06 (game version 1.6.0)
 ---
 **Specializations** are endgame progression on top of your normal skills. You level five tracks with **Specialization XP** and spend **Spice Melange** to unlock their bonuses.

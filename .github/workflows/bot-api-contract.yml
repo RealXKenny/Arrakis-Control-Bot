@@ -1,0 +1,106 @@
+name: Bot API Contract
+
+# Runs both sides of the bot API contract against this repository's shared examples in tests/fixtures/bot-api/: the
+# bot's dashboard clients (tests/infrastructure/http/dashboard/botApiContract.test.ts) and the dashboard's routes
+# (tests/api/bot-api-contract.test.ts in RealXKenny/Arrakis-Control-Dashboard, with these examples copied over its own).
+# An example change the dashboard does not answer fails here as well as in the dashboard repository.
+# The dashboard is tested at its main branch. On a pull request it is tested instead at the head of an open dashboard pull
+# request from a branch of the dashboard repository (never a fork) that carries identical examples, so a coordinated
+# change is tested with both of its halves. It runs on pull requests and pushes to main only (no schedule or manual
+# run, which would check out picked code in the default branch's context). Like Updater Sync, it stays outside the required PR gate so a change in the
+# dashboard repository never blocks unrelated bot pull requests.
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bot-api-contract-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bot:
+    name: Bot API Contract / Bot clients
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Run the bot's bot API contract test
+        run: npx vitest run tests/infrastructure/http/dashboard/botApiContract.test.ts
+
+  dashboard:
+    name: Bot API Contract / Dashboard routes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: bot
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Pick the dashboard commit to test
+        id: pick
+        # Only a pull request run picks an open pull request's branch; pushes to main test the other repository's main.
+        if: github.event_name == 'pull_request'
+        run: node bot/scripts/pick-bot-api-contract-ref.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Validate picked dashboard ref is trusted
+        id: trusted
+        if: github.event_name == 'pull_request'
+        shell: bash
+        # The picked values reach the shell only through env, never as inline expressions. Only the dashboard repository's
+        # main or a full commit SHA (the head of a same-repository dashboard pull request) is accepted.
+        env:
+          PICKED_REPO: ${{ steps.pick.outputs.repo }}
+          PICKED_REF: ${{ steps.pick.outputs.ref }}
+        run: |
+          set -euo pipefail
+          if [[ "$PICKED_REPO" != "RealXKenny/Arrakis-Control-Dashboard" ]]; then
+            echo "Untrusted dashboard repository selected: $PICKED_REPO" >&2
+            exit 1
+          fi
+          if [[ "$PICKED_REF" != "main" && ! "$PICKED_REF" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Untrusted dashboard ref selected: $PICKED_REF" >&2
+            exit 1
+          fi
+          echo "ref=$PICKED_REF" >> "$GITHUB_OUTPUT"
+      - name: Check out the picked dashboard commit
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: RealXKenny/Arrakis-Control-Dashboard
+          ref: ${{ steps.trusted.outputs.ref }}
+          path: dashboard
+          persist-credentials: false
+      - name: Check out the dashboard's main branch
+        if: github.event_name != 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: RealXKenny/Arrakis-Control-Dashboard
+          ref: main
+          path: dashboard
+          persist-credentials: false
+      - name: Install the dashboard's dependencies
+        working-directory: dashboard
+        run: npm ci --ignore-scripts
+      - name: Use the bot's examples in the dashboard checkout
+        run: |
+          rm -rf dashboard/tests/fixtures/bot-api
+          cp -R bot/tests/fixtures/bot-api dashboard/tests/fixtures/bot-api
+      - name: Run the dashboard's bot API contract test
+        working-directory: dashboard
+        run: npx vitest run tests/api/bot-api-contract.test.ts

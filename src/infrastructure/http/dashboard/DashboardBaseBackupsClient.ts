@@ -1,3 +1,4 @@
+import { dashboardRequest } from "./dashboardRequest.js";
 import { readBoundedBody } from "../readBoundedBody.js";
 import type { BankMember } from "./DashboardBankClient.js";
 
@@ -125,31 +126,32 @@ export class DashboardBaseBackupsClient {
       file,
     });
     if (Buffer.byteLength(payload) > MAX_BASE_FILE_BYTES) throw new BaseImportRefusedError("PAYLOAD_TOO_LARGE", "The file is larger than 64 MiB.");
-    const response = await this.fetcher(this.endpoint, {
+    return dashboardRequest(this.fetcher, this.endpoint, {
       method: "POST",
       signal: AbortSignal.timeout(TIMEOUT_MS),
       redirect: "error",
       headers: { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json", Accept: "application/json" },
       body: payload,
+    }, async (response) => {
+      const raw = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard base import response too large");
+      let body: unknown;
+      try {
+        body = JSON.parse(raw.toString("utf8"));
+      } catch {
+        body = null;
+      }
+      if (response.ok) {
+        if (!record(body) || body.ok !== true || body.apiVersion !== "1" || body.status !== "ok") return invalid();
+        return parseResult(body, this.origin);
+      }
+      // Only the import's own refusals carry `status: "refused"`; an older dashboard answers a plain 404 page.
+      if (record(body) && body.status === "refused" && typeof body.code === "string" && CODE.test(body.code)) {
+        throw new BaseImportRefusedError(body.code, text(body.error, 500) ?? "The dashboard refused this base.", missingTypes(body.missing));
+      }
+      if (response.status === 404) throw new BaseImportUnavailableError("unsupported");
+      if (response.status === 429) throw new BaseImportRefusedError("RATE_LIMITED", "You are going too fast. Try again in a minute.");
+      if (response.status === 503) throw new BaseImportUnavailableError("busy");
+      throw new BaseImportUnavailableError("failed");
     });
-    const raw = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard base import response too large");
-    let body: unknown;
-    try {
-      body = JSON.parse(raw.toString("utf8"));
-    } catch {
-      body = null;
-    }
-    if (response.ok) {
-      if (!record(body) || body.ok !== true || body.apiVersion !== "1" || body.status !== "ok") return invalid();
-      return parseResult(body, this.origin);
-    }
-    // Only the import's own refusals carry `status: "refused"`; an older dashboard answers a plain 404 page.
-    if (record(body) && body.status === "refused" && typeof body.code === "string" && CODE.test(body.code)) {
-      throw new BaseImportRefusedError(body.code, text(body.error, 500) ?? "The dashboard refused this base.", missingTypes(body.missing));
-    }
-    if (response.status === 404) throw new BaseImportUnavailableError("unsupported");
-    if (response.status === 429) throw new BaseImportRefusedError("RATE_LIMITED", "You are going too fast. Try again in a minute.");
-    if (response.status === 503) throw new BaseImportUnavailableError("busy");
-    throw new BaseImportUnavailableError("failed");
   }
 }

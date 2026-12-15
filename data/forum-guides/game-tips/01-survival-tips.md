@@ -1,10 +1,11 @@
 ---
 title: 15 survival tips every new player should know
 tags: Beginner
-source: https://www.gamesradar.com/games/survival/dune-awakening-tips/
-source: https://www.pcgamer.com/games/mmo/dune-awakening-guide/
-source: https://www.method.gg/dune-awakening/how-to-farm-water-in-dune-awakening-water-collection-guide
-source: https://www.method.gg/dune-awakening/flour-sand-farming-spot-dune-awakening-dont-die-to-the-worm-with-these-handy-tips
+source:
+  - https://www.gamesradar.com/games/survival/dune-awakening-tips/
+  - https://www.pcgamer.com/games/mmo/dune-awakening-guide/
+  - https://www.method.gg/dune-awakening/how-to-farm-water-in-dune-awakening-water-collection-guide
+  - https://www.method.gg/dune-awakening/flour-sand-farming-spot-dune-awakening-dont-die-to-the-worm-with-these-handy-tips
 updated: 2026-12-06 (game version 1.6.0)
 ---
 ## Staying alive

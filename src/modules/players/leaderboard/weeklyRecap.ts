@@ -1,7 +1,7 @@
 import type { Client, Message, MessageCreateOptions } from "discord.js";
 
 import { createLogger } from "../../../client/logger.js";
-import type { DashboardWeeklyClient, GuildWarsBoard, WeeklyBoard } from "../../../infrastructure/http/dashboard/DashboardWeeklyClient.js";
+import type { DashboardWeeklyClient, GuildWarsBoard, WeeklyBoard, WeeklyEconomy } from "../../../infrastructure/http/dashboard/DashboardWeeklyClient.js";
 import { withTranslateButton } from "../../../shared/discord/translateButton.js";
 import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
 import { formatGuildWinnerLine, formatWinnerLine } from "./weeklyLeaderboard.js";
@@ -11,7 +11,8 @@ import { formatGuildWinnerLine, formatWinnerLine } from "./weeklyLeaderboard.js"
  * PvP kills or playtime race, or of the guild wars scoreboard, the bot posts that week's winners (and prizes) once in the
  * channel, so the whole server sees who won.
  * The channel's recent history is the record of what was posted, so a restart never posts the same week twice. A week
- * with no winners is not posted. `WEEKLY_RECAP_ROLE_ID` optionally pings a role with each post.
+ * with no winners is not posted. Last week's bank and bounty totals (dashboard 2.0.43) get one post of their own, rounded
+ * and without names, when anything moved. `WEEKLY_RECAP_ROLE_ID` optionally pings a role with each post.
  */
 const REFRESH_MS = 15 * 60_000;
 const HISTORY_LIMIT = 50;
@@ -43,6 +44,37 @@ const recapMarker = (kind: RaceKind, weekId: string): string => `-# ${MARKERS[ki
 const GUILD_WARS_MARKER = "Guild wars";
 /** The marker that identifies a posted guild wars result. */
 const guildWarsMarker = (weekId: string): string => `-# ${GUILD_WARS_MARKER} · week of ${weekId}`;
+
+const ECONOMY_MARKER = "Bank and bounties";
+/** The marker that identifies a posted bank and bounties recap. */
+const economyMarker = (weekId: string): string => `-# ${ECONOMY_MARKER} · week of ${weekId}`;
+
+/** Solari rounded for reading, such as "1.5M" or "834K"; under a thousand stays exact. */
+function roundSolari(amount: string): string {
+  return new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(Number(amount));
+}
+
+/**
+ * Last week's bank and bounty totals (#154), or null when nothing moved. The dashboard sends them only while its bank
+ * is switched on. Amounts are rounded and nobody is named.
+ */
+function buildEconomyRecap(economy: WeeklyEconomy | null, roleId: string | null = null): { content: string; weekId: string } | null {
+  if (!economy) return null;
+  const { bank, bounties } = economy;
+  const lines: string[] = [];
+  if (bank.deposits || bank.withdrawals) {
+    lines.push(`🏦 Bank: ${bank.deposits} deposits (about ${roundSolari(bank.depositedSolari)} Solari) and ${bank.withdrawals} withdrawals (about ${roundSolari(bank.withdrawnSolari)} Solari)`);
+    if (bank.biggestDeposit !== "0" || bank.biggestWithdrawal !== "0")
+      lines.push(`Biggest moves: a ${roundSolari(bank.biggestDeposit)} Solari deposit and a ${roundSolari(bank.biggestWithdrawal)} Solari withdrawal`);
+  }
+  if (bounties.claimed)
+    lines.push(`🎯 Bounties: ${bounties.claimed} claimed, about ${roundSolari(bounties.paidSolari)} Solari paid out (biggest ${roundSolari(bounties.biggest)})`);
+  if (!lines.length) return null;
+  return {
+    content: [...(roleId ? [`<@&${roleId}>`] : []), "## 💰 Weekly bank and bounties", ...lines, economyMarker(economy.weekId)].join("\n"),
+    weekId: economy.weekId,
+  };
+}
 
 /** The guild wars results post for last week, or null when no guild got a kill. */
 function buildGuildWarsRecap(board: GuildWarsBoard | null, roleId: string | null = null): { content: string; weekId: string } | null {
@@ -89,6 +121,8 @@ async function postWeeklyRecaps(botId: string, channel: RecapChannel, weekly: Pi
   });
   const guildWars = buildGuildWarsRecap(snapshot.guildWars ?? null, roleId);
   recaps.push({ recap: guildWars, marker: guildWars ? guildWarsMarker(guildWars.weekId) : "" });
+  const economy = buildEconomyRecap(snapshot.economy ?? null, roleId);
+  recaps.push({ recap: economy, marker: economy ? economyMarker(economy.weekId) : "" });
   if (!recaps.some((entry) => entry.recap)) return 0;
   const history = [...(await channel.messages.fetch({ limit: HISTORY_LIMIT })).values()].filter((message) => message.author.id === botId);
   let sent = 0;
@@ -132,4 +166,4 @@ function startWeeklyRecaps(client: Client): NodeJS.Timeout | undefined {
   return timer;
 }
 
-export { buildGuildWarsRecap, buildWeeklyRecap, guildWarsMarker, postWeeklyRecaps, readWeeklyRecapConfig, recapMarker, startWeeklyRecaps };
+export { buildEconomyRecap, buildGuildWarsRecap, buildWeeklyRecap, economyMarker, guildWarsMarker, roundSolari, postWeeklyRecaps, readWeeklyRecapConfig, recapMarker, startWeeklyRecaps };

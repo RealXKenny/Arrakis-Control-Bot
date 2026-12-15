@@ -1,3 +1,4 @@
+import { dashboardRequest } from "./dashboardRequest.js";
 import { readBoundedBody } from "../readBoundedBody.js";
 
 /** One opened door's gift, as the dashboard publishes it on `/api/v2/advent?view=public`. Closed doors carry none. */
@@ -96,12 +97,13 @@ export class DashboardAdventClient {
 
   private async refresh(): Promise<AdventSnapshot> {
     try {
-      const response = await this.fetcher(this.endpoint, { signal: AbortSignal.timeout(10_000), redirect: "error", headers: { Accept: "application/json" } });
-      if (!response.ok) throw new Error("Dashboard advent calendar unavailable");
-      const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard advent response too large");
-      this.cached = { ...parseAdvent(JSON.parse(body.toString("utf8"))), fetchedAt: this.now(), stale: false };
-      this.retryAfter = 0;
-      return this.cached;
+      return await dashboardRequest(this.fetcher, this.endpoint, { signal: AbortSignal.timeout(10_000), redirect: "error", headers: { Accept: "application/json" } }, async (response) => {
+        if (!response.ok) throw new Error("Dashboard advent calendar unavailable");
+        const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard advent response too large");
+        this.cached = { ...parseAdvent(JSON.parse(body.toString("utf8"))), fetchedAt: this.now(), stale: false };
+        this.retryAfter = 0;
+        return this.cached;
+      });
     } catch (error) {
       this.retryAfter = this.now() + RETRY_DELAY_MS;
       return this.staleOrThrow(error);

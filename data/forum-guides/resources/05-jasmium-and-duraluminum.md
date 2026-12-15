@@ -1,8 +1,9 @@
 ---
 title: Jasmium Crystals in Sheol (Duraluminum)
 tags: Ores, Farming
-source: https://www.method.gg/dune-awakening/where-to-find-and-farm-jasmium-crystals-in-dune-awakening
-source: https://www.method.gg/dune-awakening/where-to-find-agave-seeds-for-iodine-pills-in-dune-awakening
+source:
+  - https://www.method.gg/dune-awakening/where-to-find-and-farm-jasmium-crystals-in-dune-awakening
+  - https://www.method.gg/dune-awakening/where-to-find-agave-seeds-for-iodine-pills-in-dune-awakening
 updated: 2026-12-06 (game version 1.6.0)
 ---
 **Duraluminum Ingots** (Mk5, research after 700 Intel spent) need **1 Aluminum Ingot + 4 Jasmium Crystals + 500 water** in a Medium Refinery. Jasmium only grows in one place: **Sheol**, a highly radioactive zone.

@@ -1,3 +1,4 @@
+import { dashboardRequest } from "./dashboardRequest.js";
 import type { PlayerReport, PlayerReportOutcome } from "../../database/tickets/PlayerReportRepository.js";
 
 /**
@@ -50,16 +51,17 @@ class DashboardPlayerReportsClient {
 
   /** Resolves when the dashboard stored the verdict (or already had it). */
   public async send(report: PlayerReportVerdictPayload): Promise<void> {
-    const response = await this.fetcher(this.endpoint, {
+    return dashboardRequest(this.fetcher, this.endpoint, {
       method: "POST",
       signal: AbortSignal.timeout(10_000),
       redirect: "error",
       headers: { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(report),
+    }, async (response) => {
+      await response.arrayBuffer().catch(() => undefined);
+      if (response.status === 404) throw new PlayerReportsUnsupportedError();
+      if (!response.ok) throw new Error(`Dashboard refused the player report (HTTP ${response.status})`);
     });
-    await response.arrayBuffer().catch(() => undefined);
-    if (response.status === 404) throw new PlayerReportsUnsupportedError();
-    if (!response.ok) throw new Error(`Dashboard refused the player report (HTTP ${response.status})`);
   }
 }
 

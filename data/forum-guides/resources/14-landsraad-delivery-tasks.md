@@ -1,9 +1,10 @@
 ---
-title: Landsraad delivery tasks: Gun Parts, Blade Parts and Sinkcharts
+title: "Landsraad delivery tasks: Gun Parts, Blade Parts and Sinkcharts"
 tags: Farming, Components, Endgame
-source: https://www.method.gg/dune-awakening/deliver-gun-parts-landsraad-task-dune-awakening-where-to-find-farm-gun-parts
-source: https://www.method.gg/dune-awakening/deliver-blade-parts-landsraad-task-dune-awakening-where-to-find-farm-blade-parts
-source: https://www.method.gg/dune-awakening/deliver-sinkcharts-landsraad-task-in-dune-awakening-where-to-find-farm-sinkcharts
+source:
+  - https://www.method.gg/dune-awakening/deliver-gun-parts-landsraad-task-dune-awakening-where-to-find-farm-gun-parts
+  - https://www.method.gg/dune-awakening/deliver-blade-parts-landsraad-task-dune-awakening-where-to-find-farm-blade-parts
+  - https://www.method.gg/dune-awakening/deliver-sinkcharts-landsraad-task-in-dune-awakening-where-to-find-farm-sinkcharts
 updated: 2026-12-07 (game version 1.6.0)
 ---
 Delivery tasks are handed in at your **Faction Quartermaster** (Atreides just north of **Helius Gate**, Harkonnen near **Riftwatch**). The rewards tiers are **10,500 points** (unique schematic) and **14,000** (armor swatch). Check your storage boxes first: most players already hold a big pile of parts.

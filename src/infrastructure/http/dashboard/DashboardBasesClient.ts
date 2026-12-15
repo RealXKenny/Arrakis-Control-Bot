@@ -1,3 +1,4 @@
+import { dashboardRequest } from "./dashboardRequest.js";
 import { readBoundedBody } from "../readBoundedBody.js";
 
 /**
@@ -99,22 +100,23 @@ export class DashboardBasesClient {
     url.searchParams.set("guildId", member.guildId);
     url.searchParams.set("username", member.username.slice(0, 100));
     url.searchParams.set("roles", member.roleIds.filter((id) => SNOWFLAKE.test(id)).slice(0, 50).join(","));
-    const response = await this.fetcher(url, {
+    return dashboardRequest(this.fetcher, url, {
       // A fresh reading asks the game server for every base, so give it a little longer than the other feeds.
       signal: AbortSignal.timeout(30_000),
       redirect: "error",
       headers: { Authorization: `Bearer ${this.token}`, Accept: "application/json" },
+    }, async (response) => {
+      if (response.status === 429) {
+        await response.body?.cancel().catch(() => undefined);
+        return { status: "limited" };
+      }
+      if (!response.ok) {
+        await response.body?.cancel().catch(() => undefined);
+        throw new Error(`Dashboard bases unavailable (HTTP ${response.status})`);
+      }
+      const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard bases response too large");
+      return parseMemberBases(JSON.parse(body.toString("utf8")), this.origin);
     });
-    if (response.status === 429) {
-      await response.body?.cancel().catch(() => undefined);
-      return { status: "limited" };
-    }
-    if (!response.ok) {
-      await response.body?.cancel().catch(() => undefined);
-      throw new Error(`Dashboard bases unavailable (HTTP ${response.status})`);
-    }
-    const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard bases response too large");
-    return parseMemberBases(JSON.parse(body.toString("utf8")), this.origin);
   }
 
   /**
@@ -127,7 +129,7 @@ export class DashboardBasesClient {
     action: UpkeepAlertAction,
   ): Promise<UpkeepAlertSetting> {
     if (!SNOWFLAKE.test(member.userId) || !SNOWFLAKE.test(member.guildId)) throw new Error("Invalid member for the dashboard upkeep alerts");
-    const response = await this.fetcher(this.alertsEndpoint, {
+    return dashboardRequest(this.fetcher, this.alertsEndpoint, {
       method: "POST",
       signal: AbortSignal.timeout(15_000),
       redirect: "error",
@@ -139,16 +141,17 @@ export class DashboardBasesClient {
         roles: member.roleIds.filter((id) => SNOWFLAKE.test(id)).slice(0, 50),
         action,
       }),
+    }, async (response) => {
+      if (response.status === 429 || response.status === 404) {
+        await response.body?.cancel().catch(() => undefined);
+        return { status: response.status === 429 ? "limited" : "unavailable" };
+      }
+      if (!response.ok) {
+        await response.body?.cancel().catch(() => undefined);
+        throw new Error(`Dashboard upkeep alerts unavailable (HTTP ${response.status})`);
+      }
+      const body = await readBoundedBody(response, 4_000, "Dashboard upkeep alert response too large");
+      return parseUpkeepAlertSetting(JSON.parse(body.toString("utf8")), this.origin);
     });
-    if (response.status === 429 || response.status === 404) {
-      await response.body?.cancel().catch(() => undefined);
-      return { status: response.status === 429 ? "limited" : "unavailable" };
-    }
-    if (!response.ok) {
-      await response.body?.cancel().catch(() => undefined);
-      throw new Error(`Dashboard upkeep alerts unavailable (HTTP ${response.status})`);
-    }
-    const body = await readBoundedBody(response, 4_000, "Dashboard upkeep alert response too large");
-    return parseUpkeepAlertSetting(JSON.parse(body.toString("utf8")), this.origin);
   }
 }

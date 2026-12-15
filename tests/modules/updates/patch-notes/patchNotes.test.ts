@@ -4,7 +4,7 @@ import { loadPatchNotesConfig } from "../../../../src/infrastructure/config/patc
 import type { PatchNotesRecord, PatchNotesStorage } from "../../../../src/infrastructure/database/patch-notes/PatchNotesRepository.js";
 import { FuncomPatchNotesClient, parsePost, type FuncomPatchNotesPost } from "../../../../src/infrastructure/http/funcom/FuncomPatchNotesClient.js";
 import { ADDED_NOTE, PatchNotesService } from "../../../../src/modules/updates/patch-notes/PatchNotesService.js";
-import { htmlToMarkdown, patchNotesHash, patchNotesMessages, patchNotesTitle, toPatchNotes } from "../../../../src/modules/updates/patch-notes/patchNotesFormat.js";
+import { htmlToMarkdown, patchNotesHash, patchNotesMessages, patchNotesTitle, toPatchNotes, topicTags } from "../../../../src/modules/updates/patch-notes/patchNotesFormat.js";
 
 const ID = "123456789012345678";
 const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
@@ -36,6 +36,8 @@ function forumThread(id: string, name: string, parent: unknown, starter: ReturnT
   const sent: string[] = [];
   return {
     id, name, archived: false, parent, sent,
+    appliedTags: [] as string[],
+    setAppliedTags: vi.fn(),
     isThread: () => true,
     setArchived: vi.fn(), setName: vi.fn(), delete: vi.fn().mockResolvedValue({}),
     fetchStarterMessage: vi.fn().mockResolvedValue(starter),
@@ -210,8 +212,8 @@ describe("patch notes service", () => {
 
     expect(await service.check()).toEqual({ posted: 1, updated: 0 });
     expect(threads.map((thread) => thread.name)).toEqual(["1.5.20.0 Patch Notes"]);
-    expect(channel.availableTags.map((tag) => tag.name)).toEqual(["Patch notes", "Test client"]);
-    expect(channel.threads.create).toHaveBeenCalledWith(expect.objectContaining({ appliedTags: ["tag0"] }));
+    expect(channel.availableTags.map((tag) => tag.name)).toEqual(["Patch notes", "Test client", "Hotfix", "Update", "Chapter"]);
+    expect(channel.threads.create).toHaveBeenCalledWith(expect.objectContaining({ appliedTags: ["tag0", "tag3"] }));
     expect(store.rows.get("1")?.threadId).toBeNull();
 
     // A restart reads the same articles: nothing is posted again.
@@ -220,7 +222,7 @@ describe("patch notes service", () => {
     latest.mockResolvedValue([fresh, newest, older]);
     expect(await service.check()).toEqual({ posted: 1, updated: 0 });
     expect(threads.map((thread) => thread.name)).toEqual(["1.5.20.0 Patch Notes", "Public Test Client: Update 1.6.0.0"]);
-    expect(channel.threads.create).toHaveBeenLastCalledWith(expect.objectContaining({ appliedTags: ["tag1"] }));
+    expect(channel.threads.create).toHaveBeenLastCalledWith(expect.objectContaining({ appliedTags: ["tag1", "tag3"] }));
   });
 
   it("leaves test client notes out when they are turned off", async () => {
@@ -380,5 +382,37 @@ describe("patch notes service", () => {
     const service = new PatchNotesService(client({}) as never, config, memoryStorage(), { all: vi.fn(), latest: vi.fn().mockRejectedValue(new Error("offline")) }, { ...log, warn });
     expect(await service.run()).toEqual({ posted: 0, updated: 0 });
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("offline"));
+  });
+});
+
+describe("patch notes forum tags", () => {
+  it("picks Hotfix, Update and Chapter from the title", () => {
+    expect(topicTags("1.5.20.0 Patch Notes")).toEqual(["Update"]);
+    expect(topicTags("Hotfix 1.5.20.3")).toEqual(["Hotfix"]);
+    expect(topicTags("1.5.20.3 Hot-fix Patch Notes")).toEqual(["Hotfix"]);
+    expect(topicTags("Chapter 3: Blood and Ice Update")).toEqual(["Update", "Chapter"]);
+    expect(topicTags("Blood and Ice Expansion Patch Notes")).toEqual(["Update"]);
+    expect(topicTags("Developer letter")).toEqual([]);
+  });
+
+  it("adds missing tags to older threads once per start and keeps tags staff added", async () => {
+    const { channel } = forumChannel();
+    const store = memoryStorage([
+      { channelId: ID, postId: "1", threadId: "old1", contentHash: patchNotesHash(toPatchNotes(article("1", "Hotfix 1.5.10.1", "2026-11-01T10:00:00Z"))), sections: ["Highlights"] },
+      { channelId: ID, postId: "2", threadId: "old2", contentHash: patchNotesHash(toPatchNotes(article("2", "1.5.20.0 Patch Notes", "2026-11-20T10:00:00Z"))), sections: ["Highlights"] },
+    ]);
+    const old1 = forumThread("old1", "Hotfix 1.5.10.1", channel, message("x"));
+    old1.appliedTags = ["staff-tag"];
+    const old2 = forumThread("old2", "1.5.20.0 Patch Notes", channel, message("y"));
+    const history = [article("2", "1.5.20.0 Patch Notes", "2026-11-20T10:00:00Z"), article("1", "Hotfix 1.5.10.1", "2026-11-01T10:00:00Z")];
+    const all = vi.fn().mockResolvedValue(history);
+    const service = new PatchNotesService(client(channel, { old1, old2 }) as never, config, store, { all, latest: vi.fn().mockResolvedValue(history.slice(0, 1)) }, log);
+    await service.check();
+    expect(all).toHaveBeenCalledOnce();
+    expect(old1.setAppliedTags).toHaveBeenCalledWith(["staff-tag", "tag0", "tag2"], "Dune patch notes tags");
+    expect(old2.setAppliedTags).toHaveBeenCalledWith(["tag0", "tag3"], "Dune patch notes tags");
+    await service.check();
+    expect(all).toHaveBeenCalledOnce();
+    expect(old2.setAppliedTags).toHaveBeenCalledOnce();
   });
 });

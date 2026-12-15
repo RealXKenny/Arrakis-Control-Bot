@@ -14,11 +14,13 @@ import { startBotControlStatsRefresh } from "../../modules/administration/contro
 import { startWeeklyRecaps } from "../../modules/players/leaderboard/weeklyRecap.js";
 import { startLeaderboardPanels } from "../../modules/players/leaderboard/leaderboardPanel.js";
 import { startTradeRatesPanel } from "../../modules/market/tradeRatesPanel.js";
+import { scheduleDuplicateThreadCheck } from "../../modules/administration/threads/duplicateThreadCheck.js";
 import { startPlayerActivity } from "../../modules/players/activity/playerListPanel.js";
 import { startStatCounters } from "../../modules/community/stat-counters/statCounterDock.js";
 import { backfillVerifiedRole, readVerifiedRoleId } from "../../modules/community/verification/autoVerify.js";
 import { removeVerificationPanel } from "../../modules/community/verification/verificationPanel.js";
 import { startServerInfoRefresh } from "../../modules/server/information/serverInfoRefresh.js";
+import { startRulesRefresh } from "../../modules/community/rules/rulesRefresh.js";
 import { scopedLogger } from "../../client/logger.js";
 import { discordValidationIssues } from "../../shared/discord/discordValidation.js";
 import { ensureHoneypotPanel } from "../../modules/moderation/honeypot/honeypotPanel.js";
@@ -91,6 +93,7 @@ class Ready extends Listener<typeof Events.ClientReady> {
     client.patchNotes?.start();
     client.dashboardReminders?.start();
     client.donationThanks?.start();
+    client.supporterRole?.start();
     if (client.moderationFeed) {
       const missing = client.guilds.cache.filter((guild) => !guild.members.me?.permissions.has(PermissionFlagsBits.ViewAuditLog));
       if (missing.size > 0) scopedLogger(this.container.logger, "MODERATION").warn(`Member histories on the dashboard need the View Audit Log permission, which the bot lacks in ${missing.map((guild) => guild.name).join(", ")}.`);
@@ -157,6 +160,11 @@ class Ready extends Listener<typeof Events.ClientReady> {
       return Promise.resolve();
     });
 
+    await runReadyTask("schedule the duplicate thread check", () => {
+      client.duplicateThreadCheckTimer = scheduleDuplicateThreadCheck(client);
+      return Promise.resolve();
+    });
+
     await runReadyTask("configure the trade rates post", () => {
       client.tradeRatesInterval = startTradeRatesPanel(client);
       return Promise.resolve();
@@ -196,6 +204,10 @@ class Ready extends Listener<typeof Events.ClientReady> {
     await ensurePanels();
     await runReadyTask("configure server info updates", () => {
       client.serverInfoRefreshInterval = startServerInfoRefresh(client);
+      return Promise.resolve();
+    });
+    await runReadyTask("configure rules post updates", () => {
+      client.rulesRefreshInterval = startRulesRefresh(client);
       return Promise.resolve();
     });
     await runReadyTask("configure the bot control panel stats", () => {

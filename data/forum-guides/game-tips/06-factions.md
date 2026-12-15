@@ -1,9 +1,10 @@
 ---
-title: Atreides or Harkonnen: choosing, joining and switching factions
+title: "Atreides or Harkonnen: choosing, joining and switching factions"
 tags: Factions, Landsraad
-source: https://www.method.gg/dune-awakening/should-you-pick-house-atreides-or-harkonnen-in-dune-awakening
-source: https://www.method.gg/dune-awakening/how-to-join-house-atreides-in-dune-awakening
-source: https://www.method.gg/dune-awakening/how-does-the-landsraad-work-in-dune-awakening
+source:
+  - https://www.method.gg/dune-awakening/should-you-pick-house-atreides-or-harkonnen-in-dune-awakening
+  - https://www.method.gg/dune-awakening/how-to-join-house-atreides-in-dune-awakening
+  - https://www.method.gg/dune-awakening/how-does-the-landsraad-work-in-dune-awakening
 updated: 2026-12-06 (game version 1.6.0)
 ---
 You start neutral. Later you pledge to **House Atreides** or **House Harkonnen**. Your faction decides your Landsraad side, which guilds you can join, and which faction vendors, cosmetics and vehicles you get.

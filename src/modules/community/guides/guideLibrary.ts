@@ -13,14 +13,18 @@ import type { GuideLinks, GuideTopic } from "../../../infrastructure/config/guid
  *
  * ```
  * ---
- * title: Trials of Aql: every location and reward
+ * title: "Trials of Aql: every location and reward"
  * tags: Quests, Hagga Basin
- * source: https://example.com/guide-one
- * source: https://example.com/guide-two
+ * source:
+ *   - https://example.com/guide-one
+ *   - https://example.com/guide-two
  * updated: 2026-12-06
  * pinned: yes
  * ---
  * ```
+ *
+ * The header is plain YAML (a title with `: ` in it is quoted, several sources are a list), so editors and the
+ * documentation site read it too. The older form with one `source:` line per link still loads.
  */
 interface Guide {
   topic: GuideTopic;
@@ -56,16 +60,31 @@ async function loadGuides(topic: GuideTopic, directory = GUIDES_DIRECTORY): Prom
   return guides;
 }
 
+/** A YAML scalar written in double or single quotes, as plain text. */
+function unquote(value: string): string {
+  if (value.length >= 2 && value.startsWith('"') && value.endsWith('"')) return value.slice(1, -1).replace(/\\(["\\])/g, "$1");
+  if (value.length >= 2 && value.startsWith("'") && value.endsWith("'")) return value.slice(1, -1).replace(/''/g, "'");
+  return value;
+}
+
 function parseGuide(topic: GuideTopic, file: string, text: string): Guide {
   const slug = file.replace(/\.md$/, "").replace(/^\d+[-_]/, "");
   const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(text);
   if (!match) throw new Error(`Guide ${topic}/${file} has no --- header.`);
   const header = new Map<string, string[]>();
+  let listKey: string | null = null;
   for (const line of match[1]!.split(/\r?\n/)) {
+    const item = /^\s+-\s+(.*)$/.exec(line);
+    if (item && listKey) {
+      header.set(listKey, [...(header.get(listKey) ?? []), unquote(item[1]!.trim())]);
+      continue;
+    }
     const field = /^([a-z]+):\s*(.*)$/i.exec(line.trim());
     if (!field) continue;
     const key = field[1]!.toLowerCase();
-    header.set(key, [...(header.get(key) ?? []), field[2]!.trim()]);
+    const value = field[2]!.trim();
+    listKey = value ? null : key;
+    if (value) header.set(key, [...(header.get(key) ?? []), unquote(value)]);
   }
   const title = header.get("title")?.[0];
   if (!title) throw new Error(`Guide ${topic}/${file} has no title.`);

@@ -1,5 +1,5 @@
 ---
-title: The Old Quarry: best build for Doctor Jalanta
+title: "The Old Quarry: best build for Doctor Jalanta"
 tags: Character Build, Endgame, Dungeons
 source: https://www.method.gg/dune-awakening/the-old-quarry-testing-station-best-build-guide
 updated: 2026-12-07 (game version 1.6.0)

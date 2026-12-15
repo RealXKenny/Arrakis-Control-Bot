@@ -2,7 +2,8 @@ import { Collection, type Client, type MessageCreateOptions } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
 import { loadTradeRatesPanelConfig } from "../../../src/infrastructure/config/communityPanels.js";
-import { buildTradeRatesPanel, loadTradeRatesView, parseMarketCounts, refreshTradeRatesPanel, tradeRatesRenderKey } from "../../../src/modules/market/tradeRatesPanel.js";
+import { InMemoryTradePriceStorage } from "../../../src/infrastructure/database/market/TradePriceRepository.js";
+import { buildTradeRatesPanel, easternDays, loadTradeRatesView, parseMarketCounts, priceChange, refreshTradeRatesPanel, tradeRatesRenderKey } from "../../../src/modules/market/tradeRatesPanel.js";
 import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../src/shared/discord/discordLimits.js";
 import { createPanelStorage } from "../../helpers/panelStorage.js";
 
@@ -23,6 +24,41 @@ function api(overrides: Partial<Record<string, unknown>> = {}) {
   };
   return { call: vi.fn((_method: string, route: string) => (responses[route] instanceof Error ? Promise.reject(responses[route]) : Promise.resolve(responses[route]))) };
 }
+
+describe("trade rates price changes", () => {
+  it("shows the change in Solari with an arrow, and nothing without yesterday's price or a change", () => {
+    expect(priceChange("1250", "1000")).toBe(" ▲ 250");
+    expect(priceChange("1000", "12000")).toBe(" ▼ 11,000");
+    expect(priceChange("1000", "1000")).toBe("");
+    expect(priceChange("1000", undefined)).toBe("");
+    expect(priceChange(null, "1000")).toBe("");
+  });
+
+  it("counts days in Eastern time", () => {
+    expect(easternDays(Date.UTC(2026, 11, 14, 3, 0))).toEqual({ today: "2026-12-13", yesterday: "2026-12-12" });
+    expect(easternDays(Date.UTC(2026, 11, 14, 6, 0))).toEqual({ today: "2026-12-14", yesterday: "2026-12-13" });
+    expect(easternDays(Date.UTC(2027, 0, 1, 12, 0))).toEqual({ today: "2027-01-01", yesterday: "2026-12-31" });
+  });
+
+  it("compares each item and grade with yesterday's last reading", async () => {
+    const memory = new InMemoryTradePriceStorage();
+    const day1 = Date.UTC(2026, 11, 13, 18, 0);
+    const first = await loadTradeRatesView(api(), memory, day1);
+    expect(first.items.some((line) => /[▲▼]/.test(line))).toBe(false);
+    const moved = rows.map((row, index) => ({ ...row, lowest_price: index === 0 ? "1100" : index === 1 ? "1000" : row.lowest_price }));
+    const second = await loadTradeRatesView(api({ "/api/exchange/items": { rows: [...moved, { ...rows[0], template_id: "New", quality_level: "1" }], totalCount: 11, totalItems: 11 } }), memory, day1 + 24 * 3_600_000);
+    expect(second.items[0]).toContain("**1,100 Solaris** ▲ 100 ·");
+    expect(second.items[1]).toContain("**1,000 Solaris** ▼ 250 ·");
+    expect(second.items[2]).toContain("**1,500 Solaris** ·");
+  });
+
+  it("still posts, without arrows, when the price memory fails", async () => {
+    const broken = { recordAndCompare: vi.fn().mockRejectedValue(new Error("database down")) };
+    const view = await loadTradeRatesView(api(), broken, Date.UTC(2026, 11, 14, 18, 0));
+    expect(view.items).toHaveLength(10);
+    expect(view.items.some((line) => /[▲▼]/.test(line))).toBe(false);
+  });
+});
 
 describe("trade rates panel", () => {
   it("reads its channel and refresh time from the environment", () => {

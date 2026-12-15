@@ -1,7 +1,7 @@
 ---
 title: Sign in to the dashboard
 tags: Dashboard, Account
-updated: 2026-12-06
+updated: 2026-12-14
 ---
 The dashboard is our server's website: {dashboard}. You sign in with your Discord account, so there is no separate sign-up form.
 
@@ -18,7 +18,7 @@ On the Sign in tab, type the email of your Discord account and the password you 
 
 ## Sign-in messages and what they mean
 - **"Join the Discord server first, then sign in again."** Your Discord account is not in our server. Join, then try again.
-- **"Your Discord account does not have the required guild role yet."** Finish verification and the steps in {#VERIFY_CHANNEL_ID|the verify channel} first, or ask staff.
+- **"Your Discord account does not have the required guild role yet."** Members get that role automatically when they join. If Discord shows you the server's rules screen, accept it and the role follows within a minute. Still missing it? Ask staff in a ticket.
 - **"That sign-in took too long or was started in another browser."** Start again from the same browser.
 - **"Sign-in was cancelled on Discord."** You pressed Cancel on Discord. Try again and press Authorize.
 - **"Discord could not be reached."** Discord is having trouble. Wait a moment.

@@ -1,3 +1,4 @@
+import { dashboardRequest } from "./dashboardRequest.js";
 import { readBoundedBody } from "../readBoundedBody.js";
 
 /**
@@ -117,20 +118,21 @@ export class DashboardMarketHistoryClient {
     url.searchParams.set("userId", request.userId);
     url.searchParams.set("q", search);
     if (request.grade !== null && Number.isInteger(request.grade) && request.grade >= 0 && request.grade <= 99) url.searchParams.set("grade", String(request.grade));
-    const response = await this.fetcher(url, {
+    return dashboardRequest(this.fetcher, url, {
       signal: AbortSignal.timeout(15_000),
       redirect: "error",
       headers: { Authorization: `Bearer ${this.token}`, Accept: "application/json" },
+    }, async (response) => {
+      if (response.status === 429) {
+        await response.body?.cancel().catch(() => undefined);
+        return { status: "limited" };
+      }
+      if (!response.ok) {
+        await response.body?.cancel().catch(() => undefined);
+        throw new Error(`Dashboard market history unavailable (HTTP ${response.status})`);
+      }
+      const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard market history response too large");
+      return parseMarketHistory(JSON.parse(body.toString("utf8")), this.origin);
     });
-    if (response.status === 429) {
-      await response.body?.cancel().catch(() => undefined);
-      return { status: "limited" };
-    }
-    if (!response.ok) {
-      await response.body?.cancel().catch(() => undefined);
-      throw new Error(`Dashboard market history unavailable (HTTP ${response.status})`);
-    }
-    const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard market history response too large");
-    return parseMarketHistory(JSON.parse(body.toString("utf8")), this.origin);
   }
 }

@@ -21,6 +21,7 @@ const ICONS: Record<DashboardReminder["kind"], string> = {
   "market-price": "📈",
   "event-payout": "💰",
   bounty: "🎯",
+  "advent-last-door": "🎄",
 };
 
 interface ReminderFeed { fetchDue(): Promise<DashboardReminder[]> }
@@ -104,6 +105,18 @@ export function formatBountyNotice(item: DashboardReminder, language: BotLanguag
     `🎯 **${translate(language, title)}**`,
     translate(language, body),
     `-# ${translate(language, "See the bounty board on the dashboard, or with /bounty board.")} ${item.url}`,
+  ].join("\n").slice(0, 2000);
+}
+
+/** The December 24 advent DM: the last door opens tonight, shown in the member's own time. */
+export function formatAdventReminder(item: DashboardReminder, language: BotLanguage = "en"): string {
+  const advent = item.advent;
+  if (!advent) return formatDashboardReminder(item);
+  const opens = Math.floor(Date.parse(advent.opensAt) / 1000);
+  return [
+    `🎄 **${translate(language, "The last advent door opens tonight")}**`,
+    translate(language, `Door 25 opens <t:${opens}:R> (<t:${opens}:t> your time). Earlier doors you missed are still open until the end of December.`),
+    `-# ${translate(language, "Turn this reminder off under the advent calendar on the dashboard.")} ${item.url}`,
   ].join("\n").slice(0, 2000);
 }
 
@@ -216,7 +229,9 @@ class DashboardReminderService {
               ? formatEventPayout(item, language)
               : item.kind === "bounty"
                 ? formatBountyNotice(item, language)
-                : formatDashboardReminder(item);
+                : item.kind === "advent-last-door"
+                  ? formatAdventReminder(item, language)
+                  : formatDashboardReminder(item);
         await user.send(localizeMessagePayload(language, { content, components: [...eventReminderComponents(item), ...upkeepAlertComponents(item)], allowedMentions: { parse: [] } }));
         delivered += 1;
       } catch {

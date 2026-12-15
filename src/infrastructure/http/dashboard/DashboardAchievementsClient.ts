@@ -1,3 +1,4 @@
+import { dashboardRequest } from "./dashboardRequest.js";
 /**
  * Reports Discord community achievements to the dashboard (`POST /api/v1/bot/achievements`, Bearer
  * `DASHBOARD_API_TOKEN`) so their Solaris rewards are credited to the member's player bank. The dashboard owns the
@@ -74,26 +75,27 @@ export class DashboardAchievementsClient {
   }
 
   public async report(input: { userId: string; guildId: string; unlocked: readonly string[] }): Promise<AchievementRewardsResult> {
-    const response = await this.fetcher(this.endpoint, {
+    return dashboardRequest(this.fetcher, this.endpoint, {
       method: "POST",
       signal: AbortSignal.timeout(10_000),
       redirect: "error",
       headers: { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ userId: input.userId, guildId: input.guildId, unlocked: input.unlocked.slice(0, MAX_IDS) }),
+    }, async (response) => {
+      const text = await response.text();
+      if (text.length > MAX_RESPONSE_BYTES) throw new Error("Dashboard achievement rewards response too large");
+      let code: unknown;
+      try {
+        code = (JSON.parse(text) as { code?: unknown }).code;
+      } catch {
+        code = null;
+      }
+      if (response.status === 403) throw new AchievementRewardsRefusedError(code === "RESTRICTED" ? "restricted" : code === "WRONG_GUILD" ? "wrong-guild" : "failed");
+      // An older dashboard has no such route.
+      if (response.status === 404) throw new AchievementRewardsRefusedError("unsupported");
+      if (response.status === 429 || response.status === 409 || response.status === 503) throw new AchievementRewardsRefusedError("busy");
+      if (!response.ok) throw new AchievementRewardsRefusedError("failed");
+      return parseAchievementRewards(JSON.parse(text), this.origin);
     });
-    const text = await response.text();
-    if (text.length > MAX_RESPONSE_BYTES) throw new Error("Dashboard achievement rewards response too large");
-    let code: unknown;
-    try {
-      code = (JSON.parse(text) as { code?: unknown }).code;
-    } catch {
-      code = null;
-    }
-    if (response.status === 403) throw new AchievementRewardsRefusedError(code === "RESTRICTED" ? "restricted" : code === "WRONG_GUILD" ? "wrong-guild" : "failed");
-    // An older dashboard has no such route.
-    if (response.status === 404) throw new AchievementRewardsRefusedError("unsupported");
-    if (response.status === 429 || response.status === 409 || response.status === 503) throw new AchievementRewardsRefusedError("busy");
-    if (!response.ok) throw new AchievementRewardsRefusedError("failed");
-    return parseAchievementRewards(JSON.parse(text), this.origin);
   }
 }

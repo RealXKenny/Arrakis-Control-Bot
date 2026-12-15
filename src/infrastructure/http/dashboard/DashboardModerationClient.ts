@@ -1,3 +1,4 @@
+import { dashboardRequest } from "./dashboardRequest.js";
 /**
  * Sends Discord moderation actions to the dashboard's member timelines (`POST /api/v1/bot/moderation-events`, Bearer
  * `DASHBOARD_API_TOKEN`). Only what staff need on a member's history: who, what, when, why. Never message content.
@@ -32,16 +33,17 @@ export class DashboardModerationClient {
   }
 
   public async send(events: readonly ModerationEvent[]): Promise<void> {
-    const response = await this.fetcher(this.endpoint, {
+    return dashboardRequest(this.fetcher, this.endpoint, {
       method: "POST",
       signal: AbortSignal.timeout(10_000),
       redirect: "error",
       headers: { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ events }),
+    }, async (response) => {
+      await response.arrayBuffer().catch(() => undefined);
+      if (response.status === 404) throw new ModerationFeedUnsupportedError();
+      if (!response.ok) throw new Error(`Dashboard refused the moderation events (HTTP ${response.status})`);
     });
-    await response.arrayBuffer().catch(() => undefined);
-    if (response.status === 404) throw new ModerationFeedUnsupportedError();
-    if (!response.ok) throw new Error(`Dashboard refused the moderation events (HTTP ${response.status})`);
   }
 }
 

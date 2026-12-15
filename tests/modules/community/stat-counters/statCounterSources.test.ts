@@ -52,6 +52,14 @@ describe("stat counter sources", () => {
     expect(some.countMessages).not.toHaveBeenCalled();
   });
 
+  it("reads the storm the way /storm does, and reports when it cannot", async () => {
+    const timeline = { warningAt: 1, buildUpAt: 2, peakAt: 3, wipeAt: 4, lastWipeAt: null, source: "schedule" as const };
+    const loadStorm = vi.fn().mockResolvedValue(timeline);
+    expect(await readStatValues(sources({ loadStorm }), ["storm"], guildId)).toEqual({ values: { storm: timeline }, failures: [] });
+    const failed = await readStatValues(sources({ loadStorm: vi.fn().mockRejectedValue(new Error("no schedule")) }), ["storm"], guildId);
+    expect(failed).toEqual({ values: {}, failures: [{ source: "storm", error: expect.any(Error) }] });
+  });
+
   it("reports a failed source and still reads the others", async () => {
     const failing = sources({ fetchGuild: vi.fn().mockRejectedValue(new Error("Discord down")), countMessages: undefined });
     const result = await readStatValues(failing, ["players", "members", "messages"], guildId);

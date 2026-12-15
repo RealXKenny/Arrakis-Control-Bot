@@ -1,15 +1,16 @@
 ---
 title: Fabrics, spice-infused dusts and other rare materials
 tags: Components, Farming
-source: https://www.method.gg/dune-awakening/how-to-farm-plasteel-microflora-fiber-in-dune-awakening
-source: https://www.method.gg/dune-awakening/where-to-find-farm-micro-sandwich-fiber-in-dune-awakening
-source: https://www.method.gg/dune-awakening/where-to-find-and-farm-insulated-fabric-in-dune-awakening
-source: https://www.method.gg/dune-awakening/where-to-find-sandtrout-leather-and-stillsuit-tubing-in-dune-awakening
-source: https://www.method.gg/dune-awakening/where-to-find-farm-irradiated-slag-in-dune-awakening
-source: https://www.method.gg/dune-awakening/where-to-find-spice-infused-steel-dust-in-dune-awakening
-source: https://www.method.gg/dune-awakening/where-to-find-spice-infused-aluminum-dust-in-dune-awakening
-source: https://www.method.gg/dune-awakening/where-to-find-spice-infused-duraluminum-dust-in-dune-awakening
-source: https://www.method.gg/dune-awakening/where-to-find-agave-seeds-for-iodine-pills-in-dune-awakening
+source:
+  - https://www.method.gg/dune-awakening/how-to-farm-plasteel-microflora-fiber-in-dune-awakening
+  - https://www.method.gg/dune-awakening/where-to-find-farm-micro-sandwich-fiber-in-dune-awakening
+  - https://www.method.gg/dune-awakening/where-to-find-and-farm-insulated-fabric-in-dune-awakening
+  - https://www.method.gg/dune-awakening/where-to-find-sandtrout-leather-and-stillsuit-tubing-in-dune-awakening
+  - https://www.method.gg/dune-awakening/where-to-find-farm-irradiated-slag-in-dune-awakening
+  - https://www.method.gg/dune-awakening/where-to-find-spice-infused-steel-dust-in-dune-awakening
+  - https://www.method.gg/dune-awakening/where-to-find-spice-infused-aluminum-dust-in-dune-awakening
+  - https://www.method.gg/dune-awakening/where-to-find-spice-infused-duraluminum-dust-in-dune-awakening
+  - https://www.method.gg/dune-awakening/where-to-find-agave-seeds-for-iodine-pills-in-dune-awakening
 updated: 2026-12-06 (game version 1.6.0)
 ---
 ## Plasteel Microflora Fiber (weapons)

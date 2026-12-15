@@ -1,8 +1,9 @@
 ---
-title: The Buggy: free early buggy, crafting and ore farming
+title: "The Buggy: free early buggy, crafting and ore farming"
 tags: Vehicles, Farming
-source: https://www.method.gg/dune-awakening/how-to-get-store-and-operate-a-buggy-in-dune-awakening
-source: https://www.method.gg/dune-awakening/how-to-get-a-free-buggy-early-in-dune-awakening
+source:
+  - https://www.method.gg/dune-awakening/how-to-get-store-and-operate-a-buggy-in-dune-awakening
+  - https://www.method.gg/dune-awakening/how-to-get-a-free-buggy-early-in-dune-awakening
 updated: 2026-12-06 (game version 1.6.0)
 ---
 The Buggy is slower than a bike but tough, seats two, and is the best **ore farmer** in the game. Its Cutteray mines ore several times faster than your hand Cutteray.

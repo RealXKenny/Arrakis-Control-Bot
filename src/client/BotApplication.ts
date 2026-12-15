@@ -1,4 +1,5 @@
 import { PanelRepository } from "../infrastructure/database/panels/PanelRepository.js";
+import { InMemoryTradePriceStorage, TradePriceRepository } from "../infrastructure/database/market/TradePriceRepository.js";
 import { ReleaseAnnouncementRepository } from "../infrastructure/database/releases/ReleaseAnnouncementRepository.js";
 import { DashboardChangelogClient } from "../infrastructure/http/dashboard/DashboardChangelogClient.js";
 import { DashboardRoadmapClient } from "../infrastructure/http/dashboard/DashboardRoadmapClient.js";
@@ -8,6 +9,7 @@ import { DashboardHallOfFameClient } from "../infrastructure/http/dashboard/Dash
 import { DashboardFactionsClient } from "../infrastructure/http/dashboard/DashboardFactionsClient.js";
 import { DashboardSpiceClient } from "../infrastructure/http/dashboard/DashboardSpiceClient.js";
 import { DashboardServerConfigClient } from "../infrastructure/http/dashboard/DashboardServerConfigClient.js";
+import { DashboardRulesClient } from "../infrastructure/http/dashboard/DashboardRulesClient.js";
 import { DashboardAchievementsClient } from "../infrastructure/http/dashboard/DashboardAchievementsClient.js";
 import { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient.js";
 import { DashboardBankClient } from "../infrastructure/http/dashboard/DashboardBankClient.js";
@@ -40,9 +42,11 @@ import { GuidePostRepository } from "../infrastructure/database/guides/GuidePost
 import { GuideForumService } from "../modules/community/guides/GuideForumService.js";
 import { GuideScout } from "../modules/community/guides/GuideScout.js";
 import type { PatchNotesConfig } from "../infrastructure/config/patchNotes.js";
-import type { DonationPanelConfig, DonationThanksConfig } from "../infrastructure/config/donations.js";
+import type { DonationPanelConfig, DonationThanksConfig, SupporterRoleConfig } from "../infrastructure/config/donations.js";
 import type { ServerSettingsPanelConfig, TradeRatesPanelConfig } from "../infrastructure/config/communityPanels.js";
 import { DonationThanksService } from "../modules/community/donations/donationThanks.js";
+import { SupporterRoleService } from "../modules/community/donations/supporterRole.js";
+import { SupporterRoleOptOutRepository } from "../infrastructure/database/donations/SupporterRoleOptOutRepository.js";
 import { DashboardDonationsClient } from "../infrastructure/http/dashboard/DashboardDonationsClient.js";
 import { PatchNotesRepository } from "../infrastructure/database/patch-notes/PatchNotesRepository.js";
 import { FuncomPatchNotesClient } from "../infrastructure/http/funcom/FuncomPatchNotesClient.js";
@@ -152,6 +156,7 @@ interface BotConfig {
   tradeRatesPanel?: TradeRatesPanelConfig;
   linkPreviews?: LinkPreviewConfig;
   donationThanks?: DonationThanksConfig;
+  supporterRole?: SupporterRoleConfig;
   logLevel?: string;
   duneConsoleApiKey: string;
   duneConsoleTimeoutMs?: number;
@@ -345,6 +350,7 @@ function createBotApplication(config: BotConfig) {
       await client.patchNotes?.initialize();
       await client.dashboardReminders?.initialize();
       await client.donationThanks?.initialize();
+      await client.supporterRole?.initialize();
       await client.memberLanguages?.initialize();
       await client.messageArchive?.initialize();
       await client.moduleSwitches?.initialize();
@@ -423,7 +429,9 @@ function createBotApplication(config: BotConfig) {
     if (client.healthAlertInterval) clearInterval(client.healthAlertInterval);
     if (client.weeklyRecapInterval) clearInterval(client.weeklyRecapInterval);
     if (client.serverInfoRefreshInterval) clearInterval(client.serverInfoRefreshInterval);
+    if (client.rulesRefreshInterval) clearInterval(client.rulesRefreshInterval);
     if (client.tradeRatesInterval) clearInterval(client.tradeRatesInterval);
+    if (client.duplicateThreadCheckTimer) clearTimeout(client.duplicateThreadCheckTimer);
     if (client.botControlStatsInterval) clearInterval(client.botControlStatsInterval);
 
     // Dev note: Share one stop promise; asking the DJ twice does not make teardown a duet.
@@ -440,6 +448,7 @@ function createBotApplication(config: BotConfig) {
     client.patchNotes?.stop();
     client.dashboardReminders?.stop();
     client.donationThanks?.stop();
+    client.supporterRole?.stop();
     await cleanupResources(
       [
         { name: "RabbitMQ chat bridge", run: () => client.chatBridge?.stop() },
@@ -566,6 +575,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.dashboardFactions = config.dashboardUrl && config.dashboardApiToken ? new DashboardFactionsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardSpice = config.dashboardUrl && config.dashboardApiToken ? new DashboardSpiceClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardServerConfig = config.dashboardUrl && config.dashboardApiToken ? new DashboardServerConfigClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardRules = config.dashboardUrl && config.dashboardApiToken ? new DashboardRulesClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardEvents = config.dashboardUrl && config.dashboardApiToken ? new DashboardEventsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardBases = config.dashboardUrl && config.dashboardApiToken ? new DashboardBasesClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardMarketHistory = config.dashboardUrl && config.dashboardApiToken ? new DashboardMarketHistoryClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
@@ -573,6 +583,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.dashboardBounties = config.dashboardUrl && config.dashboardApiToken ? new DashboardBountyClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardBaseBackups = config.dashboardUrl && config.dashboardApiToken ? new DashboardBaseBackupsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.panelStorage = client.tickets ? new PanelRepository(client.tickets.pool) : undefined;
+  client.tradePrices = client.tickets ? new TradePriceRepository(client.tickets.pool) : new InMemoryTradePriceStorage();
   client.releaseAnnouncements = client.tickets ? new ReleaseAnnouncementRepository(client.tickets.pool) : undefined;
   client.threadRecords = client.tickets ? new BotThreadRecordRepository(client.tickets.pool) : undefined;
   const linkPreviewLogger = createLogger("LINK PREVIEWS", config.logLevel);
@@ -632,6 +643,13 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   const donationLogger = createLogger("DONATIONS", config.logLevel);
   client.donationThanks = client.tickets && config.donationThanks && config.dashboardUrl && config.dashboardApiToken
     ? new DonationThanksService(client, new DashboardDonationsClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), config.donationThanks, {
+      warn: (message) => donationLogger.warn(message),
+      error: (message, error) => donationLogger.error(message, error),
+    })
+    : undefined;
+  // Ko-fi supporter role (#155): the same feed, one grant per public payment that names a Discord account.
+  client.supporterRole = client.tickets && config.supporterRole && config.dashboardUrl && config.dashboardApiToken
+    ? new SupporterRoleService(client, new DashboardDonationsClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), new SupporterRoleOptOutRepository(client.tickets.pool), config.supporterRole, {
       warn: (message) => donationLogger.warn(message),
       error: (message, error) => donationLogger.error(message, error),
     })

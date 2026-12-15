@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { memberGoalFor, nextMilestone, progressBar, serverStateFromOverall, statCounterName, timeName, type StatValues } from "../../../../src/modules/community/stat-counters/statCounterNames.js";
+import { countdown, memberGoalFor, nextMilestone, progressBar, serverStateFromOverall, statCounterName, timeName, type StatValues } from "../../../../src/modules/community/stat-counters/statCounterNames.js";
+import { timelineFromWipe } from "../../../../src/modules/world/storms/stormTimeline.js";
 
-const values: StatValues = { serverState: "online", playersOnline: 12, members: 1234, membersOnline: 87, presence: null, messages7d: 806, boosts: 7 };
+const values: StatValues = { serverState: "online", playersOnline: 12, members: 1234, membersOnline: 87, presence: null, messages7d: 806, boosts: 7, storm: null };
 const options = { language: "en" as const, timeZone: "UTC", maxPlayers: 60, memberGoal: null, now: Date.UTC(2026, 11, 11, 9, 7) };
 
 describe("stat counter names", () => {
@@ -24,9 +25,32 @@ describe("stat counter names", () => {
   });
 
   it("leaves a counter whose number hasn't been read without a name, so it keeps its last one", () => {
-    const empty: StatValues = { serverState: null, playersOnline: null, members: null, membersOnline: null, presence: null, messages7d: null, boosts: null };
-    for (const key of ["status", "players", "members", "goal", "online", "messages", "boosts"] as const) expect(statCounterName(key, empty, options)).toBeNull();
+    const empty: StatValues = { serverState: null, playersOnline: null, members: null, membersOnline: null, presence: null, messages7d: null, boosts: null, storm: null };
+    for (const key of ["status", "players", "members", "goal", "online", "messages", "boosts", "storm"] as const) expect(statCounterName(key, empty, options)).toBeNull();
     expect(statCounterName("time", empty, options)).not.toBeNull();
+  });
+
+  it("counts down to the storm with the same stages as /storm", () => {
+    const HOUR = 3_600_000;
+    // Tuesday 10:00 UTC wipe: warning 16 h 1 min before, build-up 10 h 1 min before, peak 61 min before.
+    const wipe = Date.UTC(2026, 11, 15, 10, 0);
+    const storm = timelineFromWipe(wipe, "schedule", wipe - 3 * 24 * HOUR);
+    const at = (now: number) => statCounterName("storm", { ...values, storm: timelineFromWipe(wipe, "schedule", now) }, { ...options, now });
+    expect(statCounterName("storm", { ...values, storm }, { ...options, now: storm.buildUpAt - 2 * 24 * HOUR - 5 * HOUR - 59 * 60_000 })).toBe("🌪️ Storm in 2d 5h");
+    expect(at(storm.warningAt + 60_000)).toBe("⚠️ Storm in 5h 50m");
+    expect(at(storm.buildUpAt + 60_000)).toBe("🔴 Deep Desert wipe in 10h 0m");
+    expect(at(wipe - 25 * 60_000)).toBe("🔴 Deep Desert wipe in 20m");
+    // After the wipe /storm already looks at next week's storm, with this wipe as the last one.
+    const next = timelineFromWipe(wipe + 7 * 24 * HOUR, "schedule", wipe + HOUR);
+    expect(statCounterName("storm", { ...values, storm: next }, { ...options, now: wipe + HOUR })).toBe("🟢 Deep Desert reset");
+    expect(statCounterName("storm", { ...values, storm }, { ...options, language: "de", now: storm.warningAt + 60_000 })).toBe("⚠️ Sturm in 5h 50m");
+  });
+
+  it("rounds the storm countdown down to hours past a day and to 10 minutes under one", () => {
+    expect(countdown(26 * 3_600_000 + 59 * 60_000)).toBe("1d 2h");
+    expect(countdown(3_600_000 + 19 * 60_000)).toBe("1h 10m");
+    expect(countdown(9 * 60_000)).toBe("0m");
+    expect(countdown(-5)).toBe("0m");
   });
 
   it("shows the clock in 10-minute steps, in the configured time zone, with a matching clock face", () => {

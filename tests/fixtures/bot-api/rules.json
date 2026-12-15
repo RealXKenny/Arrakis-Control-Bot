@@ -1,0 +1,52 @@
+{
+  "method": "GET",
+  "path": "/api/v1/bot/rules",
+  "examples": {
+    "ok": {
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "ruleBook": {
+          "revision": 3,
+          "updatedAt": "2026-12-08T19:30:00.000Z",
+          "introduction": "These rules cover our **Discord** and the game server.\n\n-# Staff cite rules by number.",
+          "sections": [
+            {
+              "title": "RESPECT AND CONDUCT",
+              "emoji": "🤝",
+              "summary": "",
+              "rules": ["Treat every member with respect.", "No harassment, hate speech or threats."]
+            },
+            {
+              "title": "TRADING",
+              "emoji": "💰",
+              "summary": "Trade in <#500000000000000001>.",
+              "rules": ["Honour a deal once both sides agree.", "**Real-money trading is banned.**"]
+            }
+          ],
+          "enforcement": {
+            "steps": [
+              { "label": "Reminder", "detail": "a quiet word, not recorded" },
+              { "label": "Warning", "detail": "recorded with the rule number" },
+              { "label": "Permanent ban", "detail": "from Discord and the game server" }
+            ],
+            "zeroTolerance": ["Scams, phishing or account theft"],
+            "warningExpiryDays": 90
+          },
+          "closing": "## 🏜️ RIDE THE SAND\n\nThe current version always applies."
+        },
+        "notice": {
+          "revision": 3,
+          "summary": "Real-money trading now covers carries too.",
+          "changes": ["Changed rule 2.2"],
+          "createdAt": "2026-12-08T19:30:00.000Z"
+        }
+      }
+    },
+    "unset": {
+      "status": 200,
+      "response": { "ok": true, "apiVersion": "1", "ruleBook": null, "notice": null }
+    }
+  }
+}

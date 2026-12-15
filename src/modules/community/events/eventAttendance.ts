@@ -4,6 +4,7 @@ import { ChannelType, MessageFlags, type ChatInputCommandInteraction, type Guild
 import { scopedLogger } from "../../../client/logger.js";
 import { EventAttendanceRefusedError, type EventAttendanceResult } from "../../../infrastructure/http/dashboard/DashboardEventsClient.js";
 import { createContainer } from "../../../shared/discord/componentFactory.js";
+import { requestReference } from "../../system/requestReference.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
 const TITLE = "## Event attendance";
@@ -81,12 +82,12 @@ async function runEventAttendance(interaction: ChatInputCommandInteraction): Pro
     await interaction.editReply(reply(formatAttendanceResult(result, channel.name), result.attendance.full ? PANEL_COLORS.warning : PANEL_COLORS.success));
   } catch (error: unknown) {
     if (error instanceof EventAttendanceRefusedError) {
-      await interaction.editReply(reply(refusalText(error), PANEL_COLORS.warning));
+      await interaction.editReply(reply(`${refusalText(error)}${requestReference(error)}`, PANEL_COLORS.warning));
       return;
     }
     // Dev note: the Fremen count heads at the sietch door; we only count them once the dashboard answers.
     scopedLogger(container.logger, "COMMUNITY").warn("Event attendance roll call failed.", error);
-    await interaction.editReply(reply("The dashboard could not record attendance. Try again in a moment.", PANEL_COLORS.danger));
+    await interaction.editReply(reply(`The dashboard could not record attendance. Try again in a moment.${requestReference(error)}`, PANEL_COLORS.danger));
   }
 }
 

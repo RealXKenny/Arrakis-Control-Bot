@@ -1,5 +1,5 @@
 ---
-title: Testing Station No. 152 (Electric): best boss build
+title: "Testing Station No. 152 (Electric): best boss build"
 tags: Character Build, Endgame, Dungeons
 source: https://www.method.gg/dune-awakening/testing-station-no-152-electric-best-build-guide
 updated: 2026-12-07 (game version 1.6.0)

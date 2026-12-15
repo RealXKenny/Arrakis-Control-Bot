@@ -4,7 +4,7 @@ import type { PatchNotesConfig } from "../../../infrastructure/config/patchNotes
 import type { PatchNotesRecord, PatchNotesStorage } from "../../../infrastructure/database/patch-notes/PatchNotesRepository.js";
 import type { PatchNotesSource } from "../../../infrastructure/http/funcom/FuncomPatchNotesClient.js";
 import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
-import { patchNotesHash, patchNotesMessages, toPatchNotes, type PatchNotes } from "./patchNotesFormat.js";
+import { TOPIC_TAGS, patchNotesHash, patchNotesMessages, toPatchNotes, topicTags, type PatchNotes } from "./patchNotesFormat.js";
 
 interface PatchNotesLog {
   info(message: string): void;
@@ -44,6 +44,10 @@ const PARTIAL = "partial";
  * With the backfill off the very first check posts only Funcom's newest article and marks the older ones as seen.
  * Funcom adds hotfixes to the same article, so a changed article is edited in place, with one short note in the
  * thread naming the sections Funcom added. Only shard 0 posts.
+ *
+ * In a forum each thread also gets topic tags picked from the title (Hotfix, Update, Chapter; see `topicTags`) next to
+ * its kind tag, and the first check after each start adds missing tags to the threads posted before, never removing
+ * tags staff added.
  */
 class PatchNotesService {
   private firstCheck?: NodeJS.Timeout;
@@ -52,6 +56,8 @@ class PatchNotesService {
   private stopping = false;
   /** Set once a check has read and posted Funcom's whole history since this start. */
   private historyRead = false;
+  /** Set once the older forum threads were checked for missing tags since this start. */
+  private tagsChecked = false;
 
   public constructor(
     private readonly client: Client,
@@ -158,6 +164,10 @@ class PatchNotesService {
       if (thread) updated++;
     }
     if (readHistory && !this.stopping) this.historyRead = true;
+    if (!this.tagsChecked && !this.stopping && channel.isThreadOnly()) {
+      await this.retagThreads(channel, records, readHistory ? articles : await this.allArticles(articles));
+      this.tagsChecked = true;
+    }
     if (kept) this.log.info(`Dune patch notes: kept ${kept} newer thread(s) where they are, because members wrote or reacted in them.`);
     if (posted || moved || updated) this.log.info(`Dune patch notes: ${posted} new thread(s), ${moved} moved after older updates, ${updated} updated.`);
     return { posted, updated };
@@ -208,7 +218,7 @@ class PatchNotesService {
       const thread = await channel.threads.create({
         name: notes.title,
         message: { content: first!, flags: SEND_FLAGS, allowedMentions: { parse: [] } },
-        appliedTags: tagIds(channel, KIND_TAGS[notes.kind]),
+        appliedTags: wantedTagIds(channel, notes),
       });
       await created(thread);
       for (const content of rest) await thread.send({ content, flags: SEND_FLAGS, allowedMentions: { parse: [] } });
@@ -266,10 +276,42 @@ class PatchNotesService {
     }
   }
 
-  /** Creates the two tags by name (reusing tags an admin made); without Manage Channels the posts are made untagged. */
+  /** Funcom's whole history for the tag check, or the articles already read when it can't be fetched. */
+  private async allArticles(fallback: PatchNotes[]): Promise<PatchNotes[]> {
+    try {
+      const all = await this.source.all();
+      return Array.isArray(all) && all.length ? all.map(toPatchNotes) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  /** Adds missing kind and topic tags to the bot's older threads (kept tags stay); one pass per start. */
+  private async retagThreads(channel: ForumChannel | MediaChannel, records: ReadonlyMap<string, PatchNotesRecord>, articles: PatchNotes[]): Promise<void> {
+    await this.ensureTags(channel);
+    let tagged = 0;
+    for (const notes of articles) {
+      const threadId = records.get(notes.postId)?.threadId;
+      if (!threadId || this.stopping) continue;
+      try {
+        const thread = await this.fetchThread(threadId);
+        if (!thread) continue;
+        const current = thread.appliedTags ?? [];
+        const missing = wantedTagIds(channel, notes).filter((id) => !current.includes(id));
+        if (!missing.length || current.length >= MAX_APPLIED_TAGS) continue;
+        await thread.setAppliedTags([...current, ...missing].slice(0, MAX_APPLIED_TAGS), "Dune patch notes tags");
+        tagged++;
+      } catch (error: unknown) {
+        this.log.warn(`Could not tag the patch notes thread for ${notes.title}; it stays as it is. ${describe(error)}`);
+      }
+    }
+    if (tagged) this.log.info(`Dune patch notes: tagged ${tagged} older thread(s).`);
+  }
+
+  /** Creates the kind and topic tags by name (reusing tags an admin made); without Manage Channels the posts are made untagged. */
   private async ensureTags(channel: ForumChannel | MediaChannel): Promise<void> {
     const existing = new Set(channel.availableTags.map((tag) => tag.name.toLowerCase()));
-    const missing = Object.values(KIND_TAGS).filter((name) => !existing.has(name.toLowerCase()));
+    const missing = [...Object.values(KIND_TAGS), ...TOPIC_TAGS].filter((name) => !existing.has(name.toLowerCase()));
     if (!missing.length || channel.availableTags.length + missing.length > 20) return;
     try {
       await channel.setAvailableTags([...channel.availableTags, ...missing.map((name) => ({ name }))], "Dune patch notes tags");
@@ -281,6 +323,14 @@ class PatchNotesService {
 
 function tagIds(channel: ForumChannel | MediaChannel, name: string): string[] {
   return channel.availableTags.filter((tag) => tag.name.toLowerCase() === name.toLowerCase()).map((tag) => tag.id).slice(0, 1);
+}
+
+/** Discord allows five tags on a forum post. */
+const MAX_APPLIED_TAGS = 5;
+
+/** The kind tag and the title's topic tags that exist in the forum. */
+function wantedTagIds(channel: ForumChannel | MediaChannel, notes: PatchNotes): string[] {
+  return [KIND_TAGS[notes.kind], ...topicTags(notes.title)].flatMap((name) => tagIds(channel, name)).slice(0, MAX_APPLIED_TAGS);
 }
 
 function isUnknown(error: unknown): boolean {

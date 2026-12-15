@@ -1,9 +1,10 @@
 ---
 title: Inventory, storage boxes, vehicle cargo and building from storage
 tags: Base, Beginner
-source: https://www.method.gg/dune-awakening/can-you-increase-your-inventory-size-in-dune-awakening-all-storage-options
-source: https://www.method.gg/dune-awakening/dune-awakening-can-you-build-from-your-storage
-source: https://duneawakening.com/uk/news/dune-awakening-1-6-0-0-patch-notes/
+source:
+  - https://www.method.gg/dune-awakening/can-you-increase-your-inventory-size-in-dune-awakening-all-storage-options
+  - https://www.method.gg/dune-awakening/dune-awakening-can-you-build-from-your-storage
+  - https://duneawakening.com/uk/news/dune-awakening-1-6-0-0-patch-notes/
 updated: 2026-12-06 (game version 1.6.0)
 ---
 **You can't make your personal inventory bigger.** Plan around boxes and vehicles instead.

@@ -1,8 +1,9 @@
 ---
 title: Building in the Deep Desert
 tags: Base Building, Deep Desert, Endgame
-source: https://www.method.gg/dune-awakening/building-in-the-deep-desert-in-dune-awakening-a-full-guide
-source: https://www.method.gg/dune-awakening/how-do-circuits-work-in-dune-awakening-circuits-explained
+source:
+  - https://www.method.gg/dune-awakening/building-in-the-deep-desert-in-dune-awakening-a-full-guide
+  - https://www.method.gg/dune-awakening/how-do-circuits-work-in-dune-awakening-circuits-explained
 updated: 2026-12-06 (game version 1.6.0)
 ---
 Deep Desert bases are temporary. The weekly **Coriolis Storm** wipes every base and reshuffles points of interest, nodes and spice fields. Build light and plan to pack up every week.

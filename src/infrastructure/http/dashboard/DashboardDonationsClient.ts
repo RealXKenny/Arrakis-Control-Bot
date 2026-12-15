@@ -1,3 +1,4 @@
+import { dashboardRequest } from "./dashboardRequest.js";
 import { readBoundedBody } from "../readBoundedBody.js";
 
 /**
@@ -100,13 +101,14 @@ export class DashboardDonationsClient {
   }
 
   public async getDonations(): Promise<DonationReading> {
-    const response = await this.fetcher(this.endpoint, {
+    return dashboardRequest(this.fetcher, this.endpoint, {
       signal: AbortSignal.timeout(15_000),
       redirect: "error",
       headers: { Authorization: `Bearer ${this.token}`, Accept: "application/json" },
+    }, async (response) => {
+      if (!response.ok) throw new Error(`Dashboard donations unavailable (HTTP ${response.status})`);
+      const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard donations response too large");
+      return parseDonationReading(JSON.parse(body.toString("utf8")));
     });
-    if (!response.ok) throw new Error(`Dashboard donations unavailable (HTTP ${response.status})`);
-    const body = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard donations response too large");
-    return parseDonationReading(JSON.parse(body.toString("utf8")));
   }
 }

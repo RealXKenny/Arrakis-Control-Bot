@@ -9,6 +9,7 @@ The bot registers 14 top-level commands. Related actions are subcommands; option
 | `/ping` | `/bot ping` | Everyone |
 | `/userinfo` | `/bot userinfo` | Everyone |
 | `/ban` | `/moderation ban` | Staff |
+| `/unban` | `/moderation unban` | Staff |
 | `/kick` | `/moderation kick` | Staff |
 | `/timeout` | `/moderation timeout` | Staff |
 | `/purge` | `/moderation purge` | Staff |

@@ -1,3 +1,4 @@
+import { dashboardRequest } from "./dashboardRequest.js";
 import type { RuntimeSnapshot } from "../../../modules/system/RuntimeMonitor.js";
 
 /**
@@ -52,17 +53,18 @@ export class DashboardHeartbeatClient {
   }
 
   public async send(heartbeat: BotHeartbeat): Promise<void> {
-    const response = await this.fetcher(this.endpoint, {
+    return dashboardRequest(this.fetcher, this.endpoint, {
       method: "POST",
       signal: AbortSignal.timeout(10_000),
       redirect: "error",
       headers: { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(heartbeat),
+    }, async (response) => {
+      // Drain the small reply so the connection can be reused.
+      await response.arrayBuffer().catch(() => undefined);
+      if (response.status === 404) throw new HeartbeatUnsupportedError();
+      if (!response.ok) throw new Error(`Dashboard check-in refused (HTTP ${response.status})`);
     });
-    // Drain the small reply so the connection can be reused.
-    await response.arrayBuffer().catch(() => undefined);
-    if (response.status === 404) throw new HeartbeatUnsupportedError();
-    if (!response.ok) throw new Error(`Dashboard check-in refused (HTTP ${response.status})`);
   }
 }
 

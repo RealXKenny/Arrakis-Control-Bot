@@ -1,5 +1,5 @@
 ---
-title: The Old Quarry testing station: walkthrough and Doctor Jalanta
+title: "The Old Quarry testing station: walkthrough and Doctor Jalanta"
 tags: Dungeons, Hagga Basin
 source: https://www.method.gg/dune-awakening/dune-awakening-walkthrough-and-boss-guide-for-the-old-quarry
 updated: 2026-12-06 (game version 1.6.0)

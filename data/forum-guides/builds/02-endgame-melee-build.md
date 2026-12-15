@@ -1,9 +1,10 @@
 ---
 title: Endgame melee build for testing stations and the Deep Desert
 tags: Character Build, Endgame
-source: https://www.method.gg/dune-awakening/dune-awakening-late-game-comprehensive-build-guide
-source: https://www.method.gg/dune-awakening/the-samurai-swordmaster-melee-build-dune-awakening
-source: https://duneawakening.com/uk/news/dune-awakening-1-6-0-0-patch-notes/
+source:
+  - https://www.method.gg/dune-awakening/dune-awakening-late-game-comprehensive-build-guide
+  - https://www.method.gg/dune-awakening/the-samurai-swordmaster-melee-build-dune-awakening
+  - https://duneawakening.com/uk/news/dune-awakening-1-6-0-0-patch-notes/
 updated: 2026-12-06 (game version 1.6.0)
 ---
 Melee is the strongest PvE playstyle: a heavy attack on an unshielded enemy does as much as a slow-blade through a shield, and heavy attacks stagger. This build clears every testing station without a respec. It's easy to play, needs little gear to start and scales well; the downsides are stamina management and some annoying boss mechanics in melee range.

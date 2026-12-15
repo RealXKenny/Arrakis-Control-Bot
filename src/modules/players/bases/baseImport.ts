@@ -12,6 +12,7 @@ import {
 import type { BankMember } from "../../../infrastructure/http/dashboard/DashboardBankClient.js";
 import { createActorContext } from "../../../shared/actors/createActorContext.js";
 import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { requestReference } from "../../system/requestReference.js";
 
 export const BASE_IMPORT_BUTTON_ID = "base-import";
 export const BASE_IMPORT_MODAL_ID = "base-import-modal";
@@ -82,11 +83,12 @@ export function baseImportErrorReply(error: unknown): string {
     const missing = error.missing.length > 0 ? `\n-# Pieces the converter does not know: ${error.missing.join(", ")}` : "";
     return truncateDiscordText(`${error.reason}${missing}`, 1_900, "…");
   }
-  if (error instanceof BaseImportUnavailableError && error.reason === "unsupported") return "Base imports need a newer dashboard. Ask an administrator to update it.";
+  const reference = requestReference(error);
+  if (error instanceof BaseImportUnavailableError && error.reason === "unsupported") return `Base imports need a newer dashboard. Ask an administrator to update it.${reference}`;
   if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
-    return "The dashboard did not answer in time. Open your base backup tool in game before you try again, so the base is not added twice.";
+    return `The dashboard did not answer in time. Open your base backup tool in game before you try again, so the base is not added twice.${reference}`;
   }
-  return "Base imports are not available right now. Try again in a few minutes.";
+  return `Base imports are not available right now. Try again in a few minutes.${reference}`;
 }
 
 /** The member who used the panel, as the dashboard knows them. */

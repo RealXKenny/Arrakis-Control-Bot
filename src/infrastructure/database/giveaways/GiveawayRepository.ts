@@ -11,9 +11,13 @@ interface Giveaway {
   endsAt: Date;
   ended: boolean;
   winnerIds: string[];
+  /** When a scheduled giveaway is posted; null for giveaways posted straight away. */
+  startsAt: Date | null;
+  /** False until a scheduled giveaway's post has gone up; entries and the draw wait for it. */
+  posted: boolean;
 }
 
-interface NewGiveaway { guildId: string; channelId: string; hostId: string; prize: string; winnerCount: number; endsAt: Date }
+interface NewGiveaway { guildId: string; channelId: string; hostId: string; prize: string; winnerCount: number; endsAt: Date; startsAt?: Date | null }
 
 interface GiveawayStorage {
   initialize(): Promise<void>;
@@ -30,14 +34,16 @@ interface GiveawayStorage {
   claimDue(guildIds: readonly string[], now: Date, limit: number): Promise<Giveaway[]>;
   endNow(guildId: string, id: number): Promise<Giveaway | null>;
   setWinners(id: number, winnerIds: readonly string[]): Promise<void>;
+  /** Marks scheduled giveaways whose start time has come as posted and returns them, so each is posted once even with several shards. */
+  claimStarts(guildIds: readonly string[], now: Date, limit: number): Promise<Giveaway[]>;
 }
 
-interface GiveawayRow { id: string; guild_id: string; channel_id: string; message_id: string | null; host_id: string; prize: string; winner_count: number; ends_at: Date; ended: boolean; winner_ids: string[] | null }
+interface GiveawayRow { id: string; guild_id: string; channel_id: string; message_id: string | null; host_id: string; prize: string; winner_count: number; ends_at: Date; ended: boolean; winner_ids: string[] | null; starts_at: Date | null; posted: boolean | null }
 
-const COLUMNS = "id, guild_id, channel_id, message_id, host_id, prize, winner_count, ends_at, ended, winner_ids";
+const COLUMNS = "id, guild_id, channel_id, message_id, host_id, prize, winner_count, ends_at, ended, winner_ids, starts_at, posted";
 
 function toGiveaway(row: GiveawayRow): Giveaway {
-  return { id: Number(row.id), guildId: row.guild_id, channelId: row.channel_id, messageId: row.message_id, hostId: row.host_id, prize: row.prize, winnerCount: Number(row.winner_count), endsAt: new Date(row.ends_at), ended: row.ended, winnerIds: row.winner_ids ?? [] };
+  return { id: Number(row.id), guildId: row.guild_id, channelId: row.channel_id, messageId: row.message_id, hostId: row.host_id, prize: row.prize, winnerCount: Number(row.winner_count), endsAt: new Date(row.ends_at), ended: row.ended, winnerIds: row.winner_ids ?? [], startsAt: row.starts_at ? new Date(row.starts_at) : null, posted: row.posted ?? true };
 }
 
 const CREATE_TABLES = `CREATE TABLE IF NOT EXISTS bot_giveaways (
@@ -59,11 +65,15 @@ CREATE TABLE IF NOT EXISTS bot_giveaway_entries (
   user_id TEXT NOT NULL,
   entered_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   PRIMARY KEY (giveaway_id, user_id)
-);`;
+);
+ALTER TABLE bot_giveaways ADD COLUMN IF NOT EXISTS starts_at TIMESTAMPTZ;
+ALTER TABLE bot_giveaways ADD COLUMN IF NOT EXISTS posted BOOLEAN NOT NULL DEFAULT TRUE;
+CREATE INDEX IF NOT EXISTS bot_giveaways_start_idx ON bot_giveaways (posted, starts_at) WHERE posted = FALSE;`;
 
 /**
  * Created by `initialize` only (no numbered migration), like the reminders table: new and additive, so an automatic
- * rollback to an older release still starts.
+ * rollback to an older release still starts. `starts_at` and `posted` (scheduled giveaways) are added the same way; existing
+ * rows read as posted.
  */
 class GiveawayRepository implements GiveawayStorage {
   public constructor(private readonly pool: Pool) {}
@@ -74,8 +84,8 @@ class GiveawayRepository implements GiveawayStorage {
 
   public async create(giveaway: NewGiveaway): Promise<Giveaway> {
     const result = await this.pool.query<GiveawayRow>(
-      `INSERT INTO bot_giveaways (guild_id, channel_id, host_id, prize, winner_count, ends_at) VALUES ($1,$2,$3,$4,$5,$6) RETURNING ${COLUMNS}`,
-      [giveaway.guildId, giveaway.channelId, giveaway.hostId, giveaway.prize, giveaway.winnerCount, giveaway.endsAt],
+      `INSERT INTO bot_giveaways (guild_id, channel_id, host_id, prize, winner_count, ends_at, starts_at, posted) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING ${COLUMNS}`,
+      [giveaway.guildId, giveaway.channelId, giveaway.hostId, giveaway.prize, giveaway.winnerCount, giveaway.endsAt, giveaway.startsAt ?? null, !giveaway.startsAt],
     );
     return toGiveaway(result.rows[0]!);
   }
@@ -100,7 +110,7 @@ class GiveawayRepository implements GiveawayStorage {
   }
 
   public async toggleEntry(id: number, userId: string): Promise<boolean | null> {
-    const open = await this.pool.query("SELECT 1 FROM bot_giveaways WHERE id=$1 AND ended=FALSE AND ends_at > NOW()", [id]);
+    const open = await this.pool.query("SELECT 1 FROM bot_giveaways WHERE id=$1 AND ended=FALSE AND posted=TRUE AND ends_at > NOW()", [id]);
     if (!open.rowCount) return null;
     const inserted = await this.pool.query("INSERT INTO bot_giveaway_entries (giveaway_id, user_id) VALUES ($1,$2) ON CONFLICT DO NOTHING", [id, userId]);
     if (inserted.rowCount) return true;
@@ -121,7 +131,7 @@ class GiveawayRepository implements GiveawayStorage {
   public async claimDue(guildIds: readonly string[], now: Date, limit: number): Promise<Giveaway[]> {
     const result = await this.pool.query<GiveawayRow>(
       `UPDATE bot_giveaways SET ended=TRUE WHERE id IN (
-         SELECT id FROM bot_giveaways WHERE ended=FALSE AND ends_at <= $1 AND guild_id = ANY($2::text[]) ORDER BY ends_at LIMIT $3 FOR UPDATE SKIP LOCKED
+         SELECT id FROM bot_giveaways WHERE ended=FALSE AND posted=TRUE AND ends_at <= $1 AND guild_id = ANY($2::text[]) ORDER BY ends_at LIMIT $3 FOR UPDATE SKIP LOCKED
        ) RETURNING ${COLUMNS}`,
       [now, [...guildIds], limit],
     );
@@ -135,6 +145,16 @@ class GiveawayRepository implements GiveawayStorage {
 
   public async setWinners(id: number, winnerIds: readonly string[]): Promise<void> {
     await this.pool.query("UPDATE bot_giveaways SET winner_ids=$2 WHERE id=$1", [id, [...winnerIds]]);
+  }
+
+  public async claimStarts(guildIds: readonly string[], now: Date, limit: number): Promise<Giveaway[]> {
+    const result = await this.pool.query<GiveawayRow>(
+      `UPDATE bot_giveaways SET posted=TRUE WHERE id IN (
+         SELECT id FROM bot_giveaways WHERE posted=FALSE AND ended=FALSE AND starts_at <= $1 AND guild_id = ANY($2::text[]) ORDER BY starts_at LIMIT $3 FOR UPDATE SKIP LOCKED
+       ) RETURNING ${COLUMNS}`,
+      [now, [...guildIds], limit],
+    );
+    return result.rows.map(toGiveaway);
   }
 }
 

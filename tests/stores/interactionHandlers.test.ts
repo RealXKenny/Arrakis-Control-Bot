@@ -136,6 +136,7 @@ describe("Sapphire interaction-handler store", () => {
         "spice-alert-button",
         "reminder-snooze-button",
         "translate-post-button",
+        "translate-announcement-button",
         "translate-release-button",
         "event-rsvp-button",
         "system-restore-button",
@@ -146,8 +147,9 @@ describe("Sapphire interaction-handler store", () => {
         "upkeep-alerts-button",
         "base-import-button",
         "base-import-modal",
+        "supporter-role-remove-button",
       ]),
     );
-    expect(handlers).toHaveLength(58);
+    expect(handlers).toHaveLength(60);
   });
 });
