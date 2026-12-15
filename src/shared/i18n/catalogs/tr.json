@@ -1897,5 +1897,9 @@
   "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "Notu o zaman kaldır, örn. 3d veya 12-31 6pm (Eastern). never tutar.",
   "Done. The supporter role is off and the bot won't give it to you again. Thank you for your support!": "Tamam. Destekçi rolü kaldırıldı ve bot onu sana bir daha vermeyecek. Desteğin için teşekkürler!",
   "You don't have the supporter role, and the bot won't give it to you again.": "Destekçi rolün yok ve bot onu sana bir daha vermeyecek.",
-  "The supporter role can't be changed right now. Ask a staff member to take it off.": "Destekçi rolü şu anda değiştirilemiyor. Bir yetkiliden kaldırmasını iste."
+  "The supporter role can't be changed right now. Ask a staff member to take it off.": "Destekçi rolü şu anda değiştirilemiyor. Bir yetkiliden kaldırmasını iste.",
+  "## 💰 Weekly bank and bounties": "## 💰 Haftalık banka ve ödüller",
+  "🏦 Bank: {0} deposits (about {1} Solari) and {2} withdrawals (about {3} Solari)": "🏦 Banka: {0} yatırma (yaklaşık {1} Solari) ve {2} çekme (yaklaşık {3} Solari)",
+  "Biggest moves: a {0} Solari deposit and a {1} Solari withdrawal": "En büyük hareketler: {0} Solari yatırma ve {1} Solari çekme",
+  "🎯 Bounties: {0} claimed, about {1} Solari paid out (biggest {2})": "🎯 Ödüller: {0} alındı, yaklaşık {1} Solari ödendi (en büyüğü {2})"
 }

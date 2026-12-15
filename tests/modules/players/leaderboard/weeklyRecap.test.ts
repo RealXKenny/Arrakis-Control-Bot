@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { WeeklyBoard } from "../../../../src/infrastructure/http/dashboard/DashboardWeeklyClient.js";
-import { buildWeeklyRecap, postWeeklyRecaps, readWeeklyRecapConfig, recapMarker } from "../../../../src/modules/players/leaderboard/weeklyRecap.js";
+import type { WeeklyBoard, WeeklyEconomy } from "../../../../src/infrastructure/http/dashboard/DashboardWeeklyClient.js";
+import { buildEconomyRecap, buildWeeklyRecap, postWeeklyRecaps, readWeeklyRecapConfig, recapMarker, roundSolari } from "../../../../src/modules/players/leaderboard/weeklyRecap.js";
 import { parseHallOfFame } from "../../../../src/infrastructure/http/dashboard/DashboardHallOfFameClient.js";
 import { formatHallOfFame } from "../../../../src/modules/players/leaderboard/hallOfFame.js";
 
@@ -44,6 +44,39 @@ describe("weekly race results post", () => {
     expect(await postWeeklyRecaps("bot", channel as never, weekly)).toBe(1);
     history.push({ author: { id: "bot" }, content: send.mock.calls[0]![0].content });
     expect(await postWeeklyRecaps("bot", channel as never, weekly)).toBe(0);
+  });
+
+  const economy = (over: Partial<WeeklyEconomy["bank"]> = {}, bounties: Partial<WeeklyEconomy["bounties"]> = {}): WeeklyEconomy => ({
+    weekId: "2026-11-30",
+    bank: { deposits: 14, withdrawals: 9, depositedSolari: "1520400", withdrawnSolari: "834000", biggestDeposit: "500000", biggestWithdrawal: "250000", ...over },
+    bounties: { claimed: 3, paidSolari: "450000", biggest: "200000", ...bounties },
+  });
+
+  it("rounds Solari for reading", () => {
+    expect(roundSolari("1520400")).toBe("1.5M");
+    expect(roundSolari("834000")).toBe("834K");
+    expect(roundSolari("950")).toBe("950");
+  });
+
+  it("posts last week's bank and bounty totals, rounded and without names", () => {
+    const recap = buildEconomyRecap(economy())!;
+    expect(recap.content).toContain("## 💰 Weekly bank and bounties");
+    expect(recap.content).toContain("🏦 Bank: 14 deposits (about 1.5M Solari) and 9 withdrawals (about 834K Solari)");
+    expect(recap.content).toContain("Biggest moves: a 500K Solari deposit and a 250K Solari withdrawal");
+    expect(recap.content).toContain("🎯 Bounties: 3 claimed, about 450K Solari paid out (biggest 200K)");
+    expect(recap.content).not.toContain("1520400");
+    expect(recap.content.endsWith("-# Bank and bounties · week of 2026-11-30")).toBe(true);
+    expect(buildEconomyRecap(economy({}, { claimed: 0 }))!.content).not.toContain("Bounties");
+  });
+
+  it("posts no bank and bounties recap while the bank is off or when nothing moved", async () => {
+    expect(buildEconomyRecap(null)).toBeNull();
+    expect(buildEconomyRecap(economy({ deposits: 0, withdrawals: 0 }, { claimed: 0 }))).toBeNull();
+    const send = vi.fn().mockResolvedValue(undefined);
+    const channel = { send, messages: { fetch: vi.fn(() => Promise.resolve(new Map())) } };
+    const weekly = { getWeekly: vi.fn().mockResolvedValue({ solaris: null, dungeons: null, economy: economy(), fetchedAt: 0 }) };
+    expect(await postWeeklyRecaps("bot", channel as never, weekly)).toBe(1);
+    expect(send.mock.calls[0]![0].allowedMentions).toEqual({ parse: [], roles: [] });
   });
 });
 

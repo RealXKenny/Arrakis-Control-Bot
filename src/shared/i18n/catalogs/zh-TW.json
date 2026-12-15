@@ -1897,5 +1897,9 @@
   "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "屆時移除便簽，例如 3d 或 12-31 6pm（美東時間）。never 表示保留。",
   "Done. The supporter role is off and the bot won't give it to you again. Thank you for your support!": "已完成。支持者身分組已移除，機器人不會再次授予。感謝你的支持！",
   "You don't have the supporter role, and the bot won't give it to you again.": "你沒有支持者身分組，機器人也不會再次授予。",
-  "The supporter role can't be changed right now. Ask a staff member to take it off.": "目前無法變更支持者身分組。請請工作人員幫你移除。"
+  "The supporter role can't be changed right now. Ask a staff member to take it off.": "目前無法變更支持者身分組。請請工作人員幫你移除。",
+  "## 💰 Weekly bank and bounties": "## 💰 每週銀行與懸賞",
+  "🏦 Bank: {0} deposits (about {1} Solari) and {2} withdrawals (about {3} Solari)": "🏦 銀行：存入 {0} 次（約 {1} Solari），提出 {2} 次（約 {3} Solari）",
+  "Biggest moves: a {0} Solari deposit and a {1} Solari withdrawal": "最大筆交易：存入 {0} Solari，提出 {1} Solari",
+  "🎯 Bounties: {0} claimed, about {1} Solari paid out (biggest {2})": "🎯 懸賞：領取 {0} 個，約支付 {1} Solari（最高 {2}）"
 }

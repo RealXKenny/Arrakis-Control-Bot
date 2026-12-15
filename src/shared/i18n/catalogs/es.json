@@ -1897,5 +1897,9 @@
   "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "Quitar la nota entonces, p. ej. 3d o 12-31 6pm (Eastern). never la mantiene.",
   "Done. The supporter role is off and the bot won't give it to you again. Thank you for your support!": "Hecho. El rol de colaborador se ha quitado y el bot no te lo volverá a dar. ¡Gracias por tu apoyo!",
   "You don't have the supporter role, and the bot won't give it to you again.": "No tienes el rol de colaborador y el bot no te lo volverá a dar.",
-  "The supporter role can't be changed right now. Ask a staff member to take it off.": "El rol de colaborador no se puede cambiar ahora. Pide a alguien del staff que te lo quite."
+  "The supporter role can't be changed right now. Ask a staff member to take it off.": "El rol de colaborador no se puede cambiar ahora. Pide a alguien del staff que te lo quite.",
+  "## 💰 Weekly bank and bounties": "## 💰 Banco y recompensas de la semana",
+  "🏦 Bank: {0} deposits (about {1} Solari) and {2} withdrawals (about {3} Solari)": "🏦 Banco: {0} depósitos (unos {1} Solari) y {2} retiradas (unos {3} Solari)",
+  "Biggest moves: a {0} Solari deposit and a {1} Solari withdrawal": "Movimientos más grandes: un depósito de {0} Solari y una retirada de {1} Solari",
+  "🎯 Bounties: {0} claimed, about {1} Solari paid out (biggest {2})": "🎯 Recompensas: {0} cobradas, unos {1} Solari pagados (la mayor {2})"
 }

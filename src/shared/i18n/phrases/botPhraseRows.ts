@@ -1907,6 +1907,10 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Done. The supporter role is off and the bot won't give it to you again. Thank you for your support!", "Erledigt. Die Unterstützer-Rolle ist entfernt und der Bot vergibt sie dir nicht erneut. Danke für deine Unterstützung!", "C'est fait. Le rôle de soutien est retiré et le bot ne te le redonnera pas. Merci pour ton soutien !"],
   ["You don't have the supporter role, and the bot won't give it to you again.", "Du hast die Unterstützer-Rolle nicht, und der Bot vergibt sie dir nicht erneut.", "Tu n'as pas le rôle de soutien, et le bot ne te le redonnera pas."],
   ["The supporter role can't be changed right now. Ask a staff member to take it off.", "Die Unterstützer-Rolle kann gerade nicht geändert werden. Bitte ein Teammitglied, sie zu entfernen.", "Le rôle de soutien ne peut pas être modifié pour le moment. Demande à un membre du staff de le retirer."],
+  ["## 💰 Weekly bank and bounties", "## 💰 Bank und Kopfgelder der Woche", "## 💰 Banque et primes de la semaine"],
+  ["🏦 Bank: {0} deposits (about {1} Solari) and {2} withdrawals (about {3} Solari)", "🏦 Bank: {0} Einzahlungen (etwa {1} Solari) und {2} Abhebungen (etwa {3} Solari)", "🏦 Banque : {0} dépôts (environ {1} Solari) et {2} retraits (environ {3} Solari)"],
+  ["Biggest moves: a {0} Solari deposit and a {1} Solari withdrawal", "Größte Bewegungen: eine Einzahlung von {0} Solari und eine Abhebung von {1} Solari", "Plus gros mouvements : un dépôt de {0} Solari et un retrait de {1} Solari"],
+  ["🎯 Bounties: {0} claimed, about {1} Solari paid out (biggest {2})", "🎯 Kopfgelder: {0} eingelöst, etwa {1} Solari ausgezahlt (größtes {2})", "🎯 Primes : {0} réclamées, environ {1} Solari versés (la plus grosse {2})"],
 ];
 
 export { BOT_PHRASE_ROWS };

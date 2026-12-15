@@ -1897,5 +1897,9 @@
   "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "이때 메모 삭제(예: 3d, 12-31 6pm 동부 시간). never는 유지합니다.",
   "Done. The supporter role is off and the bot won't give it to you again. Thank you for your support!": "완료했습니다. 후원자 역할을 제거했으며 봇이 다시 부여하지 않습니다. 후원해 주셔서 감사합니다!",
   "You don't have the supporter role, and the bot won't give it to you again.": "후원자 역할이 없으며 봇이 다시 부여하지 않습니다.",
-  "The supporter role can't be changed right now. Ask a staff member to take it off.": "지금은 후원자 역할을 변경할 수 없습니다. 스태프에게 제거를 요청하세요."
+  "The supporter role can't be changed right now. Ask a staff member to take it off.": "지금은 후원자 역할을 변경할 수 없습니다. 스태프에게 제거를 요청하세요.",
+  "## 💰 Weekly bank and bounties": "## 💰 주간 은행 및 현상금",
+  "🏦 Bank: {0} deposits (about {1} Solari) and {2} withdrawals (about {3} Solari)": "🏦 은행: 입금 {0}건(약 {1} 솔라리), 출금 {2}건(약 {3} 솔라리)",
+  "Biggest moves: a {0} Solari deposit and a {1} Solari withdrawal": "최대 거래: {0} 솔라리 입금, {1} 솔라리 출금",
+  "🎯 Bounties: {0} claimed, about {1} Solari paid out (biggest {2})": "🎯 현상금: {0}건 수령, 약 {1} 솔라리 지급(최대 {2})"
 }

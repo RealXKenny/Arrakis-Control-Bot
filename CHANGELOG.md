@@ -34,6 +34,8 @@ All notable changes to Arrakis Control Bot are documented here.
 
 - Supporter role for Ko-fi supporters. Set `KOFI_SUPPORTER_ROLE_ID` and members who support the server on Ko-fi with their Discord account connected and the payment public get that role, with a DM thanking them. The DM has a **Remove supporter role** button: it takes the role off and the bot never gives it back. Private and test payments never give it. The new `bot_supporter_role_optouts` table is added on startup. Needs Manage Roles above the role.
 
+- Bank and bounties in the weekly recap. The weekly results channel (`WEEKLY_RECAP_CHANNEL_ID`) also gets a **Weekly bank and bounties** post: last week's deposits and withdrawals with about how many Solari they moved, the biggest single deposit and withdrawal, and the bounties claimed and paid. Amounts are rounded, such as 1.5M, and nobody is named. Only while the dashboard's bank is switched on (dashboard 2.0.43); no new setting.
+
 ### Changed
 
 - The bot API contract is checked on every pull request. A new Bot API Contract workflow runs the bot's dashboard API contract test and the dashboard's own contract test against the shared examples in `tests/fixtures/bot-api/` on every pull request and on pushes to `main`. The dashboard is tested at its `main` branch, or at the head of an open dashboard pull request that carries the same examples, so a change to a bot route's request or answer that the dashboard does not answer now fails in the bot as well as in the dashboard. Both tests finish in about a minute, and the check stays outside the required checks so a change waiting in the dashboard repository never blocks unrelated bot pull requests. No setting changes.

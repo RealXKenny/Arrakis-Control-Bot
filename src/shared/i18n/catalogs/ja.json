@@ -1897,5 +1897,9 @@
   "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "この時にメモを削除（例: 3d、12-31 6pm 東部時間）。never で残します。",
   "Done. The supporter role is off and the bot won't give it to you again. Thank you for your support!": "完了しました。サポーターロールを外しました。ボットが再び付与することはありません。ご支援ありがとうございます！",
   "You don't have the supporter role, and the bot won't give it to you again.": "サポーターロールは付いていません。ボットが再び付与することはありません。",
-  "The supporter role can't be changed right now. Ask a staff member to take it off.": "現在サポーターロールを変更できません。スタッフに外してもらってください。"
+  "The supporter role can't be changed right now. Ask a staff member to take it off.": "現在サポーターロールを変更できません。スタッフに外してもらってください。",
+  "## 💰 Weekly bank and bounties": "## 💰 今週の銀行と賞金首",
+  "🏦 Bank: {0} deposits (about {1} Solari) and {2} withdrawals (about {3} Solari)": "🏦 銀行：預け入れ{0}件（約{1}ソラリ）、引き出し{2}件（約{3}ソラリ）",
+  "Biggest moves: a {0} Solari deposit and a {1} Solari withdrawal": "最大の取引：{0}ソラリの預け入れと{1}ソラリの引き出し",
+  "🎯 Bounties: {0} claimed, about {1} Solari paid out (biggest {2})": "🎯 賞金首：{0}件達成、約{1}ソラリ支払い（最高{2}）"
 }

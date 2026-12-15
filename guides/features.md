@@ -236,6 +236,8 @@ Every board lists everyone ranked, ten to a page, with First, Previous, Next and
 
 Set `WEEKLY_RECAP_CHANNEL_ID` and, each time the dashboard closes a week of the Solaris, dungeon runs, PvP or playtime race (or the guild wars scoreboard), the bot posts that week's podium and prizes in the channel once, with the Translate button. It checks every 15 minutes and uses the channel's recent history as the record, so a restart never posts a week twice; a week without a winner isn't posted. `WEEKLY_RECAP_ROLE_ID` optionally pings a role with each post. It needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`, and only shard 0 posts.
 
+With dashboard 2.0.43 or later and its player bank switched on, the same channel also gets one **Weekly bank and bounties** post per week: how many deposits and withdrawals the bank had and about how many Solari they moved, the biggest single deposit and withdrawal, and how many bounties were claimed and paid. Amounts are rounded (such as 1.5M) and nobody is named. A week where nothing moved isn't posted, and nothing is posted while the bank is off.
+
 ### Live leaderboard posts
 
 Each board can have a post that the bot keeps up to date by editing it in place, in a channel of its own:

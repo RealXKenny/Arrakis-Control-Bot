@@ -484,6 +484,7 @@ describe("GET feeds", () => {
         rivalries: guildWars.week.rivalries,
         last: { weekId: guildWars.last.id, winners: guildWars.last.winners.map(({ place, ...winner }) => ({ rank: place, ...winner })) },
       },
+      economy: (({ id, ...rest }) => ({ weekId: id, ...rest }))((example.response.economy as { last: { id: string } & Record<string, unknown> }).last),
       fetchedAt: NOW,
     });
   });

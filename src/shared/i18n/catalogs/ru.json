@@ -1897,5 +1897,9 @@
   "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.": "Удалить заметку тогда, напр. 3d или 12-31 6pm (Eastern). never оставит её.",
   "Done. The supporter role is off and the bot won't give it to you again. Thank you for your support!": "Готово. Роль поддержавшего снята, и бот больше не выдаст её. Спасибо за поддержку!",
   "You don't have the supporter role, and the bot won't give it to you again.": "У тебя нет роли поддержавшего, и бот больше не выдаст её.",
-  "The supporter role can't be changed right now. Ask a staff member to take it off.": "Сейчас нельзя изменить роль поддержавшего. Попроси кого-нибудь из команды снять её."
+  "The supporter role can't be changed right now. Ask a staff member to take it off.": "Сейчас нельзя изменить роль поддержавшего. Попроси кого-нибудь из команды снять её.",
+  "## 💰 Weekly bank and bounties": "## 💰 Банк и награды за неделю",
+  "🏦 Bank: {0} deposits (about {1} Solari) and {2} withdrawals (about {3} Solari)": "🏦 Банк: вкладов — {0} (около {1} Solari), снятий — {2} (около {3} Solari)",
+  "Biggest moves: a {0} Solari deposit and a {1} Solari withdrawal": "Крупнейшие операции: вклад {0} Solari и снятие {1} Solari",
+  "🎯 Bounties: {0} claimed, about {1} Solari paid out (biggest {2})": "🎯 Награды: получено {0}, выплачено около {1} Solari (крупнейшая {2})"
 }

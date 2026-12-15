@@ -68,6 +68,13 @@ export interface GuildWarsBoard {
   last: { weekId: string; winners: GuildWarWinner[] } | null;
 }
 
+/** Last week's bank and bounty totals (dashboard 2.0.43, #154): exact Solari as decimal strings, no names. */
+export interface WeeklyEconomy {
+  weekId: string;
+  bank: { deposits: number; withdrawals: number; depositedSolari: string; withdrawnSolari: string; biggestDeposit: string; biggestWithdrawal: string };
+  bounties: { claimed: number; paidSolari: string; biggest: string };
+}
+
 export interface WeeklySnapshot {
   solaris: WeeklyBoard | null;
   dungeons: WeeklyBoard | null;
@@ -76,6 +83,8 @@ export interface WeeklySnapshot {
   playtime: WeeklyBoard | null;
   /** Absent before dashboard 2.0.36, and null when the server does not record PvP combat. */
   guildWars: GuildWarsBoard | null;
+  /** Absent before dashboard 2.0.43, and null while the dashboard's bank is switched off. */
+  economy: WeeklyEconomy | null;
   fetchedAt: number;
 }
 
@@ -166,6 +175,29 @@ export function parseGuildWars(value: unknown): GuildWarsBoard | null {
   return { weekId: value.week.id, endsAt: Number.isFinite(endsAt) ? endsAt : 0, standings, rivalries, last };
 }
 
+/** Last week's bank and bounty totals, validated; anything malformed drops the whole section (null). */
+export function parseWeeklyEconomy(value: unknown): WeeklyEconomy | null {
+  if (!record(value) || !record(value.last)) return null;
+  const last = value.last;
+  if (typeof last.id !== "string" || !WEEK_ID.test(last.id) || !record(last.bank) || !record(last.bounties)) return null;
+  const { bank, bounties } = last;
+  const amounts = [bank.depositedSolari, bank.withdrawnSolari, bank.biggestDeposit, bank.biggestWithdrawal, bounties.paidSolari, bounties.biggest];
+  if (!amounts.every((amount) => typeof amount === "string" && AMOUNT.test(amount))) return null;
+  if (!count(bank.deposits) || !count(bank.withdrawals) || !count(bounties.claimed)) return null;
+  return {
+    weekId: last.id,
+    bank: {
+      deposits: bank.deposits,
+      withdrawals: bank.withdrawals,
+      depositedSolari: bank.depositedSolari as string,
+      withdrawnSolari: bank.withdrawnSolari as string,
+      biggestDeposit: bank.biggestDeposit as string,
+      biggestWithdrawal: bank.biggestWithdrawal as string,
+    },
+    bounties: { claimed: bounties.claimed, paidSolari: bounties.paidSolari as string, biggest: bounties.biggest as string },
+  };
+}
+
 export function parseWeeklyFeed(value: unknown, now = Date.now()): WeeklySnapshot {
   if (!record(value) || value.ok !== true || value.apiVersion !== "1") throw new Error("Invalid dashboard weekly leaderboards response");
   return {
@@ -174,6 +206,7 @@ export function parseWeeklyFeed(value: unknown, now = Date.now()): WeeklySnapsho
     pvp: parseWeeklyBoard(value.pvp),
     playtime: parseWeeklyBoard(value.playtime),
     guildWars: parseGuildWars(value.guildWars),
+    economy: parseWeeklyEconomy(value.economy),
     fetchedAt: now,
   };
 }
