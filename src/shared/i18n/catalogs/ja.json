@@ -1901,5 +1901,7 @@
   "## 💰 Weekly bank and bounties": "## 💰 今週の銀行と賞金首",
   "🏦 Bank: {0} deposits (about {1} Solari) and {2} withdrawals (about {3} Solari)": "🏦 銀行：預け入れ{0}件（約{1}ソラリ）、引き出し{2}件（約{3}ソラリ）",
   "Biggest moves: a {0} Solari deposit and a {1} Solari withdrawal": "最大の取引：{0}ソラリの預け入れと{1}ソラリの引き出し",
-  "🎯 Bounties: {0} claimed, about {1} Solari paid out (biggest {2})": "🎯 賞金首：{0}件達成、約{1}ソラリ支払い（最高{2}）"
+  "🎯 Bounties: {0} claimed, about {1} Solari paid out (biggest {2})": "🎯 賞金首：{0}件達成、約{1}ソラリ支払い（最高{2}）",
+  "{0} went offline <t:{1}:R>.": "{0} が <t:{1}:R> にオフラインになりました。",
+  "Offline alert: you get one message each time this account stays offline for {0} minutes or more.": "オフライン通知: このアカウントが {0} 分以上オフラインになるたびに、メッセージが1件届きます。"
 }

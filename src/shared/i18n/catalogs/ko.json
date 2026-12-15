@@ -1901,5 +1901,7 @@
   "## 💰 Weekly bank and bounties": "## 💰 주간 은행 및 현상금",
   "🏦 Bank: {0} deposits (about {1} Solari) and {2} withdrawals (about {3} Solari)": "🏦 은행: 입금 {0}건(약 {1} 솔라리), 출금 {2}건(약 {3} 솔라리)",
   "Biggest moves: a {0} Solari deposit and a {1} Solari withdrawal": "최대 거래: {0} 솔라리 입금, {1} 솔라리 출금",
-  "🎯 Bounties: {0} claimed, about {1} Solari paid out (biggest {2})": "🎯 현상금: {0}건 수령, 약 {1} 솔라리 지급(최대 {2})"
+  "🎯 Bounties: {0} claimed, about {1} Solari paid out (biggest {2})": "🎯 현상금: {0}건 수령, 약 {1} 솔라리 지급(최대 {2})",
+  "{0} went offline <t:{1}:R>.": "{0} 님이 <t:{1}:R> 오프라인이 되었습니다.",
+  "Offline alert: you get one message each time this account stays offline for {0} minutes or more.": "오프라인 알림: 이 계정이 {0}분 이상 오프라인 상태일 때마다 메시지를 한 번 받습니다."
 }

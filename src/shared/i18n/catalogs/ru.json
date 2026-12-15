@@ -1901,5 +1901,7 @@
   "## 💰 Weekly bank and bounties": "## 💰 Банк и награды за неделю",
   "🏦 Bank: {0} deposits (about {1} Solari) and {2} withdrawals (about {3} Solari)": "🏦 Банк: вкладов — {0} (около {1} Solari), снятий — {2} (около {3} Solari)",
   "Biggest moves: a {0} Solari deposit and a {1} Solari withdrawal": "Крупнейшие операции: вклад {0} Solari и снятие {1} Solari",
-  "🎯 Bounties: {0} claimed, about {1} Solari paid out (biggest {2})": "🎯 Награды: получено {0}, выплачено около {1} Solari (крупнейшая {2})"
+  "🎯 Bounties: {0} claimed, about {1} Solari paid out (biggest {2})": "🎯 Награды: получено {0}, выплачено около {1} Solari (крупнейшая {2})",
+  "{0} went offline <t:{1}:R>.": "{0} вышел из сети <t:{1}:R>.",
+  "Offline alert: you get one message each time this account stays offline for {0} minutes or more.": "Оповещение о выходе из сети: вы получаете одно сообщение каждый раз, когда этот аккаунт остаётся не в сети {0} мин или дольше."
 }

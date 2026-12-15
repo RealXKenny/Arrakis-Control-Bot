@@ -1901,5 +1901,7 @@
   "## 💰 Weekly bank and bounties": "## 💰 Haftalık banka ve ödüller",
   "🏦 Bank: {0} deposits (about {1} Solari) and {2} withdrawals (about {3} Solari)": "🏦 Banka: {0} yatırma (yaklaşık {1} Solari) ve {2} çekme (yaklaşık {3} Solari)",
   "Biggest moves: a {0} Solari deposit and a {1} Solari withdrawal": "En büyük hareketler: {0} Solari yatırma ve {1} Solari çekme",
-  "🎯 Bounties: {0} claimed, about {1} Solari paid out (biggest {2})": "🎯 Ödüller: {0} alındı, yaklaşık {1} Solari ödendi (en büyüğü {2})"
+  "🎯 Bounties: {0} claimed, about {1} Solari paid out (biggest {2})": "🎯 Ödüller: {0} alındı, yaklaşık {1} Solari ödendi (en büyüğü {2})",
+  "{0} went offline <t:{1}:R>.": "{0} <t:{1}:R> çevrimdışı oldu.",
+  "Offline alert: you get one message each time this account stays offline for {0} minutes or more.": "Çevrimdışı uyarısı: Bu hesap her {0} dakika veya daha uzun süre çevrimdışı kaldığında bir mesaj alırsın."
 }

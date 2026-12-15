@@ -168,8 +168,11 @@ compares them with the egg inside the installed (verified) release, with the rel
   Pterodactyl 2.0 apart by their answers, so nothing has to be configured for that. Either
   way the egg keeps its ID and every server keeps the values already set; new variables start at their defaults. Only
   an egg that is recognisably this bot's (same name or author) is ever changed: a server on another egg is left
-  alone with one log line. A failed admin sign-in (wrong password, reCAPTCHA, 2FA code) is logged and tried again
-  after 6 hours or with the next release, never in a loop. Without a way to write the egg the release egg is written to
+  alone with one log line. A failed admin sign-in is logged with its real cause and tried again after 6 hours or with
+  the next release, never in a loop: a wrong user or password, a refused 2FA code, a refused session (419), rate
+  limiting, or a server error of the panel itself (5xx), which says nothing about the password. When the sign-in page
+  shows reCAPTCHA is on, the updater stops before sending the password; Pterodactyl 1.x answers a sign-in without a
+  reCAPTCHA answer with a 500 rather than a refusal. Without a way to write the egg the release egg is written to
   `.arrakis/pterodactyl-egg.json` and the differences are named once per release, so you can import it by hand.
   `PTERODACTYL_EGG_SYNC=false` leaves the egg alone.
 - **Startup and image.** If the server's Docker image is not one the egg offers, or its startup command differs, they

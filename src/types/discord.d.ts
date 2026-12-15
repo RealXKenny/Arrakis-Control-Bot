@@ -19,6 +19,7 @@ import type { DashboardMarketHistoryClient } from "../infrastructure/http/dashbo
 import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger.js";
 import type { HoneypotService } from "../modules/moderation/honeypot/HoneypotService.js";
 import type { LinkPreviewService } from "../modules/community/link-previews/LinkPreviewService.js";
+import type { PresenceAlertService } from "../modules/administration/presence-alerts/PresenceAlertService.js";
 import type { BotThreadRecords } from "../infrastructure/database/threads/BotThreadRecordRepository.js";
 import type { DiscordAdapterClient } from "../infrastructure/http/discord-adapter/DiscordAdapterClient.js";
 import type { ConvoyClient } from "../infrastructure/http/convoy/ConvoyClient.js";
@@ -98,6 +99,8 @@ declare module "discord.js" {
     honeypot?: HoneypotService;
     /** Previews for links to this server's threads and messages (LINK_PREVIEW_THREADS, LINK_PREVIEW_MESSAGES). */
     linkPreviews?: LinkPreviewService;
+    /** DMs when a watched Discord account goes offline (PRESENCE_ALERT_USER_IDS). */
+    presenceAlerts?: PresenceAlertService;
     music?: MusicService;
     leveling?: LevelingService;
     staffApplications?: StaffApplicationService;

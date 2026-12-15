@@ -839,6 +839,36 @@
       "field_type": "text"
     },
     {
+      "name": "Presence Alert User Ids",
+      "description": "Optional offline alerts: the bot sends a DM when one of these Discord accounts goes offline (comma-separated user IDs; empty turns it off). Needs DISCORD_PRESENCE_INTENT=true. Going invisible counts as going offline.",
+      "env_variable": "PRESENCE_ALERT_USER_IDS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Presence Alert Dm User Ids",
+      "description": "Who gets the DM (comma-separated user IDs). Empty sends it to the watched account itself.",
+      "env_variable": "PRESENCE_ALERT_DM_USER_IDS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Presence Alert Offline Minutes",
+      "description": "Minutes an account must stay offline before the DM goes out, so short drops send nothing (0-60, default 2). One DM per offline period: the next one comes only after the account was back online.",
+      "env_variable": "PRESENCE_ALERT_OFFLINE_MINUTES",
+      "default_value": "2",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|integer|min:0|max:60",
+      "field_type": "text"
+    },
+    {
       "name": "Weekly Recap Channel ID",
       "description": "Optional channel where the bot posts each closed week's Solaris race and dungeon runs race winners once. Needs the dashboard. Empty turns it off.",
       "env_variable": "WEEKLY_RECAP_CHANNEL_ID",

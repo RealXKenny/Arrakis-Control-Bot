@@ -114,6 +114,9 @@ import { MIGRATIONS } from "../infrastructure/database/migrations/migrations.js"
 import type { HoneypotConfig } from "../infrastructure/config/honeypot.js";
 import type { LinkPreviewConfig } from "../infrastructure/config/linkPreviews.js";
 import { LinkPreviewService } from "../modules/community/link-previews/LinkPreviewService.js";
+import { PresenceAlertService } from "../modules/administration/presence-alerts/PresenceAlertService.js";
+import type { PresenceAlertConfig } from "../infrastructure/config/presenceAlerts.js";
+import { memberLanguage } from "../shared/discord/memberDm.js";
 import { BotThreadRecordRepository } from "../infrastructure/database/threads/BotThreadRecordRepository.js";
 import type { SuggestionConfig } from "../infrastructure/config/suggestions.js";
 import { SuggestionRepository } from "../infrastructure/database/suggestions/SuggestionRepository.js";
@@ -140,6 +143,8 @@ interface BotConfig {
   voicePanelPublic?: boolean;
   /** Request the privileged presence intent (stat counter status breakdown); off unless enabled. */
   presenceIntent?: boolean;
+  /** DMs when a watched Discord account goes offline; needs presenceIntent. */
+  presenceAlerts?: PresenceAlertConfig;
   chatBridge?: ChatBridgeConfig;
   levelingEnabled: boolean;
   levelRoles: Readonly<LevelRoleConfig>;
@@ -418,6 +423,7 @@ function createBotApplication(config: BotConfig) {
     }
     if (client.auditLogInterval) clearInterval(client.auditLogInterval);
     if (client.presenceInterval) clearInterval(client.presenceInterval);
+    client.presenceAlerts?.stop();
     if (client.versionAnnouncementInterval) clearInterval(client.versionAnnouncementInterval);
     if (client.stormAnnouncementInterval) clearInterval(client.stormAnnouncementInterval);
     if (client.leaderboardPanelInterval) clearInterval(client.leaderboardPanelInterval);
@@ -511,6 +517,26 @@ function createClient(logLevel?: string, presenceIntent = false): BotClient {
   });
 }
 
+/** Offline alerts need the presence intent: without it Discord sends no presence updates, so warn instead of waiting forever. */
+function createPresenceAlerts(client: BotClient, config: BotConfig): PresenceAlertService | undefined {
+  if (!config.presenceAlerts) return undefined;
+  const logger = createLogger("PRESENCE ALERTS", config.logLevel);
+  if (!config.presenceIntent) {
+    logger.warn("PRESENCE_ALERT_USER_IDS is set but DISCORD_PRESENCE_INTENT is off, so offline alerts are off.");
+    return undefined;
+  }
+  return new PresenceAlertService(config.presenceAlerts, {
+    guildId: config.allowedGuildIds?.[0] ?? null,
+    sendDm: async (recipientId, content) => {
+      const user = await client.users.fetch(recipientId);
+      await user.send({ content, allowedMentions: { parse: [] } });
+    },
+    languageFor: (recipientId) => memberLanguage(client, recipientId),
+    info: (message) => logger.info(message),
+    warn: (message, error) => logger.warn(message, error),
+  });
+}
+
 function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseConnectionError: DatabasePoolOptions["onConnectionError"]): void {
   client.allowedGuildIds = config.allowedGuildIds ?? [];
   client.duneApi = new DuneApi(config.duneConsoleUrl, config.duneConsoleApiKey, { timeoutMs: config.duneConsoleTimeoutMs });
@@ -590,6 +616,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.linkPreviews = config.linkPreviews && (config.linkPreviews.threads !== "off" || config.linkPreviews.messages !== "off")
     ? new LinkPreviewService(config.linkPreviews, { debug: (message) => linkPreviewLogger.debug(message), warn: (message) => linkPreviewLogger.warn(message) })
     : undefined;
+  client.presenceAlerts = createPresenceAlerts(client, config);
   client.honeypot = config.honeypot ? new HoneypotService(client, config.honeypot, client.tickets ? new HoneypotRepository(client.tickets.pool) : undefined) : undefined;
   client.voiceRooms = client.tickets ? new VoiceService(client, new VoiceRepository(client.tickets.pool), config.voicePanelPublic ?? true, config.voiceSetup) : undefined;
   const reminderLogger = createLogger("REMINDERS", config.logLevel);

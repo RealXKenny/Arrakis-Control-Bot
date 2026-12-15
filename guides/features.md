@@ -291,6 +291,14 @@ The command reads `GET /api/exchange/items` through the configured Dune Console 
 
 Run `/help` to open the public Arrakis Command Center. It catalogs all 89 grouped commands across 14 practical categories, shows Everyone, Staff, and Owner access badges, and provides category and page controls bound to the requesting member. The optional `category` argument opens a specific section immediately; interactive sessions expire after 15 minutes.
 
+## Offline alerts
+
+The bot can send a DM when a Discord account goes offline, for example so the server owner knows when their own account dropped. Set `PRESENCE_ALERT_USER_IDS` to the accounts to watch (comma-separated user IDs; right-click a member with Developer Mode on and pick **Copy User ID**). `PRESENCE_ALERT_DM_USER_IDS` lists who gets the DM; leave it empty to send it to the watched account itself.
+
+The account must stay offline for `PRESENCE_ALERT_OFFLINE_MINUTES` (default 2, 0 sends at once) before the DM goes out, so a quick reconnect sends nothing. There is one DM per offline period: the next one comes only after the account was online again. The DM is written in the recipient's language and never pings anyone.
+
+It needs Discord's presence intent: switch on **Presence Intent** in the Developer Portal, then set `DISCORD_PRESENCE_INTENT=true` (see [Stat counter channels](#stat-counter-channels)). Without it the bot logs a warning at startup and sends nothing. The watched account must be a member of the bot's server (`GUILD_ID`). Discord reports invisible members as offline, so switching to invisible also sends the DM. The timer lives in memory: if the bot restarts while an account is offline, no DM is sent for that offline period.
+
 ## Link previews
 
 When a member posts a link to a thread in this server, the bot replies with a card describing it: the thread's name, channel, who started it, its tags, its opening post (a forum post's own text, or the message the thread was started from) with its first picture, message and member counts, and an **Open thread** button. When staff post a link to a message in this server, the bot reposts that message as a panel: author, channel, time, text (or a bot panel's text), up to four pictures, file names and a **Jump to message** button.
