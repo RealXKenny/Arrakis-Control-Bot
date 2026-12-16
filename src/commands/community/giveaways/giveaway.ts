@@ -22,15 +22,19 @@ const data = new SlashCommandBuilder()
     .addStringOption((option) => option.setName("duration").setDescription("How long it runs, such as 30m, 2h, 1d or 1 week (up to 60 days).").setRequired(true).setMaxLength(40))
     .addIntegerOption((option) => option.setName("winners").setDescription("How many winners to draw (1 to 20).").setMinValue(1).setMaxValue(20))
     .addChannelOption((option) => option.setName("channel").setDescription("Where to post it; this channel when left out.").addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement))
-    .addStringOption((option) => option.setName("starts").setDescription("Post it later: 2d, or a date such as 12-18 6pm (Eastern time). Now when left out.").setMaxLength(40)))
+    .addStringOption((option) => option.setName("starts").setDescription("Post it later: 2d, or a date such as 12-18 6pm (Eastern time). Now when left out.").setMaxLength(40))
+    .addBooleanOption((option) => option.setName("require_linked").setDescription("Only members who linked their game character can enter."))
+    .addIntegerOption((option) => option.setName("min_level").setDescription("Lowest server level (from chatting and voice) that can enter.").setMinValue(1).setMaxValue(500))
+    .addRoleOption((option) => option.setName("required_role").setDescription("Only members with this role can enter.")))
   .addSubcommand((command) => command
     .setName("end")
     .setDescription("End a giveaway now and draw its winners, or cancel one that hasn't been posted yet.")
     .addIntegerOption((option) => option.setName("id").setDescription("The giveaway; start typing to pick one.").setRequired(true).setMinValue(1).setAutocomplete(true)))
   .addSubcommand((command) => command
     .setName("reroll")
-    .setDescription("Draw one more winner for a giveaway that has ended.")
-    .addIntegerOption((option) => option.setName("id").setDescription("The giveaway number shown under its post.").setRequired(true).setMinValue(1)))
+    .setDescription("Replace one winner of an ended giveaway, or draw one more winner.")
+    .addIntegerOption((option) => option.setName("id").setDescription("The giveaway number shown under its post.").setRequired(true).setMinValue(1))
+    .addUserOption((option) => option.setName("winner").setDescription("The winner to replace; the other winners keep their win. Leave out to add one more winner.")))
   .addSubcommand((command) => command.setName("list").setDescription("See the giveaways that are running."));
 
 async function execute(interaction: ChatInputCommandInteraction): Promise<void> {
@@ -68,8 +72,17 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
 
   if (subcommand === "reroll") {
     const id = interaction.options.getInteger("id", true);
-    const result = await service.reroll(guildId, id);
-    const content = !result ? `Giveaway #${id} hasn't ended, or doesn't exist.` : result.winner ? `Drew a new winner for giveaway #${id}: <@${result.winner}>.` : `Everyone who entered giveaway #${id} has already won.`;
+    const replace = interaction.options.getUser("winner")?.id;
+    const result = await service.reroll(guildId, id, interaction.user.id, replace);
+    const content = !result
+      ? `Giveaway #${id} hasn't ended, or doesn't exist.`
+      : result === "notWinner"
+        ? `<@${replace}> didn't win giveaway #${id}. Pick one of its winners, or leave \`winner\` out to draw one more.`
+        : result.winner
+          ? result.replaced
+            ? `Replaced <@${result.replaced}> with <@${result.winner}> as a winner of giveaway #${id}. The other winners keep their win. This reroll is logged.`
+            : `Drew a new winner for giveaway #${id}: <@${result.winner}>. This reroll is logged.`
+          : `Everyone who entered giveaway #${id} has already won, so there is no one left to draw. This reroll is logged.`;
     await interaction.editReply({ content, allowedMentions: { parse: [] } });
     return;
   }
@@ -93,7 +106,14 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
   const channelId = interaction.options.getChannel("channel")?.id ?? interaction.channelId;
   try {
     const start = startsAt ?? Date.now();
-    const giveaway = await service.create({ guildId, channelId, hostId: interaction.user.id, prize, winnerCount: interaction.options.getInteger("winners") ?? 1, endsAt: new Date(start + duration), startsAt: startsAt === null ? null : new Date(startsAt) });
+    const requiredRole = interaction.options.getRole("required_role");
+    // @everyone would be no rule at all; refuse it rather than store a rule that changes nothing.
+    if (requiredRole && requiredRole.id === guildId) {
+      await interaction.editReply({ content: "Pick a role other than @everyone, or leave `required_role` out.", allowedMentions: { parse: [] } });
+      return;
+    }
+    const rules = { requireLinked: interaction.options.getBoolean("require_linked") ?? false, minLevel: interaction.options.getInteger("min_level"), roleId: requiredRole?.id ?? null };
+    const giveaway = await service.create({ guildId, channelId, hostId: interaction.user.id, prize, winnerCount: interaction.options.getInteger("winners") ?? 1, endsAt: new Date(start + duration), startsAt: startsAt === null ? null : new Date(startsAt), rules });
     const ends = `<t:${Math.floor(giveaway.endsAt.getTime() / 1000)}:f>`;
     const content = giveaway.posted
       ? `🎉 Giveaway **#${giveaway.id}** is live in <#${channelId}> and ends <t:${Math.floor(giveaway.endsAt.getTime() / 1000)}:R>.`

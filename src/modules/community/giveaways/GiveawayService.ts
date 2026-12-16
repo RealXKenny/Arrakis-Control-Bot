@@ -4,6 +4,7 @@ import { ButtonBuilder, ButtonStyle, ContainerBuilder, MessageFlags, SeparatorSp
 import type { Giveaway, GiveawayStorage, NewGiveaway } from "../../../infrastructure/database/giveaways/GiveawayRepository.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 import { withTranslateButton } from "../../../shared/discord/translateButton.js";
+import { describeRules, entryRefusal, type EntrantFacts } from "./giveawayRules.js";
 
 const POLL_INTERVAL_MS = 30_000;
 const CLAIM_BATCH = 10;
@@ -36,6 +37,7 @@ function buildGiveawayMessage(giveaway: Giveaway, entries: number): MessageCreat
       `**Winners:** ${ended ? (giveaway.winnerIds.length ? mentions(giveaway.winnerIds) : "No one entered, so there is no winner.") : giveaway.winnerCount}`,
       `**Hosted by** <@${giveaway.hostId}>`,
       `**Entries:** ${entries.toLocaleString("en-US")}`,
+      ...(describeRules(giveaway.rules) ? [`**Who can enter:** ${describeRules(giveaway.rules)}`] : []),
     ].join("\n")))
     .addActionRowComponents((row) => row.setComponents(
       new ButtonBuilder().setCustomId(`${ENTER_PREFIX}${giveaway.id}`).setLabel(ended ? "Giveaway ended" : "Enter").setEmoji("🎉").setStyle(ended ? ButtonStyle.Secondary : ButtonStyle.Primary).setDisabled(ended),
@@ -104,10 +106,18 @@ class GiveawayService {
     return this.storage.listActive(guildId, MAX_ACTIVE_PER_GUILD);
   }
 
-  /** Enter, or leave when already entered. Null when the giveaway is over or unknown. */
-  public async toggle(guildId: string, id: number, userId: string): Promise<boolean | null> {
+  /**
+   * Enter, or leave when already entered. Null when the giveaway is over or unknown. Joining a giveaway with entry rules
+   * (#89) first asks `facts` about the member and answers `{ refused }` with the reason when they do not qualify; leaving
+   * never checks the rules, and `facts` is only called when there are rules to check.
+   */
+  public async toggle(guildId: string, id: number, userId: string, facts?: () => Promise<EntrantFacts>): Promise<boolean | { refused: string } | null> {
     const giveaway = await this.storage.get(guildId, id);
     if (!giveaway || giveaway.ended) return null;
+    if (describeRules(giveaway.rules) && !(await this.storage.hasEntry(id, userId))) {
+      const refusal = facts ? entryRefusal(giveaway.rules, await facts()) : "I can't check this giveaway's entry rules right now. Try again in a minute.";
+      if (refusal) return { refused: refusal };
+    }
     const entered = await this.storage.toggleEntry(id, userId);
     if (entered !== null) this.dirty.set(id, guildId);
     return entered;
@@ -121,17 +131,26 @@ class GiveawayService {
     return this.finish(giveaway);
   }
 
-  /** Draws one more winner for an ended giveaway, leaving out everyone who already won it. */
-  public async reroll(guildId: string, id: number): Promise<{ giveaway: Giveaway; winner: string | null } | null> {
+  /**
+   * Rerolls an ended giveaway. With `replace` (#89) only that winner is swapped for a new one and every other winner
+   * stays; without it one more winner is added, as before. The new winner is never someone who already won it, nor anyone
+   * a reroll replaced. Every reroll, including one that found nobody left to draw, is logged with the staff member who
+   * asked for it. Answers `notWinner` when `replace` did not win this giveaway, and null when it has not ended.
+   */
+  public async reroll(guildId: string, id: number, staffId: string, replace?: string): Promise<{ giveaway: Giveaway; winner: string | null; replaced: string | null } | "notWinner" | null> {
     const giveaway = await this.storage.get(guildId, id);
     if (!giveaway?.ended) return null;
-    const [winner] = drawWinners(await this.storage.entrants(id, MAX_ENTRANTS), 1, giveaway.winnerIds);
-    if (!winner) return { giveaway, winner: null };
-    const updated = { ...giveaway, winnerIds: [...giveaway.winnerIds, winner] };
+    if (replace && !giveaway.winnerIds.includes(replace)) return "notWinner";
+    const excluded = [...giveaway.winnerIds, ...(await this.storage.replacedWinners(id))];
+    const [winner] = drawWinners(await this.storage.entrants(id, MAX_ENTRANTS), 1, excluded);
+    await this.storage.logReroll({ giveawayId: id, guildId, staffId, replacedId: replace ?? null, winnerId: winner ?? null });
+    if (!winner) return { giveaway, winner: null, replaced: replace ?? null };
+    const winnerIds = replace ? giveaway.winnerIds.map((existing) => (existing === replace ? winner : existing)) : [...giveaway.winnerIds, winner];
+    const updated = { ...giveaway, winnerIds };
     await this.storage.setWinners(id, updated.winnerIds);
     await this.refresh(updated);
     await this.announce(updated, [winner], true);
-    return { giveaway: updated, winner };
+    return { giveaway: updated, winner, replaced: replace ?? null };
   }
 
   public async tick(): Promise<void> {
