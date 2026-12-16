@@ -56,7 +56,7 @@ export class VoiceButton extends RateLimitedInteractionHandler<ButtonInteraction
         if (action === "delete" || action === "reset") {
           const reset = action === "reset";
           await interaction.editReply({
-            content: reset ? "Reset your room's name, remove its user limit, and restore its original role access and visibility? Individually permitted or rejected members keep their settings." : "Close your voice room? This deletes the channel and disconnects everyone in it.",
+            content: reset ? "Reset your room's name and user limit to how it was created, and restore its original role access and visibility? Individually permitted or rejected members keep their settings." : "Close your voice room? This deletes the channel and disconnects everyone in it.",
             components: [new ActionRowBuilder<ButtonBuilder>().addComponents(
               new ButtonBuilder().setCustomId(`voice-${reset ? "reset" : "close"}:${suffix}`).setLabel(reset ? "Reset My Room" : "Close My Room").setStyle(reset ? ButtonStyle.Primary : ButtonStyle.Danger),
               new ButtonBuilder().setCustomId(`voice-cancel:${suffix}`).setLabel("Cancel").setStyle(ButtonStyle.Secondary),

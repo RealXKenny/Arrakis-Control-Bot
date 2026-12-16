@@ -88,7 +88,7 @@ See the [complete RabbitMQ ↔ Discord setup guide](rabbitmq-discord.md) for rem
 
 ## Join-to-create voice rooms
 
-Configure `DATABASE_URL`, restart the bot, then run `/voice setup join:<voice channel> category:<category> panel:<text channel>` with **Manage Server** permission. Members joining the trigger receive a personal voice room; controls work only for the creator while inside their own room. Ownership and setup survive restarts, and empty rooms are automatically removed.
+Configure `DATABASE_URL`, restart the bot, then run `/voice setup join:<voice channel> category:<category> panel:<text channel>` with **Manage Server** permission. Members joining the trigger receive a personal voice room; controls work only for the creator while inside their own room. Ownership and setup survive restarts, and empty rooms are automatically removed. Staff can add squad templates with `/voice templates` (such as Duo, Squad of 4 or Raid of 10): joining a template's channel makes a room named after it with the player limit already set.
 
 See the [voice-room setup and control guide](voice-rooms.md) for permissions, commands, panel controls, and recovery behavior.
 

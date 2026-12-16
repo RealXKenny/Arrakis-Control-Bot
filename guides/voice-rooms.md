@@ -36,7 +36,7 @@ Set `VOICE_PANEL_PUBLIC=false` to leave channel permissions under manual adminis
 
 ## Owner controls
 
-The shared panel provides **Rename**, **Limit**, **Lock**, **Unlock**, **Hide**, **Show**, **Permit Member**, **Reject Member**, **Disconnect Member**, and **Close Room**, **Room Info**, and **Reset Settings** buttons. New rooms are named `🔊・Name's Room`. Room Info shows the current name, member count, user limit, and default access/visibility. Reset Settings asks for confirmation and restores the default name, unlimited capacity, and original role access/visibility while preserving individual member permissions. Member actions open a private member selector; closing a room asks for confirmation. The final selection or confirmation rechecks ownership, current room membership, and the original panel. Ownership is checked on every interaction, including when a modal is submitted. You must be connected to the room you created and own. Being in somebody else's room, owning a room while disconnected, or having the Discord Owner role does not grant access to another member's controls.
+The shared panel provides **Rename**, **Limit**, **Lock**, **Unlock**, **Hide**, **Show**, **Permit Member**, **Reject Member**, **Disconnect Member**, and **Close Room**, **Room Info**, and **Reset Settings** buttons. New rooms are named `🔊・Name's Room`. Room Info shows the current name, member count, user limit, and default access/visibility. Reset Settings asks for confirmation and restores the name and user limit the room was created with (the default name and unlimited capacity, or a squad template's name and player limit), and the original role access/visibility, while preserving individual member permissions. Member actions open a private member selector; closing a room asks for confirmation. The final selection or confirmation rechecks ownership, current room membership, and the original panel. Ownership is checked on every interaction, including when a modal is submitted. You must be connected to the room you created and own. Being in somebody else's room, owning a room while disconnected, or having the Discord Owner role does not grant access to another member's controls.
 
 | Command | Effect |
 | --- | --- |
@@ -58,6 +58,20 @@ Owners receive no additional server roles or general channel-management permissi
 - `/voice setup`: configure or replace the guild's join/category/panel selection and publish a fresh panel. Requires **Manage Server**. Older panels stop working.
 - `/voice panel`: update the saved panel or replace it if deleted. Requires **Manage Server**.
 - `/voice disable`: prevent new rooms while preserving existing owners, controls, and automatic cleanup. Run setup again to re-enable.
+- `/voice templates`: manage squad room templates (see below). Requires **Manage Server**.
+
+## Squad room templates
+
+Templates give members rooms of a set size, such as **Duo** (2), **Squad** (4) or **Raid** (10). Each template is an existing voice channel you pick: joining it works like Join to Create, but the new room is named `🔊・Squad · Name` and already has the template's player limit. Rooms from templates are normal temporary rooms: the owner controls them from the same panel and commands, they close when empty, and Reset Settings returns them to the template's name and limit.
+
+1. Run `/voice setup` first. Template rooms are created in the same category.
+2. Create one voice channel per size (for example **➕ Duo**, **➕ Squad**, **➕ Raid**) wherever you want them. Give the bot **View Channel**, **Connect** and **Move Members** in each, and let members view and connect.
+3. With **Manage Server**, run `/voice templates action:Add or change channel:<➕ Squad> name:Squad players:4` for each one. Running it again on the same channel changes the name or limit.
+4. `/voice templates action:List` shows them and `/voice templates action:Remove channel:<…>` removes one. Rooms already made from a removed template stay until they're empty.
+
+The control panel lists every template under **Or pick a squad size** and updates when templates change. A server can have up to 10 templates, each 1 to 40 characters with a player limit from 1 to 99. The main join channel, a temporary room or the music lounge can't be a template. A member still owns one room at a time: joining any join channel while owning a room moves them back to it. `/voice disable` stops template rooms too.
+
+Templates are stored in `bot_voice_templates`, and `bot_voice_rooms` gains `template_name` and `user_limit`; all are added at startup. An older release ignores them. To remove them after a permanent rollback: `DROP TABLE bot_voice_templates; ALTER TABLE bot_voice_rooms DROP COLUMN template_name, DROP COLUMN user_limit;`.
 
 Each guild has one configured trigger and one control panel. A member can own at most one room per guild. Returning to the trigger while a saved room still exists moves the member back into it. Ownership is not transferred when the creator leaves; remaining members can keep talking until the room becomes empty.
 
