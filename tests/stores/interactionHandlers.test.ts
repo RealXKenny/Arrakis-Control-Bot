@@ -151,6 +151,6 @@ describe("Sapphire interaction-handler store", () => {
         "supporter-role-remove-button",
       ]),
     );
-    expect(handlers).toHaveLength(61);
+    expect(handlers).toHaveLength(63);
   });
 });

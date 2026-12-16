@@ -1,0 +1,47 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/dm-settings",
+  "examples": {
+    "status": {
+      "request": {
+        "userId": "100000000000000001",
+        "action": "status"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "kinds": ["upkeep", "market", "reminders", "storm", "events", "friends", "weekly"],
+        "off": ["weekly"]
+      }
+    },
+    "set": {
+      "request": {
+        "userId": "100000000000000001",
+        "action": "set",
+        "off": ["market", "weekly"]
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "kinds": ["upkeep", "market", "reminders", "storm", "events", "friends", "weekly"],
+        "off": ["market", "weekly"]
+      }
+    },
+    "unavailable": {
+      "request": {
+        "userId": "100000000000000001",
+        "action": "status"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "unavailable"
+      }
+    }
+  }
+}

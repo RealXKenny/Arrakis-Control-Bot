@@ -1,6 +1,7 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, type Client } from "discord.js";
 import { rsvpButtonId } from "../events/eventRsvp.js";
 import { upkeepAlertComponents } from "../../players/bases/upkeepAlerts.js";
+import { notifySettingsComponents } from "../notify/notifyPanel.js";
 import type { DashboardReminder } from "../../../infrastructure/http/dashboard/DashboardReminderClient.js";
 import { translate } from "../../../shared/i18n/botPhrases.js";
 import type { BotLanguage } from "../../../shared/i18n/languages.js";
@@ -232,7 +233,7 @@ class DashboardReminderService {
                 : item.kind === "advent-last-door"
                   ? formatAdventReminder(item, language)
                   : formatDashboardReminder(item);
-        await user.send(localizeMessagePayload(language, { content, components: [...eventReminderComponents(item), ...upkeepAlertComponents(item)], allowedMentions: { parse: [] } }));
+        await user.send(localizeMessagePayload(language, { content, components: [...eventReminderComponents(item), ...upkeepAlertComponents(item), ...(this.client.dashboardDmSettings ? notifySettingsComponents() : [])], allowedMentions: { parse: [] } }));
         delivered += 1;
       } catch {
         // Closed DMs are normal; the member can still check the dashboard.

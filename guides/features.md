@@ -482,6 +482,14 @@ The bot reads the dashboard's `GET /api/v1/bot/reminders` feed once a minute fro
 
 On December 24, from noon Eastern until the last door opens at midnight, the feed also carries one `advent-last-door` DM for each member who opened at least one advent door that year (dashboard 2.0.43). The bot writes it in the member's language with the opening time in their own clock and a link to the calendar; members turn it off under the calendar on the dashboard.
 
+## Choose your DMs (/notify)
+
+`/notify` shows a member a private panel with one switch per kind of bot DM: **Base upkeep**, **Market and bounties**, **Reminders**, **Storms**, **Events and guild operations**, **Friends** and **Weekly summaries**. A green switch means that kind is on; pressing it turns it off, and the panel is redrawn from what the dashboard saved. **Open on the dashboard** links to the same switches in the dashboard's notification settings (**Inbox → Discord DMs**), so the setting is shared: a change in either place shows in the other. Every DM from the dashboard reminders feed carries a **Notification settings** button that opens the panel, in DMs too.
+
+The dashboard owns the setting (`POST /api/v1/bot/dm-settings`, dashboard 2.1.1). It leaves members who turned a kind off out of the reminders feed, so every bot version respects the switches, and it holds optional DMs back rather than sending them while it cannot read the settings. The switches only mute: turning a kind on never starts alerts a member has not set up (upkeep DMs still need `/base alerts on`, market DMs a price alert on the watchlist). Storms, friends and weekly summaries are kept for DMs that are not sent by the feed yet. Staff messages such as moderation notices, ticket updates and personal `/remind` reminders are not covered.
+
+Each press reads the current settings first and sends the whole new list, so a change made on the dashboard in the meantime is kept and pressing the same switch twice ends in the same state. When the dashboard cannot be reached, the panel shows the reason and no switches. Needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`; an older dashboard without the route answers as unavailable.
+
 ## Community event attendance
 
 Community events on the dashboard (2.0.36 or later) can pay each attendee a Solaris reward into their player bank. Staff confirm who attended; signing up alone is never paid.

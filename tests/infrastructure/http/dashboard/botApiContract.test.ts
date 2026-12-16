@@ -7,6 +7,7 @@ import { answering, BOT_API_FIXTURES, omit, botApiContract, botApiContractFiles,
 import { BankRefusedError, BankUnavailableError, DashboardBankClient } from "../../../../src/infrastructure/http/dashboard/DashboardBankClient.js";
 import { AchievementRewardsRefusedError, DashboardAchievementsClient } from "../../../../src/infrastructure/http/dashboard/DashboardAchievementsClient.js";
 import { DashboardBasesClient } from "../../../../src/infrastructure/http/dashboard/DashboardBasesClient.js";
+import { DashboardDmSettingsClient, type DmKind } from "../../../../src/infrastructure/http/dashboard/DashboardDmSettingsClient.js";
 import { BaseImportRefusedError, BaseImportUnavailableError, DashboardBaseBackupsClient } from "../../../../src/infrastructure/http/dashboard/DashboardBaseBackupsClient.js";
 import { BountyRefusedError, BountyUnavailableError, DashboardBountyClient } from "../../../../src/infrastructure/http/dashboard/DashboardBountyClient.js";
 import { DashboardMarketHistoryClient } from "../../../../src/infrastructure/http/dashboard/DashboardMarketHistoryClient.js";
@@ -130,6 +131,33 @@ describe("POST /api/v1/bot/upkeep-alerts", () => {
     expect(await new DashboardBasesClient(ORIGIN, "token", fetcher).upkeepAlerts(member(sent), sent.action)).toEqual({ status: "unlinked" });
     const older = (() => Promise.resolve(new Response("<html>Not found</html>", { status: 404 }))) as typeof fetch;
     expect(await new DashboardBasesClient(ORIGIN, "token", older).upkeepAlerts(member(sent), "on")).toEqual({ status: "unavailable" });
+  });
+});
+
+describe("POST /api/v1/bot/dm-settings", () => {
+  type Sent = { userId: string; action: "status" | "set"; off?: DmKind[] };
+  const call = (client: DashboardDmSettingsClient, sent: Sent) => (sent.action === "set" ? client.set(sent.userId, sent.off ?? []) : client.status(sent.userId));
+
+  it("sends the example requests and reads every kind and the muted ones", async () => {
+    for (const name of ["status", "set"]) {
+      const example = botApiExample("dm-settings.json", name);
+      const sent = example.request as Sent;
+      const { fetcher, calls } = answering(example);
+      const result = await call(new DashboardDmSettingsClient(ORIGIN, "token", fetcher), sent);
+      expect(calls[0]!.init.method).toBe("POST");
+      expect(calls[0]!.url.pathname).toBe(botApiContract("dm-settings.json").path);
+      expect(sentBody(calls[0]!.init)).toEqual(example.request);
+      expect(result).toEqual({ status: "ok", kinds: example.response.kinds, off: example.response.off });
+    }
+  });
+
+  it("reads a dashboard without the settings store, and an older dashboard, as unavailable", async () => {
+    const example = botApiExample("dm-settings.json", "unavailable");
+    const sent = example.request as Sent;
+    const { fetcher } = answering(example);
+    expect(await call(new DashboardDmSettingsClient(ORIGIN, "token", fetcher), sent)).toEqual({ status: "unavailable" });
+    const older = (() => Promise.resolve(new Response("<html>Not found</html>", { status: 404 }))) as typeof fetch;
+    expect(await new DashboardDmSettingsClient(ORIGIN, "token", older).status(sent.userId)).toEqual({ status: "unavailable" });
   });
 });
 

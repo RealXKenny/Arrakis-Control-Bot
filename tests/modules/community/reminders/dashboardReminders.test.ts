@@ -96,6 +96,18 @@ describe("low-upkeep DMs", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0].components[0]).toMatchObject({ custom_id: "upkeep-alerts:off", label: "Unterhalts-DMs ausschalten" });
   });
+
+  it("adds a Notification settings button to every DM when /notify can reach the dashboard (#85)", async () => {
+    const [alert] = parseReminderFeed({ ok: true, apiVersion: "1", items: [upkeepItem({})] }, origin);
+    const { client, dm } = fakeClient();
+    (client as unknown as { memberLanguages: unknown }).memberLanguages = new MemberLanguages(null);
+    (client as unknown as { memberLanguages: MemberLanguages }).memberLanguages.remember(member, "de");
+    (client as unknown as { dashboardDmSettings: unknown }).dashboardDmSettings = {};
+    await new DashboardReminderService(client, { fetchDue: () => Promise.resolve([alert]) }, storage(), { warn: vi.fn(), error: vi.fn() }).run();
+    const rows = dm.mock.calls[0][0].components.map((row: { toJSON?: () => unknown }) => (row.toJSON ? row.toJSON() : row));
+    expect(rows).toHaveLength(2);
+    expect(rows[1].components[0]).toMatchObject({ custom_id: "notify:open", label: "Benachrichtigungseinstellungen" });
+  });
 });
 
 const marketItem = (market: Record<string, unknown>, overrides: Record<string, unknown> = {}) => ({
