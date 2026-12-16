@@ -72,7 +72,7 @@ Use [create-chat-persona.sql](sql/create-chat-persona.sql) as an editable templa
 
 Run the whole transaction together. The template aborts on an existing persona, occupied actor IDs or missing server/partition. It supplies synthetic platform metadata and keeps the persona `Offline` with an `Active` character. SQL-only creation is specific to this schema and must be checked against future releases. The template was derived from the inspected schema and existing persona repair; it has not been executed against a fresh live game database.
 
-If the persona already exists, skip creation. Inspect its lookup and fix only missing fields. [repair-arrakis-control-persona.sql](sql/repair-arrakis-control-persona.sql) preserves the earlier repair for account 57/state row 17 and its specific server ID. It is a deployment-specific reference, not an install script or something to rerun after a successful setup. It intentionally aborts if actor links already exist.
+If the persona already exists, skip creation. Inspect its lookup and fix only missing fields. [repair-arrakis-control-persona.sql](sql/repair-arrakis-control-persona.sql) preserves the earlier repair for account 57/state row 17 and its specific server ID. It is a deployment-specific reference, not an install script or something to rerun after a successful setup. It intentionally aborts if actor links already exist, and its server ID no longer exists on this deployment. To bring a persona back after a wipe, use [restore-chat-persona.sql](sql/restore-chat-persona.sql) instead (see [Persona missing after a server wipe](#persona-missing-after-a-server-wipe)).
 
 ### Verify the actual game lookup
 
@@ -101,6 +101,22 @@ COMMIT;
 ```
 
 Use the game's configured encryption functions/session; do not write plaintext into encrypted columns or change encryption setup. Fully exit Dune to the desktop and reopen it after repairing the persona. Do not copy another player's actors or Steam ID, and do not invoke a character-deletion notification to try to refresh chat.
+
+### Persona missing after a server wipe
+
+A wipe or reinstall of the game server can remove the persona from the game database and give the server a new server ID. Game → Discord keeps working (it never needs the persona), but Discord and dashboard messages stop appearing in game. RabbitMQ still confirms every publish, because the bridges' own queues are bound to the same map key, so the bot reports no failure and the dashboard shows **Sent**. The dashboard's Chat Bridge log then counts those sends as echoes, which only means the broker routed them.
+
+Confirm it with the lookup above: no row, or a row missing `player_id` or the platform fields, is this case. Then find the live server ID; the one with the most characters and the latest activity is the one players use now:
+
+```sql
+SELECT server_id, count(*) AS characters, max(last_avatar_activity) AS last_activity
+FROM dune.encrypted_player_state
+WHERE server_id IS NOT NULL
+GROUP BY server_id
+ORDER BY last_activity DESC NULLS LAST;
+```
+
+Set that ID as `target_server` in [restore-chat-persona.sql](sql/restore-chat-persona.sql) and run the whole file. It keeps the persona's hex ID and Funcom ID, so the RabbitMQ user, its password and the bot and dashboard settings stay unchanged. It reuses whatever still matches exactly, recreates only the missing account, actors and player state, never deletes anything, and rolls everything back if a check fails or if `dune.get_players_info` does not return the expected persona at the end. Fully restart the game client afterwards and test all three directions. It restored this deployment's persona on 2026-12-15, when the server ID had changed from `vyM5wfCoT9aWcsCIJNnnQg`.
 
 ## RabbitMQ user and authentication backend
 
@@ -352,7 +368,7 @@ This replaces the user's permissions and also covers proximity chat. Guild chat 
 | Password rejected / denied by HTTP service | Raw password, URL escaping, effective cache/HTTP/internal backend order. |
 | Access refused while binding/publishing | Vhost and configure/write/read permissions for `chat.map` and `amq.gen-*`. |
 | Discord messages never reach publish | Correct channel/guild IDs, Message Content Intent and bot permissions; only new human text is relayed. |
-| Game → Discord works, reverse fails | Inspect the game log for sender lookup errors; verify the persona via `get_players_info` and restart the game after repair. |
+| Game → Discord works, reverse fails | Inspect the game log for sender lookup errors; verify the persona via `get_players_info` and restart the game after repair. After a server wipe, see [Persona missing after a server wipe](#persona-missing-after-a-server-wipe). |
 | Broker confirms but no player sees text | Confirm live player bindings and client logs; broker confirms do not acknowledge display. |
 | Only one map fails | Verify that exact case-sensitive map key against bindings while a player is there. |
 | Duplicate messages | Stop duplicate bot deployments; check whether multiple separate channels intentionally share the map. |
