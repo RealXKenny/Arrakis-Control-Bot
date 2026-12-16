@@ -7,6 +7,7 @@ import { createMemberBanner } from "../../shared/discord/imageFactory.js";
 import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
 import { grantVerifiedRole, readVerifiedRoleId } from "../../modules/community/verification/autoVerify.js";
 import { scopedLogger } from "../../client/logger.js";
+import { discordRaidGuild, discordRaidMember } from "../../modules/moderation/raid/RaidModeService.js";
 
 class GuildMemberAdd extends Listener<typeof Events.GuildMemberAdd> {
   public constructor(context: Listener.LoaderContext) {
@@ -15,7 +16,16 @@ class GuildMemberAdd extends Listener<typeof Events.GuildMemberAdd> {
 
   public override async run(member: GuildMember): Promise<void> {
     const verifiedRoleId = readVerifiedRoleId();
-    if (verifiedRoleId) {
+    // During raid mode (#79) new members are held for review instead of verified. Holding never blocks the welcome
+    // post or the audit line below, so staff still see every join.
+    const raidMode = this.container.client.raidMode;
+    const held = raidMode?.status(member.guild.id)
+      ? await raidMode.holdJoin(discordRaidGuild(member.guild), discordRaidMember(member), verifiedRoleId).catch((error: unknown) => {
+        scopedLogger(this.container.logger, "MODERATION").warn(`Raid mode couldn't hold ${member.id}.`, error);
+        return false;
+      })
+      : false;
+    if (verifiedRoleId && !held) {
       // Members still on Discord's rules screen get the role from the member update listener once they accept.
       const logger = scopedLogger(this.container.logger, "COMMUNITY");
       await grantVerifiedRole(member, verifiedRoleId, { info: (message) => logger.info(message), warn: (message, error) => logger.warn(message, error) });

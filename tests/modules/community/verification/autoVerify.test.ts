@@ -52,6 +52,15 @@ describe("automatic verification", () => {
     expect(log.warn).toHaveBeenCalledTimes(1);
   });
 
+  it("skips members raid mode holds for review (#79)", async () => {
+    const held = member("1");
+    const free = member("2");
+    const guild = { name: "Test", roles: { cache: new Map([[ROLE, {}]]) }, members: { fetch: () => Promise.resolve(new Map([["1", held], ["2", free]])) } } as unknown as Guild;
+    expect(await backfillVerifiedRole(guild, ROLE, logger(), (userId) => userId === "1")).toBe(1);
+    expect(held.add).not.toHaveBeenCalled();
+    expect(free.add).toHaveBeenCalled();
+  });
+
   it("does nothing when the role is missing from the server", async () => {
     const log = logger();
     const fetch = vi.fn();

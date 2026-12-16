@@ -7,6 +7,7 @@ import { groupedAction as moderationMembersKick } from "../../command-actions/mo
 import { groupedAction as moderationMembersUnban } from "../../command-actions/moderation/members/unban.js";
 import { groupedAction as moderationMembersTimeout } from "../../command-actions/moderation/members/timeout.js";
 import { groupedAction as moderationAutomodAutomod } from "../../command-actions/moderation/automod/automod.js";
+import { groupedAction as moderationRaidRaid } from "../../command-actions/moderation/raid/raid.js";
 import { groupedAction as moderationWarningsUnwarn } from "../../command-actions/moderation/warnings/unwarn.js";
 import { groupedAction as moderationWarningsWarn } from "../../command-actions/moderation/warnings/warn.js";
 import { groupedAction as moderationWarningsWarnings } from "../../command-actions/moderation/warnings/warnings.js";
@@ -94,6 +95,7 @@ export const GROUPED_ACTIONS = [
   { legacy: "warnings", group: "moderation", subgroup: null, name: "warnings", access: "Staff", ...moderationWarningsWarnings },
   { legacy: "unwarn", group: "moderation", subgroup: null, name: "unwarn", access: "Staff", ...moderationWarningsUnwarn },
   { legacy: "automod", group: "moderation", subgroup: null, name: "automod", access: "Staff", ...moderationAutomodAutomod },
+  { legacy: "raid", group: "moderation", subgroup: null, name: "raid", access: "Staff", ...moderationRaidRaid },
   { legacy: "ban-player", group: "player", subgroup: "actions", name: "ban", access: "Owner", ...playersActionsBanPlayer },
   { legacy: "kick-player", group: "player", subgroup: "actions", name: "kick", access: "Owner", ...playersActionsKickPlayer },
   { legacy: "player-ban-status", group: "player", subgroup: "actions", name: "ban-status", access: "Owner", ...playersActionsPlayerBanStatus },

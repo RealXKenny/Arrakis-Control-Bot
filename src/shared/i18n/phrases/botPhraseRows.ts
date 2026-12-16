@@ -2006,6 +2006,27 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["This group no longer exists.", "Diese Gruppe gibt es nicht mehr.", "Ce groupe n'existe plus."],
   ["Only the host or staff can close this group.", "Nur die Gruppenleitung oder das Team kann diese Gruppe schließen.", "Seul l'organisateur ou le staff peut fermer ce groupe."],
   ["The group is closed.", "Die Gruppe ist geschlossen.", "Le groupe est fermé."],
+  // 2.1.1 (February 2027): raid mode (#79)
+  ["Raid mode: slowmode, paused invites and new members held for review.", "Raid-Modus: Slowmode, pausierte Einladungen, neue Mitglieder zur Prüfung.", "Mode raid : mode lent, invitations suspendues, nouveaux membres à vérifier."],
+  ["What to do.", "Was getan werden soll.", "L'action à effectuer."],
+  ["Turn raid mode on", "Raid-Modus einschalten", "Activer le mode raid"],
+  ["Turn raid mode off and put everything back", "Raid-Modus ausschalten und alles zurücksetzen", "Désactiver le mode raid et tout rétablir"],
+  ["Show raid mode", "Raid-Modus anzeigen", "Afficher le mode raid"],
+  ["Let a held member in", "Ein zurückgehaltenes Mitglied hereinlassen", "Laisser entrer un membre retenu"],
+  ["Slowmode for text channels while raid mode is on (default 30 seconds).", "Slowmode für Textkanäle, solange der Raid-Modus an ist (Standard 30 Sekunden).", "Mode lent des salons textuels pendant le mode raid (30 secondes par défaut)."],
+  ["5 seconds", "5 Sekunden", "5 secondes"],
+  ["10 seconds", "10 Sekunden", "10 secondes"],
+  ["30 seconds", "30 Sekunden", "30 secondes"],
+  ["1 minute", "1 Minute", "1 minute"],
+  ["2 minutes", "2 Minuten", "2 minutes"],
+  ["5 minutes", "5 Minuten", "5 minutes"],
+  ["Pause invites while raid mode is on (default yes).", "Einladungen pausieren, solange der Raid-Modus an ist (Standard ja).", "Suspendre les invitations pendant le mode raid (oui par défaut)."],
+  ["Hold new members for review while raid mode is on (default yes).", "Neue Mitglieder zur Prüfung zurückhalten, solange der Raid-Modus an ist (Standard ja).", "Retenir les nouveaux membres pour vérification pendant le mode raid (oui par défaut)."],
+  ["Staff channel for the raid mode card and the held members list.", "Team-Kanal für die Raid-Modus-Karte und die Liste zurückgehaltener Mitglieder.", "Salon du staff pour la carte du mode raid et la liste des membres retenus."],
+  ["The held member to let in.", "Das zurückgehaltene Mitglied, das hereingelassen wird.", "Le membre retenu à laisser entrer."],
+  ["What happens to held members when raid mode ends (default: let them in).", "Was mit zurückgehaltenen Mitgliedern passiert, wenn der Raid-Modus endet (Standard: hereinlassen).", "Ce qui arrive aux membres retenus à la fin du mode raid (par défaut : les laisser entrer)."],
+  ["Let them in", "Hereinlassen", "Les laisser entrer"],
+  ["Kick them", "Rauswerfen", "Les expulser"],
 ];
 
 export { BOT_PHRASE_ROWS };

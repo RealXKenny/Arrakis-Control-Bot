@@ -540,6 +540,20 @@ The member gets a DM with the reason, their points and any timeout. The staff re
 
 Warnings need PostgreSQL (`DATABASE_URL`); the bot creates the `bot_member_warnings` table itself. Staff can only warn members below their own top role, like the other moderation commands. `WARN_TIMEOUT_STEPS=off` keeps the points without timeouts.
 
+## Raid mode
+
+When a raid hits, `/moderation raid action:on` does three things at once and `/moderation raid action:off` puts all of them back:
+
+- **Slowmode** in every text channel and forum that had less, 30 seconds by default (`slowmode`: 5 seconds to 5 minutes). Channels that were already as slow or slower are left alone.
+- **Invites paused** (`pause-invites`, default yes) with Discord's own "Pause invites" switch. If invites were already paused, raid mode leaves them paused when it ends.
+- **New members held for review** (`hold-joins`, default yes). With `VERIFIED_MEMBER_ROLE_ID` set, held members simply don't get the verified role. Without it they are timed out for up to 7 days. Staff let one member in with `/moderation raid action:admit member:@name`.
+
+`review-channel` posts a raid mode card in a staff channel with who started it, the settings and the newest held members. It is updated at most every 10 seconds while members join, and shows a summary when raid mode ends.
+
+Ending raid mode with `held` set to `Let them in` (the default) gives held members the verified role, or lifts the timeout raid mode gave them. `Kick them` kicks them instead. Staff changes during the raid are kept. A slowmode staff set by hand stays, invites staff reopened stay open, and a timeout staff gave a held member is never lifted. The reply lists anything Discord refused to put back, with the old value, so staff can set it by hand.
+
+Raid mode is saved in PostgreSQL (`bot_raid_mode`, `bot_raid_mode_channels`, `bot_raid_held_members`, created by the bot) before each change is made, so it survives a restart and can always be ended. Staff need Manage Channels to turn it on or off and Moderate Members to let someone in. The bot needs Manage Channels, Manage Server (for invites), Manage Roles and Moderate Members or Kick Members. Replies are private.
+
 ## Find a group (/lfg)
 
 Any member can post a looking-for-group message with `/lfg activity spots [title] [ping] [open-for] [note]`: a dungeon run, PvP, a Deep Desert trip, a spice harvest or something else, for 2 to 20 people counting the host. The post shows the host, who is in, the free spots and when it closes, with **Join**, **Leave** and **Close** buttons. It closes by itself when the last spot fills (and then pings everyone in the group once) or when its time runs out (30 minutes to a day, default 2 hours). The host or staff can close it early; the host can't leave their own group.
