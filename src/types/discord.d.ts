@@ -42,6 +42,7 @@ import type { ChatbotService } from "../modules/community/chatbot/ChatbotService
 import type { ReminderService } from "../modules/community/reminders/ReminderService.js";
 import type { WarningService } from "../modules/moderation/warnings/WarningService.js";
 import type { LfgService } from "../modules/community/lfg/LfgService.js";
+import type { RaidModeService } from "../modules/moderation/raid/RaidModeService.js";
 import type { GiveawayService } from "../modules/community/giveaways/GiveawayService.js";
 import type { SelfRoleService } from "../modules/community/roles/SelfRoleService.js";
 import type { StickyMessageService } from "../modules/community/sticky/StickyMessageService.js";
@@ -130,6 +131,8 @@ declare module "discord.js" {
     moderationFeed?: ModerationFeed;
     /** Warning points from `/moderation warn` (needs DATABASE_URL). */
     warnings?: WarningService;
+    /** Raid mode from `/moderation raid` (needs DATABASE_URL). */
+    raidMode?: RaidModeService;
     playerReports?: PlayerReportService;
     messageArchive?: MessageArchiveService;
     voiceRooms?: VoiceService;

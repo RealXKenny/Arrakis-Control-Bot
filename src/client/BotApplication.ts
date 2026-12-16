@@ -83,6 +83,8 @@ import { LfgService } from "../modules/community/lfg/LfgService.js";
 import { WarningRepository } from "../infrastructure/database/moderation/WarningRepository.js";
 import { loadWarningConfig } from "../infrastructure/config/warnings.js";
 import { WarningService } from "../modules/moderation/warnings/WarningService.js";
+import { RaidModeRepository } from "../infrastructure/database/moderation/RaidModeRepository.js";
+import { RaidModeService } from "../modules/moderation/raid/RaidModeService.js";
 import { withDeadline } from "../shared/async/withDeadline.js";
 import { sendMemberDm } from "../shared/discord/memberDm.js";
 import { ensureRolePanel } from "../modules/community/roles/rolePanel.js";
@@ -357,6 +359,7 @@ function createBotApplication(config: BotConfig) {
       await client.selfRoles?.initialize();
       await client.stickyMessages?.initialize();
       await client.warnings?.initialize();
+      await client.raidMode?.initialize();
       await client.lfg?.initialize();
       await client.chatAvatars?.initialize();
       await client.chatCleanup?.initialize();
@@ -458,6 +461,7 @@ function createBotApplication(config: BotConfig) {
     client.reminders?.stop();
     client.giveaways?.stop();
     client.lfg?.stop();
+    client.raidMode?.stop();
     client.selfRoles?.destroy();
     client.stickyMessages?.stop();
     client.guideForums?.stop();
@@ -670,6 +674,10 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
       await withDeadline(sendMemberDm(client, member, { content: lines.join("\n"), allowedMentions: { parse: [] } }), 2_000);
       return true;
     }, { warn: (message) => moderationLogger.warn(message) })
+    : undefined;
+  // Raid mode (#79): what it changed lives in PostgreSQL so ending it after a restart still puts everything back.
+  client.raidMode = client.tickets
+    ? new RaidModeService(new RaidModeRepository(client.tickets.pool), { info: (message) => moderationLogger.info(message), warn: (message, error) => moderationLogger.warn(message, error) })
     : undefined;
   // Player reports ride on tickets; reviewed verdicts go to the dashboard's audit log when it is configured.
   client.playerReports = client.tickets
