@@ -2,15 +2,18 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { Giveaway, GiveawayStorage } from "../../../../src/infrastructure/database/giveaways/GiveawayRepository.js";
 import { GiveawayService, buildGiveawayMessage, drawWinners, parseEnterId } from "../../../../src/modules/community/giveaways/GiveawayService.js";
+import { NO_RULES, describeRules, entryRefusal } from "../../../../src/modules/community/giveaways/giveawayRules.js";
+import { translate } from "../../../../src/shared/i18n/botPhrases.js";
 import { parseGiveawayStart } from "../../../../src/modules/community/giveaways/giveawaySchedule.js";
 
-const base: Giveaway = { id: 7, guildId: "g", channelId: "c", messageId: "m", hostId: "111111111111111111", prize: "10,000 Solari", winnerCount: 2, endsAt: new Date(60_000), ended: false, winnerIds: [], startsAt: null, posted: true };
+const base: Giveaway = { id: 7, guildId: "g", channelId: "c", messageId: "m", hostId: "111111111111111111", prize: "10,000 Solari", winnerCount: 2, endsAt: new Date(60_000), ended: false, winnerIds: [], startsAt: null, posted: true, rules: NO_RULES };
 
 function storage(overrides: Partial<GiveawayStorage> = {}): GiveawayStorage {
   return {
     initialize: vi.fn(), create: vi.fn(), setMessage: vi.fn(), get: vi.fn().mockResolvedValue(base), listActive: vi.fn().mockResolvedValue([]), countActive: vi.fn().mockResolvedValue(0),
     toggleEntry: vi.fn().mockResolvedValue(true), countEntries: vi.fn().mockResolvedValue(3), entrants: vi.fn().mockResolvedValue(["a", "b", "c"]),
     claimDue: vi.fn().mockResolvedValue([]), claimStarts: vi.fn().mockResolvedValue([]), endNow: vi.fn().mockResolvedValue(null), setWinners: vi.fn(),
+    hasEntry: vi.fn().mockResolvedValue(false), logReroll: vi.fn(), replacedWinners: vi.fn().mockResolvedValue([]),
     ...overrides,
   };
 }
@@ -65,8 +68,73 @@ describe("giveaways", () => {
 
   it("rerolls one new winner who hasn't won yet", async () => {
     const store = storage({ get: vi.fn().mockResolvedValue({ ...base, ended: true, winnerIds: ["a", "b"] }) });
-    const result = await new GiveawayService(client().client as never, store, { error: vi.fn() }).reroll("g", 7);
-    expect(result?.winner).toBe("c");
+    const result = await new GiveawayService(client().client as never, store, { error: vi.fn() }).reroll("g", 7, "staff");
+    expect(result).not.toBe("notWinner");
+    expect(result && result !== "notWinner" ? result.winner : undefined).toBe("c");
+    expect(store.setWinners).toHaveBeenCalledWith(7, ["a", "b", "c"]);
+    expect(store.logReroll).toHaveBeenCalledWith({ giveawayId: 7, guildId: "g", staffId: "staff", replacedId: null, winnerId: "c" });
+  });
+
+  it("replaces only the chosen winner and keeps the others", async () => {
+    const store = storage({ get: vi.fn().mockResolvedValue({ ...base, ended: true, winnerIds: ["a", "b"] }) });
+    const service = new GiveawayService(client().client as never, store, { error: vi.fn() });
+    const result = await service.reroll("g", 7, "staff", "a");
+    expect(result && result !== "notWinner" ? [result.winner, result.replaced] : result).toEqual(["c", "a"]);
+    expect(store.setWinners).toHaveBeenCalledWith(7, ["c", "b"]);
+    expect(store.logReroll).toHaveBeenCalledWith({ giveawayId: 7, guildId: "g", staffId: "staff", replacedId: "a", winnerId: "c" });
+    expect(await service.reroll("g", 7, "staff", "z")).toBe("notWinner");
+  });
+
+  it("never redraws a winner an earlier reroll replaced, and logs a reroll that found nobody", async () => {
+    const store = storage({ get: vi.fn().mockResolvedValue({ ...base, ended: true, winnerIds: ["b"] }), replacedWinners: vi.fn().mockResolvedValue(["a", "c"]) });
+    const { client: discord, send } = client();
+    const result = await new GiveawayService(discord as never, store, { error: vi.fn() }).reroll("g", 7, "staff", "b");
+    expect(result && result !== "notWinner" ? result.winner : undefined).toBeNull();
+    expect(store.setWinners).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
+    expect(store.logReroll).toHaveBeenCalledWith({ giveawayId: 7, guildId: "g", staffId: "staff", replacedId: "b", winnerId: null });
+  });
+
+  it("lists every entry rule a member misses, and refuses when a source can't be read", () => {
+    const rules = { requireLinked: true, minLevel: 10, roleId: "999" };
+    expect(entryRefusal(rules, { linked: true, level: 12, roleIds: ["999"] })).toBeNull();
+    const refusal = entryRefusal(rules, { linked: false, level: 3, roleIds: [] });
+    expect(refusal).toContain("<@&999>");
+    expect(refusal).toContain("level 10 or higher; you're level 3.");
+    expect(refusal).toContain("\n- You need to link your game character");
+    expect(refusal?.split("\n")).toHaveLength(4);
+    expect(entryRefusal(rules, { linked: true, level: null, roleIds: ["999"] })).toContain("can't check your level");
+    expect(entryRefusal(rules, { linked: null, level: 12, roleIds: ["999"] })).toContain("can't check your linked character");
+    expect(entryRefusal(NO_RULES, { linked: null, level: null, roleIds: [] })).toBeNull();
+    expect(describeRules(rules)).toBe("Linked character · Level 10+ · <@&999>");
+    expect(describeRules(NO_RULES)).toBeNull();
+  });
+
+  it("translates every refusal line and the Who can enter line", () => {
+    const refusal = entryRefusal({ requireLinked: true, minLevel: 10, roleId: "999" }, { linked: false, level: 3, roleIds: [] })!;
+    const german = translate("de", refusal);
+    expect(german).toContain("Du kannst bei diesem Gewinnspiel noch nicht mitmachen:");
+    expect(german).toContain("- Du brauchst die Rolle <@&999>.");
+    expect(german).toContain("Level 10 sein; du bist Level 3.");
+    expect(german).toContain("- Du musst deinen Spielcharakter");
+    expect(translate("ja", `**Who can enter:** ${describeRules({ requireLinked: true, minLevel: 5, roleId: null })}`)).toBe("**参加条件:** 連携済みキャラクター · レベル 5+");
+  });
+
+  it("checks entry rules only when joining, and shows them on the post", async () => {
+    const ruled = { ...base, rules: { requireLinked: false, minLevel: 5, roleId: null } };
+    expect(JSON.stringify(buildGiveawayMessage(ruled, 0))).toContain("Level 5+");
+    const store = storage({ get: vi.fn().mockResolvedValue(ruled) });
+    const service = new GiveawayService(client().client as never, store, { error: vi.fn() });
+    const facts = vi.fn().mockResolvedValue({ linked: null, level: 2, roleIds: [] });
+    expect(await service.toggle("g", 7, "u", facts)).toEqual({ refused: expect.stringContaining("level 5 or higher") });
+    expect(store.toggleEntry).not.toHaveBeenCalled();
+    expect(await service.toggle("g", 7, "u")).toEqual({ refused: expect.stringContaining("can't check") });
+
+    vi.mocked(store.hasEntry).mockResolvedValue(true);
+    facts.mockClear();
+    vi.mocked(store.toggleEntry).mockResolvedValue(false);
+    expect(await service.toggle("g", 7, "u", facts)).toBe(false);
+    expect(facts).not.toHaveBeenCalled();
   });
 
   it("keeps a scheduled giveaway unposted until its start time, then posts it once", async () => {
