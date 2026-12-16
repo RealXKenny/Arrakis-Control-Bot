@@ -2179,6 +2179,46 @@
       "field_type": "text"
     },
     {
+      "name": "Automod Scam Links",
+      "description": "Block links that imitate Discord or Steam, such as fake Nitro gifts and look-alike login pages (on by default).",
+      "env_variable": "AUTOMOD_SCAM_LINKS",
+      "default_value": "on",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Automod Scam Link Words",
+      "description": "Extra comma-separated scam words or domains for that rule (* is a wildcard, such as *fake-domain*), up to 900.",
+      "env_variable": "AUTOMOD_SCAM_LINK_WORDS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Warn Window Days",
+      "description": "Warning points from /moderation warn. Points count for WARN_WINDOW_DAYS (1-365, default 30). WARN_TIMEOUT_STEPS lists points:minutes pairs: reaching that many points in the window times the member out for that long (at most 40320 minutes, 28 days). Default 3:60,5:1440,8:10080 (3 points: an hour, 5: a day, 8: a week); off never times out.",
+      "env_variable": "WARN_WINDOW_DAYS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Warn Timeout Steps",
+      "description": "Optional bot setting (WARN_TIMEOUT_STEPS). See the notes beside it in .env.example.",
+      "env_variable": "WARN_TIMEOUT_STEPS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Auto Update Enabled",
       "description": "Check GitHub for verified releases and install them safely. Custom files are never overwritten.",
       "env_variable": "AUTO_UPDATE_ENABLED",

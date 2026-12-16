@@ -2,6 +2,15 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [2.1.1] - 2026-12-16
+
+### Added
+
+- AutoMod setup with one command (#55). `/moderation automod` creates or updates the bot's Discord AutoMod rules right away, without a restart and whatever `AUTOMOD_RULES` says, and can show or delete them. Its `alert-channel` option sends Discord's alert for every blocked message, with the member and the message, to a staff channel, and later starts keep that channel while `AUTOMOD_ALERT_CHANNEL_ID` is empty. Needs Manage Server. See [guides/features.md](https://github.com/RealXKenny/Arrakis-Control-Bot/blob/main/guides/features.md#discord-automod-rules).
+- Known scam link rule (#55). A new AutoMod rule blocks links that pretend to be Discord or Steam (fake Nitro gifts, look-alike login pages, "free Nitro" bait) without ever matching the real addresses. On by default (`AUTOMOD_SCAM_LINKS`); add your own with `AUTOMOD_SCAM_LINK_WORDS`.
+- Warning points (#53). `/moderation warn` gives 1 to 10 points; reaching a step in `WARN_TIMEOUT_STEPS` within `WARN_WINDOW_DAYS` (default 3 points: an hour, 5: a day, 8: a week, over 30 days) times the member out automatically, never shortening a longer timeout. The member gets a DM. `/moderation warnings` shows a member's history and `/moderation unwarn` takes a warning back. Warnings and removals appear on the dashboard member history (dashboard 2.1.1). See [guides/features.md](https://github.com/RealXKenny/Arrakis-Control-Bot/blob/main/guides/features.md#warning-points).
+- Find a group (#51). `/lfg` posts a group for a dungeon, PvP, a Deep Desert trip or a spice run with the number of spots, an optional role ping and Join, Leave and Close buttons. The post shows who is in and closes when full (pinging the group once) or when its time runs out. See [guides/features.md](https://github.com/RealXKenny/Arrakis-Control-Bot/blob/main/guides/features.md#find-a-group-lfg).
+
 ## [2.1.0] - 2026-12-15
 
 ### Changed

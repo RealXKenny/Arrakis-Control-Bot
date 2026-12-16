@@ -6,6 +6,10 @@ import { groupedAction as moderationMembersBan } from "../../command-actions/mod
 import { groupedAction as moderationMembersKick } from "../../command-actions/moderation/members/kick.js";
 import { groupedAction as moderationMembersUnban } from "../../command-actions/moderation/members/unban.js";
 import { groupedAction as moderationMembersTimeout } from "../../command-actions/moderation/members/timeout.js";
+import { groupedAction as moderationAutomodAutomod } from "../../command-actions/moderation/automod/automod.js";
+import { groupedAction as moderationWarningsUnwarn } from "../../command-actions/moderation/warnings/unwarn.js";
+import { groupedAction as moderationWarningsWarn } from "../../command-actions/moderation/warnings/warn.js";
+import { groupedAction as moderationWarningsWarnings } from "../../command-actions/moderation/warnings/warnings.js";
 import { groupedAction as moderationMessagesPurge } from "../../command-actions/moderation/messages/purge.js";
 import { groupedAction as playersActionsBanPlayer } from "../../command-actions/players/actions/ban-player.js";
 import { groupedAction as playersActionsKickPlayer } from "../../command-actions/players/actions/kick-player.js";
@@ -86,6 +90,10 @@ export const GROUPED_ACTIONS = [
   { legacy: "kick", group: "moderation", subgroup: null, name: "kick", access: "Staff", ...moderationMembersKick },
   { legacy: "timeout", group: "moderation", subgroup: null, name: "timeout", access: "Staff", ...moderationMembersTimeout },
   { legacy: "purge", group: "moderation", subgroup: null, name: "purge", access: "Staff", ...moderationMessagesPurge },
+  { legacy: "warn", group: "moderation", subgroup: null, name: "warn", access: "Staff", ...moderationWarningsWarn },
+  { legacy: "warnings", group: "moderation", subgroup: null, name: "warnings", access: "Staff", ...moderationWarningsWarnings },
+  { legacy: "unwarn", group: "moderation", subgroup: null, name: "unwarn", access: "Staff", ...moderationWarningsUnwarn },
+  { legacy: "automod", group: "moderation", subgroup: null, name: "automod", access: "Staff", ...moderationAutomodAutomod },
   { legacy: "ban-player", group: "player", subgroup: "actions", name: "ban", access: "Owner", ...playersActionsBanPlayer },
   { legacy: "kick-player", group: "player", subgroup: "actions", name: "kick", access: "Owner", ...playersActionsKickPlayer },
   { legacy: "player-ban-status", group: "player", subgroup: "actions", name: "ban-status", access: "Owner", ...playersActionsPlayerBanStatus },

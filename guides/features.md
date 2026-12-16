@@ -510,13 +510,35 @@ Set `AUTOMOD_RULES=on` and the bot writes Discord AutoMod rules in your server a
 - **Suspected spam**: Discord's spam detection.
 - **Mention spam**: blocks a message with more than `AUTOMOD_MENTION_LIMIT` (default 6) unique mentions and turns on Discord's mention raid protection.
 - **Invites to other servers** (`AUTOMOD_BLOCK_INVITES`, on by default): blocks `discord.gg` and `discord.com/invite` links. Your server's vanity link and the invites the bot can see at startup stay allowed, plus any codes in `AUTOMOD_INVITE_ALLOW`.
+- **Known scam links** (`AUTOMOD_SCAM_LINKS`, on by default): blocks links that pretend to be Discord or Steam, such as fake Nitro gifts (`discord-nitro.click`), look-alike login pages (`dlscord-app.com`, `steamcommunlty.ru`) and "free Nitro, claim here" bait with a link. The list matches the patterns scammers use rather than a fixed list of domains, and never matches the real addresses (`discord.com`, `discord.gg`, `discord.gift`, `steamcommunity.com`, `steampowered.com`). Add your own with `AUTOMOD_SCAM_LINK_WORDS` (comma-separated, `*` as a wildcard, such as `*fake-domain*`).
 - **Blocked words**: only when `AUTOMOD_BLOCKED_WORDS` lists words (comma-separated, `*` as a wildcard).
+
+### Set up the rules with one command
+
+Staff with **Manage Server** can run `/moderation automod` to create or update all the rules right away, without a restart and whatever `AUTOMOD_RULES` says. Pick a staff channel in `alert-channel` and Discord posts each blocked message there with the member, the message and the rule that blocked it. The bot keeps that channel on the rules: a later start keeps it as long as `AUTOMOD_ALERT_CHANNEL_ID` is empty. `/moderation automod action:Show the rules` lists the bot's rules (any staff member can use it), and `action:Delete the bot's rules` removes them. Every block also goes to the member's history on the dashboard's Members page.
 
 Blocked members see "Blocked by this server's AutoMod. If this was a mistake, open a ticket or ask a staff member." Set `AUTOMOD_ALERT_CHANNEL_ID` to get Discord's alert for each blocked message in a staff channel. The staff roles (or `AUTOMOD_EXEMPT_ROLE_IDS`) are exempt. The bot needs the **Manage Server** permission.
 
 The bot only manages rules it made itself. A rule staff created by hand is never edited or deleted, and because a server can have only one spam, one word-list and one mention spam rule, the bot leaves out its own when you already have one (it logs which). Changing a setting updates the rules at the next start; clearing `AUTOMOD_BLOCKED_WORDS` or turning `AUTOMOD_BLOCK_INVITES` off deletes that rule. `AUTOMOD_RULES=off` leaves the rules as they are, and `AUTOMOD_RULES=remove` deletes every rule the bot made.
 
 About the "Uses AutoMod" badge: Discord gives it to apps that have at least 100 active AutoMod rules across all the servers they are in. One server holds at most about 10 rules (up to 6 word rules and one of each other kind), and this bot stays in its own server only, so the badge is out of reach. The rules are still worth having for the protection they give.
+
+## Warning points
+
+Staff warn a member with `/moderation warn user reason [points]` (1 to 10 points, default 1). Points count for `WARN_WINDOW_DAYS` (default 30). When a warning takes the member's total to a step in `WARN_TIMEOUT_STEPS`, the bot times them out for that step's length. The default is `3:60,5:1440,8:10080`: 3 points in 30 days means a one-hour timeout, 5 a day, 8 a week. A big warning that jumps two steps applies the longer one; a step already reached is not applied again until the points drop below it. The bot never shortens a longer timeout the member already has, and says so when it can't time someone out (a role above the bot's).
+
+The member gets a DM with the reason, their points and any timeout. The staff reply shows the points, the timeout and the next step. Each warning, and each removal, goes to the member's history on the dashboard's Members page (dashboard 2.1.1 or newer; an older dashboard skips warnings and keeps receiving bans, kicks and timeouts).
+
+- `/moderation warnings user` shows the points that count now and the 15 newest warnings, with expired and removed ones marked. Only you see it.
+- `/moderation unwarn warning` takes a warning back by its number so its points stop counting. The record stays, and a timeout it caused stays too; lift that in Discord.
+
+Warnings need PostgreSQL (`DATABASE_URL`); the bot creates the `bot_member_warnings` table itself. Staff can only warn members below their own top role, like the other moderation commands. `WARN_TIMEOUT_STEPS=off` keeps the points without timeouts.
+
+## Find a group (/lfg)
+
+Any member can post a looking-for-group message with `/lfg activity spots [title] [ping] [open-for] [note]`: a dungeon run, PvP, a Deep Desert trip, a spice harvest or something else, for 2 to 20 people counting the host. The post shows the host, who is in, the free spots and when it closes, with **Join**, **Leave** and **Close** buttons. It closes by itself when the last spot fills (and then pings everyone in the group once) or when its time runs out (30 minutes to a day, default 2 hours). The host or staff can close it early; the host can't leave their own group.
+
+`ping` mentions one role on the first post only. Members can only ping a role that allows mentions in Discord (unless they may mention every role anyway); @everyone and bot roles are refused. A member can host 2 open groups at once and a server can have 40. Posts are kept in PostgreSQL (`bot_lfg_posts`, created by the bot), and expired posts are closed within 30 seconds by the shard that holds the server.
 
 ## Honeypot moderation
 

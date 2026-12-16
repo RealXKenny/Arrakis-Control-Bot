@@ -101,6 +101,7 @@ describe("Sapphire interaction-handler store", () => {
         "market-page-button",
         "leaderboard-page-button",
         "giveaway-enter-button",
+        "lfg-button",
         "player-link-button",
         "player-unlink-button",
         "player-verify-button",
@@ -150,6 +151,6 @@ describe("Sapphire interaction-handler store", () => {
         "supporter-role-remove-button",
       ]),
     );
-    expect(handlers).toHaveLength(60);
+    expect(handlers).toHaveLength(61);
   });
 });

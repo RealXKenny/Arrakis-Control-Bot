@@ -78,6 +78,13 @@ import { SelfRoleRepository } from "../infrastructure/database/roles/SelfRoleRep
 import { SelfRoleService } from "../modules/community/roles/SelfRoleService.js";
 import { StickyMessageService, discordStickyGateway } from "../modules/community/sticky/StickyMessageService.js";
 import { StickyMessageRepository } from "../infrastructure/database/sticky/StickyMessageRepository.js";
+import { LfgRepository } from "../infrastructure/database/lfg/LfgRepository.js";
+import { LfgService } from "../modules/community/lfg/LfgService.js";
+import { WarningRepository } from "../infrastructure/database/moderation/WarningRepository.js";
+import { loadWarningConfig } from "../infrastructure/config/warnings.js";
+import { WarningService } from "../modules/moderation/warnings/WarningService.js";
+import { withDeadline } from "../shared/async/withDeadline.js";
+import { sendMemberDm } from "../shared/discord/memberDm.js";
 import { ensureRolePanel } from "../modules/community/roles/rolePanel.js";
 import { ChatAvatarRepository } from "../infrastructure/database/chat/ChatAvatarRepository.js";
 import { ChatAvatars } from "../modules/chat/ChatAvatars.js";
@@ -349,6 +356,8 @@ function createBotApplication(config: BotConfig) {
       await client.giveaways?.initialize();
       await client.selfRoles?.initialize();
       await client.stickyMessages?.initialize();
+      await client.warnings?.initialize();
+      await client.lfg?.initialize();
       await client.chatAvatars?.initialize();
       await client.chatCleanup?.initialize();
       await client.guideForums?.initialize();
@@ -448,6 +457,7 @@ function createBotApplication(config: BotConfig) {
     client.ticketAssistant?.stop();
     client.reminders?.stop();
     client.giveaways?.stop();
+    client.lfg?.stop();
     client.selfRoles?.destroy();
     client.stickyMessages?.stop();
     client.guideForums?.stop();
@@ -623,6 +633,8 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.reminders = client.tickets ? new ReminderService(client, new ReminderRepository(client.tickets.pool), { error: (message, error) => reminderLogger.error(message, error) }) : undefined;
   const giveawayLogger = createLogger("GIVEAWAYS", config.logLevel);
   client.giveaways = client.tickets ? new GiveawayService(client, new GiveawayRepository(client.tickets.pool), { error: (message, error) => giveawayLogger.error(message, error) }) : undefined;
+  const lfgLogger = createLogger("LFG", config.logLevel);
+  client.lfg = client.tickets ? new LfgService(client, new LfgRepository(client.tickets.pool), { warn: (message, error) => lfgLogger.warn(message, error) }) : undefined;
   const roleLogger = createLogger("ROLES", config.logLevel);
   client.selfRoles = new SelfRoleService(client, client.tickets ? new SelfRoleRepository(client.tickets.pool) : undefined, () => ensureRolePanel(client, client.discordRolePanelChannelId), { warn: (message, error) => roleLogger.warn(message, error) });
   const stickyLogger = createLogger("STICKY", config.logLevel);
@@ -651,6 +663,13 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
       warn: (message) => moderationLogger.warn(message),
       info: (message) => moderationLogger.info(message),
     })
+    : undefined;
+  // Warning points (#53): stored in PostgreSQL, sent to the dashboard member history through the moderation feed.
+  client.warnings = client.tickets
+    ? new WarningService(new WarningRepository(client.tickets.pool), loadWarningConfig(), client.moderationFeed, async (member, lines) => {
+      await withDeadline(sendMemberDm(client, member, { content: lines.join("\n"), allowedMentions: { parse: [] } }), 2_000);
+      return true;
+    }, { warn: (message) => moderationLogger.warn(message) })
     : undefined;
   // Player reports ride on tickets; reviewed verdicts go to the dashboard's audit log when it is configured.
   client.playerReports = client.tickets

@@ -19,6 +19,10 @@ interface AutoModConfig {
   mentionLimit: number;
   /** Roles the rules ignore. Empty means the configured staff roles. */
   exemptRoleIds: readonly string[];
+  /** Block links that imitate Discord or Steam (fake Nitro gifts, look-alike login pages). On by default. */
+  blockScamLinks: boolean;
+  /** Extra scam link words or domains for that rule (Discord keyword syntax, `*` as wildcard). */
+  scamLinkWords: readonly string[];
 }
 
 const SNOWFLAKE = /^\d{17,20}$/;
@@ -27,6 +31,8 @@ const MAX_WORDS = 1_000;
 const MAX_WORD_LENGTH = 60;
 /** Discord allows at most 20 exempt roles per rule. */
 const MAX_EXEMPT_ROLES = 20;
+/** Room left in the scam link rule after the built-in list (see `SCAM_LINK_KEYWORDS`). */
+const MAX_EXTRA_SCAM_WORDS = 900;
 
 const clean = (value: string | undefined): string => value?.trim() ?? "";
 const list = (value: string | undefined): string[] => [...new Set(clean(value).split(",").map((entry) => entry.trim()).filter(Boolean))];
@@ -67,6 +73,12 @@ function loadAutoModConfig(env: NodeJS.ProcessEnv = process.env): AutoModConfig 
   if (badRole) throw new Error(`AUTOMOD_EXEMPT_ROLE_IDS has an invalid role ID: ${badRole.slice(0, 30)}`);
   if (exemptRoleIds.length > MAX_EXEMPT_ROLES) throw new Error(`AUTOMOD_EXEMPT_ROLE_IDS can list at most ${MAX_EXEMPT_ROLES} roles.`);
 
+  const scamLinkWords = list(env.AUTOMOD_SCAM_LINK_WORDS);
+  // The built-in scam list shares the rule's 1,000-keyword budget, so the extra list keeps room for it.
+  if (scamLinkWords.length > MAX_EXTRA_SCAM_WORDS) throw new Error(`AUTOMOD_SCAM_LINK_WORDS can list at most ${MAX_EXTRA_SCAM_WORDS} entries.`);
+  const longScam = scamLinkWords.find((word) => word.length > MAX_WORD_LENGTH);
+  if (longScam) throw new Error(`AUTOMOD_SCAM_LINK_WORDS entries must be at most ${MAX_WORD_LENGTH} characters: ${longScam.slice(0, 20)}…`);
+
   return Object.freeze({
     mode,
     alertChannelId,
@@ -75,6 +87,8 @@ function loadAutoModConfig(env: NodeJS.ProcessEnv = process.env): AutoModConfig 
     inviteAllowList: Object.freeze(inviteAllowList),
     mentionLimit,
     exemptRoleIds: Object.freeze(exemptRoleIds),
+    blockScamLinks: flag("AUTOMOD_SCAM_LINKS", env.AUTOMOD_SCAM_LINKS, true),
+    scamLinkWords: Object.freeze(scamLinkWords),
   });
 }
 

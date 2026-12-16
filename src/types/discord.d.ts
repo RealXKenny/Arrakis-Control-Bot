@@ -40,6 +40,8 @@ import type { MessageArchiveService } from "../modules/audit/MessageArchiveServi
 import type { TicketAssistantService } from "../modules/tickets/assistant/TicketAssistantService.js";
 import type { ChatbotService } from "../modules/community/chatbot/ChatbotService.js";
 import type { ReminderService } from "../modules/community/reminders/ReminderService.js";
+import type { WarningService } from "../modules/moderation/warnings/WarningService.js";
+import type { LfgService } from "../modules/community/lfg/LfgService.js";
 import type { GiveawayService } from "../modules/community/giveaways/GiveawayService.js";
 import type { SelfRoleService } from "../modules/community/roles/SelfRoleService.js";
 import type { StickyMessageService } from "../modules/community/sticky/StickyMessageService.js";
@@ -109,6 +111,8 @@ declare module "discord.js" {
     ticketAssistant?: TicketAssistantService;
     reminders?: ReminderService;
     giveaways?: GiveawayService;
+    /** Looking-for-group posts from `/lfg` (needs DATABASE_URL). */
+    lfg?: LfgService;
     selfRoles?: SelfRoleService;
     /** Sticky notes staff keep at the bottom of channels with `/sticky` (needs DATABASE_URL). */
     stickyMessages?: StickyMessageService;
@@ -124,6 +128,8 @@ declare module "discord.js" {
     memberLanguages?: MemberLanguages;
     /** Sends Discord moderation actions to the dashboard's member timelines (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     moderationFeed?: ModerationFeed;
+    /** Warning points from `/moderation warn` (needs DATABASE_URL). */
+    warnings?: WarningService;
     playerReports?: PlayerReportService;
     messageArchive?: MessageArchiveService;
     voiceRooms?: VoiceService;

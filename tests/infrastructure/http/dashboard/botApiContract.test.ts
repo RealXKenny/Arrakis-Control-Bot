@@ -26,6 +26,7 @@ import { DashboardRulesClient } from "../../../../src/infrastructure/http/dashbo
 import { DashboardStatsClient, type BotStats } from "../../../../src/infrastructure/http/dashboard/DashboardStatsClient.js";
 import { DashboardWeeklyClient } from "../../../../src/infrastructure/http/dashboard/DashboardWeeklyClient.js";
 import { moderationEvent } from "../../../../src/modules/moderation/feed/ModerationFeed.js";
+import { WarningService } from "../../../../src/modules/moderation/warnings/WarningService.js";
 import { DashboardPlayerReportsClient, PlayerReportsUnsupportedError, playerReportPayload, type PlayerReportVerdictPayload } from "../../../../src/infrastructure/http/dashboard/DashboardPlayerReportsClient.js";
 import type { BotStatsSections } from "../../../../src/infrastructure/database/stats/BotStatsRepository.js";
 import { DashboardStatsFeed } from "../../../../src/modules/system/DashboardStatsFeed.js";
@@ -581,6 +582,26 @@ describe("POST check-ins to the dashboard", () => {
     expect(events).toEqual([timeout, automod]);
     const { fetcher, calls } = answering(example);
     await new DashboardModerationClient(ORIGIN, "token", fetcher).send(events as ModerationEvent[]);
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+  });
+
+  it("moderation-events: a warning and its removal become exactly the example (#53)", async () => {
+    const example = botApiExample("moderation-events.json", "warning");
+    const [warn, removed] = (example.request as { events: ModerationEvent[] }).events;
+    const recorded: ModerationEvent[] = [];
+    const member = (id: string, globalName: string | null) => ({ id, guild: { id: "900000000000000009", name: "Crimson Skies" }, user: { username: "x", globalName }, moderatable: true, communicationDisabledUntilTimestamp: null, timeout: vi.fn() });
+    const stored = { id: 12, guildId: "900000000000000009", userId: warn!.targetId, moderatorId: warn!.moderatorId!, points: 2, reason: "Spam in trade chat", createdAt: new Date(warn!.at), removedAt: new Date(removed!.at), removedBy: removed!.moderatorId };
+    const service = new WarningService({
+      initialize: () => Promise.resolve(),
+      add: () => Promise.resolve({ warning: stored, before: 3, total: 5 }),
+      history: () => Promise.resolve({ warnings: [], activePoints: 0, totalCount: 0 }),
+      remove: () => Promise.resolve(stored),
+    }, { windowDays: 30, steps: [] }, { recordDirect: (event) => { recorded.push(event); return event; } }, () => Promise.resolve(true), { warn: vi.fn() }, () => at(removed!.at));
+    await service.warn({ target: member(warn!.targetId, warn!.targetName) as never, moderator: member(warn!.moderatorId!, warn!.moderatorName) as never, points: 2, reason: "Spam in trade chat", eventId: warn!.id });
+    await service.remove("900000000000000009", 12, member(removed!.moderatorId!, removed!.moderatorName) as never, removed!.id, null);
+    expect(recorded).toEqual([warn, removed]);
+    const { fetcher, calls } = answering(example);
+    await new DashboardModerationClient(ORIGIN, "token", fetcher).send(recorded);
     expect(sentBody(calls[0]!.init)).toEqual(example.request);
   });
 
