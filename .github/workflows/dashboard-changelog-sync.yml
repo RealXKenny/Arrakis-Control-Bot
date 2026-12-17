@@ -220,6 +220,10 @@ jobs:
           - \`tests/unit/release/public-api.test.ts\` and \`tests/browser/changelog.spec.ts\` now expect bot $VERSION; CI runs them on this pull request.
           - \`scripts/maintenance/check-bot-changelog.mjs\` passed against the published release before this pull request was opened.
 
+          ## Translations
+
+          The dashboard will not take new release notes until they are translated into all twelve dashboard languages (dashboard #112): \`npm test\` runs \`npm run changelog:translations:check\`, so CI stays red on this pull request until each \`docs/changelog/translations/<language>/bot.md\` has a \`## [$VERSION]\` section with the same sections and item counts as the English notes. Push those files to this branch, then re-run the Dashboard Changelog Sync workflow in the bot repository to merge it.
+
           ## Deployment
 
           $merge_note No dashboard release is published by this change alone.
@@ -251,7 +255,9 @@ jobs:
         run: |
           set -euo pipefail
           url="$GITHUB_SERVER_URL/$DASHBOARD_REPOSITORY/pull/$NUMBER"
-          allowed='^(docs/changelog/bot\.md|tests/unit/release/public-api\.test\.ts|tests/browser/changelog\.spec\.ts)$'
+          # Translations of the new notes (dashboard #112) are added to this branch by hand, one file per language, and
+          # the dashboard's CI fails until all twelve are there, so they are the only other files allowed here.
+          allowed='^(docs/changelog/bot\.md|docs/changelog/translations/[A-Za-z-]+/bot\.md|tests/unit/release/public-api\.test\.ts|tests/browser/changelog\.spec\.ts)$'
           # The dashboard's CI takes about 15 minutes (browser tests in four shards). Wait up to an hour.
           deadline=$(( $(date +%s) + 3600 ))
           while :; do
@@ -271,11 +277,12 @@ jobs:
               exit 1
             fi
             sha=$(jq -r .head.sha <<<"$pull")
-            # Someone may have pushed to the branch since it was opened: only the snapshot and its two tests may change.
+            # Someone may have pushed to the branch since it was opened: only the snapshot, its two tests and the
+            # translations of these notes may change.
             files=$(gh api "repos/$DASHBOARD_REPOSITORY/pulls/$NUMBER/files?per_page=100" --jq '.[].filename')
             unexpected=$(grep -vE "$allowed" <<<"$files" || true)
             if [ -n "$unexpected" ]; then
-              echo "::error::$url changes files besides the bot notes and their tests ($unexpected); merge it by hand."
+              echo "::error::$url changes files besides the bot notes, their translations and their tests ($unexpected); merge it by hand."
               exit 1
             fi
             # Every check on the head must have finished, CI / Required Checks among them, and none may have failed.

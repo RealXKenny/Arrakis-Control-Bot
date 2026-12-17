@@ -35,11 +35,24 @@ describe("dashboard changelog sync workflow", () => {
     expect(merge).toContain('IN("success", "neutral", "skipped") | not');
     expect(merge).toContain('[.[] | select(.status != "completed")] | length');
     expect(merge).toContain('"$DASHBOARD_REPOSITORY $BRANCH main"');
-    expect(merge).toContain("allowed='^(docs/changelog/bot\\.md|tests/unit/release/public-api\\.test\\.ts|tests/browser/changelog\\.spec\\.ts)$'");
+    expect(merge).toContain(
+      "allowed='^(docs/changelog/bot\\.md|docs/changelog/translations/[A-Za-z-]+/bot\\.md|tests/unit/release/public-api\\.test\\.ts|tests/browser/changelog\\.spec\\.ts)$'",
+    );
     expect(merge).toMatch(/-X PUT "repos\/\$DASHBOARD_REPOSITORY\/pulls\/\$NUMBER\/merge"/);
     expect(merge).toContain('-f merge_method=squash -f sha="$sha"');
     // The only merge in the workflow is this one.
     expect(workflow.match(/\/merge"/g)).toHaveLength(1);
     expect(workflow).toMatch(/timeout-minutes: 75/);
+  });
+
+  it("lets translations of the new notes through, and nothing else in their folder (dashboard #112)", () => {
+    const merge = workflow.slice(workflow.indexOf("- name: Merge the dashboard pull request once its checks pass"));
+    const allowed = new RegExp(/allowed='([^']+)'/.exec(merge)?.[1] ?? "^$");
+    expect(allowed.test("docs/changelog/translations/pt-BR/bot.md")).toBe(true);
+    expect(allowed.test("docs/changelog/translations/zh-CN/bot.md")).toBe(true);
+    expect(allowed.test("docs/changelog/translations/de/dashboard.md")).toBe(false);
+    expect(allowed.test("docs/changelog/translations/de/../../../package.json")).toBe(false);
+    expect(allowed.test("src/app/page.tsx")).toBe(false);
+    expect(workflow).toContain("## Translations");
   });
 });
