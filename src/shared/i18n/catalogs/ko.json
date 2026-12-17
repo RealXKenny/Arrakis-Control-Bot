@@ -2265,5 +2265,14 @@
   "{0} is kicked.": "{0} 님을 추방했습니다.",
   "The bot can't kick {0}. Check its role position and the Kick Members permission.": "봇이 {0} 님을 추방할 수 없습니다. 봇의 역할 위치와 멤버 추방 권한을 확인하세요.",
   "Discord refused to kick {0}. Try again in a moment.": "Discord가 {0} 님의 추방을 거부했습니다. 잠시 후 다시 시도하세요.",
-  "Something went wrong. Try again in a moment.": "문제가 발생했습니다. 잠시 후 다시 시도하세요."
+  "Something went wrong. Try again in a moment.": "문제가 발생했습니다. 잠시 후 다시 시도하세요.",
+  "Skip your song, or vote to skip someone else's.": "내 곡을 건너뛰거나 다른 사람의 곡 건너뛰기에 투표합니다.",
+  "Clear requests and return to waiting music (Owner or DJ role).": "신청곡을 비우고 대기 음악으로 돌아갑니다(Owner 또는 DJ 역할).",
+  "Clear upcoming songs (Owner or DJ role).": "다음 곡들을 비웁니다(Owner 또는 DJ 역할).",
+  "You already voted to skip this song: {0} of {1} votes.": "이미 이 곡 건너뛰기에 투표했습니다: {1}표 중 {0}표.",
+  "Your vote to skip is counted: {0} of {1} votes.": "건너뛰기 투표가 집계되었습니다: {1}표 중 {0}표.",
+  "Skipped by vote: {0} of {1} listeners agreed.": "투표로 건너뛰었습니다: 청취자 {1}명 중 {0}명이 동의했습니다.",
+  "Only members with the Owner role or the DJ role can clear the queue or stop playback.": "Owner 역할이나 DJ 역할이 있는 멤버만 대기열을 비우거나 재생을 멈출 수 있습니다.",
+  "Only the person who requested the current song or a DJ can pause, resume or change the volume.": "현재 곡을 신청한 사람이나 DJ만 일시정지, 재개 또는 볼륨 변경을 할 수 있습니다.",
+  "Only the person who requested the current song can pause, resume or change the volume.": "현재 곡을 신청한 사람만 일시정지, 재개 또는 볼륨 변경을 할 수 있습니다."
 }

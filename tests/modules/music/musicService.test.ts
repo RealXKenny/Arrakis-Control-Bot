@@ -27,12 +27,18 @@ const services: MusicService[] = [];
 function track(title = "Song"): Track {
   return { encoded: title, info: { title, author: "Artist", identifier: title, isSeekable: true, isStream: false, length: 1000, position: 0, sourceName: "soundcloud" }, pluginInfo: {} };
 }
+/** Members in the music voice channel for vote skip; four people by default, so a skip needs two votes. */
+function listenerStates(ids: string[], extra: Array<{ id: string; bot?: boolean; deaf?: boolean; channelId?: string }> = []) {
+  return new Collection([...ids.map((id) => ({ id })), ...extra].map((entry) => [entry.id, {
+    id: entry.id, channelId: "channelId" in entry && entry.channelId !== undefined ? entry.channelId : "voice", deaf: "deaf" in entry ? Boolean(entry.deaf) : false, member: { user: { bot: "bot" in entry ? Boolean(entry.bot) : false } },
+  }]));
+}
 function setup(saved?: MusicState, configOverrides: Partial<MusicConfig> = {}) {
   const user = { voice: { channelId: "voice" }, roles: { cache: new Collection([["owner-role", {}]]) } };
   const me = { voice: { channelId: null as string | null } };
   mocked.me = me;
   const shardSend = vi.fn().mockImplementation(() => { me.voice.channelId = null; });
-  const guild = { id: "guild", available: true, shardId: 0, shard: { send: shardSend }, members: { fetch: vi.fn().mockResolvedValue(user), fetchMe: vi.fn().mockResolvedValue(me) },
+  const guild = { id: "guild", available: true, shardId: 0, shard: { send: shardSend }, voiceStates: { cache: listenerStates(["owner", "other", "user", "third"]) }, members: { fetch: vi.fn().mockResolvedValue(user), fetchMe: vi.fn().mockResolvedValue(me) },
     channels: { fetch: vi.fn().mockResolvedValue({ id: "voice", type: ChannelType.GuildVoice, permissionsFor: () => ({ has: () => true }) }) } };
   const edit = vi.fn().mockResolvedValue(undefined);
   const messages = new Collection<string, { id: string; author: { id: string }; embeds: unknown; components: unknown; edit: typeof edit }>();
@@ -344,7 +350,7 @@ it("falls back to a YouTube thumbnail when artwork is missing or invalid", async
   expect(service.nowPlayingMessage().embeds[0].toJSON().image?.url).toBe("https://i.ytimg.com/vi/LDU_Txk06tM/hqdefault.jpg");
 });
 
-it.each(["skip", "pause", "resume", "volume"] as const)("restricts %s to the current requester while others can queue", async (action) => {
+it.each(["pause", "resume", "volume"] as const)("restricts %s to the current requester while others can queue", async (action) => {
   const { service, guild } = setup();
   await service.request(guild, "requests", "owner", "one");
   await service.request(guild, "requests", "other", "two");
@@ -363,7 +369,8 @@ it("restores requester ownership, queue, position, pause and volume before playi
   expect(mocked.player.playTrack).toHaveBeenCalledWith(expect.objectContaining({ position: 450, paused: true }));
   expect(mocked.player.setGlobalVolume).toHaveBeenCalledWith(67);
   expect(service.describeQueue()).toContain("next");
-  await expect(service.action(guild, "requests", "other", "skip")).rejects.toThrow("Only the person");
+  expect(await service.action(guild, "requests", "other", "skip")).toBe("Your vote to skip is counted: 1 of 2 votes.");
+  expect(service.describeQueue()).toContain("restored");
 });
 
 it("checkpoints position and saves it on graceful shutdown", async () => {
@@ -700,7 +707,7 @@ it("allows authorized saved-queue controls during a Lavalink outage", async () =
   await service.request(guild, "requests", "other", "next");
   mocked.available = false;
   mocked.events!.failed(requestId(0));
-  await expect(service.action(guild, "requests", "other", "skip")).rejects.toThrow("Only the person");
+  expect(await service.action(guild, "requests", "other", "skip")).toContain("Your vote to skip is counted");
   await service.action(guild, "requests", "user", "skip");
   expect(storage.save.mock.lastCall![1]).toMatchObject({ current: { requester: "other" }, position: 0, queue: [] });
   expect(mocked.player.playTrack).toHaveBeenCalledTimes(1);
@@ -747,4 +754,51 @@ it("checks again when the music guild isn't loaded yet at startup", async () => 
     await vi.advanceTimersByTimeAsync(30_000);
     expect(mocked.join).toHaveBeenCalledOnce();
   } finally { vi.useRealTimers(); }
+});
+
+it("lets other listeners vote to skip; the song skips once half of the listeners agree", async () => {
+  const { service, guild } = setup();
+  await service.request(guild, "requests", "owner", "one");
+  await service.request(guild, "requests", "user", "two");
+  expect(await service.action(guild, "requests", "other", "skip")).toBe("Your vote to skip is counted: 1 of 2 votes.");
+  expect(await service.action(guild, "requests", "other", "skip")).toBe("You already voted to skip this song: 1 of 2 votes.");
+  expect(service.describeQueue()).toContain("Waiting: 1");
+  expect(await service.action(guild, "requests", "third", "skip")).toBe("Skipped by vote: 2 of 4 listeners agreed.");
+  expect(service.describeQueue()).toContain("Waiting: 0");
+  // A new song starts a new ballot.
+  expect(await service.action(guild, "requests", "other", "skip")).toBe("Your vote to skip is counted: 1 of 2 votes.");
+});
+
+it("counts only people in the music channel who can hear it, and drops votes of members who left", async () => {
+  const { service, guild } = setup();
+  (guild as unknown as { voiceStates: { cache: unknown } }).voiceStates.cache = listenerStates(["owner", "other", "third"], [
+    { id: "bot", bot: true }, { id: "deafened", deaf: true }, { id: "elsewhere", channelId: "other-voice" },
+  ]);
+  await service.request(guild, "requests", "owner", "one");
+  await service.request(guild, "requests", "owner", "two");
+  expect(await service.action(guild, "requests", "other", "skip")).toBe("Your vote to skip is counted: 1 of 2 votes.");
+  (guild as unknown as { voiceStates: { cache: unknown } }).voiceStates.cache = listenerStates(["owner", "third", "fourth"]);
+  expect(await service.action(guild, "requests", "third", "skip")).toBe("Your vote to skip is counted: 1 of 2 votes.");
+  expect(await service.action(guild, "requests", "fourth", "skip")).toBe("Skipped by vote: 2 of 3 listeners agreed.");
+});
+
+it("gives the DJ role every control, read fresh on each press", async () => {
+  const { service, guild, user } = setup(undefined, { djRoleId: "dj-role" });
+  vi.stubEnv("OWNER_ROLE_ID", "");
+  user.roles.cache.clear();
+  user.roles.cache.set("dj-role", {});
+  await service.request(guild, "requests", "owner", "one");
+  await service.request(guild, "requests", "owner", "two");
+  await service.request(guild, "requests", "owner", "three");
+  await service.action(guild, "requests", "dj", "pause");
+  await service.action(guild, "requests", "dj", "volume", 40);
+  expect(mocked.player.setGlobalVolume).toHaveBeenLastCalledWith(40);
+  expect(await service.action(guild, "requests", "dj", "skip")).toBeUndefined();
+  expect(service.describeQueue()).toContain("Waiting: 1");
+  await service.action(guild, "requests", "dj", "clear");
+  expect(service.describeQueue()).toContain("Waiting: 0");
+  user.roles.cache.clear();
+  await expect(service.action(guild, "requests", "dj", "pause")).rejects.toThrow("or a DJ");
+  await expect(service.action(guild, "requests", "dj", "stop")).rejects.toThrow("Owner role or the DJ role");
+  expect(await service.action(guild, "requests", "dj", "skip")).toContain("Your vote to skip is counted");
 });

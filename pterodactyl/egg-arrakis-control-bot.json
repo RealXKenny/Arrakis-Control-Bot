@@ -2029,6 +2029,16 @@
       "field_type": "text"
     },
     {
+      "name": "Music Dj Role ID",
+      "description": "DJ role (#76): members with it can skip, pause, resume and change the volume of any song, and clear the queue or stop playback like the Owner role. Everyone else in the music channel can vote to skip; the song skips when half of the listeners (people who aren't deafened) agree. Empty means no DJ role; vote skip still works.",
+      "env_variable": "MUSIC_DJ_ROLE_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Link Preview Threads",
       "description": "Optional bot setting (LINK_PREVIEW_THREADS). See the notes beside it in .env.example.",
       "env_variable": "LINK_PREVIEW_THREADS",

@@ -2286,6 +2286,16 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["The bot can't kick {0}. Check its role position and the Kick Members permission.", "Der Bot kann {0} nicht kicken. Prüfe seine Rollenposition und die Berechtigung „Mitglieder kicken“.", "Le bot ne peut pas expulser {0}. Vérifiez la position de son rôle et la permission Expulser des membres."],
   ["Discord refused to kick {0}. Try again in a moment.", "Discord hat das Kicken von {0} abgelehnt. Versuche es gleich noch einmal.", "Discord a refusé d'expulser {0}. Réessayez dans un instant."],
   ["Something went wrong. Try again in a moment.", "Etwas ist schiefgelaufen. Versuche es gleich noch einmal.", "Une erreur est survenue. Réessayez dans un instant."],
+  // Music DJ role and vote skip (#76)
+  ["Skip your song, or vote to skip someone else's.", "Deinen Song überspringen oder für das Überspringen eines anderen abstimmen.", "Passer votre chanson, ou voter pour passer celle d'un autre."],
+  ["Clear requests and return to waiting music (Owner or DJ role).", "Wünsche leeren und zur Wartemusik zurückkehren (Owner- oder DJ-Rolle).", "Vider les demandes et revenir à la musique d'attente (rôle Owner ou DJ)."],
+  ["Clear upcoming songs (Owner or DJ role).", "Kommende Songs leeren (Owner- oder DJ-Rolle).", "Vider les prochaines chansons (rôle Owner ou DJ)."],
+  ["You already voted to skip this song: {0} of {1} votes.", "Du hast schon für das Überspringen dieses Songs gestimmt: {0} von {1} Stimmen.", "Vous avez déjà voté pour passer cette chanson : {0} vote(s) sur {1}."],
+  ["Your vote to skip is counted: {0} of {1} votes.", "Deine Stimme zum Überspringen zählt: {0} von {1} Stimmen.", "Votre vote pour passer la chanson est compté : {0} vote(s) sur {1}."],
+  ["Skipped by vote: {0} of {1} listeners agreed.", "Per Abstimmung übersprungen: {0} von {1} Zuhörern waren dafür.", "Passée par vote : {0} auditeur(s) sur {1} étaient d'accord."],
+  ["Only members with the Owner role or the DJ role can clear the queue or stop playback.", "Nur Mitglieder mit der Owner- oder DJ-Rolle können die Warteschlange leeren oder die Wiedergabe stoppen.", "Seuls les membres ayant le rôle Owner ou le rôle DJ peuvent vider la file ou arrêter la lecture."],
+  ["Only the person who requested the current song or a DJ can pause, resume or change the volume.", "Nur wer den aktuellen Song gewünscht hat oder ein DJ kann pausieren, fortsetzen oder die Lautstärke ändern.", "Seule la personne qui a demandé la chanson actuelle ou un DJ peut la mettre en pause, la reprendre ou changer le volume."],
+  ["Only the person who requested the current song can pause, resume or change the volume.", "Nur wer den aktuellen Song gewünscht hat, kann pausieren, fortsetzen oder die Lautstärke ändern.", "Seule la personne qui a demandé la chanson actuelle peut la mettre en pause, la reprendre ou changer le volume."],
 ];
 
 export { BOT_PHRASE_ROWS };

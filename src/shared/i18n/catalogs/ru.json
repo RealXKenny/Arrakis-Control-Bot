@@ -2265,5 +2265,14 @@
   "{0} is kicked.": "{0} выгнан.",
   "The bot can't kick {0}. Check its role position and the Kick Members permission.": "Бот не может выгнать {0}. Проверьте положение его роли и право «Выгонять участников».",
   "Discord refused to kick {0}. Try again in a moment.": "Discord отказался выгнать {0}. Попробуйте ещё раз чуть позже.",
-  "Something went wrong. Try again in a moment.": "Что-то пошло не так. Попробуйте ещё раз чуть позже."
+  "Something went wrong. Try again in a moment.": "Что-то пошло не так. Попробуйте ещё раз чуть позже.",
+  "Skip your song, or vote to skip someone else's.": "Пропустить свою песню или проголосовать за пропуск чужой.",
+  "Clear requests and return to waiting music (Owner or DJ role).": "Очистить заявки и вернуться к фоновой музыке (роль Owner или DJ).",
+  "Clear upcoming songs (Owner or DJ role).": "Очистить следующие песни (роль Owner или DJ).",
+  "You already voted to skip this song: {0} of {1} votes.": "Вы уже проголосовали за пропуск этой песни: {0} из {1} голосов.",
+  "Your vote to skip is counted: {0} of {1} votes.": "Ваш голос за пропуск учтён: {0} из {1} голосов.",
+  "Skipped by vote: {0} of {1} listeners agreed.": "Пропущено голосованием: согласились {0} из {1} слушателей.",
+  "Only members with the Owner role or the DJ role can clear the queue or stop playback.": "Очищать очередь и останавливать воспроизведение могут только участники с ролью Owner или DJ.",
+  "Only the person who requested the current song or a DJ can pause, resume or change the volume.": "Ставить на паузу, продолжать и менять громкость может только заказавший текущую песню или DJ.",
+  "Only the person who requested the current song can pause, resume or change the volume.": "Ставить на паузу, продолжать и менять громкость может только заказавший текущую песню."
 }

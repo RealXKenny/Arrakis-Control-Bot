@@ -2265,5 +2265,14 @@
   "{0} is kicked.": "{0} fue expulsado.",
   "The bot can't kick {0}. Check its role position and the Kick Members permission.": "El bot no puede expulsar a {0}. Comprueba la posición de su rol y el permiso Expulsar miembros.",
   "Discord refused to kick {0}. Try again in a moment.": "Discord rechazó expulsar a {0}. Inténtalo de nuevo en un momento.",
-  "Something went wrong. Try again in a moment.": "Algo salió mal. Inténtalo de nuevo en un momento."
+  "Something went wrong. Try again in a moment.": "Algo salió mal. Inténtalo de nuevo en un momento.",
+  "Skip your song, or vote to skip someone else's.": "Salta tu canción o vota para saltar la de otra persona.",
+  "Clear requests and return to waiting music (Owner or DJ role).": "Vaciar las peticiones y volver a la música de espera (rol Owner o DJ).",
+  "Clear upcoming songs (Owner or DJ role).": "Vaciar las próximas canciones (rol Owner o DJ).",
+  "You already voted to skip this song: {0} of {1} votes.": "Ya votaste para saltar esta canción: {0} de {1} votos.",
+  "Your vote to skip is counted: {0} of {1} votes.": "Tu voto para saltar se ha contado: {0} de {1} votos.",
+  "Skipped by vote: {0} of {1} listeners agreed.": "Saltada por votación: {0} de {1} oyentes estuvieron de acuerdo.",
+  "Only members with the Owner role or the DJ role can clear the queue or stop playback.": "Solo los miembros con el rol Owner o el rol DJ pueden vaciar la cola o detener la reproducción.",
+  "Only the person who requested the current song or a DJ can pause, resume or change the volume.": "Solo quien pidió la canción actual o un DJ puede pausar, reanudar o cambiar el volumen.",
+  "Only the person who requested the current song can pause, resume or change the volume.": "Solo quien pidió la canción actual puede pausar, reanudar o cambiar el volumen."
 }

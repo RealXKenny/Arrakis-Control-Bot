@@ -48,8 +48,8 @@ export function createMusicCommand() { return class MusicCommand extends Command
       } else if (action === "play") {
         content = await service.request(interaction.guild, interaction.channelId, interaction.user.id, interaction.options.getString("query", true));
       } else {
-        await service.action(interaction.guild, interaction.channelId, interaction.user.id, action as MusicAction, action === "volume" ? interaction.options.getInteger("level", true) : undefined);
-        content = action === "stop" ? "Playback stopped and the queue was cleared. I'm staying in the music channel." : "Music controls updated.";
+        const vote = await service.action(interaction.guild, interaction.channelId, interaction.user.id, action as MusicAction, action === "volume" ? interaction.options.getInteger("level", true) : undefined);
+        content = vote ?? (action === "stop" ? "Playback stopped and the queue was cleared. I'm staying in the music channel." : "Music controls updated.");
       }
       await interaction.editReply({ content, allowedMentions: { parse: [] } });
     } catch (error) { await interaction.editReply(service.errorMessage(error)); }

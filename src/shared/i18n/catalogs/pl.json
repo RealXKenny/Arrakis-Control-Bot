@@ -2265,5 +2265,14 @@
   "{0} is kicked.": "{0} został wyrzucony.",
   "The bot can't kick {0}. Check its role position and the Kick Members permission.": "Bot nie może wyrzucić {0}. Sprawdź pozycję jego roli i uprawnienie Wyrzucanie członków.",
   "Discord refused to kick {0}. Try again in a moment.": "Discord odmówił wyrzucenia {0}. Spróbuj ponownie za chwilę.",
-  "Something went wrong. Try again in a moment.": "Coś poszło nie tak. Spróbuj ponownie za chwilę."
+  "Something went wrong. Try again in a moment.": "Coś poszło nie tak. Spróbuj ponownie za chwilę.",
+  "Skip your song, or vote to skip someone else's.": "Pomiń swój utwór lub zagłosuj za pominięciem cudzego.",
+  "Clear requests and return to waiting music (Owner or DJ role).": "Wyczyść prośby i wróć do muzyki oczekiwania (rola Owner lub DJ).",
+  "Clear upcoming songs (Owner or DJ role).": "Wyczyść nadchodzące utwory (rola Owner lub DJ).",
+  "You already voted to skip this song: {0} of {1} votes.": "Już głosowałeś za pominięciem tego utworu: {0} z {1} głosów.",
+  "Your vote to skip is counted: {0} of {1} votes.": "Twój głos za pominięciem został policzony: {0} z {1} głosów.",
+  "Skipped by vote: {0} of {1} listeners agreed.": "Pominięto w głosowaniu: zgodziło się {0} z {1} słuchaczy.",
+  "Only members with the Owner role or the DJ role can clear the queue or stop playback.": "Tylko członkowie z rolą Owner lub DJ mogą wyczyścić kolejkę lub zatrzymać odtwarzanie.",
+  "Only the person who requested the current song or a DJ can pause, resume or change the volume.": "Tylko osoba, która zamówiła bieżący utwór, lub DJ może wstrzymać, wznowić lub zmienić głośność.",
+  "Only the person who requested the current song can pause, resume or change the volume.": "Tylko osoba, która zamówiła bieżący utwór, może wstrzymać, wznowić lub zmienić głośność."
 }

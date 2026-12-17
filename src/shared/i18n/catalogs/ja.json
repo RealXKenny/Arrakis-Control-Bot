@@ -2265,5 +2265,14 @@
   "{0} is kicked.": "{0} をキックしました。",
   "The bot can't kick {0}. Check its role position and the Kick Members permission.": "ボットは {0} をキックできません。ボットのロールの位置と「メンバーをキック」権限を確認してください。",
   "Discord refused to kick {0}. Try again in a moment.": "Discord が {0} のキックを拒否しました。少し待ってからもう一度お試しください。",
-  "Something went wrong. Try again in a moment.": "問題が発生しました。少し待ってからもう一度お試しください。"
+  "Something went wrong. Try again in a moment.": "問題が発生しました。少し待ってからもう一度お試しください。",
+  "Skip your song, or vote to skip someone else's.": "自分の曲をスキップするか、他の人の曲のスキップに投票します。",
+  "Clear requests and return to waiting music (Owner or DJ role).": "リクエストを消去して待機音楽に戻します（OwnerまたはDJロール）。",
+  "Clear upcoming songs (Owner or DJ role).": "次の曲を消去します（OwnerまたはDJロール）。",
+  "You already voted to skip this song: {0} of {1} votes.": "この曲のスキップには既に投票済みです：{1}票中{0}票。",
+  "Your vote to skip is counted: {0} of {1} votes.": "スキップの投票を受け付けました：{1}票中{0}票。",
+  "Skipped by vote: {0} of {1} listeners agreed.": "投票でスキップしました：リスナー{1}人中{0}人が賛成。",
+  "Only members with the Owner role or the DJ role can clear the queue or stop playback.": "キューの消去や再生の停止は、OwnerロールまたはDJロールを持つメンバーだけが行えます。",
+  "Only the person who requested the current song or a DJ can pause, resume or change the volume.": "一時停止、再開、音量の変更ができるのは、今の曲をリクエストした人かDJだけです。",
+  "Only the person who requested the current song can pause, resume or change the volume.": "一時停止、再開、音量の変更ができるのは、今の曲をリクエストした人だけです。"
 }

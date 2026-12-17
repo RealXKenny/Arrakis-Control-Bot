@@ -2265,5 +2265,14 @@
   "{0} is kicked.": "{0} atıldı.",
   "The bot can't kick {0}. Check its role position and the Kick Members permission.": "Bot {0} kullanıcısını atamıyor. Rol konumunu ve Üyeleri At iznini kontrol et.",
   "Discord refused to kick {0}. Try again in a moment.": "Discord {0} kullanıcısını atmayı reddetti. Biraz sonra tekrar dene.",
-  "Something went wrong. Try again in a moment.": "Bir şeyler ters gitti. Biraz sonra tekrar dene."
+  "Something went wrong. Try again in a moment.": "Bir şeyler ters gitti. Biraz sonra tekrar dene.",
+  "Skip your song, or vote to skip someone else's.": "Kendi şarkını geç ya da başkasınınkini geçmek için oy ver.",
+  "Clear requests and return to waiting music (Owner or DJ role).": "İstekleri temizle ve bekleme müziğine dön (Owner veya DJ rolü).",
+  "Clear upcoming songs (Owner or DJ role).": "Sıradaki şarkıları temizle (Owner veya DJ rolü).",
+  "You already voted to skip this song: {0} of {1} votes.": "Bu şarkıyı geçmek için zaten oy verdin: {1} oydan {0}.",
+  "Your vote to skip is counted: {0} of {1} votes.": "Geçme oyun sayıldı: {1} oydan {0}.",
+  "Skipped by vote: {0} of {1} listeners agreed.": "Oylamayla geçildi: {1} dinleyiciden {0} kişi kabul etti.",
+  "Only members with the Owner role or the DJ role can clear the queue or stop playback.": "Sırayı yalnızca Owner veya DJ rolüne sahip üyeler temizleyebilir ya da çalmayı durdurabilir.",
+  "Only the person who requested the current song or a DJ can pause, resume or change the volume.": "Yalnızca şu anki şarkıyı isteyen kişi veya bir DJ duraklatabilir, devam ettirebilir ya da sesi değiştirebilir.",
+  "Only the person who requested the current song can pause, resume or change the volume.": "Yalnızca şu anki şarkıyı isteyen kişi duraklatabilir, devam ettirebilir ya da sesi değiştirebilir."
 }

@@ -2265,5 +2265,14 @@
   "{0} is kicked.": "已踢出 {0}。",
   "The bot can't kick {0}. Check its role position and the Kick Members permission.": "機器人無法踢出 {0}。請檢查它的身分組位置和「踢出成員」權限。",
   "Discord refused to kick {0}. Try again in a moment.": "Discord 拒絕踢出 {0}。請稍後再試。",
-  "Something went wrong. Try again in a moment.": "出了點問題。請稍後再試。"
+  "Something went wrong. Try again in a moment.": "出了點問題。請稍後再試。",
+  "Skip your song, or vote to skip someone else's.": "跳過你的歌曲，或投票跳過別人的歌曲。",
+  "Clear requests and return to waiting music (Owner or DJ role).": "清空點歌並回到等待音樂（Owner 或 DJ 身分組）。",
+  "Clear upcoming songs (Owner or DJ role).": "清空即將播放的歌曲（Owner 或 DJ 身分組）。",
+  "You already voted to skip this song: {0} of {1} votes.": "你已經投票跳過這首歌：{0}/{1} 票。",
+  "Your vote to skip is counted: {0} of {1} votes.": "你的跳過投票已計入：{0}/{1} 票。",
+  "Skipped by vote: {0} of {1} listeners agreed.": "已投票跳過：{1} 位聽眾中有 {0} 位同意。",
+  "Only members with the Owner role or the DJ role can clear the queue or stop playback.": "只有擁有 Owner 或 DJ 身分組的成員才能清空佇列或停止播放。",
+  "Only the person who requested the current song or a DJ can pause, resume or change the volume.": "只有點了目前歌曲的人或 DJ 才能暫停、繼續或調整音量。",
+  "Only the person who requested the current song can pause, resume or change the volume.": "只有點了目前歌曲的人才能暫停、繼續或調整音量。"
 }
