@@ -59,15 +59,16 @@ export interface BotGuildDirectory {
   channels: Array<{ id: string; name: string; type: "text" | "announcement" | "forum" | "voice" | "stage" | "category"; parentId: string | null; position: number }>;
   roles: Array<{ id: string; name: string; color: number; position: number; managed: boolean; elevated: boolean }>;
   panels: string[];
-  settings: Array<{ key: string; kind: "channel" | "role" | "category"; group: string; label: string; value: string | null }>;
+  settings: Array<{ key: string; kind: "channel" | "role" | "category" | "channels"; group: string; label: string; value: string | null }>;
 }
 
 const MAX_RESPONSE_BYTES = 32 * 1024;
 const MAX_PAUSED = 40;
 const MAX_ACTIONS = 5;
 const MODULE_ID = /^[a-z][a-z0-9-]{0,39}$/;
-const SNOWFLAKE = /^\d{17,20}$/;
-const SETTING_KEY = /^[A-Z][A-Z0-9_]{0,60}_(?:CHANNEL|ROLE|CATEGORY)_ID$/;
+const SETTING_KEY = /^[A-Z][A-Z0-9_]{0,60}_(?:CHANNEL|ROLE|CATEGORY)_IDS?$/;
+/** One id, or a list of up to 25 for a list setting (#57). Which shape a key may hold is checked when it is applied. */
+const SETTING_VALUE = /^\d{17,20}(?:,\d{17,20}){0,24}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const actionTypes = new Set<string>(BOT_ACTION_TYPES);
 
@@ -95,7 +96,7 @@ function parseSettings(value: unknown): BotSettingOverrides | null {
   if (typeof revision !== "number" || !Number.isSafeInteger(revision) || revision < 0 || !record(values)) return null;
   const clean: Record<string, string> = {};
   for (const [key, id] of Object.entries(values)) {
-    if (SETTING_KEY.test(key) && typeof id === "string" && SNOWFLAKE.test(id)) clean[key] = id;
+    if (SETTING_KEY.test(key) && typeof id === "string" && SETTING_VALUE.test(id)) clean[key] = id;
   }
   return { revision, values: clean };
 }
@@ -108,6 +109,13 @@ function parseActions(value: unknown): BotAction[] {
     if (record(item.params)) for (const [key, param] of Object.entries(item.params)) if (typeof param === "string") params[key] = param;
     return [{ id: item.id, type: item.type as BotActionType, params }];
   });
+}
+
+/** The dashboard refused the directory's shape: an older one that doesn't know a newer kind of setting. */
+export class DirectoryRejectedError extends Error {
+  public constructor(public readonly status: number) {
+    super(`Dashboard did not take the server directory (HTTP ${status})`);
+  }
 }
 
 /** An older dashboard has no control route; the bot stops asking until it restarts and keeps its saved switches. */
@@ -145,6 +153,7 @@ export class DashboardControlClient {
     }, async (response) => {
       await response.arrayBuffer().catch(() => undefined);
       if (response.status === 404) throw new ControlUnsupportedError();
+      if (response.status === 400 || response.status === 422) throw new DirectoryRejectedError(response.status);
       if (!response.ok) throw new Error(`Dashboard did not take the server directory (HTTP ${response.status})`);
     });
   }

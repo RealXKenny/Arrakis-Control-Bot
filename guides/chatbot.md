@@ -4,13 +4,17 @@ Arrakis Control has its own homemade chatbot. It runs entirely inside the bot: t
 
 ## Talking to it
 
-- **Ping the bot** in any channel: `@Arrakis Control is the server up?` A ping always gets a reply.
+- **Ping the bot** in any channel: `@Arrakis Control is the server up?` A ping always gets a reply, unless staff picked chatbot channels (below).
 - **Reply to one of its answers** to keep the conversation going. "tell me more" shows the next best answer, and "what about @someone?" after a level question looks up that member.
 - **`/chat ask`** works in any channel. Turn on `private` to be the only one who sees the answer.
 - **Message it directly.** Members of the server can DM the bot and chat there without a ping, under the same `CHATBOT_ACCESS` rule and cooldown. People who aren't in the server get no answer. Set `CHATBOT_DMS=false` to turn this off.
 - **Just ask in chat.** When someone asks a question in a public channel and the bot is confident it knows the answer, it replies by itself after a short wait (15 seconds by default). If another member answers first, it stays quiet.
 
 Replies never ping anyone, not even the person who asked.
+
+### Choosing the chatbot channels
+
+Staff can keep the chatbot to a few channels, so it stays out of channels meant only for people. Pick them on the dashboard's **Discord bot** page under **Chatbot channels** (up to 25), or list them in `CHATBOT_CHANNEL_IDS`; the bot uses a change from the dashboard after its next restart. Threads in those channels count too. Pings anywhere else get one short reply naming the chatbot channels the member can see (at most once every 10 minutes per member, and only to members who may use the chatbot), plus a note that they can DM the bot when DMs are on. `/chat ask` still works in every channel, and automatic answers and learning keep their own channel settings (`CHATBOT_AUTO_CHANNEL_IDS`, `CHATBOT_LEARN_CHANNEL_IDS`). Picking channels on the dashboard needs dashboard 2.1.1 or newer; with an older dashboard the setting stays in the bot's environment.
 
 ## What it knows
 
@@ -161,7 +165,7 @@ Players can ask it from inside the game too: a map chat message that starts with
 | `CHATBOT_ENABLED` | `true` | `false` turns the chatbot and `/chat` off. |
 | `CHATBOT_ACCESS` | `everyone` | Who can ping it or use `/chat ask`: `everyone`, `staff`, or `roles` (staff plus `CHATBOT_ROLE_IDS`). |
 | `CHATBOT_ROLE_IDS` | empty | Roles allowed when `CHATBOT_ACCESS=roles`. |
-| `CHATBOT_CHANNEL_IDS` | empty | Channels (and their threads) where pings are answered. Empty means everywhere the bot can read. |
+| `CHATBOT_CHANNEL_IDS` | empty | Channels (and their threads) where pings are answered; pings elsewhere get a pointer to them. Also set from the dashboard's Discord bot page. Empty means everywhere the bot can read. |
 | `CHATBOT_COOLDOWN_SECONDS` | `3` | Wait between answers for each member. |
 | `CHATBOT_DMS` | `true` | Answer server members who message the bot directly. `false` ignores DMs. |
 | `CHATBOT_LEARN` | `true` | Learn from chat. Needs `DATABASE_URL`. |

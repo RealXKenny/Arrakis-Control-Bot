@@ -3,8 +3,12 @@
  * environment at start; a saved portal override replaces the value the next time the bot starts. Keep in step with
  * `.env.example` (a test checks every `*_CHANNEL_ID`, `*_ROLE_ID` and `*_CATEGORY_ID` there is listed here or in
  * `ENV_ONLY_SETTINGS`).
+ *
+ * A list setting (`channels`, keys ending in `_CHANNEL_IDS`) needs dashboard 2.1.1 or newer: older dashboards refuse
+ * the whole server directory when it holds one, so `GuildDirectoryReporter` sends it again without list settings.
  */
-export type BotSettingKind = "channel" | "role" | "category";
+/** `channels` is a comma-separated list of channel ids (#57), such as the chatbot's channels. */
+export type BotSettingKind = "channel" | "role" | "category" | "channels";
 
 export interface BotSettingDefinition {
   key: string;
@@ -94,6 +98,7 @@ export const BOT_SETTINGS: readonly BotSettingDefinition[] = Object.freeze([
   { key: "MUSIC_VOICE_CHANNEL_ID", kind: "channel", group: "Voice and music", label: "Music voice channel" },
   { key: "MUSIC_DJ_ROLE_ID", kind: "role", group: "Voice and music", label: "Music DJ role" },
   { key: "MUSIC_REQUEST_CHANNEL_ID", kind: "channel", group: "Voice and music", label: "Music request channel" },
+  { key: "CHATBOT_CHANNEL_IDS", kind: "channels", group: "Chatbot", label: "Chatbot channels" },
 ]);
 
 /**
@@ -118,4 +123,22 @@ const byKey = new Map(BOT_SETTINGS.map((setting) => [setting.key, setting]));
 
 export function botSetting(key: string): BotSettingDefinition | undefined {
   return byKey.get(key);
+}
+
+const SNOWFLAKE = /^\d{17,20}$/;
+/** Most channels one list setting holds; the portal's picker stops at the same number. */
+export const MAX_SETTING_CHANNELS = 25;
+
+/**
+ * The value a setting of `kind` may hold, normalized, or null when it is not one: a single id, or for `channels` a
+ * list of distinct channel ids separated by commas (spaces allowed, at most `MAX_SETTING_CHANNELS`), returned as
+ * `id1,id2`. Used for the environment value the bot reports and for overrides saved on the portal.
+ */
+export function normalizeSettingValue(kind: BotSettingKind, raw: string | undefined | null): string | null {
+  const value = raw?.trim() ?? "";
+  if (!value) return null;
+  if (kind !== "channels") return SNOWFLAKE.test(value) ? value : null;
+  const ids = [...new Set(value.split(/[\s,]+/).filter(Boolean))];
+  if (ids.length === 0 || ids.length > MAX_SETTING_CHANNELS || !ids.every((id) => SNOWFLAKE.test(id))) return null;
+  return ids.join(",");
 }

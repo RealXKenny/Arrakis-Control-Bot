@@ -2,7 +2,7 @@ import { PermissionFlagsBits, PermissionsBitField, type Client, type Message } f
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChatbotConfig } from "../../../../src/infrastructure/config/chatbot.js";
 import type { ChatbotStorage, LearnedAnswer, TaughtAnswer } from "../../../../src/infrastructure/database/chatbot/ChatbotRepository.js";
-import { ChatbotService } from "../../../../src/modules/community/chatbot/ChatbotService.js";
+import { ChatbotService, chatChannelPointer } from "../../../../src/modules/community/chatbot/ChatbotService.js";
 
 const BOT = "100000000000000001";
 const GUILD = "500000000000000005";
@@ -93,7 +93,7 @@ function fakeClient(extra: Record<string, unknown> = {}): Client {
 
 const EVERYONE = { id: GUILD };
 
-function message(content: string, options: { id?: string; roles?: string[]; author?: string; reply?: { authorId: string; id: string; plain?: boolean; content?: string }; channelId?: string; manageGuild?: boolean; privateChannel?: boolean } = {}): Message & { reply: ReturnType<typeof vi.fn> } {
+function message(content: string, options: { id?: string; roles?: string[]; author?: string; reply?: { authorId: string; id: string; plain?: boolean; content?: string }; channelId?: string; manageGuild?: boolean; privateChannel?: boolean; visibleChannels?: string[] } = {}): Message & { reply: ReturnType<typeof vi.fn> } {
   const roles = options.roles ?? [];
   const sent = { id: `sent-${Math.random()}` };
   const referenced = options.reply ? { id: options.reply.id, author: { id: options.reply.authorId, bot: options.reply.authorId === BOT }, reference: options.reply.plain === false ? null : { messageId: "x" }, components: [], embeds: [], content: options.reply.content ?? "hi" } : null;
@@ -105,7 +105,7 @@ function message(content: string, options: { id?: string; roles?: string[]; auth
     system: false,
     inGuild: () => true,
     guildId: GUILD,
-    guild: { ownerId: OWNER, name: "Crimson Skies", roles: { everyone: EVERYONE } },
+    guild: { ownerId: OWNER, name: "Crimson Skies", roles: { everyone: EVERYONE }, channels: { cache: new Map((options.visibleChannels ?? []).map((id) => [id, { permissionsFor: () => ({ has: () => true }) }])) } },
     channelId: options.channelId ?? CHANNEL,
     channel: { isThread: () => false, sendTyping: vi.fn(() => Promise.resolve()), permissionsFor: () => ({ has: () => !options.privateChannel }) },
     member: { displayName: "Member", roles: { cache: new Map(roles.map((role) => [role, {}])) }, permissions: new PermissionsBitField(options.manageGuild ? PermissionFlagsBits.ManageGuild : 0n) },
@@ -215,6 +215,7 @@ describe("ChatbotService", () => {
 
   it("stays out of restricted channels and channels other features own", async () => {
     const limited = new ChatbotService(fakeClient(), config({ access: "everyone", channelIds: ["999999999999999999"] }), undefined, log);
+    // The member can't see the chatbot channel, so there is nothing to point them to.
     const outside = message(`<@${BOT}> hi`);
     await limited.handleMessage(outside);
     expect(outside.reply).not.toHaveBeenCalled();
@@ -433,5 +434,41 @@ describe("ChatbotService conversations (#56)", () => {
     Object.assign(group, { channel: { type: 3, sendTyping: vi.fn() } });
     await new ChatbotService(client, config({ access: "everyone" }), undefined, log).handleMessage(group);
     expect(group.reply).not.toHaveBeenCalled();
+  });
+});
+
+describe("ChatbotService channels (#57)", () => {
+  const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
+  const CHAT_A = "900000000000000001";
+  const CHAT_B = "900000000000000002";
+
+  it("points a member who mentions it elsewhere to the chatbot channels they can see, once per 10 minutes", async () => {
+    const service = new ChatbotService(fakeClient(), config({ access: "everyone", cooldownSeconds: 0, channelIds: [CHAT_A, CHAT_B, "900000000000000003"] }), undefined, log);
+    const first = message(`<@${BOT}> what is spice?`, { id: "p1", visibleChannels: [CHAT_A, CHAT_B] });
+    await service.handleMessage(first);
+    expect(first.reply).toHaveBeenCalledWith({ content: `I answer questions in <#${CHAT_A}> and <#${CHAT_B}>. You can also message me directly.`, allowedMentions: { parse: [], repliedUser: false } });
+    const again = message(`<@${BOT}> hello?`, { id: "p2", visibleChannels: [CHAT_A, CHAT_B] });
+    await service.handleMessage(again);
+    expect(again.reply).not.toHaveBeenCalled();
+  });
+
+  it("answers in a chatbot channel as before", async () => {
+    const service = new ChatbotService(fakeClient(), config({ access: "everyone", cooldownSeconds: 0, channelIds: [CHANNEL] }), undefined, log);
+    const inside = message(`<@${BOT}> hello`, { id: "p3" });
+    await service.handleMessage(inside);
+    expect(inside.reply).toHaveBeenCalledTimes(1);
+    expect(String((inside.reply.mock.calls[0] as [{ content: string }])[0].content)).not.toContain("I answer questions in");
+  });
+
+  it("doesn't point members who may not use the chatbot", async () => {
+    const service = new ChatbotService(fakeClient(), config({ access: "staff", channelIds: [CHAT_A] }), undefined, log);
+    const member = message(`<@${BOT}> hi`, { id: "p4", visibleChannels: [CHAT_A] });
+    await service.handleMessage(member);
+    expect(member.reply).not.toHaveBeenCalled();
+  });
+
+  it("names three channels, then sums up the rest, and leaves out DMs when they are off", () => {
+    expect(chatChannelPointer(["1"], false)).toBe("I answer questions in <#1>.");
+    expect(chatChannelPointer(["1", "2", "3", "4", "5"], true)).toBe("I answer questions in <#1>, <#2>, <#3> and 2 more. You can also message me directly.");
   });
 });

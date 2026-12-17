@@ -68,6 +68,10 @@ interface ChatQuestion {
 const MAX_ANSWER_IDS = 2_000;
 /** Discord shows "typing…" for about 10 seconds per call. */
 const TYPING_REFRESH_MS = 8_000;
+/** A member mentioning the bot outside its channels is pointed to them at most this often, so the pointer can't spam. */
+const POINTER_COOLDOWN_MS = 10 * 60_000;
+/** Channels named in the pointer; more are summed up as "and N more". */
+const POINTER_CHANNELS = 3;
 /** Longest a message waits for the AI model to finish loading before the rules answer it instead. */
 const AI_LOAD_WAIT_MS = 45_000;
 const MAX_INPUT_LENGTH = 1_500;
@@ -112,6 +116,8 @@ class ChatbotService {
   private readonly loading = new Map<string, Promise<ChatKnowledge>>();
   private readonly memory = new Map<string, ChatMemory>();
   private readonly lastAnswerAt = new Map<string, number>();
+  /** Member id -> when they were last pointed to the chatbot channels (#57). */
+  private readonly lastPointerAt = new Map<string, number>();
   /** IDs of the bot's own chat answers, so a reply to one continues the conversation. */
   private readonly answerIds = new Set<string>();
   private readonly optOuts = new Map<string, Set<string>>();
@@ -260,7 +266,11 @@ class ChatbotService {
       await this.considerAutoReply(message, subject, botId);
       return;
     }
-    if (!this.mentionChannelAllowed(message) || !this.canUse(subject)) return;
+    if (!this.canUse(subject)) return;
+    if (!this.mentionChannelAllowed(message)) {
+      await this.pointToChatChannels(message);
+      return;
+    }
     if (this.takeCooldown(message.author.id) > 0) return;
 
     // The model can take a while to think: keep "typing…" showing until the answer is sent.
@@ -708,6 +718,29 @@ class ChatbotService {
     return this.config.channelIds.includes(message.channelId) || (parentId !== null && this.config.channelIds.includes(parentId));
   }
 
+  /**
+   * Staff chose where the chatbot answers (`CHATBOT_CHANNEL_IDS`, settable from the dashboard's Discord bot page, #57).
+   * A member who mentions it elsewhere gets one short reply naming the chatbot channels they can see, at most once
+   * every 10 minutes, so the bot stays out of channels meant only for people. Nothing is sent when the member can see
+   * none of them; with DMs on, the reply says they can message the bot directly too.
+   */
+  private async pointToChatChannels(message: Message<true>): Promise<void> {
+    const now = Date.now();
+    const last = this.lastPointerAt.get(message.author.id);
+    if (last !== undefined && now - last < POINTER_COOLDOWN_MS) return;
+    const member = message.member;
+    const visible = this.config.channelIds.filter((id) => {
+      const channel = message.guild.channels.cache.get(id);
+      return Boolean(channel && member && channel.permissionsFor(member)?.has(PermissionFlagsBits.ViewChannel));
+    });
+    if (visible.length === 0) return;
+    this.lastPointerAt.delete(message.author.id);
+    this.lastPointerAt.set(message.author.id, now);
+    if (this.lastPointerAt.size > MAX_MEMORY_ENTRIES) this.lastPointerAt.delete(this.lastPointerAt.keys().next().value!);
+    await message.reply({ content: chatChannelPointer(visible, this.config.directMessages), allowedMentions: { parse: [], repliedUser: false } })
+      .catch((error: unknown) => this.log.warn(`Unable to point a member to the chatbot channels: ${error instanceof Error ? error.message : String(error)}`));
+  }
+
   /** A direct @mention of the bot, or a reply to one of its chat answers. Role and @everyone pings don't count. */
   private async isAddressedToMe(message: Message<true>, botId: string): Promise<boolean> {
     if (new RegExp(`<@!?${botId}>`).test(message.content)) return true;
@@ -723,6 +756,14 @@ class ChatbotService {
     this.answerIds.add(id);
     if (this.answerIds.size > MAX_ANSWER_IDS) this.answerIds.delete(this.answerIds.values().next().value!);
   }
+}
+
+/** "I answer questions in <#a> and <#b>." with up to three channels, then "and N more". */
+function chatChannelPointer(channelIds: readonly string[], directMessages: boolean): string {
+  const shown = channelIds.slice(0, POINTER_CHANNELS).map((id) => `<#${id}>`);
+  const rest = channelIds.length - shown.length;
+  const list = rest > 0 ? `${shown.join(", ")} and ${rest} more` : shown.length > 1 ? `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)!}` : shown[0]!;
+  return `I answer questions in ${list}.${directMessages ? " You can also message me directly." : ""}`;
 }
 
 function isTicketChannel(message: Message<true>, ticketCategoryId: string | null | undefined): boolean {
@@ -766,5 +807,5 @@ function firstSentence(value: string): string {
   return sentence.length > 220 ? `${sentence.slice(0, 217)}...` : sentence;
 }
 
-export { ChatbotService, isChatStaff };
+export { ChatbotService, chatChannelPointer, isChatStaff };
 export type { AccessSubject, ChatbotLog };

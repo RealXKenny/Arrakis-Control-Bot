@@ -1,9 +1,8 @@
 import pg from "pg";
 
 import { readSavedSettings, type SavedSettings } from "../../infrastructure/database/control/BotControlRepository.js";
-import { botSetting } from "./botSettingsCatalog.js";
+import { botSetting, normalizeSettingValue } from "./botSettingsCatalog.js";
 
-const SNOWFLAKE = /^\d{17,20}$/;
 
 let appliedRevision = 0;
 
@@ -13,14 +12,17 @@ export function appliedSettingsRevision(): number {
 }
 
 /**
- * Lays saved portal overrides over the environment. Only keys in the settings catalog with a Discord id are used,
- * so a damaged or hostile row can never change the token, URLs or staff roles. Returns the keys it changed.
+ * Lays saved portal overrides over the environment. Only keys in the settings catalog with a Discord id (or, for a
+ * list setting, a list of channel ids) are used, so a damaged or hostile row can never change the token, URLs or
+ * staff roles. Returns the keys it changed.
  */
 export function overlaySettings(env: NodeJS.ProcessEnv, saved: SavedSettings | null): string[] {
   if (!saved) return [];
   const changed: string[] = [];
-  for (const [key, value] of Object.entries(saved.values)) {
-    if (!botSetting(key) || !SNOWFLAKE.test(value)) continue;
+  for (const [key, raw] of Object.entries(saved.values)) {
+    const setting = botSetting(key);
+    const value = setting ? normalizeSettingValue(setting.kind, raw) : null;
+    if (!value) continue;
     if (env[key] !== value) changed.push(key);
     env[key] = value;
   }
