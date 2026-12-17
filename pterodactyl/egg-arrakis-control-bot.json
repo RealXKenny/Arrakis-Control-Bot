@@ -2369,6 +2369,16 @@
       "field_type": "text"
     },
     {
+      "name": "Slowmode Schedule Time Zone",
+      "description": "Scheduled slow mode (#107): the time zone a schedule uses when staff don't give one, such as Europe/Berlin or America/New_York (default UTC).",
+      "env_variable": "SLOWMODE_SCHEDULE_TIME_ZONE",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Auto Update Enabled",
       "description": "Check GitHub for verified releases and install them safely. Custom files are never overwritten.",
       "env_variable": "AUTO_UPDATE_ENABLED",

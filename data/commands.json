@@ -1422,6 +1422,114 @@
             ]
           }
         ]
+      },
+      {
+        "name": "slowmode-schedule",
+        "description": "Turn slow mode on in a channel at set times, and off again at the end time.",
+        "type": 1,
+        "options": [
+          {
+            "name": "action",
+            "description": "What to do.",
+            "type": 3,
+            "required": true,
+            "choices": [
+              {
+                "name": "Add a schedule",
+                "value": "add"
+              },
+              {
+                "name": "List schedules",
+                "value": "list"
+              },
+              {
+                "name": "Remove a schedule",
+                "value": "remove"
+              }
+            ]
+          },
+          {
+            "name": "channel",
+            "description": "Channel to slow down (add).",
+            "type": 7
+          },
+          {
+            "name": "seconds",
+            "description": "Slow mode delay while the schedule runs (add).",
+            "type": 4,
+            "choices": [
+              {
+                "name": "5 seconds",
+                "value": 5
+              },
+              {
+                "name": "10 seconds",
+                "value": 10
+              },
+              {
+                "name": "15 seconds",
+                "value": 15
+              },
+              {
+                "name": "30 seconds",
+                "value": 30
+              },
+              {
+                "name": "1 minute",
+                "value": 60
+              },
+              {
+                "name": "2 minutes",
+                "value": 120
+              },
+              {
+                "name": "5 minutes",
+                "value": 300
+              },
+              {
+                "name": "10 minutes",
+                "value": 600
+              },
+              {
+                "name": "15 minutes",
+                "value": 900
+              },
+              {
+                "name": "30 minutes",
+                "value": 1800
+              },
+              {
+                "name": "1 hour",
+                "value": 3600
+              }
+            ]
+          },
+          {
+            "name": "start",
+            "description": "Start time, 24-hour HH:MM such as 19:00 (add).",
+            "type": 3
+          },
+          {
+            "name": "end",
+            "description": "End time, 24-hour HH:MM; earlier than start runs past midnight (add).",
+            "type": 3
+          },
+          {
+            "name": "days",
+            "description": "daily, weekdays, weekends or days such as fri,sat (add; default daily).",
+            "type": 3
+          },
+          {
+            "name": "time-zone",
+            "description": "Time zone such as Europe/Berlin (add; default SLOWMODE_SCHEDULE_TIME_ZONE or UTC).",
+            "type": 3
+          },
+          {
+            "name": "id",
+            "description": "Schedule number from the list (remove).",
+            "type": 4
+          }
+        ]
       }
     ]
   },

@@ -724,6 +724,30 @@ and adds a **Link status (staff only)** section:
 Only the Discord user id and those two times are stored (`bot_player_link_records`, created on start; needs
 `DATABASE_URL`). The character name is never stored. Unlinking, or a check that finds no link, removes the record.
 
+## Scheduled slow mode
+
+Staff with Manage Channels can have slow mode turn on in a channel at busy times, such as during events, and off again
+at the end time, with `/moderation slowmode-schedule`:
+
+- `action:Add a schedule channel: seconds: start: end: [days] [time-zone]`: `start` and `end` are 24-hour `HH:MM`;
+  an end earlier than the start runs past midnight (Friday 22:00 to 02:00 is Friday night). `days` is `daily`
+  (default), `weekdays`, `weekends` or day names such as `fri,sat`; the day is the day the window starts. `time-zone`
+  is a name such as `Europe/Berlin`, defaulting to `SLOWMODE_SCHEDULE_TIME_ZONE` or UTC. Adding a schedule during its
+  window turns slow mode on right away.
+- `action:List schedules` shows each schedule's number, channel, delay, days, times and zone, and which are running.
+- `action:Remove a schedule id:` removes one; if it was running, the channel's earlier slow mode is put back.
+
+Each schedule is per channel; a server can have up to 20. The bot checks them once a minute:
+
+- When a window opens, the channel gets the schedule's delay, unless it is already as slow or slower (then nothing
+  changes and nothing is put back later).
+- When it closes, the channel gets back the delay it had before, unless staff changed slow mode during the window:
+  their setting is kept.
+- While raid mode is on, schedules wait: raid mode sets slow mode itself and puts it back when it ends.
+- Whether a schedule is running and what to put back are saved (`bot_slowmode_schedules`, created on start; needs
+  `DATABASE_URL`), so a restart in the middle of a window still ends it on time. A deleted channel, or one the bot can
+  no longer manage, is let go.
+
 ## Find a group (/lfg)
 
 Any member can post a looking-for-group message with `/lfg activity spots [title] [ping] [open-for] [note]`: a dungeon run, PvP, a Deep Desert trip, a spice harvest or something else, for 2 to 20 people counting the host. The post shows the host, who is in, the free spots and when it closes, with **Join**, **Leave** and **Close** buttons. It closes by itself when the last spot fills (and then pings everyone in the group once) or when its time runs out (30 minutes to a day, default 2 hours). The host or staff can close it early; the host can't leave their own group.

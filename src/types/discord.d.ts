@@ -56,6 +56,7 @@ import type { GuildRoleService } from "../modules/community/guild-roles/GuildRol
 import type { LfgService } from "../modules/community/lfg/LfgService.js";
 import type { MusicPlaylistStorage } from "../infrastructure/database/music/MusicPlaylistRepository.js";
 import type { RaidModeService } from "../modules/moderation/raid/RaidModeService.js";
+import type { SlowmodeScheduleService } from "../modules/moderation/slowmode-schedule/SlowmodeScheduleService.js";
 import type { NewAccountReviewService } from "../modules/moderation/newAccounts/NewAccountReviewService.js";
 import type { CommandCounters } from "../modules/system/CommandCounters.js";
 import type { WelcomeDmService } from "../modules/community/welcome/WelcomeDmService.js";
@@ -175,6 +176,8 @@ declare module "discord.js" {
     warnings?: WarningService;
     /** Raid mode from `/moderation raid` (needs DATABASE_URL). */
     raidMode?: RaidModeService;
+    /** Scheduled slow mode per channel (#107; needs DATABASE_URL). */
+    slowmodeSchedules?: SlowmodeScheduleService;
     /** New account review (#80): set when NEW_ACCOUNT_MIN_AGE_DAYS is on and DATABASE_URL is set. */
     newAccountReview?: NewAccountReviewService;
     /** Discord roles for in-game guilds (#70, `GUILD_ROLES`; needs DATABASE_URL and the Discord Adapter). */

@@ -105,6 +105,8 @@ import { loadWarningConfig } from "../infrastructure/config/warnings.js";
 import { WarningService } from "../modules/moderation/warnings/WarningService.js";
 import { RaidModeRepository } from "../infrastructure/database/moderation/RaidModeRepository.js";
 import { RaidModeService } from "../modules/moderation/raid/RaidModeService.js";
+import { SlowmodeScheduleService, discordSlowmodeDeps } from "../modules/moderation/slowmode-schedule/SlowmodeScheduleService.js";
+import { SlowmodeScheduleRepository } from "../infrastructure/database/moderation/SlowmodeScheduleRepository.js";
 import { NewAccountReviewRepository } from "../infrastructure/database/moderation/NewAccountReviewRepository.js";
 import { NewAccountReviewService } from "../modules/moderation/newAccounts/NewAccountReviewService.js";
 import { loadNewAccountReviewConfig } from "../infrastructure/config/newAccountReview.js";
@@ -400,6 +402,7 @@ function createBotApplication(config: BotConfig) {
       await client.stickyMessages?.initialize();
       await client.warnings?.initialize();
       await client.raidMode?.initialize();
+      await client.slowmodeSchedules?.initialize();
       await client.newAccountReview?.initialize();
       await client.guildRoles?.initialize();
       await client.guildChatChannels?.initialize();
@@ -510,6 +513,7 @@ function createBotApplication(config: BotConfig) {
     client.giveaways?.stop();
     client.lfg?.stop();
     client.raidMode?.stop();
+    client.slowmodeSchedules?.stop();
     client.guildRoles?.stop();
     client.guildChatChannels?.stop();
     client.factionRoles?.stop();
@@ -738,6 +742,10 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   // Raid mode (#79): what it changed lives in PostgreSQL so ending it after a restart still puts everything back.
   client.raidMode = client.tickets
     ? new RaidModeService(new RaidModeRepository(client.tickets.pool), { info: (message) => moderationLogger.info(message), warn: (message, error) => moderationLogger.warn(message, error) })
+    : undefined;
+  // Scheduled slow mode (#107): whether a schedule holds its channel lives in PostgreSQL, so a restart mid-window still ends it.
+  client.slowmodeSchedules = client.tickets
+    ? new SlowmodeScheduleService(new SlowmodeScheduleRepository(client.tickets.pool), discordSlowmodeDeps(client), { info: (message) => moderationLogger.info(message), warn: (message, error) => moderationLogger.warn(message, error) })
     : undefined;
   // New account review (#80): holds live in PostgreSQL so held members stay held, and unverified, across restarts.
   const newAccountConfig = loadNewAccountReviewConfig();
