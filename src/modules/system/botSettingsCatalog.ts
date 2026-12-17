@@ -85,6 +85,7 @@ export const BOT_SETTINGS: readonly BotSettingDefinition[] = Object.freeze([
   { key: "STAFF_APPLICATION_REVIEW_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "Staff application review channel" },
   { key: "AUTOMOD_ALERT_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "AutoMod alert channel" },
   { key: "NEW_ACCOUNT_REVIEW_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "New account review channel" },
+  { key: "BAN_APPEAL_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "Ban appeal channel" },
   { key: "HONEYPOT_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "Honeypot channel" },
   { key: "HONEYPOT_LOG_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "Honeypot log channel" },
   { key: "VOICE_JOIN_CHANNEL_ID", kind: "channel", group: "Voice and music", label: "Join-to-create voice channel" },

@@ -764,6 +764,19 @@ The permissions are checked when the button is pressed, so who can see the chann
 
 Holds are saved in PostgreSQL (`bot_new_account_holds`, created by the bot), so held members stay held across restarts and are skipped when the bot gives the verified role to members missing it on start. Members held by raid mode are not also held here. The review channel and the hold role can be set from the dashboard's Discord bot page. The bot needs Manage Roles (its role above the hold role and the verified role) and Kick Members. Without `DATABASE_URL` new account review stays off and the bot logs why.
 
+## Ban appeals
+
+Set `BAN_APPEAL_CHANNEL_ID` to a staff channel and members banned with `/moderation ban` can ask staff to look at their ban again:
+
+- Just before the ban, the member gets a DM in their language with the reason and an **Appeal** button. It is sent first because Discord usually refuses DMs once the member no longer shares a server with the bot. The staff reply says whether the DM went through.
+- **Appeal** opens a short form: why the ban should be lifted (20 to 1,000 characters) and, optionally, what they will do differently.
+- The appeal goes to the staff channel as a card with the member, when and why they were banned and by whom, their warning points and three newest warnings, and how many appeals they made before. A thread opens on the card for staff to discuss it.
+- **Accept and unban** lifts the ban; **Decline** keeps it. Both need Ban Members, checked when the button is pressed. The card then shows who decided and when, and the member gets a DM with the decision.
+
+One appeal waits at a time. After a declined appeal the member can appeal the same ban again after `BAN_APPEAL_COOLDOWN_DAYS` (default 30, up to 365); with `0` the first decision is final. A new ban starts with a clean slate. If two staff press at once, the second is told the appeal was already decided. If Discord refuses the unban, the appeal stays open so staff can fix the bot's permissions and press again.
+
+Only bans made with `/moderation ban` can be appealed; bans made in Discord's own menu or by AutoMod can't, because the bot doesn't know their reason or who made them. Banned members can't see the server's channels, so appeals are not tickets: staff talk to the member through the decision DM. Appeals are saved in PostgreSQL (`bot_appealable_bans`, `bot_ban_appeals`, created by the bot). The appeal channel can be set from the dashboard's Discord bot page. The bot needs Ban Members, and View Channel, Send Messages and Create Public Threads in the appeal channel (without the last one the card is posted without a thread). Without `DATABASE_URL` appeals stay off and the bot logs why.
+
 ## Link status for staff (/userinfo)
 
 When a staff member (any role in `TRIAL_STAFF_ROLE_ID`, `MODERATOR_ROLE_ID`, `SENIOR_MODERATOR_ROLE_ID`,

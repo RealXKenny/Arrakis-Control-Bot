@@ -112,6 +112,9 @@ import { SlowmodeScheduleRepository } from "../infrastructure/database/moderatio
 import { NewAccountReviewRepository } from "../infrastructure/database/moderation/NewAccountReviewRepository.js";
 import { NewAccountReviewService } from "../modules/moderation/newAccounts/NewAccountReviewService.js";
 import { loadNewAccountReviewConfig } from "../infrastructure/config/newAccountReview.js";
+import { loadBanAppealConfig } from "../infrastructure/config/banAppeals.js";
+import { BanAppealRepository } from "../infrastructure/database/moderation/BanAppealRepository.js";
+import { BanAppealService } from "../modules/moderation/appeals/BanAppealService.js";
 import { withDeadline } from "../shared/async/withDeadline.js";
 import { sendMemberDm } from "../shared/discord/memberDm.js";
 import { DmFallbackRepository } from "../infrastructure/database/members/DmFallbackRepository.js";
@@ -417,6 +420,7 @@ function createBotApplication(config: BotConfig) {
       await client.raidMode?.initialize();
       await client.slowmodeSchedules?.initialize();
       await client.newAccountReview?.initialize();
+      await client.banAppeals?.initialize();
       await client.guildRoles?.initialize();
       await client.guildChatChannels?.initialize();
       await client.factionRoles?.initialize();
@@ -787,6 +791,16 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   // Scheduled slow mode (#107): whether a schedule holds its channel lives in PostgreSQL, so a restart mid-window still ends it.
   client.slowmodeSchedules = client.tickets
     ? new SlowmodeScheduleService(new SlowmodeScheduleRepository(client.tickets.pool), discordSlowmodeDeps(client), { info: (message) => moderationLogger.info(message), warn: (message, error) => moderationLogger.warn(message, error) })
+    : undefined;
+  // Ban appeals (#54): bans and appeals live in PostgreSQL, so an appeal button sent before a restart still works.
+  const banAppealConfig = loadBanAppealConfig();
+  if (banAppealConfig && !client.tickets) moderationLogger.warn("Ban appeals are off: they need DATABASE_URL.");
+  client.banAppeals = banAppealConfig && client.tickets
+    ? new BanAppealService(banAppealConfig, new BanAppealRepository(client.tickets.pool), async (guildId, userId) => {
+      if (!client.warnings) return null;
+      const history = await client.warnings.history(guildId, userId, 3);
+      return { activePoints: history.activePoints, totalCount: history.totalCount, recent: history.warnings.filter((warning) => !warning.removedAt).map((warning) => ({ points: warning.points, reason: warning.reason, createdAt: warning.createdAt })) };
+    }, { info: (message) => moderationLogger.info(message), warn: (message, error) => moderationLogger.warn(message, error) })
     : undefined;
   // New account review (#80): holds live in PostgreSQL so held members stay held, and unverified, across restarts.
   const newAccountConfig = loadNewAccountReviewConfig();

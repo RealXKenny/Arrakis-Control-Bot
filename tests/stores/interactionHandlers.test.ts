@@ -91,6 +91,9 @@ describe("Sapphire interaction-handler store", () => {
         "honeypot-status-button",
         "honeypot-unban-button",
         "new-account-review-button",
+        "ban-appeal-button",
+        "ban-appeal-modal",
+        "ban-appeal-review-button",
         "voice-button",
         "music-button",
         "music-modal",
@@ -162,6 +165,6 @@ describe("Sapphire interaction-handler store", () => {
         "friend-alert-button",
       ]),
     );
-    expect(handlers).toHaveLength(74);
+    expect(handlers).toHaveLength(77);
   });
 });

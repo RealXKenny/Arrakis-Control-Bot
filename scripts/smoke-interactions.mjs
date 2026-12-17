@@ -177,6 +177,8 @@ const SAMPLE_SUFFIXES = {
   'suggestion-status:': 'planned',
   'suggestion-feature:': `1:${OWNER_ID}`,
   'chat:reset:': OWNER_ID,
+  'ban-appeal:': GUILD_ID,
+  'ban-appeal-review:': 'accept:1',
 };
 /** Selected values for menus that act on a choice. */
 const SAMPLE_VALUES = { 'voice-member:': [OTHER_ID] };
