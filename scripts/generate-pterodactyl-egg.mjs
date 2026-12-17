@@ -344,6 +344,7 @@ const variables = [...template.matchAll(/^([A-Z][A-Z0-9_]*)=(.*)$/gm)].map(([, k
     CRAFTING_CHANNEL_ID: "Optional forum channel for the bot's crafting, gear and vehicle guides. Empty turns it off.",
     RESOURCES_CHANNEL_ID: "Optional forum channel for the bot's resource farming guides. Empty turns it off.",
     GUIDE_SCOUT: "on (default) to have the bot find new Dune: Awakening guides on the web and post them in the guide forums; off to stop it.",
+    WELCOME_DM: "on (default) to DM new members quick-start buttons (link character, pick roles, start here) in their language; off to stop it. Needs DATABASE_URL.",
     GUIDE_SCOUT_HOURS: "Hours between checks for new guides (1-168). Empty uses 6.",
     GUIDE_SCOUT_POSTS_PER_RUN: "Most new guide posts per check (1-20). Empty uses 3.",
     GUIDE_SOURCES: "on (default) to end guide posts with a line crediting the sites they are based on; off hides it.",

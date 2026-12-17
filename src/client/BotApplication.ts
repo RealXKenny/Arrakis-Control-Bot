@@ -121,6 +121,9 @@ import { PlayerReportService } from "../modules/tickets/reports/PlayerReportServ
 import { DashboardModerationClient } from "../infrastructure/http/dashboard/DashboardModerationClient.js";
 import { MemberLanguages } from "../modules/community/language/MemberLanguages.js";
 import { MemberLanguageRepository } from "../infrastructure/database/members/MemberLanguageRepository.js";
+import { WelcomeDmRepository } from "../infrastructure/database/welcome/WelcomeDmRepository.js";
+import { WelcomeDmService } from "../modules/community/welcome/WelcomeDmService.js";
+import { resolveWelcomeLinks, welcomeDmEnabled } from "../modules/community/welcome/welcomeDm.js";
 import { retryWithBackoff } from "../shared/async/retryWithBackoff.js";
 import { runMigrations, SchemaTooNewError } from "../infrastructure/database/migrations/MigrationRunner.js";
 import { MIGRATIONS } from "../infrastructure/database/migrations/migrations.js";
@@ -374,6 +377,7 @@ function createBotApplication(config: BotConfig) {
       await client.donationThanks?.initialize();
       await client.supporterRole?.initialize();
       await client.memberLanguages?.initialize();
+      await client.welcomeDms?.initialize();
       await client.messageArchive?.initialize();
       await client.moduleSwitches?.initialize();
     }, {
@@ -695,6 +699,19 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
       adapter: client.discordAdapter,
       storage: new GuildRoleRepository(client.tickets.pool),
       log: { info: (message) => rolesLogger.info(message), warn: (message, error) => rolesLogger.warn(message, error) },
+    })
+    : undefined;
+  // Welcome DMs (#101): quick-start buttons for new members, in their language; opt-out kept per account in PostgreSQL.
+  const welcomeLogger = createLogger("COMMUNITY", config.logLevel);
+  client.welcomeDms = client.tickets && welcomeDmEnabled()
+    ? new WelcomeDmService({
+      storage: new WelcomeDmRepository(client.tickets.pool),
+      links: (guildId) => resolveWelcomeLinks(guildId, async () => (await client.guideForums?.postThreadId("how-to", "start-here")) ?? null),
+      send: async (userId, payload) => {
+        const user = await client.users.fetch(userId);
+        await withDeadline(sendMemberDm(client, user, payload), 5_000);
+      },
+      log: { info: (message) => welcomeLogger.info(message), warn: (message, error) => welcomeLogger.warn(message, error) },
     })
     : undefined;
   // Player reports ride on tickets; reviewed verdicts go to the dashboard's audit log when it is configured.

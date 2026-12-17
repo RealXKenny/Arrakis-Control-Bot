@@ -45,6 +45,7 @@ import type { WarningService } from "../modules/moderation/warnings/WarningServi
 import type { GuildRoleService } from "../modules/community/guild-roles/GuildRoleService.js";
 import type { LfgService } from "../modules/community/lfg/LfgService.js";
 import type { RaidModeService } from "../modules/moderation/raid/RaidModeService.js";
+import type { WelcomeDmService } from "../modules/community/welcome/WelcomeDmService.js";
 import type { GiveawayService } from "../modules/community/giveaways/GiveawayService.js";
 import type { SelfRoleService } from "../modules/community/roles/SelfRoleService.js";
 import type { StickyMessageService } from "../modules/community/sticky/StickyMessageService.js";
@@ -139,6 +140,8 @@ declare module "discord.js" {
     raidMode?: RaidModeService;
     /** Discord roles for in-game guilds (#70, `GUILD_ROLES`; needs DATABASE_URL and the Discord Adapter). */
     guildRoles?: GuildRoleService;
+    /** Welcome DMs with quick-start buttons (#101, needs DATABASE_URL; `WELCOME_DM=off` turns them off). */
+    welcomeDms?: WelcomeDmService;
     playerReports?: PlayerReportService;
     messageArchive?: MessageArchiveService;
     voiceRooms?: VoiceService;
