@@ -7,7 +7,8 @@ import { TfIdfIndex, normalizeText, tokenize } from "../suggestions/textAnalysis
  * suggestion assistant uses, so it runs in memory with no model and no network.
  */
 
-type KnowledgeSource = "faq" | "command" | "taught" | "learned" | "game" | "wiki";
+/** `rule` and `setting` are this server's own rules and live settings (#83, `serverKnowledge.ts`). */
+type KnowledgeSource = "faq" | "command" | "taught" | "learned" | "game" | "wiki" | "rule" | "setting";
 
 interface KnowledgeEntry {
   id: string;
@@ -41,8 +42,12 @@ const SUGGEST_SCORE = 0.14;
  * Taught answers are what staff explicitly want said, so they win close calls; FAQ answers
  * beat a command whose name merely shares a word ("get started" is not `/server start`).
  */
-/** Wiki snapshot pages are many, so they rank below the hand-written game facts and the server's own answers. */
-const SOURCE_WEIGHT: Readonly<Record<KnowledgeSource, number>> = Object.freeze({ taught: 1.25, faq: 1.15, game: 1.1, wiki: 0.8, learned: 0.95, command: 0.8 });
+/**
+ * Wiki snapshot pages are many, so they rank below the hand-written game facts and the server's own answers. The
+ * server's rules and live settings (#83) rank above game facts, so a question about this server is answered from this
+ * server first; taught answers still win, because staff wrote them on purpose.
+ */
+const SOURCE_WEIGHT: Readonly<Record<KnowledgeSource, number>> = Object.freeze({ taught: 1.25, rule: 1.2, faq: 1.15, setting: 1.15, game: 1.1, wiki: 0.8, learned: 0.95, command: 0.8 });
 const MAX_WEIGHT = 1.25;
 
 class ChatKnowledge {
@@ -63,8 +68,8 @@ class ChatKnowledge {
     // The title counts twice: it is what members are most likely to ask in their own words.
     const tokens = tokenize(joinNumbered(`${entry.title} ${entry.title} ${entry.keywords ?? ""} ${entry.source === "taught" ? entry.title : entry.answer}`));
     this.index.set(entry.id, tokens);
-    // Asking exactly an FAQ heading or a taught question always gets that answer.
-    if ((entry.source === "faq" || entry.source === "taught") && (entry.source === "taught" || !this.exact.has(exactKey(entry.title)))) this.exact.set(exactKey(entry.title), entry.id);
+    // Asking exactly an FAQ heading, a rule title or a taught question always gets that answer.
+    if ((entry.source === "faq" || entry.source === "rule" || entry.source === "taught") && (entry.source === "taught" || !this.exact.has(exactKey(entry.title)))) this.exact.set(exactKey(entry.title), entry.id);
   }
 
   public remove(id: string): void {

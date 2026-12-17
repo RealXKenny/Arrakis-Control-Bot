@@ -16,6 +16,8 @@ Replies never ping anyone, not even the person who asked.
 | Ask about | Where the answer comes from |
 | --- | --- |
 | Server questions ("is this PvP?", "how do I get started?", "where can I trade?") | The FAQ panel, read straight from the bot, so it always matches what members see |
+| This server's rules ("is combat logging allowed?", "what happens after a warning?") | The rule book behind the rules post: the dashboard's (`/admin/rules`) or the built-in one. Each rule is quoted word for word with its number (#83) |
+| This server's settings and rates ("what's the harvest multiplier?") | The live server settings from the dashboard, the same reading as the server information panel, with the official default when changed (#83) |
 | Anything staff taught it | `/chat teach` (see below) |
 | Anything members answered before | What it learned from chat (see below) |
 | "How do I…" a command | The `/help` catalog |
@@ -37,6 +39,10 @@ Replies never ping anyone, not even the person who asked.
 | Anything else ("who is Paul Atreides?", "search for ornithopter") | Looked up online (see below) |
 
 Every lookup is read-only. The chatbot can't run commands, change settings, or act on the game server.
+
+## Server rules and settings first
+
+Questions about this server are answered from this server's own text before general game knowledge (#83). The rules and live settings rank above the built-in Dune: Awakening facts and the wiki; only answers staff taught with `/chat teach` rank higher. Every five minutes the bot re-reads the rule book (the dashboard's, or the built-in rules when the dashboard has none) and the live server settings (needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`), so a rule or setting changed on the dashboard is answered with the new text within five minutes, without a release or restart. If the dashboard cannot be read, the last good answers stay; while the dashboard is set up but has not been read since startup, the chatbot says nothing about rules rather than quote the built-in ones.
 
 ## Dune: Awakening knowledge
 
@@ -81,7 +87,7 @@ Reply times are estimates and depend on the host. The bot shows "typing…" whil
 
 How it answers with the model:
 
-- Staff-written answers (the FAQ and `/chat teach`) are still given word for word, and live lookups (levels, leaderboards, storms, server status, weather, Steam, currency) still come from the real sources, so the model can't make those up.
+- Staff-written answers (the FAQ, the server rules and `/chat teach`) and live server settings are still given word for word, and live lookups (levels, leaderboards, storms, server status, weather, Steam, currency) still come from the real sources, so the model can't make those up.
 - For everything else, the bot searches first: it reads the game wiki's best hits, matching official Steam news posts and the opening of a Wikipedia article or two for your message, and gives them to the model together with close FAQ, taught and learned answers, the last few messages of your conversation, its mood and how it gets on with you. The model is told its own knowledge is out of date and to answer from those sources, and the sources are listed under its reply. It only says it doesn't know when the sources don't have the answer, but a model can still be wrong.
 - It answers one message at a time. If several people are waiting, or an answer takes longer than `CHATBOT_AI_TIMEOUT_SECONDS`, the chatbot answers with its rules instead.
 - Answers to questions nobody asked the bot (automatic answers) never use the model.
@@ -183,7 +189,7 @@ Members without access are ignored quietly when they ping the bot, and get a sho
 ## How it works
 
 1. A short list of rules spots questions it can look up or work out itself (levels, storms, math, dice and so on).
-2. Everything else is matched against the FAQ, the command list, taught answers and learned answers with the same local TF-IDF search the suggestion assistant uses. A good match is answered. If nothing matches, a question is looked up online; otherwise a weak match is offered as "maybe one of these helps".
+2. Everything else is matched against the FAQ, the server rules and live settings, the command list, taught answers and learned answers with the same local TF-IDF search the suggestion assistant uses. A good match is answered. If nothing matches, a question is looked up online; otherwise a weak match is offered as "maybe one of these helps".
 3. Small talk gets a reply from hand-written phrase banks, picked by its mood and how it gets on with you. The same message always gets the same wording.
 4. When its own AI model is on and loaded, small talk and anything not covered by a staff-written answer or a live lookup goes to the model, with the notes from steps 2 and 3. If the model can't answer, steps 2 and 3 answer as before.
 
