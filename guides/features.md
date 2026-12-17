@@ -29,6 +29,23 @@ The report card has two staff-only buttons, checked against the staff roles when
 
 Recording a verdict never punishes anyone. Apply timeouts, kicks or bans with `/moderation` or Discord as before; those reach the dashboard on their own.
 
+### Ticket category staff roles and answer timers
+
+Each ticket type can have its own staff team. Set a role for a type and that role can see that type's tickets and is pinged once when one opens:
+
+| Ticket type | Setting |
+|---|---|
+| Account & Linking | `TICKET_ACCOUNT_LINKING_ROLE_ID` |
+| Technical Support | `TICKET_TECHNICAL_SUPPORT_ROLE_ID` |
+| Report a Player | `TICKET_PLAYER_REPORT_ROLE_ID` |
+| Guild & Community | `TICKET_GUILD_COMMUNITY_ROLE_ID` |
+| Gameplay & Server | `TICKET_GAMEPLAY_SERVER_ROLE_ID` |
+| General & Other | `TICKET_GENERAL_OTHER_ROLE_ID` |
+
+A type without its own role uses `TICKET_STAFF_ROLE_ID`; with neither, nobody is pinged, as before. The staff tiers (`MODERATOR_ROLE_ID` and the others) still see every ticket. While the AI ticket helper answers a ticket first, the type's role is pinged only when the helper hands it over, instead of `TICKET_ASSISTANT_STAFF_ROLE_IDS`.
+
+Set `TICKET_WAIT_ALERT_MINUTES` (5 to 10080) and `TICKET_WAIT_ALERT_CHANNEL_ID` and the bot flags every ticket that has waited that long without a staff reply or claim, once, in that channel: "Ticket #12 (Technical Support) has waited 1 hour 30 minutes without a staff reply", with a link to the ticket and a ping for the type's role. The timer stops at the first message from a member with a staff role or the type's role (not the member who opened it) or when staff claim the ticket. Timers are kept in the `bot_ticket_waits` table, created on start, so a restart neither loses nor repeats an alert. Every setting here can also be picked on the dashboard's Discord bot page.
+
 ### AI ticket helper
 
 Set `TICKET_ASSISTANT=true` and the bot answers a new ticket first, before staff. It reads the ticket form and replies in the ticket channel with an answer from the FAQ, staff-taught chatbot answers, the command list and web lookups, using the chatbot's own AI model when `CHATBOT_AI` is on (without the model it only answers from a strong FAQ or taught match, never guesses). Every answer has **Talk to staff** and **Solved, close ticket** buttons. It hands the ticket to staff when it isn't sure, when the member asks for a person in words ("talk to a human", "this didn't help", German and French too) or with the button, after `TICKET_ASSISTANT_MAX_REPLIES` answers (default 4), or when staff reply in the ticket or claim it. A hand-off pings `TICKET_ASSISTANT_STAFF_ROLE_IDS` (or every configured staff role) once, except when staff already joined, and marks the ticket card **Waiting for staff** with the reason. After that the helper never answers in that ticket again; the state is kept in the ticket table, so a restart doesn't wake it. Ticket types listed in `TICKET_ASSISTANT_SKIP_CATEGORIES` (player reports by default) go straight to staff. While the helper is on, the chatbot leaves ticket channels alone. The helper needs the chatbot (`CHATBOT_ENABLED`, on by default) for its knowledge; with the chatbot off it hands every ticket to staff.

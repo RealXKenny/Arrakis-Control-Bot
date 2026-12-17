@@ -3007,6 +3007,96 @@
       "user_editable": true,
       "rules": "nullable|string",
       "field_type": "text"
+    },
+    {
+      "name": "Ticket Staff Role ID",
+      "description": "Ticket category staff roles: each ticket type can have its own staff role, which can see that type's tickets and is pinged once when one opens (or, while the AI ticket helper answers first, when it hands the ticket over). A type without its own role uses TICKET_STAFF_ROLE_ID; with neither, nobody is pinged, as before. All optional.",
+      "env_variable": "TICKET_STAFF_ROLE_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Ticket Account Linking Role ID",
+      "description": "Optional bot setting (TICKET_ACCOUNT_LINKING_ROLE_ID). See the notes beside it in .env.example.",
+      "env_variable": "TICKET_ACCOUNT_LINKING_ROLE_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Ticket Technical Support Role ID",
+      "description": "Optional bot setting (TICKET_TECHNICAL_SUPPORT_ROLE_ID). See the notes beside it in .env.example.",
+      "env_variable": "TICKET_TECHNICAL_SUPPORT_ROLE_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Ticket Player Report Role ID",
+      "description": "Optional bot setting (TICKET_PLAYER_REPORT_ROLE_ID). See the notes beside it in .env.example.",
+      "env_variable": "TICKET_PLAYER_REPORT_ROLE_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Ticket Guild Community Role ID",
+      "description": "Optional bot setting (TICKET_GUILD_COMMUNITY_ROLE_ID). See the notes beside it in .env.example.",
+      "env_variable": "TICKET_GUILD_COMMUNITY_ROLE_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Ticket Gameplay Server Role ID",
+      "description": "Optional bot setting (TICKET_GAMEPLAY_SERVER_ROLE_ID). See the notes beside it in .env.example.",
+      "env_variable": "TICKET_GAMEPLAY_SERVER_ROLE_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Ticket General Other Role ID",
+      "description": "Optional bot setting (TICKET_GENERAL_OTHER_ROLE_ID). See the notes beside it in .env.example.",
+      "env_variable": "TICKET_GENERAL_OTHER_ROLE_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Ticket Wait Alert Minutes",
+      "description": "Optional bot setting (TICKET_WAIT_ALERT_MINUTES). See the notes beside it in .env.example.",
+      "env_variable": "TICKET_WAIT_ALERT_MINUTES",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Ticket Wait Alert Channel ID",
+      "description": "Optional bot setting (TICKET_WAIT_ALERT_CHANNEL_ID). See the notes beside it in .env.example.",
+      "env_variable": "TICKET_WAIT_ALERT_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
     }
   ]
 }

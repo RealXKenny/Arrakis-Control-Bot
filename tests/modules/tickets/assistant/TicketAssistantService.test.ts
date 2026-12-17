@@ -113,6 +113,27 @@ describe("TicketAssistantService", () => {
     expect(JSON.stringify(channel.messages.edit.mock.calls[0])).toContain("Waiting for staff");
   });
 
+  it("pings only the ticket category's own staff role on a hand-off (#77)", async () => {
+    const TECH_ROLE = "710000000000000071";
+    const store = memoryStore(ticket({ category: "Technical Support" }));
+    const channel = fakeChannel();
+    channel.guild.roles.cache.set(TECH_ROLE, {});
+    const routed = Object.assign(channel, { client: { ticketRouting: { categoryRoles: { "technical-support": TECH_ROLE }, defaultRoleId: undefined, waitAlert: null } } });
+    await new TicketAssistantService(config, store, () => ({ search: () => Promise.resolve([]) }), log).onTicketCreated(store.row, routed as unknown as TextChannel);
+    const payload = channel.send.mock.calls[0]![0] as { content: string; allowedMentions: { roles: string[] } };
+    expect(payload.content).toContain(`<@&${TECH_ROLE}>`);
+    expect(payload.content).not.toContain(`<@&${STAFF_ROLE}>`);
+    expect(payload.allowedMentions.roles).toEqual([TECH_ROLE]);
+  });
+
+  it("says up front whether it will answer a new ticket", () => {
+    const service = new TicketAssistantService(config, memoryStore(ticket()), () => undefined, log);
+    expect(service.willAnswer({ category: "Account & Linking" })).toBe(true);
+    expect(service.willAnswer({ category: "Report a Player" })).toBe(false);
+    service.stop();
+    expect(service.willAnswer({ category: "Account & Linking" })).toBe(false);
+  });
+
   it("hands over when the member asks for a person, then stays quiet", async () => {
     const store = memoryStore(ticket());
     const channel = fakeChannel();

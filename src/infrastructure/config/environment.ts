@@ -10,6 +10,7 @@ import { loadStaffApplicationConfig, type StaffApplicationConfig } from "./staff
 import { loadSuggestionConfig, type SuggestionConfig } from "./suggestions.js";
 import { loadChatbotConfig, type ChatbotConfig } from "./chatbot.js";
 import { loadTicketAssistantConfig, type TicketAssistantConfig } from "./ticketAssistant.js";
+import { loadTicketRoutingConfig, type TicketRoutingConfig } from "./ticketRouting.js";
 import { loadGameChatAiConfig, type GameChatAiConfig } from "./gameChatAi.js";
 import { loadGuidesConfig, type GuidesConfig } from "./guides.js";
 import { loadPatchNotesConfig, type PatchNotesConfig } from "./patchNotes.js";
@@ -41,6 +42,8 @@ interface EnvironmentConfig {
   suggestions?: SuggestionConfig;
   chatbot?: ChatbotConfig;
   ticketAssistant?: TicketAssistantConfig;
+  /** Ticket category staff roles and wait alerts (#77). */
+  ticketRouting: TicketRoutingConfig;
   /** The chatbot answering "Arrakis …" questions in game map chat. Needs the chat bridge and the chatbot. */
   gameChatAi?: GameChatAiConfig;
   /** Game guide forums and the guide scout. */
@@ -263,6 +266,7 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
     suggestions,
     chatbot: loadChatbotConfig(process.env),
     ticketAssistant: loadTicketAssistantConfig(process.env),
+    ticketRouting: loadTicketRoutingConfig(process.env),
     gameChatAi: loadGameChatAiConfig(process.env),
     guides: loadGuidesConfig(process.env),
     patchNotes: loadPatchNotesConfig(process.env),
