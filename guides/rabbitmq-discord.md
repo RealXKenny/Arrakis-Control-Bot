@@ -305,6 +305,10 @@ This replaces the user's permissions; adapt it if the user needs more. A refused
 
 After restarting, the log shows `RabbitMQ chat.intercept listener ready; only chat.proximity copies are let through.` The bot also logs each chat type the first time it sees it on each feed, without the message text, for example `Chat bridge first saw "Proximity" chat on chat.intercept.`
 
+## Storm and reboot warnings in game chat
+
+With the bridge running, storm, Deep Desert wipe and reboot warnings are also said in game chat by **Arrakis Control** in every map listed in `CHAT_BRIDGE_ROUTES`, at the same time as the Discord pings. `GAME_CHAT_WARNINGS` turns each kind on or off (empty: all, `off`: none, or a list such as `storm,reboot`). Each kind also needs its Discord alert role. See [Game chat warnings](features.md#game-chat-warnings).
+
 ## Game chat AI
 
 Players can ask the bot's chatbot a question straight from game chat. They start a **map chat** message with `Arrakis` and the question, and the answer comes back in the same map's chat a moment later:

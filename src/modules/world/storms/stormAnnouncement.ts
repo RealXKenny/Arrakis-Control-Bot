@@ -4,6 +4,7 @@ import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, type Client, type MessageCreateOptions, type MessageEditOptions, type SendableChannels } from "discord.js";
 import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
 import { createLogger } from "../../../client/logger.js";
+import { sendGameChatWarning } from "../gameChatWarnings.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 import { resolveStormTimeline, safeStormFallbackSchedule, stormStage, timelineFromWipe, type StormStage, type StormTimeline } from "./stormTimeline.js";
 
@@ -153,6 +154,8 @@ export async function sendStormAlertIfDue(client: Client, channel: SendableChann
   if (ownAlerts.some((message) => alertText(message).includes(marker) && alertLead(alertText(message), config.minutes) <= lead)) return false;
   await channel.send(buildStormAlert(config.roleId, { start: window.start, lead, wipe: window.end }));
   for (const stale of ownAlerts) await stale.delete().catch(() => undefined);
+  // Game chat follows the Discord post (#92), so it gets the same warnings and never one Discord did not.
+  await sendGameChatWarning(client, { source: "storm", start: window.start, wipe: window.end }, now);
   return true;
 }
 

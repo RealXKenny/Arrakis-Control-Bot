@@ -499,6 +499,16 @@
       "field_type": "text"
     },
     {
+      "name": "Game Chat Warnings",
+      "description": "Game chat copies of the storm, Deep Desert wipe and reboot pings, sent at the same times as the Discord pings to every map in CHAT_BRIDGE_ROUTES (needs RABBITMQ_URL). Empty sends all three; \"off\" sends none; or list the ones to keep, such as \"storm,reboot\". Each kind also needs its Discord alert (STORM_ALERT_ROLE_ID, REBOOT_ALERT_ROLE_ID).",
+      "env_variable": "GAME_CHAT_WARNINGS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Spice Alert Role ID",
       "description": "Optional: ping this role when a new rich spice field blooms in the Deep Desert (read from the dashboard every 2 minutes; needs DASHBOARD_URL and DASHBOARD_API_TOKEN), with a \"Spice alerts\" button so members opt in or out.",
       "env_variable": "SPICE_ALERT_ROLE_ID",

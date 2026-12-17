@@ -113,6 +113,23 @@ describe("reboot alert pings", () => {
     expect(buildRebootAlertContent(roleId, reboot, 30, false)).toContain("**Server reboot <t:");
   });
 
+  it("says each new warning once in game chat at the same times (#92)", async () => {
+    vi.stubEnv("GAME_CHAT_WARNINGS", "");
+    const sayInGame = vi.fn().mockResolvedValue(undefined);
+    const bridged = { user: { id: "bot" }, chatBridge: { gameMaps: () => ["HaggaBasin.0", "DeepDesert_1.0"], sayInGame } } as unknown as Client;
+    const { channel } = fakeChannel();
+    await sendRebootAlertIfDue(bridged, channel as never, config, wipeReboot - 30 * 60_000);
+    await sendRebootAlertIfDue(bridged, channel as never, config, wipeReboot - 20 * 60_000);
+    expect(sayInGame.mock.calls).toEqual([
+      [{ kind: "map", map: "HaggaBasin.0" }, "Server reboot and Deep Desert wipe in 30 minutes. Get your vehicles and loot out of the Deep Desert: anything left there is lost."],
+      [{ kind: "map", map: "DeepDesert_1.0" }, "Server reboot and Deep Desert wipe in 30 minutes. Get your vehicles and loot out of the Deep Desert: anything left there is lost."],
+    ]);
+    vi.stubEnv("GAME_CHAT_WARNINGS", "off");
+    await sendRebootAlertIfDue(bridged, channel as never, config, wipeReboot - 5 * 60_000);
+    expect(sayInGame).toHaveBeenCalledTimes(2);
+    vi.unstubAllEnvs();
+  });
+
   it("leaves storm alerts and other messages alone", async () => {
     const { channel, history } = fakeChannel();
     const storm: FakeMessage = { id: "storm", author: { id: "bot" }, content: `🌪️ <@&${roleId}> **The Coriolis storm arrives <t:1:R>**`, components: [], edit: vi.fn(), delete: vi.fn() };

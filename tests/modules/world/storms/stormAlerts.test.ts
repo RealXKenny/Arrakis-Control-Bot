@@ -58,6 +58,20 @@ describe("storm alert settings", () => {
 describe("storm alert pings", () => {
   const client = { user: { id: "bot" } } as unknown as Client;
 
+  it("says the storm and wipe in game chat only when a Discord warning goes out (#92)", async () => {
+    vi.stubEnv("GAME_CHAT_WARNINGS", "storm,wipe");
+    const sayInGame = vi.fn().mockResolvedValue(undefined);
+    const bridged = { user: { id: "bot" }, chatBridge: { gameMaps: () => ["DeepDesert_1.0"], sayInGame } } as unknown as Client;
+    const { channel } = fakeChannel();
+    await sendStormAlertIfDue(bridged, channel as never, config, { start, end }, start - 61 * 60_000);
+    await sendStormAlertIfDue(bridged, channel as never, config, { start, end }, start - 30 * 60_000);
+    await sendStormAlertIfDue(bridged, channel as never, config, { start, end }, start - 20 * 60_000);
+    expect(sayInGame).toHaveBeenCalledTimes(1);
+    expect(sayInGame.mock.calls[0][0]).toEqual({ kind: "map", map: "DeepDesert_1.0" });
+    expect(sayInGame.mock.calls[0][1]).toMatch(/^Coriolis storm warning: the storm arrives in 30 minutes\. Head for shelter; the Deep Desert is wiped in /);
+    vi.unstubAllEnvs();
+  });
+
   it("pings the role once inside the lead time and never outside it", async () => {
     const { channel, send } = fakeChannel();
     expect(await sendStormAlertIfDue(client, channel as never, config, { start, end }, start - 61 * 60_000)).toBe(false);
