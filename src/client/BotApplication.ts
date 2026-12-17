@@ -159,6 +159,9 @@ import { GitHubActivityClient } from "../infrastructure/http/github/GitHubActivi
 import type { ChatbotConfig } from "../infrastructure/config/chatbot.js";
 import type { TicketAssistantConfig } from "../infrastructure/config/ticketAssistant.js";
 import { TicketAssistantService } from "../modules/tickets/assistant/TicketAssistantService.js";
+import type { TicketRoutingConfig } from "../infrastructure/config/ticketRouting.js";
+import { TicketWaitRepository } from "../infrastructure/database/tickets/TicketWaitRepository.js";
+import { TicketWaitService, discordTicketWaitPoster } from "../modules/tickets/waits/TicketWaitService.js";
 import { ChatbotRepository } from "../infrastructure/database/chatbot/ChatbotRepository.js";
 import { ChatbotService } from "../modules/community/chatbot/ChatbotService.js";
 import { WebLookupClient } from "../infrastructure/http/web/WebLookupClient.js";
@@ -186,6 +189,7 @@ interface BotConfig {
   suggestionsGitHubToken?: string;
   chatbot?: ChatbotConfig;
   ticketAssistant?: TicketAssistantConfig;
+  ticketRouting?: TicketRoutingConfig;
   gameChatAi?: GameChatAiConfig;
   guides?: GuidesConfig;
   patchNotes?: PatchNotesConfig;
@@ -383,6 +387,7 @@ function createBotApplication(config: BotConfig) {
       await client.suggestions?.initialize();
       await client.chatbot?.initialize();
       await client.ticketAssistant?.initialize();
+      await client.ticketWaits?.initialize();
       await client.reminders?.initialize();
       await client.giveaways?.initialize();
       await client.selfRoles?.initialize();
@@ -492,6 +497,7 @@ function createBotApplication(config: BotConfig) {
     client.suggestions?.stop();
     client.chatbot?.stop();
     client.ticketAssistant?.stop();
+    client.ticketWaits?.stop();
     client.reminders?.stop();
     client.giveaways?.stop();
     client.lfg?.stop();
@@ -867,6 +873,14 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     info: (message: string) => ticketAssistantLogger.info(message),
     warn: (message: string) => ticketAssistantLogger.warn(message),
   }) : undefined;
+  // Ticket category staff roles and answer timers (#77). Timers need the tickets table, so PostgreSQL.
+  client.ticketRouting = config.ticketRouting;
+  client.ticketWaits = config.ticketRouting && client.tickets
+    ? new TicketWaitService(config.ticketRouting, new TicketWaitRepository(client.tickets.pool), discordTicketWaitPoster(client), {
+      info: (message: string) => ticketAssistantLogger.info(message),
+      warn: (message: string) => ticketAssistantLogger.warn(message),
+    })
+    : undefined;
   if (config.music && !client.tickets) throw new Error("DATABASE_URL is required to persist music playback.");
   client.music =
     config.music && client.tickets

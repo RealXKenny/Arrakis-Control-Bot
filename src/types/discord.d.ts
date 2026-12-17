@@ -44,6 +44,8 @@ import type { StaffApplicationService } from "../modules/community/applications/
 import type { SuggestionService } from "../modules/community/suggestions/SuggestionService.js";
 import type { MessageArchiveService } from "../modules/audit/MessageArchiveService.js";
 import type { TicketAssistantService } from "../modules/tickets/assistant/TicketAssistantService.js";
+import type { TicketWaitService } from "../modules/tickets/waits/TicketWaitService.js";
+import type { TicketRoutingConfig } from "../infrastructure/config/ticketRouting.js";
 import type { ChatbotService } from "../modules/community/chatbot/ChatbotService.js";
 import type { ReminderService } from "../modules/community/reminders/ReminderService.js";
 import type { WarningService } from "../modules/moderation/warnings/WarningService.js";
@@ -137,6 +139,10 @@ declare module "discord.js" {
     suggestions?: SuggestionService;
     chatbot?: ChatbotService;
     ticketAssistant?: TicketAssistantService;
+    /** Ticket category staff roles and the wait alert setting (#77); always loaded. */
+    ticketRouting?: TicketRoutingConfig;
+    /** Ticket answer timers and wait alerts (#77); set when tickets have PostgreSQL. */
+    ticketWaits?: TicketWaitService;
     reminders?: ReminderService;
     giveaways?: GiveawayService;
     /** Looking-for-group posts from `/lfg` (needs DATABASE_URL). */

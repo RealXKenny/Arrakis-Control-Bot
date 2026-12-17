@@ -2,9 +2,9 @@ import { InteractionHandler, InteractionHandlerTypes, container } from "@sapphir
 import { MessageFlags, type ModalSubmitInteraction } from "discord.js";
 
 import { scopedLogger } from "../../../client/logger.js";
-import { createTicket } from "../../../modules/tickets/ticketService.js";
+import { announceTicketToStaff, createTicket, ticketStaffRole } from "../../../modules/tickets/ticketService.js";
 import { playerReportIntake } from "../../../modules/tickets/reports/playerReports.js";
-import { PLAYER_REPORT_CATEGORY, getTicketCategory } from "../../../modules/tickets/ticketCategories.js";
+import { PLAYER_REPORT_CATEGORY, getTicketCategory, ticketCategoryValueForLabel } from "../../../modules/tickets/ticketCategories.js";
 import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
 import { matchesCustomId } from "../../../support/interactions/componentCustomIds.js";
 
@@ -42,12 +42,26 @@ const handler = {
 
     await interaction.editReply(report ? `Report #${result.ticket.id} sent to staff: <#${result.channel?.id}>. Only you and staff can see it.` : `Ticket #${result.ticket.id} created: <#${result.channel?.id}>`);
 
-    // The AI ticket helper (when on) answers the form right away; staff are pinged if it can't help.
-    if (result.channel) {
-      const channel = result.channel;
-      void interaction.client.ticketAssistant?.onTicketCreated(result.ticket, channel)
-        .catch((error: unknown) => scopedLogger(container.logger, "TICKETS").warn(`Ticket #${result.ticket.id}: the ticket helper couldn't start: ${error instanceof Error ? error.message : String(error)}`));
+    if (!result.channel) return;
+    const channel = result.channel;
+    const ticket = result.ticket;
+    const log = scopedLogger(container.logger, "TICKETS");
+    const client = interaction.client;
+
+    // Answer timer (#77): staff's first reply or a claim stops it; the alert service flags it if nobody answers.
+    void client.ticketWaits?.track(ticket, channel.id, ticketCategoryValueForLabel(ticket.category))
+      .catch((error: unknown) => log.warn(`Ticket #${ticket.id}: unable to start the answer timer: ${error instanceof Error ? error.message : String(error)}`));
+
+    // The AI ticket helper (when on) answers the form right away and pings the category's staff only if it can't help.
+    // Otherwise the category's staff role (#77) is pinged now.
+    const assistant = client.ticketAssistant;
+    if (assistant?.willAnswer(ticket)) {
+      void assistant.onTicketCreated(ticket, channel)
+        .catch((error: unknown) => log.warn(`Ticket #${ticket.id}: the ticket helper couldn't start: ${error instanceof Error ? error.message : String(error)}`));
+      return;
     }
+    void announceTicketToStaff(channel, ticket, ticketStaffRole(client.ticketRouting, ticket.category))
+      .catch((error: unknown) => log.warn(`Ticket #${ticket.id}: unable to ping the category's staff: ${error instanceof Error ? error.message : String(error)}`));
   },
 };
 

@@ -1,11 +1,11 @@
-import type { GuildMember, Message } from "discord.js";
-import { describe, expect, it } from "vitest";
+import { PermissionFlagsBits, type Guild, type GuildMember, type Message, type TextChannel } from "discord.js";
+import { describe, expect, it, vi } from "vitest";
 
 import type { TicketRecord } from "../../../src/infrastructure/database/tickets/TicketRepository.js";
-import { TICKET_CATEGORIES, buildTicketModal, getTicketCategory } from "../../../src/modules/tickets/ticketCategories.js";
+import { TICKET_CATEGORIES, buildTicketModal, getTicketCategory, ticketCategoryValueForLabel } from "../../../src/modules/tickets/ticketCategories.js";
 import { TicketReviewValidationError, parseTicketId, parseTicketReview } from "../../../src/modules/tickets/ticketReview.js";
 import { buildTicketArchiveContainer, buildTicketJson } from "../../../src/modules/tickets/ticketArchive.js";
-import { buildTicketCard, buildTicketChannelName, buildTicketTranscript, formatDuneAccount } from "../../../src/modules/tickets/ticketService.js";
+import { announceTicketToStaff, buildPermissionOverwrites, buildTicketCard, buildTicketChannelName, buildTicketTranscript, formatDuneAccount, ticketStaffRole } from "../../../src/modules/tickets/ticketService.js";
 import { DISCORD_LIMITS, countDisplayableText } from "../../../src/shared/discord/discordLimits.js";
 
 describe("ticket channel names", () => {
@@ -31,6 +31,39 @@ describe("ticket categories", () => {
 
   it("locks the chosen category into the modal custom ID", () => {
     expect(buildTicketModal("player-report").toJSON().custom_id).toBe("ticket-create-modal:player-report");
+  });
+});
+
+describe("ticket category staff roles (#77)", () => {
+  const TECH_ROLE = "710000000000000071";
+  const DEFAULT_ROLE = "720000000000000072";
+  const routing = { categoryRoles: { "technical-support": TECH_ROLE }, defaultRoleId: DEFAULT_ROLE, waitAlert: null };
+
+  it("maps stored labels back to category values", () => {
+    expect(ticketCategoryValueForLabel("Report a Player")).toBe("player-report");
+    expect(ticketCategoryValueForLabel("Renamed long ago")).toBe("general-other");
+    expect(ticketStaffRole(routing, "Technical Support")).toBe(TECH_ROLE);
+    expect(ticketStaffRole(routing, "Report a Player")).toBe(DEFAULT_ROLE);
+    expect(ticketStaffRole(undefined, "Technical Support")).toBeUndefined();
+  });
+
+  it("lets the category's role see the ticket, skipping a deleted role", () => {
+    const guild = { roles: { everyone: { id: "everyone" }, cache: new Map([[TECH_ROLE, {}]]) } } as unknown as Guild;
+    const ids = (role?: string) => buildPermissionOverwrites(guild, "opener", "bot", role).map((entry) => entry.id);
+    expect(ids(TECH_ROLE)).toEqual(["everyone", "opener", "bot", TECH_ROLE]);
+    expect(ids("730000000000000073")).toEqual(["everyone", "opener", "bot"]);
+    expect(buildPermissionOverwrites(guild, "opener", "bot", TECH_ROLE)[3]!.allow).toContain(PermissionFlagsBits.ManageMessages);
+  });
+
+  it("pings only the category's role once, and nothing without one", async () => {
+    const send = vi.fn(() => Promise.resolve({}));
+    const channel = { guild: { roles: { cache: new Map([[TECH_ROLE, {}]]) } }, send } as unknown as TextChannel;
+    const record = { id: 12, category: "Technical Support" } as TicketRecord;
+    expect(await announceTicketToStaff(channel, record, TECH_ROLE)).toBe(true);
+    expect(send).toHaveBeenCalledWith({ content: `<@&${TECH_ROLE}> New ticket #12 (Technical Support) is waiting for staff.`, allowedMentions: { parse: [], roles: [TECH_ROLE] } });
+    expect(await announceTicketToStaff(channel, record, undefined)).toBe(false);
+    expect(await announceTicketToStaff(channel, record, DEFAULT_ROLE)).toBe(false);
+    expect(send).toHaveBeenCalledTimes(1);
   });
 });
 

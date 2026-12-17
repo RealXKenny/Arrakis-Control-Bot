@@ -45,6 +45,8 @@ const handler = {
     await interaction.editReply(`You are now handling ticket #${claimed.id}.`);
     // A claimed ticket belongs to staff: the AI ticket helper stops answering in it.
     await container.client.ticketAssistant?.onClaimed(claimed, interaction.channel).catch(() => undefined);
+    // A claim answers the ticket: its wait alert (#77) no longer fires.
+    await container.client.ticketWaits?.onClaimed(interaction.channel.id).catch(() => undefined);
   },
 };
 
