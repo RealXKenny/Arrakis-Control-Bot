@@ -2268,6 +2268,11 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Your dashboard access is restricted, so market alerts cannot be changed.", "Dein Dashboard-Zugang ist eingeschränkt, daher können Marktmeldungen nicht geändert werden.", "Votre accès au tableau de bord est restreint : les alertes ne peuvent pas être modifiées."],
   ["Market alerts are only available on the community server.", "Marktmeldungen gibt es nur auf dem Community-Server.", "Les alertes du marché ne sont disponibles que sur le serveur communautaire."],
   ["You are going too fast. Try again in a moment.", "Du bist zu schnell. Versuche es gleich noch einmal.", "Vous allez trop vite. Réessayez dans un instant."],
+  ["Your daily digest", "Deine tägliche Zusammenfassung", "Votre récapitulatif quotidien"],
+  ["{0} alerts since your last digest:", "{0} Meldungen seit deiner letzten Zusammenfassung:", "{0} alertes depuis votre dernier récapitulatif :"],
+  ["1 alert since your last digest:", "1 Meldung seit deiner letzten Zusammenfassung:", "1 alerte depuis votre dernier récapitulatif :"],
+  ["…and {0} more on the dashboard.", "…und {0} weitere im Dashboard.", "…et {0} de plus sur le tableau de bord."],
+  ["Open your inbox on the dashboard, or change when this digest arrives under Discord DMs in its settings.", "Öffne deinen Posteingang im Dashboard oder ändere unter Discord-DMs in den Einstellungen, wann diese Zusammenfassung kommt.", "Ouvrez votre boîte de réception sur le tableau de bord, ou changez l’heure de ce récapitulatif sous MP Discord dans ses réglages."],
 ];
 
 export { BOT_PHRASE_ROWS };

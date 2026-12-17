@@ -2248,5 +2248,10 @@
   "Your market planner was changed on the dashboard at the same moment. Please try again.": "Pazar planlayıcın aynı anda panoda değiştirildi. Lütfen yeniden dene.",
   "Your dashboard access is restricted, so market alerts cannot be changed.": "Pano erişimin kısıtlı, bu yüzden pazar uyarıları değiştirilemez.",
   "Market alerts are only available on the community server.": "Pazar uyarıları yalnızca topluluk sunucusunda kullanılabilir.",
-  "You are going too fast. Try again in a moment.": "Çok hızlı gidiyorsun. Birazdan yeniden dene."
+  "You are going too fast. Try again in a moment.": "Çok hızlı gidiyorsun. Birazdan yeniden dene.",
+  "Your daily digest": "Günlük özetin",
+  "{0} alerts since your last digest:": "Son özetinden beri {0} uyarı:",
+  "1 alert since your last digest:": "Son özetinden beri 1 uyarı:",
+  "…and {0} more on the dashboard.": "…ve panoda {0} tane daha.",
+  "Open your inbox on the dashboard, or change when this digest arrives under Discord DMs in its settings.": "Panodaki gelen kutunu aç ya da ayarlardaki Discord DM'leri bölümünden bu özetin geliş saatini değiştir."
 }

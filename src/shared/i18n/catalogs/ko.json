@@ -2248,5 +2248,10 @@
   "Your market planner was changed on the dashboard at the same moment. Please try again.": "같은 순간 대시보드에서 마켓 플래너가 변경되었습니다. 다시 시도하세요.",
   "Your dashboard access is restricted, so market alerts cannot be changed.": "대시보드 접근이 제한되어 시장 알림을 변경할 수 없습니다.",
   "Market alerts are only available on the community server.": "시장 알림은 커뮤니티 서버에서만 사용할 수 있습니다.",
-  "You are going too fast. Try again in a moment.": "너무 빠릅니다. 잠시 후 다시 시도하세요."
+  "You are going too fast. Try again in a moment.": "너무 빠릅니다. 잠시 후 다시 시도하세요.",
+  "Your daily digest": "오늘의 요약",
+  "{0} alerts since your last digest:": "지난 요약 이후 알림 {0}개:",
+  "1 alert since your last digest:": "지난 요약 이후 알림 1개:",
+  "…and {0} more on the dashboard.": "…그 밖의 {0}개는 대시보드에서 볼 수 있습니다.",
+  "Open your inbox on the dashboard, or change when this digest arrives under Discord DMs in its settings.": "대시보드에서 받은 편지함을 열거나, 설정의 Discord DM에서 이 요약을 받는 시간을 바꾸세요."
 }

@@ -2248,5 +2248,10 @@
   "Your market planner was changed on the dashboard at the same moment. Please try again.": "同時にダッシュボードでマーケットプランナーが変更されました。もう一度お試しください。",
   "Your dashboard access is restricted, so market alerts cannot be changed.": "ダッシュボードへのアクセスが制限されているため、市場アラートを変更できません。",
   "Market alerts are only available on the community server.": "市場アラートはコミュニティサーバーでのみ利用できます。",
-  "You are going too fast. Try again in a moment.": "操作が速すぎます。少し待ってからお試しください。"
+  "You are going too fast. Try again in a moment.": "操作が速すぎます。少し待ってからお試しください。",
+  "Your daily digest": "今日のまとめ",
+  "{0} alerts since your last digest:": "前回のまとめ以降の通知 {0} 件：",
+  "1 alert since your last digest:": "前回のまとめ以降の通知 1 件：",
+  "…and {0} more on the dashboard.": "…ほか {0} 件はダッシュボードで確認できます。",
+  "Open your inbox on the dashboard, or change when this digest arrives under Discord DMs in its settings.": "ダッシュボードで受信箱を開くか、設定の Discord DM でこのまとめが届く時刻を変更できます。"
 }

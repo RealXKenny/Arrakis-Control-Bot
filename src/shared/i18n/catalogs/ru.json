@@ -2248,5 +2248,10 @@
   "Your market planner was changed on the dashboard at the same moment. Please try again.": "Ваш планировщик изменили на панели в тот же момент. Попробуйте ещё раз.",
   "Your dashboard access is restricted, so market alerts cannot be changed.": "Ваш доступ к панели ограничен, поэтому оповещения изменить нельзя.",
   "Market alerts are only available on the community server.": "Оповещения рынка доступны только на сервере сообщества.",
-  "You are going too fast. Try again in a moment.": "Слишком быстро. Попробуйте через мгновение."
+  "You are going too fast. Try again in a moment.": "Слишком быстро. Попробуйте через мгновение.",
+  "Your daily digest": "Ваша ежедневная сводка",
+  "{0} alerts since your last digest:": "Оповещений с прошлой сводки: {0}",
+  "1 alert since your last digest:": "1 оповещение с прошлой сводки:",
+  "…and {0} more on the dashboard.": "…и ещё {0} на панели.",
+  "Open your inbox on the dashboard, or change when this digest arrives under Discord DMs in its settings.": "Откройте входящие на панели или измените время этой сводки в настройках, в разделе личных сообщений Discord."
 }

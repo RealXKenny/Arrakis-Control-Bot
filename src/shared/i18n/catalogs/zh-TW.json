@@ -2248,5 +2248,10 @@
   "Your market planner was changed on the dashboard at the same moment. Please try again.": "你的市場規劃器同時在面板上被修改了。請重試。",
   "Your dashboard access is restricted, so market alerts cannot be changed.": "你的面板存取受限，無法變更市場提醒。",
   "Market alerts are only available on the community server.": "市場提醒僅在社群伺服器上可用。",
-  "You are going too fast. Try again in a moment.": "你操作太快了。請稍後再試。"
+  "You are going too fast. Try again in a moment.": "你操作太快了。請稍後再試。",
+  "Your daily digest": "你的每日摘要",
+  "{0} alerts since your last digest:": "自上次摘要以來的 {0} 則提醒：",
+  "1 alert since your last digest:": "自上次摘要以來的 1 則提醒：",
+  "…and {0} more on the dashboard.": "……另有 {0} 則可在控制面板查看。",
+  "Open your inbox on the dashboard, or change when this digest arrives under Discord DMs in its settings.": "在控制面板開啟收件匣，或在設定的 Discord 私訊中變更此摘要的傳送時間。"
 }

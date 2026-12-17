@@ -2,7 +2,7 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle, type Client } from "disco
 import { rsvpButtonId } from "../events/eventRsvp.js";
 import { upkeepAlertComponents } from "../../players/bases/upkeepAlerts.js";
 import { notifySettingsComponents } from "../notify/notifyPanel.js";
-import type { DashboardReminder } from "../../../infrastructure/http/dashboard/DashboardReminderClient.js";
+import type { DashboardDigestEntry, DashboardReminder } from "../../../infrastructure/http/dashboard/DashboardReminderClient.js";
 import { translate } from "../../../shared/i18n/botPhrases.js";
 import type { BotLanguage } from "../../../shared/i18n/languages.js";
 import { memberLanguage } from "../../../shared/discord/memberDm.js";
@@ -23,6 +23,7 @@ const ICONS: Record<DashboardReminder["kind"], string> = {
   "event-payout": "💰",
   bounty: "🎯",
   "advent-last-door": "🎄",
+  "inbox-digest": "📬",
 };
 
 interface ReminderFeed { fetchDue(): Promise<DashboardReminder[]> }
@@ -119,6 +120,53 @@ export function formatAdventReminder(item: DashboardReminder, language: BotLangu
     translate(language, `Door 25 opens <t:${opens}:R> (<t:${opens}:t> your time). Earlier doors you missed are still open until the end of December.`),
     `-# ${translate(language, "Turn this reminder off under the advent calendar on the dashboard.")} ${item.url}`,
   ].join("\n").slice(0, 2000);
+}
+
+/** One held DM as a single digest line: the headline its own DM would have opened with, and when it came in. */
+function digestLine(entry: DashboardDigestEntry, language: BotLanguage): string {
+  const item: DashboardReminder = { ...entry, delivery: { mode: "dm", channelId: null }, recipients: [], text: "" };
+  const full = entry.kind === "upkeep-low"
+    ? formatUpkeepAlert(item, language)
+    : entry.kind === "market-price"
+      ? formatMarketAlert(item, language)
+      : entry.kind === "event-payout"
+        ? formatEventPayout(item, language)
+        : entry.kind === "bounty"
+          ? formatBountyNotice(item, language)
+          : entry.kind === "advent-last-door"
+            ? formatAdventReminder(item, language)
+            : formatDashboardReminder(item);
+  const headline = full.split("\n")[0]!;
+  return `- ${headline} · <t:${Math.floor(Date.parse(entry.heldAt) / 1000)}:R>`;
+}
+
+/**
+ * The daily digest DM (dashboard #114): every optional DM the dashboard held for this member since their last digest,
+ * one line each in their language, then a count of the rest and a link to the inbox. Lines that would push the DM past
+ * Discord's 2,000 characters are counted with the rest instead of being cut halfway.
+ */
+export function formatInboxDigest(item: DashboardReminder, language: BotLanguage = "en"): string {
+  const digest = item.digest;
+  if (!digest) return formatDashboardReminder(item);
+  const total = digest.entries.length + digest.more;
+  const head = [
+    `📬 **${translate(language, "Your daily digest")}**`,
+    total === 1 ? translate(language, "1 alert since your last digest:") : translate(language, `${total} alerts since your last digest:`),
+  ];
+  const footer = `-# ${translate(language, "Open your inbox on the dashboard, or change when this digest arrives under Discord DMs in its settings.")} ${item.url}`;
+  const lines = digest.entries.map((entry) => digestLine(entry, language));
+  const compose = (shown: number) => {
+    const rest = total - shown;
+    return [
+      ...head,
+      ...lines.slice(0, shown),
+      ...(rest > 0 ? [translate(language, `…and ${rest} more on the dashboard.`)] : []),
+      footer,
+    ].join("\n");
+  };
+  let shown = lines.length;
+  while (shown > 0 && compose(shown).length > 2000) shown -= 1;
+  return compose(shown).slice(0, 2000);
 }
 
 /** An "I can't make it" button (and a link to the event) under a community event reminder DM; labels are localized with the DM. */
@@ -232,7 +280,9 @@ class DashboardReminderService {
                 ? formatBountyNotice(item, language)
                 : item.kind === "advent-last-door"
                   ? formatAdventReminder(item, language)
-                  : formatDashboardReminder(item);
+                  : item.kind === "inbox-digest"
+                    ? formatInboxDigest(item, language)
+                    : formatDashboardReminder(item);
         await user.send(localizeMessagePayload(language, { content, components: [...eventReminderComponents(item), ...upkeepAlertComponents(item), ...(this.client.dashboardDmSettings ? notifySettingsComponents() : [])], allowedMentions: { parse: [] } }));
         delivered += 1;
       } catch {

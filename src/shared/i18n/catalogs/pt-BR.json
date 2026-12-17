@@ -2248,5 +2248,10 @@
   "Your market planner was changed on the dashboard at the same moment. Please try again.": "Seu planejador foi alterado no painel ao mesmo tempo. Tente de novo.",
   "Your dashboard access is restricted, so market alerts cannot be changed.": "Seu acesso ao painel está restrito, então os alertas não podem ser alterados.",
   "Market alerts are only available on the community server.": "Os alertas do mercado só estão disponíveis no servidor da comunidade.",
-  "You are going too fast. Try again in a moment.": "Você está indo rápido demais. Tente daqui a pouco."
+  "You are going too fast. Try again in a moment.": "Você está indo rápido demais. Tente daqui a pouco.",
+  "Your daily digest": "Seu resumo diário",
+  "{0} alerts since your last digest:": "{0} alertas desde o seu último resumo:",
+  "1 alert since your last digest:": "1 alerta desde o seu último resumo:",
+  "…and {0} more on the dashboard.": "…e mais {0} no painel.",
+  "Open your inbox on the dashboard, or change when this digest arrives under Discord DMs in its settings.": "Abra sua caixa de entrada no painel ou mude quando este resumo chega em DMs do Discord, nas configurações."
 }
