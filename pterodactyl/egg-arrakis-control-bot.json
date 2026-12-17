@@ -2179,6 +2179,26 @@
       "field_type": "text"
     },
     {
+      "name": "Guild Chat Channels",
+      "description": "Guild chat channels: one private text channel per guild role above, which only that guild's linked members (and the bot) can see. The guild's in-game chat is relayed into it and members' messages back to the guild chat. on needs GUILD_ROLES=on, the game chat bridge and DATABASE_URL; remove deletes every channel it made, then stops; off (default) never runs. Needs Manage Channels, Manage Roles and Manage Webhooks.",
+      "env_variable": "GUILD_CHAT_CHANNELS",
+      "default_value": "off",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Guild Chat Category ID",
+      "description": "Optional category for the guild chat channels; empty puts them at the top of the channel list.",
+      "env_variable": "GUILD_CHAT_CATEGORY_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Faction Roles",
       "description": "Faction roles (#71): an Atreides or Harkonnen role for linked members, for the House they have more reputation with (the same rule as the faction bar). off (default) never runs; on keeps the two roles in step every FACTION_ROLES_REFRESH_MINUTES on shard 0; remove deletes both roles it made and stops. Only roles it created are ever touched. Members hide or show theirs with /factions role:, and staff turn it off for their server with /roles factions. Needs DATABASE_URL, the Discord Adapter (ADAPTER_TOKEN), the Console API, the Manage Roles permission and the server members intent. See guides/features.md.",
       "env_variable": "FACTION_ROLES",

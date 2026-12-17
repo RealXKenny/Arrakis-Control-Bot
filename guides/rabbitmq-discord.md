@@ -347,7 +347,7 @@ What to know:
 
 ### Guild chat
 
-In Dune: Awakening guild and party chat are the same channel. With `GAME_CHAT_AI_GUILD_CHAT=on`, "Arrakis" questions in guild chat are answered in that guild's chat, so only its members see them. Guild chat is never posted to Discord, and every other guild chat message is ignored: nothing is relayed, logged or kept.
+In Dune: Awakening guild and party chat are the same channel. With `GAME_CHAT_AI_GUILD_CHAT=on`, "Arrakis" questions in guild chat are answered in that guild's chat, so only its members see them. Without guild chat channels (below), guild chat is never posted to Discord, and every other guild chat message is ignored: nothing is relayed, logged or kept.
 
 ```dotenv
 GAME_CHAT_AI_GUILD_CHAT=on
@@ -362,6 +362,28 @@ docker exec dune-rmq-game rabbitmqctl set_permissions -p / '5E121CE000000004' '^
 ```
 
 This replaces the user's permissions and also covers proximity chat. Guild chat answers are not live-tested yet: if questions are heard (the log shows `Chat bridge first saw "Guild" chat on chat.intercept`) but answers don't appear in game, the game may not deliver messages published straight to a guild exchange.
+
+## Guild chat channels
+
+Each in-game guild can get its own private Discord channel that carries its guild chat both ways (#81). Only members whose linked character is in that guild can see it, through the guild's Discord role from [guild roles](features.md#guild-roles), so `GUILD_ROLES=on` is required.
+
+```dotenv
+# on: one channel per guild role, relayed both ways. remove: delete every channel this made. off (default): nothing.
+GUILD_CHAT_CHANNELS=on
+# Optional: category for the channels. Empty creates them at the top of the channel list.
+GUILD_CHAT_CATEGORY_ID=
+```
+
+How it works:
+
+- Every 5 minutes (on shard 0) the bot makes one channel per guild role, named `guild-<guild name>`, and renames it when the guild is renamed. At most 5 channels are created and 10 changes made per pass; the rest follow on the next pass. A guild that loses its role loses its channel. A channel deleted by hand is made again.
+- Each channel hides from `@everyone` and lets the guild role view, write and read history. If the role's permission entry is removed by hand, the next pass puts it back. Administrators can still see every channel, as Discord always allows them.
+- Game to Discord: the guild's chat from `chat.guild.<id>` is posted in its channel with the speaker's character name, through the same `chat.intercept` listener as the game chat AI's guild chat. That listener now runs for every guild with a channel, even with `GAME_CHAT_AI_GUILD_CHAT` off.
+- Discord to game: a message in the channel goes to that guild's chat as `[Discord] Name: text` only when the writer holds the guild role. Anyone else who can see the channel (an administrator, for example) is not relayed. Like map chat, a send is not retried; if it can't be confirmed the bot replies in the channel.
+- The bot needs **Manage Channels** and **Manage Roles**; without them the log says so and nothing is created. The broker user needs the guild chat permissions shown under [Guild chat](#guild-chat).
+- To turn the feature off, set `GUILD_CHAT_CHANNELS=remove` and restart: every channel the bot made is deleted (their history goes with them). Then set it to `off`. Setting `off` straight away leaves the channels in place, unrelayed.
+
+The bot records the channels in the table `bot_guild_chat_channels` (created on start). Like guild chat answers, sending into guild chat is not live-tested yet; the same note applies. **Rollback:** an older release ignores the table; run `GUILD_CHAT_CHANNELS=remove` once first (or delete the channels in Discord), then `DROP TABLE bot_guild_chat_channels;`.
 
 ## Troubleshooting by symptom
 

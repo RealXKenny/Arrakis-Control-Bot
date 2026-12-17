@@ -46,6 +46,7 @@ import type { MessageArchiveService } from "../modules/audit/MessageArchiveServi
 import type { TicketAssistantService } from "../modules/tickets/assistant/TicketAssistantService.js";
 import type { TicketWaitService } from "../modules/tickets/waits/TicketWaitService.js";
 import type { TicketTranscriptUploader } from "../modules/tickets/transcriptUpload.js";
+import type { GuildChatChannelService } from "../modules/chat/guild-channels/GuildChatChannelService.js";
 import type { TicketRoutingConfig } from "../infrastructure/config/ticketRouting.js";
 import type { ChatbotService } from "../modules/community/chatbot/ChatbotService.js";
 import type { ReminderService } from "../modules/community/reminders/ReminderService.js";
@@ -174,6 +175,8 @@ declare module "discord.js" {
     /** New account review (#80): set when NEW_ACCOUNT_MIN_AGE_DAYS is on and DATABASE_URL is set. */
     newAccountReview?: NewAccountReviewService;
     /** Discord roles for in-game guilds (#70, `GUILD_ROLES`; needs DATABASE_URL and the Discord Adapter). */
+    /** Private Discord channels for in-game guild chat (#81, GUILD_CHAT_CHANNELS). */
+    guildChatChannels?: GuildChatChannelService;
     guildRoles?: GuildRoleService;
     /** Faction roles (#71): Atreides or Harkonnen from faction reputation. */
     factionRoles?: FactionRoleService;

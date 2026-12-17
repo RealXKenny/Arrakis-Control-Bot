@@ -91,6 +91,9 @@ import { StickyMessageService, discordStickyGateway } from "../modules/community
 import { StickyMessageRepository } from "../infrastructure/database/sticky/StickyMessageRepository.js";
 import { loadFactionRolesConfig } from "../infrastructure/config/factionRoles.js";
 import { loadGuildRolesConfig } from "../infrastructure/config/guildRoles.js";
+import { loadGuildChatChannelsConfig } from "../infrastructure/config/guildChatChannels.js";
+import { GuildChatChannelRepository } from "../infrastructure/database/chat/GuildChatChannelRepository.js";
+import { GuildChatChannelService } from "../modules/chat/guild-channels/GuildChatChannelService.js";
 import { FactionRoleRepository } from "../infrastructure/database/roles/FactionRoleRepository.js";
 import { GuildRoleRepository } from "../infrastructure/database/roles/GuildRoleRepository.js";
 import { FactionRoleService } from "../modules/community/faction-roles/FactionRoleService.js";
@@ -398,6 +401,7 @@ function createBotApplication(config: BotConfig) {
       await client.raidMode?.initialize();
       await client.newAccountReview?.initialize();
       await client.guildRoles?.initialize();
+      await client.guildChatChannels?.initialize();
       await client.factionRoles?.initialize();
       await client.lfg?.initialize();
       await client.chatAvatars?.initialize();
@@ -505,6 +509,7 @@ function createBotApplication(config: BotConfig) {
     client.lfg?.stop();
     client.raidMode?.stop();
     client.guildRoles?.stop();
+    client.guildChatChannels?.stop();
     client.factionRoles?.stop();
     client.selfRoles?.destroy();
     client.stickyMessages?.stop();
@@ -747,6 +752,19 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
       log: { info: (message) => rolesLogger.info(message), warn: (message, error) => rolesLogger.warn(message, error) },
     })
     : undefined;
+  // Guild chat channels (#81): one private channel per guild role, relayed both ways with the guild's game chat.
+  const guildChatConfig = loadGuildChatChannelsConfig();
+  if (guildChatConfig.mode === "on" && !client.chatBridge) rolesLogger.warn("GUILD_CHAT_CHANNELS is on, but the game chat bridge is off, so guild chat channels are off.");
+  const guildChatRun = guildChatConfig.mode === "remove" || (guildChatConfig.mode === "on" && client.chatBridge);
+  client.guildChatChannels = client.tickets && guildChatRun
+    ? new GuildChatChannelService(client, guildChatConfig, {
+      storage: new GuildChatChannelRepository(client.tickets.pool),
+      roles: new GuildRoleRepository(client.tickets.pool),
+      log: { info: (message) => rolesLogger.info(message), warn: (message) => rolesLogger.warn(message) },
+      onChange: () => void client.chatBridge?.refreshGuilds(),
+    })
+    : undefined;
+  if (client.guildChatChannels && guildChatConfig.mode === "on") client.chatBridge?.attachGuildChannels(client.guildChatChannels);
   // Faction roles (#71): Atreides or Harkonnen from faction reputation, like the faction bar; off unless FACTION_ROLES is set.
   const factionRolesConfig = loadFactionRolesConfig();
   client.factionRoles = client.tickets && factionRolesConfig.mode !== "off"

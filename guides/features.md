@@ -107,6 +107,8 @@ Staff with Manage Roles use `/roles guilds`:
 - `action:Update now` runs an update now.
 - `min-members:` (1 to 200) changes the smallest guild that gets a role, with any action.
 
+With `GUILD_CHAT_CHANNELS=on` each guild role also gets a private channel for that guild's game chat, see [Guild chat channels](rabbitmq-discord.md#guild-chat-channels).
+
 Staff choices are stored in `bot_guild_role_settings` and win over the `GUILD_ROLES_MIN_MEMBERS` default. `GUILD_ROLES=remove` deletes every role the bot made at the next start and then stops; `off` (the default) never runs. Needs `DATABASE_URL`, the Discord Adapter (`ADAPTER_TOKEN`), the Manage Roles permission with the bot's role above the guild roles, and the server members intent. **Rollback:** an older release ignores both tables; delete the guild roles in Discord (or run `GUILD_ROLES=remove` once first), then `DROP TABLE bot_guild_roles, bot_guild_role_settings;`.
 
 ## Faction roles

@@ -66,6 +66,7 @@ export const BOT_SETTINGS: readonly BotSettingDefinition[] = Object.freeze([
   { key: "LINKED_PLAYER_ROLE_ID", kind: "role", group: "Members", label: "Linked player role" },
   { key: "STAFF_APPLICATION_PENDING_ROLE_ID", kind: "role", group: "Members", label: "Staff applicant role" },
   { key: "KOFI_SUPPORTER_ROLE_ID", kind: "role", group: "Members", label: "Ko-fi supporter role" },
+  { key: "GUILD_CHAT_CATEGORY_ID", kind: "category", group: "Members", label: "Guild chat channels category" },
   { key: "TICKET_CATEGORY_ID", kind: "category", group: "Tickets and suggestions", label: "Ticket category" },
   { key: "TICKET_TRANSCRIPT_CHANNEL_ID", kind: "channel", group: "Tickets and suggestions", label: "Ticket transcript channel" },
   { key: "TICKET_WAIT_ALERT_CHANNEL_ID", kind: "channel", group: "Tickets and suggestions", label: "Ticket wait alert channel" },
