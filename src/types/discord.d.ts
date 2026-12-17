@@ -78,6 +78,7 @@ import type { PlayerLinkRecordStorage } from "../infrastructure/database/members
 import type { DmFallbackService } from "../modules/community/dm-fallback/dmFallback.js";
 import type { DailyTipService } from "../modules/community/daily-tip/DailyTipService.js";
 import type { AllowedLinksService } from "../modules/moderation/allowed-links/AllowedLinksService.js";
+import type { MessageLogSearch } from "../infrastructure/database/messages/MessageLogRepository.js";
 import type { PlayerLinkHistoryStorage } from "../infrastructure/database/members/PlayerLinkHistoryRepository.js";
 import type { ModerationFeed } from "../modules/moderation/feed/ModerationFeed.js";
 import type { PlayerReportService } from "../modules/tickets/reports/PlayerReportService.js";
@@ -190,6 +191,8 @@ declare module "discord.js" {
     allowedLinks?: AllowedLinksService;
     /** Roles whose members may post any link in a channel with a rule (`ALLOWED_LINKS_EXEMPT_ROLE_IDS`). */
     allowedLinksExemptRoles?: string[];
+    /** Staff search over the message archive for deleted and edited messages (#106; needs DATABASE_URL). */
+    messageLog?: MessageLogSearch;
     /** Linked, switched and unlinked characters per member, for staff in /userinfo (#65; needs DATABASE_URL). */
     playerLinkHistory?: PlayerLinkHistoryStorage;
     /** Sends Discord moderation actions to the dashboard's member timelines (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */

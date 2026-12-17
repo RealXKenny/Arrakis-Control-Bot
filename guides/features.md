@@ -75,7 +75,7 @@ Ticket transcripts require the Discord **Message Content Intent**. Enable it for
 
 ## Message archive and edit/delete logs
 
-When `DATABASE_URL` is configured, every new guild message is archived in PostgreSQL with its author, channel, text, attachments, embeds, components, stickers, reply reference, flags, webhook identity, and Discord timestamps. Edits preserve before-and-after revisions, while deletions mark the stored message instead of removing its content. Individual edits, deletes, and bulk deletes are reported to `ACTIVITY_LOG_CHANNEL_ID`; generated log cards disable mentions and recover content from the database when Discord emits only a partial uncached message. Discord's message-delete event does not reliably include the person who performed the deletion, so the bot records the deleted message and its author without guessing the deletion actor.
+When `DATABASE_URL` is configured, every new guild message is archived in PostgreSQL with its author, channel, text, attachments, embeds, components, stickers, reply reference, flags, webhook identity, and Discord timestamps. Edits preserve before-and-after revisions, while deletions mark the stored message instead of removing its content. Individual edits, deletes, and bulk deletes are reported to `ACTIVITY_LOG_CHANNEL_ID`; generated log cards disable mentions and recover content from the database when Discord emits only a partial uncached message. Discord's message-delete event does not reliably include the person who performed the deletion, so the bot records the deleted message and its author without guessing the deletion actor. Staff can search these deletions and edits with `/moderation message-log` (see [Deleted and edited message log](#deleted-and-edited-message-log)).
 
 ## Staff applications
 
@@ -820,6 +820,19 @@ In a channel with a rule, and in its threads, a message (or an edit) that links 
 - The bot needs **Manage Messages** in the channel to remove messages; without it the message stays and a warning is logged.
 
 Rules are stored in PostgreSQL (`bot_link_rules`, created on start) and cached in memory, so checks do not touch the database. Channels without a rule are not checked. Needs `DATABASE_URL`.
+
+## Deleted and edited message log
+
+Staff search the message archive (see [Message archive and edit/delete logs](#message-archive-and-editdelete-logs)) for deleted and edited messages with `/moderation message-log`, instead of scrolling the activity log channel. Only the configured staff roles can run it, and the reply is private.
+
+- `kind`: **Deleted and edited** (default), **Deleted only** or **Edited only**.
+- `member` and `channel` narrow the search to one member or one channel or thread.
+- `from` and `to` are whole days written as `YYYY-MM-DD` in UTC; `to` is included, so `from:2027-04-01 to:2027-04-02` covers both days. A date that does not exist (such as `2027-02-30`) or a first day after the last day is refused.
+- Results are newest first, five per page; the footer says when there is a `page:` after this one.
+
+Each result shows who wrote the message, the channel, when it was deleted or edited (in the reader's own time zone) and how many attachments it had. A deletion shows the text that was removed; an edit shows the text before and after, with a link to the message. Text is shortened to 220 characters, Markdown is shown as typed and mentions never ping. Messages from bots and webhooks (such as the relayed game chat) are not listed, as in the activity log.
+
+The search reads the archive tables `bot_discord_messages` and `bot_discord_message_edits`; it adds no table and never changes them. How long messages are kept is the archive's own `MESSAGE_ARCHIVE_RETENTION_DAYS` (empty or 0 keeps them until removed), and the footer of every search says the current setting. Messages from before the archive was set up, or sent while the bot was offline, cannot be found. Needs `DATABASE_URL`.
 
 ## Scheduled slow mode
 

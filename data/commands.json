@@ -1640,6 +1640,57 @@
             "type": 3
           }
         ]
+      },
+      {
+        "name": "message-log",
+        "description": "Search deleted and edited messages by member, channel and date.",
+        "type": 1,
+        "options": [
+          {
+            "name": "kind",
+            "description": "Deleted, edited or both (default both).",
+            "type": 3,
+            "choices": [
+              {
+                "name": "Deleted and edited",
+                "value": "both"
+              },
+              {
+                "name": "Deleted only",
+                "value": "deleted"
+              },
+              {
+                "name": "Edited only",
+                "value": "edited"
+              }
+            ]
+          },
+          {
+            "name": "member",
+            "description": "Only this member's messages.",
+            "type": 6
+          },
+          {
+            "name": "channel",
+            "description": "Only this channel or thread.",
+            "type": 7
+          },
+          {
+            "name": "from",
+            "description": "First day, YYYY-MM-DD in UTC.",
+            "type": 3
+          },
+          {
+            "name": "to",
+            "description": "Last day, YYYY-MM-DD in UTC (included).",
+            "type": 3
+          },
+          {
+            "name": "page",
+            "description": "Page of results (default 1).",
+            "type": 4
+          }
+        ]
       }
     ]
   },

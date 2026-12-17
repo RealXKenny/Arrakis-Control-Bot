@@ -118,6 +118,7 @@ import { DmFallbackRepository } from "../infrastructure/database/members/DmFallb
 import { DmFallbackService, loadDmFallbackChannel } from "../modules/community/dm-fallback/dmFallback.js";
 import { DailyTipRepository } from "../infrastructure/database/guides/DailyTipRepository.js";
 import { LinkRuleRepository } from "../infrastructure/database/moderation/LinkRuleRepository.js";
+import { MessageLogRepository } from "../infrastructure/database/messages/MessageLogRepository.js";
 import { AllowedLinksService } from "../modules/moderation/allowed-links/AllowedLinksService.js";
 import { loadAllowedLinksExemptRoles } from "../modules/moderation/allowed-links/allowedLinksDiscord.js";
 import { DailyTipService } from "../modules/community/daily-tip/DailyTipService.js";
@@ -1017,6 +1018,8 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   });
   client.auditLogger = new DiscordAuditLogger(client, config.duneDiscordAuditChannelId ?? undefined, config.duneDiscordActivityLogChannelId ?? undefined);
   client.messageArchive = client.tickets ? new MessageArchiveService(new MessageArchiveRepository(client.tickets.backgroundPool), client.auditLogger) : undefined;
+  // Staff search over the same archive (#106): read-only, on the background pool like the archive's writes.
+  client.messageLog = client.tickets ? new MessageLogRepository(client.tickets.backgroundPool) : undefined;
 }
 
 export { createBotApplication };
