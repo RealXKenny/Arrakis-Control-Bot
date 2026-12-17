@@ -1,0 +1,38 @@
+{
+  "method": "GET",
+  "path": "/api/v1/bot/population",
+  "examples": {
+    "ok": {
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "generatedAt": "2026-12-08T20:00:00.000Z",
+        "population": {
+          "hours": [
+            { "at": "2026-12-02T21:00:00.000Z", "average": 5, "peak": 6, "samples": 2 },
+            { "at": "2026-12-07T21:00:00.000Z", "average": 9, "peak": 9, "samples": 1 },
+            { "at": "2026-12-08T03:00:00.000Z", "average": 1, "peak": 1, "samples": 1 },
+            { "at": "2026-12-08T19:00:00.000Z", "average": 7.5, "peak": 8, "samples": 2 }
+          ],
+          "busiest": [
+            { "hour": 19, "average": 7.5 },
+            { "hour": 21, "average": 7 },
+            { "hour": 3, "average": 1 }
+          ],
+          "latest": { "at": "2026-12-08T19:59:00.000Z", "online": 8 },
+          "samples": 6
+        }
+      }
+    },
+    "unavailable": {
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "generatedAt": "2026-12-08T20:00:00.000Z",
+        "population": null
+      }
+    }
+  }
+}

@@ -8,6 +8,7 @@ import type { DashboardWeeklyClient } from "../infrastructure/http/dashboard/Das
 import type { DashboardHallOfFameClient } from "../infrastructure/http/dashboard/DashboardHallOfFameClient.js";
 import type { DashboardFactionsClient } from "../infrastructure/http/dashboard/DashboardFactionsClient.js";
 import type { DashboardSpiceClient } from "../infrastructure/http/dashboard/DashboardSpiceClient.js";
+import type { DashboardPopulationClient } from "../infrastructure/http/dashboard/DashboardPopulationClient.js";
 import type { DashboardServerConfigClient } from "../infrastructure/http/dashboard/DashboardServerConfigClient.js";
 import type { DashboardRulesClient } from "../infrastructure/http/dashboard/DashboardRulesClient.js";
 import type { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient.js";
@@ -86,6 +87,8 @@ declare module "discord.js" {
     dashboardFactions?: DashboardFactionsClient;
     /** Active Deep Desert spice fields from the dashboard (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardSpice?: DashboardSpiceClient;
+    /** Players-online history for the `/server status` chart (#90). */
+    dashboardPopulation?: DashboardPopulationClient;
     /** The server's live settings for the server info panel (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardServerConfig?: DashboardServerConfigClient;
     /** The dashboard's community rule book for the rules post (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */

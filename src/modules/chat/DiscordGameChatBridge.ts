@@ -161,6 +161,11 @@ export class DiscordGameChatBridge {
     return route ? { id: route.guildId, name: guild?.name ?? "Arrakis" } : undefined;
   }
 
+  /** The distinct maps of the chat routes whose Discord server is on this shard, in route order. */
+  public gameMaps(): string[] {
+    return [...new Set(this.config.routes.filter((route) => this.client.guilds.cache.has(route.guildId)).map((route) => route.map))];
+  }
+
   /** Posts a line from the bot itself in a map's or a guild's game chat. */
   public async sayInGame(place: GameChatPlace, text: string): Promise<void> {
     if (place.kind === "guild") {

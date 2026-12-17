@@ -1,5 +1,6 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, type ButtonInteraction, type Client, type MessageCreateOptions, type MessageEditOptions, type SendableChannels } from "discord.js";
 import { createLogger } from "../../../client/logger.js";
+import { sendGameChatWarning } from "../gameChatWarnings.js";
 import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
 import { postText, withTranslateButton } from "../../../shared/discord/translateButton.js";
 import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
@@ -154,8 +155,11 @@ export async function sendRebootAlertIfDue(client: Client, channel: SendableChan
   const marker = `<t:${Math.floor(at / 1000)}:R>`;
   const ownAlerts = [...history.values()].filter((message) => message.author.id === client.user?.id && isRebootAlert(alertText(message), config.roleId));
   if (ownAlerts.some((message) => alertText(message).includes(marker) && alertLead(alertText(message)) <= lead)) return false;
-  await channel.send(buildRebootAlert(config.roleId, { at, lead, wipe: isWipeReboot(at, config.schedule) }));
+  const wipe = isWipeReboot(at, config.schedule);
+  await channel.send(buildRebootAlert(config.roleId, { at, lead, wipe }));
   for (const stale of ownAlerts) await stale.delete().catch(() => undefined);
+  // Game chat follows the Discord post (#92), so it gets the same warnings and never one Discord did not.
+  await sendGameChatWarning(client, { source: "reboot", at, wipe }, now);
   return true;
 }
 
