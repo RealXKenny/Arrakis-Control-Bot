@@ -9,6 +9,8 @@ class TicketWaitMessages extends Listener<typeof Events.MessageCreate> {
   }
 
   public override async run(message: Message): Promise<void> {
+    // Direct messages reach the bot only for the chatbot (#56); everything here is about server messages.
+    if (!message.guildId) return;
     try {
       await this.container.client.ticketWaits?.handleMessage(message);
     } catch (error: unknown) {

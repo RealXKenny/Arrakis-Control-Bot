@@ -176,6 +176,7 @@ const SAMPLE_SUFFIXES = {
   'leaderboard-page:': 'expired:next',
   'suggestion-status:': 'planned',
   'suggestion-feature:': `1:${OWNER_ID}`,
+  'chat:reset:': OWNER_ID,
 };
 /** Selected values for menus that act on a choice. */
 const SAMPLE_VALUES = { 'voice-member:': [OTHER_ID] };

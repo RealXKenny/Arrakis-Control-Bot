@@ -2504,6 +2504,10 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Channel notices can't be changed right now. Please try again shortly.", "Kanalhinweise können gerade nicht geändert werden. Bitte versuche es gleich noch einmal.", "Les avis dans le salon ne peuvent pas être modifiés pour le moment. Réessaie dans un instant."],
   ["Channel notices", "Kanalhinweise", "Avis dans le salon"],
   ["A quiet mention in a server channel when a DM can't reach you, at most once an hour.", "Eine stille Erwähnung in einem Serverkanal, wenn dich eine DM nicht erreicht, höchstens einmal pro Stunde.", "Une mention discrète dans un salon du serveur quand un MP ne peut pas t'atteindre, au plus une fois par heure."],
+  ["Start fresh", "Neu anfangen", "Repartir de zéro"],
+  ["This button is for the member I was answering. Ask me something yourself to start your own conversation.", "Dieser Button ist für das Mitglied, dem ich geantwortet habe. Frag mich selbst etwas, um dein eigenes Gespräch zu beginnen.", "Ce bouton est pour le membre à qui je répondais. Pose-moi une question toi-même pour commencer ta propre conversation."],
+  ["Done. I've forgotten our conversation here, so your next question starts fresh.", "Erledigt. Ich habe unser Gespräch hier vergessen, deine nächste Frage beginnt also neu.", "C'est fait. J'ai oublié notre conversation ici, ta prochaine question repart donc de zéro."],
+  ["Okay, fresh start. What would you like to know?", "Okay, wir fangen neu an. Was möchtest du wissen?", "D'accord, on repart de zéro. Que veux-tu savoir ?"],
 ];
 
 export { BOT_PHRASE_ROWS };

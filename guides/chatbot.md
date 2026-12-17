@@ -7,6 +7,7 @@ Arrakis Control has its own homemade chatbot. It runs entirely inside the bot: t
 - **Ping the bot** in any channel: `@Arrakis Control is the server up?` A ping always gets a reply.
 - **Reply to one of its answers** to keep the conversation going. "tell me more" shows the next best answer, and "what about @someone?" after a level question looks up that member.
 - **`/chat ask`** works in any channel. Turn on `private` to be the only one who sees the answer.
+- **Message it directly.** Members of the server can DM the bot and chat there without a ping, under the same `CHATBOT_ACCESS` rule and cooldown. People who aren't in the server get no answer. Set `CHATBOT_DMS=false` to turn this off.
 - **Just ask in chat.** When someone asks a question in a public channel and the bot is confident it knows the answer, it replies by itself after a short wait (15 seconds by default). If another member answers first, it stays quiet.
 
 Replies never ping anyone, not even the person who asked.
@@ -162,6 +163,7 @@ Players can ask it from inside the game too: a map chat message that starts with
 | `CHATBOT_ROLE_IDS` | empty | Roles allowed when `CHATBOT_ACCESS=roles`. |
 | `CHATBOT_CHANNEL_IDS` | empty | Channels (and their threads) where pings are answered. Empty means everywhere the bot can read. |
 | `CHATBOT_COOLDOWN_SECONDS` | `3` | Wait between answers for each member. |
+| `CHATBOT_DMS` | `true` | Answer server members who message the bot directly. `false` ignores DMs. |
 | `CHATBOT_LEARN` | `true` | Learn from chat. Needs `DATABASE_URL`. |
 | `CHATBOT_LEARN_CHANNEL_IDS` | empty | Only learn in these channels. Empty means every public channel. |
 | `CHATBOT_LEARN_LIMIT` | `5000` | Most learned answers kept. |
@@ -193,4 +195,13 @@ Members without access are ignored quietly when they ping the bot, and get a sho
 3. Small talk gets a reply from hand-written phrase banks, picked by its mood and how it gets on with you. The same message always gets the same wording.
 4. When its own AI model is on and loaded, small talk and anything not covered by a staff-written answer or a live lookup goes to the model, with the notes from steps 2 and 3. If the model can't answer, steps 2 and 3 answer as before.
 
-It remembers your last question in a channel for 10 minutes so follow-ups work.
+### It remembers the conversation
+
+For 10 minutes after each answer, the bot keeps your last few messages in mind, separately in each channel, thread and DM, and separately for each member. So follow-up questions work the way you'd ask a person:
+
+> **You:** @Arrakis Control how cold does the Deep Desert get at night?
+> **You:** and what about the Polar Sink?
+
+The second question is answered as "how cold does the Polar Sink get at night?". Short follow-ups such as "and what about X?", "how about X?" and "and X?" swap X into your previous question; it works for game questions, lookups such as weather ("weather in London", then "what about Paris?") and dictionary or Steam questions. Small talk in between ("thanks!") doesn't lose your question. With its own AI model on, the model also sees the last four exchanges.
+
+Answers that used earlier messages have a **Start fresh** button. Only the member the answer was for can press it; it makes the bot forget that conversation, so the next question starts on its own. Saying "start over", "reset" or "new topic" does the same, also in game chat. After 10 minutes without a question the conversation is forgotten anyway. Conversations are kept in memory only, never saved, and are forgotten on a restart.

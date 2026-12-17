@@ -2480,5 +2480,9 @@
   "Alerts from your quiet hours": "방해 금지 시간 동안의 알림",
   "{0} alerts arrived during your quiet hours:": "방해 금지 시간 동안 알림 {0}개가 도착했습니다:",
   "1 alert arrived during your quiet hours:": "방해 금지 시간 동안 알림 1개가 도착했습니다:",
-  "Open your inbox on the dashboard, or change your quiet hours in its notification preferences.": "대시보드에서 받은 편지함을 열거나 알림 설정에서 방해 금지 시간을 바꾸세요."
+  "Open your inbox on the dashboard, or change your quiet hours in its notification preferences.": "대시보드에서 받은 편지함을 열거나 알림 설정에서 방해 금지 시간을 바꾸세요.",
+  "Start fresh": "새로 시작",
+  "This button is for the member I was answering. Ask me something yourself to start your own conversation.": "이 버튼은 제가 답하던 멤버를 위한 것입니다. 직접 질문해서 대화를 시작해 보세요.",
+  "Done. I've forgotten our conversation here, so your next question starts fresh.": "완료했습니다. 여기서 나눈 대화를 잊었으니 다음 질문은 처음부터 시작됩니다.",
+  "Okay, fresh start. What would you like to know?": "좋아요, 새로 시작해요. 무엇이 궁금한가요?"
 }

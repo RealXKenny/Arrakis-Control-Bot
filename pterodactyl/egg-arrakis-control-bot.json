@@ -2799,6 +2799,16 @@
       "field_type": "text"
     },
     {
+      "name": "Chatbot Dms",
+      "description": "Answer server members who message the bot directly, with the same access rules. false: the bot ignores DMs.",
+      "env_variable": "CHATBOT_DMS",
+      "default_value": "true",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Chatbot Learn",
       "description": "Learn questions and the answers members give them. Only public channels (that @everyone can see) unless CHATBOT_LEARN_CHANNEL_IDS is set.",
       "env_variable": "CHATBOT_LEARN",

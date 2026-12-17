@@ -2480,5 +2480,9 @@
   "Alerts from your quiet hours": "おやすみ時間中の通知",
   "{0} alerts arrived during your quiet hours:": "おやすみ時間中に{0}件の通知が届きました:",
   "1 alert arrived during your quiet hours:": "おやすみ時間中に1件の通知が届きました:",
-  "Open your inbox on the dashboard, or change your quiet hours in its notification preferences.": "ダッシュボードで受信箱を開くか、通知設定でおやすみ時間を変更してください。"
+  "Open your inbox on the dashboard, or change your quiet hours in its notification preferences.": "ダッシュボードで受信箱を開くか、通知設定でおやすみ時間を変更してください。",
+  "Start fresh": "最初からやり直す",
+  "This button is for the member I was answering. Ask me something yourself to start your own conversation.": "このボタンは私が返信していたメンバー用です。自分の会話を始めるには、あなたから何か質問してください。",
+  "Done. I've forgotten our conversation here, so your next question starts fresh.": "完了しました。ここでの会話は忘れたので、次の質問は最初からになります。",
+  "Okay, fresh start. What would you like to know?": "わかりました、最初からやり直しましょう。何が知りたいですか？"
 }

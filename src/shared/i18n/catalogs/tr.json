@@ -2480,5 +2480,9 @@
   "Alerts from your quiet hours": "Sessiz saatlerindeki uyarılar",
   "{0} alerts arrived during your quiet hours:": "Sessiz saatlerinde {0} uyarı geldi:",
   "1 alert arrived during your quiet hours:": "Sessiz saatlerinde 1 uyarı geldi:",
-  "Open your inbox on the dashboard, or change your quiet hours in its notification preferences.": "Panelde gelen kutunu aç veya bildirim tercihlerinden sessiz saatlerini değiştir."
+  "Open your inbox on the dashboard, or change your quiet hours in its notification preferences.": "Panelde gelen kutunu aç veya bildirim tercihlerinden sessiz saatlerini değiştir.",
+  "Start fresh": "Baştan başla",
+  "This button is for the member I was answering. Ask me something yourself to start your own conversation.": "Bu düğme yanıt verdiğim üye için. Kendi sohbetini başlatmak için bana bir şey sor.",
+  "Done. I've forgotten our conversation here, so your next question starts fresh.": "Tamam. Buradaki sohbetimizi unuttum, bir sonraki sorun sıfırdan başlayacak.",
+  "Okay, fresh start. What would you like to know?": "Tamam, baştan başlayalım. Ne öğrenmek istersin?"
 }

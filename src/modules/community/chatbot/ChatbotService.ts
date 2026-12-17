@@ -15,7 +15,8 @@ import { levelForXp, xpForLevel } from "../leveling/levelProgress.js";
 import { searchCatalog } from "../../players/administration/gameCatalogs.js";
 import { formatSolari, getSolariSnapshot } from "../../players/leaderboard/solariLeaderboard.js";
 import { loadStormTimeline } from "../../world/storms/stormAnnouncement.js";
-import { ChatBrain, type ChatMemory, type ChatSkills } from "./ChatBrain.js";
+import { ChatBrain, MEMORY_TTL_MS, type ChatMemory, type ChatSkills } from "./ChatBrain.js";
+import { chatResetRow, hasOnlyChatResetButtons } from "./chatbotControls.js";
 import { parseReminderRequest } from "../reminders/reminderTime.js";
 import { ReminderLimitError } from "../reminders/ReminderService.js";
 import { ChatKnowledge, commandEntries, faqEntries, learnedEntry, taughtEntry, type KnowledgeEntry } from "./chatbotKnowledge.js";
@@ -51,6 +52,19 @@ interface AccessSubject {
 
 const MAX_TAUGHT_PER_GUILD = 500;
 const MAX_MEMORY_ENTRIES = 2_000;
+
+/** One message for the chatbot to answer, from Discord, a DM, `/chat ask` or game chat. */
+interface ChatQuestion {
+  guildId: string;
+  channelId: string;
+  text: string;
+  seed: string;
+  userId: string;
+  displayName: string;
+  serverName: string;
+  isStaff: boolean;
+  source?: "discord" | "game";
+}
 const MAX_ANSWER_IDS = 2_000;
 /** Discord shows "typing…" for about 10 seconds per call. */
 const TYPING_REFRESH_MS = 8_000;
@@ -225,10 +239,14 @@ class ChatbotService {
   }
 
   public async handleMessage(message: Message): Promise<void> {
-    if (message.author.bot || message.webhookId || message.system || !message.inGuild()) return;
+    if (message.author.bot || message.webhookId || message.system) return;
     if (this.handledMessages.has(message.id)) return;
     this.handledMessages.add(message.id);
     if (this.handledMessages.size > MAX_ANSWER_IDS) this.handledMessages.delete(this.handledMessages.values().next().value!);
+    if (!message.inGuild()) {
+      await this.handleDirectMessage(message);
+      return;
+    }
     const botId = this.client.user?.id;
     if (!botId || !this.isServed(message)) return;
     // Another shard's copy of the model loads on its first message (shard 0 loads it at startup).
@@ -249,7 +267,7 @@ class ChatbotService {
     const typing = (): void => void message.channel.sendTyping().catch(() => undefined);
     typing();
     const keepTyping = this.ai ? setInterval(typing, TYPING_REFRESH_MS) : undefined;
-    const content = await this.answer({
+    const { content, continued } = await this.converse({
       guildId: message.guildId,
       channelId: message.channelId,
       text: message.content,
@@ -259,12 +277,69 @@ class ChatbotService {
       serverName: message.guild.name,
       isStaff: isChatStaff(subject),
     }).finally(() => clearInterval(keepTyping));
-    const sent = await message.reply({ content, allowedMentions: { parse: [], repliedUser: false } });
+    const sent = await message.reply({ content, components: continued ? [chatResetRow(message.author.id)] : [], allowedMentions: { parse: [], repliedUser: false } });
     this.rememberAnswer(sent.id);
   }
 
-  /** The full answer to one message, already sized for Discord. */
-  public async answer(input: { guildId: string; channelId: string; text: string; seed: string; userId: string; displayName: string; serverName: string; isStaff: boolean; source?: "discord" | "game" }): Promise<string> {
+  /**
+   * A direct message to the bot (#56). Every DM is addressed to it, so no mention is needed. Only members of the
+   * server the bot serves (`allowedGuildIds[0]`, the one it reads its knowledge from) get an answer, under the same
+   * access rule and cooldown as in the server; anyone else is ignored quietly. DMs are never learned from and never
+   * get automatic answers. Discord delivers DMs to shard 0, so the server must be on shard 0 (always the case with one
+   * server); otherwise the bot can't see the member and stays quiet.
+   */
+  private async handleDirectMessage(message: Message): Promise<void> {
+    const channel = message.channel;
+    if (!this.config.directMessages || channel.type !== ChannelType.DM || !message.content.trim()) return;
+    const guildId = this.client.allowedGuildIds?.[0];
+    const guild = guildId ? this.client.guilds.cache.get(guildId) : undefined;
+    if (!guild) return;
+    const member = await guild.members.fetch(message.author.id).catch(() => null);
+    if (!member) return;
+    const subject: AccessSubject = { userId: member.id, guildOwnerId: guild.ownerId, member, permissions: member.permissions };
+    if (!this.canUse(subject) || this.takeCooldown(member.id) > 0) return;
+    const typing = (): void => void channel.sendTyping().catch(() => undefined);
+    typing();
+    const keepTyping = this.ai ? setInterval(typing, TYPING_REFRESH_MS) : undefined;
+    const { content, continued } = await this.converse({
+      guildId: guild.id,
+      channelId: message.channelId,
+      text: message.content,
+      seed: message.id,
+      userId: member.id,
+      displayName: member.displayName,
+      serverName: guild.name,
+      isStaff: isChatStaff(subject),
+    }).finally(() => clearInterval(keepTyping));
+    await message.reply({ content, components: continued ? [chatResetRow(member.id)] : [], allowedMentions: { parse: [], repliedUser: false } });
+  }
+
+  /** The full answer to one message, already sized for Discord. Game chat uses this; Discord replies use `converse`. */
+  public async answer(input: ChatQuestion): Promise<string> {
+    return (await this.converse(input)).content;
+  }
+
+  /**
+   * The answer to one message and whether it continued a conversation: the member had talked to the bot in the same
+   * channel (or DM) within the last 10 minutes, so earlier messages were available to it. Discord answers that
+   * continued one get the **Start fresh** button (#56).
+   */
+  public async converse(input: ChatQuestion): Promise<{ content: string; continued: boolean }> {
+    const memoryKey = `${input.channelId}:${input.userId}`;
+    const earlier = this.memory.get(memoryKey);
+    const content = await this.reply(input);
+    const now = this.memory.get(memoryKey);
+    // A reminder set from chat leaves the memory as it was, and "start over" clears its history: neither continued.
+    const continued = Boolean(now !== earlier && earlier && this.now() - earlier.at < MEMORY_TTL_MS && earlier.history?.length && now?.history && now.history.length > 1);
+    return { content, continued };
+  }
+
+  /** Forgets the member's conversation in one channel or DM (the Start fresh button). True when there was one. */
+  public resetConversation(channelId: string, userId: string): boolean {
+    return this.memory.delete(`${channelId}:${userId}`);
+  }
+
+  private async reply(input: ChatQuestion): Promise<string> {
     // Reminders ping a Discord member, so a question asked in game chat never sets one.
     const reminder = input.source === "game" ? null : await this.reminderFromChat(input);
     if (reminder) return reminder;
@@ -641,7 +716,7 @@ class ChatbotService {
     if (this.answerIds.has(referenceId)) return true;
     // After a restart the set is empty: a plain-text reply the bot sent to someone counts too.
     const referenced = await message.fetchReference().catch(() => null);
-    return Boolean(referenced && referenced.author.id === botId && referenced.reference && referenced.components.length === 0 && referenced.embeds.length === 0 && referenced.content);
+    return Boolean(referenced && referenced.author.id === botId && referenced.reference && hasOnlyChatResetButtons(referenced) && referenced.embeds.length === 0 && referenced.content);
   }
 
   private rememberAnswer(id: string): void {

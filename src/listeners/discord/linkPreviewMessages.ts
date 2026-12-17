@@ -8,6 +8,8 @@ class LinkPreviewMessages extends Listener<typeof Events.MessageCreate> {
   }
 
   public override async run(message: Message): Promise<void> {
+    // Direct messages reach the bot only for the chatbot (#56); everything here is about server messages.
+    if (!message.guildId) return;
     if (this.container.client.honeypot?.isHoneypot(message)) return;
     try {
       await this.container.client.linkPreviews?.handleMessage(message);

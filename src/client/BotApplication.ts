@@ -262,7 +262,7 @@ function createBotApplication(config: BotConfig) {
 
   systemLogger.header(`ARRAKIS CONTROL v${getBotVersion()}`, "Dune: Awakening Bot");
 
-  const client = createClient(config.logLevel, config.presenceIntent ?? false);
+  const client = createClient(config.logLevel, config.presenceIntent ?? false, Boolean(config.chatbot?.directMessages));
   const metricsLogger = createLogger("METRICS", config.logLevel);
   const runtimeMonitor = new RuntimeMonitor({
     gatewayReady: () => client.isReady(),
@@ -579,10 +579,13 @@ function createBotApplication(config: BotConfig) {
   };
 }
 
-function createClient(logLevel?: string, presenceIntent = false): BotClient {
+function createClient(logLevel?: string, presenceIntent = false, directMessages = false): BotClient {
   const intents = [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildVoiceStates, GatewayIntentBits.GuildModeration];
   // Privileged: Discord refuses the login if it is requested but not switched on in the Developer Portal, so it is opt-in.
   if (presenceIntent) intents.push(GatewayIntentBits.GuildPresences);
+  // Direct messages reach the bot only for the chatbot (#56, CHATBOT_DMS); every other message listener ignores DMs.
+  // Not privileged, so no Developer Portal switch is needed. Partials.Channel (below) lets DM channels arrive uncached.
+  if (directMessages) intents.push(GatewayIntentBits.DirectMessages);
   return new ArrakisClient({
     intents,
     partials: [Partials.Channel, Partials.Message, Partials.User],
