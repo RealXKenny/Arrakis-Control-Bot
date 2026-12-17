@@ -17,22 +17,40 @@ function sourceFor(interaction: ButtonInteraction | ChatInputCommandInteraction)
 }
 
 /**
+ * The member's channel notice setting (#116) for the panel, or null when no notice channel is set or it cannot be
+ * read (the switch is then left out rather than shown in an unknown state).
+ */
+async function fallbackState(interaction: ButtonInteraction | ChatInputCommandInteraction, logger: Logger): Promise<boolean | null> {
+  const service = interaction.client.dmFallback;
+  if (!service?.configured) return null;
+  try {
+    return await service.enabled(interaction.user.id);
+  } catch (error: unknown) {
+    scopedLogger(logger, "NOTIFY").warn("Unable to read the member's channel notice setting.", error);
+    return null;
+  }
+}
+
+/**
  * Shows the member's DM switches privately: `/notify` and the "Notification settings" button under each DM. Only the
  * member who acted is ever read; the panel is ephemeral, so only they can press its switches.
  */
 export async function openNotifyPanel(interaction: ButtonInteraction | ChatInputCommandInteraction, logger: Logger): Promise<void> {
   const source = sourceFor(interaction);
   if (!source) {
-    await interaction.reply({ ...notifyPanel({ status: interaction.client.dashboardDmSettings ? "unavailable" : "missing" }), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+    // Without dashboard settings the panel answers at once; the bot's own channel notice switch is still offered.
+    const fallback = await fallbackState(interaction, logger);
+    await interaction.reply({ ...notifyPanel({ status: interaction.client.dashboardDmSettings ? "unavailable" : "missing" }, undefined, fallback), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
     return;
   }
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+  const fallback = await fallbackState(interaction, logger);
   try {
     const settings = await source.status(interaction.user.id);
-    await interaction.editReply(notifyPanel(settings, source.settingsUrl));
+    await interaction.editReply(notifyPanel(settings, source.settingsUrl, fallback));
   } catch (error: unknown) {
     scopedLogger(logger, "NOTIFY").warn("Unable to read the member's DM settings from the dashboard.", error);
-    await interaction.editReply(notifyPanel({ status: "unavailable" }));
+    await interaction.editReply(notifyPanel({ status: "unavailable" }, undefined, fallback));
   }
 }
 
@@ -61,7 +79,7 @@ export async function pressNotifySwitch(interaction: ButtonInteraction, logger: 
       await interaction.followUp({ content: notifyFailureText(saved.status), flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
       return;
     }
-    await interaction.editReply(notifyPanel(saved, source.settingsUrl));
+    await interaction.editReply(notifyPanel(saved, source.settingsUrl, await fallbackState(interaction, logger)));
   } catch (error: unknown) {
     scopedLogger(logger, "NOTIFY").warn("Unable to change the member's DM settings on the dashboard.", error);
     await interaction.followUp({ content: notifyFailureText("unavailable"), flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });

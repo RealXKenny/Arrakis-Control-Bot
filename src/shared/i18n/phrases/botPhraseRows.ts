@@ -2466,6 +2466,18 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Deep Desert", "Tiefe Wüste", "Désert profond"],
   ["spice watch", "Spice-Wache", "veille d’épice"],
   ["Tickets are not available right now. Please let staff know.", "Tickets sind gerade nicht verfügbar. Bitte sag dem Team Bescheid.", "Les tickets sont indisponibles pour le moment. Merci de prévenir l'équipe."],
+  ["I couldn't DM you a reminder because your direct messages are closed.", "Ich konnte dir keine Erinnerung per DM schicken, weil deine Direktnachrichten geschlossen sind.", "Je n'ai pas pu t'envoyer un rappel en MP, car tes messages privés sont fermés."],
+  ["I couldn't DM you a base upkeep alert because your direct messages are closed.", "Ich konnte dir keine Warnung zum Basisunterhalt per DM schicken, weil deine Direktnachrichten geschlossen sind.", "Je n'ai pas pu t'envoyer une alerte d'entretien de base en MP, car tes messages privés sont fermés."],
+  ["I couldn't DM you your closed ticket's transcript because your direct messages are closed.", "Ich konnte dir das Protokoll deines geschlossenen Tickets nicht per DM schicken, weil deine Direktnachrichten geschlossen sind.", "Je n'ai pas pu t'envoyer en MP la transcription de ton ticket fermé, car tes messages privés sont fermés."],
+  ["I couldn't DM you a notification because your direct messages are closed.", "Ich konnte dir keine Benachrichtigung per DM schicken, weil deine Direktnachrichten geschlossen sind.", "Je n'ai pas pu t'envoyer une notification en MP, car tes messages privés sont fermés."],
+  ["To get DMs, open this server's Privacy Settings and allow direct messages from server members.", "Um DMs zu erhalten, öffne die Privatsphäre-Einstellungen dieses Servers und erlaube Direktnachrichten von Servermitgliedern.", "Pour recevoir des MP, ouvre les paramètres de confidentialité de ce serveur et autorise les messages privés des membres du serveur."],
+  ["Stop these notices", "Diese Hinweise beenden", "Arrêter ces avis"],
+  ["Channel notices are off. You won't be mentioned here when a DM can't reach you. Turn them back on with /notify.", "Kanalhinweise sind aus. Du wirst nicht mehr erwähnt, wenn dich eine DM nicht erreicht. Schalte sie mit /notify wieder ein.", "Les avis dans le salon sont désactivés. Tu ne seras plus mentionné quand un MP ne peut pas t'atteindre. Réactive-les avec /notify."],
+  ["Channel notices are on. If a DM can't reach you, you'll get one quiet mention at most once an hour.", "Kanalhinweise sind an. Erreicht dich eine DM nicht, wirst du höchstens einmal pro Stunde still erwähnt.", "Les avis dans le salon sont activés. Si un MP ne peut pas t'atteindre, tu recevras une mention discrète, au plus une fois par heure."],
+  ["Only the member this notice is for can change it.", "Nur das Mitglied, für das dieser Hinweis ist, kann ihn ändern.", "Seul le membre concerné par cet avis peut le modifier."],
+  ["Channel notices can't be changed right now. Please try again shortly.", "Kanalhinweise können gerade nicht geändert werden. Bitte versuche es gleich noch einmal.", "Les avis dans le salon ne peuvent pas être modifiés pour le moment. Réessaie dans un instant."],
+  ["Channel notices", "Kanalhinweise", "Avis dans le salon"],
+  ["A quiet mention in a server channel when a DM can't reach you, at most once an hour.", "Eine stille Erwähnung in einem Serverkanal, wenn dich eine DM nicht erreicht, höchstens einmal pro Stunde.", "Une mention discrète dans un salon du serveur quand un MP ne peut pas t'atteindre, au plus une fois par heure."],
 ];
 
 export { BOT_PHRASE_ROWS };

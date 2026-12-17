@@ -2379,6 +2379,16 @@
       "field_type": "text"
     },
     {
+      "name": "Closed DM Notice Channel ID",
+      "description": "Closed DM notices (#116): channel for a quiet mention when a reminder, upkeep alert or ticket transcript can't be DMed because the member's DMs are closed. At most one per member per hour; members can turn it off. Empty turns notices off.",
+      "env_variable": "DM_FALLBACK_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|regex:/^\\d{17,20}$/",
+      "field_type": "text"
+    },
+    {
       "name": "Auto Update Enabled",
       "description": "Check GitHub for verified releases and install them safely. Custom files are never overwritten.",
       "env_variable": "AUTO_UPDATE_ENABLED",

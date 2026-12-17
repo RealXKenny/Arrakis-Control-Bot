@@ -295,8 +295,10 @@ class DashboardReminderService {
                     : formatDashboardReminder(item);
         await user.send(localizeMessagePayload(language, { content, components: [...eventReminderComponents(item), ...upkeepAlertComponents(item), ...(this.client.dashboardDmSettings ? notifySettingsComponents() : [])], allowedMentions: { parse: [] } }));
         delivered += 1;
-      } catch {
-        // Closed DMs are normal; the member can still check the dashboard.
+      } catch (error: unknown) {
+        // Closed DMs are normal; the member can still check the dashboard. A quiet channel notice (#116) tells them
+        // something was waiting, at most once an hour.
+        await this.client.dmFallback?.afterDmFailure(userId, item.kind === "upkeep-low" ? "upkeep" : "notice", error);
       }
     }
     return delivered > 0;

@@ -113,6 +113,8 @@ import { NewAccountReviewService } from "../modules/moderation/newAccounts/NewAc
 import { loadNewAccountReviewConfig } from "../infrastructure/config/newAccountReview.js";
 import { withDeadline } from "../shared/async/withDeadline.js";
 import { sendMemberDm } from "../shared/discord/memberDm.js";
+import { DmFallbackRepository } from "../infrastructure/database/members/DmFallbackRepository.js";
+import { DmFallbackService, loadDmFallbackChannel } from "../modules/community/dm-fallback/dmFallback.js";
 import { ensureRolePanel } from "../modules/community/roles/rolePanel.js";
 import { ChatAvatarRepository } from "../infrastructure/database/chat/ChatAvatarRepository.js";
 import { ChatAvatars } from "../modules/chat/ChatAvatars.js";
@@ -421,6 +423,7 @@ function createBotApplication(config: BotConfig) {
       await client.supporterRole?.initialize();
       await client.memberLanguages?.initialize();
       await client.playerLinkRecords?.initialize();
+      await client.dmFallback?.initialize();
       await client.playerLinkHistory?.initialize();
       await client.welcomeDms?.initialize();
       await client.messageArchive?.initialize();
@@ -727,6 +730,23 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   // Each member's last Discord language, so DMs and reminders the bot sends on its own use it.
   const languageLogger = createLogger("LANGUAGES", config.logLevel);
   client.memberLanguages = new MemberLanguages(client.tickets ? new MemberLanguageRepository(client.tickets.pool) : null, { warn: (message) => languageLogger.warn(message) });
+  // Channel notices when a DM can't reach a member (#116): one quiet mention per member per hour in
+  // DM_FALLBACK_CHANNEL_ID. Needs DATABASE_URL for the hourly limit and the members' on/off choice.
+  const dmFallbackLogger = createLogger("DM FALLBACK", config.logLevel);
+  client.dmFallback = client.tickets
+    ? new DmFallbackService(new DmFallbackRepository(client.tickets.pool), {
+      post: async (channelId, userId, payload) => {
+        const channel = await client.channels.fetch(channelId).catch(() => null);
+        const guild = channel && "guild" in channel ? channel.guild : null;
+        if (!channel?.isSendable() || !guild || !client.allowedGuildIds.includes(guild.id)) return "unavailable";
+        // A mention in a server the member is not in helps nobody.
+        if (!(await guild.members.fetch(userId).catch(() => null))) return "unavailable";
+        await channel.send(payload);
+        return "sent";
+      },
+      language: (userId) => memberLanguage(client, userId),
+    }, loadDmFallbackChannel(), { info: (message) => dmFallbackLogger.info(message), warn: (message, error) => dmFallbackLogger.warn(message, error) })
+    : undefined;
   // When members linked through the bot, for staff link status in /userinfo (#112). Needs DATABASE_URL.
   client.playerLinkRecords = client.tickets ? new PlayerLinkRecordRepository(client.tickets.pool) : undefined;
   // Which characters each member linked, switched to and unlinked, for staff in /userinfo (#65). Needs DATABASE_URL.

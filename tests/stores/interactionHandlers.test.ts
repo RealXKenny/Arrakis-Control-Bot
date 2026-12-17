@@ -150,6 +150,7 @@ describe("Sapphire interaction-handler store", () => {
         "player-report-verdict-button",
         "player-report-verdict-modal",
         "upkeep-alerts-button",
+        "dm-fallback-button",
         "base-import-button",
         "base-import-modal",
         "supporter-role-remove-button",
@@ -158,6 +159,6 @@ describe("Sapphire interaction-handler store", () => {
         "friend-alert-button",
       ]),
     );
-    expect(handlers).toHaveLength(70);
+    expect(handlers).toHaveLength(71);
   });
 });
