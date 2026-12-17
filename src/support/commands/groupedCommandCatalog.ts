@@ -65,6 +65,7 @@ import { groupedAction as serverBackupsImportBackup } from "../../command-action
 import { groupedAction as serverBackupsRestoreBackup } from "../../command-actions/server/backups/restore-backup.js";
 import { groupedAction as serverBackupsRestoreSystemBackup } from "../../command-actions/server/backups/restore-system-backup.js";
 import { groupedAction as serverEventsEventAttendance } from "../../command-actions/server/events/event-attendance.js";
+import { groupedAction as serverCommunityLfgTemplates } from "../../command-actions/server/community/lfg-templates.js";
 import { groupedAction as serverLifecycleRestartServer } from "../../command-actions/server/lifecycle/restart-server.js";
 import { groupedAction as serverLifecycleStartServer } from "../../command-actions/server/lifecycle/start-server.js";
 import { groupedAction as serverLifecycleStopServer } from "../../command-actions/server/lifecycle/stop-server.js";
@@ -152,6 +153,7 @@ export const GROUPED_ACTIONS = [
   { legacy: "restore-backup", group: "backup", subgroup: null, name: "restore", access: "Owner", ...serverBackupsRestoreBackup },
   { legacy: "restore-system-backup", group: "backup", subgroup: null, name: "restore-system", access: "Owner", ...serverBackupsRestoreSystemBackup },
   { legacy: "event-attendance", group: "server", subgroup: null, name: "event-attendance", access: "Staff", ...serverEventsEventAttendance },
+  { legacy: "lfg-templates", group: "server", subgroup: null, name: "lfg-templates", access: "Staff", ...serverCommunityLfgTemplates },
   { legacy: "restart-server", group: "server", subgroup: null, name: "restart", access: "Owner", ...serverLifecycleRestartServer },
   { legacy: "start-server", group: "server", subgroup: null, name: "start", access: "Owner", ...serverLifecycleStartServer },
   { legacy: "stop-server", group: "server", subgroup: null, name: "stop", access: "Owner", ...serverLifecycleStopServer },

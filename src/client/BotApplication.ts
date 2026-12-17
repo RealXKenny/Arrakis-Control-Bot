@@ -101,7 +101,9 @@ import { GuildRoleRepository } from "../infrastructure/database/roles/GuildRoleR
 import { FactionRoleService } from "../modules/community/faction-roles/FactionRoleService.js";
 import { GuildRoleService } from "../modules/community/guild-roles/GuildRoleService.js";
 import { LfgRepository } from "../infrastructure/database/lfg/LfgRepository.js";
+import { LfgTemplateRepository } from "../infrastructure/database/lfg/LfgTemplateRepository.js";
 import { LfgService } from "../modules/community/lfg/LfgService.js";
+import { LfgTemplateService } from "../modules/community/lfg/LfgTemplateService.js";
 import { WarningRepository } from "../infrastructure/database/moderation/WarningRepository.js";
 import { loadWarningConfig } from "../infrastructure/config/warnings.js";
 import { WarningService } from "../modules/moderation/warnings/WarningService.js";
@@ -425,6 +427,7 @@ function createBotApplication(config: BotConfig) {
       await client.guildChatChannels?.initialize();
       await client.factionRoles?.initialize();
       await client.lfg?.initialize();
+      await client.lfgTemplates?.initialize();
       await client.chatAvatars?.initialize();
       await client.chatCleanup?.initialize();
       await client.guideForums?.initialize();
@@ -728,6 +731,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.giveaways = client.tickets ? new GiveawayService(client, new GiveawayRepository(client.tickets.pool), { error: (message, error) => giveawayLogger.error(message, error) }) : undefined;
   const lfgLogger = createLogger("LFG", config.logLevel);
   client.lfg = client.tickets ? new LfgService(client, new LfgRepository(client.tickets.pool), { warn: (message, error) => lfgLogger.warn(message, error) }) : undefined;
+  client.lfgTemplates = client.tickets ? new LfgTemplateService(new LfgTemplateRepository(client.tickets.pool)) : undefined;
   const roleLogger = createLogger("ROLES", config.logLevel);
   client.selfRoles = new SelfRoleService(client, client.tickets ? new SelfRoleRepository(client.tickets.pool) : undefined, () => ensureRolePanel(client, client.discordRolePanelChannelId), { warn: (message, error) => roleLogger.warn(message, error) });
   const stickyLogger = createLogger("STICKY", config.logLevel);

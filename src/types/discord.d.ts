@@ -54,6 +54,7 @@ import type { WarningService } from "../modules/moderation/warnings/WarningServi
 import type { FactionRoleService } from "../modules/community/faction-roles/FactionRoleService.js";
 import type { GuildRoleService } from "../modules/community/guild-roles/GuildRoleService.js";
 import type { LfgService } from "../modules/community/lfg/LfgService.js";
+import type { LfgTemplateService } from "../modules/community/lfg/LfgTemplateService.js";
 import type { MusicPlaylistStorage } from "../infrastructure/database/music/MusicPlaylistRepository.js";
 import type { FriendStorage } from "../infrastructure/database/friends/FriendRepository.js";
 import type { StormReminderStorage } from "../infrastructure/database/storms/StormReminderRepository.js";
@@ -166,6 +167,8 @@ declare module "discord.js" {
     giveaways?: GiveawayService;
     /** Looking-for-group posts from `/lfg` (needs DATABASE_URL). */
     lfg?: LfgService;
+    /** `/lfg` templates (#103; needs DATABASE_URL). */
+    lfgTemplates?: LfgTemplateService;
     selfRoles?: SelfRoleService;
     /** Sticky notes staff keep at the bottom of channels with `/sticky` (needs DATABASE_URL). */
     stickyMessages?: StickyMessageService;

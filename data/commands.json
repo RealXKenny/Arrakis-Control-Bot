@@ -999,10 +999,15 @@
     "type": 1,
     "options": [
       {
-        "name": "activity",
-        "description": "What the group is for.",
+        "name": "template",
+        "description": "A ready-made group; anything you also fill in replaces its value.",
         "type": 3,
-        "required": true,
+        "autocomplete": true
+      },
+      {
+        "name": "activity",
+        "description": "What the group is for (or pick a template).",
+        "type": 3,
         "choices": [
           {
             "name": "Dungeon run",
@@ -1029,8 +1034,7 @@
       {
         "name": "spots",
         "description": "Group size, you included (2 to 20).",
-        "type": 4,
-        "required": true
+        "type": 4
       },
       {
         "name": "title",
@@ -3186,6 +3190,111 @@
             "name": "event",
             "description": "Event id from the dashboard (default: the event that started most recently).",
             "type": 3
+          }
+        ]
+      },
+      {
+        "name": "lfg-templates",
+        "description": "Add, change or remove the ready-made groups members pick in /lfg.",
+        "type": 1,
+        "options": [
+          {
+            "name": "action",
+            "description": "What to do.",
+            "type": 3,
+            "required": true,
+            "choices": [
+              {
+                "name": "Add or change a template",
+                "value": "save"
+              },
+              {
+                "name": "List templates",
+                "value": "list"
+              },
+              {
+                "name": "Remove a template",
+                "value": "remove"
+              }
+            ]
+          },
+          {
+            "name": "name",
+            "description": "Template name, such as Dungeon run (add, change, remove).",
+            "type": 3
+          },
+          {
+            "name": "activity",
+            "description": "What the group is for (needed for a new template).",
+            "type": 3,
+            "choices": [
+              {
+                "name": "Dungeon run",
+                "value": "dungeon"
+              },
+              {
+                "name": "PvP",
+                "value": "pvp"
+              },
+              {
+                "name": "Deep Desert trip",
+                "value": "deep-desert"
+              },
+              {
+                "name": "Spice harvest",
+                "value": "spice"
+              },
+              {
+                "name": "Something else",
+                "value": "other"
+              }
+            ]
+          },
+          {
+            "name": "spots",
+            "description": "Group size, the host included, 2 to 20 (needed for a new template).",
+            "type": 4
+          },
+          {
+            "name": "title",
+            "description": "Title for posts; empty uses the template name, - clears it.",
+            "type": 3
+          },
+          {
+            "name": "note",
+            "description": "Note for posts, such as gear or voice channel; - clears it.",
+            "type": 3
+          },
+          {
+            "name": "open-for",
+            "description": "How long posts take members (default 2 hours).",
+            "type": 4,
+            "choices": [
+              {
+                "name": "30 minutes",
+                "value": 30
+              },
+              {
+                "name": "1 hour",
+                "value": 60
+              },
+              {
+                "name": "2 hours",
+                "value": 120
+              },
+              {
+                "name": "4 hours",
+                "value": 240
+              },
+              {
+                "name": "8 hours",
+                "value": 480
+              },
+              {
+                "name": "1 day",
+                "value": 1440
+              }
+            ]
           }
         ]
       },

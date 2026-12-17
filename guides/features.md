@@ -860,9 +860,21 @@ Each schedule is per channel; a server can have up to 20. The bot checks them on
 
 ## Find a group (/lfg)
 
-Any member can post a looking-for-group message with `/lfg activity spots [title] [ping] [open-for] [note]`: a dungeon run, PvP, a Deep Desert trip, a spice harvest or something else, for 2 to 20 people counting the host. The post shows the host, who is in, the free spots and when it closes, with **Join**, **Leave** and **Close** buttons. It closes by itself when the last spot fills (and then pings everyone in the group once) or when its time runs out (30 minutes to a day, default 2 hours). The host or staff can close it early; the host can't leave their own group.
+Any member can post a looking-for-group message with `/lfg [template] [activity] [spots] [title] [ping] [open-for] [note]` (a `template`, or `activity` and `spots`): a dungeon run, PvP, a Deep Desert trip, a spice harvest or something else, for 2 to 20 people counting the host. The post shows the host, who is in, the free spots and when it closes, with **Join**, **Leave** and **Close** buttons. It closes by itself when the last spot fills (and then pings everyone in the group once) or when its time runs out (30 minutes to a day, default 2 hours). The host or staff can close it early; the host can't leave their own group.
 
 `ping` mentions one role on the first post only. Members can only ping a role that allows mentions in Discord (unless they may mention every role anyway); @everyone and bot roles are refused. A member can host 2 open groups at once and a server can have 40. Posts are kept in PostgreSQL (`bot_lfg_posts`, created by the bot), and expired posts are closed within 30 seconds by the shard that holds the server.
+
+### Group templates
+
+`/lfg template:` offers ready-made groups as you type, so a common run is one pick: **Dungeon run**, **Deep Desert trip**, **PvP squad** and **Spice run** (4 spots each; the Deep Desert trip stays open 4 hours, the others 2). A template fills in the activity, spots, title, note and how long the post stays open. Anything the member fills in as well replaces the template's value, so `/lfg template:Dungeon run spots:3` posts a dungeon run for three. Without a template, `activity` and `spots` are needed as before.
+
+Staff (the configured staff roles) manage a server's templates with `/server lfg-templates` (replies are private):
+
+- **Add or change a template:** `name` plus `activity` and `spots` for a new one, and optionally `title`, `note` and `open-for`. Saving a name that exists changes only the fields given; type `-` as `title` or `note` to clear it. Saving a ready-made template's name changes it for this server.
+- **List templates** shows every template with its activity, size and time.
+- **Remove a template** deletes one of the server's own. A ready-made template is hidden instead, and comes back when a template with its name is saved again.
+
+Names are matched without regard to case or extra spaces. A server offers at most 25 templates, the ready-made ones it still shows included, because Discord lists at most 25 choices. Templates are kept in PostgreSQL (`bot_lfg_templates`, created by the bot; dropping the table brings back the ready-made templates and removes the server's own). Changes show in `/lfg` at once on the shard that made them, and within a minute elsewhere. Needs `DATABASE_URL`.
 
 ## Honeypot moderation
 

@@ -1,29 +1,25 @@
 import { Command } from "@sapphire/framework";
-import { InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, type ChatInputCommandInteraction, type Role } from "discord.js";
+import { InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, type AutocompleteInteraction, type ChatInputCommandInteraction, type Role } from "discord.js";
 
 import { LfgLimitError } from "../../../modules/community/lfg/LfgService.js";
 import { LFG_ACTIVITIES } from "../../../modules/community/lfg/lfgPanel.js";
+import { DEFAULT_OPEN_MINUTES, LFG_DURATIONS, templateChoices, type EffectiveLfgTemplate } from "../../../modules/community/lfg/lfgTemplates.js";
 import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
 
 const DESCRIPTION = "Find a group for a dungeon, PvP or a Deep Desert trip.";
-/** How long a post stays open, in minutes. */
-const DURATIONS = [
-  { name: "30 minutes", value: 30 },
-  { name: "1 hour", value: 60 },
-  { name: "2 hours", value: 120 },
-  { name: "4 hours", value: 240 },
-  { name: "8 hours", value: 480 },
-  { name: "1 day", value: 1_440 },
-] as const;
-const DEFAULT_MINUTES = 120;
+const DURATIONS = LFG_DURATIONS;
+const DEFAULT_MINUTES = DEFAULT_OPEN_MINUTES;
 
 const data = new SlashCommandBuilder()
   .setName("lfg")
   .setDescription(DESCRIPTION)
   .setContexts(InteractionContextType.Guild)
-  .addStringOption((option) => option.setName("activity").setDescription("What the group is for.").setRequired(true)
+  .addStringOption((option) => option.setName("template").setDescription("A ready-made group; anything you also fill in replaces its value.").setAutocomplete(true).setMaxLength(100))
+  // Dev note: `activity` and `spots` were required before templates (#103). They are optional now so a template can
+  // fill them; a post with neither a template nor these two is refused in `execute`.
+  .addStringOption((option) => option.setName("activity").setDescription("What the group is for (or pick a template).")
     .addChoices(...LFG_ACTIVITIES.map((activity) => ({ name: activity.label, value: activity.value }))))
-  .addIntegerOption((option) => option.setName("spots").setDescription("Group size, you included (2 to 20).").setRequired(true).setMinValue(2).setMaxValue(20))
+  .addIntegerOption((option) => option.setName("spots").setDescription("Group size, you included (2 to 20).").setMinValue(2).setMaxValue(20))
   .addStringOption((option) => option.setName("title").setDescription("A short line, such as the dungeon or the meeting point.").setMaxLength(100))
   .addRoleOption((option) => option.setName("ping").setDescription("A role to ping, such as a dungeon or PvP role."))
   .addIntegerOption((option) => option.setName("open-for").setDescription("How long the post takes members (default 2 hours).").addChoices(...DURATIONS))
@@ -41,27 +37,43 @@ function pingRefusal(role: Pick<Role, "id" | "managed" | "mentionable">, guildId
   return null;
 }
 
-/** `/lfg` (#51): posts a group in this channel. Anyone in the server can post; the post is public. */
+/**
+ * `/lfg` (#51): posts a group in this channel. Anyone in the server can post; the post is public. With `template`
+ * (#103) the template fills in the activity, size, title, note and time; any of those typed as well replace its value.
+ */
 async function execute(interaction: ChatInputCommandInteraction): Promise<void> {
   const service = interaction.client.lfg;
   const private_ = (content: string): Promise<unknown> => interaction.reply({ content, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
   if (!interaction.inGuild() || !interaction.guildId || !interaction.channelId) { await private_("Group posts can only be made inside a server."); return; }
   if (!service) { await private_("Group posts need the bot's database, which isn't set up here."); return; }
 
-  const activity = interaction.options.getString("activity", true);
+  const templateValue = interaction.options.getString("template");
+  let template: EffectiveLfgTemplate | null = null;
+  if (templateValue) {
+    try {
+      template = await interaction.client.lfgTemplates?.find(interaction.guildId, templateValue) ?? null;
+    } catch {
+      await private_("Templates can't be read right now. Fill in activity and spots, or try again in a moment.");
+      return;
+    }
+    if (!template) { await private_("That template doesn't exist here any more. Pick one from the list, or fill in activity and spots."); return; }
+  }
+  const activity = interaction.options.getString("activity") ?? template?.activity;
+  if (!activity) { await private_("Pick an `activity` and `spots`, or a `template`."); return; }
   const known = LFG_ACTIVITIES.find((entry) => entry.value === activity);
   if (!known) { await private_("Unknown activity. Refresh Discord's command list and try again."); return; }
-  const spots = interaction.options.getInteger("spots", true);
+  const spots = interaction.options.getInteger("spots") ?? template?.spots;
+  if (spots === undefined) { await private_("Pick an `activity` and `spots`, or a `template`."); return; }
   if (!Number.isInteger(spots) || spots < 2 || spots > 20) { await private_("A group has 2 to 20 spots, you included."); return; }
-  const minutes = interaction.options.getInteger("open-for") ?? DEFAULT_MINUTES;
+  const minutes = interaction.options.getInteger("open-for") ?? template?.openMinutes ?? DEFAULT_MINUTES;
   if (!DURATIONS.some((duration) => duration.value === minutes)) { await private_("Pick one of the listed times."); return; }
   const role = interaction.options.getRole("ping");
   if (role) {
     const refusal = pingRefusal({ id: role.id, managed: Boolean(role.managed), mentionable: Boolean(role.mentionable) }, interaction.guildId, interaction.memberPermissions.has(PermissionFlagsBits.MentionEveryone));
     if (refusal) { await private_(refusal); return; }
   }
-  const title = interaction.options.getString("title")?.trim().slice(0, 100) || known.label;
-  const note = interaction.options.getString("note")?.trim().slice(0, 300) || null;
+  const title = interaction.options.getString("title")?.trim().slice(0, 100) || template?.title || template?.name || known.label;
+  const note = interaction.options.getString("note")?.trim().slice(0, 300) || template?.note || null;
 
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   try {
@@ -83,6 +95,20 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
   }
 }
 
+/** Template choices for `/lfg template:` (#103). Answers with an empty list when templates aren't available. */
+async function autocomplete(interaction: AutocompleteInteraction): Promise<void> {
+  const service = interaction.client.lfgTemplates;
+  if (!service || !interaction.guildId) { await interaction.respond([]); return; }
+  const focused = interaction.options.getFocused(true);
+  if (focused.name !== "template") { await interaction.respond([]); return; }
+  try {
+    await interaction.respond(templateChoices(await service.list(interaction.guildId), String(focused.value ?? "")));
+  } catch {
+    // A database hiccup must not leave Discord's choice list spinning; members can still fill in activity and spots.
+    await interaction.respond([]).catch(() => undefined);
+  }
+}
+
 class LfgCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
     super(context, { ...options, name: "lfg", description: DESCRIPTION, preconditions: ["InteractionRateLimit"] });
@@ -95,6 +121,10 @@ class LfgCommand extends Command {
   public override chatInputRun(interaction: Command.ChatInputCommandInteraction): Promise<void> {
     return execute(interaction);
   }
+
+  public override autocompleteRun(interaction: Command.AutocompleteInteraction): Promise<void> {
+    return autocomplete(interaction);
+  }
 }
 
-export { LfgCommand, data, execute, pingRefusal };
+export { LfgCommand, autocomplete, data, execute, pingRefusal };
