@@ -34,6 +34,9 @@ import { DashboardStatsClient, type BotStats } from "../../../../src/infrastruct
 import { DashboardWeeklyClient } from "../../../../src/infrastructure/http/dashboard/DashboardWeeklyClient.js";
 import { moderationEvent } from "../../../../src/modules/moderation/feed/ModerationFeed.js";
 import { WarningService } from "../../../../src/modules/moderation/warnings/WarningService.js";
+import { DashboardTicketTranscriptsClient, TicketTranscriptsUnsupportedError, type TicketTranscriptPayload } from "../../../../src/infrastructure/http/dashboard/DashboardTicketTranscriptsClient.js";
+import { transcriptPayload } from "../../../../src/modules/tickets/transcriptUpload.js";
+import type { TicketRecord } from "../../../../src/infrastructure/database/tickets/TicketRepository.js";
 import { DashboardPlayerReportsClient, PlayerReportsUnsupportedError, playerReportPayload, type PlayerReportVerdictPayload } from "../../../../src/infrastructure/http/dashboard/DashboardPlayerReportsClient.js";
 import type { BotStatsSections } from "../../../../src/infrastructure/database/stats/BotStatsRepository.js";
 import { DashboardStatsFeed } from "../../../../src/modules/system/DashboardStatsFeed.js";
@@ -888,5 +891,27 @@ describe("POST check-ins to the dashboard", () => {
     const missing = vi.fn().mockResolvedValue(new Response("{}", { status: 404 }));
     const request = botApiExample("player-reports.json", "ok").request as PlayerReportVerdictPayload;
     await expect(new DashboardPlayerReportsClient(ORIGIN, "token", missing).send(request)).rejects.toBeInstanceOf(PlayerReportsUnsupportedError);
+  });
+
+  it("ticket-transcripts: a closed ticket becomes exactly the example request, and the link and refusals are read", async () => {
+    const example = botApiExample("ticket-transcripts.json", "ok");
+    const request = example.request as TicketTranscriptPayload;
+    const ticket = {
+      id: request.ticketId, openerId: request.openerId, category: request.category, subject: request.subject,
+      createdAt: new Date(request.openedAt), closedAt: new Date(request.closedAt), closedBy: request.closedBy, claimedBy: request.claimedBy,
+      transcriptMessageCount: request.messageCount,
+    } as TicketRecord;
+    const payload = transcriptPayload(ticket, request.transcript);
+    expect(payload).toEqual(request);
+    const { fetcher, calls } = answering(example);
+    expect(await new DashboardTicketTranscriptsClient(ORIGIN, "token", fetcher).send(payload)).toEqual(example.response && { url: "https://dashboard.example.com/tickets/7/transcript", expiresAt: "2027-12-08T20:00:00.000Z" });
+    expect(sentBody(calls[0]!.init)).toEqual(request);
+
+    const unavailable = botApiExample("ticket-transcripts.json", "unavailable");
+    await expect(new DashboardTicketTranscriptsClient(ORIGIN, "token", answering(unavailable).fetcher).send(unavailable.request as TicketTranscriptPayload)).rejects.toThrow(/HTTP 503/);
+    const missing = vi.fn().mockResolvedValue(new Response("{}", { status: 404 }));
+    await expect(new DashboardTicketTranscriptsClient(ORIGIN, "token", missing).send(request)).rejects.toBeInstanceOf(TicketTranscriptsUnsupportedError);
+    const elsewhere = vi.fn().mockResolvedValue(new Response(JSON.stringify({ ok: true, url: "https://evil.example.net/tickets/7/transcript", expiresAt: "2027-12-08T20:00:00.000Z" }), { status: 200 }));
+    await expect(new DashboardTicketTranscriptsClient(ORIGIN, "token", elsewhere).send(request)).rejects.toThrow(/outside the dashboard/);
   });
 });

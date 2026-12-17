@@ -45,6 +45,7 @@ import type { SuggestionService } from "../modules/community/suggestions/Suggest
 import type { MessageArchiveService } from "../modules/audit/MessageArchiveService.js";
 import type { TicketAssistantService } from "../modules/tickets/assistant/TicketAssistantService.js";
 import type { TicketWaitService } from "../modules/tickets/waits/TicketWaitService.js";
+import type { TicketTranscriptUploader } from "../modules/tickets/transcriptUpload.js";
 import type { TicketRoutingConfig } from "../infrastructure/config/ticketRouting.js";
 import type { ChatbotService } from "../modules/community/chatbot/ChatbotService.js";
 import type { ReminderService } from "../modules/community/reminders/ReminderService.js";
@@ -143,6 +144,8 @@ declare module "discord.js" {
     ticketRouting?: TicketRoutingConfig;
     /** Ticket answer timers and wait alerts (#77); set when tickets have PostgreSQL. */
     ticketWaits?: TicketWaitService;
+    /** Puts closed ticket transcripts on the dashboard (#78); set with DASHBOARD_URL and DASHBOARD_API_TOKEN. */
+    ticketTranscripts?: TicketTranscriptUploader;
     reminders?: ReminderService;
     giveaways?: GiveawayService;
     /** Looking-for-group posts from `/lfg` (needs DATABASE_URL). */

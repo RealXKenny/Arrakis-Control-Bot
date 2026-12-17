@@ -137,7 +137,7 @@ function reportTicket(): TicketRecord {
     subject: "Report: Feyd", category: PLAYER_REPORT_LABEL, description: "Camped the spawn", stepsTried: "https://clips.example.com/1", impact: "Today 9 PM, E5",
     duneLookupStatus: "unlinked", duneAccount: null, status: "open", createdAt: new Date(0), closedAt: null, closedBy: null, claimedBy: null, claimedAt: null,
     transcript: null, transcriptCreatedAt: null, transcriptMessageCount: 0, reviewRating: null, reviewResolved: null, reviewComment: null, reviewedAt: null,
-    archiveChannelId: null, archiveMessageId: null, assistantState: "off", assistantReplies: 0, handedOffAt: null, handoffReason: null,
+    archiveChannelId: null, archiveMessageId: null, assistantState: "off", assistantReplies: 0, handedOffAt: null, handoffReason: null, transcriptUrl: null,
   };
 }
 

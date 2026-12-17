@@ -36,6 +36,8 @@ interface TicketRecord {
   assistantReplies: number;
   handedOffAt: Date | null;
   handoffReason: string | null;
+  /** Dashboard page holding the closed ticket's transcript (#78), when the dashboard stored it. */
+  transcriptUrl: string | null;
 }
 
 interface TicketIntake {
@@ -97,6 +99,7 @@ interface TicketRow extends QueryResultRow {
   assistant_replies: number | null;
   handed_off_at: Date | string | null;
   handoff_reason: string | null;
+  transcript_url: string | null;
 }
 
 const TICKET_COLUMNS = `
@@ -134,7 +137,8 @@ const TICKET_COLUMNS = `
   assistant_state,
   assistant_replies,
   handed_off_at,
-  handoff_reason
+  handoff_reason,
+  transcript_url
 `;
 
 interface DatabasePoolOptions {
@@ -233,7 +237,8 @@ class TicketRepository {
         assistant_state VARCHAR(20) NOT NULL DEFAULT 'off',
         assistant_replies INTEGER NOT NULL DEFAULT 0,
         handed_off_at TIMESTAMPTZ,
-        handoff_reason VARCHAR(200)
+        handoff_reason VARCHAR(200),
+        transcript_url TEXT
       )
     `);
 
@@ -263,7 +268,8 @@ class TicketRepository {
         ADD COLUMN IF NOT EXISTS assistant_state VARCHAR(20) NOT NULL DEFAULT 'off',
         ADD COLUMN IF NOT EXISTS assistant_replies INTEGER NOT NULL DEFAULT 0,
         ADD COLUMN IF NOT EXISTS handed_off_at TIMESTAMPTZ,
-        ADD COLUMN IF NOT EXISTS handoff_reason VARCHAR(200)
+        ADD COLUMN IF NOT EXISTS handoff_reason VARCHAR(200),
+        ADD COLUMN IF NOT EXISTS transcript_url TEXT
     `);
 
     await this.pool.query(`
@@ -454,6 +460,20 @@ class TicketRepository {
     return mapTicket(result.rows[0]);
   }
 
+  /** Records where the dashboard keeps the closed ticket's transcript (#78). */
+  async setTranscriptUrl(id: number, url: string): Promise<TicketRecord> {
+    const result = await this.pool.query<TicketRow>(
+      `UPDATE tickets
+       SET transcript_url = $2
+       WHERE id = $1 AND status = 'closed'
+       RETURNING ${TICKET_COLUMNS}`,
+      [id, url],
+    );
+
+    if (!result.rows[0]) throw new Error(`Ticket ${id} transcript link could not be saved.`);
+    return mapTicket(result.rows[0]);
+  }
+
   async remove(id: number): Promise<void> {
     await this.pool.query("DELETE FROM tickets WHERE id = $1", [id]);
   }
@@ -559,6 +579,7 @@ function mapTicket(row: TicketRow): TicketRecord {
     assistantReplies: row.assistant_replies ?? 0,
     handedOffAt: row.handed_off_at ? new Date(row.handed_off_at) : null,
     handoffReason: row.handoff_reason ?? null,
+    transcriptUrl: row.transcript_url ?? null,
   };
 }
 

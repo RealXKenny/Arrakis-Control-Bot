@@ -154,6 +154,7 @@ describe("ticket assignment and archive", () => {
     expect(record.ticket.review.rating).toBe(5);
     expect(record.ticket.transcript).toEqual({
       filename: "ticket-1-transcript.txt",
+      url: null,
       messageCount: 4,
       createdAt: null,
       storedInPostgreSQL: true,
@@ -230,6 +231,7 @@ function createTicketRecord(overrides: Partial<TicketRecord> = {}): TicketRecord
     assistantReplies: 0,
     handedOffAt: null,
     handoffReason: null,
+    transcriptUrl: null,
     ...overrides,
   };
 }

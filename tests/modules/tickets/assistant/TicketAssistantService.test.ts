@@ -21,7 +21,7 @@ function ticket(overrides: Partial<TicketRecord> = {}): TicketRecord {
     description: "The link panel rejects my code.", stepsTried: "", impact: "Can't verify.", duneLookupStatus: "unlinked", duneAccount: null,
     status: "open", createdAt: new Date(0), closedAt: null, closedBy: null, claimedBy: null, claimedAt: null, transcript: null, transcriptCreatedAt: null,
     transcriptMessageCount: 0, reviewRating: null, reviewResolved: null, reviewComment: null, reviewedAt: null, archiveChannelId: null, archiveMessageId: null,
-    assistantState: "off", assistantReplies: 0, handedOffAt: null, handoffReason: null, ...overrides,
+    assistantState: "off", assistantReplies: 0, handedOffAt: null, handoffReason: null, transcriptUrl: null, ...overrides,
   };
 }
 

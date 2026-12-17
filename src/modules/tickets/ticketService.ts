@@ -150,7 +150,10 @@ async function closeTicket(channel: TextChannel, member: GuildMember): Promise<C
   channel.client.ticketAssistant?.onTicketClosed(channel.id);
   channel.client.ticketWaits?.onClosed(channel.id);
   const transcript = buildTicketTranscript(closed, member, fetched.messages, fetched.truncated);
-  const finalized = await repository.updateTranscript(closed.id, transcript, fetched.messages.length);
+  let finalized = await repository.updateTranscript(closed.id, transcript, fetched.messages.length);
+  // The transcript goes to the dashboard (#78); the archive post links there, or attaches the file when it couldn't.
+  const stored = await channel.client.ticketTranscripts?.upload(finalized, transcript);
+  if (stored) finalized = await repository.setTranscriptUrl(finalized.id, stored.url).catch(() => ({ ...finalized, transcriptUrl: stored.url }));
 
   try {
     await channel.permissionOverwrites.edit(ticket.openerId, {
