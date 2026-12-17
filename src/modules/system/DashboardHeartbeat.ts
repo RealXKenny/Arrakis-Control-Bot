@@ -1,4 +1,4 @@
-import { buildHeartbeat, HeartbeatUnsupportedError, type BotHeartbeat, type DashboardHeartbeatClient, type HeartbeatExtras } from "../../infrastructure/http/dashboard/DashboardHeartbeatClient.js";
+import { buildHeartbeat, HeartbeatRejectedError, HeartbeatUnsupportedError, type BotHeartbeat, type DashboardHeartbeatClient, type HeartbeatExtras } from "../../infrastructure/http/dashboard/DashboardHeartbeatClient.js";
 import type { RuntimeSnapshot } from "./RuntimeMonitor.js";
 
 interface HeartbeatOptions {
@@ -17,6 +17,8 @@ export class DashboardHeartbeat {
   private timer?: ReturnType<typeof setInterval>;
   private failing = false;
   private sending = false;
+  /** Set once a dashboard refused the command totals (older than 2.1.1); later check-ins leave them out. */
+  private withoutCommands = false;
 
   public constructor(private readonly client: Pick<DashboardHeartbeatClient, "send">, private readonly options: HeartbeatOptions) {}
 
@@ -36,8 +38,21 @@ export class DashboardHeartbeat {
     if (this.sending) return undefined;
     this.sending = true;
     try {
-      const heartbeat = buildHeartbeat(await this.options.snapshot(), { ...this.options.extras(), intervalSeconds: Math.round(this.options.intervalMs / 1_000) });
-      await this.client.send(heartbeat);
+      const extras = this.options.extras();
+      if (this.withoutCommands) delete extras.commands;
+      let heartbeat = buildHeartbeat(await this.options.snapshot(), { ...extras, intervalSeconds: Math.round(this.options.intervalMs / 1_000) });
+      try {
+        await this.client.send(heartbeat);
+      } catch (error) {
+        // An older dashboard checks the body strictly and refuses the command totals (#95): send once more without
+        // them and keep leaving them out until the bot restarts (after the dashboard is updated).
+        if (!(error instanceof HeartbeatRejectedError) || !heartbeat.commands) throw error;
+        this.withoutCommands = true;
+        this.options.info("The dashboard is older than 2.1.1, so check-ins go without command counts until the bot restarts.");
+        heartbeat = { ...heartbeat };
+        delete heartbeat.commands;
+        await this.client.send(heartbeat);
+      }
       if (this.failing) this.options.info("Service status check-ins with the dashboard work again.");
       this.failing = false;
       return heartbeat;

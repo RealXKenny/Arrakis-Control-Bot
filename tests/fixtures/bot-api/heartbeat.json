@@ -4,7 +4,7 @@
   "examples": {
     "ok": {
       "request": {
-        "version": "2.0.25",
+        "version": "2.1.1",
         "intervalSeconds": 60,
         "startedAt": "2026-12-08T18:00:00.000Z",
         "gateway": {
@@ -24,7 +24,11 @@
           "connected": false
         },
         "eventLoopP99Ms": 12,
-        "memoryMb": 300
+        "memoryMb": 300,
+        "commands": {
+          "total": 1284,
+          "errors": 3
+        }
       },
       "status": 200,
       "response": {

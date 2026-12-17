@@ -84,3 +84,60 @@ describe("DashboardHeartbeatClient", () => {
     await expect(client.send({} as never)).rejects.toBeInstanceOf(HeartbeatUnsupportedError);
   });
 });
+
+describe("command counts in the check-in (#95)", () => {
+  const extras = (commands?: { total: number; errors: number }) => ({
+    version: "2.1.1",
+    startedAt: new Date("2026-12-08T01:00:00Z"),
+    chatBridge: { configured: false, connected: false },
+    music: { configured: false, connected: false },
+    commands,
+  });
+
+  it("counts commands and errors as running totals", async () => {
+    const { CommandCounters } = await import("../../../src/modules/system/CommandCounters.js");
+    const counters = new CommandCounters();
+    counters.recordCommand();
+    counters.recordCommand();
+    counters.recordError();
+    expect(counters.totals()).toEqual({ total: 2, errors: 1 });
+  });
+
+  it("sends the totals and, when an older dashboard refuses them, goes on without them", async () => {
+    const { HeartbeatRejectedError } = await import("../../../src/infrastructure/http/dashboard/DashboardHeartbeatClient.js");
+    const bodies: unknown[] = [];
+    let refuseCommands = true;
+    const send = vi.fn((body: { commands?: unknown }) => {
+      bodies.push(body);
+      return refuseCommands && body.commands ? Promise.reject(new HeartbeatRejectedError()) : Promise.resolve();
+    });
+    const info = vi.fn();
+    const beat = new DashboardHeartbeat({ send }, {
+      intervalMs: 60_000,
+      snapshot: () => Promise.resolve(snapshot),
+      extras: () => extras({ total: 12, errors: 1 }),
+      warn: vi.fn(),
+      info,
+    });
+    expect(await beat.beat()).not.toHaveProperty("commands");
+    expect(bodies).toHaveLength(2);
+    expect(bodies[0]).toMatchObject({ commands: { total: 12, errors: 1 } });
+    expect(bodies[1]).not.toHaveProperty("commands");
+    expect(info).toHaveBeenCalledTimes(1);
+    // Later check-ins leave them out straight away, even if the dashboard would take them now.
+    refuseCommands = false;
+    await beat.beat();
+    expect(bodies).toHaveLength(3);
+    expect(bodies[2]).not.toHaveProperty("commands");
+  });
+
+  it("does not retry other refusals or a check-in without totals", async () => {
+    const { HeartbeatRejectedError } = await import("../../../src/infrastructure/http/dashboard/DashboardHeartbeatClient.js");
+    const send = vi.fn(() => Promise.reject(new HeartbeatRejectedError()));
+    const warn = vi.fn();
+    const beat = new DashboardHeartbeat({ send }, { intervalMs: 60_000, snapshot: () => Promise.resolve(snapshot), extras: () => extras(), warn, info: vi.fn() });
+    expect(await beat.beat()).toBeUndefined();
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+});

@@ -44,6 +44,7 @@ import type { ReminderService } from "../modules/community/reminders/ReminderSer
 import type { WarningService } from "../modules/moderation/warnings/WarningService.js";
 import type { LfgService } from "../modules/community/lfg/LfgService.js";
 import type { RaidModeService } from "../modules/moderation/raid/RaidModeService.js";
+import type { CommandCounters } from "../modules/system/CommandCounters.js";
 import type { WelcomeDmService } from "../modules/community/welcome/WelcomeDmService.js";
 import type { GiveawayService } from "../modules/community/giveaways/GiveawayService.js";
 import type { SelfRoleService } from "../modules/community/roles/SelfRoleService.js";
@@ -164,6 +165,8 @@ declare module "discord.js" {
     botControlStatsInterval?: NodeJS.Timeout;
     /** Process health samples for the bot control panel and the dashboard heartbeat. */
     runtimeMonitor?: RuntimeMonitor;
+    /** Commands run and command errors since start, for the dashboard check-in (#95). */
+    commandCounters?: CommandCounters;
     /** Modules staff paused on the dashboard's Discord bot page (needs DASHBOARD_URL and DASHBOARD_API_TOKEN to change). */
     moduleSwitches?: BotModuleSwitches;
     discordAdapter: DiscordAdapterClient | null;

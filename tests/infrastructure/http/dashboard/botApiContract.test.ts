@@ -536,7 +536,7 @@ describe("POST check-ins to the dashboard", () => {
         restRateLimits: 0,
         cachedMessages: null,
       },
-      { version: request.version, intervalSeconds: request.intervalSeconds, startedAt: new Date(request.startedAt), chatBridge: request.chatBridge, music: request.music },
+      { version: request.version, intervalSeconds: request.intervalSeconds, startedAt: new Date(request.startedAt), chatBridge: request.chatBridge, music: request.music, commands: request.commands },
     );
     expect(heartbeat).toEqual(request);
     const { fetcher, calls } = answering(example);
