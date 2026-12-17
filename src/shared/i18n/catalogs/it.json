@@ -2438,5 +2438,9 @@
   "richest in {0}": "il più ricco in {0}",
   "Deep Desert": "Deserto Profondo",
   "spice watch": "sorveglianza spezia",
-  "Tickets are not available right now. Please let staff know.": "I ticket non sono disponibili al momento. Avvisa lo staff."
+  "Tickets are not available right now. Please let staff know.": "I ticket non sono disponibili al momento. Avvisa lo staff.",
+  "Alerts from your quiet hours": "Avvisi delle tue ore di silenzio",
+  "{0} alerts arrived during your quiet hours:": "{0} avvisi sono arrivati durante le tue ore di silenzio:",
+  "1 alert arrived during your quiet hours:": "1 avviso è arrivato durante le tue ore di silenzio:",
+  "Open your inbox on the dashboard, or change your quiet hours in its notification preferences.": "Apri la tua posta in arrivo nella dashboard o cambia le ore di silenzio nelle preferenze di notifica."
 }

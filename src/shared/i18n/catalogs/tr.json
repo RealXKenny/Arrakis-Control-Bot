@@ -2438,5 +2438,9 @@
   "richest in {0}": "en zengini {0}",
   "Deep Desert": "Derin Çöl",
   "spice watch": "baharat gözcüsü",
-  "Tickets are not available right now. Please let staff know.": "Destek talepleri şu anda kullanılamıyor. Lütfen ekibe haber ver."
+  "Tickets are not available right now. Please let staff know.": "Destek talepleri şu anda kullanılamıyor. Lütfen ekibe haber ver.",
+  "Alerts from your quiet hours": "Sessiz saatlerindeki uyarılar",
+  "{0} alerts arrived during your quiet hours:": "Sessiz saatlerinde {0} uyarı geldi:",
+  "1 alert arrived during your quiet hours:": "Sessiz saatlerinde 1 uyarı geldi:",
+  "Open your inbox on the dashboard, or change your quiet hours in its notification preferences.": "Panelde gelen kutunu aç veya bildirim tercihlerinden sessiz saatlerini değiştir."
 }

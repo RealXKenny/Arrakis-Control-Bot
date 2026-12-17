@@ -2438,5 +2438,9 @@
   "richest in {0}": "最多は {0}",
   "Deep Desert": "ディープデザート",
   "spice watch": "スパイス監視",
-  "Tickets are not available right now. Please let staff know.": "現在チケットは利用できません。スタッフに知らせてください。"
+  "Tickets are not available right now. Please let staff know.": "現在チケットは利用できません。スタッフに知らせてください。",
+  "Alerts from your quiet hours": "おやすみ時間中の通知",
+  "{0} alerts arrived during your quiet hours:": "おやすみ時間中に{0}件の通知が届きました:",
+  "1 alert arrived during your quiet hours:": "おやすみ時間中に1件の通知が届きました:",
+  "Open your inbox on the dashboard, or change your quiet hours in its notification preferences.": "ダッシュボードで受信箱を開くか、通知設定でおやすみ時間を変更してください。"
 }

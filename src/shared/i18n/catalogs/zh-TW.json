@@ -2438,5 +2438,9 @@
   "richest in {0}": "最豐富：{0}",
   "Deep Desert": "深漠",
   "spice watch": "香料監視",
-  "Tickets are not available right now. Please let staff know.": "客服單暫時無法使用。請告知管理員。"
+  "Tickets are not available right now. Please let staff know.": "客服單暫時無法使用。請告知管理員。",
+  "Alerts from your quiet hours": "勿擾時段內的提醒",
+  "{0} alerts arrived during your quiet hours:": "勿擾時段內收到 {0} 則提醒：",
+  "1 alert arrived during your quiet hours:": "勿擾時段內收到 1 則提醒：",
+  "Open your inbox on the dashboard, or change your quiet hours in its notification preferences.": "在面板中開啟收件匣，或在通知偏好中變更勿擾時段。"
 }

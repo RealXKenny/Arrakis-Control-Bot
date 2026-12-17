@@ -2438,5 +2438,9 @@
   "richest in {0}": "больше всего в {0}",
   "Deep Desert": "Глубокая пустыня",
   "spice watch": "наблюдение за пряностью",
-  "Tickets are not available right now. Please let staff know.": "Тикеты сейчас недоступны. Пожалуйста, сообщите команде."
+  "Tickets are not available right now. Please let staff know.": "Тикеты сейчас недоступны. Пожалуйста, сообщите команде.",
+  "Alerts from your quiet hours": "Оповещения за тихие часы",
+  "{0} alerts arrived during your quiet hours:": "За тихие часы пришли оповещения ({0}):",
+  "1 alert arrived during your quiet hours:": "За тихие часы пришло 1 оповещение:",
+  "Open your inbox on the dashboard, or change your quiet hours in its notification preferences.": "Откройте входящие на панели или измените тихие часы в настройках уведомлений."
 }

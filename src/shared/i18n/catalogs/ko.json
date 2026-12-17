@@ -2438,5 +2438,9 @@
   "richest in {0}": "가장 많은 곳 {0}",
   "Deep Desert": "깊은 사막",
   "spice watch": "스파이스 감시",
-  "Tickets are not available right now. Please let staff know.": "지금은 티켓을 사용할 수 없습니다. 운영진에게 알려 주세요."
+  "Tickets are not available right now. Please let staff know.": "지금은 티켓을 사용할 수 없습니다. 운영진에게 알려 주세요.",
+  "Alerts from your quiet hours": "방해 금지 시간 동안의 알림",
+  "{0} alerts arrived during your quiet hours:": "방해 금지 시간 동안 알림 {0}개가 도착했습니다:",
+  "1 alert arrived during your quiet hours:": "방해 금지 시간 동안 알림 1개가 도착했습니다:",
+  "Open your inbox on the dashboard, or change your quiet hours in its notification preferences.": "대시보드에서 받은 편지함을 열거나 알림 설정에서 방해 금지 시간을 바꾸세요."
 }
