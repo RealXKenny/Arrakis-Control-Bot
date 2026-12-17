@@ -2588,5 +2588,9 @@
   "Appeal #{0} no longer exists.": "O recurso nº {0} não existe mais.",
   "Discord refused to unban the member, so appeal #{0} is still open. Check that the bot has Ban Members and try again.": "O Discord recusou desbanir o membro, então o recurso nº {0} continua aberto. Verifique se o bot tem Banir membros e tente de novo.",
   "**Appeal:** the member was sent a DM with an Appeal button.": "**Recurso:** o membro recebeu uma DM com um botão de recurso.",
-  "**Appeal:** the DM with the Appeal button could not be sent (their DMs may be closed).": "**Recurso:** não foi possível enviar a DM com o botão de recurso (as DMs podem estar fechadas)."
+  "**Appeal:** the DM with the Appeal button could not be sent (their DMs may be closed).": "**Recurso:** não foi possível enviar a DM com o botão de recurso (as DMs podem estar fechadas).",
+  "## Server health alert still open": "## Alerta de saúde do servidor ainda aberto",
+  "These problems have lasted more than {0} minutes:": "Estes problemas duram mais de {0} minutos:",
+  "Open the alert: {0}": "Abrir o alerta: {0}",
+  "## Server health recovered": "## Saúde do servidor recuperada"
 }

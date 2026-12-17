@@ -2588,5 +2588,9 @@
   "Appeal #{0} no longer exists.": "異議申し立て #{0} はもう存在しません。",
   "Discord refused to unban the member, so appeal #{0} is still open. Check that the bot has Ban Members and try again.": "Discord が BAN 解除を拒否したため、異議申し立て #{0} はまだ開いています。ボットに「メンバーを BAN」権限があるか確認して、もう一度お試しください。",
   "**Appeal:** the member was sent a DM with an Appeal button.": "**異議申し立て：** メンバーに異議申し立てボタン付きの DM を送りました。",
-  "**Appeal:** the DM with the Appeal button could not be sent (their DMs may be closed).": "**異議申し立て：** 異議申し立てボタン付きの DM を送れませんでした（DM が閉じられている可能性があります）。"
+  "**Appeal:** the DM with the Appeal button could not be sent (their DMs may be closed).": "**異議申し立て：** 異議申し立てボタン付きの DM を送れませんでした（DM が閉じられている可能性があります）。",
+  "## Server health alert still open": "## サーバーの状態アラートがまだ解決していません",
+  "These problems have lasted more than {0} minutes:": "次の問題が {0} 分以上続いています：",
+  "Open the alert: {0}": "アラートを開く：{0}",
+  "## Server health recovered": "## サーバーの状態が回復しました"
 }

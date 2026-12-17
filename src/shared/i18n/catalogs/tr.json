@@ -2588,5 +2588,9 @@
   "Appeal #{0} no longer exists.": "#{0} numaralı itiraz artık yok.",
   "Discord refused to unban the member, so appeal #{0} is still open. Check that the bot has Ban Members and try again.": "Discord üyenin yasağını kaldırmayı reddetti, bu yüzden #{0} numaralı itiraz hâlâ açık. Botun Üyeleri Yasakla iznine sahip olduğunu kontrol edip tekrar dene.",
   "**Appeal:** the member was sent a DM with an Appeal button.": "**İtiraz:** üyeye itiraz düğmesi olan bir DM gönderildi.",
-  "**Appeal:** the DM with the Appeal button could not be sent (their DMs may be closed).": "**İtiraz:** itiraz düğmeli DM gönderilemedi (DM'leri kapalı olabilir)."
+  "**Appeal:** the DM with the Appeal button could not be sent (their DMs may be closed).": "**İtiraz:** itiraz düğmeli DM gönderilemedi (DM'leri kapalı olabilir).",
+  "## Server health alert still open": "## Sunucu durumu uyarısı hâlâ açık",
+  "These problems have lasted more than {0} minutes:": "Bu sorunlar {0} dakikadan uzun süredir devam ediyor:",
+  "Open the alert: {0}": "Uyarıyı aç: {0}",
+  "## Server health recovered": "## Sunucu durumu düzeldi"
 }

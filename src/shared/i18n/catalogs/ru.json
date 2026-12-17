@@ -2588,5 +2588,9 @@
   "Appeal #{0} no longer exists.": "Апелляции №{0} больше нет.",
   "Discord refused to unban the member, so appeal #{0} is still open. Check that the bot has Ban Members and try again.": "Discord отказался разбанить участника, поэтому апелляция №{0} всё ещё открыта. Проверьте, что у бота есть право «Банить участников», и попробуйте снова.",
   "**Appeal:** the member was sent a DM with an Appeal button.": "**Апелляция:** участнику отправлено ЛС с кнопкой апелляции.",
-  "**Appeal:** the DM with the Appeal button could not be sent (their DMs may be closed).": "**Апелляция:** не удалось отправить ЛС с кнопкой апелляции (возможно, ЛС закрыты)."
+  "**Appeal:** the DM with the Appeal button could not be sent (their DMs may be closed).": "**Апелляция:** не удалось отправить ЛС с кнопкой апелляции (возможно, ЛС закрыты).",
+  "## Server health alert still open": "## Оповещение о состоянии сервера всё ещё открыто",
+  "These problems have lasted more than {0} minutes:": "Эти проблемы длятся дольше {0} минут:",
+  "Open the alert: {0}": "Открыть оповещение: {0}",
+  "## Server health recovered": "## Состояние сервера восстановлено"
 }

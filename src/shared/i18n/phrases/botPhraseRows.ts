@@ -2612,6 +2612,10 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Pick an `activity` and `spots`, or a `template`.", "Wähle `activity` und `spots` oder eine `template`.", "Choisis `activity` et `spots`, ou un `template`."],
   ["Templates can't be read right now.", "Vorlagen können gerade nicht gelesen werden.", "Les modèles ne peuvent pas être lus pour le moment."],
   ["Fill in activity and spots, or try again in a moment.", "Fülle activity und spots aus oder versuche es gleich noch einmal.", "Remplis activity et spots, ou réessaie dans un instant."],
+  ["## Server health alert still open", "## Server-Warnung noch offen", "## Alerte d'état du serveur toujours ouverte"],
+  ["These problems have lasted more than {0} minutes:", "Diese Probleme bestehen seit mehr als {0} Minuten:", "Ces problèmes durent depuis plus de {0} minutes :"],
+  ["Open the alert: {0}", "Warnung öffnen: {0}", "Ouvrir l'alerte : {0}"],
+  ["## Server health recovered", "## Serverzustand wiederhergestellt", "## État du serveur rétabli"],
 ];
 
 export { BOT_PHRASE_ROWS };

@@ -2588,5 +2588,9 @@
   "Appeal #{0} no longer exists.": "이의 제기 #{0}은(는) 더 이상 존재하지 않습니다.",
   "Discord refused to unban the member, so appeal #{0} is still open. Check that the bot has Ban Members and try again.": "Discord가 차단 해제를 거부해 이의 제기 #{0}이(가) 아직 열려 있습니다. 봇에 멤버 차단하기 권한이 있는지 확인하고 다시 시도하세요.",
   "**Appeal:** the member was sent a DM with an Appeal button.": "**이의 제기:** 멤버에게 이의 제기 버튼이 있는 DM을 보냈습니다.",
-  "**Appeal:** the DM with the Appeal button could not be sent (their DMs may be closed).": "**이의 제기:** 이의 제기 버튼이 있는 DM을 보낼 수 없었습니다(DM이 닫혀 있을 수 있습니다)."
+  "**Appeal:** the DM with the Appeal button could not be sent (their DMs may be closed).": "**이의 제기:** 이의 제기 버튼이 있는 DM을 보낼 수 없었습니다(DM이 닫혀 있을 수 있습니다).",
+  "## Server health alert still open": "## 서버 상태 경고가 아직 해결되지 않았습니다",
+  "These problems have lasted more than {0} minutes:": "다음 문제가 {0}분 넘게 계속되고 있습니다:",
+  "Open the alert: {0}": "경고 열기: {0}",
+  "## Server health recovered": "## 서버 상태가 복구되었습니다"
 }

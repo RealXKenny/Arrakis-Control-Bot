@@ -649,6 +649,26 @@
       "field_type": "text"
     },
     {
+      "name": "Health Alert Escalate Minutes",
+      "description": "An alert still open after HEALTH_ALERT_ESCALATE_MINUTES (0-1440, default 15; 0 never escalates) is sent by DM to the server owner, or to HEALTH_ALERT_ESCALATE_USER_IDS (up to 5 comma-separated user IDs) when set, once per alert (#66). The channel gets a \"still open\" note, the same people get a DM when it clears, and the recovery post links to the alert.",
+      "env_variable": "HEALTH_ALERT_ESCALATE_MINUTES",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Health Alert Escalate User Ids",
+      "description": "Optional bot setting (HEALTH_ALERT_ESCALATE_USER_IDS). See the notes beside it in .env.example.",
+      "env_variable": "HEALTH_ALERT_ESCALATE_USER_IDS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Leaderboard Solaris Channel ID",
       "description": "Optional channel for the live Solari leaderboard post (weekly race and all-time top 10), edited when the standings change. Empty turns it off.",
       "env_variable": "LEADERBOARD_SOLARIS_CHANNEL_ID",

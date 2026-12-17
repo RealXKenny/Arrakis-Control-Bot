@@ -43,6 +43,10 @@ interface HealthAlertConfig extends HealthThresholds {
   /** No checks from the daily reboot until this many minutes after it. */
   rebootQuietMinutes: number;
   schedule: RebootSchedule;
+  /** Minutes an alert may stay open before the owner gets a DM (#66); 0 never escalates. */
+  escalateMinutes: number;
+  /** Who gets the escalation DM; empty means the Discord server's owner. */
+  escalateUserIds: readonly string[];
 }
 
 /** Results of one round of Console reads; `undefined` means that read failed or was not due. */
@@ -55,7 +59,9 @@ interface HealthSample {
 
 const MINUTE = 60_000;
 const SNOWFLAKE = /^\d{17,20}$/;
-const DEFAULTS = { cpuPercent: 90, memoryPercent: 90, diskPercent: 90, backupHours: 26, downMinutes: 4, loadMinutes: 10, rebootQuietMinutes: 20 } as const;
+const DEFAULTS = { cpuPercent: 90, memoryPercent: 90, diskPercent: 90, backupHours: 26, downMinutes: 4, loadMinutes: 10, rebootQuietMinutes: 20, escalateMinutes: 15 } as const;
+/** At most this many people get the escalation DM, so a typo can't turn it into a mass DM. */
+const MAX_ESCALATE_USERS = 5;
 
 function readNumber(env: NodeJS.ProcessEnv, name: string, fallback: number, min: number, max: number): number {
   const raw = env[name]?.trim();
@@ -84,7 +90,18 @@ function readHealthAlertConfig(env: NodeJS.ProcessEnv = process.env): HealthAler
     ...readHealthThresholds(env),
     rebootQuietMinutes: readNumber(env, "HEALTH_ALERT_REBOOT_QUIET_MINUTES", DEFAULTS.rebootQuietMinutes, 0, 120),
     schedule: readRebootSchedule(env),
+    escalateMinutes: readNumber(env, "HEALTH_ALERT_ESCALATE_MINUTES", DEFAULTS.escalateMinutes, 0, 1_440),
+    escalateUserIds: readEscalateUsers(env),
   };
+}
+
+/** `HEALTH_ALERT_ESCALATE_USER_IDS`: comma-separated user ids, at most five; empty means the server owner. */
+function readEscalateUsers(env: NodeJS.ProcessEnv): string[] {
+  const ids = [...new Set((env.HEALTH_ALERT_ESCALATE_USER_IDS ?? "").split(",").map((id) => id.trim()).filter(Boolean))];
+  if (ids.some((id) => !SNOWFLAKE.test(id)) || ids.length > MAX_ESCALATE_USERS) {
+    throw new Error(`HEALTH_ALERT_ESCALATE_USER_IDS must list up to ${MAX_ESCALATE_USERS} Discord user IDs, separated by commas.`);
+  }
+  return ids;
 }
 
 /** The `HEALTH_ALERT_*` limits, read whether or not the alert channel is set. */

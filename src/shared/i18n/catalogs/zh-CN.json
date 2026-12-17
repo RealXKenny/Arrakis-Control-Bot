@@ -2588,5 +2588,9 @@
   "Appeal #{0} no longer exists.": "申诉 #{0} 已不存在。",
   "Discord refused to unban the member, so appeal #{0} is still open. Check that the bot has Ban Members and try again.": "Discord 拒绝解封该成员，因此申诉 #{0} 仍然开放。请确认机器人拥有“封禁成员”权限后重试。",
   "**Appeal:** the member was sent a DM with an Appeal button.": "**申诉：** 已向该成员发送带有申诉按钮的私信。",
-  "**Appeal:** the DM with the Appeal button could not be sent (their DMs may be closed).": "**申诉：** 无法发送带有申诉按钮的私信（对方可能关闭了私信）。"
+  "**Appeal:** the DM with the Appeal button could not be sent (their DMs may be closed).": "**申诉：** 无法发送带有申诉按钮的私信（对方可能关闭了私信）。",
+  "## Server health alert still open": "## 服务器健康警报仍未解决",
+  "These problems have lasted more than {0} minutes:": "以下问题已持续超过 {0} 分钟：",
+  "Open the alert: {0}": "打开警报：{0}",
+  "## Server health recovered": "## 服务器健康已恢复"
 }

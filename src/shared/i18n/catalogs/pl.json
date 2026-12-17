@@ -2588,5 +2588,9 @@
   "Appeal #{0} no longer exists.": "Odwołanie #{0} już nie istnieje.",
   "Discord refused to unban the member, so appeal #{0} is still open. Check that the bot has Ban Members and try again.": "Discord odmówił odbanowania członka, więc odwołanie #{0} jest nadal otwarte. Sprawdź, czy bot ma uprawnienie Banowanie członków, i spróbuj ponownie.",
   "**Appeal:** the member was sent a DM with an Appeal button.": "**Odwołanie:** członek dostał DM z przyciskiem odwołania.",
-  "**Appeal:** the DM with the Appeal button could not be sent (their DMs may be closed).": "**Odwołanie:** nie udało się wysłać DM z przyciskiem odwołania (może mieć zamknięte DM)."
+  "**Appeal:** the DM with the Appeal button could not be sent (their DMs may be closed).": "**Odwołanie:** nie udało się wysłać DM z przyciskiem odwołania (może mieć zamknięte DM).",
+  "## Server health alert still open": "## Alert o stanie serwera nadal otwarty",
+  "These problems have lasted more than {0} minutes:": "Te problemy trwają dłużej niż {0} minut:",
+  "Open the alert: {0}": "Otwórz alert: {0}",
+  "## Server health recovered": "## Stan serwera przywrócony"
 }
