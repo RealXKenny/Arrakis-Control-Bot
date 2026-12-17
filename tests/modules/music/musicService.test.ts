@@ -802,3 +802,13 @@ it("gives the DJ role every control, read fresh on each press", async () => {
   await expect(service.action(guild, "requests", "dj", "stop")).rejects.toThrow("Owner role or the DJ role");
   expect(await service.action(guild, "requests", "dj", "skip")).toContain("Your vote to skip is counted");
 });
+
+it("queues a saved playlist with the same limits and lists only requested songs for saving (#75)", async () => {
+  const { service, guild } = setup();
+  expect(service.requestedTracks()).toEqual([]);
+  expect(await service.enqueue(guild, "requests", "user", [track("a"), track("b")])).toBe("Added 2 songs to the queue.");
+  expect(service.requestedTracks().map((entry) => entry.info.title)).toEqual(["a", "b"]);
+  await expect(service.enqueue(guild, "requests", "user", [track("c"), track("d")])).rejects.toThrow("3-song limit");
+  await expect(service.enqueue(guild, "requests", "user", [])).rejects.toThrow("no songs");
+  await expect(service.enqueue(guild, "elsewhere", "user", [track("c")])).rejects.toThrow("music request channel");
+});

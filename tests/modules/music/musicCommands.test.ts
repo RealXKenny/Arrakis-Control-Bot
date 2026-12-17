@@ -4,7 +4,7 @@ import { MUSIC_COMMANDS, type MusicCommandName } from "../../../src/modules/musi
 import { musicCommandDefinition, musicGroupDefinition } from "../../../src/support/commands/musicCommandFactory.js";
 
 it("groups music actions with their original options", () => {
-  expect(musicGroupDefinition().toJSON().options).toHaveLength(10);
+  expect(musicGroupDefinition().toJSON().options).toHaveLength(11);
   for (const name of Object.keys(MUSIC_COMMANDS) as MusicCommandName[]) {
     const data = musicCommandDefinition(name).toJSON();
     expect(data.name).toBe(name === "music-panel" ? "panel" : name);

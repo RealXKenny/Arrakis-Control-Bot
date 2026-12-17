@@ -276,20 +276,42 @@ export class MusicService {
       const requestedSearch = identifier.startsWith(`${this.config.searchPrefix}:`) ? query : undefined;
       const tracks = loadedTracks(await this.backend.resolve(identifier), requestedSearch);
       await this.authorize(guild, channelId, userId);
-      if (tracks.length + this.queue.length + (this.current ? 1 : 0) > this.config.maxQueue) {
-        throw new MusicUserError(`That request exceeds the ${this.config.maxQueue}-song limit. Wait for space or request fewer songs.`);
-      }
-      await this.commit({ ...this.snapshot(), queue: [...this.queue, ...tracks.map((track) => ({ id: randomUUID(), track, requester: userId }))] });
-      if (!this.current) {
-        try { await this.advance(player); }
-        catch {
-          this.interrupted();
-          return "Your request is queued, but playback is reconnecting. Check /music queue before resending.";
-        }
-      }
-      if (this.current?.id === this.lastAnnouncedId) this.refreshSongCard();
-      return tracks.length === 1 ? `Added **${escapeMarkdown(tracks[0].info.title.slice(0, 180))}**.` : `Added ${tracks.length} songs to the queue.`;
+      return this.enqueueNow(player, userId, tracks);
     });
+  }
+
+  /**
+   * Queues already-loaded tracks for a member, such as a saved playlist (#75), with the same channel, voice and queue
+   * limit checks as a request. The whole list is refused when it doesn't fit, so nothing is half added.
+   */
+  public async enqueue(guild: Guild, channelId: string, userId: string, tracks: readonly Track[]): Promise<string> {
+    return this.serial(async () => {
+      await this.authorize(guild, channelId, userId);
+      if (!tracks.length) throw new MusicUserError("That playlist has no songs that can be played.");
+      const player = await this.ensurePlayer();
+      return this.enqueueNow(player, userId, tracks);
+    });
+  }
+
+  /** The requested songs (the current one and the queue, never waiting music), for saving as a playlist. */
+  public requestedTracks(): Track[] {
+    return [...(this.current ? [this.current.track] : []), ...this.queue.map((entry) => entry.track)];
+  }
+
+  private async enqueueNow(player: Player, userId: string, tracks: readonly Track[]): Promise<string> {
+    if (tracks.length + this.queue.length + (this.current ? 1 : 0) > this.config.maxQueue) {
+      throw new MusicUserError(`That request exceeds the ${this.config.maxQueue}-song limit. Wait for space or request fewer songs.`);
+    }
+    await this.commit({ ...this.snapshot(), queue: [...this.queue, ...tracks.map((track) => ({ id: randomUUID(), track, requester: userId }))] });
+    if (!this.current) {
+      try { await this.advance(player); }
+      catch {
+        this.interrupted();
+        return "Your request is queued, but playback is reconnecting. Check /music queue before resending.";
+      }
+    }
+    if (this.current?.id === this.lastAnnouncedId) this.refreshSongCard();
+    return tracks.length === 1 ? `Added **${escapeMarkdown(tracks[0]!.info.title.slice(0, 180))}**.` : `Added ${tracks.length} songs to the queue.`;
   }
 
   /**
