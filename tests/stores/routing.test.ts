@@ -24,6 +24,9 @@ describe("Sapphire interaction routing", () => {
     expect(isKnownComponentInteraction(fakeButton("honeypot:status"))).toBe(true);
     expect(isKnownComponentInteraction(fakeButton("honeypot:status-extra"))).toBe(false);
     expect(isKnownComponentInteraction(fakeButton("honeypot-unban:423456789012345678"))).toBe(true);
+    expect(isKnownComponentInteraction(fakeButton("new-account:approve:423456789012345678"))).toBe(true);
+    expect(isKnownComponentInteraction(fakeButton("new-account:kick:423456789012345678"))).toBe(true);
+    expect(isKnownComponentInteraction(fakeButton("new-account:ban:423456789012345678"))).toBe(false);
     expect(isKnownComponentInteraction(fakeButton("event-rsvp:join:spice-race"))).toBe(true);
     expect(isKnownComponentInteraction(fakeButton("giveaway-enter:12"))).toBe(true);
     expect(isKnownComponentInteraction(fakeButton("player-report:combat:7"))).toBe(true);

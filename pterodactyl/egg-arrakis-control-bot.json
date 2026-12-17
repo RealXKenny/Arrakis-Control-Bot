@@ -2299,6 +2299,46 @@
       "field_type": "text"
     },
     {
+      "name": "New Account Min Age Days",
+      "description": "New account review (#80): Discord accounts younger than NEW_ACCOUNT_MIN_AGE_DAYS (1-365; empty or 0 turns it off) are held when they join. They get NEW_ACCOUNT_HOLD_ROLE_ID (a limited role you set up with channel permissions) instead of VERIFIED_MEMBER_ROLE_ID, a DM explains the wait (NEW_ACCOUNT_DM, default true), and a card with Approve and Kick buttons goes to NEW_ACCOUNT_REVIEW_CHANNEL_ID. Needs DATABASE_URL, the review channel, and the hold role or the verified role. Approve needs Moderate Members and Kick needs Kick Members, checked when the button is pressed.",
+      "env_variable": "NEW_ACCOUNT_MIN_AGE_DAYS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "New Account Review Channel ID",
+      "description": "Optional bot setting (NEW_ACCOUNT_REVIEW_CHANNEL_ID). See the notes beside it in .env.example.",
+      "env_variable": "NEW_ACCOUNT_REVIEW_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "New Account Hold Role ID",
+      "description": "Optional bot setting (NEW_ACCOUNT_HOLD_ROLE_ID). See the notes beside it in .env.example.",
+      "env_variable": "NEW_ACCOUNT_HOLD_ROLE_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "New Account Dm",
+      "description": "Optional bot setting (NEW_ACCOUNT_DM). See the notes beside it in .env.example.",
+      "env_variable": "NEW_ACCOUNT_DM",
+      "default_value": "true",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Auto Update Enabled",
       "description": "Check GitHub for verified releases and install them safely. Custom files are never overwritten.",
       "env_variable": "AUTO_UPDATE_ENABLED",

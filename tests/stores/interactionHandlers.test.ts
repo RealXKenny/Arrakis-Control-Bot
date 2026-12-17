@@ -90,6 +90,7 @@ describe("Sapphire interaction-handler store", () => {
       expect.arrayContaining([
         "honeypot-status-button",
         "honeypot-unban-button",
+        "new-account-review-button",
         "voice-button",
         "music-button",
         "music-modal",
@@ -153,6 +154,6 @@ describe("Sapphire interaction-handler store", () => {
         "trade-button",
       ]),
     );
-    expect(handlers).toHaveLength(65);
+    expect(handlers).toHaveLength(66);
   });
 });

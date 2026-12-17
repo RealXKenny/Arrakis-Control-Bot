@@ -2248,5 +2248,22 @@
   "Your market planner was changed on the dashboard at the same moment. Please try again.": "Ваш планировщик изменили на панели в тот же момент. Попробуйте ещё раз.",
   "Your dashboard access is restricted, so market alerts cannot be changed.": "Ваш доступ к панели ограничен, поэтому оповещения изменить нельзя.",
   "Market alerts are only available on the community server.": "Оповещения рынка доступны только на сервере сообщества.",
-  "You are going too fast. Try again in a moment.": "Слишком быстро. Попробуйте через мгновение."
+  "You are going too fast. Try again in a moment.": "Слишком быстро. Попробуйте через мгновение.",
+  "Your account is waiting for review": "Ваша учётная запись ожидает проверки",
+  "You joined **{0}**.": "Вы присоединились к **{0}**.",
+  "Discord accounts younger than 1 day are checked by staff before they can use the whole server.": "Учётные записи Discord младше 1 дня проверяются командой, прежде чем получат доступ ко всему серверу.",
+  "Discord accounts younger than {0} days are checked by staff before they can use the whole server.": "Учётные записи Discord младше {0} дн. проверяются командой, прежде чем получат доступ ко всему серверу.",
+  "There is nothing you need to do. You will get access as soon as a moderator approves you.": "Вам ничего не нужно делать. Доступ появится, как только модератор вас одобрит.",
+  "This keeps spam and raid accounts out. Thanks for your patience.": "Так мы не пускаем спам- и рейд-аккаунты. Спасибо за терпение.",
+  "This review button is no longer available here.": "Эта кнопка проверки здесь больше недоступна.",
+  "You need the Moderate Members permission to approve new members.": "Чтобы одобрять новых участников, нужно право «Модерировать участников».",
+  "You need the Kick Members permission to kick members.": "Чтобы выгонять участников, нужно право «Выгонять участников».",
+  "{0} is approved and can use the server now.": "{0} одобрен и теперь может пользоваться сервером.",
+  "{0} was already reviewed.": "{0} уже проверен.",
+  "{0} already left the server.": "{0} уже покинул сервер.",
+  "The bot couldn't change {0}'s roles. Check that its role is above the waiting role and the verified role, and that it has Manage Roles.": "Бот не смог изменить роли {0}. Проверьте, что его роль выше роли ожидания и роли проверенного участника и что у него есть право «Управлять ролями».",
+  "{0} is kicked.": "{0} выгнан.",
+  "The bot can't kick {0}. Check its role position and the Kick Members permission.": "Бот не может выгнать {0}. Проверьте положение его роли и право «Выгонять участников».",
+  "Discord refused to kick {0}. Try again in a moment.": "Discord отказался выгнать {0}. Попробуйте ещё раз чуть позже.",
+  "Something went wrong. Try again in a moment.": "Что-то пошло не так. Попробуйте ещё раз чуть позже."
 }

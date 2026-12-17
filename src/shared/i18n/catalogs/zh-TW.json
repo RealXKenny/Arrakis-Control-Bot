@@ -2248,5 +2248,22 @@
   "Your market planner was changed on the dashboard at the same moment. Please try again.": "你的市場規劃器同時在面板上被修改了。請重試。",
   "Your dashboard access is restricted, so market alerts cannot be changed.": "你的面板存取受限，無法變更市場提醒。",
   "Market alerts are only available on the community server.": "市場提醒僅在社群伺服器上可用。",
-  "You are going too fast. Try again in a moment.": "你操作太快了。請稍後再試。"
+  "You are going too fast. Try again in a moment.": "你操作太快了。請稍後再試。",
+  "Your account is waiting for review": "你的帳號正在等待審核",
+  "You joined **{0}**.": "你加入了 **{0}**。",
+  "Discord accounts younger than 1 day are checked by staff before they can use the whole server.": "註冊不滿 1 天的 Discord 帳號需經工作人員審核後才能使用整個伺服器。",
+  "Discord accounts younger than {0} days are checked by staff before they can use the whole server.": "註冊不滿 {0} 天的 Discord 帳號需經工作人員審核後才能使用整個伺服器。",
+  "There is nothing you need to do. You will get access as soon as a moderator approves you.": "你無需做任何事。版主批准後你就能取得存取權限。",
+  "This keeps spam and raid accounts out. Thanks for your patience.": "這樣可以擋住垃圾和突襲帳號。感謝你的耐心。",
+  "This review button is no longer available here.": "此審核按鈕在這裡已無法使用。",
+  "You need the Moderate Members permission to approve new members.": "你需要「管理成員」權限才能批准新成員。",
+  "You need the Kick Members permission to kick members.": "你需要「踢出成員」權限才能踢出成員。",
+  "{0} is approved and can use the server now.": "{0} 已獲批准，現在可以使用伺服器。",
+  "{0} was already reviewed.": "{0} 已經審核過了。",
+  "{0} already left the server.": "{0} 已經離開伺服器。",
+  "The bot couldn't change {0}'s roles. Check that its role is above the waiting role and the verified role, and that it has Manage Roles.": "機器人無法變更 {0} 的身分組。請檢查它的身分組是否高於等待身分組和已驗證身分組，並擁有「管理身分組」權限。",
+  "{0} is kicked.": "已踢出 {0}。",
+  "The bot can't kick {0}. Check its role position and the Kick Members permission.": "機器人無法踢出 {0}。請檢查它的身分組位置和「踢出成員」權限。",
+  "Discord refused to kick {0}. Try again in a moment.": "Discord 拒絕踢出 {0}。請稍後再試。",
+  "Something went wrong. Try again in a moment.": "出了點問題。請稍後再試。"
 }

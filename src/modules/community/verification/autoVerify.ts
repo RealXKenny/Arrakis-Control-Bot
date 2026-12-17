@@ -33,7 +33,7 @@ async function grantVerifiedRole(member: GuildMember, roleId: string, logger: Au
 /**
  * Gives the verified role to every member who is missing it, one at a time, so people who joined while the
  * captcha panel was the only way in (or while the bot was offline) are let in too. Stops after the first
- * refused change so a permission problem logs once instead of once per member. `isHeld` skips members raid mode holds.
+ * refused change so a permission problem logs once instead of once per member. `isHeld` skips members raid mode or new account review holds.
  */
 async function backfillVerifiedRole(guild: Guild, roleId: string, logger: AutoVerifyLogger, isHeld: (userId: string) => boolean = () => false): Promise<number> {
   if (!guild.roles.cache.has(roleId)) {
@@ -43,7 +43,7 @@ async function backfillVerifiedRole(guild: Guild, roleId: string, logger: AutoVe
   const members = await guild.members.fetch();
   let granted = 0;
   for (const member of members.values()) {
-    // Members raid mode holds for review (#79) get the role only when staff let them in.
+    // Members raid mode (#79) or new account review (#80) holds get the role only when staff let them in.
     if (isHeld(member.id)) continue;
     const result = await grantVerifiedRole(member, roleId, logger);
     if (result === "failed") break;

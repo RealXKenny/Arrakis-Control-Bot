@@ -2248,5 +2248,22 @@
   "Your market planner was changed on the dashboard at the same moment. Please try again.": "同時にダッシュボードでマーケットプランナーが変更されました。もう一度お試しください。",
   "Your dashboard access is restricted, so market alerts cannot be changed.": "ダッシュボードへのアクセスが制限されているため、市場アラートを変更できません。",
   "Market alerts are only available on the community server.": "市場アラートはコミュニティサーバーでのみ利用できます。",
-  "You are going too fast. Try again in a moment.": "操作が速すぎます。少し待ってからお試しください。"
+  "You are going too fast. Try again in a moment.": "操作が速すぎます。少し待ってからお試しください。",
+  "Your account is waiting for review": "アカウントは確認待ちです",
+  "You joined **{0}**.": "**{0}** に参加しました。",
+  "Discord accounts younger than 1 day are checked by staff before they can use the whole server.": "作成から1日未満のDiscordアカウントは、サーバー全体を使えるようになる前にスタッフが確認します。",
+  "Discord accounts younger than {0} days are checked by staff before they can use the whole server.": "作成から{0}日未満のDiscordアカウントは、サーバー全体を使えるようになる前にスタッフが確認します。",
+  "There is nothing you need to do. You will get access as soon as a moderator approves you.": "何もする必要はありません。モデレーターが承認するとすぐに利用できるようになります。",
+  "This keeps spam and raid accounts out. Thanks for your patience.": "スパムやレイドのアカウントを防ぐための仕組みです。ご協力ありがとうございます。",
+  "This review button is no longer available here.": "この確認ボタンはここでは使用できなくなりました。",
+  "You need the Moderate Members permission to approve new members.": "新しいメンバーを承認するには「メンバーをモデレート」権限が必要です。",
+  "You need the Kick Members permission to kick members.": "メンバーをキックするには「メンバーをキック」権限が必要です。",
+  "{0} is approved and can use the server now.": "{0} は承認され、サーバーを利用できるようになりました。",
+  "{0} was already reviewed.": "{0} は既に確認済みです。",
+  "{0} already left the server.": "{0} は既にサーバーを退出しています。",
+  "The bot couldn't change {0}'s roles. Check that its role is above the waiting role and the verified role, and that it has Manage Roles.": "ボットは {0} のロールを変更できませんでした。ボットのロールが待機ロールと認証済みロールより上にあり、「ロールの管理」権限があるか確認してください。",
+  "{0} is kicked.": "{0} をキックしました。",
+  "The bot can't kick {0}. Check its role position and the Kick Members permission.": "ボットは {0} をキックできません。ボットのロールの位置と「メンバーをキック」権限を確認してください。",
+  "Discord refused to kick {0}. Try again in a moment.": "Discord が {0} のキックを拒否しました。少し待ってからもう一度お試しください。",
+  "Something went wrong. Try again in a moment.": "問題が発生しました。少し待ってからもう一度お試しください。"
 }

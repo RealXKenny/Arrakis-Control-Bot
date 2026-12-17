@@ -2248,5 +2248,22 @@
   "Your market planner was changed on the dashboard at the same moment. Please try again.": "Tu planificador se cambió en el panel al mismo tiempo. Inténtalo de nuevo.",
   "Your dashboard access is restricted, so market alerts cannot be changed.": "Tu acceso al panel está restringido, así que no puedes cambiar los avisos.",
   "Market alerts are only available on the community server.": "Los avisos del mercado solo están en el servidor de la comunidad.",
-  "You are going too fast. Try again in a moment.": "Vas demasiado rápido. Inténtalo en un momento."
+  "You are going too fast. Try again in a moment.": "Vas demasiado rápido. Inténtalo en un momento.",
+  "Your account is waiting for review": "Tu cuenta está pendiente de revisión",
+  "You joined **{0}**.": "Te uniste a **{0}**.",
+  "Discord accounts younger than 1 day are checked by staff before they can use the whole server.": "Las cuentas de Discord con menos de 1 día son revisadas por el equipo antes de poder usar todo el servidor.",
+  "Discord accounts younger than {0} days are checked by staff before they can use the whole server.": "Las cuentas de Discord con menos de {0} días son revisadas por el equipo antes de poder usar todo el servidor.",
+  "There is nothing you need to do. You will get access as soon as a moderator approves you.": "No tienes que hacer nada. Tendrás acceso en cuanto un moderador te apruebe.",
+  "This keeps spam and raid accounts out. Thanks for your patience.": "Así mantenemos fuera las cuentas de spam y de raids. Gracias por tu paciencia.",
+  "This review button is no longer available here.": "Este botón de revisión ya no está disponible aquí.",
+  "You need the Moderate Members permission to approve new members.": "Necesitas el permiso Moderar miembros para aprobar a miembros nuevos.",
+  "You need the Kick Members permission to kick members.": "Necesitas el permiso Expulsar miembros para expulsar miembros.",
+  "{0} is approved and can use the server now.": "{0} está aprobado y ya puede usar el servidor.",
+  "{0} was already reviewed.": "{0} ya fue revisado.",
+  "{0} already left the server.": "{0} ya salió del servidor.",
+  "The bot couldn't change {0}'s roles. Check that its role is above the waiting role and the verified role, and that it has Manage Roles.": "El bot no pudo cambiar los roles de {0}. Comprueba que su rol esté por encima del rol de espera y del rol verificado, y que tenga Gestionar roles.",
+  "{0} is kicked.": "{0} fue expulsado.",
+  "The bot can't kick {0}. Check its role position and the Kick Members permission.": "El bot no puede expulsar a {0}. Comprueba la posición de su rol y el permiso Expulsar miembros.",
+  "Discord refused to kick {0}. Try again in a moment.": "Discord rechazó expulsar a {0}. Inténtalo de nuevo en un momento.",
+  "Something went wrong. Try again in a moment.": "Algo salió mal. Inténtalo de nuevo en un momento."
 }

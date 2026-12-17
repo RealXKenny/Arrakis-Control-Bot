@@ -665,6 +665,20 @@ Ending raid mode with `held` set to `Let them in` (the default) gives held membe
 
 Raid mode is saved in PostgreSQL (`bot_raid_mode`, `bot_raid_mode_channels`, `bot_raid_held_members`, created by the bot) before each change is made, so it survives a restart and can always be ended. Staff need Manage Channels to turn it on or off and Moderate Members to let someone in. The bot needs Manage Channels, Manage Server (for invites), Manage Roles and Moderate Members or Kick Members. Replies are private.
 
+## New account review
+
+Brand-new Discord accounts are a common source of spam and raids. Set `NEW_ACCOUNT_MIN_AGE_DAYS` (1 to 365 days) and every member whose Discord account is younger than that when they join is held until staff look at them:
+
+- They get the limited role `NEW_ACCOUNT_HOLD_ROLE_ID` instead of the verified role (`VERIFIED_MEMBER_ROLE_ID`). Give that role access to only the channels you want waiting members to see, such as the rules and a help channel. Without a hold role, held members simply don't get the verified role.
+- They get a DM in their language saying their account is waiting for review and that there is nothing they need to do (`NEW_ACCOUNT_DM=false` turns it off). The welcome DM is not sent to them.
+- A card goes to the staff channel `NEW_ACCOUNT_REVIEW_CHANNEL_ID` with the member, when their account was made and how old it was when they joined, and two buttons:
+  - **Approve** removes the hold role and gives the verified role. A member still on Discord's rules screen gets the verified role once they accept it. Needs Moderate Members.
+  - **Kick** removes them from the server; they can join again later and are checked again. Needs Kick Members.
+
+The permissions are checked when the button is pressed, so who can see the channel doesn't matter. The card then shows who approved or kicked the member, and it also says so when a held member leaves before anyone reviews them. If two staff press at the same moment, the second is told the member was already reviewed. When the bot can't change the member's roles or kick them, the member stays held and the button can be pressed again.
+
+Holds are saved in PostgreSQL (`bot_new_account_holds`, created by the bot), so held members stay held across restarts and are skipped when the bot gives the verified role to members missing it on start. Members held by raid mode are not also held here. The review channel and the hold role can be set from the dashboard's Discord bot page. The bot needs Manage Roles (its role above the hold role and the verified role) and Kick Members. Without `DATABASE_URL` new account review stays off and the bot logs why.
+
 ## Find a group (/lfg)
 
 Any member can post a looking-for-group message with `/lfg activity spots [title] [ping] [open-for] [note]`: a dungeon run, PvP, a Deep Desert trip, a spice harvest or something else, for 2 to 20 people counting the host. The post shows the host, who is in, the free spots and when it closes, with **Join**, **Leave** and **Close** buttons. It closes by itself when the last spot fills (and then pings everyone in the group once) or when its time runs out (30 minutes to a day, default 2 hours). The host or staff can close it early; the host can't leave their own group.
