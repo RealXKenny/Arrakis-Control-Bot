@@ -42,6 +42,7 @@ import type { TicketAssistantService } from "../modules/tickets/assistant/Ticket
 import type { ChatbotService } from "../modules/community/chatbot/ChatbotService.js";
 import type { ReminderService } from "../modules/community/reminders/ReminderService.js";
 import type { WarningService } from "../modules/moderation/warnings/WarningService.js";
+import type { GuildRoleService } from "../modules/community/guild-roles/GuildRoleService.js";
 import type { LfgService } from "../modules/community/lfg/LfgService.js";
 import type { RaidModeService } from "../modules/moderation/raid/RaidModeService.js";
 import type { CommandCounters } from "../modules/system/CommandCounters.js";
@@ -138,6 +139,8 @@ declare module "discord.js" {
     warnings?: WarningService;
     /** Raid mode from `/moderation raid` (needs DATABASE_URL). */
     raidMode?: RaidModeService;
+    /** Discord roles for in-game guilds (#70, `GUILD_ROLES`; needs DATABASE_URL and the Discord Adapter). */
+    guildRoles?: GuildRoleService;
     /** Welcome DMs with quick-start buttons (#101, needs DATABASE_URL; `WELCOME_DM=off` turns them off). */
     welcomeDms?: WelcomeDmService;
     playerReports?: PlayerReportService;

@@ -2119,6 +2119,36 @@
       "field_type": "text"
     },
     {
+      "name": "Guild Roles",
+      "description": "Guild roles (#70): a Discord role for each in-game guild, given to members whose linked character is in it and taken away when they leave. off (default) never runs; on keeps the roles in step every GUILD_ROLES_REFRESH_MINUTES on shard 0; remove deletes every role it made and stops. Only roles it created are ever touched. Needs DATABASE_URL, the Discord Adapter (ADAPTER_TOKEN), the Manage Roles permission and the server members intent. Staff turn it off or change the smallest guild for their server with /roles guilds. See guides/features.md.",
+      "env_variable": "GUILD_ROLES",
+      "default_value": "off",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Guild Roles Min Members",
+      "description": "Smallest in-game guild (members on its roster) that gets a role, 1 to 200.",
+      "env_variable": "GUILD_ROLES_MIN_MEMBERS",
+      "default_value": "3",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Guild Roles Refresh Minutes",
+      "description": "Minutes between updates, 2 to 10.",
+      "env_variable": "GUILD_ROLES_REFRESH_MINUTES",
+      "default_value": "5",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Automod Rules",
       "description": "off (default) leaves Discord AutoMod alone; on creates and updates the bot's AutoMod rules at startup (slurs, spam, mention spam, invites, blocked words); remove deletes the rules the bot made. Needs Manage Server.",
       "env_variable": "AUTOMOD_RULES",

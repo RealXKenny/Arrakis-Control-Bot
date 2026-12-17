@@ -79,6 +79,9 @@ import { SelfRoleRepository } from "../infrastructure/database/roles/SelfRoleRep
 import { SelfRoleService } from "../modules/community/roles/SelfRoleService.js";
 import { StickyMessageService, discordStickyGateway } from "../modules/community/sticky/StickyMessageService.js";
 import { StickyMessageRepository } from "../infrastructure/database/sticky/StickyMessageRepository.js";
+import { loadGuildRolesConfig } from "../infrastructure/config/guildRoles.js";
+import { GuildRoleRepository } from "../infrastructure/database/roles/GuildRoleRepository.js";
+import { GuildRoleService } from "../modules/community/guild-roles/GuildRoleService.js";
 import { LfgRepository } from "../infrastructure/database/lfg/LfgRepository.js";
 import { LfgService } from "../modules/community/lfg/LfgService.js";
 import { WarningRepository } from "../infrastructure/database/moderation/WarningRepository.js";
@@ -368,6 +371,7 @@ function createBotApplication(config: BotConfig) {
       await client.stickyMessages?.initialize();
       await client.warnings?.initialize();
       await client.raidMode?.initialize();
+      await client.guildRoles?.initialize();
       await client.lfg?.initialize();
       await client.chatAvatars?.initialize();
       await client.chatCleanup?.initialize();
@@ -471,6 +475,7 @@ function createBotApplication(config: BotConfig) {
     client.giveaways?.stop();
     client.lfg?.stop();
     client.raidMode?.stop();
+    client.guildRoles?.stop();
     client.selfRoles?.destroy();
     client.stickyMessages?.stop();
     client.guideForums?.stop();
@@ -688,6 +693,17 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   // Raid mode (#79): what it changed lives in PostgreSQL so ending it after a restart still puts everything back.
   client.raidMode = client.tickets
     ? new RaidModeService(new RaidModeRepository(client.tickets.pool), { info: (message) => moderationLogger.info(message), warn: (message, error) => moderationLogger.warn(message, error) })
+    : undefined;
+  // Guild roles (#70): one role per in-game guild for linked members; off unless GUILD_ROLES is on or remove.
+  const guildRolesConfig = loadGuildRolesConfig();
+  const rolesLogger = createLogger("ROLES", config.logLevel);
+  client.guildRoles = client.tickets && guildRolesConfig.mode !== "off"
+    ? new GuildRoleService(client, guildRolesConfig, {
+      console: client.duneApi,
+      adapter: client.discordAdapter,
+      storage: new GuildRoleRepository(client.tickets.pool),
+      log: { info: (message) => rolesLogger.info(message), warn: (message, error) => rolesLogger.warn(message, error) },
+    })
     : undefined;
   // Welcome DMs (#101): quick-start buttons for new members, in their language; opt-out kept per account in PostgreSQL.
   const welcomeLogger = createLogger("COMMUNITY", config.logLevel);
