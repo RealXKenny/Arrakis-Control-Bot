@@ -137,6 +137,35 @@ describe("ChatbotService", () => {
     expect(first.warmUp).toHaveBeenCalledTimes(1);
   });
 
+  it("answers rule questions from the dashboard rule book and follows a change without a restart (#83)", async () => {
+    const section = (rule: string) => ({ title: "Deep Desert PvP", emoji: "⚔️", summary: "", rules: [rule] });
+    const rules = { revision: 1, updatedAt: 0, introduction: "Welcome", sections: [section("Combat logging during a fight is not allowed.")], enforcement: { steps: [], zeroTolerance: [], warningExpiryDays: 30 }, closing: "Bye" };
+    const getRules = vi.fn(() => Promise.resolve({ ruleBook: rules, notice: null }));
+    const getServerConfig = vi.fn(() => Promise.resolve({ server: [{ id: "harvest_multiplier", label: "Harvest multiplier", category: "Rates", value: "3", defaultValue: "1", changed: true }], gameplay: null, clientGame: null, clientEngine: null, fetchedAt: 0 }));
+    const service = new ChatbotService(fakeClient({ dashboardRules: { getRules }, dashboardServerConfig: { getServerConfig } }), config(), undefined, log);
+    expect(await service.refreshServerKnowledge()).toBe(true);
+    let asked = 0;
+    const ask = async (text: string) => {
+      // A new member each time, so the per-member answer cooldown never hides a reply.
+      const incoming = message(`<@${BOT}> ${text}`, { roles: [STAFF_ROLE], id: `q-${++asked}`, author: `3000000000000000${String(asked).padStart(2, "0")}` });
+      await service.handleMessage(incoming);
+      return String((incoming.reply.mock.calls[0]?.[0] as { content?: string } | undefined)?.content ?? "");
+    };
+    expect(await ask("is combat logging allowed in deep desert pvp?")).toContain("> Combat logging during a fight is not allowed.");
+    expect(await ask("what is the harvest multiplier on this server?")).toContain("**Harvest multiplier**: 3 (official default 1)");
+
+    // An unchanged reading changes nothing; a new revision is quoted on the next question.
+    expect(await service.refreshServerKnowledge()).toBe(false);
+    getRules.mockResolvedValue({ ruleBook: { ...rules, revision: 2, sections: [section("Combat logging is allowed only after a 30 second safe logout.")] }, notice: null });
+    expect(await service.refreshServerKnowledge()).toBe(true);
+    expect(await ask("is combat logging allowed in deep desert pvp?")).toContain("> Combat logging is allowed only after a 30 second safe logout.");
+
+    // A dashboard outage keeps the last good rules instead of falling back to the built-in ones.
+    getRules.mockRejectedValue(new Error("dashboard down"));
+    expect(await service.refreshServerKnowledge()).toBe(false);
+    expect(await ask("is combat logging allowed in deep desert pvp?")).toContain("30 second safe logout");
+  });
+
   it("answers staff who mention it, without pinging anyone", async () => {
     const service = new ChatbotService(fakeClient(), config(), undefined, log);
     const incoming = message(`<@${BOT}> how are you?`, { roles: [STAFF_ROLE] });

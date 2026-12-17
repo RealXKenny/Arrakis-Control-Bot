@@ -106,7 +106,7 @@ const MEMORY_TTL_MS = 10 * 60_000;
 const STRONG_MATCH = 0.6;
 /** Exchanges kept for the language model. */
 const HISTORY_TURNS = 4;
-const SOURCE_LABEL: Readonly<Record<KnowledgeEntry["source"], string>> = Object.freeze({ faq: "[Server FAQ]", taught: "[Staff answer]", game: "[Dune: Awakening game facts]", wiki: "[Dune: Awakening wiki]", learned: "[Member answer]", command: "[Bot command]" });
+const SOURCE_LABEL: Readonly<Record<KnowledgeEntry["source"], string>> = Object.freeze({ faq: "[Server FAQ]", taught: "[Staff answer]", game: "[Dune: Awakening game facts]", wiki: "[Dune: Awakening wiki]", learned: "[Member answer]", command: "[Bot command]", rule: "[Server rules]", setting: "[Live server setting]" });
 const MOOD_WORDS: Readonly<Record<ReturnType<typeof moodLabel>, string>> = Object.freeze({ thrilled: "cheerful and upbeat", happy: "happy", content: "relaxed", meh: "a bit flat", down: "a bit low", hurt: "hurt and quiet" });
 const FEELINGS: Partial<Record<SmallTalk, FeelingEvent>> = Object.freeze({ compliment: "compliment", thanks: "thanks", greeting: "greeting", insult: "insult", farewell: "farewell" });
 
@@ -219,8 +219,9 @@ class ChatBrain {
     const matches = this.knowledge().search(input.text, 5);
     const best = matches[0];
     const at = this.now();
-    // Staff-written answers (FAQ, taught) and built-in game facts are given as written; the model rephrases everything else.
-    const authored = best && best.score >= ANSWER_SCORE && (best.entry.source === "faq" || best.entry.source === "taught" || best.entry.source === "game");
+    // Staff-written answers (FAQ, rules, taught), live settings and built-in game facts are given as written, so rules are
+    // quoted word for word (#83); the model rephrases everything else.
+    const authored = best && best.score >= ANSWER_SCORE && (best.entry.source === "faq" || best.entry.source === "rule" || best.entry.source === "setting" || best.entry.source === "taught" || best.entry.source === "game");
     if (this.skills.think && !authored) {
       const thought = await this.thinkWithNotes(input, matches);
       if (thought) return { ...thought, memory: { ...thought.memory, matches: matches.map((match) => match.entry.id), shown: 0 } };
@@ -440,7 +441,8 @@ class ChatBrain {
 
 function formatAnswer(match: KnowledgeMatch, say: (template: string) => string): string {
   const { entry } = match;
-  if (entry.source === "faq") return `**${entry.title}**\n${entry.answer}`;
+  // FAQ, rule and setting text is the server's own wording: quoted as it is, never filled in as a template.
+  if (entry.source === "faq" || entry.source === "rule" || entry.source === "setting") return `**${entry.title}**\n${entry.answer}`;
   // Learned answers are members' own words: shown as said, never filled in.
   if (entry.source === "learned") return entry.answer;
   // Wiki snapshot text is never a template.

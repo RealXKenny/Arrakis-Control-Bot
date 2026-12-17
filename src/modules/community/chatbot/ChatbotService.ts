@@ -6,6 +6,10 @@ import { getConfiguredStaffRoleIds } from "../../../support/access/staffAccess.j
 import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
 import { CHANGELOG_PROJECTS } from "../../changelog/changelogProjects.js";
 import { buildFaqPanel } from "../faq/faqPanel.js";
+import { readRules, type RulesReading } from "../rules/rulesPanel.js";
+import { BUILT_IN_RULE_BOOK } from "../rules/rulesCatalog.js";
+import { ruleEntries, serverKnowledgeKey, settingEntries } from "./serverKnowledge.js";
+import type { LiveServerConfig } from "../../../infrastructure/http/dashboard/DashboardServerConfigClient.js";
 import { HELP_CATEGORIES } from "../../help/helpCatalog.js";
 import { levelForXp, xpForLevel } from "../leveling/levelProgress.js";
 import { searchCatalog } from "../../players/administration/gameCatalogs.js";
@@ -72,8 +76,24 @@ interface PendingAuto {
   askerId: string;
 }
 
+/** How often the chatbot re-reads the rule book and live settings (#83), the same cadence as the rules post. */
+const SERVER_KNOWLEDGE_MINUTES = 5;
+
 class ChatbotService {
   private baseEntries?: readonly KnowledgeEntry[];
+  private staticEntries?: readonly KnowledgeEntry[];
+  /**
+   * This server's rules and live settings (#83). The built-in rules stand in until the first reading when the dashboard
+   * rule book is not set up; with the dashboard set up nothing is said about rules until its own text has been read.
+   */
+  private serverEntries?: readonly KnowledgeEntry[];
+  private serverKey?: string;
+  private lastRules?: RulesReading;
+  private lastConfig: LiveServerConfig | null = null;
+  private serverTimer?: NodeJS.Timeout;
+  private serverFailures = 0;
+  /** Bumped whenever the base entries change, so a knowledge index built from older entries is not kept. */
+  private generation = 0;
   private readonly knowledgeByGuild = new Map<string, ChatKnowledge>();
   private readonly loading = new Map<string, Promise<ChatKnowledge>>();
   private readonly memory = new Map<string, ChatMemory>();
@@ -101,10 +121,56 @@ class ChatbotService {
     private readonly ai?: Pick<LocalLanguageModel, "ready" | "warmUp" | "whenReady" | "generate" | "stop">,
   ) {}
 
-  /** FAQ and command entries, built on first use so every command piece is loaded by then. */
+  /**
+   * FAQ, game and command entries (built on first use so every command piece is loaded by then), plus this server's
+   * rules and live settings, which `refreshServerKnowledge` replaces when they change.
+   */
   private get base(): readonly KnowledgeEntry[] {
-    this.baseEntries ??= Object.freeze([...faqEntries(buildFaqPanel({ serverSettingsChannelId: this.client.serverSettingsPanel?.channelId, tradeRatesChannelId: this.client.tradeRatesPanel?.channelId })), ...duneAwakeningEntries(), ...gameWikiEntries(), ...commandEntries(helpCommands(this.client))]);
+    this.staticEntries ??= Object.freeze([...faqEntries(buildFaqPanel({ serverSettingsChannelId: this.client.serverSettingsPanel?.channelId, tradeRatesChannelId: this.client.tradeRatesPanel?.channelId })), ...duneAwakeningEntries(), ...gameWikiEntries(), ...commandEntries(helpCommands(this.client))]);
+    this.serverEntries ??= this.client.dashboardRules ? [] : Object.freeze(ruleEntries(BUILT_IN_RULE_BOOK));
+    this.baseEntries ??= Object.freeze([...this.serverEntries, ...this.staticEntries]);
     return this.baseEntries;
+  }
+
+  /**
+   * Re-reads the rule book (the dashboard's, or the built-in one when the dashboard has none or is older) and the live
+   * server settings, and swaps the chatbot's rule and setting answers when anything changed (#83). A source that cannot
+   * be read keeps its last good entries, so an outage never makes the chatbot quote older rules. Returns whether the
+   * answers changed.
+   */
+  public async refreshServerKnowledge(): Promise<boolean> {
+    const [rules, config] = await Promise.all([
+      readRules(this.client).catch((error: unknown) => {
+        this.noteServerFailure("rule book", error);
+        return this.lastRules;
+      }),
+      this.client.dashboardServerConfig
+        ? this.client.dashboardServerConfig.getServerConfig().catch((error: unknown) => {
+          this.noteServerFailure("server settings", error);
+          return this.lastConfig;
+        })
+        : Promise.resolve(null),
+    ]);
+    if (rules) this.lastRules = rules;
+    this.lastConfig = config;
+    const key = serverKnowledgeKey(rules?.book ?? null, rules?.revision ?? null, config);
+    if (key === this.serverKey) return false;
+    this.serverKey = key;
+    // No rule book could be read yet (dashboard set up but unreachable since startup): no rule answers rather than
+    // the built-in rules, which may not be this server's.
+    this.serverEntries = Object.freeze([...(rules ? ruleEntries(rules.book) : []), ...settingEntries(config)]);
+    this.baseEntries = undefined;
+    this.generation++;
+    // Every guild's index is rebuilt from the new entries on its next question; taught and learned answers reload.
+    this.knowledgeByGuild.clear();
+    return true;
+  }
+
+  private noteServerFailure(what: string, error: unknown): void {
+    this.serverFailures++;
+    if (this.serverFailures === 1 || this.serverFailures % 12 === 0) {
+      this.log.warn(`Unable to read the ${what} for chatbot answers; keeping the last good answers. ${error instanceof Error ? error.message : String(error)}`);
+    }
   }
 
   public get canLearn(): boolean {
@@ -116,10 +182,19 @@ class ChatbotService {
     // it, so several shards never download the same file at once; the others load on first use.
     if (!this.client.shard || this.client.shard.ids.includes(0)) this.ai?.warmUp();
     await this.storage?.initialize();
+    // Rules and live settings (#83): read now without holding up startup, then every few minutes.
+    const refresh = (): void => {
+      void this.refreshServerKnowledge().then(() => { this.serverFailures = 0; }, (error: unknown) => this.noteServerFailure("server knowledge", error));
+    };
+    refresh();
+    this.serverTimer ??= setInterval(refresh, SERVER_KNOWLEDGE_MINUTES * 60_000);
+    this.serverTimer.unref?.();
   }
 
   public stop(): void {
     this.stopped = true;
+    if (this.serverTimer) clearInterval(this.serverTimer);
+    this.serverTimer = undefined;
     void this.ai?.stop();
     for (const pending of this.pendingAuto.values()) clearTimeout(pending.timer);
     this.pendingAuto.clear();
@@ -465,6 +540,7 @@ class ChatbotService {
     if (ready) return ready;
     const pending = this.loading.get(guildId);
     if (pending) return pending;
+    const generation = this.generation;
     const load = (async () => {
       let taught: TaughtAnswer[];
       let learned: LearnedAnswer[];
@@ -476,7 +552,8 @@ class ChatbotService {
         return new ChatKnowledge(this.base);
       }
       const knowledge = new ChatKnowledge([...this.base, ...taught.map(taughtEntry), ...learned.map(learnedEntry)]);
-      this.knowledgeByGuild.set(guildId, knowledge);
+      // Rules or settings changed while this loaded: answer from it now, but build a fresh one next time.
+      if (generation === this.generation) this.knowledgeByGuild.set(guildId, knowledge);
       return knowledge;
     })().finally(() => this.loading.delete(guildId));
     this.loading.set(guildId, load);
