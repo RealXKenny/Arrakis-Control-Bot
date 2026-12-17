@@ -68,6 +68,10 @@ Run this before each major release and after changing the backup setup. Use a sc
 
 To roll back by hand, set `AUTO_UPDATE_ENABLED=false`, restore the previous release's files from `.arrakis/backups/` or a fresh install of that version, and restart (automatic updates never downgrade). If the newer release applied a migration, the older bot refuses to start with "The database schema is at version N, but this bot only knows up to M". Restore the backup taken in step 1 (or run the newer release again). This is deliberate: old code must not run against a schema it does not understand.
 
+### What every release is tested with
+
+Before a release is published, CI runs the full test suite on it. That includes an interaction smoke test (#62): every slash command and subcommand, both Apps commands and every button and menu is sent through the bot with a stand-in for Discord and no optional services configured, and the release is blocked if any of them gives no answer, raises an error or is refused. A command or button that crashes on a fresh install, before you have set up the database, the Discord Adapter or the dashboard, is caught there. Developers run it alone with `npm run build && npm run smoke:interactions`.
+
 ## Message archive retention
 
 `MESSAGE_ARCHIVE_RETENTION_DAYS=0` (the default) keeps every archived message. A positive value deletes older messages and their edit history in batches every hour. Deletion cannot be undone, so take a backup first and choose the period with your moderators.

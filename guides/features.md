@@ -748,7 +748,7 @@ and adds a **Link status (staff only)** section:
 
 Only the Discord user id and those two times are stored (`bot_player_link_records`, created on start; needs
 `DATABASE_URL`). That table never stores the character name. Unlinking, or a check that finds no link, removes the
-record. The link history below is kept separately.
+record. The link history, described under Switch your linked character, is kept separately.
 
 ## Switch your linked character
 
