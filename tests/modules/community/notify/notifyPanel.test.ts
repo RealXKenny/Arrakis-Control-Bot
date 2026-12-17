@@ -169,3 +169,13 @@ describe("/notify actions", () => {
     expect(second.followUp).toHaveBeenCalledWith(expect.objectContaining({ content: notifyFailureText("unavailable") }));
   });
 });
+
+describe("channel notice switch on the panel (#116)", () => {
+  it("shows the bot's own switch with the dashboard switches, and alone when the dashboard can't be read", () => {
+    const withSwitch = notifyPanel(ok([]), URL_, true);
+    expect(buttons(withSwitch)).toContain("dm-fallback:set:off");
+    expect(JSON.stringify(withSwitch.components.map((component) => component.toJSON()))).toContain("Channel notices");
+    expect(buttons(notifyPanel({ status: "missing" }, undefined, false))).toEqual(["dm-fallback:set:on"]);
+    expect(buttons(notifyPanel(ok([]), URL_))).not.toContain("dm-fallback:set:off");
+  });
+});

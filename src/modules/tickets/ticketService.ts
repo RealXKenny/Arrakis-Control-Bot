@@ -211,6 +211,8 @@ async function sendClosureDm(ticketChannel: TextChannel, ticket: TicketRecord, t
     return true;
   } catch (error) {
     logger.warn(`Ticket #${ticket.id} was closed, but the creator could not be sent a DM: ${error instanceof Error ? error.message : String(error)}`);
+    // Closed DMs (#116): a quiet mention in the notice channel. The transcript itself stays in the ticket archive.
+    await ticketChannel.client.dmFallback?.afterDmFailure(ticket.openerId, "ticket", error);
     return false;
   }
 }

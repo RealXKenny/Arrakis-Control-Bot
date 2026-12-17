@@ -2464,5 +2464,21 @@
   "Saved, but your Storm DMs are switched off in `/notify`, so nothing arrives until you turn them back on there.": "Сохранено, но ЛС о буре отключены в `/notify`, поэтому ничего не придёт, пока вы их там не включите.",
   "Saved. Keep DMs from server members open, or the reminders can't reach you.": "Сохранено. Оставьте ЛС от участников сервера открытыми, иначе напоминания не дойдут.",
   "Want a warning before the next storm? Turn the role ping on or off, or pick your own times for a private DM.": "Хотите предупреждение перед следующей бурей? Включите или выключите упоминание роли или выберите своё время для личного сообщения.",
-  "Want a warning before the next storm? Pick your own times for a private DM.": "Хотите предупреждение перед следующей бурей? Выберите своё время для личного сообщения."
+  "Want a warning before the next storm? Pick your own times for a private DM.": "Хотите предупреждение перед следующей бурей? Выберите своё время для личного сообщения.",
+  "I couldn't DM you a reminder because your direct messages are closed.": "Не удалось отправить тебе напоминание в ЛС: твои личные сообщения закрыты.",
+  "I couldn't DM you a base upkeep alert because your direct messages are closed.": "Не удалось отправить тебе в ЛС предупреждение о содержании базы: твои личные сообщения закрыты.",
+  "I couldn't DM you your closed ticket's transcript because your direct messages are closed.": "Не удалось отправить тебе в ЛС запись закрытого тикета: твои личные сообщения закрыты.",
+  "I couldn't DM you a notification because your direct messages are closed.": "Не удалось отправить тебе уведомление в ЛС: твои личные сообщения закрыты.",
+  "To get DMs, open this server's Privacy Settings and allow direct messages from server members.": "Чтобы получать ЛС, открой настройки конфиденциальности этого сервера и разреши личные сообщения от участников сервера.",
+  "Stop these notices": "Отключить эти уведомления",
+  "Channel notices are off. You won't be mentioned here when a DM can't reach you. Turn them back on with /notify.": "Уведомления в канале выключены. Тебя не будут упоминать, если ЛС не доходит. Включить снова можно через /notify.",
+  "Channel notices are on. If a DM can't reach you, you'll get one quiet mention at most once an hour.": "Уведомления в канале включены. Если ЛС не доходит, тебя тихо упомянут не чаще раза в час.",
+  "Only the member this notice is for can change it.": "Изменить это может только участник, которому адресовано уведомление.",
+  "Channel notices can't be changed right now. Please try again shortly.": "Сейчас нельзя изменить уведомления в канале. Попробуй чуть позже.",
+  "Channel notices": "Уведомления в канале",
+  "A quiet mention in a server channel when a DM can't reach you, at most once an hour.": "Тихое упоминание в канале сервера, если ЛС не доходит, не чаще раза в час.",
+  "Alerts from your quiet hours": "Оповещения за тихие часы",
+  "{0} alerts arrived during your quiet hours:": "За тихие часы пришли оповещения ({0}):",
+  "1 alert arrived during your quiet hours:": "За тихие часы пришло 1 оповещение:",
+  "Open your inbox on the dashboard, or change your quiet hours in its notification preferences.": "Откройте входящие на панели или измените тихие часы в настройках уведомлений."
 }

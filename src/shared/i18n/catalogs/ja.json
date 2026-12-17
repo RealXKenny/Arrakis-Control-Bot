@@ -2464,5 +2464,21 @@
   "Saved, but your Storm DMs are switched off in `/notify`, so nothing arrives until you turn them back on there.": "保存しましたが、`/notify` で嵐の DM がオフになっているため、そこで再びオンにするまで届きません。",
   "Saved. Keep DMs from server members open, or the reminders can't reach you.": "保存しました。サーバーメンバーからの DM を許可しておかないとリマインダーが届きません。",
   "Want a warning before the next storm? Turn the role ping on or off, or pick your own times for a private DM.": "次の嵐の前に知らせが欲しいですか？ロールのメンションをオン・オフするか、自分で時間を選んで個別の DM を受け取れます。",
-  "Want a warning before the next storm? Pick your own times for a private DM.": "次の嵐の前に知らせが欲しいですか？自分で時間を選んで個別の DM を受け取れます。"
+  "Want a warning before the next storm? Pick your own times for a private DM.": "次の嵐の前に知らせが欲しいですか？自分で時間を選んで個別の DM を受け取れます。",
+  "I couldn't DM you a reminder because your direct messages are closed.": "ダイレクトメッセージが閉じているため、リマインダーをDMで送れませんでした。",
+  "I couldn't DM you a base upkeep alert because your direct messages are closed.": "ダイレクトメッセージが閉じているため、拠点維持の警告をDMで送れませんでした。",
+  "I couldn't DM you your closed ticket's transcript because your direct messages are closed.": "ダイレクトメッセージが閉じているため、クローズしたチケットの記録をDMで送れませんでした。",
+  "I couldn't DM you a notification because your direct messages are closed.": "ダイレクトメッセージが閉じているため、通知をDMで送れませんでした。",
+  "To get DMs, open this server's Privacy Settings and allow direct messages from server members.": "DMを受け取るには、このサーバーのプライバシー設定を開き、サーバーメンバーからのダイレクトメッセージを許可してください。",
+  "Stop these notices": "この通知を停止",
+  "Channel notices are off. You won't be mentioned here when a DM can't reach you. Turn them back on with /notify.": "チャンネル通知はオフです。DMが届かないときにメンションされることはありません。/notify で再びオンにできます。",
+  "Channel notices are on. If a DM can't reach you, you'll get one quiet mention at most once an hour.": "チャンネル通知はオンです。DMが届かない場合、1時間に最大1回、通知なしのメンションが届きます。",
+  "Only the member this notice is for can change it.": "この通知の対象メンバーだけが変更できます。",
+  "Channel notices can't be changed right now. Please try again shortly.": "現在チャンネル通知を変更できません。しばらくしてからもう一度お試しください。",
+  "Channel notices": "チャンネル通知",
+  "A quiet mention in a server channel when a DM can't reach you, at most once an hour.": "DMが届かないとき、サーバーのチャンネルで通知なしのメンションを送ります（1時間に最大1回）。",
+  "Alerts from your quiet hours": "おやすみ時間中の通知",
+  "{0} alerts arrived during your quiet hours:": "おやすみ時間中に{0}件の通知が届きました:",
+  "1 alert arrived during your quiet hours:": "おやすみ時間中に1件の通知が届きました:",
+  "Open your inbox on the dashboard, or change your quiet hours in its notification preferences.": "ダッシュボードで受信箱を開くか、通知設定でおやすみ時間を変更してください。"
 }

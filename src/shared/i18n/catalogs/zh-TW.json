@@ -2464,5 +2464,21 @@
   "Saved, but your Storm DMs are switched off in `/notify`, so nothing arrives until you turn them back on there.": "已儲存，但你在 `/notify` 中關閉了風暴私訊，重新開啟前不會收到任何訊息。",
   "Saved. Keep DMs from server members open, or the reminders can't reach you.": "已儲存。請保持接收伺服器成員的私訊，否則提醒無法送達。",
   "Want a warning before the next storm? Turn the role ping on or off, or pick your own times for a private DM.": "想在下一次風暴前收到提醒？開啟或關閉身分組提及，或自選時間接收私訊。",
-  "Want a warning before the next storm? Pick your own times for a private DM.": "想在下一次風暴前收到提醒？自選時間接收私訊。"
+  "Want a warning before the next storm? Pick your own times for a private DM.": "想在下一次風暴前收到提醒？自選時間接收私訊。",
+  "I couldn't DM you a reminder because your direct messages are closed.": "你的私訊已關閉，所以我無法透過私訊傳送提醒。",
+  "I couldn't DM you a base upkeep alert because your direct messages are closed.": "你的私訊已關閉，所以我無法透過私訊傳送基地維護警報。",
+  "I couldn't DM you your closed ticket's transcript because your direct messages are closed.": "你的私訊已關閉，所以我無法透過私訊傳送你已關閉工單的紀錄。",
+  "I couldn't DM you a notification because your direct messages are closed.": "你的私訊已關閉，所以我無法透過私訊傳送通知。",
+  "To get DMs, open this server's Privacy Settings and allow direct messages from server members.": "要接收私訊，請開啟此伺服器的隱私設定，並允許來自伺服器成員的私訊。",
+  "Stop these notices": "停止這些提示",
+  "Channel notices are off. You won't be mentioned here when a DM can't reach you. Turn them back on with /notify.": "頻道提示已關閉。私訊無法送達時不會再提及你。可用 /notify 重新開啟。",
+  "Channel notices are on. If a DM can't reach you, you'll get one quiet mention at most once an hour.": "頻道提示已開啟。私訊無法送達時，每小時最多會靜默提及你一次。",
+  "Only the member this notice is for can change it.": "只有此提示針對的成員可以變更它。",
+  "Channel notices can't be changed right now. Please try again shortly.": "目前無法變更頻道提示，請稍後再試。",
+  "Channel notices": "頻道提示",
+  "A quiet mention in a server channel when a DM can't reach you, at most once an hour.": "私訊無法送達時，在伺服器頻道中靜默提及你，每小時最多一次。",
+  "Alerts from your quiet hours": "勿擾時段內的提醒",
+  "{0} alerts arrived during your quiet hours:": "勿擾時段內收到 {0} 則提醒：",
+  "1 alert arrived during your quiet hours:": "勿擾時段內收到 1 則提醒：",
+  "Open your inbox on the dashboard, or change your quiet hours in its notification preferences.": "在面板中開啟收件匣，或在通知偏好中變更勿擾時段。"
 }

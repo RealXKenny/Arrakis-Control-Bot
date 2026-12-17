@@ -2464,5 +2464,21 @@
   "Saved, but your Storm DMs are switched off in `/notify`, so nothing arrives until you turn them back on there.": "Salvato, ma i DM sulla tempesta sono disattivati in `/notify`, quindi non arriverà nulla finché non li riattivi lì.",
   "Saved. Keep DMs from server members open, or the reminders can't reach you.": "Salvato. Tieni aperti i DM dai membri del server, altrimenti i promemoria non ti raggiungeranno.",
   "Want a warning before the next storm? Turn the role ping on or off, or pick your own times for a private DM.": "Vuoi un avviso prima della prossima tempesta? Attiva o disattiva la menzione del ruolo, oppure scegli i tuoi momenti per un DM privato.",
-  "Want a warning before the next storm? Pick your own times for a private DM.": "Vuoi un avviso prima della prossima tempesta? Scegli i tuoi momenti per un DM privato."
+  "Want a warning before the next storm? Pick your own times for a private DM.": "Vuoi un avviso prima della prossima tempesta? Scegli i tuoi momenti per un DM privato.",
+  "I couldn't DM you a reminder because your direct messages are closed.": "Non ho potuto inviarti un promemoria in DM perché i tuoi messaggi diretti sono chiusi.",
+  "I couldn't DM you a base upkeep alert because your direct messages are closed.": "Non ho potuto inviarti un avviso di manutenzione della base in DM perché i tuoi messaggi diretti sono chiusi.",
+  "I couldn't DM you your closed ticket's transcript because your direct messages are closed.": "Non ho potuto inviarti in DM la trascrizione del tuo ticket chiuso perché i tuoi messaggi diretti sono chiusi.",
+  "I couldn't DM you a notification because your direct messages are closed.": "Non ho potuto inviarti una notifica in DM perché i tuoi messaggi diretti sono chiusi.",
+  "To get DMs, open this server's Privacy Settings and allow direct messages from server members.": "Per ricevere DM, apri le impostazioni della privacy di questo server e consenti i messaggi diretti dai membri del server.",
+  "Stop these notices": "Interrompi questi avvisi",
+  "Channel notices are off. You won't be mentioned here when a DM can't reach you. Turn them back on with /notify.": "Gli avvisi nel canale sono disattivati. Non verrai menzionato quando un DM non riesce a raggiungerti. Riattivali con /notify.",
+  "Channel notices are on. If a DM can't reach you, you'll get one quiet mention at most once an hour.": "Gli avvisi nel canale sono attivi. Se un DM non riesce a raggiungerti, riceverai una menzione silenziosa al massimo una volta all'ora.",
+  "Only the member this notice is for can change it.": "Solo il membro a cui è rivolto questo avviso può modificarlo.",
+  "Channel notices can't be changed right now. Please try again shortly.": "Gli avvisi nel canale non possono essere modificati ora. Riprova tra poco.",
+  "Channel notices": "Avvisi nel canale",
+  "A quiet mention in a server channel when a DM can't reach you, at most once an hour.": "Una menzione silenziosa in un canale del server quando un DM non riesce a raggiungerti, al massimo una volta all'ora.",
+  "Alerts from your quiet hours": "Avvisi delle tue ore di silenzio",
+  "{0} alerts arrived during your quiet hours:": "{0} avvisi sono arrivati durante le tue ore di silenzio:",
+  "1 alert arrived during your quiet hours:": "1 avviso è arrivato durante le tue ore di silenzio:",
+  "Open your inbox on the dashboard, or change your quiet hours in its notification preferences.": "Apri la tua posta in arrivo nella dashboard o cambia le ore di silenzio nelle preferenze di notifica."
 }

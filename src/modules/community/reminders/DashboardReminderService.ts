@@ -142,18 +142,28 @@ function digestLine(entry: DashboardDigestEntry, language: BotLanguage): string 
 
 /**
  * The daily digest DM (dashboard #114): every optional DM the dashboard held for this member since their last digest,
- * one line each in their language, then a count of the rest and a link to the inbox. Lines that would push the DM past
+ * one line each in their language, then a count of the rest and a link to the inbox. The same layout carries the DMs
+ * held during the member's quiet hours (dashboard #131, `digest.source: "quiet"`) under its own heading. Lines that would push the DM past
  * Discord's 2,000 characters are counted with the rest instead of being cut halfway.
  */
 export function formatInboxDigest(item: DashboardReminder, language: BotLanguage = "en"): string {
   const digest = item.digest;
   if (!digest) return formatDashboardReminder(item);
   const total = digest.entries.length + digest.more;
-  const head = [
-    `📬 **${translate(language, "Your daily digest")}**`,
-    total === 1 ? translate(language, "1 alert since your last digest:") : translate(language, `${total} alerts since your last digest:`),
-  ];
-  const footer = `-# ${translate(language, "Open your inbox on the dashboard, or change when this digest arrives under Discord DMs in its settings.")} ${item.url}`;
+  // Quiet-hour bundles (dashboard #131) share the digest's layout; only the heading, count and footer differ.
+  const quiet = digest.source === "quiet";
+  const head = quiet
+    ? [
+      `🌙 **${translate(language, "Alerts from your quiet hours")}**`,
+      total === 1 ? translate(language, "1 alert arrived during your quiet hours:") : translate(language, `${total} alerts arrived during your quiet hours:`),
+    ]
+    : [
+      `📬 **${translate(language, "Your daily digest")}**`,
+      total === 1 ? translate(language, "1 alert since your last digest:") : translate(language, `${total} alerts since your last digest:`),
+    ];
+  const footer = `-# ${translate(language, quiet
+    ? "Open your inbox on the dashboard, or change your quiet hours in its notification preferences."
+    : "Open your inbox on the dashboard, or change when this digest arrives under Discord DMs in its settings.")} ${item.url}`;
   const lines = digest.entries.map((entry) => digestLine(entry, language));
   const compose = (shown: number) => {
     const rest = total - shown;
@@ -285,8 +295,10 @@ class DashboardReminderService {
                     : formatDashboardReminder(item);
         await user.send(localizeMessagePayload(language, { content, components: [...eventReminderComponents(item), ...upkeepAlertComponents(item), ...(this.client.dashboardDmSettings ? notifySettingsComponents() : [])], allowedMentions: { parse: [] } }));
         delivered += 1;
-      } catch {
-        // Closed DMs are normal; the member can still check the dashboard.
+      } catch (error: unknown) {
+        // Closed DMs are normal; the member can still check the dashboard. A quiet channel notice (#116) tells them
+        // something was waiting, at most once an hour.
+        await this.client.dmFallback?.afterDmFailure(userId, item.kind === "upkeep-low" ? "upkeep" : "notice", error);
       }
     }
     return delivered > 0;

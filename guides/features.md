@@ -639,6 +639,8 @@ On December 24, from noon Eastern until the last door opens at midnight, the fee
 
 Members can also choose one **daily digest** instead of a DM per alert, on the dashboard's notification settings (Discord DMs card, dashboard 2.1.1, #114). The dashboard then holds their optional DMs and, at the hour they picked in their own time zone, puts one `inbox-digest` item in the feed. The bot writes it in the member's language: a heading, how many alerts came in, one line per held DM (the headline its own DM would have opened with, and when it came in), a count of any that did not fit or could not be read, and a link to the inbox. Critical upkeep alerts are never held. Bots before 2.1.1 skip the `inbox-digest` kind, so update the bot together with the dashboard. `/notify` does not change the digest choice.
 
+Members who set **quiet hours** on the dashboard (dashboard 2.1.1, #131) get their optional DMs the same way when quiet hours end: one `inbox-digest` item with `digest.source: "quiet"`, which the bot writes under the heading **Alerts from your quiet hours** in the member's language. DM kinds the member marked urgent, and critical upkeep alerts, are still sent at once.
+
 ## Choose your DMs (/notify)
 
 `/notify` shows a member a private panel with one switch per kind of bot DM: **Base upkeep**, **Market and bounties**, **Reminders**, **Storms**, **Events and guild operations**, **Friends** and **Weekly summaries**. A green switch means that kind is on; pressing it turns it off, and the panel is redrawn from what the dashboard saved. **Open on the dashboard** links to the same switches in the dashboard's notification settings (**Inbox → Discord DMs**), so the setting is shared: a change in either place shows in the other. Every DM from the dashboard reminders feed carries a **Notification settings** button that opens the panel, in DMs too.
@@ -646,6 +648,19 @@ Members can also choose one **daily digest** instead of a DM per alert, on the d
 The dashboard owns the setting (`POST /api/v1/bot/dm-settings`, dashboard 2.1.1). It leaves members who turned a kind off out of the reminders feed, so every bot version respects the switches, and it holds optional DMs back rather than sending them while it cannot read the settings. The switches only mute: turning a kind on never starts alerts a member has not set up (upkeep DMs still need `/base alerts on`, market DMs a price alert on the watchlist). Storms, friends and weekly summaries are kept for DMs that are not sent by the feed yet. Staff messages such as moderation notices, ticket updates and personal `/remind` reminders are not covered.
 
 Each press reads the current settings first and sends the whole new list, so a change made on the dashboard in the meantime is kept and pressing the same switch twice ends in the same state. When the dashboard cannot be reached, the panel shows the reason and no switches. Needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`; an older dashboard without the route answers as unavailable.
+
+## Notice when DMs are closed
+
+Reminders, base upkeep alerts, other dashboard notices and the transcript sent when a ticket is closed all arrive as DMs. When a member has closed their DMs, Discord refuses the DM and the member never learns something was waiting. Set `DM_FALLBACK_CHANNEL_ID` (also on the dashboard's Bot page as **Closed DM notice channel**) and the bot instead posts a quiet mention in that channel: "@member I couldn't DM you a reminder because your direct messages are closed", with how to open DMs from the server's Privacy Settings.
+
+- **Quiet.** The post is sent as `@silent`: the mention shows, but no push notification is sent. It mentions only that member.
+- **Private by design.** It names only the kind of DM (a reminder, a base upkeep alert, your closed ticket's transcript or a notification), never what the DM said, because reminders can be private and the channel is not.
+- **One per hour.** A member gets at most one notice per hour, however many DMs fail. The hour is claimed in PostgreSQL (`bot_dm_fallbacks`, created on start), so restarts and shards cannot post twice. If the channel cannot take the post, the hour still counts and the bot logs a warning, so a broken channel is not retried for every DM.
+- **Members can turn it off.** **Stop these notices** under a notice works only for the member it mentions. `/notify` shows a **Channel notices** switch to turn them off or back on; it is the bot's own setting, so it works even when the dashboard's DM settings cannot be read.
+- **Only closed DMs.** Only Discord's "cannot send messages to this user" error (50007, DMs closed or the bot blocked) starts a notice. Other failures, such as a Discord outage, do not.
+- The member must still be in the channel's server, and the channel must be one the bot can post in, in a server it serves. Pick a channel every member can see.
+
+Needs `DATABASE_URL`. Empty `DM_FALLBACK_CHANNEL_ID` turns notices off.
 
 ## Community event attendance
 

@@ -2464,5 +2464,21 @@
   "Saved, but your Storm DMs are switched off in `/notify`, so nothing arrives until you turn them back on there.": "Kaydedildi, ancak fırtına DM'lerin `/notify` içinde kapalı; orada yeniden açana kadar bir şey gelmez.",
   "Saved. Keep DMs from server members open, or the reminders can't reach you.": "Kaydedildi. Sunucu üyelerinden gelen DM'leri açık tut, yoksa hatırlatmalar sana ulaşamaz.",
   "Want a warning before the next storm? Turn the role ping on or off, or pick your own times for a private DM.": "Bir sonraki fırtınadan önce uyarı mı istiyorsun? Rol etiketini aç ya da kapat veya özel bir DM için kendi zamanlarını seç.",
-  "Want a warning before the next storm? Pick your own times for a private DM.": "Bir sonraki fırtınadan önce uyarı mı istiyorsun? Özel bir DM için kendi zamanlarını seç."
+  "Want a warning before the next storm? Pick your own times for a private DM.": "Bir sonraki fırtınadan önce uyarı mı istiyorsun? Özel bir DM için kendi zamanlarını seç.",
+  "I couldn't DM you a reminder because your direct messages are closed.": "Doğrudan mesajların kapalı olduğu için sana DM ile hatırlatıcı gönderemedim.",
+  "I couldn't DM you a base upkeep alert because your direct messages are closed.": "Doğrudan mesajların kapalı olduğu için sana DM ile üs bakım uyarısı gönderemedim.",
+  "I couldn't DM you your closed ticket's transcript because your direct messages are closed.": "Doğrudan mesajların kapalı olduğu için kapatılan talebinin dökümünü sana DM ile gönderemedim.",
+  "I couldn't DM you a notification because your direct messages are closed.": "Doğrudan mesajların kapalı olduğu için sana DM ile bildirim gönderemedim.",
+  "To get DMs, open this server's Privacy Settings and allow direct messages from server members.": "DM almak için bu sunucunun Gizlilik Ayarlarını aç ve sunucu üyelerinden doğrudan mesajlara izin ver.",
+  "Stop these notices": "Bu bildirimleri durdur",
+  "Channel notices are off. You won't be mentioned here when a DM can't reach you. Turn them back on with /notify.": "Kanal bildirimleri kapalı. Bir DM sana ulaşamadığında artık etiketlenmeyeceksin. /notify ile yeniden açabilirsin.",
+  "Channel notices are on. If a DM can't reach you, you'll get one quiet mention at most once an hour.": "Kanal bildirimleri açık. Bir DM sana ulaşamazsa saatte en fazla bir kez sessiz bir etiket alırsın.",
+  "Only the member this notice is for can change it.": "Bu bildirimi yalnızca ilgili üye değiştirebilir.",
+  "Channel notices can't be changed right now. Please try again shortly.": "Kanal bildirimleri şu anda değiştirilemiyor. Lütfen birazdan tekrar dene.",
+  "Channel notices": "Kanal bildirimleri",
+  "A quiet mention in a server channel when a DM can't reach you, at most once an hour.": "Bir DM sana ulaşamadığında sunucu kanalında sessiz bir etiket, saatte en fazla bir kez.",
+  "Alerts from your quiet hours": "Sessiz saatlerindeki uyarılar",
+  "{0} alerts arrived during your quiet hours:": "Sessiz saatlerinde {0} uyarı geldi:",
+  "1 alert arrived during your quiet hours:": "Sessiz saatlerinde 1 uyarı geldi:",
+  "Open your inbox on the dashboard, or change your quiet hours in its notification preferences.": "Panelde gelen kutunu aç veya bildirim tercihlerinden sessiz saatlerini değiştir."
 }
