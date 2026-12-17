@@ -55,6 +55,11 @@ export class MusicService {
   private recovering = false;
   private retryAfter = 0;
   private restoringId?: string;
+  /**
+   * Set when `initialize` loaded a saved song or queue from the database (#60). The first recovery after start checks it
+   * once against who is in the music channel, before rejoining, so a restart never plays to people who already left.
+   */
+  private restoreCheckPending = false;
   private resetConnection = false;
   private interruptionVersion = 0;
   private readonly panel: MusicPanelPublisher;
@@ -127,7 +132,11 @@ export class MusicService {
       await this.storage.initialize();
       await this.voiceMute?.initialize();
       const saved = await this.storage.load(this.config.guildId);
-      if (saved) { this.restore(saved); this.restoringId = saved.current?.id; }
+      if (saved) {
+        this.restore(saved);
+        this.restoringId = saved.current?.id;
+        this.restoreCheckPending = Boolean(saved.current || saved.queue.length);
+      }
       this.initialized = true;
     })().catch((error) => { this.initialization = undefined; throw error; });
     return this.initialization;
@@ -557,6 +566,8 @@ export class MusicService {
     if (!this.backend.available()) throw new MusicUserError("Lavalink is reconnecting. Please try again shortly.");
     const guild = this.client.guilds.cache.get(this.config.guildId);
     if (!guild?.available) throw new MusicUserError("The music server is not available on this shard.");
+    // Every path that (re)joins goes through here, so the restart check (#60) runs before anything plays.
+    if (this.restoreCheckPending) await this.keepPresentRequesters();
     const channel = await guild.channels.fetch(this.config.voiceChannelId);
     if (channel?.type !== ChannelType.GuildVoice) throw new MusicUserError("The configured music voice channel is unavailable.");
     if (await this.client.voiceRooms?.isManagedChannel(guild.id, channel.id)) throw new MusicUserError("Music needs a permanent voice channel separate from join-to-create rooms.");
@@ -582,6 +593,42 @@ export class MusicService {
     if (interruptionVersion !== this.interruptionVersion) throw new MusicUserError("Playback was interrupted during recovery; the same song will be retried.");
     this.resetConnection = false;
     return player;
+  }
+
+  /**
+   * Restart recovery (#60). The saved song, position and queue come back from the database, but members who left the
+   * music channel while the bot was down were never seen leaving, so their songs would play to an empty room. This
+   * applies the same rule as `onVoiceState` (a requester's songs go when they leave), once, against the voice states
+   * Discord sent with the guild, before the first join. Only songs whose requester is in the music channel resume; if none are, nothing
+   * resumes and the player goes back to its idle state (waiting music, when configured). The check is kept for the
+   * next attempt if the database write fails, so a failed save never plays the unchecked queue.
+   */
+  private async keepPresentRequesters(): Promise<void> {
+    const guild = this.client.guilds.cache.get(this.config.guildId);
+    if (!guild) return;
+    const present = new Set([...(guild.voiceStates?.cache.values() ?? [])]
+      .filter((state) => state.channelId === this.config.voiceChannelId && !(state.member?.user.bot ?? false))
+      .map((state) => state.id));
+    const saved = (this.current ? 1 : 0) + this.queue.length;
+    const queue = this.queue.filter((entry) => present.has(entry.requester));
+    const keepCurrent = Boolean(this.current && present.has(this.current.requester));
+    const kept = (keepCurrent ? 1 : 0) + queue.length;
+    if (kept === saved) {
+      this.restoreCheckPending = false;
+      this.logger.info(`Resuming the saved music queue after the restart: ${kept} ${kept === 1 ? "song" : "songs"}${this.current ? ", from the saved position" : ""}.`);
+      return;
+    }
+    if (keepCurrent) await this.commit({ ...this.snapshot(), queue });
+    else {
+      // The next present member's song starts from the beginning through the usual `advance` in `recover`.
+      await this.commit({ ...this.snapshot(), current: undefined, queue, position: 0, paused: false });
+      this.restoringId = undefined;
+    }
+    this.restoreCheckPending = false;
+    this.logger.info(kept
+      ? `Resuming ${kept} saved ${kept === 1 ? "song" : "songs"} after the restart; dropped ${saved - kept} whose requesters are no longer in the music channel.`
+      : `Nobody who queued the ${saved} saved ${saved === 1 ? "song" : "songs"} is in the music channel any more, so nothing resumes after the restart.`);
+    this.refreshSongCard();
   }
 
   private async releaseStaleVoice(guild: Guild): Promise<void> {
