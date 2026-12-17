@@ -940,7 +940,7 @@
     },
     {
       "name": "Monthly Recap Channel ID",
-      "description": "Optional channel for the monthly leaderboard recap: on the first of each month (UTC) the bot posts last month's top players and biggest climbers on the Solaris, PvP and playtime boards and the month's dungeon records. Needs DATABASE_URL. Empty turns it off.",
+      "description": "Optional monthly leaderboard recap (#59): on the first of each month (UTC) the bot posts last month's top players and biggest climbers on the Solaris, PvP and playtime boards and the month's dungeon records here, with links to the dashboard's boards when DASHBOARD_URL is set. Needs DATABASE_URL (it keeps one snapshot of the boards per month).",
       "env_variable": "MONTHLY_RECAP_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -2229,6 +2229,26 @@
       "field_type": "text"
     },
     {
+      "name": "Guild Roles Emoji",
+      "description": "Emoji in front of each guild role and guild chat channel name, in the server's \"emoji・Name\" style (🛡️・Sand Walkers, 🛡️・sand-walkers). Empty uses 🛡️; none names them after the guild alone. At most 10 characters.",
+      "env_variable": "GUILD_ROLES_EMOJI",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Guild Roles Divider",
+      "description": "Divider role the bot makes above the guild roles, like the server's other section dividers. The guild roles are kept A–Z directly below it; drag the divider where the section belongs and they follow. Each role gets a two-colour gradient picked from its guild's name (a solid colour without Discord's gradient role colours, Boost Level 2). Empty uses ───・🛡️ GUILDS・───; none makes no divider (the guild roles are then sorted where they are). The bot never renames or moves an existing divider.",
+      "env_variable": "GUILD_ROLES_DIVIDER",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Guild Chat Channels",
       "description": "Guild chat channels: one private text channel per guild role above, which only that guild's linked members (and the bot) can see. The guild's in-game chat is relayed into it and members' messages back to the guild chat. on needs GUILD_ROLES=on, the game chat bridge and DATABASE_URL; remove deletes every channel it made, then stops; off (default) never runs. Needs Manage Channels, Manage Roles and Manage Webhooks.",
       "env_variable": "GUILD_CHAT_CHANNELS",
@@ -2240,8 +2260,18 @@
     },
     {
       "name": "Guild Chat Category ID",
-      "description": "Optional category for the guild chat channels; empty puts them at the top of the channel list.",
+      "description": "Optional category of your own for the guild chat channels. Empty: the bot makes its own (GUILD_CHAT_CATEGORY_NAME).",
       "env_variable": "GUILD_CHAT_CATEGORY_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Guild Chat Category Name",
+      "description": "Name of the category the bot makes when GUILD_CHAT_CATEGORY_ID is empty, in the server's category style. Empty uses ༺・🛡️ GUILDS・༻; none makes no category (channels outside any category, as before). The channels inside are kept A–Z; the bot never renames or moves the category, and makes it again only if it is deleted.",
+      "env_variable": "GUILD_CHAT_CATEGORY_NAME",
       "default_value": "",
       "user_viewable": true,
       "user_editable": true,
@@ -2440,7 +2470,7 @@
     },
     {
       "name": "Slowmode Schedule Time Zone",
-      "description": "Scheduled slow mode (#107): the time zone a schedule uses when staff don't give one, such as Europe/Berlin or America/New_York (default UTC).",
+      "description": "Scheduled slow mode (#107): staff add schedules with /moderation slowmode-schedule (Manage Channels; needs DATABASE_URL). SLOWMODE_SCHEDULE_TIME_ZONE is the time zone a schedule uses when staff don't give one, such as Europe/Berlin or America/New_York (default UTC).",
       "env_variable": "SLOWMODE_SCHEDULE_TIME_ZONE",
       "default_value": "",
       "user_viewable": true,
@@ -2449,38 +2479,38 @@
       "field_type": "text"
     },
     {
-      "name": "Closed DM Notice Channel ID",
-      "description": "Closed DM notices (#116): channel for a quiet mention when a reminder, upkeep alert or ticket transcript can't be DMed because the member's DMs are closed. At most one per member per hour; members can turn it off. Empty turns notices off.",
+      "name": "Dm Fallback Channel ID",
+      "description": "Closed DM notices (#116): when a reminder, base upkeep alert, dashboard notice or closed-ticket transcript can't be sent because a member's DMs are closed, the bot posts one quiet mention (no push notification) in this channel telling them how to open their DMs. Never the DM's content. At most one per member per hour; members turn it off with the button under the notice or with /notify. Empty turns notices off. Needs DATABASE_URL.",
       "env_variable": "DM_FALLBACK_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string|regex:/^\\d{17,20}$/",
+      "rules": "nullable|string",
       "field_type": "text"
     },
     {
       "name": "Daily Tip Channel ID",
-      "description": "Daily game tip (#110): channel for one tip a day from the bot's written game guides, never repeated within 60 days. Empty turns it off. Needs DATABASE_URL.",
+      "description": "Optional bot setting (DAILY_TIP_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "DAILY_TIP_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string|regex:/^\\d{17,20}$/",
+      "rules": "nullable|string",
       "field_type": "text"
     },
     {
       "name": "Daily Tip Time",
-      "description": "Daily game tip (#110): 24-hour local time to post at, such as 18:00 (default 12:00).",
+      "description": "Optional bot setting (DAILY_TIP_TIME). See the notes beside it in .env.example.",
       "env_variable": "DAILY_TIP_TIME",
       "default_value": "",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|string|regex:/^(?!2[4-9])[0-2]?[0-9]:[0-5][0-9]$/",
+      "rules": "nullable|string",
       "field_type": "text"
     },
     {
       "name": "Daily Tip Time Zone",
-      "description": "Daily game tip (#110): time zone for the posting time, such as Europe/Berlin or America/New_York (default UTC).",
+      "description": "Optional bot setting (DAILY_TIP_TIME_ZONE). See the notes beside it in .env.example.",
       "env_variable": "DAILY_TIP_TIME_ZONE",
       "default_value": "",
       "user_viewable": true,
@@ -2489,8 +2519,8 @@
       "field_type": "text"
     },
     {
-      "name": "Allowed Links Exempt Role IDs",
-      "description": "Allowed links per channel (#108): comma-separated role IDs whose members may post any link in a channel with a rule. Staff and members with Manage Messages are always exempt.",
+      "name": "Allowed Links Exempt Role Ids",
+      "description": "Allowed links per channel (#108): staff set the websites that may be linked in a channel with /moderation allowed-links (Manage Channels; needs DATABASE_URL). Links to other sites there are removed with a short notice and written to the audit log. Staff, members with Manage Messages and these roles are never checked (comma-separated role IDs).",
       "env_variable": "ALLOWED_LINKS_EXEMPT_ROLE_IDS",
       "default_value": "",
       "user_viewable": true,
@@ -2890,7 +2920,7 @@
     },
     {
       "name": "Chatbot Channel Ids",
-      "description": "Comma-separated channel IDs where mentions are answered. Empty means every channel the bot can read. /chat ask works anywhere.",
+      "description": "Comma-separated channel IDs where mentions are answered (up to 25; also set from the dashboard's Discord bot page, #57). Mentions elsewhere get a short pointer to these channels. Empty means every channel the bot can read. /chat ask works anywhere.",
       "env_variable": "CHATBOT_CHANNEL_IDS",
       "default_value": "",
       "user_viewable": true,

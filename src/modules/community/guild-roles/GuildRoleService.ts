@@ -1,10 +1,11 @@
-import { PermissionFlagsBits, type Client, type Guild, type GuildMember } from "discord.js";
+import { GuildFeature, PermissionFlagsBits, type Client, type Guild, type GuildMember, type Role } from "discord.js";
 
 import type { GuildRolesConfig } from "../../../infrastructure/config/guildRoles.js";
 import type { GuildRoleSettings, GuildRoleStorage } from "../../../infrastructure/database/roles/GuildRoleRepository.js";
 import type { DiscordAdapterPlayerState } from "../../../infrastructure/http/discord-adapter/DiscordAdapterClient.js";
 import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
 import { planGuildRoles, type GameGuild, type GuildRolePlan, type MemberLink, type PlanMember } from "./guildRolePlan.js";
+import { guildRoleColors, planOrder, plainGuildName, type GuildRoleColors, type OrderSlot } from "./guildRoleStyle.js";
 
 /**
  * Guild roles (#70): keeps one Discord role per in-game guild and gives it to members whose linked character is on
@@ -18,6 +19,13 @@ import { planGuildRoles, type GameGuild, type GuildRolePlan, type MemberLink, ty
  *
  * Discord writes are capped per pass (`MAX_ROLE_WRITES`, `MAX_MEMBER_WRITES`); whatever is left waits for the next
  * pass. Passes for one server never overlap (a busy guard), and only roles recorded in `bot_guild_roles` are touched.
+ *
+ * Look (see `guildRoleStyle.ts`): roles are named `🛡️・<guild>` (`GUILD_ROLES_EMOJI`) and get a two-colour gradient
+ * picked from the guild's name (a solid colour on servers without Discord's gradient role colours); a colour staff
+ * set by hand is kept until the guild is renamed. The bot makes one
+ * divider role (`GUILD_ROLES_DIVIDER`, recorded in `bot_guild_layout`) and keeps the guild roles A–Z directly below
+ * it. It never moves the divider or any other role: staff drag the divider where the section belongs and the guild
+ * roles follow on the next pass. Sorting is one `setPositions` call per pass, only when the order is wrong.
  */
 export const LINK_TTL_MS = 30 * 60_000;
 export const LINK_LOOKUPS_PER_PASS = 150;
@@ -50,9 +58,32 @@ export interface GuildRolePassResult {
   removed: number;
   /** Changes left for the next pass because of the per-pass caps or Discord refusals. */
   pending: number;
+  /** Roles whose colours were set to their guild's gradient (new roles not counted). */
+  recolored: number;
+  /** Whether the guild roles were put back in A–Z order under the divider. */
+  sorted: boolean;
 }
 
-const empty = (status: GuildRolePassResult["status"]): GuildRolePassResult => ({ status, created: 0, renamed: 0, deleted: 0, added: 0, removed: 0, pending: 0 });
+const empty = (status: GuildRolePassResult["status"]): GuildRolePassResult => ({ status, created: 0, renamed: 0, deleted: 0, added: 0, removed: 0, pending: 0, recolored: 0, sorted: false });
+
+/** Discord's error for a role that does not exist (any more). */
+const UNKNOWN_ROLE = 10011;
+
+/**
+ * Whether a kept role needs its guild's colours: when it has none yet (made before roles were styled, or staff
+ * cleared it) or when it is being renamed (a renamed guild gets its new gradient). A colour staff picked by hand is
+ * otherwise kept, as before roles were styled.
+ */
+function needsColors(role: Role | undefined, renamed: boolean, colors: GuildRoleColors): boolean {
+  const current = role?.colors;
+  if (current && current.primaryColor === colors.primaryColor && (current.secondaryColor ?? null) === colors.secondaryColor) return false;
+  return renamed || !current?.primaryColor;
+}
+
+/** Discord's display order: higher position first; on a tie the older role (smaller snowflake) is higher. */
+function displayOrder(a: { id: string; position: number }, b: { id: string; position: number }): number {
+  return b.position - a.position || a.id.length - b.id.length || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+}
 
 const record = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -151,8 +182,8 @@ export class GuildRoleService {
     for (const guild of this.client.guilds.cache.values()) {
       if (!this.client.allowedGuildIds.includes(guild.id)) continue;
       const result = await this.run(guild);
-      const changes = result.created + result.renamed + result.deleted + result.added + result.removed;
-      if (changes) this.deps.log.info(`Guild roles in ${guild.name}: ${result.created} created, ${result.renamed} renamed, ${result.deleted} deleted, ${result.added} given, ${result.removed} taken${result.pending ? `, ${result.pending} left for the next pass` : ""}.`);
+      const changes = result.created + result.renamed + result.deleted + result.added + result.removed + result.recolored + (result.sorted ? 1 : 0);
+      if (changes) this.deps.log.info(`Guild roles in ${guild.name}: ${result.created} created, ${result.renamed} renamed, ${result.recolored} recoloured, ${result.deleted} deleted, ${result.added} given, ${result.removed} taken${result.sorted ? ", sorted A–Z" : ""}${result.pending ? `, ${result.pending} left for the next pass` : ""}.`);
     }
   }
 
@@ -194,8 +225,8 @@ export class GuildRoleService {
       await this.refreshLinks([...roster.keys()]);
       members = roster.map((member) => ({ userId: member.id, link: this.linkOf(member.id), roleIds: new Set(member.roles.cache.keys()) }));
     }
-    const plan = planGuildRoles({ enabled: settings.enabled, minMembers: settings.minMembers, guilds, members, managed, existingRoleIds });
-    return this.apply(guild, plan);
+    const plan = planGuildRoles({ enabled: settings.enabled, minMembers: settings.minMembers, guilds, members, managed, existingRoleIds, emoji: this.config.emoji });
+    return this.apply(guild, plan, settings.enabled);
   }
 
   /** Every guild and the rosters of those big enough; throws when any read fails, so the pass changes nothing. */
@@ -247,8 +278,10 @@ export class GuildRoleService {
     if (failures) this.deps.log.warn(`Guild roles could not read ${failures} player link${failures === 1 ? "" : "s"}; those members keep their roles for now.`);
   }
 
-  private async apply(guild: Guild, plan: GuildRolePlan): Promise<GuildRolePassResult> {
+  private async apply(guild: Guild, plan: GuildRolePlan, enabled: boolean): Promise<GuildRolePassResult> {
     const result = empty("done");
+    const gradient = guild.features.includes(GuildFeature.EnhancedRoleColors);
+    const colorsFor = (roleName: string) => guildRoleColors(plainGuildName(roleName, this.config.emoji), gradient);
     for (const role of plan.forget) await this.deps.storage.forget(guild.id, role.gameGuildId);
     let roleWrites = 0;
     const roleOf = new Map((await this.deps.storage.list(guild.id)).map((role) => [role.gameGuildId, role.roleId]));
@@ -266,13 +299,17 @@ export class GuildRoleService {
       roleOf.delete(role.gameGuildId);
       result.deleted += 1;
     }
+    const createdIds = new Set<string>();
     for (const role of plan.create) {
       if (roleWrites >= MAX_ROLE_WRITES) { result.pending += 1; continue; }
       roleWrites += 1;
       try {
-        const created = await guild.roles.create({ name: role.name, permissions: [], mentionable: false, hoist: false, reason: REASON });
+        const { primaryColor, secondaryColor } = colorsFor(role.name);
+        const colors = secondaryColor === null ? { primaryColor } : { primaryColor, secondaryColor };
+        const created = await guild.roles.create({ name: role.name, colors, permissions: [], mentionable: false, hoist: false, reason: REASON });
         if (await this.deps.storage.save(guild.id, { gameGuildId: role.gameGuildId, roleId: created.id, name: role.name })) {
           roleOf.set(role.gameGuildId, created.id);
+          createdIds.add(created.id);
           result.created += 1;
         } else {
           // Another pass recorded a role for this guild first: drop the duplicate rather than keep two.
@@ -283,17 +320,42 @@ export class GuildRoleService {
         result.pending += 1;
       }
     }
-    for (const role of plan.rename) {
+    // Renames and colours for the roles that stay, one edit per role. A role's colours follow the name it ends up
+    // with, so a renamed guild gets its new gradient in the same edit; a colour staff set by hand is left alone.
+    const renames = new Map(plan.rename.map((role) => [role.roleId, role]));
+    const removing = new Set(plan.remove.map((role) => role.roleId));
+    const kept = enabled ? (await this.deps.storage.list(guild.id)).filter((role) => !removing.has(role.roleId) && !createdIds.has(role.roleId) && guild.roles.cache.has(role.roleId)) : [];
+    for (const role of kept) {
+      const name = renames.get(role.roleId)?.name ?? role.name;
+      const colors = colorsFor(name);
+      const recolor = needsColors(guild.roles.cache.get(role.roleId), name !== role.name, colors);
+      if (name === role.name && !recolor) continue;
       if (roleWrites >= MAX_ROLE_WRITES) { result.pending += 1; continue; }
       roleWrites += 1;
       try {
-        await guild.roles.edit(role.roleId, { name: role.name, reason: REASON });
-        await this.deps.storage.rename(guild.id, role.gameGuildId, role.name);
-        result.renamed += 1;
+        await guild.roles.edit(role.roleId, { ...(name !== role.name ? { name } : {}), ...(recolor ? { colors } : {}), reason: REASON });
+        if (name !== role.name) {
+          await this.deps.storage.rename(guild.id, role.gameGuildId, name);
+          result.renamed += 1;
+        }
+        if (recolor) result.recolored += 1;
       } catch (error: unknown) {
-        this.deps.log.warn(`Could not rename the guild role to ${role.name}.`, error);
+        this.deps.log.warn(`Could not update the guild role ${name}.`, error);
         result.pending += 1;
       }
+    }
+
+    // The divider and the A–Z order. Kept only while there are guild roles to head; when the feature is off (or
+    // `remove`) the divider goes with them.
+    const roleCount = enabled ? [...roleOf.values()].filter((id) => guild.roles.cache.has(id)).length : 0;
+    const divider = await this.syncDivider(guild, roleCount > 0, roleWrites < MAX_ROLE_WRITES, result);
+    if (divider.wrote) roleWrites += 1;
+    if (roleCount > 0) {
+      const names = new Map<string, string>();
+      for (const role of await this.deps.storage.list(guild.id)) if (guild.roles.cache.has(role.roleId)) names.set(role.roleId, plainGuildName(role.name, this.config.emoji));
+      // The last role write of the pass, so it needs no count of its own.
+      if (roleWrites < MAX_ROLE_WRITES) await this.sortRoles(guild, names, divider.id, result);
+      else result.pending += 1;
     }
 
     let memberWrites = 0;
@@ -328,5 +390,69 @@ export class GuildRoleService {
       }
     }
     return result;
+  }
+
+  /**
+   * Makes the divider role when it is wanted and missing, or deletes the one the bot made when it is not. An existing
+   * divider is never renamed or moved: staff may restyle it and drag it where the section belongs. A new one starts at
+   * the bottom of the role list, like any new role.
+   */
+  private async syncDivider(guild: Guild, wanted: boolean, canWrite: boolean, result: GuildRolePassResult): Promise<{ id: string | null; wrote: boolean }> {
+    const recorded = await this.deps.storage.layout(guild.id, "role-divider");
+    const name = this.config.dividerName;
+    if (!wanted || !name) {
+      if (!recorded) return { id: null, wrote: false };
+      if (!canWrite) { result.pending += 1; return { id: null, wrote: false }; }
+      try {
+        if (guild.roles.cache.has(recorded)) await guild.roles.delete(recorded, REASON);
+      } catch (error: unknown) {
+        if (!(record(error) && error.code === UNKNOWN_ROLE)) {
+          this.deps.log.warn("Could not delete the guild roles divider.", error);
+          result.pending += 1;
+          return { id: null, wrote: true };
+        }
+      }
+      await this.deps.storage.forgetLayout(guild.id, "role-divider");
+      return { id: null, wrote: true };
+    }
+    if (recorded && guild.roles.cache.has(recorded)) return { id: recorded, wrote: false };
+    if (!canWrite) { result.pending += 1; return { id: null, wrote: false }; }
+    try {
+      // Deleted by hand (or never made): make it again. No colour, no permissions, never pinged, like the server's
+      // other section dividers.
+      const created = await guild.roles.create({ name, permissions: [], mentionable: false, hoist: false, reason: REASON });
+      await this.deps.storage.saveLayout(guild.id, "role-divider", created.id);
+      return { id: created.id, wrote: true };
+    } catch (error: unknown) {
+      this.deps.log.warn("Could not create the guild roles divider.", error);
+      result.pending += 1;
+      return { id: null, wrote: true };
+    }
+  }
+
+  /**
+   * Puts the guild roles A–Z directly below the divider (or, without one, A–Z within the places they already hold)
+   * in one `setPositions` call. Only roles between the first and last misplaced one get a new position, and only when
+   * all of them sit below the bot's own highest role, which Discord requires; otherwise staff are told to move the
+   * bot's role up.
+   */
+  private async sortRoles(guild: Guild, names: ReadonlyMap<string, string>, dividerId: string | null, result: GuildRolePassResult): Promise<void> {
+    const current: OrderSlot[] = [...guild.roles.cache.values()].filter((role) => role.id !== guild.id).map((role) => ({ id: role.id, position: role.position })).sort(displayOrder);
+    const updates = planOrder(current, names, dividerId);
+    if (!updates.length) return;
+    const top = guild.members.me?.roles.highest.position ?? 0;
+    const before = new Map(current.map((slot) => [slot.id, slot.position]));
+    if (updates.some((slot) => slot.position >= top || (before.get(slot.id) ?? 0) >= top)) {
+      this.deps.log.warn(`Guild roles cannot be sorted in ${guild.name}: move the bot's role above the guild roles and their divider.`);
+      result.pending += 1;
+      return;
+    }
+    try {
+      await guild.roles.setPositions(updates.map((slot) => ({ role: slot.id, position: slot.position })));
+      result.sorted = true;
+    } catch (error: unknown) {
+      this.deps.log.warn("Could not sort the guild roles.", error);
+      result.pending += 1;
+    }
   }
 }

@@ -108,7 +108,17 @@ The bot must have Manage Roles and a role above the roles it assigns. Panel role
 
 ## Guild roles
 
-With `GUILD_ROLES=on`, members whose linked character is in an in-game guild get a Discord role named after that guild, and lose it when they leave the guild, unlink or switch to another guild. The bot creates a role the first time a guild with at least `GUILD_ROLES_MIN_MEMBERS` (default 3) members on its roster has a linked member in Discord, renames it when the guild is renamed, and deletes it when the guild shrinks below the minimum, disbands or has nobody left in Discord. New roles have no permissions, are not mentionable and sit at the bottom of the role list; staff may move or recolour them, and the bot keeps that.
+With `GUILD_ROLES=on`, members whose linked character is in an in-game guild get a Discord role named after that guild, and lose it when they leave the guild, unlink or switch to another guild. The bot creates a role the first time a guild with at least `GUILD_ROLES_MIN_MEMBERS` (default 3) members on its roster has a linked member in Discord, renames it when the guild is renamed, and deletes it when the guild shrinks below the minimum, disbands or has nobody left in Discord. New roles have no permissions and are not mentionable.
+
+### How the guild roles look
+
+The guild roles follow the server's role style:
+
+- **Names:** `🛡️・Sand Walkers`, the guild's name after `GUILD_ROLES_EMOJI` (default 🛡️) and the `・` separator the server's other roles use. `GUILD_ROLES_EMOJI=none` names them after the guild alone. Roles made before this are renamed on the next updates.
+- **Colours:** each guild gets its own two-colour gradient, picked from its name, so the same guild keeps the same colours across restarts and a renamed guild gets new ones. Discord shows gradients only on servers with Boost Level 2 or higher; elsewhere the role gets the first colour as a solid colour. A colour staff pick by hand is kept until the guild is renamed.
+- **Divider and order:** the bot makes one divider role, `───・🛡️ GUILDS・───` (`GUILD_ROLES_DIVIDER`), like the server's `───・🚩 FACTIONS・───` dividers, and keeps the guild roles A–Z directly below it (case and accents ignored). A new divider starts at the bottom of the role list: drag it to where the section belongs and the guild roles follow on the next update. The bot never renames or moves the divider or any role that is not a guild role, so staff can restyle the divider freely. If the divider is deleted, the next update makes it again; `GUILD_ROLES_DIVIDER=none` makes no divider and sorts the guild roles A–Z in the places they already hold.
+
+Sorting needs the bot's own role above the divider and the guild roles; when it is not, the log says so and the order is left as it is. The divider is recorded in the `bot_guild_layout` table (created on startup) and deleted with the guild roles when they are turned off or removed.
 
 It runs on the first shard every `GUILD_ROLES_REFRESH_MINUTES` (default 5, 2 to 10), so a guild change reaches Discord within 10 minutes. Each update reads every guild and roster fresh from the game server; when any of that cannot be read the update changes nothing, so a server outage never strips roles. Player links come from the Discord Adapter one member at a time and are kept for 30 minutes; each update checks at most 150 members (members never checked first), so a new link can take a little longer to show on a large server. A member whose link could not be read keeps their roles until it can. Each update makes at most 10 role changes and 100 member changes; the rest follow on the next one.
 
@@ -124,7 +134,7 @@ Staff with Manage Roles use `/roles guilds`:
 
 With `GUILD_CHAT_CHANNELS=on` each guild role also gets a private channel for that guild's game chat, see [Guild chat channels](rabbitmq-discord.md#guild-chat-channels).
 
-Staff choices are stored in `bot_guild_role_settings` and win over the `GUILD_ROLES_MIN_MEMBERS` default. `GUILD_ROLES=remove` deletes every role the bot made at the next start and then stops; `off` (the default) never runs. Needs `DATABASE_URL`, the Discord Adapter (`ADAPTER_TOKEN`), the Manage Roles permission with the bot's role above the guild roles, and the server members intent. **Rollback:** an older release ignores both tables; delete the guild roles in Discord (or run `GUILD_ROLES=remove` once first), then `DROP TABLE bot_guild_roles, bot_guild_role_settings;`.
+Staff choices are stored in `bot_guild_role_settings` and win over the `GUILD_ROLES_MIN_MEMBERS` default. `GUILD_ROLES=remove` deletes every role the bot made at the next start and then stops; `off` (the default) never runs. Needs `DATABASE_URL`, the Discord Adapter (`ADAPTER_TOKEN`), the Manage Roles permission with the bot's role above the guild roles, and the server members intent. **Rollback:** an older release ignores these tables; delete the guild roles and the divider in Discord (or run `GUILD_ROLES=remove` once first), then `DROP TABLE bot_guild_roles, bot_guild_role_settings, bot_guild_layout;`.
 
 ## Faction roles
 

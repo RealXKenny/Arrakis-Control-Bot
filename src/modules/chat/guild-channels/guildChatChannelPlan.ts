@@ -1,14 +1,22 @@
 import type { GuildChatChannel } from "../../../infrastructure/database/chat/GuildChatChannelRepository.js";
 import type { ManagedGuildRole } from "../../../infrastructure/database/roles/GuildRoleRepository.js";
+import { plainGuildName, STYLE_SEPARATOR } from "../../community/guild-roles/guildRoleStyle.js";
 
 /**
  * Guild chat channels (#81), pure rules: which channels to create, keep or remove for the guild roles (#70) the bot
- * keeps, and the channel name for a guild.
+ * keeps, and the channel name for a guild. The A–Z order inside the category uses `planOrder` from the guild roles'
+ * style module, so roles and channels sort the same way.
  */
 
-/** Discord text channel names: lowercase, no spaces, at most 100 characters. */
-function guildChatChannelName(guildName: string): string {
-  const slug = guildName
+/**
+ * A guild's channel name. Discord text channel names are lowercase with no spaces; within that the server's
+ * `emoji・name` style is kept (`🛡️・sand-walkers`, like `💬・general`). Without an emoji the old `guild-<name>` form.
+ * Cut to Discord's 100 characters by code point.
+ *
+ * @param roleName the guild role's name, styled (`🛡️・Sand Walkers`) or not; the emoji prefix is dropped first.
+ */
+function guildChatChannelName(roleName: string, emoji: string | null = null): string {
+  const slug = plainGuildName(roleName, emoji)
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
@@ -16,7 +24,7 @@ function guildChatChannelName(guildName: string): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, 90)
     .replace(/-+$/g, "");
-  return `guild-${slug || "chat"}`;
+  return [...(emoji ? `${emoji}${STYLE_SEPARATOR}${slug || "guild"}` : `guild-${slug || "chat"}`)].slice(0, 100).join("");
 }
 
 interface GuildChatChannelPlan {

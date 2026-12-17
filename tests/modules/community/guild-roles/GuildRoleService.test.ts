@@ -5,15 +5,23 @@ import { loadGuildRolesConfig, type GuildRolesConfig } from "../../../../src/inf
 import type { GuildRoleSettings, ManagedGuildRole } from "../../../../src/infrastructure/database/roles/GuildRoleRepository.js";
 import { GuildRoleService, LINK_TTL_MS, consoleRows, linkFromPlayer, rosterPlayerIds, type GuildRoleDeps } from "../../../../src/modules/community/guild-roles/GuildRoleService.js";
 import { describePass, runGuildRolesAction } from "../../../../src/modules/community/guild-roles/guildRolesAdmin.js";
+import { guildRoleColors } from "../../../../src/modules/community/guild-roles/guildRoleStyle.js";
 import { translate } from "../../../../src/shared/i18n/botPhrases.js";
 
-const CONFIG: GuildRolesConfig = { mode: "on", minMembers: 2, refreshMinutes: 5 };
+// Unstyled, so the older tests keep their plain names; the style tests below turn the emoji and divider on.
+const CONFIG: GuildRolesConfig = { mode: "on", minMembers: 2, refreshMinutes: 5, emoji: null, dividerName: null };
+const STYLED: GuildRolesConfig = { ...CONFIG, emoji: "🛡️", dividerName: "───・🛡️ GUILDS・───" };
 
 function memoryStorage(initial: ManagedGuildRole[] = [], settings: GuildRoleSettings = { enabled: null, minMembers: null }) {
   const roles = [...initial];
   let saved = settings;
+  const layout = new Map<string, string>();
   return {
     roles,
+    layoutRows: layout,
+    layout: vi.fn((_g: string, kind: string) => Promise.resolve(layout.get(kind) ?? null)),
+    saveLayout: vi.fn((_g: string, kind: string, id: string) => { layout.set(kind, id); return Promise.resolve(); }),
+    forgetLayout: vi.fn((_g: string, kind: string) => { layout.delete(kind); return Promise.resolve(); }),
     initialize: vi.fn(() => Promise.resolve()),
     list: vi.fn(() => Promise.resolve(roles.map((role) => ({ ...role })))),
     save: vi.fn((_g: string, role: ManagedGuildRole) => {
@@ -28,8 +36,14 @@ function memoryStorage(initial: ManagedGuildRole[] = [], settings: GuildRoleSett
   };
 }
 
-function fakeGuild(memberRoles: Record<string, string[]>, existingRoles: string[] = []) {
-  const roleCache = new Collection<string, { id: string }>(existingRoles.map((id) => [id, { id }]));
+interface FakeRole { id: string; name?: string; position: number; colors?: { primaryColor: number; secondaryColor: number | null }; delete?: () => Promise<void> }
+
+/** Roles listed top first; positions count down to 1 like Discord's (the bot's own role is far above at 100). */
+function fakeGuild(memberRoles: Record<string, string[]>, existingRoles: Array<string | Omit<FakeRole, "position">> = [], features: string[] = []) {
+  const roleCache = new Collection<string, FakeRole>(existingRoles.map((entry, index) => {
+    const role = typeof entry === "string" ? { id: entry } : entry;
+    return [role.id, { ...role, position: existingRoles.length - index }];
+  }));
   let next = 0;
   const members = new Collection(Object.entries(memberRoles).map(([id, roleIds]) => {
     const held = new Collection<string, unknown>(roleIds.map((roleId) => [roleId, {}]));
@@ -46,16 +60,28 @@ function fakeGuild(memberRoles: Record<string, string[]>, existingRoles: string[
   const guild = {
     id: "g1",
     name: "Crimson Skies",
-    members: { me: { permissions: { has: () => true } }, cache: members },
+    features,
+    members: { me: { permissions: { has: () => true }, roles: { highest: { position: 100 } } }, cache: members },
     roles: {
       cache: roleCache,
-      create: vi.fn(({ name }: { name: string }) => {
-        const role = { id: `new${next++}`, name, delete: vi.fn(() => Promise.resolve()) };
+      // New roles land at the bottom (position 1) and push the others up, as in Discord.
+      create: vi.fn(({ name, colors }: { name: string; colors?: { primaryColor: number; secondaryColor?: number } }) => {
+        for (const role of roleCache.values()) role.position += 1;
+        const role: FakeRole = { id: `new${next++}`, name, position: 1, colors: colors ? { primaryColor: colors.primaryColor, secondaryColor: colors.secondaryColor ?? null } : undefined, delete: vi.fn(() => Promise.resolve()) };
         roleCache.set(role.id, role);
         return Promise.resolve(role);
       }),
       delete: vi.fn((id: string) => { roleCache.delete(id); return Promise.resolve(); }),
-      edit: vi.fn(() => Promise.resolve()),
+      edit: vi.fn((id: string, options: { name?: string; colors?: FakeRole["colors"] }) => {
+        const role = roleCache.get(id)!;
+        if (options.name) role.name = options.name;
+        if (options.colors) role.colors = options.colors;
+        return Promise.resolve(role);
+      }),
+      setPositions: vi.fn((updates: Array<{ role: string; position: number }>) => {
+        for (const update of updates) roleCache.get(update.role)!.position = update.position;
+        return Promise.resolve();
+      }),
     },
   };
   return { guild, members };
@@ -154,10 +180,108 @@ describe("guild roles service (#70)", () => {
   });
 });
 
+describe("guild roles look: names, gradients, divider and A–Z order", () => {
+  const sandWalkers = { guild_id: "7", guild_name: "Sand Walkers", members: ["11", "12"] };
+  const atreides = { guild_id: "8", guild_name: "atreides vanguard", members: ["21", "22"] };
+  const linked = (map: Record<string, number>) => ({ getCurrentPlayer: vi.fn(({ userId }: { userId: string }) => Promise.resolve(map[userId] ? { linked: true, pawnId: map[userId]!, controllerId: null } : { linked: false })) });
+
+  it("names new roles in the server's style with a gradient picked from the guild's name, under a new divider, A–Z", async () => {
+    const storage = memoryStorage();
+    const { guild } = fakeGuild({ a: [], b: [] }, [{ id: "staff", name: "Staff" }, { id: "faction", name: "───・🚩 FACTIONS・───" }], ["ENHANCED_ROLE_COLORS"]);
+    const result = await service({ storage, console: consoleWith([sandWalkers, atreides]), adapter: linked({ a: 11, b: 21 }) }, STYLED).run(guild as unknown as Guild);
+    expect(result).toMatchObject({ status: "done", created: 2, added: 2, recolored: 0, pending: 0 });
+    const sand = guild.roles.create.mock.calls.find(([options]) => options.name === "🛡️・Sand Walkers")![0];
+    expect(sand.colors).toEqual(guildRoleColors("Sand Walkers", true));
+    expect(sand.colors!.secondaryColor).toEqual(expect.any(Number));
+    expect(guild.roles.create).toHaveBeenCalledWith(expect.objectContaining({ name: "───・🛡️ GUILDS・───", permissions: [], mentionable: false, hoist: false }));
+    expect(storage.layoutRows.get("role-divider")).toBe("new2");
+    const order = [...guild.roles.cache.values()].sort((x, y) => y.position - x.position).map((role) => role.name);
+    // Staff roles untouched at the top; the guild roles directly below the divider, "atreides" before "Sand".
+    expect(order).toEqual(["Staff", "───・🚩 FACTIONS・───", "───・🛡️ GUILDS・───", "🛡️・atreides vanguard", "🛡️・Sand Walkers"]);
+    expect(result.sorted).toBe(true);
+  });
+
+  it("uses a solid colour without Discord's gradient roles, and restyles roles made before styling", async () => {
+    const storage = memoryStorage([{ gameGuildId: "7", roleId: "r7", name: "Sand Walkers" }]);
+    const { guild } = fakeGuild({ a: ["r7"] }, [{ id: "r7", name: "Sand Walkers" }]);
+    const result = await service({ storage, console: consoleWith([sandWalkers]), adapter: linked({ a: 11 }) }, STYLED).run(guild as unknown as Guild);
+    expect(result).toMatchObject({ renamed: 1, recolored: 1, created: 0, pending: 0 });
+    expect(guild.roles.edit).toHaveBeenCalledWith("r7", expect.objectContaining({ name: "🛡️・Sand Walkers", colors: { primaryColor: guildRoleColors("Sand Walkers", false).primaryColor, secondaryColor: null } }));
+    expect(storage.roles[0]!.name).toBe("🛡️・Sand Walkers");
+    // Next pass: nothing left to change, and no Discord writes at all.
+    guild.roles.edit.mockClear();
+    guild.roles.setPositions.mockClear();
+    guild.roles.create.mockClear();
+    const again = await service({ storage, console: consoleWith([sandWalkers]), adapter: linked({ a: 11 }) }, STYLED).run(guild as unknown as Guild);
+    expect(again).toMatchObject({ renamed: 0, recolored: 0, created: 0, sorted: false });
+    expect(guild.roles.edit).not.toHaveBeenCalled();
+    expect(guild.roles.setPositions).not.toHaveBeenCalled();
+    expect(guild.roles.create).not.toHaveBeenCalled();
+  });
+
+  it("keeps a colour staff picked by hand until the guild is renamed", async () => {
+    const storage = memoryStorage([{ gameGuildId: "7", roleId: "r7", name: "🛡️・Sand Walkers" }]);
+    const picked = { primaryColor: 0x123456, secondaryColor: null };
+    const { guild } = fakeGuild({ a: ["r7"] }, [{ id: "r7", name: "🛡️・Sand Walkers", colors: picked }]);
+    const run = (name: string) => service({ storage, console: consoleWith([{ ...sandWalkers, guild_name: name }]), adapter: linked({ a: 11 }) }, STYLED).run(guild as unknown as Guild);
+    expect(await run("Sand Walkers")).toMatchObject({ recolored: 0, renamed: 0 });
+    expect(guild.roles.cache.get("r7")!.colors).toEqual(picked);
+    expect(await run("Sand Riders")).toMatchObject({ recolored: 1, renamed: 1 });
+    expect(guild.roles.cache.get("r7")!.colors).toEqual(guildRoleColors("Sand Riders", false));
+  });
+
+  it("follows a divider staff moved without moving or renaming it, and remakes it only when deleted", async () => {
+    const storage = memoryStorage([{ gameGuildId: "7", roleId: "r7", name: "🛡️・Sand Walkers" }, { gameGuildId: "8", roleId: "r8", name: "🛡️・atreides vanguard" }]);
+    storage.layoutRows.set("role-divider", "div");
+    const colors = (name: string) => guildRoleColors(name, false);
+    const { guild } = fakeGuild({ a: ["r7"], b: ["r8"] }, [
+      { id: "staff", name: "Staff" }, { id: "div", name: "My own divider" }, { id: "pvp", name: "⚔️・PvP" },
+      { id: "r7", name: "🛡️・Sand Walkers", colors: colors("Sand Walkers") }, { id: "r8", name: "🛡️・atreides vanguard", colors: colors("atreides vanguard") },
+    ]);
+    const roles = service({ storage, console: consoleWith([sandWalkers, atreides]), adapter: linked({ a: 11, b: 21 }) }, STYLED);
+    const result = await roles.run(guild as unknown as Guild);
+    expect(result).toMatchObject({ sorted: true, renamed: 0, recolored: 0, created: 0 });
+    expect(guild.roles.cache.get("div")!.name).toBe("My own divider");
+    const order = () => [...guild.roles.cache.values()].sort((x, y) => y.position - x.position).map((role) => role.id);
+    expect(order()).toEqual(["staff", "div", "r8", "r7", "pvp"]);
+    // Only the run between the first and last moved role was sent.
+    expect(guild.roles.setPositions).toHaveBeenCalledWith([{ role: "r8", position: 3 }, { role: "r7", position: 2 }, { role: "pvp", position: 1 }]);
+
+    guild.roles.cache.delete("div");
+    await roles.run(guild as unknown as Guild);
+    expect(guild.roles.create).toHaveBeenCalledWith(expect.objectContaining({ name: "───・🛡️ GUILDS・───" }));
+    expect(storage.layoutRows.get("role-divider")).not.toBe("div");
+  });
+
+  it("does not sort roles above the bot's own role, and asks staff to move the bot up", async () => {
+    const storage = memoryStorage([{ gameGuildId: "7", roleId: "r7", name: "🛡️・Sand Walkers" }, { gameGuildId: "8", roleId: "r8", name: "🛡️・atreides vanguard" }]);
+    const { guild } = fakeGuild({ a: ["r7"], b: ["r8"] }, [{ id: "r7", name: "🛡️・Sand Walkers" }, { id: "r8", name: "🛡️・atreides vanguard" }]);
+    guild.members.me.roles.highest.position = 1;
+    const warn = vi.fn();
+    const result = await service({ storage, console: consoleWith([sandWalkers, atreides]), adapter: linked({ a: 11, b: 21 }), log: { info: vi.fn(), warn } }, { ...STYLED, dividerName: null }).run(guild as unknown as Guild);
+    expect(guild.roles.setPositions).not.toHaveBeenCalled();
+    expect(result.sorted).toBe(false);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("move the bot's role above"));
+  });
+
+  it("deletes the divider it made when the guild roles are turned off", async () => {
+    const storage = memoryStorage([{ gameGuildId: "7", roleId: "r7", name: "🛡️・Sand" }], { enabled: false, minMembers: null });
+    storage.layoutRows.set("role-divider", "div");
+    const { guild } = fakeGuild({ a: ["r7"] }, [{ id: "div", name: "───・🛡️ GUILDS・───" }, "r7"]);
+    expect(await service({ storage, console: consoleWith([]) }, STYLED).run(guild as unknown as Guild)).toMatchObject({ deleted: 1 });
+    expect(guild.roles.delete).toHaveBeenCalledWith("div", expect.any(String));
+    expect(storage.layoutRows.has("role-divider")).toBe(false);
+  });
+});
+
 describe("guild roles settings and /roles guilds (#70)", () => {
   it("reads the environment with safe defaults and refuses bad values", () => {
-    expect(loadGuildRolesConfig({})).toEqual({ mode: "off", minMembers: 3, refreshMinutes: 5 });
-    expect(loadGuildRolesConfig({ GUILD_ROLES: "remove", GUILD_ROLES_MIN_MEMBERS: "10", GUILD_ROLES_REFRESH_MINUTES: "2" })).toEqual({ mode: "remove", minMembers: 10, refreshMinutes: 2 });
+    expect(loadGuildRolesConfig({})).toEqual({ mode: "off", minMembers: 3, refreshMinutes: 5, emoji: "🛡️", dividerName: "───・🛡️ GUILDS・───" });
+    expect(loadGuildRolesConfig({ GUILD_ROLES: "remove", GUILD_ROLES_MIN_MEMBERS: "10", GUILD_ROLES_REFRESH_MINUTES: "2", GUILD_ROLES_EMOJI: "none", GUILD_ROLES_DIVIDER: " ═══・ 🏰 GUILDS ・═══ " }))
+      .toEqual({ mode: "remove", minMembers: 10, refreshMinutes: 2, emoji: null, dividerName: "═══・ 🏰 GUILDS ・═══" });
+    expect(loadGuildRolesConfig({ GUILD_ROLES_DIVIDER: "off", GUILD_ROLES_EMOJI: "🏰" })).toMatchObject({ emoji: "🏰", dividerName: null });
+    expect(() => loadGuildRolesConfig({ GUILD_ROLES_EMOJI: "x".repeat(11) })).toThrow(/GUILD_ROLES_EMOJI/);
+    expect(() => loadGuildRolesConfig({ GUILD_ROLES_DIVIDER: "x".repeat(101) })).toThrow(/GUILD_ROLES_DIVIDER/);
     expect(() => loadGuildRolesConfig({ GUILD_ROLES: "sometimes" })).toThrow();
     expect(() => loadGuildRolesConfig({ GUILD_ROLES_REFRESH_MINUTES: "30" })).toThrow();
     expect(() => loadGuildRolesConfig({ GUILD_ROLES_MIN_MEMBERS: "0" })).toThrow();
@@ -179,7 +303,7 @@ describe("guild roles settings and /roles guilds (#70)", () => {
   });
 
   it("describes every pass outcome in English the translator knows", () => {
-    const base = { created: 1, renamed: 0, deleted: 2, added: 3, removed: 0, pending: 0 };
+    const base = { created: 1, renamed: 0, deleted: 2, added: 3, removed: 0, pending: 0, recolored: 0, sorted: false };
     const texts = [
       describePass({ ...base, status: "done" }), describePass({ ...base, status: "done", pending: 1 }), describePass({ ...base, status: "done", pending: 4 }),
       describePass({ ...base, status: "busy" }), describePass({ ...base, status: "off" }), describePass({ ...base, status: "no-permission" }), describePass({ ...base, status: "console-unavailable" }),

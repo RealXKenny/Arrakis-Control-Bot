@@ -81,9 +81,22 @@ describe("guild role plan (#70)", () => {
     expect(plan.members).toEqual([]);
   });
 
+  it("styles new names with the emoji and renames roles made before styling", () => {
+    const plan = planGuildRoles(input({
+      emoji: "🛡️",
+      guilds: [guild("1", "Sand Walkers", "p1", "p2"), guild("2", "Atreides", "p3", "p4")],
+      managed: [{ gameGuildId: "1", roleId: "r1", name: "Sand Walkers" }],
+      existingRoleIds: new Set(["r1"]),
+      members: [member("a", linked("p1"), "r1"), member("b", linked("p3"))],
+    }));
+    expect(plan.create).toEqual([{ gameGuildId: "2", name: "🛡️・Atreides" }]);
+    expect(plan.rename).toEqual([{ gameGuildId: "1", roleId: "r1", name: "🛡️・Sand Walkers" }]);
+  });
+
   it("cleans names from the game into a Discord role name", () => {
     expect(guildRoleName("  Sand\nWalkers  ")).toBe("Sand Walkers");
     expect(guildRoleName("   ")).toBe("Guild");
     expect(guildRoleName("x".repeat(150))).toHaveLength(100);
+    expect(guildRoleName("Sand Walkers", "🛡️")).toBe("🛡️・Sand Walkers");
   });
 });

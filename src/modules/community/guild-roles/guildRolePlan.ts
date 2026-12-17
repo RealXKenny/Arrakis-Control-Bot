@@ -1,4 +1,5 @@
 import type { ManagedGuildRole } from "../../../infrastructure/database/roles/GuildRoleRepository.js";
+import { styledGuildRoleName } from "./guildRoleStyle.js";
 
 /**
  * Guild roles (#70), the pure part: from a fresh Console reading of the in-game guilds, the members' player links and
@@ -39,6 +40,8 @@ export interface GuildRolePlanInput {
   managed: readonly ManagedGuildRole[];
   /** Managed role IDs that still exist in Discord; a recorded role missing here is forgotten and made again. */
   existingRoleIds: ReadonlySet<string>;
+  /** `GUILD_ROLES_EMOJI`: role names are `<emoji>・<guild name>`; null (or left out) for the guild name alone. */
+  emoji?: string | null;
 }
 
 export interface MemberChange {
@@ -58,10 +61,12 @@ export interface GuildRolePlan {
   members: MemberChange[];
 }
 
-/** Discord's role name limit, and no leading/trailing spaces or line breaks from the game. */
-export function guildRoleName(name: string): string {
-  const clean = name.replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim();
-  return (clean || "Guild").slice(0, 100);
+/**
+ * A guild role's name: Discord's role name limit, no leading/trailing spaces or line breaks from the game, and the
+ * server's `emoji・Name` style when an emoji is set. Changing `GUILD_ROLES_EMOJI` renames every role on the next passes.
+ */
+export function guildRoleName(name: string, emoji: string | null = null): string {
+  return styledGuildRoleName(name, emoji);
 }
 
 /** The guild a linked member belongs to: the first eligible guild whose roster lists one of their player IDs. */
@@ -98,7 +103,7 @@ export function planGuildRoles(input: GuildRolePlanInput): GuildRolePlan {
   }
 
   const byGuild = new Map(live.map((role) => [role.gameGuildId, role]));
-  const names = new Map(input.guilds.map((guild) => [guild.id, guildRoleName(guild.name)]));
+  const names = new Map(input.guilds.map((guild) => [guild.id, guildRoleName(guild.name, input.emoji ?? null)]));
   const create = [...needed].filter((id) => !byGuild.has(id)).map((id) => ({ gameGuildId: id, name: names.get(id) ?? "Guild" }));
   const rename = live
     .filter((role) => needed.has(role.gameGuildId) && names.has(role.gameGuildId) && names.get(role.gameGuildId) !== role.name)

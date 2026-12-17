@@ -4,7 +4,7 @@ import { ChannelType, PermissionFlagsBits, type Client, type Guild, type Message
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { loadChatBridgeConfig } from "../../../src/infrastructure/config/chatBridge.js";
-import { loadGuildChatChannelsConfig } from "../../../src/infrastructure/config/guildChatChannels.js";
+import { loadGuildChatChannelsConfig, type GuildChatChannelsConfig } from "../../../src/infrastructure/config/guildChatChannels.js";
 import { GuildChatChannelRepository, type GuildChatChannel } from "../../../src/infrastructure/database/chat/GuildChatChannelRepository.js";
 import type { ManagedGuildRole } from "../../../src/infrastructure/database/roles/GuildRoleRepository.js";
 import { DiscordGameChatBridge, type GuildChatChannels } from "../../../src/modules/chat/DiscordGameChatBridge.js";
@@ -43,8 +43,10 @@ function guildCopy(text: string, guildId = "16", funcomId = "Player#1") {
 
 describe("guild chat channels config (#81)", () => {
   it("is off by default, needs guild roles when on, and checks the category", () => {
-    expect(loadGuildChatChannelsConfig({})).toEqual({ mode: "off", categoryId: undefined });
-    expect(loadGuildChatChannelsConfig({ GUILD_CHAT_CHANNELS: "on", GUILD_ROLES: "on", GUILD_CHAT_CATEGORY_ID: "800000000000000008" })).toEqual({ mode: "on", categoryId: "800000000000000008" });
+    expect(loadGuildChatChannelsConfig({})).toEqual({ mode: "off", categoryId: undefined, categoryName: "༺・🛡️ GUILDS・༻", emoji: "🛡️" });
+    expect(loadGuildChatChannelsConfig({ GUILD_CHAT_CHANNELS: "on", GUILD_ROLES: "on", GUILD_CHAT_CATEGORY_ID: "800000000000000008" })).toMatchObject({ mode: "on", categoryId: "800000000000000008" });
+    expect(loadGuildChatChannelsConfig({ GUILD_CHAT_CATEGORY_NAME: "none", GUILD_ROLES_EMOJI: "off" })).toMatchObject({ categoryName: null, emoji: null });
+    expect(() => loadGuildChatChannelsConfig({ GUILD_CHAT_CATEGORY_NAME: "x".repeat(101) })).toThrow(/GUILD_CHAT_CATEGORY_NAME/);
     expect(loadGuildChatChannelsConfig({ GUILD_CHAT_CHANNELS: "remove" }).mode).toBe("remove");
     expect(() => loadGuildChatChannelsConfig({ GUILD_CHAT_CHANNELS: "on" })).toThrow(/GUILD_ROLES=on/);
     expect(() => loadGuildChatChannelsConfig({ GUILD_CHAT_CHANNELS: "maybe" })).toThrow(/on, off or remove/);
@@ -57,6 +59,9 @@ describe("guild chat channel plan (#81)", () => {
     expect(guildChatChannelName("House Atréides Elite")).toBe("guild-house-atreides-elite");
     expect(guildChatChannelName("★★★")).toBe("guild-chat");
     expect(guildChatChannelName("x".repeat(200)).length).toBeLessThanOrEqual(100);
+    expect(guildChatChannelName("🛡️・House Atréides Elite", "🛡️")).toBe("🛡️・house-atreides-elite");
+    expect(guildChatChannelName("House Atréides Elite", "🛡️")).toBe("🛡️・house-atreides-elite");
+    expect(guildChatChannelName("🛡️・★★★", "🛡️")).toBe("🛡️・guild");
   });
 
   it("creates for new guild roles, keeps live ones and removes channels of gone guilds", () => {
@@ -100,9 +105,10 @@ function memoryStorage(initial: GuildChatChannel[] = []) {
   };
 }
 
-function fakeChannel(id: string, name: string, roleIds: string[]) {
+function fakeChannel(id: string, name: string, roleIds: string[], parentId: string | null = null, rawPosition = 0, type: ChannelType = ChannelType.GuildText) {
   return {
-    id, name, type: ChannelType.GuildText,
+    id, name, type, parentId, rawPosition,
+    setParent: vi.fn(function (this: { parentId: string | null }, next: string) { this.parentId = next; return Promise.resolve(this); }),
     setName: vi.fn(function (this: { name: string }, next: string) { this.name = next; return Promise.resolve(this); }),
     delete: vi.fn(() => Promise.resolve()),
     permissionOverwrites: { cache: new Map(roleIds.map((roleId) => [roleId, {}])), edit: vi.fn(() => Promise.resolve()) },
@@ -112,15 +118,25 @@ function fakeChannel(id: string, name: string, roleIds: string[]) {
 function fakeGuild(existing: ReturnType<typeof fakeChannel>[] = []) {
   const channels = new Map(existing.map((channel) => [channel.id, channel]));
   let next = 1;
+  const remove = (id: string) => channels.delete(id);
+  for (const channel of existing) channel.delete.mockImplementation(() => { remove(channel.id); return Promise.resolve(); });
   const guild = {
     id: GUILD,
     roles: { everyone: { id: GUILD }, cache: new Map([[ROLE_16, {}], [ROLE_17, {}]]) },
     members: { me: { permissions: { has: () => true } } },
     channels: {
-      create: vi.fn((options: { name: string }) => {
-        const channel = fakeChannel(`new-${next++}`, options.name, []);
+      cache: channels,
+      // New channels go to the bottom of their category, as in Discord.
+      create: vi.fn((options: { name: string; parent?: string; type?: ChannelType }) => {
+        const siblings = [...channels.values()].filter((entry) => entry.parentId === (options.parent ?? null));
+        const channel = fakeChannel(`new-${next++}`, options.name, [], options.parent ?? null, siblings.length, options.type ?? ChannelType.GuildText);
+        channel.delete.mockImplementation(() => { remove(channel.id); return Promise.resolve(); });
         channels.set(channel.id, channel);
         return Promise.resolve(channel);
+      }),
+      setPositions: vi.fn((updates: Array<{ channel: string; position: number }>) => {
+        for (const update of updates) channels.get(update.channel)!.rawPosition = update.position;
+        return Promise.resolve();
       }),
       fetch: vi.fn((id: string) => {
         const channel = channels.get(id);
@@ -131,13 +147,28 @@ function fakeGuild(existing: ReturnType<typeof fakeChannel>[] = []) {
   return { guild, channels };
 }
 
-function service(storage: ReturnType<typeof memoryStorage>, roles: ManagedGuildRole[], mode: "on" | "remove" = "on") {
+function roleStorage(roles: ManagedGuildRole[]) {
+  const layout = new Map<string, string>();
+  return {
+    layoutRows: layout,
+    initialize: vi.fn(() => Promise.resolve()),
+    list: () => Promise.resolve(roles),
+    layout: vi.fn((_g: string, kind: string) => Promise.resolve(layout.get(kind) ?? null)),
+    saveLayout: vi.fn((_g: string, kind: string, id: string) => { layout.set(kind, id); return Promise.resolve(); }),
+    forgetLayout: vi.fn((_g: string, kind: string) => { layout.delete(kind); return Promise.resolve(); }),
+  };
+}
+
+type Look = Partial<Pick<GuildChatChannelsConfig, "categoryId" | "categoryName" | "emoji">>;
+
+/** The older tests run unstyled in staff's category; the look tests pass their own settings. */
+function service(storage: ReturnType<typeof memoryStorage>, roles: ManagedGuildRole[], mode: "on" | "remove" = "on", look: Look = {}, roleRows = roleStorage(roles)) {
   const onChange = vi.fn();
   const client = { user: { id: BOT }, guilds: { cache: new Map() } } as unknown as Client;
-  const svc = new GuildChatChannelService(client, { mode, categoryId: "800000000000000008" }, {
-    storage, roles: { list: () => Promise.resolve(roles) }, log: { info: vi.fn(), warn: vi.fn() }, onChange,
+  const svc = new GuildChatChannelService(client, { mode, categoryId: "800000000000000008", categoryName: null, emoji: null, ...look }, {
+    storage, roles: roleRows, log: { info: vi.fn(), warn: vi.fn() }, onChange,
   });
-  return { svc, onChange };
+  return { svc, onChange, roleRows };
 }
 
 describe("guild chat channel service (#81)", () => {
@@ -195,6 +226,99 @@ describe("guild chat channel service (#81)", () => {
     expect(one.delete).toHaveBeenCalled();
     expect(storage.rows).toEqual([]);
     expect(svc.gameGuildIds()).toEqual([]);
+  });
+});
+
+describe("guild chat channels look", () => {
+  const styled: Look = { categoryId: undefined, categoryName: "༺・🛡️ GUILDS・༻", emoji: "🛡️" };
+  const roles: ManagedGuildRole[] = [{ gameGuildId: "16", roleId: ROLE_16, name: "🛡️・Sietch Tabr" }, { gameGuildId: "17", roleId: ROLE_17, name: "🛡️・Fremen" }];
+  const order = (channels: Map<string, ReturnType<typeof fakeChannel>>, parent: string) =>
+    [...channels.values()].filter((channel) => channel.parentId === parent).sort((a, b) => a.rawPosition - b.rawPosition).map((channel) => channel.name);
+
+  it("makes its own hidden category, names channels in the server's style and keeps them A–Z", async () => {
+    const storage = memoryStorage();
+    const { guild, channels } = fakeGuild();
+    const { svc, roleRows } = service(storage, roles, "on", styled);
+    const result = await svc.run(guild as unknown as Guild);
+    expect(result).toMatchObject({ created: 2, sorted: true, pending: 0 });
+    const category = guild.channels.create.mock.calls[0]![0] as unknown as { name: string; type: ChannelType; permissionOverwrites: { id: string; deny?: bigint[] }[] };
+    expect(category).toMatchObject({ name: "༺・🛡️ GUILDS・༻", type: ChannelType.GuildCategory });
+    expect(category.permissionOverwrites[0]).toEqual({ id: GUILD, deny: [PermissionFlagsBits.ViewChannel] });
+    const categoryId = roleRows.layoutRows.get("chat-category")!;
+    expect(order(channels, categoryId)).toEqual(["🛡️・fremen", "🛡️・sietch-tabr"]);
+    expect(guild.channels.create).toHaveBeenCalledWith(expect.objectContaining({ topic: expect.stringContaining("for Sietch Tabr.") }));
+
+    // A second pass changes nothing.
+    guild.channels.create.mockClear();
+    guild.channels.setPositions.mockClear();
+    expect(await svc.run(guild as unknown as Guild)).toMatchObject({ created: 0, renamed: 0, moved: 0, sorted: false });
+    expect(guild.channels.create).not.toHaveBeenCalled();
+    expect(guild.channels.setPositions).not.toHaveBeenCalled();
+  });
+
+  it("moves older channels from outside any category into it, leaves staff's channels and placements alone", async () => {
+    const categoryId = "800000000000000001";
+    const category = fakeChannel(categoryId, "༺・🛡️ GUILDS・༻", [], null, 5, ChannelType.GuildCategory);
+    const old = fakeChannel("c16", "guild-sietch-tabr", [ROLE_16], null, 3);
+    const staffRules = fakeChannel("rules", "📜・guild-rules", [], categoryId, 0);
+    const fremen = fakeChannel("c17", "🛡️・fremen", [ROLE_17], "other-category", 3);
+    const storage = memoryStorage([{ gameGuildId: "16", channelId: "c16" }, { gameGuildId: "17", channelId: "c17" }]);
+    const rows = roleStorage(roles);
+    rows.layoutRows.set("chat-category", categoryId);
+    const { guild, channels } = fakeGuild([category, old, staffRules, fremen]);
+    const result = await service(storage, roles, "on", styled, rows).svc.run(guild as unknown as Guild);
+    expect(result).toMatchObject({ moved: 1, renamed: 1, created: 0 });
+    expect(old.setParent).toHaveBeenCalledWith(categoryId, expect.objectContaining({ lockPermissions: false }));
+    expect(fremen.setParent).not.toHaveBeenCalled();
+    expect(order(channels, categoryId)).toEqual(["📜・guild-rules", "🛡️・sietch-tabr"]);
+    expect(guild.channels.create).not.toHaveBeenCalled();
+  });
+
+  it("sorts its channels among the places they hold without moving staff's channels", async () => {
+    const storage = memoryStorage([{ gameGuildId: "16", channelId: "c16" }, { gameGuildId: "17", channelId: "c17" }]);
+    const { guild, channels } = fakeGuild([
+      fakeChannel("info", "📌・guild-info", [], "800000000000000008", 0),
+      fakeChannel("c16", "🛡️・sietch-tabr", [ROLE_16], "800000000000000008", 1),
+      fakeChannel("c17", "🛡️・fremen", [ROLE_17], "800000000000000008", 2),
+    ]);
+    const result = await service(storage, roles, "on", { emoji: "🛡️" }).svc.run(guild as unknown as Guild);
+    expect(result.sorted).toBe(true);
+    expect(guild.channels.setPositions).toHaveBeenCalledWith([{ channel: "c17", position: 1 }, { channel: "c16", position: 2 }]);
+    expect(order(channels, "800000000000000008")).toEqual(["📌・guild-info", "🛡️・fremen", "🛡️・sietch-tabr"]);
+  });
+
+  it("makes the category again only after Discord says it is gone, never on a read failure", async () => {
+    const storage = memoryStorage([{ gameGuildId: "16", channelId: "c16" }]);
+    const rows = roleStorage([roles[0]!]);
+    rows.layoutRows.set("chat-category", "800000000000000001");
+    const { guild } = fakeGuild([fakeChannel("c16", "🛡️・sietch-tabr", [ROLE_16], null, 0)]);
+    guild.channels.fetch.mockRejectedValueOnce(Object.assign(new Error("Missing Access"), { code: 50001 }));
+    const result = await service(storage, [roles[0]!], "on", styled, rows).svc.run(guild as unknown as Guild);
+    expect(result).toMatchObject({ moved: 0, created: 0 });
+    expect(result.pending).toBeGreaterThan(0);
+    expect(guild.channels.create).not.toHaveBeenCalled();
+    expect(rows.layoutRows.get("chat-category")).toBe("800000000000000001");
+
+    // Now Discord answers 10003: a new category is made and the channel moves in.
+    expect(await service(storage, [roles[0]!], "on", styled, rows).svc.run(guild as unknown as Guild)).toMatchObject({ moved: 1 });
+    expect(guild.channels.create).toHaveBeenCalledWith(expect.objectContaining({ type: ChannelType.GuildCategory }));
+    expect(rows.layoutRows.get("chat-category")).toBe("new-1");
+  });
+
+  it("removes its own category in remove mode once it is empty, and keeps it while staff channels are inside", async () => {
+    const categoryId = "800000000000000001";
+    const rows = roleStorage(roles);
+    rows.layoutRows.set("chat-category", categoryId);
+    const staffChannel = fakeChannel("mine", "staff-notes", [], categoryId, 0);
+    const { guild, channels } = fakeGuild([fakeChannel(categoryId, "༺・🛡️ GUILDS・༻", [], null, 5, ChannelType.GuildCategory), fakeChannel("c16", "🛡️・sietch-tabr", [ROLE_16], categoryId, 1), staffChannel]);
+    const storage = memoryStorage([{ gameGuildId: "16", channelId: "c16" }]);
+    const { svc } = service(storage, roles, "remove", styled, rows);
+    expect(await svc.run(guild as unknown as Guild)).toMatchObject({ deleted: 1 });
+    expect(channels.has(categoryId)).toBe(true);
+    channels.delete("mine");
+    await svc.run(guild as unknown as Guild);
+    expect(channels.has(categoryId)).toBe(false);
+    expect(rows.layoutRows.has("chat-category")).toBe(false);
   });
 });
 

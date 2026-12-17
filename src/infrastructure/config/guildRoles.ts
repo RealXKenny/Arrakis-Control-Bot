@@ -11,6 +11,29 @@ export interface GuildRolesConfig {
   minMembers: number;
   /** Minutes between passes; the roadmap promise is a role change within 10 minutes of a guild change. */
   refreshMinutes: number;
+  /** Emoji in front of each guild role's name (`🛡️・Sand Walkers`); null names roles after the guild alone. */
+  emoji: string | null;
+  /**
+   * Name of the divider role the bot creates above the guild roles (`───・🛡️ GUILDS・───`), matching the server's
+   * other section dividers; null for no divider (the guild roles are then sorted where they already are).
+   */
+  dividerName: string | null;
+}
+
+export const DEFAULT_GUILD_ROLE_EMOJI = "🛡️";
+export const DEFAULT_GUILD_ROLE_DIVIDER = "───・🛡️ GUILDS・───";
+const NONE = ["none", "off"];
+
+/**
+ * A name setting: empty means the default, `none` or `off` means nothing. Kept to one line and Discord's 100
+ * characters, counted by code point so an emoji is never cut in half.
+ */
+export function nameSetting(name: string, value: string | undefined, fallback: string, max = 100): string | null {
+  const text = clean(value).replace(/\s+/g, " ");
+  if (!text) return fallback;
+  if (NONE.includes(text.toLowerCase())) return null;
+  if ([...text].length > max) throw new Error(`${name} must be at most ${max} characters.`);
+  return text;
 }
 
 const clean = (value: string | undefined): string => value?.trim() ?? "";
@@ -36,5 +59,8 @@ export function loadGuildRolesConfig(env: NodeJS.ProcessEnv = process.env): Guil
     minMembers: wholeNumber("GUILD_ROLES_MIN_MEMBERS", env.GUILD_ROLES_MIN_MEMBERS, 3, 1, GUILD_ROLES_MIN_MEMBERS_LIMIT),
     // Five by default: a guild change reaches Discord within one pass plus the link cache, inside 10 minutes.
     refreshMinutes: wholeNumber("GUILD_ROLES_REFRESH_MINUTES", env.GUILD_ROLES_REFRESH_MINUTES, 5, 2, 10),
+    // A short limit: the emoji and separator come out of the guild name's 100 characters.
+    emoji: nameSetting("GUILD_ROLES_EMOJI", env.GUILD_ROLES_EMOJI, DEFAULT_GUILD_ROLE_EMOJI, 10),
+    dividerName: nameSetting("GUILD_ROLES_DIVIDER", env.GUILD_ROLES_DIVIDER, DEFAULT_GUILD_ROLE_DIVIDER),
   };
 }

@@ -370,20 +370,24 @@ Each in-game guild can get its own private Discord channel that carries its guil
 ```dotenv
 # on: one channel per guild role, relayed both ways. remove: delete every channel this made. off (default): nothing.
 GUILD_CHAT_CHANNELS=on
-# Optional: category for the channels. Empty creates them at the top of the channel list.
+# Optional: a category of your own for the channels. Empty: the bot makes its own (below).
 GUILD_CHAT_CATEGORY_ID=
+# Name of the category the bot makes. Empty: ༺・🛡️ GUILDS・༻. none: no category.
+GUILD_CHAT_CATEGORY_NAME=
 ```
 
 How it works:
 
-- Every 5 minutes (on shard 0) the bot makes one channel per guild role, named `guild-<guild name>`, and renames it when the guild is renamed. At most 5 channels are created and 10 changes made per pass; the rest follow on the next pass. A guild that loses its role loses its channel. A channel deleted by hand is made again.
+- Every 5 minutes (on shard 0) the bot makes one channel per guild role, named like the server's other channels (`🛡️・sand-walkers`, with the `GUILD_ROLES_EMOJI` emoji; `guild-<guild name>` when that is `none`), and renames it when the guild is renamed. At most 5 channels are created and 10 changes made per pass; the rest follow on the next pass. A guild that loses its role loses its channel. A channel deleted by hand is made again.
+- The channels go in one category: yours (`GUILD_CHAT_CATEGORY_ID`) or one the bot makes, `༺・🛡️ GUILDS・༻` (`GUILD_CHAT_CATEGORY_NAME`), in the style of categories like `༺・🌵 THE SIETCH・༻`. The bot's category is hidden from `@everyone` (each channel opens itself to its guild) and starts at the bottom of the channel list: move it where you like, rename it if you want, and the bot leaves it there. It is made again only if Discord says it was deleted. Channels made before the category, outside any category, are moved into it; a channel staff moved to another category stays there.
+- Inside the category the guild channels are kept A–Z among the places they hold, so channels staff add to the category (rules, info) keep their places.
 - Each channel hides from `@everyone` and lets the guild role view, write and read history. If the role's permission entry is removed by hand, the next pass puts it back. Administrators can still see every channel, as Discord always allows them.
 - Game to Discord: the guild's chat from `chat.guild.<id>` is posted in its channel with the speaker's character name, through the same `chat.intercept` listener as the game chat AI's guild chat. That listener now runs for every guild with a channel, even with `GAME_CHAT_AI_GUILD_CHAT` off.
 - Discord to game: a message in the channel goes to that guild's chat as `[Discord] Name: text` only when the writer holds the guild role. Anyone else who can see the channel (an administrator, for example) is not relayed. Like map chat, a send is not retried; if it can't be confirmed the bot replies in the channel.
 - The bot needs **Manage Channels** and **Manage Roles**; without them the log says so and nothing is created. The broker user needs the guild chat permissions shown under [Guild chat](#guild-chat).
-- To turn the feature off, set `GUILD_CHAT_CHANNELS=remove` and restart: every channel the bot made is deleted (their history goes with them). Then set it to `off`. Setting `off` straight away leaves the channels in place, unrelayed.
+- To turn the feature off, set `GUILD_CHAT_CHANNELS=remove` and restart: every channel the bot made is deleted (their history goes with them), and so is the bot's category once nothing else is in it. Then set it to `off`. Setting `off` straight away leaves the channels in place, unrelayed.
 
-The bot records the channels in the table `bot_guild_chat_channels` (created on start). Like guild chat answers, sending into guild chat is not live-tested yet; the same note applies. **Rollback:** an older release ignores the table; run `GUILD_CHAT_CHANNELS=remove` once first (or delete the channels in Discord), then `DROP TABLE bot_guild_chat_channels;`.
+The bot records the channels in the table `bot_guild_chat_channels` and its category in `bot_guild_layout` (both created on start). Like guild chat answers, sending into guild chat is not live-tested yet; the same note applies. **Rollback:** an older release ignores the table; run `GUILD_CHAT_CHANNELS=remove` once first (or delete the channels in Discord), then `DROP TABLE bot_guild_chat_channels;` (and `bot_guild_layout` once guild roles are gone too).
 
 ## Troubleshooting by symptom
 
