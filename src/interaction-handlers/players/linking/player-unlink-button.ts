@@ -7,6 +7,7 @@ import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
 import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
 import { replyWithAdapterFailure } from "../../../support/interactions/adapterFailureReply.js";
 import { matchesCustomId } from "../../../support/interactions/componentCustomIds.js";
+import { recordUnlink } from "../../../modules/players/linking/linkSwitch.js";
 
 const handler = {
   customId: "player-unlink",
@@ -38,6 +39,8 @@ const handler = {
       await container.client.playerLinkRecords
         ?.remove(interaction.user.id)
         .catch((error: unknown) => scopedLogger(container.logger, "PLAYERS").warn(`Could not forget the link time for ${interaction.user.tag}.`, error));
+      const history = container.client.playerLinkHistory;
+      if (history) await recordUnlink(history, interaction.user.id).catch((error: unknown) => scopedLogger(container.logger, "PLAYERS").warn(`Could not record the unlink for ${interaction.user.tag}.`, error));
       await auditLogger?.playerUnlinked(interaction);
     }
   },

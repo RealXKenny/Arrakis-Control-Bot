@@ -74,6 +74,7 @@ import type { BountyClaimPostService } from "../modules/players/bounty/bountyCla
 import type { SupporterRoleService } from "../modules/community/donations/supporterRole.js";
 import type { MemberLanguages } from "../modules/community/language/MemberLanguages.js";
 import type { PlayerLinkRecordStorage } from "../infrastructure/database/members/PlayerLinkRecordRepository.js";
+import type { PlayerLinkHistoryStorage } from "../infrastructure/database/members/PlayerLinkHistoryRepository.js";
 import type { ModerationFeed } from "../modules/moderation/feed/ModerationFeed.js";
 import type { PlayerReportService } from "../modules/tickets/reports/PlayerReportService.js";
 
@@ -174,6 +175,8 @@ declare module "discord.js" {
     memberLanguages?: MemberLanguages;
     /** When members linked through the bot and when staff last saw the link confirmed (#112; needs DATABASE_URL). */
     playerLinkRecords?: PlayerLinkRecordStorage;
+    /** Linked, switched and unlinked characters per member, for staff in /userinfo (#65; needs DATABASE_URL). */
+    playerLinkHistory?: PlayerLinkHistoryStorage;
     /** Sends Discord moderation actions to the dashboard's member timelines (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     moderationFeed?: ModerationFeed;
     /** Warning points from `/moderation warn` (needs DATABASE_URL). */

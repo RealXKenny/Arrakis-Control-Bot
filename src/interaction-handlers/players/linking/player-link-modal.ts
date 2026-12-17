@@ -1,5 +1,5 @@
 import { InteractionHandler, InteractionHandlerTypes, container } from "@sapphire/framework";
-import { ButtonBuilder, ButtonStyle, ContainerBuilder, MessageFlags, ModalSubmitInteraction, SeparatorSpacingSize } from "discord.js";
+import { MessageFlags, ModalSubmitInteraction } from "discord.js";
 
 import { scopedLogger } from "../../../client/logger.js";
 import { createActorContext } from "../../../shared/actors/createActorContext.js";
@@ -8,7 +8,7 @@ import { createV2Response, type ResponseBanner } from "../../../shared/discord/c
 import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
 import { replyWithAdapterFailure } from "../../../support/interactions/adapterFailureReply.js";
 import { matchesCustomId } from "../../../support/interactions/componentCustomIds.js";
-import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { linkVerificationCard } from "../../../modules/players/linking/linkCards.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "player-link", title: "Player linking", subtitle: "Link your character", detail: "Discord and Dune: Awakening" };
 
@@ -65,18 +65,9 @@ const handler = {
 
     await auditLogger?.playerLinkRequested(interaction, result);
 
-    const verifyButton = new ButtonBuilder().setCustomId("player-verify").setLabel("Verify Code").setStyle(ButtonStyle.Success);
-
-    const verificationCard = new ContainerBuilder()
-      .setAccentColor(PANEL_COLORS.success)
-      .addTextDisplayComponents((text) => text.setContent("## Verification code sent"))
-      .addTextDisplayComponents((text) => text.setContent(truncateDiscordText(result.message ?? "A private verification code was sent to your character in-game.", 3_500)))
-      .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small))
-      .addActionRowComponents((row) => row.setComponents(verifyButton));
-
     await interaction.editReply({
       content: null,
-      ...createV2Response([verificationCard], [], RESPONSE_BANNER),
+      ...createV2Response([linkVerificationCard(result.message)], [], RESPONSE_BANNER),
     });
   },
 };

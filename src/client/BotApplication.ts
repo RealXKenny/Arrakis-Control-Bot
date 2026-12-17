@@ -147,6 +147,7 @@ import { DashboardModerationClient } from "../infrastructure/http/dashboard/Dash
 import { MemberLanguages } from "../modules/community/language/MemberLanguages.js";
 import { MemberLanguageRepository } from "../infrastructure/database/members/MemberLanguageRepository.js";
 import { PlayerLinkRecordRepository } from "../infrastructure/database/members/PlayerLinkRecordRepository.js";
+import { PlayerLinkHistoryRepository } from "../infrastructure/database/members/PlayerLinkHistoryRepository.js";
 import { WelcomeDmRepository } from "../infrastructure/database/welcome/WelcomeDmRepository.js";
 import { WelcomeDmService } from "../modules/community/welcome/WelcomeDmService.js";
 import { resolveWelcomeLinks, welcomeDmEnabled } from "../modules/community/welcome/welcomeDm.js";
@@ -420,6 +421,7 @@ function createBotApplication(config: BotConfig) {
       await client.supporterRole?.initialize();
       await client.memberLanguages?.initialize();
       await client.playerLinkRecords?.initialize();
+      await client.playerLinkHistory?.initialize();
       await client.welcomeDms?.initialize();
       await client.messageArchive?.initialize();
       await client.moduleSwitches?.initialize();
@@ -727,6 +729,8 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.memberLanguages = new MemberLanguages(client.tickets ? new MemberLanguageRepository(client.tickets.pool) : null, { warn: (message) => languageLogger.warn(message) });
   // When members linked through the bot, for staff link status in /userinfo (#112). Needs DATABASE_URL.
   client.playerLinkRecords = client.tickets ? new PlayerLinkRecordRepository(client.tickets.pool) : undefined;
+  // Which characters each member linked, switched to and unlinked, for staff in /userinfo (#65). Needs DATABASE_URL.
+  client.playerLinkHistory = client.tickets ? new PlayerLinkHistoryRepository(client.tickets.pool) : undefined;
   // Bans, kicks, timeouts and AutoMod actions go to the dashboard's member histories for staff.
   const moderationLogger = createLogger("MODERATION", config.logLevel);
   client.moderationFeed = config.dashboardUrl && config.dashboardApiToken

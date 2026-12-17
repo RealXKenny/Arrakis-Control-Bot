@@ -9,6 +9,8 @@ import { DISCORD_LIMITS, truncateDiscordText } from "../../../shared/discord/dis
 import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
 import { replyWithAdapterFailure } from "../../../support/interactions/adapterFailureReply.js";
 import { matchesCustomId } from "../../../support/interactions/componentCustomIds.js";
+import type { PlayerLinkEvent } from "../../../infrastructure/database/members/PlayerLinkHistoryRepository.js";
+import { pendingSwitches, recordVerifiedLink } from "../../../modules/players/linking/linkSwitch.js";
 
 type VerifiedPlayerLink = Extract<DiscordAdapterVerifyResult, { ok: true }>;
 
@@ -51,9 +53,26 @@ const handler = {
       ?.linked(interaction.user.id)
       .catch((error: unknown) => scopedLogger(container.logger, "PLAYERS").warn(`Could not record the link time for ${interaction.user.tag}.`, error));
 
-    await interaction.editReply(truncateDiscordText(result.message ?? "Your Dune character has been linked.", 1_900, "…"));
+    // Link history for staff (#65). A switch started with Switch Character names the old character; otherwise the
+    // history's last linked character does. A failed write only loses the history line, never the link.
+    const pending = pendingSwitches.take(interaction.user.id);
+    const history = container.client.playerLinkHistory;
+    let previousName: string | null = null;
+    let event: PlayerLinkEvent = "linked";
+    if (history) {
+      try {
+        const recorded = await recordVerifiedLink(history, interaction.user.id, result.characterName, pending);
+        event = recorded.event;
+        previousName = recorded.previousName;
+      } catch (error: unknown) {
+        scopedLogger(container.logger, "PLAYERS").warn(`Could not record the link history for ${interaction.user.tag}.`, error);
+      }
+    }
 
-    await auditLogger?.playerLinked(interaction, { characterName: result.characterName, controllerId: result.controllerId === null ? null : String(result.controllerId) });
+    await interaction.editReply(truncateDiscordText(result.message ?? (event === "switched" ? "Your link has moved to your new Dune character." : "Your Dune character has been linked."), 1_900, "…"));
+
+    const linked = { characterName: result.characterName, controllerId: result.controllerId === null ? null : String(result.controllerId) };
+    await (event === "switched" ? auditLogger?.playerSwitched(interaction, previousName, linked) : auditLogger?.playerLinked(interaction, linked));
   },
 };
 

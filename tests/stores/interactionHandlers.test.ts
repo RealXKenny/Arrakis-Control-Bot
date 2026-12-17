@@ -105,6 +105,9 @@ describe("Sapphire interaction-handler store", () => {
         "lfg-button",
         "player-link-button",
         "player-unlink-button",
+        "player-switch-button",
+        "player-switch-modal",
+        "player-switch-unlink-button",
         "player-verify-button",
         "ticket-assistant-handoff-button",
         "ticket-claim-button",
@@ -155,6 +158,6 @@ describe("Sapphire interaction-handler store", () => {
         "friend-alert-button",
       ]),
     );
-    expect(handlers).toHaveLength(67);
+    expect(handlers).toHaveLength(70);
   });
 });

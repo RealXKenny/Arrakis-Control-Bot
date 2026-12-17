@@ -2,6 +2,7 @@ import { container } from "@sapphire/framework";
 import { ChatInputCommandInteraction, ContainerBuilder, MessageFlags, SlashCommandBuilder } from "discord.js";
 import { scopedLogger } from "../../../client/logger.js";
 import { linkStatusLines, readLinkStatus } from "../../../modules/players/linking/linkStatus.js";
+import { HISTORY_SHOWN, linkHistoryLines } from "../../../modules/players/linking/linkSwitch.js";
 import { withDeadline } from "../../../shared/async/withDeadline.js";
 import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
@@ -59,6 +60,15 @@ const command = {
         warn: (message) => log.warn(message),
       });
       card.addTextDisplayComponents((text) => text.setContent(["### 🔗 Link status (staff only)", ...linkStatusLines(status)].join("\n")));
+    }
+    const { playerLinkHistory } = container.client;
+    if (!user.bot && playerLinkHistory) {
+      // Link history (#65): the newest changes made through the bot. A failed read leaves the section out.
+      const history = await playerLinkHistory.recent(user.id, HISTORY_SHOWN).catch((error: unknown) => {
+        scopedLogger(container.logger, "USERINFO").warn(`Link history read failed: ${(error as Error).message}`);
+        return null;
+      });
+      if (history) card.addTextDisplayComponents((text) => text.setContent(["### Link history (staff only)", ...linkHistoryLines(history)].join("\n")));
     }
 
     await interaction.editReply({ ...createV2Response([card], [], RESPONSE_BANNER), allowedMentions: { parse: [] } });

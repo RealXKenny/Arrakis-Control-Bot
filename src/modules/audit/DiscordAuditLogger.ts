@@ -84,6 +84,16 @@ class DiscordAuditLogger {
     return this.send("Player linked", [`**Discord user:** ${interaction.user.tag} (${interaction.user.id})`, `**Character:** ${result.characterName ?? "Unknown"}`, `**Controller ID:** ${result.controllerId ?? "Unknown"}`]);
   }
 
+  /** A verification code moved an existing link to another character (#65). */
+  async playerSwitched(interaction: Interaction, previousName: string | null, result: PlayerLinkResult): Promise<void | unknown> {
+    return this.send("Player switched character", [
+      `**Discord user:** ${interaction.user.tag} (${interaction.user.id})`,
+      `**Previous character:** ${previousName ?? "Unknown"}`,
+      `**New character:** ${result.characterName ?? "Unknown"}`,
+      `**Controller ID:** ${result.controllerId ?? "Unknown"}`,
+    ]);
+  }
+
   async playerUnlinked(interaction: Interaction): Promise<void | unknown> {
     return this.send("Player unlinked", [`**Discord user:** ${interaction.user.tag} (${interaction.user.id})`]);
   }

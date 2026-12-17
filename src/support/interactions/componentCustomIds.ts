@@ -11,6 +11,8 @@ const BUTTON_IDS = [
   "base-import",
   "player-link",
   "player-unlink",
+  "player-switch",
+  "player-switch-unlink",
   "player-verify",
   "ticket-claim",
   "ticket-close",
@@ -41,6 +43,7 @@ const MODAL_IDS = [
   "base-import-modal",
   "player-link-modal",
   "player-verify-modal",
+  "player-switch-modal",
   "ticket-create-modal",
   "ticket-review-modal",
 ] as const;
