@@ -395,6 +395,14 @@ are ever applied. Staff tier roles, the staff application reviewer and accepted 
 `AUDIT_CHANNEL_ID` stay environment-only, and the dashboard refuses a role setting that points at a role with moderation
 or admin permissions. If the database cannot be read at start, the bot runs on the environment values and logs a warning.
 
+## Bot metrics for monitoring
+
+With `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` set, the bot checks in with the dashboard once a minute for its Service status page. From 2.1.1 the check-in also carries how many slash and context menu commands ran and how many command, autocomplete or button errors happened since the bot started (totals only, no command names, members or servers; an expired interaction is not counted as an error).
+
+- **Service status page:** the dashboard's **Discord bot, last 24 hours** card shows commands and errors per hour, the average gateway ping and the peak memory per hour.
+- **Prometheus:** the bot never opens a port of its own. Scrape the dashboard's `/api/metrics` with its `METRICS_TOKEN`; it adds `arrakis_bot_up`, `arrakis_bot_gateway_ping_seconds`, `arrakis_bot_resident_memory_bytes`, `arrakis_bot_event_loop_delay_p99_seconds`, `arrakis_bot_commands_total` and `arrakis_bot_command_errors_total` from the last check-in.
+- **Older dashboard:** a dashboard before 2.1.1 refuses the new totals; the bot logs it once and keeps checking in without them until it restarts. Update the dashboard first, then the bot.
+
 ## Owner server controls
 
 Members with the configured `OWNER_ROLE_ID` can run `/server start`, `/server stop`, `/server restart`, `/server fix-network`, `/server cleanup-images`, `/server cleanup-build-cache`, `/server services`, and `/server restart-service service:<name>`. Each owner-only subcommand calls the matching Dune Console endpoint and responds ephemerally. `/server services` lists current service status and provides the names accepted by `/server restart-service`. Storage cleanup requests include the Console's exact required confirmation phrase. The Console API key must have permission to execute server operations.

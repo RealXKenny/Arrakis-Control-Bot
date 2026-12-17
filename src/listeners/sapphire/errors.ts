@@ -26,6 +26,8 @@ async function handleInteractionError(error: unknown, interaction: ChatInputComm
     });
     return;
   }
+  // Counted for the dashboard's bot metrics (#95); expired tokens above are Discord timing, not bot errors.
+  container.client.commandCounters?.recordError();
   logger.error(`Unhandled ${describeInteraction(interaction)} interaction error. ${formatError(error)}`);
   logger.error("Interaction handler failed with full context.", {
     interaction: describeInteraction(interaction),
