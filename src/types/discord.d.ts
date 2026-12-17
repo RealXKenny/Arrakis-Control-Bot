@@ -56,6 +56,7 @@ import type { GuildRoleService } from "../modules/community/guild-roles/GuildRol
 import type { LfgService } from "../modules/community/lfg/LfgService.js";
 import type { MusicPlaylistStorage } from "../infrastructure/database/music/MusicPlaylistRepository.js";
 import type { FriendStorage } from "../infrastructure/database/friends/FriendRepository.js";
+import type { StormReminderStorage } from "../infrastructure/database/storms/StormReminderRepository.js";
 import type { RaidModeService } from "../modules/moderation/raid/RaidModeService.js";
 import type { SlowmodeScheduleService } from "../modules/moderation/slowmode-schedule/SlowmodeScheduleService.js";
 import type { NewAccountReviewService } from "../modules/moderation/newAccounts/NewAccountReviewService.js";
@@ -144,6 +145,9 @@ declare module "discord.js" {
     /** Friend online alerts (#67); needs PostgreSQL. */
     friends?: FriendStorage;
     friendAlertInterval?: NodeJS.Timeout;
+    /** Personal storm reminder DMs (#58); present when PostgreSQL is configured. */
+    stormReminders?: StormReminderStorage;
+    stormReminderInterval?: NodeJS.Timeout;
     musicPlaylists?: MusicPlaylistStorage;
     leveling?: LevelingService;
     staffApplications?: StaffApplicationService;

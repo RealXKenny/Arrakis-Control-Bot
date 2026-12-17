@@ -78,6 +78,8 @@ export interface DashboardDigest {
   day: string;
   entries: DashboardDigestEntry[];
   more: number;
+  /** `quiet`: the DMs held during the member's quiet hours (dashboard #131), sent when they ended. */
+  source?: "quiet";
 }
 
 export interface DashboardReminder {
@@ -232,7 +234,8 @@ function parseDigest(value: unknown, origin: string): DashboardDigest | null {
   // An entry the bot cannot read is still an alert the member had: count it with the rest rather than lose it.
   const kept = entries.filter((entry): entry is DashboardDigestEntry => entry !== null);
   const more = (value.more as number) + entries.length - kept.length;
-  return kept.length || more ? { day: value.day, entries: kept, more } : null;
+  if (!kept.length && !more) return null;
+  return value.source === "quiet" ? { day: value.day, entries: kept, more, source: "quiet" } : { day: value.day, entries: kept, more };
 }
 
 export function parseReminderFeed(value: unknown, origin: string): DashboardReminder[] {

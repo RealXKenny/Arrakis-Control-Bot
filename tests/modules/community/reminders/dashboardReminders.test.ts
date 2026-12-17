@@ -311,6 +311,23 @@ describe("daily digest DMs (dashboard #114)", () => {
     expect(german).toContain("…und 2 weitere im Dashboard.");
   });
 
+  it("writes quiet-hour bundles (dashboard #131) under their own heading and keeps unknown sources as digests", () => {
+    const parsed = parseReminderFeed({ ok: true, apiVersion: "1", items: [
+      digestItem({ day: "2026-12-17", entries: [marketEntry], more: 1, source: "quiet" }, { id: `inbox-quiet:${member}:2026-12-17`, title: "Alerts from your quiet hours" }),
+      digestItem({ day: "2026-12-17", entries: [marketEntry], more: 0, source: "weekly" }),
+    ] }, origin);
+    expect(parsed[0]!.digest).toEqual({ day: "2026-12-17", entries: [marketEntry], more: 1, source: "quiet" });
+    expect(parsed[1]!.digest).toEqual({ day: "2026-12-17", entries: [marketEntry], more: 0 });
+    const english = formatInboxDigest(parsed[0]!).split("\n");
+    expect(english[0]).toBe("🌙 **Alerts from your quiet hours**");
+    expect(english[1]).toBe("2 alerts arrived during your quiet hours:");
+    expect(english.at(-1)).toBe(`-# Open your inbox on the dashboard, or change your quiet hours in its notification preferences. ${origin}/inbox`);
+    const german = formatInboxDigest(parsed[0]!, "de");
+    expect(german).toContain("**Meldungen aus deinen Ruhezeiten**");
+    expect(german).toContain("2 Meldungen kamen während deiner Ruhezeiten:");
+    expect(formatInboxDigest(parsed[1]!)).toContain("**Your daily digest**");
+  });
+
   it("stays within Discord's 2,000 characters by counting lines it cannot fit", () => {
     const long = Array.from({ length: 20 }, (_, index) => ({ ...eventEntry, id: `e${index}`, title: `Community event: ${"x".repeat(200)} ${index}` }));
     const [digest] = parseReminderFeed({ ok: true, apiVersion: "1", items: [digestItem({ day: "2026-12-17", entries: long, more: 0 })] }, origin);

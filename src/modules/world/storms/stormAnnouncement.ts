@@ -6,6 +6,7 @@ import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
 import { createLogger } from "../../../client/logger.js";
 import { sendGameChatWarning } from "../gameChatWarnings.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { stormReminderButton } from "./stormReminderControls.js";
 import { resolveStormTimeline, safeStormFallbackSchedule, stormStage, timelineFromWipe, type StormStage, type StormTimeline } from "./stormTimeline.js";
 
 const DEFAULT_ALERT_MINUTES = 60;
@@ -233,7 +234,7 @@ function stageLines(stage: StormStage, timeline: StormTimeline): string {
   ].join("\n");
 }
 
-export function buildStormPanel(timeline: StormTimeline, now = Date.now(), alertRoleId?: string | null): MessageCreateOptions {
+export function buildStormPanel(timeline: StormTimeline, now = Date.now(), alertRoleId?: string | null, reminders = false): MessageCreateOptions {
   const stage = stormStage(timeline, now);
   const filename = "coriolis-storm.png";
   const banner = createPanelBanner({ artwork: "storm", filename, title: "Coriolis Storm", subtitle: "Deep Desert watch", detail: "Plan ahead. Know the storm." });
@@ -253,10 +254,20 @@ export function buildStormPanel(timeline: StormTimeline, now = Date.now(), alert
       "Your character, skills, Hagga Basin bases and anything stored outside the Deep Desert.",
       timeline.source === "console" ? "-# Times from this server's Console." : "-# The Console hasn't reported the next cycle, so these times follow the weekly reset schedule.",
     ].join("\n")));
-  if (alertRoleId) {
+  // The role ping and the personal DM reminders (#58) share one row; each button shows only when it is set up.
+  const buttons = [
+    ...(alertRoleId ? [new ButtonBuilder().setCustomId(STORM_ALERT_TOGGLE_ID).setLabel("Storm alerts").setEmoji("🔔").setStyle(ButtonStyle.Secondary)] : []),
+    ...(reminders ? [stormReminderButton()] : []),
+  ];
+  if (buttons.length) {
+    const hint = alertRoleId && reminders
+      ? "-# Want a warning before the next storm? Turn the role ping on or off, or pick your own times for a private DM."
+      : alertRoleId
+        ? "-# Want a ping before the next storm? Use the button to turn storm alerts on or off."
+        : "-# Want a warning before the next storm? Pick your own times for a private DM.";
     card.addSeparatorComponents((separator) => separator)
-      .addTextDisplayComponents((text) => text.setContent("-# Want a ping before the next storm? Use the button to turn storm alerts on or off."))
-      .addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder().setCustomId(STORM_ALERT_TOGGLE_ID).setLabel("Storm alerts").setEmoji("🔔").setStyle(ButtonStyle.Secondary)));
+      .addTextDisplayComponents((text) => text.setContent(hint))
+      .addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(...buttons));
   }
   return { components: [card], files: [banner], flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } };
 }
@@ -272,10 +283,11 @@ export function createStormAnnouncer(client: Client, channelId: string, forceRef
       const timeline = await loadStormTimeline(client, now);
       const channel = await client.channels.fetch(channelId);
       if (!channel?.isSendable()) throw new Error(`Storm announcement channel ${channelId} is not sendable.`);
-      const key = `${timeline.wipeAt}:${stormStage(timeline, now)}:${timeline.source}${alerts ? ":alerts" : ""}`;
+      const reminders = Boolean(client.stormReminders);
+      const key = `${timeline.wipeAt}:${stormStage(timeline, now)}:${timeline.source}${alerts ? ":alerts" : ""}${reminders ? ":dm" : ""}`;
       await publishPersistentPanel(client, channel, "coriolis-storm", {
         matches: (message) => /Coriolis Storm Schedule|Coriolis end \d+/.test(JSON.stringify(message.components)),
-        payload: () => buildStormPanel(timeline, now, alerts?.roleId),
+        payload: () => buildStormPanel(timeline, now, alerts?.roleId, reminders),
         renderKey: key,
         forceRefresh,
         keepOldest: true,

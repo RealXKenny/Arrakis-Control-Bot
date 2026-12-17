@@ -137,6 +137,8 @@ describe("Sapphire interaction-handler store", () => {
         "suggestion-tool-button",
         "suggestion-feature-menu",
         "storm-alert-button",
+        "storm-reminders-button",
+        "storm-reminders-menu",
         "reboot-alert-button",
         "spice-alert-button",
         "reminder-snooze-button",
@@ -159,6 +161,6 @@ describe("Sapphire interaction-handler store", () => {
         "friend-alert-button",
       ]),
     );
-    expect(handlers).toHaveLength(71);
+    expect(handlers).toHaveLength(73);
   });
 });

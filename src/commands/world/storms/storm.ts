@@ -14,7 +14,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
   await interaction.deferReply();
   try {
     const now = Date.now();
-    const panel = buildStormPanel(await loadStormTimeline(container.client, now), now, safeStormAlertConfig()?.roleId);
+    const panel = buildStormPanel(await loadStormTimeline(container.client, now), now, safeStormAlertConfig()?.roleId, Boolean(container.client.stormReminders));
     await interaction.editReply({
       components: panel.components,
       files: panel.files,
