@@ -17,6 +17,7 @@ import { startTradeRatesPanel } from "../../modules/market/tradeRatesPanel.js";
 import { scheduleDuplicateThreadCheck } from "../../modules/administration/threads/duplicateThreadCheck.js";
 import { startPlayerActivity } from "../../modules/players/activity/playerListPanel.js";
 import { startFriendAlerts } from "../../modules/players/friends/friendAlerts.js";
+import { startStormReminders } from "../../modules/world/storms/stormReminders.js";
 import { startStatCounters } from "../../modules/community/stat-counters/statCounterDock.js";
 import { backfillVerifiedRole, readVerifiedRoleId } from "../../modules/community/verification/autoVerify.js";
 import { removeVerificationPanel } from "../../modules/community/verification/verificationPanel.js";
@@ -185,6 +186,11 @@ class Ready extends Listener<typeof Events.ClientReady> {
 
     await runReadyTask("configure friend online alerts", () => {
       client.friendAlertInterval = startFriendAlerts(client);
+      return Promise.resolve();
+    });
+
+    await runReadyTask("configure personal storm reminders", () => {
+      client.stormReminderInterval = startStormReminders(client);
       return Promise.resolve();
     });
 
