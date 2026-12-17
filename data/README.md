@@ -1,6 +1,6 @@
 # Bundled game reference catalogs
 
-These eight JSON files were supplied by the server owner on 2026-09-17 and are bundled in the build. Their source metadata and contents are preserved. Replace the files and rebuild to refresh them.
+These eight JSON files were supplied by the server owner on 2026-09-17 and are bundled in the build. Their source metadata and contents are preserved. Replace the files and rebuild to refresh them. They are about 2 MB, so the bot reads them the first time an admin command, autocomplete or name lookup needs one, not at start (#61).
 
 - `admin-items.json`: item names and IDs for grant autocomplete and market-name fallback.
 - `admin-skill-modules.json`: skill autocomplete and known maximum levels.

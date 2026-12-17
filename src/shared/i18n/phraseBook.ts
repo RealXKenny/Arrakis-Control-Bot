@@ -7,12 +7,6 @@ type PhraseRow = readonly [en: string, de: string, fr: string];
 type PhraseCatalog = Readonly<Record<string, string>>;
 
 type Translated = TranslatedLanguage;
-type Translations = Partial<Record<Translated, string>>;
-
-interface Template {
-  readonly pattern: RegExp;
-  readonly translations: Translations;
-}
 
 const PLACEHOLDER = /\{(\d)\}/g;
 const HAS_PLACEHOLDER = /\{\d\}/;
@@ -77,23 +71,58 @@ function compileTemplate(english: string): RegExp | null {
   return new RegExp(`^${source}$`);
 }
 
+/** A catalog, or a function that reads it when its language is first used (see `catalogs/index.ts`). */
+type CatalogSource = PhraseCatalog | (() => PhraseCatalog);
+
+/** One language's compiled phrases: exact lines, and templates longest-wording first. */
+interface Lexicon {
+  readonly exact: Map<string, string>;
+  readonly templates: Array<{ readonly pattern: RegExp; readonly wording: string }>;
+}
+
 /**
  * Translates bot text by its English wording, line by line. Unknown text stays English, so a missing row only means
  * that line is shown in English. Mentions, timestamps, numbers and names travel through `{n}` values unchanged.
+ *
+ * Each language is compiled the first time text is translated into it (#61), and only then is its catalog read. A
+ * server whose members use English and German never parses or holds the other ten catalogs. Before #61 every
+ * catalog was imported and compiled when the bot started, about 5 MB of heap and 20 MB of resident memory.
+ *
+ * Template order matches the earlier all-languages book: longest fixed wording first, ties in the order the English
+ * first appears in the rows (`order`), so a language gives the same translation whether or not others are loaded.
  */
 class PhraseBook {
-  private readonly exact = new Map<string, Translations>();
-  private readonly templates: Template[] = [];
+  private readonly lexicons = new Map<Translated, Lexicon>();
   private readonly cache = new Map<Translated, Map<string, string>>();
+  /** Where each English line (and its undecorated core) first appears in the rows: the tie-break for templates. */
+  private readonly order = new Map<string, number>();
 
-  public constructor(rows: readonly PhraseRow[], catalogs: Readonly<Partial<Record<Translated, PhraseCatalog>>> = {}) {
-    const templates = new Map<string, Template & { translations: Translations; weight: number }>();
-    const pairs: Array<readonly [Translated, string, string]> = [];
-    for (const [en, de, fr] of rows) pairs.push(["de", en, de], ["fr", en, fr]);
-    for (const [language, catalog] of Object.entries(catalogs) as Array<[Translated, PhraseCatalog | undefined]>) {
-      for (const [en, translated] of Object.entries(catalog ?? {})) pairs.push([language, en, translated]);
+  public constructor(private readonly rows: readonly PhraseRow[], private readonly catalogs: Readonly<Partial<Record<Translated, CatalogSource>>> = {}) {
+    for (const [en] of rows) {
+      for (const line of [...en.split("\n"), en]) {
+        if (!this.order.has(line)) this.order.set(line, this.order.size);
+        const { core } = decompose(line);
+        if (!this.order.has(core)) this.order.set(core, this.order.size);
+      }
     }
-    for (const [language, en, translated] of pairs) {
+  }
+
+  /** The languages compiled so far (for tests and memory checks). */
+  public get loadedLanguages(): Translated[] {
+    return [...this.lexicons.keys()];
+  }
+
+  private lexicon(language: Translated): Lexicon {
+    const existing = this.lexicons.get(language);
+    if (existing) return existing;
+    const exact = new Map<string, string>();
+    const templates = new Map<string, { pattern: RegExp; wording: string; weight: number; rank: number }>();
+    const pairs: Array<readonly [string, string]> = [];
+    if (language === "de" || language === "fr") for (const [en, de, fr] of this.rows) pairs.push([en, language === "de" ? de : fr]);
+    const source = this.catalogs[language];
+    const catalog = typeof source === "function" ? source() : source;
+    for (const [en, translated] of Object.entries(catalog ?? {})) pairs.push([en, translated]);
+    for (const [en, translated] of pairs) {
       if (!translated?.trim()) continue;
       const enLines = en.split("\n");
       const lines = translated.split("\n");
@@ -101,20 +130,17 @@ class PhraseBook {
         ? enLines.map((line, index) => [line, lines[index]!] as const)
         : [[en, translated] as const];
       for (const [enLine, line] of linePairs) {
-        this.add(language, enLine, line, templates);
+        this.add(enLine, line, exact, templates);
         const enParts = decompose(enLine);
-        if (enParts.core !== enLine) this.add(language, enParts.core, decompose(line).core, templates);
+        if (enParts.core !== enLine) this.add(enParts.core, decompose(line).core, exact, templates);
       }
     }
-    this.templates.push(...[...templates.values()].sort((left, right) => right.weight - left.weight));
-  }
-
-  public get size(): number {
-    return this.exact.size;
-  }
-
-  public has(english: string): boolean {
-    return this.exact.has(english);
+    const lexicon: Lexicon = {
+      exact,
+      templates: [...templates.values()].sort((left, right) => right.weight - left.weight || left.rank - right.rank).map(({ pattern, wording }) => ({ pattern, wording })),
+    };
+    this.lexicons.set(language, lexicon);
+    return lexicon;
   }
 
   public translate(language: BotLanguage, text: string): string {
@@ -129,22 +155,16 @@ class PhraseBook {
     return result;
   }
 
-  private add(language: Translated, en: string, translated: string, templates: Map<string, Template & { translations: Translations; weight: number }>): void {
+  private add(en: string, translated: string, exact: Map<string, string>, templates: Map<string, { pattern: RegExp; wording: string; weight: number; rank: number }>): void {
     if (!en.trim() || !/[A-Za-z]/.test(en)) return;
     if (!HAS_PLACEHOLDER.test(en)) {
-      let translations = this.exact.get(en);
-      if (!translations) this.exact.set(en, translations = {});
-      if (translations[language] === undefined) translations[language] = translated;
+      if (!exact.has(en)) exact.set(en, translated);
       return;
     }
-    if (!isUsefulTemplate(en)) return;
-    let template = templates.get(en);
-    if (!template) {
-      const pattern = compileTemplate(en);
-      if (!pattern) return;
-      templates.set(en, template = { pattern, translations: {}, weight: en.replace(PLACEHOLDER, "").length });
-    }
-    if (template.translations[language] === undefined) template.translations[language] = translated;
+    if (!isUsefulTemplate(en) || templates.has(en)) return;
+    const pattern = compileTemplate(en);
+    if (!pattern) return;
+    templates.set(en, { pattern, wording: translated, weight: en.replace(PLACEHOLDER, "").length, rank: this.order.get(en) ?? this.order.size + templates.size });
   }
 
   private translateLine(language: Translated, line: string): string {
@@ -159,15 +179,14 @@ class PhraseBook {
 
   /** Exact text or a template. Returns null when nothing in the catalog fits. */
   private translatePhrase(language: Translated, text: string, depth: number): string | null {
-    const exact = this.exact.get(text)?.[language];
-    if (exact !== undefined) return exact;
-    for (const template of this.templates) {
-      const wording = template.translations[language];
-      if (wording === undefined) continue;
+    const { exact, templates } = this.lexicon(language);
+    const known = exact.get(text);
+    if (known !== undefined) return known;
+    for (const template of templates) {
       const match = template.pattern.exec(text);
       if (!match) continue;
       const values = match.slice(1).map((value) => this.translateValue(language, value, depth + 1));
-      return wording.replace(PLACEHOLDER, (_, index: string) => values[Number(index)] ?? "");
+      return template.wording.replace(PLACEHOLDER, (_, index: string) => values[Number(index)] ?? "");
     }
     return null;
   }
@@ -205,4 +224,4 @@ class PhraseBook {
   }
 }
 
-export { PhraseBook, decompose, type PhraseCatalog, type PhraseRow };
+export { PhraseBook, decompose, type CatalogSource, type PhraseCatalog, type PhraseRow };
