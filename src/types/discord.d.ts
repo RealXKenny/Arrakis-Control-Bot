@@ -55,6 +55,7 @@ import type { BanAppealService } from "../modules/moderation/appeals/BanAppealSe
 import type { FactionRoleService } from "../modules/community/faction-roles/FactionRoleService.js";
 import type { GuildRoleService } from "../modules/community/guild-roles/GuildRoleService.js";
 import type { LfgService } from "../modules/community/lfg/LfgService.js";
+import type { LfgTemplateService } from "../modules/community/lfg/LfgTemplateService.js";
 import type { MusicPlaylistStorage } from "../infrastructure/database/music/MusicPlaylistRepository.js";
 import type { FriendStorage } from "../infrastructure/database/friends/FriendRepository.js";
 import type { StormReminderStorage } from "../infrastructure/database/storms/StormReminderRepository.js";
@@ -78,6 +79,8 @@ import type { MemberLanguages } from "../modules/community/language/MemberLangua
 import type { PlayerLinkRecordStorage } from "../infrastructure/database/members/PlayerLinkRecordRepository.js";
 import type { DmFallbackService } from "../modules/community/dm-fallback/dmFallback.js";
 import type { DailyTipService } from "../modules/community/daily-tip/DailyTipService.js";
+import type { AllowedLinksService } from "../modules/moderation/allowed-links/AllowedLinksService.js";
+import type { MessageLogSearch } from "../infrastructure/database/messages/MessageLogRepository.js";
 import type { PlayerLinkHistoryStorage } from "../infrastructure/database/members/PlayerLinkHistoryRepository.js";
 import type { ModerationFeed } from "../modules/moderation/feed/ModerationFeed.js";
 import type { PlayerReportService } from "../modules/tickets/reports/PlayerReportService.js";
@@ -165,6 +168,8 @@ declare module "discord.js" {
     giveaways?: GiveawayService;
     /** Looking-for-group posts from `/lfg` (needs DATABASE_URL). */
     lfg?: LfgService;
+    /** `/lfg` templates (#103; needs DATABASE_URL). */
+    lfgTemplates?: LfgTemplateService;
     selfRoles?: SelfRoleService;
     /** Sticky notes staff keep at the bottom of channels with `/sticky` (needs DATABASE_URL). */
     stickyMessages?: StickyMessageService;
@@ -186,6 +191,12 @@ declare module "discord.js" {
     dmFallback?: DmFallbackService;
     /** One game tip a day from the written guides (#110; needs DATABASE_URL and DAILY_TIP_CHANNEL_ID). */
     dailyTips?: DailyTipService;
+    /** Allowed links per channel (#108; needs DATABASE_URL). */
+    allowedLinks?: AllowedLinksService;
+    /** Roles whose members may post any link in a channel with a rule (`ALLOWED_LINKS_EXEMPT_ROLE_IDS`). */
+    allowedLinksExemptRoles?: string[];
+    /** Staff search over the message archive for deleted and edited messages (#106; needs DATABASE_URL). */
+    messageLog?: MessageLogSearch;
     /** Linked, switched and unlinked characters per member, for staff in /userinfo (#65; needs DATABASE_URL). */
     playerLinkHistory?: PlayerLinkHistoryStorage;
     /** Sends Discord moderation actions to the dashboard's member timelines (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */

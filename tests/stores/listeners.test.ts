@@ -26,6 +26,8 @@ describe("Sapphire listener store", () => {
         "suggestionThreadUpdate",
         "suggestionThreadDelete",
         "honeypotMessages",
+        "allowedLinkMessages",
+        "allowedLinkEdits",
         "voiceStateUpdate",
         "musicRequest",
         "interactionCreate",

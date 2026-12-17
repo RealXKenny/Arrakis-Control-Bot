@@ -75,7 +75,7 @@ Ticket transcripts require the Discord **Message Content Intent**. Enable it for
 
 ## Message archive and edit/delete logs
 
-When `DATABASE_URL` is configured, every new guild message is archived in PostgreSQL with its author, channel, text, attachments, embeds, components, stickers, reply reference, flags, webhook identity, and Discord timestamps. Edits preserve before-and-after revisions, while deletions mark the stored message instead of removing its content. Individual edits, deletes, and bulk deletes are reported to `ACTIVITY_LOG_CHANNEL_ID`; generated log cards disable mentions and recover content from the database when Discord emits only a partial uncached message. Discord's message-delete event does not reliably include the person who performed the deletion, so the bot records the deleted message and its author without guessing the deletion actor.
+When `DATABASE_URL` is configured, every new guild message is archived in PostgreSQL with its author, channel, text, attachments, embeds, components, stickers, reply reference, flags, webhook identity, and Discord timestamps. Edits preserve before-and-after revisions, while deletions mark the stored message instead of removing its content. Individual edits, deletes, and bulk deletes are reported to `ACTIVITY_LOG_CHANNEL_ID`; generated log cards disable mentions and recover content from the database when Discord emits only a partial uncached message. Discord's message-delete event does not reliably include the person who performed the deletion, so the bot records the deleted message and its author without guessing the deletion actor. Staff can search these deletions and edits with `/moderation message-log` (see [Deleted and edited message log](#deleted-and-edited-message-log)).
 
 ## Staff applications
 
@@ -818,6 +818,35 @@ changes made through the bot are recorded; links made on the dashboard or before
 links, switches or unlinks through the bot. To roll back, an older bot ignores the table, or drop it with
 `DROP TABLE bot_player_link_history;`.
 
+## Allowed links per channel
+
+Staff choose which websites may be linked in a channel with `/moderation allowed-links` (needs **Manage Channels**; replies are private):
+
+- **Set a channel's allowed sites:** `channel` plus `sites`, such as `youtube.com, twitch.tv` (up to 25). A site also allows its subdomains (`youtube.com` allows `www.youtube.com` and `m.youtube.com`, but not `notyoutube.com`). An empty `sites` allows Discord links only. Setting a channel again replaces its list.
+- **List channels with a rule** and **Remove a channel's rule**.
+
+In a channel with a rule, and in its threads, a message (or an edit) that links to any other site is removed. The member gets a short notice that mentions them, names the blocked site and the allowed ones, and deletes itself after 15 seconds; a member gets at most one notice per channel every 30 seconds, though every bad link is still removed. Each removal goes to the audit channel (`AUDIT_CHANNEL_ID`) with the member, channel, blocked sites and the original text (Markdown and mentions neutralised).
+
+- Only `http://` and `https://` links count; text such as "example.com" is not clickable in Discord and is left alone.
+- Discord's own links (`discord.com`, `discordapp.com`, `discordapp.net`: message links and attachments) are always allowed. Invite links are handled by the AutoMod invite rule, not here.
+- Staff (the configured staff roles), members with Manage Messages in the channel and the roles in `ALLOWED_LINKS_EXEMPT_ROLE_IDS` are never checked. Bots, webhooks and system messages are skipped.
+- The bot needs **Manage Messages** in the channel to remove messages; without it the message stays and a warning is logged.
+
+Rules are stored in PostgreSQL (`bot_link_rules`, created on start) and cached in memory, so checks do not touch the database. Channels without a rule are not checked. Needs `DATABASE_URL`.
+
+## Deleted and edited message log
+
+Staff search the message archive (see [Message archive and edit/delete logs](#message-archive-and-editdelete-logs)) for deleted and edited messages with `/moderation message-log`, instead of scrolling the activity log channel. Only the configured staff roles can run it, and the reply is private.
+
+- `kind`: **Deleted and edited** (default), **Deleted only** or **Edited only**.
+- `member` and `channel` narrow the search to one member or one channel or thread.
+- `from` and `to` are whole days written as `YYYY-MM-DD` in UTC; `to` is included, so `from:2027-04-01 to:2027-04-02` covers both days. A date that does not exist (such as `2027-02-30`) or a first day after the last day is refused.
+- Results are newest first, five per page; the footer says when there is a `page:` after this one.
+
+Each result shows who wrote the message, the channel, when it was deleted or edited (in the reader's own time zone) and how many attachments it had. A deletion shows the text that was removed; an edit shows the text before and after, with a link to the message. Text is shortened to 220 characters, Markdown is shown as typed and mentions never ping. Messages from bots and webhooks (such as the relayed game chat) are not listed, as in the activity log.
+
+The search reads the archive tables `bot_discord_messages` and `bot_discord_message_edits`; it adds no table and never changes them. How long messages are kept is the archive's own `MESSAGE_ARCHIVE_RETENTION_DAYS` (empty or 0 keeps them until removed), and the footer of every search says the current setting. Messages from before the archive was set up, or sent while the bot was offline, cannot be found. Needs `DATABASE_URL`.
+
 ## Scheduled slow mode
 
 Staff with Manage Channels can have slow mode turn on in a channel at busy times, such as during events, and off again
@@ -844,9 +873,21 @@ Each schedule is per channel; a server can have up to 20. The bot checks them on
 
 ## Find a group (/lfg)
 
-Any member can post a looking-for-group message with `/lfg activity spots [title] [ping] [open-for] [note]`: a dungeon run, PvP, a Deep Desert trip, a spice harvest or something else, for 2 to 20 people counting the host. The post shows the host, who is in, the free spots and when it closes, with **Join**, **Leave** and **Close** buttons. It closes by itself when the last spot fills (and then pings everyone in the group once) or when its time runs out (30 minutes to a day, default 2 hours). The host or staff can close it early; the host can't leave their own group.
+Any member can post a looking-for-group message with `/lfg [template] [activity] [spots] [title] [ping] [open-for] [note]` (a `template`, or `activity` and `spots`): a dungeon run, PvP, a Deep Desert trip, a spice harvest or something else, for 2 to 20 people counting the host. The post shows the host, who is in, the free spots and when it closes, with **Join**, **Leave** and **Close** buttons. It closes by itself when the last spot fills (and then pings everyone in the group once) or when its time runs out (30 minutes to a day, default 2 hours). The host or staff can close it early; the host can't leave their own group.
 
 `ping` mentions one role on the first post only. Members can only ping a role that allows mentions in Discord (unless they may mention every role anyway); @everyone and bot roles are refused. A member can host 2 open groups at once and a server can have 40. Posts are kept in PostgreSQL (`bot_lfg_posts`, created by the bot), and expired posts are closed within 30 seconds by the shard that holds the server.
+
+### Group templates
+
+`/lfg template:` offers ready-made groups as you type, so a common run is one pick: **Dungeon run**, **Deep Desert trip**, **PvP squad** and **Spice run** (4 spots each; the Deep Desert trip stays open 4 hours, the others 2). A template fills in the activity, spots, title, note and how long the post stays open. Anything the member fills in as well replaces the template's value, so `/lfg template:Dungeon run spots:3` posts a dungeon run for three. Without a template, `activity` and `spots` are needed as before.
+
+Staff (the configured staff roles) manage a server's templates with `/server lfg-templates` (replies are private):
+
+- **Add or change a template:** `name` plus `activity` and `spots` for a new one, and optionally `title`, `note` and `open-for`. Saving a name that exists changes only the fields given; type `-` as `title` or `note` to clear it. Saving a ready-made template's name changes it for this server.
+- **List templates** shows every template with its activity, size and time.
+- **Remove a template** deletes one of the server's own. A ready-made template is hidden instead, and comes back when a template with its name is saved again.
+
+Names are matched without regard to case or extra spaces. A server offers at most 25 templates, the ready-made ones it still shows included, because Discord lists at most 25 choices. Templates are kept in PostgreSQL (`bot_lfg_templates`, created by the bot; dropping the table brings back the ready-made templates and removes the server's own). Changes show in `/lfg` at once on the shard that made them, and within a minute elsewhere. Needs `DATABASE_URL`.
 
 ## Honeypot moderation
 

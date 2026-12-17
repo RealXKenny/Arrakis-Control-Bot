@@ -2439,6 +2439,16 @@
       "field_type": "text"
     },
     {
+      "name": "Allowed Links Exempt Role IDs",
+      "description": "Allowed links per channel (#108): comma-separated role IDs whose members may post any link in a channel with a rule. Staff and members with Manage Messages are always exempt.",
+      "env_variable": "ALLOWED_LINKS_EXEMPT_ROLE_IDS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Auto Update Enabled",
       "description": "Check GitHub for verified releases and install them safely. Custom files are never overwritten.",
       "env_variable": "AUTO_UPDATE_ENABLED",
