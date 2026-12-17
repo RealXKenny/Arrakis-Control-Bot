@@ -7,6 +7,7 @@ import { answering, BOT_API_FIXTURES, omit, botApiContract, botApiContractFiles,
 import { BankRefusedError, BankUnavailableError, DashboardBankClient } from "../../../../src/infrastructure/http/dashboard/DashboardBankClient.js";
 import { AchievementRewardsRefusedError, DashboardAchievementsClient } from "../../../../src/infrastructure/http/dashboard/DashboardAchievementsClient.js";
 import { DashboardBountyClaimsClient } from "../../../../src/infrastructure/http/dashboard/DashboardBountyClaimsClient.js";
+import { DashboardStreaksClient } from "../../../../src/infrastructure/http/dashboard/DashboardStreaksClient.js";
 import { DashboardTradeClient } from "../../../../src/infrastructure/http/dashboard/DashboardTradeClient.js";
 import { DashboardBasesClient } from "../../../../src/infrastructure/http/dashboard/DashboardBasesClient.js";
 import { DashboardDmSettingsClient, type DmKind } from "../../../../src/infrastructure/http/dashboard/DashboardDmSettingsClient.js";
@@ -286,6 +287,48 @@ describe("POST /api/v1/bot/bank-trades", () => {
     expect(error).toMatchObject({ code: example.response.code, reason: example.response.error });
     const older = (() => Promise.resolve(new Response("<html>Not found</html>", { status: 404 }))) as typeof fetch;
     const missing = await client(older).list(member(sent)).catch((caught: unknown) => caught);
+    expect(missing).toBeInstanceOf(BankUnavailableError);
+    expect((missing as BankUnavailableError).reason).toBe("unsupported");
+  });
+});
+
+describe("POST /api/v1/bot/streaks", () => {
+  type Sent = { userId: string; guildId: string; username: string; roles: string[] };
+  type Body = { streak: Record<string, unknown>; day: { endsAt: number }; bankOpen: boolean; url: string };
+  const member = (sent: Sent) => ({ userId: sent.userId, guildId: sent.guildId, username: sent.username, roleIds: sent.roles });
+  const client = (fetcher: typeof fetch) => new DashboardStreaksClient(ORIGIN, "token", fetcher);
+  /** The bot's flat view: the member's streak plus the day's end, the bank state and the link (the ladder is unused). */
+  const flat = (response: Body) => ({ ...response.streak, dayEndsAt: response.day.endsAt, bankOpen: response.bankOpen, url: response.url });
+
+  it("sends the example view requests and reads every streak field, linked or not", async () => {
+    for (const name of ["view", "view-unlinked"]) {
+      const example = botApiExample("streaks.json", name);
+      const { fetcher, calls } = answering(example);
+      const result = await client(fetcher).view(member(example.request as Sent));
+      expect(calls[0]!.init.method).toBe("POST");
+      expect(calls[0]!.url.pathname).toBe(botApiContract("streaks.json").path);
+      expect(sentBody(calls[0]!.init), name).toEqual(example.request);
+      expect(result, name).toEqual(flat(example.response as unknown as Body));
+    }
+  });
+
+  it("sends the example collection and reads what was paid with the refreshed streak", async () => {
+    const example = botApiExample("streaks.json", "collect");
+    const { fetcher, calls } = answering(example);
+    const result = await client(fetcher).collect(member(example.request as Sent));
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    expect(result).toEqual({ collected: example.response.collected, view: flat(example.response as unknown as Body) });
+  });
+
+  it("reads the streak's own refusal and tells an older dashboard apart", async () => {
+    const example = botApiExample("streaks.json", "nothing-to-collect");
+    const { fetcher, calls } = answering(example);
+    const error = await client(fetcher).collect(member(example.request as Sent)).catch((caught: unknown) => caught);
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    expect(error).toBeInstanceOf(BankRefusedError);
+    expect(error).toMatchObject({ code: example.response.code, reason: example.response.error });
+    const older = (() => Promise.resolve(new Response("<html>Not found</html>", { status: 404 }))) as typeof fetch;
+    const missing = await client(older).view(member(example.request as Sent)).catch((caught: unknown) => caught);
     expect(missing).toBeInstanceOf(BankUnavailableError);
     expect((missing as BankUnavailableError).reason).toBe("unsupported");
   });
