@@ -23,6 +23,7 @@ npm run typecheck                 # Type-check without emitting output
 npm run lint                      # Run ESLint with type-aware rules
 npm run audit:prod               # Check production dependencies (npm audit --omit=dev)
 npm run commands:export          # After npm run build: rewrite data/commands.json (the docs site's command list)
+npm run smoke:interactions       # After npm run build: send every command, button and menu through the bot (#62)
 git diff --check                  # Check whitespace and patch integrity
 ```
 
@@ -335,6 +336,7 @@ Handler filenames state their role with `-button`, `-menu`, or `-modal`. Service
 - Every image the bot posts needs a description (#84): `setDescription` on each `MediaGalleryItemBuilder`/`ThumbnailBuilder`, and a `description` on each image `AttachmentBuilder`; charts and maps describe their key numbers (`populationChartDescription`, `spiceMapDescription`, `serverUsageDescription`). `tests/shared/discord/imageDescriptions.test.ts` scans `src/` and lists the only non-image attachments allowed without one.
 - Discord-to-game text goes through `modules/chat/readableGameText.ts` (#82, pure, `readableForGame`) before `formatDiscordRelay`: mentions resolve from the message's own mention data and caches only (no fetches), custom emoji become `:name:`, links shorten to their host, markup is dropped and attachments/stickers are named, so attachment-only messages now relay. The assistant's own replies use the separate `toGameChatText` in `GameChatAssistant.ts`, which drops mentions and emoji entirely.
 - Game chat has shared examples in `tests/fixtures/chat-map/`, byte-identical to the dashboard's copy and checked by `tests/modules/chat/chatMapContract.test.ts`: the exact `chat.map` bodies `encodeMapChat` writes, what `decodeGameChat` accepts or refuses, and the `[Discord] Name: text` line `formatDiscordRelay` writes, which the dashboard parses back. Change them in the dashboard first and copy the folder here unchanged.
+- Every interaction is smoke-tested (#62): `tests/ci/interaction-smoke.test.ts` runs `scripts/smoke-interactions.mjs`, which wires the client with `createBotApplication` and only the three required settings (every optional integration off), records Discord's REST calls instead of sending them, blocks the network, and sends each registered slash command path, Apps command and `componentCustomIds` button and menu id through `client.actions.InteractionCreate`. Every case must answer Discord, fire no Sapphire error event, pass its preconditions and leave no rejected promise. A missing setting is answered with a plain message, never thrown. A prefix whose handler checks the id's shape needs a sample in `SAMPLE_SUFFIXES`. Modals are not covered yet; their handlers keep unit tests.
 - A focused test is useful while iterating, but repository-wide changes require the full suite.
 
 ## Documentation Rules

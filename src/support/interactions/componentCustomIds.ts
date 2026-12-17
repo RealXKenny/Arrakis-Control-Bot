@@ -70,4 +70,4 @@ function isKnownComponentInteraction(interaction: Interaction): boolean {
   return false;
 }
 
-export { isKnownComponentInteraction, matchesCustomId };
+export { BUTTON_IDS, BUTTON_PREFIXES, isKnownComponentInteraction, matchesCustomId, MENU_IDS, MENU_PREFIXES };

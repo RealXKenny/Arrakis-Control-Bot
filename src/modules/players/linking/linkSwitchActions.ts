@@ -6,7 +6,7 @@ import type { DiscordAdapterMutationResult } from "../../../infrastructure/http/
 import { createActorContext } from "../../../shared/actors/createActorContext.js";
 import { createV2Response } from "../../../shared/discord/componentFactory.js";
 import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
-import { replyWithAdapterFailure } from "../../../support/interactions/adapterFailureReply.js";
+import { replyLinkingNotSetUp, replyWithAdapterFailure } from "../../../support/interactions/adapterFailureReply.js";
 import { LINK_RESPONSE_BANNER, linkVerificationCard, switchRefusedCard } from "./linkCards.js";
 import { pendingSwitches, recordUnlink } from "./linkSwitch.js";
 
@@ -30,7 +30,10 @@ async function showCodeSent(interaction: ModalSubmitInteraction | ButtonInteract
  */
 async function submitSwitchCharacter(interaction: ModalSubmitInteraction): Promise<void> {
   const { discordAdapter, auditLogger } = container.client;
-  if (!discordAdapter) throw new Error("Discord Adapter integration is not configured.");
+  if (!discordAdapter) {
+    await replyLinkingNotSetUp(interaction);
+    return;
+  }
 
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   const newName = interaction.fields.getTextInputValue("character-name").trim();
@@ -72,7 +75,10 @@ async function submitSwitchCharacter(interaction: ModalSubmitInteraction): Promi
  */
 async function pressSwitchUnlink(interaction: ButtonInteraction): Promise<void> {
   const { discordAdapter, auditLogger, playerLinkRecords, playerLinkHistory } = container.client;
-  if (!discordAdapter) throw new Error("Discord Adapter integration is not configured.");
+  if (!discordAdapter) {
+    await replyLinkingNotSetUp(interaction);
+    return;
+  }
 
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   const pending = pendingSwitches.peek(interaction.user.id);

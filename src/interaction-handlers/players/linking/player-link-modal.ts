@@ -6,7 +6,7 @@ import { createActorContext } from "../../../shared/actors/createActorContext.js
 import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
 import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
 import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
-import { replyWithAdapterFailure } from "../../../support/interactions/adapterFailureReply.js";
+import { replyLinkingNotSetUp, replyWithAdapterFailure } from "../../../support/interactions/adapterFailureReply.js";
 import { matchesCustomId } from "../../../support/interactions/componentCustomIds.js";
 import { linkVerificationCard } from "../../../modules/players/linking/linkCards.js";
 
@@ -30,7 +30,8 @@ const handler = {
     const { discordAdapter, auditLogger } = container.client;
 
     if (!discordAdapter) {
-      throw new Error("Discord Adapter integration is not configured.");
+      await replyLinkingNotSetUp(interaction);
+      return;
     }
 
     await interaction.deferReply({

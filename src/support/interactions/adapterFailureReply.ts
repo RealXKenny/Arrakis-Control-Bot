@@ -1,5 +1,5 @@
 import { container } from "@sapphire/framework";
-import type { ButtonInteraction, ModalSubmitInteraction } from "discord.js";
+import { MessageFlags, type ButtonInteraction, type ModalSubmitInteraction } from "discord.js";
 
 import { scopedLogger } from "../../client/logger.js";
 import { DiscordAdapterError } from "../../infrastructure/http/discord-adapter/DiscordAdapterClient.js";
@@ -44,4 +44,20 @@ async function replyWithAdapterFailure(interaction: ButtonInteraction | ModalSub
   return true;
 }
 
-export { ADAPTER_BUSY_MESSAGE, ADAPTER_FAILED_MESSAGE, ADAPTER_UNAVAILABLE_MESSAGE, adapterFailureMessage, replyWithAdapterFailure };
+/**
+ * Answers a linking button or form on a bot that has no Discord Adapter set up (no DUNE_DISCORD_ADAPTER_TOKEN).
+ * A link panel can outlive that setting, so members can still press its buttons. Before #62 these handlers threw,
+ * which showed the generic error card and counted as a bot error on the dashboard; a missing setting is not a crash.
+ * Works whether or not the interaction was already deferred.
+ */
+async function replyLinkingNotSetUp(interaction: ButtonInteraction | ModalSubmitInteraction): Promise<void> {
+  scopedLogger(container.logger, "PLAYERS").warn(`${interaction.customId} was used, but the Discord Adapter is not configured (DUNE_DISCORD_ADAPTER_TOKEN).`, {
+    interactionId: interaction.id,
+    userId: interaction.user.id,
+    guildId: interaction.guildId,
+  });
+  if (interaction.deferred || interaction.replied) await interaction.editReply({ content: ADAPTER_UNAVAILABLE_MESSAGE });
+  else await interaction.reply({ content: ADAPTER_UNAVAILABLE_MESSAGE, flags: MessageFlags.Ephemeral });
+}
+
+export { ADAPTER_BUSY_MESSAGE, ADAPTER_FAILED_MESSAGE, ADAPTER_UNAVAILABLE_MESSAGE, adapterFailureMessage, replyLinkingNotSetUp, replyWithAdapterFailure };

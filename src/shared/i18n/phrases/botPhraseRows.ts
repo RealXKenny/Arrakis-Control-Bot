@@ -2461,6 +2461,7 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["richest in {0}", "am reichsten in {0}", "le plus riche en {0}"],
   ["Deep Desert", "Tiefe Wüste", "Désert profond"],
   ["spice watch", "Spice-Wache", "veille d’épice"],
+  ["Tickets are not available right now. Please let staff know.", "Tickets sind gerade nicht verfügbar. Bitte sag dem Team Bescheid.", "Les tickets sont indisponibles pour le moment. Merci de prévenir l'équipe."],
 ];
 
 export { BOT_PHRASE_ROWS };

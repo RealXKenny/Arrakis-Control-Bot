@@ -7,6 +7,7 @@ import { createV2Response, type ResponseBanner } from "../../../shared/discord/c
 import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
 import { matchesCustomId } from "../../../support/interactions/componentCustomIds.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { replyLinkingNotSetUp } from "../../../support/interactions/adapterFailureReply.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "player-link", title: "Player linking", subtitle: "Link your character", detail: "Discord and Dune: Awakening" };
 
@@ -17,7 +18,8 @@ const handler = {
     const { discordAdapter } = container.client;
 
     if (!discordAdapter) {
-      throw new Error("Discord Adapter integration is not configured.");
+      await replyLinkingNotSetUp(interaction);
+      return;
     }
 
     const actorContext = createActorContext(interaction, "player-link");

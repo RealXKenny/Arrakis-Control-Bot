@@ -7,7 +7,7 @@ import { readPlayerLinkingConfig } from "../../../infrastructure/config/playerLi
 import type { DiscordAdapterVerifyResult } from "../../../infrastructure/http/discord-adapter/DiscordAdapterClient.js";
 import { DISCORD_LIMITS, truncateDiscordText } from "../../../shared/discord/discordLimits.js";
 import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
-import { replyWithAdapterFailure } from "../../../support/interactions/adapterFailureReply.js";
+import { replyLinkingNotSetUp, replyWithAdapterFailure } from "../../../support/interactions/adapterFailureReply.js";
 import { matchesCustomId } from "../../../support/interactions/componentCustomIds.js";
 import type { PlayerLinkEvent } from "../../../infrastructure/database/members/PlayerLinkHistoryRepository.js";
 import { pendingSwitches, recordVerifiedLink } from "../../../modules/players/linking/linkSwitch.js";
@@ -21,7 +21,8 @@ const handler = {
     const { discordAdapter, auditLogger } = container.client;
 
     if (!discordAdapter) {
-      throw new Error("Discord Adapter integration is not configured.");
+      await replyLinkingNotSetUp(interaction);
+      return;
     }
 
     await interaction.deferReply({

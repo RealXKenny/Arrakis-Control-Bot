@@ -15,6 +15,13 @@ const handler = {
       return;
     }
 
+    // A ticket channel can outlive DATABASE_URL being removed; closing needs the stored ticket, so answer plainly
+    // rather than letting closeTicket throw into the generic error card (found by the interaction smoke test, #62).
+    if (!interaction.client.tickets) {
+      await interaction.reply({ content: "Tickets are not available right now. Please let staff know.", flags: MessageFlags.Ephemeral });
+      return;
+    }
+
     const member = await interaction.guild.members.fetch(interaction.user.id);
 
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });

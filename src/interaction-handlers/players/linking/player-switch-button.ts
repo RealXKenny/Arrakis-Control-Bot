@@ -1,7 +1,8 @@
-import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework";
+import { InteractionHandler, InteractionHandlerTypes, container } from "@sapphire/framework";
 import type { ButtonInteraction } from "discord.js";
 
 import { switchCharacterModal } from "../../../modules/players/linking/linkCards.js";
+import { replyLinkingNotSetUp } from "../../../support/interactions/adapterFailureReply.js";
 import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
 import { matchesCustomId } from "../../../support/interactions/componentCustomIds.js";
 
@@ -10,6 +11,11 @@ const handler = {
   customId: "player-switch",
 
   async execute(interaction: ButtonInteraction): Promise<void> {
+    // Without the adapter the form could never be submitted, so say so now instead of after the member types a name.
+    if (!container.client.discordAdapter) {
+      await replyLinkingNotSetUp(interaction);
+      return;
+    }
     await interaction.showModal(switchCharacterModal());
   },
 };
