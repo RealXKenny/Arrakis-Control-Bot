@@ -13,7 +13,7 @@ const FRIEND_ROLE = "800000000000000008";
 const CHANNEL = "900000000000000009";
 
 const config = (overrides: Partial<ChatbotConfig> = {}): ChatbotConfig => ({
-  access: "staff", roleIds: [], channelIds: [], cooldownSeconds: 3,
+  access: "staff", roleIds: [], channelIds: [], cooldownSeconds: 3, directMessages: true,
   learn: false, learnChannelIds: [], learnLimit: 5_000,
   autoReply: false, autoChannelIds: [], autoConfidence: 0.5, autoDelaySeconds: 0, autoCooldownSeconds: 60,
   web: false, webPerMinute: 20, webAuto: false,
@@ -337,5 +337,101 @@ describe("ChatbotService", () => {
     const reply = await service.answer({ guildId: GUILD, channelId: CHANNEL, text: `<@${BOT}> remind me in 10m to check the spice`, seed: "r", userId: MEMBER, displayName: "M", serverName: "S", isStaff: false });
     expect(create).toHaveBeenCalledWith({ guildId: GUILD, channelId: CHANNEL, userId: MEMBER, text: "check the spice", dueAt: new Date(1_000_000 + 600_000), private: false });
     expect(reply).toContain("#4");
+  });
+});
+
+describe("ChatbotService conversations (#56)", () => {
+  beforeEach(() => vi.stubEnv("MODERATOR_ROLE_ID", STAFF_ROLE));
+  afterEach(() => vi.unstubAllEnvs());
+
+  const buttonIds = (call: unknown): string[] => JSON.stringify((call as { components?: unknown[] }).components ?? []).match(/chat:reset:\d+/g) ?? [];
+
+  it("adds Start fresh only to answers that continued a conversation, and forgets on reset", async () => {
+    let now = 1_000_000;
+    const service = new ChatbotService(fakeClient(), config({ access: "everyone", cooldownSeconds: 0 }), undefined, log, () => now);
+    const first = message(`<@${BOT}> what is the deep desert?`, { id: "q1" });
+    await service.handleMessage(first);
+    expect(buttonIds(first.reply.mock.calls[0]![0])).toEqual([]);
+
+    const second = message(`<@${BOT}> and what about the Polar Sink?`, { id: "q2" });
+    await service.handleMessage(second);
+    const answer = second.reply.mock.calls[0]![0] as { content: string };
+    expect(answer.content).toContain("Polar Sink");
+    expect(buttonIds(answer)).toEqual([`chat:reset:${MEMBER}`]);
+
+    expect(service.resetConversation(CHANNEL, MEMBER)).toBe(true);
+    expect(service.resetConversation(CHANNEL, MEMBER)).toBe(false);
+    const fresh = await service.converse({ guildId: GUILD, channelId: CHANNEL, text: "what is spice?", seed: "q3", userId: MEMBER, displayName: "Member", serverName: "Crimson Skies", isStaff: false });
+    expect(fresh.continued).toBe(false);
+
+    now += 10 * 60_000;
+    expect((await service.converse({ guildId: GUILD, channelId: CHANNEL, text: "and what about water?", seed: "q4", userId: MEMBER, displayName: "Member", serverName: "Crimson Skies", isStaff: false })).continued).toBe(false);
+  });
+
+  it("keeps each member's conversation to its own channel", async () => {
+    const service = new ChatbotService(fakeClient(), config({ access: "everyone", cooldownSeconds: 0 }), undefined, log);
+    const ask = (channelId: string, text: string) => service.converse({ guildId: GUILD, channelId, text, seed: text, userId: MEMBER, displayName: "Member", serverName: "Crimson Skies", isStaff: false });
+    await ask(CHANNEL, "what is the deep desert?");
+    expect((await ask("thread-1", "and what about the Polar Sink?")).continued).toBe(false);
+    expect((await ask(CHANNEL, "and what about the Polar Sink?")).continued).toBe(true);
+  });
+
+  it("still treats a reply to an answer with Start fresh as talking to it after a restart", async () => {
+    const service = new ChatbotService(fakeClient(), config({ access: "everyone", cooldownSeconds: 0 }), undefined, log);
+    const withButton = message("tell me a joke", { reply: { authorId: BOT, id: "old-answer" } });
+    const referenced = { id: "old-answer", author: { id: BOT, bot: true }, reference: { messageId: "x" }, embeds: [], content: "hi", components: [{ type: 1, components: [{ type: 2, customId: `chat:reset:${MEMBER}` }] }] };
+    (withButton.fetchReference as ReturnType<typeof vi.fn>).mockResolvedValue(referenced);
+    await service.handleMessage(withButton);
+    expect(withButton.reply).toHaveBeenCalledTimes(1);
+
+    const card = message("tell me a joke", { reply: { authorId: BOT, id: "card" } });
+    (card.fetchReference as ReturnType<typeof vi.fn>).mockResolvedValue({ ...referenced, id: "card", components: [{ type: 1, components: [{ type: 2, customId: "notify:open" }] }] });
+    await service.handleMessage(card);
+    expect(card.reply).not.toHaveBeenCalled();
+  });
+
+  /** A DM from `author`, with the server's member list answering `members`. */
+  function directMessage(content: string, author = MEMBER) {
+    const dm = message(content, { author, id: `dm-${content}` });
+    Object.assign(dm, { inGuild: () => false, guildId: null, guild: null, member: null, channelId: "dm-channel", channel: { type: 1, sendTyping: vi.fn(() => Promise.resolve()) } });
+    return dm;
+  }
+  function guildWith(members: Record<string, string[]>) {
+    const fetch = vi.fn((id: string) => (members[id] ? Promise.resolve({ id, displayName: "Member", roles: { cache: new Map(members[id]!.map((role) => [role, {}])) }, permissions: new PermissionsBitField(0n) }) : Promise.reject(new Error("Unknown Member"))));
+    return { guilds: { cache: new Map([[GUILD, { id: GUILD, ownerId: OWNER, name: "Crimson Skies", members: { fetch } }]]) } };
+  }
+
+  it("answers server members in DMs under the same access rule, without a mention", async () => {
+    const service = new ChatbotService(fakeClient(guildWith({ [MEMBER]: [STAFF_ROLE], [OWNER]: [] })), config({ cooldownSeconds: 0 }), undefined, log);
+    const first = directMessage("what is the deep desert?");
+    await service.handleMessage(first);
+    expect((first.reply.mock.calls[0]![0] as { content: string }).content).toMatch(/deep desert/i);
+    const second = directMessage("and what about the polar sink?");
+    await service.handleMessage(second);
+    const answer = second.reply.mock.calls[0]![0] as { content: string; allowedMentions: unknown };
+    expect(answer.content).toContain("Polar Sink");
+    expect(buttonIds(answer)).toEqual([`chat:reset:${MEMBER}`]);
+    expect(answer.allowedMentions).toEqual({ parse: [], repliedUser: false });
+    expect(service.resetConversation("dm-channel", MEMBER)).toBe(true);
+  });
+
+  it("ignores DMs from non-members, members without access, and when DMs are off", async () => {
+    const client = fakeClient(guildWith({ [MEMBER]: [] }));
+    const stranger = directMessage("hello", "999999999999999999");
+    await new ChatbotService(client, config({ access: "everyone" }), undefined, log).handleMessage(stranger);
+    expect(stranger.reply).not.toHaveBeenCalled();
+
+    const noAccess = directMessage("hello");
+    await new ChatbotService(client, config({ access: "staff" }), undefined, log).handleMessage(noAccess);
+    expect(noAccess.reply).not.toHaveBeenCalled();
+
+    const off = directMessage("hello");
+    await new ChatbotService(client, config({ access: "everyone", directMessages: false }), undefined, log).handleMessage(off);
+    expect(off.reply).not.toHaveBeenCalled();
+
+    const group = directMessage("hello");
+    Object.assign(group, { channel: { type: 3, sendTyping: vi.fn() } });
+    await new ChatbotService(client, config({ access: "everyone" }), undefined, log).handleMessage(group);
+    expect(group.reply).not.toHaveBeenCalled();
   });
 });

@@ -1,5 +1,6 @@
 import { escapeMarkdown } from "discord.js";
 import { detectIntent, detectSmallTalk, type ChatIntent } from "./chatbotIntents.js";
+import { isResetRequest, questionTopic, rememberedQuestion, resolveFollowUp } from "./chatbotFollowUp.js";
 import { parseSearchRequest } from "./chatbotSearch.js";
 import { isQuestion } from "./chatbotLearning.js";
 import { ANSWER_SCORE, SUGGEST_SCORE, type ChatKnowledge, type KnowledgeEntry, type KnowledgeMatch } from "./chatbotKnowledge.js";
@@ -72,6 +73,12 @@ interface ChatMemory {
   shown?: number;
   /** The last few exchanges, so the language model can follow the conversation. */
   history?: ChatTurn[];
+  /**
+   * The last question a follow-up can continue (#56), as asked or as a follow-up rewrote it, and what it was about.
+   * Small talk, "more" and lookups without a subject keep the earlier question, so "thanks" in between doesn't lose it.
+   */
+  question?: string;
+  topic?: string;
   at: number;
 }
 
@@ -102,6 +109,9 @@ interface ChatReply {
 }
 
 const MEMORY_TTL_MS = 10 * 60_000;
+const FRESH_START = "Okay, fresh start. What would you like to know?";
+/** Questions a later "and what about …?" can continue: knowledge questions and lookups that name a subject. */
+const CONTINUABLE_QUESTIONS: ReadonlySet<ChatIntent["kind"]> = new Set(["unknown", "webSearch", "define", "weather", "item", "steam", "news"]);
 /** A knowledge match this close is answer enough; below it the model also gets web sources. */
 const STRONG_MATCH = 0.6;
 /** Exchanges kept for the language model. */
@@ -119,9 +129,21 @@ class ChatBrain {
 
   public async reply(input: ChatInput): Promise<ChatReply> {
     const memory = input.memory && this.now() - input.memory.at < MEMORY_TTL_MS ? input.memory : undefined;
-    const reply = await this.respond(input, memory);
+    // "start over" forgets the conversation, like the Start fresh button (#56).
+    if (isResetRequest(input.text)) return { content: FRESH_START, memory: { lastKind: "unknown", at: this.now() } };
+    // "and what about the Polar Sink?" becomes the previous question about the Polar Sink, so the rules can answer it.
+    const followUp = resolveFollowUp(input.text, memory);
+    const asked = followUp ? { ...input, text: followUp.text } : input;
+    const reply = await this.respond(asked, memory);
     const turn = { user: clip(input.text, 300), bot: clip(reply.content, 500) };
-    return { ...reply, memory: { ...reply.memory, history: [...(memory?.history ?? []), turn].slice(-HISTORY_TURNS) } };
+    const intent = detectIntent(asked.text, input.botId);
+    const continuable = CONTINUABLE_QUESTIONS.has(intent.kind) && !(intent.kind === "unknown" && reply.memory.lastKind !== "unknown" && reply.memory.lastKind !== "webSearch");
+    // The entry that answered first, then the closest matches: the first short name the question mentions is its topic.
+    const titles = continuable ? [...(reply.memory.matches ?? []).map((id) => this.knowledge().get(id)?.title), ...this.knowledge().search(asked.text, 5).map((match) => match.entry.title)].filter((title): title is string => Boolean(title)) : [];
+    const thread = continuable
+      ? { question: rememberedQuestion(asked.text), topic: followUp?.topic ?? questionTopic(intent, asked.text, titles) }
+      : { question: memory?.question, topic: memory?.topic };
+    return { ...reply, memory: { ...reply.memory, ...thread, history: [...(memory?.history ?? []), turn].slice(-HISTORY_TURNS) } };
   }
 
   private async respond(input: ChatInput, memory: ChatMemory | undefined): Promise<ChatReply> {

@@ -1,6 +1,7 @@
 import { MessageFlags, escapeMarkdown, type AutocompleteInteraction, type ChatInputCommandInteraction } from "discord.js";
 import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
 import type { AccessSubject, ChatbotService } from "./ChatbotService.js";
+import { chatResetRow } from "./chatbotControls.js";
 
 const UNAVAILABLE = "The chatbot is turned off on this server.";
 const STAFF_ONLY = "Only staff can change what the chatbot knows.";
@@ -56,7 +57,7 @@ async function ask(interaction: ChatInputCommandInteraction, service: ChatbotSer
   const question = interaction.options.getString("message", true);
   const privately = interaction.options.getBoolean("private") === true;
   await interaction.deferReply(privately ? { flags: MessageFlags.Ephemeral } : {});
-  const answer = await service.answer({
+  const { content: answer, continued } = await service.converse({
     guildId,
     channelId: interaction.channelId,
     text: question,
@@ -67,7 +68,7 @@ async function ask(interaction: ChatInputCommandInteraction, service: ChatbotSer
     isStaff: service.isStaff(subject),
   });
   const quoted = `> ${escapeMarkdown(question.replace(/\s+/g, " ")).slice(0, 200)}\n`;
-  await interaction.editReply({ content: truncateDiscordText(`${quoted}${answer}`, 2_000), allowedMentions: { parse: [] } });
+  await interaction.editReply({ content: truncateDiscordText(`${quoted}${answer}`, 2_000), components: continued ? [chatResetRow(interaction.user.id)] : [], allowedMentions: { parse: [] } });
 }
 
 async function teach(interaction: ChatInputCommandInteraction, service: ChatbotService, guildId: string): Promise<void> {

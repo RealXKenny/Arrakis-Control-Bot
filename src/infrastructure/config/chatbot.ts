@@ -10,6 +10,8 @@ interface ChatbotConfig {
   channelIds: readonly string[];
   /** Seconds a member waits between two answers. Staff wait too, so a loop can't spam. */
   cooldownSeconds: number;
+  /** Answer members of the server who message the bot directly (#56). Access rules still apply. */
+  directMessages: boolean;
   /** Learn questions and the answers members give them from public chat. Needs PostgreSQL. */
   learn: boolean;
   /** Channels to learn from. Empty means every channel @everyone can see. */
@@ -78,6 +80,7 @@ function loadChatbotConfig(env: NodeJS.ProcessEnv): ChatbotConfig | undefined {
     roleIds: Object.freeze(roleIds),
     channelIds: Object.freeze(parseIds(env.CHATBOT_CHANNEL_IDS, "CHATBOT_CHANNEL_IDS")),
     cooldownSeconds: parseInteger(env.CHATBOT_COOLDOWN_SECONDS, 3, 0, 600, "CHATBOT_COOLDOWN_SECONDS"),
+    directMessages: parseFlag(env.CHATBOT_DMS, true, "CHATBOT_DMS"),
     learn: parseFlag(env.CHATBOT_LEARN, true, "CHATBOT_LEARN"),
     learnChannelIds: Object.freeze(parseIds(env.CHATBOT_LEARN_CHANNEL_IDS, "CHATBOT_LEARN_CHANNEL_IDS")),
     learnLimit: parseInteger(env.CHATBOT_LEARN_LIMIT, 5_000, 100, 50_000, "CHATBOT_LEARN_LIMIT"),
