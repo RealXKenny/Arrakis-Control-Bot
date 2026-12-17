@@ -706,6 +706,24 @@ The permissions are checked when the button is pressed, so who can see the chann
 
 Holds are saved in PostgreSQL (`bot_new_account_holds`, created by the bot), so held members stay held across restarts and are skipped when the bot gives the verified role to members missing it on start. Members held by raid mode are not also held here. The review channel and the hold role can be set from the dashboard's Discord bot page. The bot needs Manage Roles (its role above the hold role and the verified role) and Kick Members. Without `DATABASE_URL` new account review stays off and the bot logs why.
 
+## Link status for staff (/userinfo)
+
+When a staff member (any role in `TRIAL_STAFF_ROLE_ID`, `MODERATOR_ROLE_ID`, `SENIOR_MODERATOR_ROLE_ID`,
+`ADMINISTRATOR_ROLE_ID`, `HEAD_ADMINISTRATOR_ROLE_ID` or `OWNER_ROLE_ID`) runs `/userinfo`, the card is private to them
+and adds a **Link status (staff only)** section:
+
+- **Linked character**: the member's linked Dune character and whether it is online, read live from the Console through
+  the Discord adapter, or "Not linked". Members who are not staff get the usual public card without this section, and
+  the bot does not read the link for them.
+- **Linked since**: when the member's verification code was accepted by the bot. The Console keeps its own link time
+  but does not share it, so links made before 2.1.1 or on the dashboard show "Not recorded" until the member links
+  through the bot again.
+- **Link last checked**: when the Console last confirmed the link. If the Console can't be read within 5 seconds, the
+  card says so and shows the last successful check instead.
+
+Only the Discord user id and those two times are stored (`bot_player_link_records`, created on start; needs
+`DATABASE_URL`). The character name is never stored. Unlinking, or a check that finds no link, removes the record.
+
 ## Find a group (/lfg)
 
 Any member can post a looking-for-group message with `/lfg activity spots [title] [ping] [open-for] [note]`: a dungeon run, PvP, a Deep Desert trip, a spice harvest or something else, for 2 to 20 people counting the host. The post shows the host, who is in, the free spots and when it closes, with **Join**, **Leave** and **Close** buttons. It closes by itself when the last spot fills (and then pings everyone in the group once) or when its time runs out (30 minutes to a day, default 2 hours). The host or staff can close it early; the host can't leave their own group.

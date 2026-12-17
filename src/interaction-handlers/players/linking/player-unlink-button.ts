@@ -1,6 +1,7 @@
 import { InteractionHandler, InteractionHandlerTypes, container } from "@sapphire/framework";
 import { ButtonInteraction, MessageFlags } from "discord.js";
 
+import { scopedLogger } from "../../../client/logger.js";
 import { createActorContext } from "../../../shared/actors/createActorContext.js";
 import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
 import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
@@ -34,6 +35,9 @@ const handler = {
     await interaction.editReply(truncateDiscordText(result?.message ?? "Your Dune character has been unlinked.", 1_900, "…"));
 
     if (result?.ok) {
+      await container.client.playerLinkRecords
+        ?.remove(interaction.user.id)
+        .catch((error: unknown) => scopedLogger(container.logger, "PLAYERS").warn(`Could not forget the link time for ${interaction.user.tag}.`, error));
       await auditLogger?.playerUnlinked(interaction);
     }
   },

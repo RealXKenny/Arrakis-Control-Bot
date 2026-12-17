@@ -46,6 +46,11 @@ const handler = {
 
     await applyLinkedMemberProfile(interaction, result);
 
+    // The link time staff see in /userinfo (#112). A failed write only loses that time, never the link.
+    await container.client.playerLinkRecords
+      ?.linked(interaction.user.id)
+      .catch((error: unknown) => scopedLogger(container.logger, "PLAYERS").warn(`Could not record the link time for ${interaction.user.tag}.`, error));
+
     await interaction.editReply(truncateDiscordText(result.message ?? "Your Dune character has been linked.", 1_900, "…"));
 
     await auditLogger?.playerLinked(interaction, { characterName: result.characterName, controllerId: result.controllerId === null ? null : String(result.controllerId) });
