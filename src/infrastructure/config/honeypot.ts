@@ -17,6 +17,11 @@ interface HoneypotConfig {
   reinviteUrl?: string;
   /** Forward the caught message to the log channel before it is deleted. */
   forwardMessage: boolean;
+  /**
+   * Rename the trap channel to a random-looking `🍯・word-word` name every this many hours (0 keeps its name).
+   * Only the name changes; the channel topic is never edited.
+   */
+  renameHours: number;
 }
 
 const MAX_DELETE_MINUTES = 7 * 24 * 60;
@@ -45,6 +50,8 @@ function loadHoneypotConfig(env: NodeJS.ProcessEnv): HoneypotConfig | undefined 
   if (!Number.isInteger(timeoutMinutes) || timeoutMinutes < 1 || timeoutMinutes > 40320) throw new Error("HONEYPOT_TIMEOUT_MINUTES must be an integer from 1 to 40320.");
   const deleteMessageMinutes = Number(env.HONEYPOT_DELETE_MINUTES?.trim() || 60);
   if (!Number.isInteger(deleteMessageMinutes) || deleteMessageMinutes < 0 || deleteMessageMinutes > MAX_DELETE_MINUTES) throw new Error(`HONEYPOT_DELETE_MINUTES must be an integer from 0 to ${MAX_DELETE_MINUTES}.`);
+  const renameHours = Number(env.HONEYPOT_RENAME_HOURS?.trim() || 8);
+  if (!Number.isInteger(renameHours) || renameHours < 0 || renameHours > 168) throw new Error("HONEYPOT_RENAME_HOURS must be an integer from 0 to 168 (0 keeps the channel name).");
   const reinviteUrl = env.HONEYPOT_REINVITE_URL?.trim() || undefined;
   if (reinviteUrl && !/^https:\/\/(discord\.gg|(www\.)?discord(app)?\.com\/invite)\/[\w-]+$/i.test(reinviteUrl)) throw new Error("HONEYPOT_REINVITE_URL must be a Discord invite link such as https://discord.gg/abc123.");
   return {
@@ -53,6 +60,7 @@ function loadHoneypotConfig(env: NodeJS.ProcessEnv): HoneypotConfig | undefined 
     dmMember: flag(env, "HONEYPOT_DM", true),
     reinviteUrl,
     forwardMessage: flag(env, "HONEYPOT_FORWARD_MESSAGE", false),
+    renameHours,
   };
 }
 

@@ -29,6 +29,7 @@ import { startRulesRefresh } from "../../modules/community/rules/rulesRefresh.js
 import { scopedLogger } from "../../client/logger.js";
 import { discordValidationIssues } from "../../shared/discord/discordValidation.js";
 import { ensureHoneypotPanel } from "../../modules/moderation/honeypot/honeypotPanel.js";
+import { startHoneypotRename } from "../../modules/moderation/honeypot/honeypotRename.js";
 import { applyAutoModRules } from "../../modules/moderation/automod/automodRules.js";
 import { leaveUnauthorizedGuilds } from "../../modules/administration/guildAllowlist.js";
 import { checkAdapterCredential } from "../../modules/players/linking/adapterCredentialCheck.js";
@@ -142,6 +143,7 @@ class Ready extends Listener<typeof Events.ClientReady> {
 
     client.auditLogInterval = startAuditLogForwarder(client);
     await runReadyTask("publish the honeypot warning panel", () => ensureHoneypotPanel(client));
+    await runReadyTask("rotate the honeypot channel name", () => startHoneypotRename(client));
     await runReadyTask("recover temporary voice rooms", async () => { await client.voiceRooms?.start(); });
     await runReadyTask("update the AutoMod rules", () => applyAutoModRules(client, scopedLogger(this.container.logger, "MODERATION")));
     await runReadyTask("configure storm announcements", () => {

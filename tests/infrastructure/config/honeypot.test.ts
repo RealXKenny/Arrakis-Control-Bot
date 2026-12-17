@@ -9,7 +9,7 @@ describe("honeypot configuration", () => {
     expect(loadHoneypotConfig({ HONEYPOT_CHANNEL_ID: " " })).toBeUndefined();
   });
   it("defaults to softban with DMs and a one-hour delete window, and supports ban, timeout and log", () => {
-    expect(loadHoneypotConfig(env)).toEqual({ ...{ guildId: env.GUILD_ID, channelId: env.HONEYPOT_CHANNEL_ID, logChannelId: env.HONEYPOT_LOG_CHANNEL_ID }, action: "softban", timeoutMinutes: 1440, deleteMessageMinutes: 60, timeoutFirst: false, dmMember: true, reinviteUrl: undefined, forwardMessage: false });
+    expect(loadHoneypotConfig(env)).toEqual({ ...{ guildId: env.GUILD_ID, channelId: env.HONEYPOT_CHANNEL_ID, logChannelId: env.HONEYPOT_LOG_CHANNEL_ID }, action: "softban", timeoutMinutes: 1440, deleteMessageMinutes: 60, timeoutFirst: false, dmMember: true, reinviteUrl: undefined, forwardMessage: false, renameHours: 8 });
     expect(loadHoneypotConfig({ ...env, HONEYPOT_ACTION: "kick" })?.action).toBe("softban");
     expect(loadHoneypotConfig({ ...env, HONEYPOT_ACTION: "ban" })?.action).toBe("ban");
     expect(loadHoneypotConfig({ ...env, HONEYPOT_ACTION: " TIMEOUT ", HONEYPOT_TIMEOUT_MINUTES: "40320" })).toMatchObject({ action: "timeout", timeoutMinutes: 40320 });
@@ -31,5 +31,11 @@ describe("honeypot configuration", () => {
     for (const value of ["-1", "10081", "2.5"]) expect(() => loadHoneypotConfig({ ...env, HONEYPOT_DELETE_MINUTES: value })).toThrow("HONEYPOT_DELETE_MINUTES");
     expect(() => loadHoneypotConfig({ ...env, HONEYPOT_DM: "maybe" })).toThrow("HONEYPOT_DM");
     expect(() => loadHoneypotConfig({ ...env, HONEYPOT_REINVITE_URL: "https://example.com/join" })).toThrow("HONEYPOT_REINVITE_URL");
+  });
+  it("renames the trap every 8 hours by default, takes 0 to 168, and rejects anything else", () => {
+    expect(loadHoneypotConfig({ ...env, HONEYPOT_RENAME_HOURS: "0" })?.renameHours).toBe(0);
+    expect(loadHoneypotConfig({ ...env, HONEYPOT_RENAME_HOURS: " 24 " })?.renameHours).toBe(24);
+    expect(loadHoneypotConfig({ ...env, HONEYPOT_RENAME_HOURS: "168" })?.renameHours).toBe(168);
+    for (const value of ["-1", "169", "1.5", "often"]) expect(() => loadHoneypotConfig({ ...env, HONEYPOT_RENAME_HOURS: value })).toThrow("HONEYPOT_RENAME_HOURS");
   });
 });

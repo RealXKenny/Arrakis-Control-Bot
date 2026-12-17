@@ -916,7 +916,7 @@ Names are matched without regard to case or extra spaces. A server offers at mos
 
 ## Honeypot moderation
 
-Optional automatic spam traps are available through `HONEYPOT_CHANNEL_ID`, `HONEYPOT_LOG_CHANNEL_ID`, and `HONEYPOT_ACTION` (default `softban`, a kick that also deletes their last hour of messages). Leave the channel IDs empty to disable. The trap DMs the member, applies the configured action, deletes their recent messages, and logs outcomes with an Unban button for bans. See [the setup guide](honeypot.md) for channel permissions, exemptions, and testing.
+Optional automatic spam traps are available through `HONEYPOT_CHANNEL_ID`, `HONEYPOT_LOG_CHANNEL_ID`, and `HONEYPOT_ACTION` (default `softban`, a kick that also deletes their last hour of messages). Leave the channel IDs empty to disable. The trap DMs the member, applies the configured action, deletes their recent messages, and logs outcomes with an Unban button for bans. See [the setup guide](honeypot.md) for channel permissions, exemptions, and testing. The trap channel is renamed to a random `🍯・word-word` name every 8 hours (`HONEYPOT_RENAME_HOURS`, 0 turns it off); its topic is never changed.
 
 The bot publishes a warning panel in the trap channel on startup. It explains the channel's purpose and the configured consequence, and updates through the owner's Refresh Panels control.
 
