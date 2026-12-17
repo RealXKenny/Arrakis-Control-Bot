@@ -233,6 +233,12 @@ describe("Discord chat routing", () => {
     // A colon in the display name must not end the name early when the line is read back.
     await bridge.sendToGame({ ...message, content: "hello: there", member: { displayName: "Shai: Hulud", roles: { cache: roles } } } as unknown as Message);
     expect(decodeMapChat(channel.publish.mock.lastCall?.[2])?.text).toBe("[Discord] Shai:Hulud: hello: there");
+    // #82: mentions, custom emoji and attachments reach the game as readable text, and a picture alone still relays.
+    const mentions = { members: new Map([["111111111111111111", { displayName: "Chani" }]]), users: new Map(), roles: new Map() };
+    await bridge.sendToGame({ ...message, content: "<@111111111111111111> look <:sandworm:222222222222222222>", mentions, attachments: new Map([["a", { contentType: "image/png" }]]) } as unknown as Message);
+    expect(decodeMapChat(channel.publish.mock.lastCall?.[2])?.text).toBe("[Discord] Kenny: @Chani look :sandworm: [image]");
+    await bridge.sendToGame({ ...message, content: "", attachments: new Map([["a", { contentType: "image/jpeg" }]]) } as unknown as Message);
+    expect(decodeMapChat(channel.publish.mock.lastCall?.[2])?.text).toBe("[Discord] Kenny: [image]");
     await bridge.stop();
   });
 

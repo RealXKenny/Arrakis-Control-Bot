@@ -2,6 +2,7 @@ import { Events, type Client, type Message } from "discord.js";
 import type { ChatBridgeConfig } from "../../infrastructure/config/chatBridge.js";
 import { GameChatConnection } from "../../infrastructure/amqp/GameChatConnection.js";
 import type { MessageProperties } from "amqplib";
+import { readableForGame, type ReadableLookups } from "./readableGameText.js";
 import { decodeGameChat, decodeGuildChat, decodeProximityChat, encodeGuildChat, encodeMapChat, formatDiscordRelay, guildChatExchange, isProximityChannelType, peekChatChannelType, PROXIMITY_EXCHANGE, type GameChatMessage } from "./gameChatProtocol.js";
 import { mapChatLabel } from "./mapChatLabel.js";
 import { ChatRelayWebhooks } from "./ChatRelayWebhooks.js";
@@ -210,12 +211,17 @@ export class DiscordGameChatBridge {
     if (!message.guildId || message.author.bot || message.webhookId || message.system) return;
     const routes = this.config.routes.filter((entry) => entry.channelId === message.channelId && entry.guildId === message.guildId);
     if (!routes.length) return;
-    if (!message.content.trim()) {
+    const readable = readableForGame(message.content, discordLookups(message), {
+      // Partial messages (and the tests' plain objects) may lack these collections.
+      attachments: [...(message.attachments?.values() ?? [])].map((attachment) => attachment.contentType),
+      stickers: [...(message.stickers?.values() ?? [])].map((sticker) => sticker.name),
+    });
+    if (!readable) {
       this.info(`Chat bridge skipped Discord message ${message.id}: no text content was available.`);
       return;
     }
     const owner = Boolean(this.ownerRoleId && message.member?.roles.cache.has(this.ownerRoleId));
-    const text = formatDiscordRelay(message.member?.displayName ?? message.author.username, owner, message.cleanContent || message.content);
+    const text = formatDiscordRelay(message.member?.displayName ?? message.author.username, owner, readable);
     try {
       if (text.length > 2_000) throw new Error("Message too long.");
       if (!this.connection) throw new Error("Chat bridge offline.");
@@ -326,6 +332,22 @@ export class DiscordGameChatBridge {
 }
 
 /** The stable identity an icon is remembered under: the Funcom ID when the message carries one, else the sender. */
+/**
+ * Names for the mentions in a Discord message, for `readableForGame` (#82). The message's own mention data comes
+ * first (Discord sends the mentioned members with the message, so they resolve even when not cached), then the guild
+ * caches. Nothing here fetches from Discord: a relay must never wait on extra API calls.
+ */
+function discordLookups(message: Message): ReadableLookups {
+  return {
+    member: (id) => message.mentions?.members?.get(id)?.displayName ?? message.guild?.members.cache.get(id)?.displayName ?? message.mentions?.users.get(id)?.displayName ?? message.client?.users.cache.get(id)?.displayName,
+    channel: (id) => {
+      const channel = message.guild?.channels.cache.get(id) ?? message.client?.channels.cache.get(id);
+      return channel && "name" in channel && typeof channel.name === "string" ? channel.name : undefined;
+    },
+    role: (id) => message.mentions?.roles.get(id)?.name ?? message.guild?.roles.cache.get(id)?.name,
+  };
+}
+
 function playerKey(chat: GameChatMessage & { funcomId?: string }): string {
   return chat.funcomId || chat.sender;
 }
