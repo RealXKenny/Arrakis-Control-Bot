@@ -29,7 +29,16 @@ concurrency:
 jobs:
   clean:
     name: Branch Cleanup
-    if: github.event_name != 'pull_request' || (github.event.pull_request.merged == true && github.event.pull_request.head.repo.full_name == github.repository)
+    # On a pull request, run only for a merged release/<version> pull request into main from this repository. The
+    # `branches: [main]` filter alone also let a pull request into release/2.1.1 start this job (PR 257, run
+    # 50177482235), which failed because main does not have the script until the release that adds it is merged.
+    if: >-
+      github.event_name != 'pull_request' || (
+        github.event.pull_request.merged == true &&
+        github.event.pull_request.base.ref == 'main' &&
+        startsWith(github.event.pull_request.head.ref, 'release/') &&
+        github.event.pull_request.head.repo.full_name == github.repository
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
