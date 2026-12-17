@@ -11,6 +11,7 @@ import { MusicNowPlayingPanel, NOW_PLAYING_MARKER } from "./MusicNowPlayingPanel
 
 import { MusicLyrics } from "./musicLyrics.js";
 import { playbackProgress } from "./musicProgress.js";
+import { SkipBallot, countedListeners } from "./musicSkipVotes.js";
 import { scopedLogger, type Logger } from "../../client/logger.js";
 import { createPanelBanner } from "../../shared/discord/imageFactory.js";
 import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
@@ -74,6 +75,7 @@ export class MusicService {
   private joinFailures = 0;
   private lastJoinWarning = 0;
   private joinedOnce = false;
+  private readonly skipBallot = new SkipBallot();
 
   public constructor(private readonly client: Client, public readonly config: MusicConfig, private readonly storage: MusicStorage, private readonly voiceMute?: MusicVoiceMute) {
     this.logger = scopedLogger(client.logger, "MUSIC");
@@ -290,36 +292,55 @@ export class MusicService {
     });
   }
 
-  public async action(guild: Guild, channelId: string, userId: string, action: MusicAction, value?: number): Promise<void> {
-    await this.serial(async () => {
+  /**
+   * Runs a playback control. The current song's requester and DJs (#76) control it directly; Owner-role members and
+   * DJs clear the queue or stop playback. Anyone else in the music channel who presses skip casts a vote instead, and
+   * the song skips once half of the listeners agree. Returns a message for the member when the control was a vote.
+   */
+  public async action(guild: Guild, channelId: string, userId: string, action: MusicAction, value?: number): Promise<string | undefined> {
+    return this.serial(async (): Promise<string | undefined> => {
       await this.authorize(guild, channelId, userId);
       if (action === "clear" || action === "stop") await this.requireOwnerRole(guild, userId);
-      else this.requireRequester(userId);
+      else if (!this.current || this.current.requester !== userId) {
+        if (!this.current) this.requireRequester(userId);
+        else if (!(await this.isDj(guild, userId))) {
+          if (action !== "skip") this.requireRequester(userId);
+          const tally = this.skipBallot.vote(this.current.id, userId, this.listeners(guild, userId));
+          if (!tally.passes) {
+            return tally.alreadyVoted
+              ? `You already voted to skip this song: ${tally.votes} of ${tally.needed} votes.`
+              : `Your vote to skip is counted: ${tally.votes} of ${tally.needed} votes.`;
+          }
+          this.logger.info(`Skipped a song by vote: ${tally.votes} of ${tally.listeners} listeners.`);
+          await this.skipCurrent();
+          return `Skipped by vote: ${tally.votes} of ${tally.listeners} listeners agreed.`;
+        }
+      }
       // Dev note: The beat may stop, but the control plane must go on.
       if (action === "clear") {
         await this.commit({ ...this.snapshot(), queue: [] });
         this.refreshSongCard();
-        return;
+        return undefined;
       }
-      if (action === "stop" || action === "skip") {
+      if (action === "skip") {
+        await this.skipCurrent();
+        return undefined;
+      }
+      if (action === "stop") {
         const player = this.backend.available() && !this.resetConnection && Date.now() >= this.retryAfter
           ? this.backend.player(this.config.guildId) : undefined;
-        if (action === "stop") {
-          await this.commit({ ...this.snapshot(), current: undefined, queue: [], position: 0, paused: false });
-          this.idleCurrent = undefined;
-          this.restoringId = undefined;
-          this.pendingEnd = undefined;
-          this.progress = undefined;
-          if (!player) this.interrupted();
-          else try {
-            if (this.config.idlePlaylistUrl) await this.playNextIdle(player);
-            else await player.stopTrack();
-          } catch { this.interrupted(); }
-        } else {
-          await this.advance(player, true);
-        }
+        await this.commit({ ...this.snapshot(), current: undefined, queue: [], position: 0, paused: false });
+        this.idleCurrent = undefined;
+        this.restoringId = undefined;
+        this.pendingEnd = undefined;
+        this.progress = undefined;
+        if (!player) this.interrupted();
+        else try {
+          if (this.config.idlePlaylistUrl) await this.playNextIdle(player);
+          else await player.stopTrack();
+        } catch { this.interrupted(); }
         this.refreshSongCard();
-        return;
+        return undefined;
       }
       const player = await this.ensurePlayer();
       this.capturePosition();
@@ -334,19 +355,56 @@ export class MusicService {
         try { await player.setPaused(this.paused); } catch (error) { this.resetConnection = true; throw error; }
       }
       this.refreshSongCard();
+      return undefined;
     });
+  }
+
+  /** Ends the current song and plays the next one; the skip votes for it go with it. Runs inside `serial`. */
+  private async skipCurrent(): Promise<void> {
+    const player = this.backend.available() && !this.resetConnection && Date.now() >= this.retryAfter
+      ? this.backend.player(this.config.guildId) : undefined;
+    this.skipBallot.reset();
+    await this.advance(player, true);
+    this.refreshSongCard();
+  }
+
+  /** True when the member has the DJ role (#76), read fresh so a removed role stops working at once. */
+  private async isDj(guild: Guild, userId: string): Promise<boolean> {
+    const roleId = this.config.djRoleId;
+    if (!roleId) return false;
+    const member = await guild.members.fetch({ user: userId, force: true });
+    return member.roles.cache.has(roleId);
+  }
+
+  /**
+   * The members who count for vote skip: people in the music channel who can hear it, from the gateway's voice state
+   * cache. The voter is always counted, because `authorize` just confirmed they are in the channel.
+   */
+  private listeners(guild: Guild, voterId: string): string[] {
+    const states = guild.voiceStates?.cache;
+    const inChannel = states ? [...states.values()].filter((state) => state.channelId === this.config.voiceChannelId) : [];
+    const ids = countedListeners(inChannel.map((state) => ({ id: state.id, bot: state.member?.user.bot ?? false, deaf: Boolean(state.deaf) })));
+    return ids.includes(voterId) ? ids : [...ids, voterId];
   }
 
   public async requireOwnerRole(guild: Guild, userId: string): Promise<void> {
     const roleId = process.env.OWNER_ROLE_ID?.trim();
-    if (!roleId) throw new MusicUserError("Clear Queue and Stop Playback are unavailable until OWNER_ROLE_ID is configured.");
+    const djRoleId = this.config.djRoleId;
+    if (!roleId && !djRoleId) throw new MusicUserError("Clear Queue and Stop Playback are unavailable until OWNER_ROLE_ID is configured.");
     const member = await guild.members.fetch({ user: userId, force: true });
-    if (!member.roles.cache.has(roleId)) throw new MusicUserError("Only members with the Owner role can clear the queue or stop playback.");
+    if ((roleId && member.roles.cache.has(roleId)) || (djRoleId && member.roles.cache.has(djRoleId))) return;
+    throw new MusicUserError(djRoleId
+      ? "Only members with the Owner role or the DJ role can clear the queue or stop playback."
+      : "Only members with the Owner role can clear the queue or stop playback.");
   }
 
   public requireRequester(userId: string): void {
     if (!this.current) throw new MusicUserError("No song is playing. Playback controls become available to the next song's requester.");
-    if (this.current.requester !== userId) throw new MusicUserError("Only the person who requested the current song can skip, pause, resume or change the volume.");
+    if (this.current.requester !== userId) {
+      throw new MusicUserError(this.config.djRoleId
+        ? "Only the person who requested the current song or a DJ can pause, resume or change the volume."
+        : "Only the person who requested the current song can pause, resume or change the volume.");
+    }
   }
 
   public describeQueue(nowOnly = false): string {

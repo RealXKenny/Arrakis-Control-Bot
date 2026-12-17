@@ -9,6 +9,8 @@ export interface MusicConfig {
   volume: number;
   maxQueue: number;
   idlePlaylistUrl?: string;
+  /** DJ role (#76): its members control any song (skip, pause, resume, volume, clear, stop); empty means none. */
+  djRoleId?: string;
 }
 
 export function loadMusicConfig(env: NodeJS.ProcessEnv): MusicConfig | undefined {
@@ -42,9 +44,11 @@ export function loadMusicConfig(env: NodeJS.ProcessEnv): MusicConfig | undefined
   const voiceChannelId = id("MUSIC_VOICE_CHANNEL_ID");
   if (voiceChannelId === env.VOICE_JOIN_CHANNEL_ID) throw new Error("The music voice channel must be separate from Join to Create.");
   const idlePlaylistUrl = optionalIdlePlaylistUrl(env.MUSIC_IDLE_PLAYLIST_URL);
+  const djRoleId = env.MUSIC_DJ_ROLE_ID?.trim() || undefined;
+  if (djRoleId && !/^\d{17,20}$/.test(djRoleId)) throw new Error("MUSIC_DJ_ROLE_ID must be a role ID, or empty for no DJ role.");
   return {
     guildId, voiceChannelId, requestChannelId: id("MUSIC_REQUEST_CHANNEL_ID"),
-    url: url.host, password, secure: url.protocol === "https:", searchPrefix: searchPrefix as MusicConfig["searchPrefix"], volume, maxQueue, idlePlaylistUrl,
+    url: url.host, password, secure: url.protocol === "https:", searchPrefix: searchPrefix as MusicConfig["searchPrefix"], volume, maxQueue, idlePlaylistUrl, djRoleId,
   };
 }
 

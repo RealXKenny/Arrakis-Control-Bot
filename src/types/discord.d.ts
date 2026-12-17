@@ -51,6 +51,7 @@ import type { FactionRoleService } from "../modules/community/faction-roles/Fact
 import type { GuildRoleService } from "../modules/community/guild-roles/GuildRoleService.js";
 import type { LfgService } from "../modules/community/lfg/LfgService.js";
 import type { RaidModeService } from "../modules/moderation/raid/RaidModeService.js";
+import type { NewAccountReviewService } from "../modules/moderation/newAccounts/NewAccountReviewService.js";
 import type { CommandCounters } from "../modules/system/CommandCounters.js";
 import type { WelcomeDmService } from "../modules/community/welcome/WelcomeDmService.js";
 import type { GiveawayService } from "../modules/community/giveaways/GiveawayService.js";
@@ -158,6 +159,8 @@ declare module "discord.js" {
     warnings?: WarningService;
     /** Raid mode from `/moderation raid` (needs DATABASE_URL). */
     raidMode?: RaidModeService;
+    /** New account review (#80): set when NEW_ACCOUNT_MIN_AGE_DAYS is on and DATABASE_URL is set. */
+    newAccountReview?: NewAccountReviewService;
     /** Discord roles for in-game guilds (#70, `GUILD_ROLES`; needs DATABASE_URL and the Discord Adapter). */
     guildRoles?: GuildRoleService;
     /** Faction roles (#71): Atreides or Harkonnen from faction reputation. */

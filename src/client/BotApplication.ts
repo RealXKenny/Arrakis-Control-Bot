@@ -100,6 +100,9 @@ import { loadWarningConfig } from "../infrastructure/config/warnings.js";
 import { WarningService } from "../modules/moderation/warnings/WarningService.js";
 import { RaidModeRepository } from "../infrastructure/database/moderation/RaidModeRepository.js";
 import { RaidModeService } from "../modules/moderation/raid/RaidModeService.js";
+import { NewAccountReviewRepository } from "../infrastructure/database/moderation/NewAccountReviewRepository.js";
+import { NewAccountReviewService } from "../modules/moderation/newAccounts/NewAccountReviewService.js";
+import { loadNewAccountReviewConfig } from "../infrastructure/config/newAccountReview.js";
 import { withDeadline } from "../shared/async/withDeadline.js";
 import { sendMemberDm } from "../shared/discord/memberDm.js";
 import { ensureRolePanel } from "../modules/community/roles/rolePanel.js";
@@ -383,6 +386,7 @@ function createBotApplication(config: BotConfig) {
       await client.stickyMessages?.initialize();
       await client.warnings?.initialize();
       await client.raidMode?.initialize();
+      await client.newAccountReview?.initialize();
       await client.guildRoles?.initialize();
       await client.factionRoles?.initialize();
       await client.lfg?.initialize();
@@ -714,6 +718,12 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   // Raid mode (#79): what it changed lives in PostgreSQL so ending it after a restart still puts everything back.
   client.raidMode = client.tickets
     ? new RaidModeService(new RaidModeRepository(client.tickets.pool), { info: (message) => moderationLogger.info(message), warn: (message, error) => moderationLogger.warn(message, error) })
+    : undefined;
+  // New account review (#80): holds live in PostgreSQL so held members stay held, and unverified, across restarts.
+  const newAccountConfig = loadNewAccountReviewConfig();
+  if (newAccountConfig && !client.tickets) moderationLogger.warn("New account review is off: it needs DATABASE_URL so holds survive a restart.");
+  client.newAccountReview = newAccountConfig && client.tickets
+    ? new NewAccountReviewService(newAccountConfig, new NewAccountReviewRepository(client.tickets.pool), { info: (message) => moderationLogger.info(message), warn: (message, error) => moderationLogger.warn(message, error) })
     : undefined;
   // Guild roles (#70): one role per in-game guild for linked members; off unless GUILD_ROLES is on or remove.
   const guildRolesConfig = loadGuildRolesConfig();

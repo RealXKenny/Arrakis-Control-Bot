@@ -195,7 +195,7 @@ class Ready extends Listener<typeof Events.ClientReady> {
     if (verifiedRoleId) {
       const verifyLogger = { info: (message: string) => communityLogger.info(message), warn: (message: string, error?: unknown) => communityLogger.warn(message, error) };
       for (const guild of client.guilds.cache.values()) {
-        void runReadyTask(`verify existing members in ${guild.name}`, () => backfillVerifiedRole(guild, verifiedRoleId, verifyLogger, (userId) => client.raidMode?.isHeld(guild.id, userId) ?? false));
+        void runReadyTask(`verify existing members in ${guild.name}`, () => backfillVerifiedRole(guild, verifiedRoleId, verifyLogger, (userId) => (client.raidMode?.isHeld(guild.id, userId) ?? false) || (client.newAccountReview?.isHeld(guild.id, userId) ?? false)));
       }
     }
 
