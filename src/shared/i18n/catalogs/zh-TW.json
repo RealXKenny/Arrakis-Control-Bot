@@ -2450,5 +2450,8 @@
   "Only the member this notice is for can change it.": "只有此提示針對的成員可以變更它。",
   "Channel notices can't be changed right now. Please try again shortly.": "目前無法變更頻道提示，請稍後再試。",
   "Channel notices": "頻道提示",
-  "A quiet mention in a server channel when a DM can't reach you, at most once an hour.": "私訊無法送達時，在伺服器頻道中靜默提及你，每小時最多一次。"
+  "A quiet mention in a server channel when a DM can't reach you, at most once an hour.": "私訊無法送達時，在伺服器頻道中靜默提及你，每小時最多一次。",
+  "Tip of the day": "每日提示",
+  "Full guide:": "完整指南：",
+  "From the guide:": "出自指南："
 }

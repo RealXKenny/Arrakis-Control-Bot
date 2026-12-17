@@ -1,4 +1,5 @@
 import { guildListLabel } from "../../shared/discord/logLabels.js";
+import { isPrimaryShard } from "../../shared/process/shardIdentity.js";
 import { Events, Listener, container } from "@sapphire/framework";
 import { ActivityType, PermissionFlagsBits } from "discord.js";
 
@@ -92,6 +93,7 @@ class Ready extends Listener<typeof Events.ClientReady> {
     client.giveaways?.start();
     client.lfg?.start();
     client.slowmodeSchedules?.start();
+    client.dailyTips?.start(isPrimaryShard());
     client.guildRoles?.start();
     client.guildChatChannels?.start();
     client.factionRoles?.start();

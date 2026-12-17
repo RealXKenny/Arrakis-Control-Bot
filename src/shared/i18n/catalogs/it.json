@@ -2450,5 +2450,8 @@
   "Only the member this notice is for can change it.": "Solo il membro a cui è rivolto questo avviso può modificarlo.",
   "Channel notices can't be changed right now. Please try again shortly.": "Gli avvisi nel canale non possono essere modificati ora. Riprova tra poco.",
   "Channel notices": "Avvisi nel canale",
-  "A quiet mention in a server channel when a DM can't reach you, at most once an hour.": "Una menzione silenziosa in un canale del server quando un DM non riesce a raggiungerti, al massimo una volta all'ora."
+  "A quiet mention in a server channel when a DM can't reach you, at most once an hour.": "Una menzione silenziosa in un canale del server quando un DM non riesce a raggiungerti, al massimo una volta all'ora.",
+  "Tip of the day": "Consiglio del giorno",
+  "Full guide:": "Guida completa:",
+  "From the guide:": "Dalla guida:"
 }

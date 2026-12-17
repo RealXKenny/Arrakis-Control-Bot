@@ -654,6 +654,18 @@ Reminders, base upkeep alerts, other dashboard notices and the transcript sent w
 
 Needs `DATABASE_URL`. Empty `DM_FALLBACK_CHANNEL_ID` turns notices off.
 
+## Daily game tip
+
+Set `DAILY_TIP_CHANNEL_ID` (also on the dashboard's Bot page as **Daily game tip channel**) and the bot posts one game tip a day there, such as "**Storms give about two minutes of warning.** Get indoors, or into a Stilltent." with a link to the full guide.
+
+- **Where tips come from.** Tips are taken from the bot's own written game guides in `data/forum-guides`, the **game-tips** and **resources** topics. A tip is a list item that opens with a bold lead and reads as a full sentence (70 to 450 characters). Labels and step-by-step items are skipped. That gives about 80 tips today. Edited or new guides are picked up the next day without a restart, and editing a tip's text makes it a new tip.
+- **No repeats within 60 days.** Each post is recorded in PostgreSQL (`bot_daily_tips`, created on start). Tips posted in the last 60 days are skipped and one of the rest is picked at random. If the guides ever hold fewer than 60 tips, the tip posted longest ago is used, so the post never stops.
+- **When.** `DAILY_TIP_TIME` is a 24-hour local time (default `12:00`) in `DAILY_TIP_TIME_ZONE` (default `UTC`). A bot that was offline at that time posts when it comes back the same day. Each server and local day is claimed in the database before posting, so restarts and a second process never post twice. A failed post is retried after 15 minutes.
+- **The link.** When the guide forums are set up and the guide has been posted, the tip links its forum post. Otherwise it names the guide.
+- **Language.** The heading and footer follow the server's language. The tip itself is written in English, like the guides.
+
+Needs `DATABASE_URL`. Runs on the primary shard. Empty `DAILY_TIP_CHANNEL_ID` turns it off.
+
 ## Community event attendance
 
 Community events on the dashboard (2.0.36 or later) can pay each attendee a Solaris reward into their player bank. Staff confirm who attended; signing up alone is never paid.

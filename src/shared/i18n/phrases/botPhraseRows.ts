@@ -2474,6 +2474,9 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Channel notices can't be changed right now. Please try again shortly.", "Kanalhinweise können gerade nicht geändert werden. Bitte versuche es gleich noch einmal.", "Les avis dans le salon ne peuvent pas être modifiés pour le moment. Réessaie dans un instant."],
   ["Channel notices", "Kanalhinweise", "Avis dans le salon"],
   ["A quiet mention in a server channel when a DM can't reach you, at most once an hour.", "Eine stille Erwähnung in einem Serverkanal, wenn dich eine DM nicht erreicht, höchstens einmal pro Stunde.", "Une mention discrète dans un salon du serveur quand un MP ne peut pas t'atteindre, au plus une fois par heure."],
+  ["Tip of the day", "Tipp des Tages", "Astuce du jour"],
+  ["Full guide:", "Ganzer Guide:", "Guide complet :"],
+  ["From the guide:", "Aus dem Guide:", "Tiré du guide :"],
 ];
 
 export { BOT_PHRASE_ROWS };

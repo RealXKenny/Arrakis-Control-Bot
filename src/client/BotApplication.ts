@@ -115,6 +115,12 @@ import { withDeadline } from "../shared/async/withDeadline.js";
 import { sendMemberDm } from "../shared/discord/memberDm.js";
 import { DmFallbackRepository } from "../infrastructure/database/members/DmFallbackRepository.js";
 import { DmFallbackService, loadDmFallbackChannel } from "../modules/community/dm-fallback/dmFallback.js";
+import { DailyTipRepository } from "../infrastructure/database/guides/DailyTipRepository.js";
+import { DailyTipService } from "../modules/community/daily-tip/DailyTipService.js";
+import { TIP_TOPICS, extractTips, loadDailyTipConfig } from "../modules/community/daily-tip/dailyTips.js";
+import { fillGuideLinks, loadGuides } from "../modules/community/guides/guideLibrary.js";
+import { serverLocale, translationsEnabled } from "../shared/discord/memberDm.js";
+import { resolveLanguage } from "../shared/i18n/languages.js";
 import { ensureRolePanel } from "../modules/community/roles/rolePanel.js";
 import { ChatAvatarRepository } from "../infrastructure/database/chat/ChatAvatarRepository.js";
 import { ChatAvatars } from "../modules/chat/ChatAvatars.js";
@@ -424,6 +430,7 @@ function createBotApplication(config: BotConfig) {
       await client.memberLanguages?.initialize();
       await client.playerLinkRecords?.initialize();
       await client.dmFallback?.initialize();
+      await client.dailyTips?.initialize();
       await client.playerLinkHistory?.initialize();
       await client.welcomeDms?.initialize();
       await client.messageArchive?.initialize();
@@ -522,6 +529,7 @@ function createBotApplication(config: BotConfig) {
     client.lfg?.stop();
     client.raidMode?.stop();
     client.slowmodeSchedules?.stop();
+    client.dailyTips?.stop();
     client.guildRoles?.stop();
     client.guildChatChannels?.stop();
     client.factionRoles?.stop();
@@ -916,6 +924,35 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     // The scout writes full guides with the chatbot's AI model when CHATBOT_AI is on.
     if (config.guides.scout) client.guideForums.attach(new GuideScout(config.guides.scout, guideStorage, client.guideForums, guideLog, chatbotUserAgent, client.chatbot ? chatbotModel : undefined));
   }
+  // Daily game tip (#110): one tip a day from the written game guides, never repeated within 60 days. Needs
+  // DATABASE_URL (history and the once-a-day claim) and DAILY_TIP_CHANNEL_ID.
+  const dailyTipConfig = loadDailyTipConfig();
+  const dailyTipLogger = createLogger("DAILY TIP", config.logLevel);
+  if (dailyTipConfig && !client.tickets) dailyTipLogger.warn("DAILY_TIP_CHANNEL_ID is set, but the daily tip needs DATABASE_URL to remember which tips it posted, so it is off.");
+  client.dailyTips = dailyTipConfig && client.tickets
+    ? new DailyTipService(dailyTipConfig, new DailyTipRepository(client.tickets.pool), {
+      tips: async () => {
+        const links = config.guides?.links ?? { dashboardUrl: config.dashboardUrl, channels: {} };
+        const guides = (await Promise.all(TIP_TOPICS.map((topic) => loadGuides(topic)))).flat();
+        return extractTips(guides.map((guide) => fillGuideLinks(guide, links)));
+      },
+      guildOf: async (channelId) => {
+        const channel = await client.channels.fetch(channelId).catch(() => null);
+        const guild = channel && "guild" in channel ? channel.guild : null;
+        return channel?.isSendable() && guild && client.allowedGuildIds.includes(guild.id) ? guild.id : null;
+      },
+      guideUrl: async (tip, guildId) => {
+        const threadId = await client.guideForums?.postThreadId(tip.topic, tip.slug).catch(() => null);
+        return threadId ? `https://discord.com/channels/${guildId}/${threadId}` : null;
+      },
+      language: () => (translationsEnabled() ? resolveLanguage(null, serverLocale(client)) : "en"),
+      post: async (channelId, content) => {
+        const channel = await client.channels.fetch(channelId);
+        if (!channel?.isSendable()) throw new Error(`Channel ${channelId} is not one the bot can post in.`);
+        await channel.send({ content, allowedMentions: { parse: [] } });
+      },
+    }, { info: (message) => dailyTipLogger.info(message), warn: (message, error) => dailyTipLogger.warn(message, error) })
+    : undefined;
   const patchNotesLogger = createLogger("PATCH NOTES", config.logLevel);
   if (config.patchNotes && !client.tickets) patchNotesLogger.warn("DUNE_UPDATES_CHANNEL_ID is set, but the patch notes need DATABASE_URL to remember what they posted, so they are off.");
   if (config.patchNotes && client.tickets) {

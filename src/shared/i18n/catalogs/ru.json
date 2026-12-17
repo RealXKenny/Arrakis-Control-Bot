@@ -2450,5 +2450,8 @@
   "Only the member this notice is for can change it.": "Изменить это может только участник, которому адресовано уведомление.",
   "Channel notices can't be changed right now. Please try again shortly.": "Сейчас нельзя изменить уведомления в канале. Попробуй чуть позже.",
   "Channel notices": "Уведомления в канале",
-  "A quiet mention in a server channel when a DM can't reach you, at most once an hour.": "Тихое упоминание в канале сервера, если ЛС не доходит, не чаще раза в час."
+  "A quiet mention in a server channel when a DM can't reach you, at most once an hour.": "Тихое упоминание в канале сервера, если ЛС не доходит, не чаще раза в час.",
+  "Tip of the day": "Совет дня",
+  "Full guide:": "Полное руководство:",
+  "From the guide:": "Из руководства:"
 }

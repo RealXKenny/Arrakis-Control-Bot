@@ -2450,5 +2450,8 @@
   "Only the member this notice is for can change it.": "Bu bildirimi yalnızca ilgili üye değiştirebilir.",
   "Channel notices can't be changed right now. Please try again shortly.": "Kanal bildirimleri şu anda değiştirilemiyor. Lütfen birazdan tekrar dene.",
   "Channel notices": "Kanal bildirimleri",
-  "A quiet mention in a server channel when a DM can't reach you, at most once an hour.": "Bir DM sana ulaşamadığında sunucu kanalında sessiz bir etiket, saatte en fazla bir kez."
+  "A quiet mention in a server channel when a DM can't reach you, at most once an hour.": "Bir DM sana ulaşamadığında sunucu kanalında sessiz bir etiket, saatte en fazla bir kez.",
+  "Tip of the day": "Günün ipucu",
+  "Full guide:": "Rehberin tamamı:",
+  "From the guide:": "Rehberden:"
 }
