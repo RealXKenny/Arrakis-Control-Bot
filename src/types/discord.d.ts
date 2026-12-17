@@ -55,6 +55,7 @@ import type { FactionRoleService } from "../modules/community/faction-roles/Fact
 import type { GuildRoleService } from "../modules/community/guild-roles/GuildRoleService.js";
 import type { LfgService } from "../modules/community/lfg/LfgService.js";
 import type { MusicPlaylistStorage } from "../infrastructure/database/music/MusicPlaylistRepository.js";
+import type { FriendStorage } from "../infrastructure/database/friends/FriendRepository.js";
 import type { RaidModeService } from "../modules/moderation/raid/RaidModeService.js";
 import type { SlowmodeScheduleService } from "../modules/moderation/slowmode-schedule/SlowmodeScheduleService.js";
 import type { NewAccountReviewService } from "../modules/moderation/newAccounts/NewAccountReviewService.js";
@@ -137,6 +138,9 @@ declare module "discord.js" {
     presenceAlerts?: PresenceAlertService;
     music?: MusicService;
     /** Saved music playlists (#75); set when music is. */
+    /** Friend online alerts (#67); needs PostgreSQL. */
+    friends?: FriendStorage;
+    friendAlertInterval?: NodeJS.Timeout;
     musicPlaylists?: MusicPlaylistStorage;
     leveling?: LevelingService;
     staffApplications?: StaffApplicationService;

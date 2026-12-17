@@ -123,5 +123,5 @@ async function fetchOnlinePlayerCount(api: DuneCaller): Promise<number> {
   return toPlayers(rows.filter((row) => !saysOffline(row))).length;
 }
 
-export { fetchOnlinePlayerCount, fetchPlayerActivity, toPlayers };
+export { fetchOnlinePlayerCount, fetchPlayerActivity, playerKey, readDirectory, readName, saysOffline, toPlayers };
 export type { ActivityPlayer, PlayerActivitySnapshot };

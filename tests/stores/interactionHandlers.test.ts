@@ -152,8 +152,9 @@ describe("Sapphire interaction-handler store", () => {
         "supporter-role-remove-button",
         "welcome-dm-button",
         "trade-button",
+        "friend-alert-button",
       ]),
     );
-    expect(handlers).toHaveLength(66);
+    expect(handlers).toHaveLength(67);
   });
 });

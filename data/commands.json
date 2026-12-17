@@ -572,6 +572,79 @@
     ]
   },
   {
+    "name": "friends",
+    "description": "Follow friends and get a DM when they log into the game.",
+    "type": 1,
+    "options": [
+      {
+        "name": "add",
+        "description": "Follow a player and get a DM when they log in (up to 20).",
+        "type": 1,
+        "options": [
+          {
+            "name": "player",
+            "description": "Start typing to pick a character.",
+            "type": 3,
+            "required": true,
+            "autocomplete": true
+          }
+        ]
+      },
+      {
+        "name": "remove",
+        "description": "Stop following a player.",
+        "type": 1,
+        "options": [
+          {
+            "name": "player",
+            "description": "Start typing to pick one of the players you follow.",
+            "type": 3,
+            "required": true,
+            "autocomplete": true
+          }
+        ]
+      },
+      {
+        "name": "list",
+        "description": "Show the players you follow.",
+        "type": 1
+      },
+      {
+        "name": "alerts",
+        "description": "Pause or resume all friend alerts without unfollowing anyone.",
+        "type": 1,
+        "options": [
+          {
+            "name": "state",
+            "description": "On or off.",
+            "type": 3,
+            "required": true,
+            "choices": [
+              {
+                "name": "On",
+                "value": "on"
+              },
+              {
+                "name": "Off",
+                "value": "off"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "hide",
+        "description": "Stop others from following your linked character.",
+        "type": 1
+      },
+      {
+        "name": "show",
+        "description": "Let others follow your linked character again.",
+        "type": 1
+      }
+    ]
+  },
+  {
     "name": "giveaway",
     "description": "Run a giveaway: members press Enter and the bot draws the winners.",
     "type": 1,

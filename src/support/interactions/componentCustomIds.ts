@@ -30,8 +30,9 @@ const BUTTON_IDS = [
   "translate-post", "translate-announcement",
   "self-roles:mine", "self-roles:clear",
   "supporter-role:remove",
+  "friends:pause",
 ] as const;
-const BUTTON_PREFIXES = ["voice-kick-page:", "voice-reset:", "voice-close:", "voice-cancel:", "help-page:", "market-page:", "leaderboard-page:", "ticket-claim:", "ticket-assistant:handoff:", "ticket-review:", "ticket-unclaim:", "staff-application:accept:", "staff-application:deny:", "suggestion-status:", "reminder-snooze:", "translate-release:", "honeypot-unban:", "giveaway-enter:", "lfg-join:", "lfg-leave:", "lfg-close:", "event-rsvp:", "system-restore:", "player-report:combat:", "player-report:verdict:", "bot-control:confirm:", "notify:set:", "trade-confirm:", "trade-accept:", "trade-cancel:", "new-account:approve:", "new-account:kick:"] as const;
+const BUTTON_PREFIXES = ["voice-kick-page:", "voice-reset:", "voice-close:", "voice-cancel:", "help-page:", "market-page:", "leaderboard-page:", "ticket-claim:", "ticket-assistant:handoff:", "ticket-review:", "ticket-unclaim:", "staff-application:accept:", "staff-application:deny:", "suggestion-status:", "reminder-snooze:", "translate-release:", "honeypot-unban:", "giveaway-enter:", "lfg-join:", "lfg-leave:", "lfg-close:", "event-rsvp:", "system-restore:", "player-report:combat:", "player-report:verdict:", "bot-control:confirm:", "notify:set:", "trade-confirm:", "trade-accept:", "trade-cancel:", "new-account:approve:", "new-account:kick:", "friends:mute:"] as const;
 const MENU_IDS = ["self-assignable-roles", "ticket-category", "bot-control:panel"] as const;
 const MENU_PREFIXES = ["self-assignable-roles:", "voice-member:", "help-category:", "market-category:", "suggestion-feature:"] as const;
 const MODAL_IDS = [

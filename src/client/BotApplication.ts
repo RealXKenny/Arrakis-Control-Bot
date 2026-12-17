@@ -69,6 +69,7 @@ import { MusicService } from "../modules/music/MusicService.js";
 import { MusicRepository } from "../infrastructure/database/music/MusicRepository.js";
 import { MusicPlaylistRepository } from "../infrastructure/database/music/MusicPlaylistRepository.js";
 import { PLAYLIST_RULES } from "../modules/music/musicPlaylists.js";
+import { FriendRepository } from "../infrastructure/database/friends/FriendRepository.js";
 import { MusicMuteRepository } from "../infrastructure/database/music/MusicMuteRepository.js";
 import { MusicVoiceMute } from "../modules/music/MusicVoiceMute.js";
 import { LevelRepository } from "../infrastructure/database/leveling/LevelRepository.js";
@@ -390,6 +391,7 @@ function createBotApplication(config: BotConfig) {
       await client.voiceRooms?.initialize();
       await client.music?.initialize();
       await client.musicPlaylists?.initialize();
+      await client.friends?.initialize();
       await client.leveling?.initialize();
       await client.staffApplications?.initialize();
       await client.suggestions?.initialize();
@@ -490,6 +492,7 @@ function createBotApplication(config: BotConfig) {
     if (client.stormAnnouncementInterval) clearInterval(client.stormAnnouncementInterval);
     if (client.leaderboardPanelInterval) clearInterval(client.leaderboardPanelInterval);
     if (client.playerActivityInterval) clearInterval(client.playerActivityInterval);
+    if (client.friendAlertInterval) clearInterval(client.friendAlertInterval);
     if (client.statCountersInterval) clearInterval(client.statCountersInterval);
     if (client.stormCountdownInterval) clearInterval(client.stormCountdownInterval);
     if (client.rebootAlertInterval) clearInterval(client.rebootAlertInterval);
@@ -924,6 +927,8 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
       : undefined;
   // Saved playlists (#75) share the music database; they exist only where music does.
   client.musicPlaylists = client.music && client.tickets ? new MusicPlaylistRepository(client.tickets.pool, PLAYLIST_RULES) : undefined;
+  // Friend online alerts (#67) keep their follows in the shared PostgreSQL pool; without a database the command says so.
+  client.friends = client.tickets ? new FriendRepository(client.tickets.pool) : undefined;
   client.versionAnnouncementIntervalMinutes = config.versionAnnouncementIntervalMinutes;
   client.interactionRateLimiter = new RateLimiter({
     durationMs: config.interactionCooldownMs,

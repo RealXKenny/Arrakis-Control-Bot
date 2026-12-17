@@ -16,6 +16,7 @@ import { startLeaderboardPanels } from "../../modules/players/leaderboard/leader
 import { startTradeRatesPanel } from "../../modules/market/tradeRatesPanel.js";
 import { scheduleDuplicateThreadCheck } from "../../modules/administration/threads/duplicateThreadCheck.js";
 import { startPlayerActivity } from "../../modules/players/activity/playerListPanel.js";
+import { startFriendAlerts } from "../../modules/players/friends/friendAlerts.js";
 import { startStatCounters } from "../../modules/community/stat-counters/statCounterDock.js";
 import { backfillVerifiedRole, readVerifiedRoleId } from "../../modules/community/verification/autoVerify.js";
 import { removeVerificationPanel } from "../../modules/community/verification/verificationPanel.js";
@@ -179,6 +180,11 @@ class Ready extends Listener<typeof Events.ClientReady> {
 
     await runReadyTask("configure the live player list", () => {
       client.playerActivityInterval = startPlayerActivity(client);
+      return Promise.resolve();
+    });
+
+    await runReadyTask("configure friend online alerts", () => {
+      client.friendAlertInterval = startFriendAlerts(client);
       return Promise.resolve();
     });
 
