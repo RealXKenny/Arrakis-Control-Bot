@@ -524,6 +524,12 @@ The dashboard does all the work (`POST /api/v1/bot/bank`): the bot names only th
 
 `/trade list` shows the ten newest trades with their buttons. Discord offers one item per side; trades with several items are made on the dashboard. The dashboard does all the work (`POST /api/v1/bot/bank-trades`): escrow on both sides, the code, the revision check on every step and the per-member limits are the website's. The bot names only the member who acted, sends each `/trade offer` once (keyed by its Discord interaction) and DMs the other member only when the dashboard says the change is news for them. A closed DM is not an error. Trades only work on the dashboard's own Discord server (`DISCORD_GUILD_ID`) and not for members whose dashboard access is restricted.
 
+## Your guild (/guild)
+
+`/guild` shows a member's in-game guild at a glance (#69): the guild's name, faction and size, how many guildmates are online right now (with up to ten names), the guild bank balance, this week's guild wars standing and the next three scheduled guild operations with their sign-ups. The answer is private, because the bank and who is online are for guildmates only. It needs `DASHBOARD_URL`, `DASHBOARD_API_TOKEN` and dashboard 2.1.1.
+
+Everything comes from the dashboard (`POST /api/v1/bot/guild-overview`), so Discord and the dashboard's Guild page always agree. The bot sends only the member who ran the command; the dashboard finds their guild from their linked character and checks the live roster before it shows anything about the guild. A part the dashboard cannot read right now says so, and the rest still shows. Members without a guild get a link to the guilds that are recruiting, and members who are not linked are pointed at the player link panel. The reply is in the member's language.
+
 ## Daily streak (/daily)
 
 `/daily` shows a member's daily login streak and collects its Solaris rewards into their dashboard player bank (#72). It is the dashboard's own login streak, not a separate Discord count: a streak day runs from the 4:00 AM Eastern reboot to the next one, and a day counts when the member's linked character is seen in the game, so Discord and the dashboard's **Daily streak** tab always show the same number. It needs `DASHBOARD_URL`, `DASHBOARD_API_TOKEN` and dashboard 2.1.1. The answer is private.

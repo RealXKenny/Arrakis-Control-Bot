@@ -13,6 +13,7 @@ import type { DashboardServerConfigClient } from "../infrastructure/http/dashboa
 import type { DashboardRulesClient } from "../infrastructure/http/dashboard/DashboardRulesClient.js";
 import type { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient.js";
 import type { DashboardBankClient } from "../infrastructure/http/dashboard/DashboardBankClient.js";
+import type { DashboardGuildOverviewClient } from "../infrastructure/http/dashboard/DashboardGuildOverviewClient.js";
 import type { DashboardStreaksClient } from "../infrastructure/http/dashboard/DashboardStreaksClient.js";
 import type { DashboardTradeClient } from "../infrastructure/http/dashboard/DashboardTradeClient.js";
 import type { DashboardBountyClient } from "../infrastructure/http/dashboard/DashboardBountyClient.js";
@@ -106,6 +107,8 @@ declare module "discord.js" {
     dashboardTrades?: DashboardTradeClient;
     /** `/daily` (#72): the dashboard login streak and its rewards. */
     dashboardStreaks?: DashboardStreaksClient;
+    /** `/guild` (#69): the member's guild at a glance. */
+    dashboardGuildOverview?: DashboardGuildOverviewClient;
     /** The dashboard's bounty board for `/bounty` (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardBounties?: DashboardBountyClient;
     /** The dashboard's base backup import behind the Import Base panel. */

@@ -1,0 +1,96 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/guild-overview",
+  "examples": {
+    "ok": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000001"]
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "guild": {
+          "id": "7",
+          "name": "Sand Walkers",
+          "faction": "Atreides",
+          "members": 12
+        },
+        "online": {
+          "count": 3,
+          "names": ["Chani", "Paul", "Stilgar"]
+        },
+        "bank": {
+          "solaris": "1250000",
+          "items": 4
+        },
+        "bankOpen": true,
+        "operations": [
+          {
+            "title": "Spice run at Hagga Rift",
+            "kind": "spice-run",
+            "startsAt": 1765400400000,
+            "signedUp": 5,
+            "seats": 8
+          },
+          {
+            "title": "Deep Desert sweep",
+            "kind": "deep-desert",
+            "startsAt": 1765486800000,
+            "signedUp": 2,
+            "seats": 6
+          }
+        ],
+        "war": {
+          "rank": 2,
+          "guilds": 9,
+          "kills": 41,
+          "deaths": 30,
+          "weekEndsAt": 1765756800000
+        },
+        "url": "https://dashboard.example.com/guild"
+      }
+    },
+    "no-guild": {
+      "request": {
+        "userId": "100000000000000002",
+        "guildId": "200000000000000001",
+        "username": "chani",
+        "roles": ["300000000000000001"]
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "guild": null,
+        "online": null,
+        "bank": null,
+        "bankOpen": true,
+        "operations": [],
+        "war": null,
+        "url": "https://dashboard.example.com/guild"
+      }
+    },
+    "unlinked": {
+      "request": {
+        "userId": "100000000000000002",
+        "guildId": "200000000000000001",
+        "username": "chani",
+        "roles": ["300000000000000001"]
+      },
+      "status": 409,
+      "response": {
+        "ok": false,
+        "apiVersion": "1",
+        "status": "refused",
+        "code": "NOT_LINKED",
+        "error": "Link your character to see your guild."
+      }
+    }
+  }
+}

@@ -7,6 +7,7 @@ import { answering, BOT_API_FIXTURES, omit, botApiContract, botApiContractFiles,
 import { BankRefusedError, BankUnavailableError, DashboardBankClient } from "../../../../src/infrastructure/http/dashboard/DashboardBankClient.js";
 import { AchievementRewardsRefusedError, DashboardAchievementsClient } from "../../../../src/infrastructure/http/dashboard/DashboardAchievementsClient.js";
 import { DashboardBountyClaimsClient } from "../../../../src/infrastructure/http/dashboard/DashboardBountyClaimsClient.js";
+import { DashboardGuildOverviewClient } from "../../../../src/infrastructure/http/dashboard/DashboardGuildOverviewClient.js";
 import { DashboardStreaksClient } from "../../../../src/infrastructure/http/dashboard/DashboardStreaksClient.js";
 import { DashboardTradeClient } from "../../../../src/infrastructure/http/dashboard/DashboardTradeClient.js";
 import { DashboardBasesClient } from "../../../../src/infrastructure/http/dashboard/DashboardBasesClient.js";
@@ -325,6 +326,37 @@ describe("POST /api/v1/bot/streaks", () => {
     const example = botApiExample("streaks.json", "nothing-to-collect");
     const { fetcher, calls } = answering(example);
     const error = await client(fetcher).collect(member(example.request as Sent)).catch((caught: unknown) => caught);
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    expect(error).toBeInstanceOf(BankRefusedError);
+    expect(error).toMatchObject({ code: example.response.code, reason: example.response.error });
+    const older = (() => Promise.resolve(new Response("<html>Not found</html>", { status: 404 }))) as typeof fetch;
+    const missing = await client(older).view(member(example.request as Sent)).catch((caught: unknown) => caught);
+    expect(missing).toBeInstanceOf(BankUnavailableError);
+    expect((missing as BankUnavailableError).reason).toBe("unsupported");
+  });
+});
+
+describe("POST /api/v1/bot/guild-overview", () => {
+  type Sent = { userId: string; guildId: string; username: string; roles: string[] };
+  const member = (sent: Sent) => ({ userId: sent.userId, guildId: sent.guildId, username: sent.username, roleIds: sent.roles });
+  const client = (fetcher: typeof fetch) => new DashboardGuildOverviewClient(ORIGIN, "token", fetcher);
+
+  it("sends the example requests and reads every section, with or without a guild", async () => {
+    for (const name of ["ok", "no-guild"]) {
+      const example = botApiExample("guild-overview.json", name);
+      const { fetcher, calls } = answering(example);
+      const result = await client(fetcher).view(member(example.request as Sent));
+      expect(calls[0]!.init.method).toBe("POST");
+      expect(calls[0]!.url.pathname).toBe(botApiContract("guild-overview.json").path);
+      expect(sentBody(calls[0]!.init), name).toEqual(example.request);
+      expect(result, name).toEqual(omit(omit(omit(example.response, "ok"), "apiVersion"), "status"));
+    }
+  });
+
+  it("reads the overview's own refusal and tells an older dashboard apart", async () => {
+    const example = botApiExample("guild-overview.json", "unlinked");
+    const { fetcher, calls } = answering(example);
+    const error = await client(fetcher).view(member(example.request as Sent)).catch((caught: unknown) => caught);
     expect(sentBody(calls[0]!.init)).toEqual(example.request);
     expect(error).toBeInstanceOf(BankRefusedError);
     expect(error).toMatchObject({ code: example.response.code, reason: example.response.error });
