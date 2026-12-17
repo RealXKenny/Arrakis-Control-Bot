@@ -99,7 +99,10 @@ function messagePreviewCard(message: MessagePreview): ContainerBuilder {
   }
   const images = message.imageUrls.slice(0, MAX_IMAGES);
   if (images.length) {
-    card.addMediaGalleryComponents(new MediaGalleryBuilder().addItems(images.map((url) => new MediaGalleryItemBuilder().setURL(url))));
+    // #84: the original alt text is not carried over, so each picture at least says whose message it is from.
+    card.addMediaGalleryComponents(new MediaGalleryBuilder().addItems(images.map((url, index) => new MediaGalleryItemBuilder()
+      .setURL(url)
+      .setDescription(`Image ${index + 1} of ${images.length} from ${message.authorName}'s linked message`.slice(0, 1_000)))));
   }
   if (message.files.length) {
     const names = message.files.slice(0, MAX_FILES).map((name) => `\`${name.replace(/`/g, "'").slice(0, 80)}\``).join(", ");

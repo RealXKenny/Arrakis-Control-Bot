@@ -50,3 +50,24 @@ export function serverUsageImage(metrics: ServerMetrics, server: string): Buffer
   ctx.font = "13px sans-serif"; ctx.fillStyle = "#a0adba"; ctx.fillText("Live Convoy snapshot • Latest available values shown • Gaps are not zero usage", 32, 831);
   return canvas.toBuffer("image/png");
 }
+
+/**
+ * Alt text for the resource chart (#84): what the image shows, with the latest and peak value of every series in the
+ * same units the chart prints, so a screen reader gets the figures a sighted member reads off the picture.
+ */
+export function serverUsageDescription(metrics: ServerMetrics, server: string): string {
+  const head = `Resource usage for ${server.slice(0, 65)}, ${metrics.period} history, ${metrics.aggregation} per bucket, UTC.`;
+  if (metrics.unavailable) return `${head} Metrics are unavailable.`;
+  const parts = metrics.graphs.map((graph) => {
+    const series = graph.labels.map((label, index) => {
+      const values = graph.points.map((point) => point.values[index]).filter((value): value is number => value !== null && value !== undefined);
+      if (!values.length) return `${label} no samples`;
+      const latest = values[values.length - 1]!;
+      const peak = values.reduce((a, b) => Math.max(a, b), 0);
+      return `${label} latest ${metricValue(latest, graph.unit)}, peak ${metricValue(peak, graph.unit)}`;
+    });
+    return `${graph.title}: ${series.join("; ")}.`;
+  });
+  return [head, ...parts].join(" ").slice(0, 1_000);
+}
+

@@ -117,7 +117,7 @@ export function drawPopulationChart(feed: PopulationFeed, now: number): Canvas {
 
 export async function renderPopulationChart(feed: PopulationFeed, now: number): Promise<AttachmentBuilder> {
   return new AttachmentBuilder(await encodePng(drawPopulationChart(feed, now)), { name: POPULATION_CHART_NAME })
-    .setDescription("Players online per hour over the last seven days");
+    .setDescription(populationChartDescription(feed));
 }
 
 /**
@@ -139,6 +139,27 @@ export function busiestTimeLines(busiest: readonly BusiestHour[], now: number): 
 }
 
 /** The week's figures shown above the chart. */
+/**
+ * Alt text for the players-online chart (#84) with the figures the chart shows: the week's peak hour, the average
+ * while sampled, the latest count and how many samples it rests on. Times are written out in UTC, as on the chart.
+ */
+export function populationChartDescription(feed: PopulationFeed): string {
+  const head = "Bar chart of players online per hour over the last seven days, UTC.";
+  if (!feed.hours.length) return `${head} No player count samples in this window.`;
+  const peak = feed.hours.reduce((best, entry) => (entry.peak > best.peak ? entry : best));
+  const sampled = feed.hours.reduce((sum, entry) => sum + entry.average * entry.samples, 0);
+  const total = feed.hours.reduce((sum, entry) => sum + entry.samples, 0);
+  const when = (ms: number) => `${new Date(ms).toISOString().slice(0, 16).replace("T", " ")} UTC`;
+  const parts = [
+    head,
+    `Peak ${players(peak.peak)} in the hour from ${when(peak.at)}.`,
+    `Average ${players(Math.round((sampled / total) * 10) / 10)} while sampled.`,
+  ];
+  if (feed.latest) parts.push(`Latest count ${players(feed.latest.online)} at ${when(feed.latest.at)}.`);
+  parts.push(`${feed.samples} samples; hours without samples are left blank.`);
+  return parts.join(" ");
+}
+
 export function populationSummaryLines(feed: PopulationFeed): string[] {
   if (!feed.hours.length) return ["No player count samples in the last seven days."];
   const peak = feed.hours.reduce((best, entry) => (entry.peak > best.peak ? entry : best));

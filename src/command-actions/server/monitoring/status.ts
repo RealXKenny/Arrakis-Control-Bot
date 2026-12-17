@@ -3,7 +3,7 @@ import { ChatInputCommandInteraction, ContainerBuilder, MediaGalleryBuilder, Med
 
 import { scopedLogger } from "../../../client/logger.js";
 import type { PopulationFeed } from "../../../infrastructure/http/dashboard/DashboardPopulationClient.js";
-import { busiestTimeLines, POPULATION_CHART_NAME, populationSummaryLines, renderPopulationChart } from "../../../modules/server/status/populationChart.js";
+import { busiestTimeLines, POPULATION_CHART_NAME, populationChartDescription, populationSummaryLines, renderPopulationChart } from "../../../modules/server/status/populationChart.js";
 import { createV2Response } from "../../../shared/discord/componentFactory.js";
 import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
 import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
@@ -232,7 +232,7 @@ async function readPopulation(): Promise<PopulationFeed | null> {
 function addPopulationSection(card: ContainerBuilder, population: PopulationFeed, chart: boolean, now: number): void {
   addSection(card, ["### 👥 Players Online (7 Days)", ...populationSummaryLines(population)]);
   if (chart) {
-    card.addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(`attachment://${POPULATION_CHART_NAME}`).setDescription("Players online per hour over the last seven days")));
+    card.addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(`attachment://${POPULATION_CHART_NAME}`).setDescription(populationChartDescription(population))));
   }
   const busiest = busiestTimeLines(population.busiest, now);
   if (busiest.length) {

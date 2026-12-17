@@ -215,6 +215,21 @@ function drawFooter(context: CanvasRenderingContext2D, focus: SectorSummary, tot
   context.textAlign = "left";
 }
 
+/**
+ * Alt text for the spice alert map (#84): how many fields are shown and their sizes, then every lit sector with its own
+ * count and zone, richest first, and which sector the close-up shows. Capped at Discord's 1,024-character limit.
+ */
+export function spiceMapDescription(fields: readonly SpiceField[]): string {
+  const sectors = summarizeSectors(fields);
+  const placed = sectors.reduce((sum, entry) => sum + entry.total, 0);
+  const totals = sectors.reduce((sum, entry) => ({ large: sum.large + entry.large, medium: sum.medium + entry.medium, small: sum.small + entry.small, total: sum.total + entry.total }), { large: 0, medium: 0, small: 0, total: 0 });
+  const focus = sectors[0];
+  const head = `Deep Desert map with ${placed} new spice field${placed === 1 ? "" : "s"} marked (${describeSizes(totals)}).`;
+  if (!focus) return head;
+  const list = sectors.map((entry) => `${entry.sector} ${describeSizes(entry)} (${sectorZone(entry.sector)})`).join("; ");
+  return `${head} Sectors: ${list}. Close-up of sector ${focus.sector} and its neighbours.`.slice(0, 1_000);
+}
+
 /** The alert picture for these new fields, or null when none of them has a sector to show. */
 export async function createSpiceMapImage(fields: readonly SpiceField[], filename = "spice-field.png"): Promise<AttachmentBuilder | null> {
   const sectors = summarizeSectors(fields);
@@ -230,7 +245,5 @@ export async function createSpiceMapImage(fields: readonly SpiceField[], filenam
   drawFooter(context, focus, fields.length);
   context.fillStyle = "rgba(255, 154, 60, 0.85)";
   context.fillRect(PANEL - 1, 0, 2, PANEL);
-  const where = sectors.map((entry) => entry.sector).join(", ");
-  return new AttachmentBuilder(await encodePng(canvas), { name: filename })
-    .setDescription(`Deep Desert map with the new spice field${fields.length === 1 ? "" : "s"} marked: sector ${where}.`);
+  return new AttachmentBuilder(await encodePng(canvas), { name: filename }).setDescription(spiceMapDescription(fields));
 }
