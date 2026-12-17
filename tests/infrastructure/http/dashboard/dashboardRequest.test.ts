@@ -81,7 +81,8 @@ describe("dashboard request ids", () => {
     for (const file of readdirSync(dir).filter((name) => /^Dashboard.*Client\.ts$/.test(name))) {
       const source = readFileSync(join(dir, file), "utf8");
       expect(source, file).not.toMatch(/await (?:this\.fetcher|fetch)\(/);
-      expect(source, file).toMatch(/dashboardRequest\((?:this\.fetcher|fetch), /);
+      // The bank and trade clients share `postBankRequest` (DashboardBankClient.ts), which itself calls dashboardRequest.
+      expect(source, file).toMatch(/(?:dashboardRequest|postBankRequest)\((?:this\.fetcher|fetcher|fetch), /);
     }
   });
 });

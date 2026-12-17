@@ -92,7 +92,8 @@ function invalid(): never {
   throw new Error("Invalid dashboard bank response");
 }
 
-function parseItem(value: unknown): BankItem | null {
+/** One vault item record, or null when it is malformed (the caller drops that line). Shared with the trade client. */
+export function parseBankItem(value: unknown): BankItem | null {
   if (!record(value)) return null;
   const templateId = text(value.templateId, 200);
   const name = text(value.name, 200);
@@ -141,7 +142,7 @@ export function parseBankView(value: unknown): BankView {
   const lots: BankLot[] = [];
   for (const entry of value.lots) {
     if (!record(entry) || typeof entry.lot !== "string" || !LOT.test(entry.lot)) continue;
-    const item = parseItem(entry.item);
+    const item = parseBankItem(entry.item);
     const available = count(entry.available);
     const reserved = count(entry.reserved);
     if (item && available !== null && reserved !== null) lots.push({ lot: entry.lot, item, available, reserved });
@@ -157,7 +158,7 @@ export function parseBankView(value: unknown): BankView {
 }
 
 /** A link back to the dashboard's bank page, only when it points at the configured dashboard. */
-function pageUrl(value: unknown, origin: string): string {
+export function bankPageUrl(value: unknown, origin: string): string {
   if (typeof value === "string") {
     try {
       const url = new URL(value);
@@ -167,6 +168,52 @@ function pageUrl(value: unknown, origin: string): string {
     }
   }
   return `${origin}/bank`;
+}
+
+/**
+ * One POST to a bank route of the bot API (`/api/v1/bot/bank`, `/api/v1/bot/bank-trades`). Both answer the same way:
+ * `{ ok: true, apiVersion: "1", status: "ok", ... }` on success, `{ status: "refused", code, error }` with the bank's
+ * own member-facing reason, a plain 404 from an older dashboard without the route, 429 when the member is too fast and
+ * 503 when the bank store is down. Shared so `/bank` and `/trade` read refusals identically.
+ *
+ * @throws BankRefusedError for the bank's own refusals and rate limits.
+ * @throws BankUnavailableError when the dashboard cannot answer (older, busy or failed).
+ * @throws Error when a 200 answer is malformed.
+ */
+export async function postBankRequest(
+  fetcher: typeof fetch,
+  endpoint: URL,
+  token: string,
+  payload: Record<string, unknown>,
+  timeoutMs: number,
+): Promise<Record<string, unknown>> {
+  return dashboardRequest(fetcher, endpoint, {
+    method: "POST",
+    signal: AbortSignal.timeout(timeoutMs),
+    redirect: "error",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(payload),
+  }, async (response) => {
+    const raw = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard bank response too large");
+    let body: unknown;
+    try {
+      body = JSON.parse(raw.toString("utf8"));
+    } catch {
+      body = null;
+    }
+    if (response.ok) {
+      if (!record(body) || body.ok !== true || body.apiVersion !== "1" || body.status !== "ok") return invalid();
+      return body;
+    }
+    // Only the bank's own refusals carry `status: "refused"`; an older dashboard answers a plain 404 page.
+    if (record(body) && body.status === "refused" && typeof body.code === "string" && CODE.test(body.code)) {
+      throw new BankRefusedError(body.code, text(body.error, 300) ?? "The bank refused that.");
+    }
+    if (response.status === 404) throw new BankUnavailableError("unsupported");
+    if (response.status === 429) throw new BankRefusedError("RATE_LIMITED", "You are going too fast. Try again in a moment.");
+    if (response.status === 503) throw new BankUnavailableError("busy");
+    throw new BankUnavailableError("failed");
+  });
 }
 
 export class DashboardBankClient {
@@ -184,7 +231,7 @@ export class DashboardBankClient {
 
   public async view(member: BankMember): Promise<{ bank: BankView; url: string }> {
     const body = await this.post({ ...this.memberFields(member), action: "view" }, 15_000);
-    return { bank: parseBankView(body.bank), url: pageUrl(body.url, this.origin) };
+    return { bank: parseBankView(body.bank), url: bankPageUrl(body.url, this.origin) };
   }
 
   /**
@@ -198,7 +245,7 @@ export class DashboardBankClient {
       : { asset: "item", lot: withdrawal.lot, quantity: withdrawal.quantity, idempotencyKey: withdrawal.idempotencyKey };
     // A withdrawal waits for the game server to confirm, so it gets longer than a balance read.
     const body = await this.post({ ...this.memberFields(member), action: "withdraw", ...fields }, 45_000);
-    return { transfer: parseBankTransfer(body.transfer), url: pageUrl(body.url, this.origin) };
+    return { transfer: parseBankTransfer(body.transfer), url: bankPageUrl(body.url, this.origin) };
   }
 
   private memberFields(member: BankMember) {
@@ -211,33 +258,7 @@ export class DashboardBankClient {
     };
   }
 
-  private async post(payload: Record<string, unknown>, timeoutMs: number): Promise<Record<string, unknown>> {
-    return dashboardRequest(this.fetcher, this.endpoint, {
-      method: "POST",
-      signal: AbortSignal.timeout(timeoutMs),
-      redirect: "error",
-      headers: { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(payload),
-    }, async (response) => {
-      const raw = await readBoundedBody(response, MAX_RESPONSE_BYTES, "Dashboard bank response too large");
-      let body: unknown;
-      try {
-        body = JSON.parse(raw.toString("utf8"));
-      } catch {
-        body = null;
-      }
-      if (response.ok) {
-        if (!record(body) || body.ok !== true || body.apiVersion !== "1" || body.status !== "ok") return invalid();
-        return body;
-      }
-      // Only the bank's own refusals carry `status: "refused"`; an older dashboard answers a plain 404 page.
-      if (record(body) && body.status === "refused" && typeof body.code === "string" && CODE.test(body.code)) {
-        throw new BankRefusedError(body.code, text(body.error, 300) ?? "The bank refused that.");
-      }
-      if (response.status === 404) throw new BankUnavailableError("unsupported");
-      if (response.status === 429) throw new BankRefusedError("RATE_LIMITED", "You are going too fast. Try again in a moment.");
-      if (response.status === 503) throw new BankUnavailableError("busy");
-      throw new BankUnavailableError("failed");
-    });
+  private post(payload: Record<string, unknown>, timeoutMs: number): Promise<Record<string, unknown>> {
+    return postBankRequest(this.fetcher, this.endpoint, this.token, payload, timeoutMs);
   }
 }

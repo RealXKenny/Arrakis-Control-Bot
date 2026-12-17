@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { answering, BOT_API_FIXTURES, omit, botApiContract, botApiContractFiles, botApiExample } from "../../../helpers/botApiContract.js";
 import { BankRefusedError, BankUnavailableError, DashboardBankClient } from "../../../../src/infrastructure/http/dashboard/DashboardBankClient.js";
 import { AchievementRewardsRefusedError, DashboardAchievementsClient } from "../../../../src/infrastructure/http/dashboard/DashboardAchievementsClient.js";
+import { DashboardTradeClient } from "../../../../src/infrastructure/http/dashboard/DashboardTradeClient.js";
 import { DashboardBasesClient } from "../../../../src/infrastructure/http/dashboard/DashboardBasesClient.js";
 import { DashboardDmSettingsClient, type DmKind } from "../../../../src/infrastructure/http/dashboard/DashboardDmSettingsClient.js";
 import { BaseImportRefusedError, BaseImportUnavailableError, DashboardBaseBackupsClient } from "../../../../src/infrastructure/http/dashboard/DashboardBaseBackupsClient.js";
@@ -228,6 +229,62 @@ describe("POST /api/v1/bot/bank", () => {
     expect(error).toMatchObject({ code: example.response.code, reason: example.response.error });
     const older = (() => Promise.resolve(new Response("<html>Not found</html>", { status: 404 }))) as typeof fetch;
     const missing = await new DashboardBankClient(ORIGIN, "token", older).view(member(sent)).catch((caught: unknown) => caught);
+    expect(missing).toBeInstanceOf(BankUnavailableError);
+    expect((missing as BankUnavailableError).reason).toBe("unsupported");
+  });
+});
+
+describe("POST /api/v1/bot/bank-trades", () => {
+  type Sent = { userId: string; guildId: string; username: string; displayName: string };
+  const member = (sent: Sent) => ({ userId: sent.userId, guildId: sent.guildId, username: sent.username, displayName: sent.displayName });
+  const client = (fetcher: typeof fetch) => new DashboardTradeClient(ORIGIN, "token", fetcher);
+
+  it("sends the example list request and reads every trade", async () => {
+    const example = botApiExample("bank-trades.json", "list");
+    const { fetcher, calls } = answering(example);
+    const result = await client(fetcher).list(member(example.request as Sent));
+    expect(calls[0]!.init.method).toBe("POST");
+    expect(calls[0]!.url.pathname).toBe(botApiContract("bank-trades.json").path);
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    expect(result).toEqual({ trades: example.response.trades, url: example.response.url });
+  });
+
+  it("sends the example preview and reads what the code offers", async () => {
+    const example = botApiExample("bank-trades.json", "preview");
+    const sent = example.request as Sent & { code: string };
+    const { fetcher, calls } = answering(example);
+    const result = await client(fetcher).preview(member(sent), sent.code);
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    expect(result).toEqual({ preview: example.response.preview, url: example.response.url });
+  });
+
+  it("sends the example proposal, answer, acceptance and cancellation and reads each change with its notify target", async () => {
+    type Offer = { solaris: string; items: Array<{ lot: string; quantity: number }> };
+    const cases: Array<[string, (trades: DashboardTradeClient, sent: Record<string, unknown>) => Promise<unknown>]> = [
+      ["propose", (trades, sent) => trades.propose(member(sent as Sent), { solaris: sent.solaris as string, items: sent.items as Offer["items"] }, sent.idempotencyKey as string)],
+      ["answer", (trades, sent) => trades.answer(member(sent as Sent), sent.code as string, sent.rev as number, { solaris: sent.solaris as string, items: sent.items as Offer["items"] })],
+      ["accept", (trades, sent) => trades.accept(member(sent as Sent), sent.id as string, sent.rev as number)],
+      ["cancel", (trades, sent) => trades.cancel(member(sent as Sent), sent.id as string)],
+    ];
+    for (const [name, run] of cases) {
+      const example = botApiExample("bank-trades.json", name);
+      const { fetcher, calls } = answering(example);
+      const result = await run(client(fetcher), example.request as Record<string, unknown>);
+      expect(sentBody(calls[0]!.init), name).toEqual(example.request);
+      expect(result, name).toEqual({ trade: example.response.trade, notify: example.response.notify, url: example.response.url });
+    }
+  });
+
+  it("reads the trade's own refusal and tells an older dashboard apart", async () => {
+    const example = botApiExample("bank-trades.json", "unknown-code");
+    const sent = example.request as Sent & { code: string };
+    const { fetcher, calls } = answering(example);
+    const error = await client(fetcher).preview(member(sent), sent.code).catch((caught: unknown) => caught);
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    expect(error).toBeInstanceOf(BankRefusedError);
+    expect(error).toMatchObject({ code: example.response.code, reason: example.response.error });
+    const older = (() => Promise.resolve(new Response("<html>Not found</html>", { status: 404 }))) as typeof fetch;
+    const missing = await client(older).list(member(sent)).catch((caught: unknown) => caught);
     expect(missing).toBeInstanceOf(BankUnavailableError);
     expect((missing as BankUnavailableError).reason).toBe("unsupported");
   });

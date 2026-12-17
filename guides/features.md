@@ -478,6 +478,16 @@ Set `BASE_IMPORT_PANEL_CHANNEL_ID` to publish a persistent **Import Base** panel
 
 The dashboard does all the work (`POST /api/v1/bot/bank`): the bot names only the member who ran the command, and the dashboard finds their character through the game link, checks it is offline, and moves the Solaris or item with the same rules as its own bank page (one record per transfer, never sent twice; a reply from the game server that cannot be confirmed waits for an administrator on the dashboard's Admin → Transfers page). Each `/bank withdraw` is keyed by its Discord interaction, so the bot never sends a second withdrawal for one command. The bank only answers on the dashboard's own Discord server (`DISCORD_GUILD_ID`) and refuses members whose dashboard access is restricted.
 
+## Player trades (/trade)
+
+`/trade` lets two members swap Solaris and items between their dashboard player banks (#68). These are the same trades as on the dashboard's Bank page, so a trade started in Discord can be answered or accepted on the website and the other way round. It needs `DASHBOARD_URL`, `DASHBOARD_API_TOKEN` and dashboard 2.1.1 with the bank switched on. Every answer is private.
+
+1. The first member runs `/trade offer` with Solaris, an item from their bank (suggested as they type), or both. What they offer is held in their bank straight away, and they get a one-time code. With `partner:@member`, the bot also sends that member the code by DM; otherwise they share it themselves.
+2. The other member runs `/trade answer code:<code>` with what they give in return. The bot first shows both sides; nothing leaves their bank until they press **Confirm** (valid for 10 minutes, and only for them). Confirming holds their side and DMs the first member with **Accept** and **Cancel trade** buttons.
+3. The first member accepts that exact answer (a changed answer has to be accepted again), and both sides move into the other bank. Either side can cancel while the dashboard allows it, and everything goes back to its bank. Trades expire on their own if nobody finishes them.
+
+`/trade list` shows the ten newest trades with their buttons. Discord offers one item per side; trades with several items are made on the dashboard. The dashboard does all the work (`POST /api/v1/bot/bank-trades`): escrow on both sides, the code, the revision check on every step and the per-member limits are the website's. The bot names only the member who acted, sends each `/trade offer` once (keyed by its Discord interaction) and DMs the other member only when the dashboard says the change is news for them. A closed DM is not an error. Trades only work on the dashboard's own Discord server (`DISCORD_GUILD_ID`) and not for members whose dashboard access is restricted.
+
 ## Bounty board
 
 `/bounty` gives members the dashboard's bounty board in Discord (dashboard 2.0.36 or later). It needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` (the dashboard's `BOT_API_TOKEN`), and posting or collecting needs the dashboard's player bank switched on (`BANK_ENABLED=true`). Every answer is private.
