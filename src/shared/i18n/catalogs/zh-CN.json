@@ -2037,5 +2037,20 @@
   "Open on the dashboard": "在仪表板中打开",
   "Notification settings": "通知设置",
   "DM settings are not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "此机器人未设置私信设置（需要 `DASHBOARD_URL` 和 `DASHBOARD_API_TOKEN`）。",
-  "DM settings can't be changed right now. Please try again shortly.": "目前无法更改私信设置。请稍后再试。"
+  "DM settings can't be changed right now. Please try again shortly.": "目前无法更改私信设置。请稍后再试。",
+  "## Welcome to {0}!": "## 欢迎来到 {0}！",
+  "Here's how to get going:": "开始方法：",
+  "- **Link your character** so the bot and the dashboard know who you are in game.": "- **绑定你的角色**，让机器人和控制面板知道你在游戏里是谁。",
+  "- **Pick your roles** to choose which pings and channels you get.": "- **选择你的身份组**，决定接收哪些提醒和频道。",
+  "- **Start here** walks you through everything else.": "- **从这里开始** 带你了解其余一切。",
+  "Link your character": "绑定角色",
+  "Pick your roles": "选择身份组",
+  "Start here": "从这里开始",
+  "-# Joining with another account later? Press the button below on that account and it won't get this DM again.": "-# 以后会用另一个账号加入？在那个账号上按下面的按钮，它就不会再收到这条私信。",
+  "Done. This account won't get welcome DMs from this server again.": "完成。这个账号不会再收到本服务器的欢迎私信。",
+  "Welcome DMs are back on for this account.": "已为这个账号重新开启欢迎私信。",
+  "Don't send welcome DMs to this account again": "不再向这个账号发送欢迎私信",
+  "Turn welcome DMs back on": "重新开启欢迎私信",
+  "Welcome DM settings aren't available right now. Please try again later.": "欢迎私信设置暂时不可用，请稍后再试。",
+  "That didn't save. Please try again in a moment.": "没有保存成功，请稍后再试。"
 }

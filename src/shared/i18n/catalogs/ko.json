@@ -2037,5 +2037,20 @@
   "Open on the dashboard": "대시보드에서 열기",
   "Notification settings": "알림 설정",
   "DM settings are not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "이 봇에는 DM 설정이 구성되어 있지 않습니다(`DASHBOARD_URL`과 `DASHBOARD_API_TOKEN`이 필요합니다).",
-  "DM settings can't be changed right now. Please try again shortly.": "지금은 DM 설정을 바꿀 수 없습니다. 잠시 후 다시 시도하세요."
+  "DM settings can't be changed right now. Please try again shortly.": "지금은 DM 설정을 바꿀 수 없습니다. 잠시 후 다시 시도하세요.",
+  "## Welcome to {0}!": "## {0}에 오신 것을 환영합니다!",
+  "Here's how to get going:": "시작하는 방법:",
+  "- **Link your character** so the bot and the dashboard know who you are in game.": "- **캐릭터를 연결**하면 봇과 대시보드가 게임 속 당신을 알아볼 수 있습니다.",
+  "- **Pick your roles** to choose which pings and channels you get.": "- **역할을 선택**해 받을 알림과 채널을 정하세요.",
+  "- **Start here** walks you through everything else.": "- **여기서 시작**에서 나머지를 모두 안내합니다.",
+  "Link your character": "캐릭터 연결",
+  "Pick your roles": "역할 선택",
+  "Start here": "여기서 시작",
+  "-# Joining with another account later? Press the button below on that account and it won't get this DM again.": "-# 나중에 다른 계정으로 들어오나요? 그 계정에서 아래 버튼을 누르면 이 DM을 다시 받지 않습니다.",
+  "Done. This account won't get welcome DMs from this server again.": "완료했습니다. 이 계정은 이 서버의 환영 DM을 더 이상 받지 않습니다.",
+  "Welcome DMs are back on for this account.": "이 계정의 환영 DM을 다시 켰습니다.",
+  "Don't send welcome DMs to this account again": "이 계정에 환영 DM 보내지 않기",
+  "Turn welcome DMs back on": "환영 DM 다시 켜기",
+  "Welcome DM settings aren't available right now. Please try again later.": "지금은 환영 DM 설정을 사용할 수 없습니다. 나중에 다시 시도해 주세요.",
+  "That didn't save. Please try again in a moment.": "저장되지 않았습니다. 잠시 후 다시 시도해 주세요."
 }

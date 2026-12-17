@@ -2037,5 +2037,20 @@
   "Open on the dashboard": "Abrir no painel",
   "Notification settings": "Configurações de notificação",
   "DM settings are not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "As configurações de DM não estão configuradas neste bot (ele precisa de `DASHBOARD_URL` e `DASHBOARD_API_TOKEN`).",
-  "DM settings can't be changed right now. Please try again shortly.": "Não é possível mudar as configurações de DM agora. Tente de novo em instantes."
+  "DM settings can't be changed right now. Please try again shortly.": "Não é possível mudar as configurações de DM agora. Tente de novo em instantes.",
+  "## Welcome to {0}!": "## Boas-vindas ao {0}!",
+  "Here's how to get going:": "Veja como começar:",
+  "- **Link your character** so the bot and the dashboard know who you are in game.": "- **Vincule seu personagem** para que o bot e o painel saibam quem você é no jogo.",
+  "- **Pick your roles** to choose which pings and channels you get.": "- **Escolha seus cargos** para definir quais menções e canais você recebe.",
+  "- **Start here** walks you through everything else.": "- **Comece aqui** mostra todo o resto.",
+  "Link your character": "Vincular personagem",
+  "Pick your roles": "Escolher cargos",
+  "Start here": "Comece aqui",
+  "-# Joining with another account later? Press the button below on that account and it won't get this DM again.": "-# Vai entrar depois com outra conta? Aperte o botão abaixo nessa conta e ela não receberá esta DM de novo.",
+  "Done. This account won't get welcome DMs from this server again.": "Pronto. Esta conta não receberá mais DMs de boas-vindas deste servidor.",
+  "Welcome DMs are back on for this account.": "As DMs de boas-vindas estão ativadas de novo para esta conta.",
+  "Don't send welcome DMs to this account again": "Não enviar mais DMs de boas-vindas a esta conta",
+  "Turn welcome DMs back on": "Ativar DMs de boas-vindas de novo",
+  "Welcome DM settings aren't available right now. Please try again later.": "As configurações de DMs de boas-vindas não estão disponíveis agora. Tente de novo mais tarde.",
+  "That didn't save. Please try again in a moment.": "Não foi salvo. Tente de novo em instantes."
 }

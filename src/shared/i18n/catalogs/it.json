@@ -2037,5 +2037,20 @@
   "Open on the dashboard": "Apri nella dashboard",
   "Notification settings": "Impostazioni di notifica",
   "DM settings are not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "Le impostazioni dei DM non sono configurate su questo bot (servono `DASHBOARD_URL` e `DASHBOARD_API_TOKEN`).",
-  "DM settings can't be changed right now. Please try again shortly.": "Al momento non è possibile modificare le impostazioni dei DM. Riprova tra poco."
+  "DM settings can't be changed right now. Please try again shortly.": "Al momento non è possibile modificare le impostazioni dei DM. Riprova tra poco.",
+  "## Welcome to {0}!": "## Benvenuto su {0}!",
+  "Here's how to get going:": "Ecco come iniziare:",
+  "- **Link your character** so the bot and the dashboard know who you are in game.": "- **Collega il tuo personaggio** così il bot e la dashboard sanno chi sei nel gioco.",
+  "- **Pick your roles** to choose which pings and channels you get.": "- **Scegli i tuoi ruoli** per decidere quali menzioni e canali ricevere.",
+  "- **Start here** walks you through everything else.": "- **Inizia qui** ti accompagna in tutto il resto.",
+  "Link your character": "Collega personaggio",
+  "Pick your roles": "Scegli ruoli",
+  "Start here": "Inizia qui",
+  "-# Joining with another account later? Press the button below on that account and it won't get this DM again.": "-# Entrerai più tardi con un altro account? Premi il pulsante qui sotto da quell'account e non riceverà più questo DM.",
+  "Done. This account won't get welcome DMs from this server again.": "Fatto. Questo account non riceverà più DM di benvenuto da questo server.",
+  "Welcome DMs are back on for this account.": "I DM di benvenuto sono di nuovo attivi per questo account.",
+  "Don't send welcome DMs to this account again": "Non inviare più DM di benvenuto a questo account",
+  "Turn welcome DMs back on": "Riattiva i DM di benvenuto",
+  "Welcome DM settings aren't available right now. Please try again later.": "Le impostazioni dei DM di benvenuto non sono disponibili ora. Riprova più tardi.",
+  "That didn't save. Please try again in a moment.": "Non è stato salvato. Riprova tra un momento."
 }

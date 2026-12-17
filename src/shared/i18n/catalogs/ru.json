@@ -2037,5 +2037,20 @@
   "Open on the dashboard": "Открыть на панели",
   "Notification settings": "Настройки уведомлений",
   "DM settings are not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "Настройки ЛС не включены в этом боте (нужны `DASHBOARD_URL` и `DASHBOARD_API_TOKEN`).",
-  "DM settings can't be changed right now. Please try again shortly.": "Сейчас нельзя изменить настройки ЛС. Попробуйте чуть позже."
+  "DM settings can't be changed right now. Please try again shortly.": "Сейчас нельзя изменить настройки ЛС. Попробуйте чуть позже.",
+  "## Welcome to {0}!": "## Добро пожаловать на {0}!",
+  "Here's how to get going:": "Вот как начать:",
+  "- **Link your character** so the bot and the dashboard know who you are in game.": "- **Привяжи персонажа**, чтобы бот и панель знали, кто ты в игре.",
+  "- **Pick your roles** to choose which pings and channels you get.": "- **Выбери роли**, чтобы решить, какие упоминания и каналы получать.",
+  "- **Start here** walks you through everything else.": "- **Начни здесь** проведёт тебя по всему остальному.",
+  "Link your character": "Привязать персонажа",
+  "Pick your roles": "Выбрать роли",
+  "Start here": "Начни здесь",
+  "-# Joining with another account later? Press the button below on that account and it won't get this DM again.": "-# Зайдёшь позже с другого аккаунта? Нажми кнопку ниже на том аккаунте, и он больше не получит это сообщение.",
+  "Done. This account won't get welcome DMs from this server again.": "Готово. Этот аккаунт больше не будет получать приветственные сообщения с этого сервера.",
+  "Welcome DMs are back on for this account.": "Приветственные сообщения снова включены для этого аккаунта.",
+  "Don't send welcome DMs to this account again": "Больше не присылать приветствия этому аккаунту",
+  "Turn welcome DMs back on": "Снова включить приветствия",
+  "Welcome DM settings aren't available right now. Please try again later.": "Настройки приветствий сейчас недоступны. Попробуй позже.",
+  "That didn't save. Please try again in a moment.": "Не удалось сохранить. Попробуй ещё раз чуть позже."
 }

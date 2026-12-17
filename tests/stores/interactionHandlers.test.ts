@@ -149,8 +149,9 @@ describe("Sapphire interaction-handler store", () => {
         "base-import-button",
         "base-import-modal",
         "supporter-role-remove-button",
+        "welcome-dm-button",
       ]),
     );
-    expect(handlers).toHaveLength(63);
+    expect(handlers).toHaveLength(64);
   });
 });

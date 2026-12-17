@@ -72,6 +72,15 @@ The bot must have Manage Roles and a role above the roles it assigns. Panel role
 
 With `VERIFIED_MEMBER_ROLE_ID` set, every member gets that role as soon as they join; there is no captcha or button to press. If the server uses Discord's own rules screen (membership screening), the role follows as soon as the member accepts it. On every start the bot also gives the role to members who don't have it yet (bots are skipped), one at a time, and stops with one warning if Discord refuses, so a missing **Manage Roles** permission or a bot role below the verified role is logged once instead of per member. The old "Verify Your Membership" captcha panel in `VERIFY_CHANNEL_ID` is deleted on the next start; only the bot's own panel message is removed.
 
+## Welcome DM
+
+When someone joins, the bot sends them a short DM with quick-start buttons: **Link your character** (opens the link panel channel, `LINK_PANEL_CHANNEL_ID`), **Pick your roles** (`ROLE_PANEL_CHANNEL_ID`) and **Start here** (the pinned Start here post in the how-to forum, else `HOW_TO_CHANNEL_ID`, else `FAQ_PANEL_CHANNEL_ID`). A button whose channel isn't set is left out, and with none set no DM is sent.
+
+- **Language:** the DM is written in the member's language: the one they picked on the dashboard, else the language their Discord was in the last time they used the bot (an account that was here before), else the server's language.
+- **Turning it off:** the DM has a **Don't send welcome DMs to this account again** button. It's kept for that Discord account, so an alt account that turns it off once never gets the DM on later joins. **Turn welcome DMs back on** undoes it.
+- **Not sent** to bots, to members raid mode is holding, to an account that already got one in the last 24 hours (a quick leave and rejoin), or when the member's DMs are closed (logged at info, not retried).
+- Needs `DATABASE_URL` (table `bot_welcome_dms`, created on start). `WELCOME_DM=off` turns it off. The welcome post in `WELCOME_CHANNEL_ID` is unchanged.
+
 ## Sticky notes
 
 A sticky note is a short bot card that stays at the bottom of a text channel. After members write there, the bot posts the note again at the bottom and deletes its previous copy, so the channel always ends with it. Staff with **Manage Messages** manage them with `/sticky` (checked again when the command runs; every reply is private):

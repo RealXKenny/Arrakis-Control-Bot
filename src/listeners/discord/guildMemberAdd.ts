@@ -31,6 +31,16 @@ class GuildMemberAdd extends Listener<typeof Events.GuildMemberAdd> {
       await grantVerifiedRole(member, verifiedRoleId, { info: (message) => logger.info(message), warn: (message, error) => logger.warn(message, error) });
     }
 
+    // Welcome DM with quick-start buttons (#101). Not for members raid mode is holding: they can't use the server yet
+    // and a raid's accounts shouldn't make the bot send hundreds of DMs. Runs alongside the welcome post, never
+    // blocking it; the service logs its own failures.
+    const welcomeDms = this.container.client.welcomeDms;
+    if (welcomeDms && !held) {
+      void welcomeDms.welcome({ id: member.id, guildId: member.guild.id, bot: member.user.bot, serverName: member.guild.name }).catch((error: unknown) => {
+        scopedLogger(this.container.logger, "COMMUNITY").warn(`Welcome DM for ${member.id} failed.`, error);
+      });
+    }
+
     const { auditLogger } = this.container.client;
 
     if (auditLogger) {
