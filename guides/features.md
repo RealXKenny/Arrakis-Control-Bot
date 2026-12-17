@@ -403,6 +403,16 @@ With `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` set, the bot checks in with the d
 - **Prometheus:** the bot never opens a port of its own. Scrape the dashboard's `/api/metrics` with its `METRICS_TOKEN`; it adds `arrakis_bot_up`, `arrakis_bot_gateway_ping_seconds`, `arrakis_bot_resident_memory_bytes`, `arrakis_bot_event_loop_delay_p99_seconds`, `arrakis_bot_commands_total` and `arrakis_bot_command_errors_total` from the last check-in.
 - **Older dashboard:** a dashboard before 2.1.1 refuses the new totals; the bot logs it once and keeps checking in without them until it restarts. Update the dashboard first, then the bot.
 
+## Server status player chart
+
+`/server status` shows how busy the server has been over the last seven days, under the population line. With `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` set, the bot reads the player counts the dashboard samples for its portal (dashboard 2.1.1, `GET /api/v1/bot/population`).
+
+- **Chart:** one bar per hour for the average players online and a mark for that hour's peak, in UTC. Hours the dashboard did not sample stay blank; they are not drawn as an empty server.
+- **Peak and average:** the busiest hour of the week (shown in each member's own time) and the average while sampled.
+- **Busiest times:** the three busiest hours of the day, as Discord times so every member sees them in their own time zone.
+
+Without the dashboard settings, with a dashboard older than 2.1.1, or before the dashboard has any samples, the card shows as before without this section, and the Console status never waits on it for more than 8 seconds.
+
 ## Owner server controls
 
 Members with the configured `OWNER_ROLE_ID` can run `/server start`, `/server stop`, `/server restart`, `/server fix-network`, `/server cleanup-images`, `/server cleanup-build-cache`, `/server services`, and `/server restart-service service:<name>`. Each owner-only subcommand calls the matching Dune Console endpoint and responds ephemerally. `/server services` lists current service status and provides the names accepted by `/server restart-service`. Storage cleanup requests include the Console's exact required confirmation phrase. The Console API key must have permission to execute server operations.

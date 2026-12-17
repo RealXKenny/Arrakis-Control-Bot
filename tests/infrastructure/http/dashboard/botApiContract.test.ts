@@ -23,6 +23,7 @@ import { DashboardDatabaseClient, type DatabaseExchange } from "../../../../src/
 import { DashboardModerationClient, type ModerationEvent } from "../../../../src/infrastructure/http/dashboard/DashboardModerationClient.js";
 import { DashboardReminderClient } from "../../../../src/infrastructure/http/dashboard/DashboardReminderClient.js";
 import { DashboardSpiceClient } from "../../../../src/infrastructure/http/dashboard/DashboardSpiceClient.js";
+import { DashboardPopulationClient } from "../../../../src/infrastructure/http/dashboard/DashboardPopulationClient.js";
 import { DashboardDonationsClient } from "../../../../src/infrastructure/http/dashboard/DashboardDonationsClient.js";
 import { DashboardServerConfigClient } from "../../../../src/infrastructure/http/dashboard/DashboardServerConfigClient.js";
 import { DashboardStaffRolesClient } from "../../../../src/infrastructure/http/dashboard/DashboardStaffRolesClient.js";
@@ -515,6 +516,20 @@ describe("GET feeds", () => {
         fields: spice ? spice.fields : [],
       });
     }
+  });
+
+  it("population (#90)", async () => {
+    const ok = botApiExample("population.json", "ok");
+    const population = ok.response.population as { hours: Array<Record<string, unknown>>; busiest: unknown[]; latest: { at: string; online: number }; samples: number };
+    expect(await new DashboardPopulationClient(ORIGIN, "token", () => NOW, answering(ok).fetcher).getPopulation()).toEqual({
+      generatedAt: at(ok.response.generatedAt),
+      hours: population.hours.map((hour) => ({ ...hour, at: at(hour.at) })),
+      busiest: population.busiest,
+      latest: { at: at(population.latest.at), online: population.latest.online },
+      samples: population.samples,
+    });
+    const none = botApiExample("population.json", "unavailable");
+    expect(await new DashboardPopulationClient(ORIGIN, "token", () => NOW, answering(none).fetcher).getPopulation()).toBeNull();
   });
 
   it("donations", async () => {

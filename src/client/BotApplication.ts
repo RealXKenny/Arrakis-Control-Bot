@@ -8,6 +8,7 @@ import { DashboardWeeklyClient } from "../infrastructure/http/dashboard/Dashboar
 import { DashboardHallOfFameClient } from "../infrastructure/http/dashboard/DashboardHallOfFameClient.js";
 import { DashboardFactionsClient } from "../infrastructure/http/dashboard/DashboardFactionsClient.js";
 import { DashboardSpiceClient } from "../infrastructure/http/dashboard/DashboardSpiceClient.js";
+import { DashboardPopulationClient } from "../infrastructure/http/dashboard/DashboardPopulationClient.js";
 import { DashboardServerConfigClient } from "../infrastructure/http/dashboard/DashboardServerConfigClient.js";
 import { DashboardRulesClient } from "../infrastructure/http/dashboard/DashboardRulesClient.js";
 import { DashboardAchievementsClient } from "../infrastructure/http/dashboard/DashboardAchievementsClient.js";
@@ -636,6 +637,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.dashboardHallOfFame = config.dashboardUrl && config.dashboardApiToken ? new DashboardHallOfFameClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardFactions = config.dashboardUrl && config.dashboardApiToken ? new DashboardFactionsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardSpice = config.dashboardUrl && config.dashboardApiToken ? new DashboardSpiceClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardPopulation = config.dashboardUrl && config.dashboardApiToken ? new DashboardPopulationClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardServerConfig = config.dashboardUrl && config.dashboardApiToken ? new DashboardServerConfigClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardRules = config.dashboardUrl && config.dashboardApiToken ? new DashboardRulesClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardEvents = config.dashboardUrl && config.dashboardApiToken ? new DashboardEventsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
