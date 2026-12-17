@@ -2136,5 +2136,9 @@
   "That button is no longer valid. Use `/trade list`.": "該按鈕已失效。請使用 `/trade list`。",
   "Accept": "接受",
   "Cancel trade": "取消交易",
-  "Confirm": "確認"
+  "Confirm": "確認",
+  "**{0}** collected the **{1} Solaris** bounty on **{2}**.": "**{0}** 領取了 **{2}** 身上 **{1} Solaris** 的賞金。",
+  "A hunter collected the **{0} Solaris** bounty on **{1}**.": "一名獵手領取了 **{1}** 身上 **{0} Solaris** 的賞金。",
+  "Post your own bounty with /bounty post or on the bounty board: {0}": "用 /bounty post 或在賞金板上發布你自己的賞金：{0}",
+  "Post your own bounty with /bounty post.": "用 /bounty post 發布你自己的賞金。"
 }

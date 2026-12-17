@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { answering, BOT_API_FIXTURES, omit, botApiContract, botApiContractFiles, botApiExample } from "../../../helpers/botApiContract.js";
 import { BankRefusedError, BankUnavailableError, DashboardBankClient } from "../../../../src/infrastructure/http/dashboard/DashboardBankClient.js";
 import { AchievementRewardsRefusedError, DashboardAchievementsClient } from "../../../../src/infrastructure/http/dashboard/DashboardAchievementsClient.js";
+import { DashboardBountyClaimsClient } from "../../../../src/infrastructure/http/dashboard/DashboardBountyClaimsClient.js";
 import { DashboardTradeClient } from "../../../../src/infrastructure/http/dashboard/DashboardTradeClient.js";
 import { DashboardBasesClient } from "../../../../src/infrastructure/http/dashboard/DashboardBasesClient.js";
 import { DashboardDmSettingsClient, type DmKind } from "../../../../src/infrastructure/http/dashboard/DashboardDmSettingsClient.js";
@@ -482,6 +483,18 @@ describe("GET feeds", () => {
         donations: (example.response.donations as Array<Record<string, unknown>>).map((entry) => ({ ...entry, receivedAt: at(entry.receivedAt) })),
         month: { since: at(month.since), count: month.count, totals: month.totals },
       });
+    }
+  });
+
+  it("bounty-claims", async () => {
+    for (const name of ["ok", "empty"]) {
+      const example = botApiExample("bounty-claims.json", name);
+      const { fetcher, calls } = answering(example);
+      expect(await new DashboardBountyClaimsClient(ORIGIN, "token", fetcher).getClaims()).toEqual({
+        claims: (example.response.claims as Array<Record<string, unknown>>).map((entry) => ({ ...entry, claimedAt: at(entry.claimedAt) })),
+        url: example.response.url,
+      });
+      expect(calls[0]!.url.pathname).toBe(botApiContract("bounty-claims.json").path);
     }
   });
 

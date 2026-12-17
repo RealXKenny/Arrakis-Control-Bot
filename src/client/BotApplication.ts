@@ -45,8 +45,11 @@ import { GuideForumService } from "../modules/community/guides/GuideForumService
 import { GuideScout } from "../modules/community/guides/GuideScout.js";
 import type { PatchNotesConfig } from "../infrastructure/config/patchNotes.js";
 import type { DonationPanelConfig, DonationThanksConfig, SupporterRoleConfig } from "../infrastructure/config/donations.js";
+import type { BountyClaimsConfig } from "../infrastructure/config/bountyClaims.js";
 import type { ServerSettingsPanelConfig, TradeRatesPanelConfig } from "../infrastructure/config/communityPanels.js";
 import { DonationThanksService } from "../modules/community/donations/donationThanks.js";
+import { BountyClaimPostService } from "../modules/players/bounty/bountyClaimPosts.js";
+import { DashboardBountyClaimsClient } from "../infrastructure/http/dashboard/DashboardBountyClaimsClient.js";
 import { SupporterRoleService } from "../modules/community/donations/supporterRole.js";
 import { SupporterRoleOptOutRepository } from "../infrastructure/database/donations/SupporterRoleOptOutRepository.js";
 import { DashboardDonationsClient } from "../infrastructure/http/dashboard/DashboardDonationsClient.js";
@@ -179,6 +182,7 @@ interface BotConfig {
   tradeRatesPanel?: TradeRatesPanelConfig;
   linkPreviews?: LinkPreviewConfig;
   donationThanks?: DonationThanksConfig;
+  bountyClaims?: BountyClaimsConfig;
   supporterRole?: SupporterRoleConfig;
   logLevel?: string;
   duneConsoleApiKey: string;
@@ -380,6 +384,7 @@ function createBotApplication(config: BotConfig) {
       await client.patchNotes?.initialize();
       await client.dashboardReminders?.initialize();
       await client.donationThanks?.initialize();
+      await client.bountyClaimPosts?.initialize();
       await client.supporterRole?.initialize();
       await client.memberLanguages?.initialize();
       await client.welcomeDms?.initialize();
@@ -483,6 +488,7 @@ function createBotApplication(config: BotConfig) {
     client.patchNotes?.stop();
     client.dashboardReminders?.stop();
     client.donationThanks?.stop();
+    client.bountyClaimPosts?.stop();
     client.supporterRole?.stop();
     await cleanupResources(
       [
@@ -740,6 +746,14 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     ? new DonationThanksService(client, new DashboardDonationsClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), config.donationThanks, {
       warn: (message) => donationLogger.warn(message),
       error: (message, error) => donationLogger.error(message, error),
+    })
+    : undefined;
+  // Public "bounty claimed" posts (#73): the dashboard pays bounties, the bot posts each payout once.
+  const bountyClaimLogger = createLogger("PLAYERS", config.logLevel);
+  client.bountyClaimPosts = client.tickets && config.bountyClaims && config.dashboardUrl && config.dashboardApiToken
+    ? new BountyClaimPostService(client, new DashboardBountyClaimsClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), config.bountyClaims, {
+      warn: (message) => bountyClaimLogger.warn(message),
+      error: (message, error) => bountyClaimLogger.error(message, error),
     })
     : undefined;
   // Ko-fi supporter role (#155): the same feed, one grant per public payment that names a Discord account.

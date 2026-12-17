@@ -2136,5 +2136,9 @@
   "That button is no longer valid. Use `/trade list`.": "Ten przycisk jest już nieważny. Użyj `/trade list`.",
   "Accept": "Akceptuj",
   "Cancel trade": "Anuluj wymianę",
-  "Confirm": "Potwierdź"
+  "Confirm": "Potwierdź",
+  "**{0}** collected the **{1} Solaris** bounty on **{2}**.": "**{0}** odebrał nagrodę **{1} Solaris** za **{2}**.",
+  "A hunter collected the **{0} Solaris** bounty on **{1}**.": "Łowca odebrał nagrodę **{0} Solaris** za **{1}**.",
+  "Post your own bounty with /bounty post or on the bounty board: {0}": "Wystaw własną nagrodę przez /bounty post lub na tablicy nagród: {0}",
+  "Post your own bounty with /bounty post.": "Wystaw własną nagrodę przez /bounty post."
 }

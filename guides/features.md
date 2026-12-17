@@ -507,6 +507,10 @@ The dashboard does all the work (`POST /api/v1/bot/bank`): the bot names only th
 
 The dashboard does all the work (`POST /api/v1/bot/bounties`): it reads kills from the game's recorded PvP history every minute and applies Kenny's strict rules: nobody collects their own bounty, nobody in the target's guild collects one on them, and each hunter collects one kill of the same player per day. A refused claim puts the bounty back on the board. A recorded kill that is not collected within 24 hours goes back on the board too. Each `/bounty post` is keyed by its Discord interaction, so one command never posts two bounties. The poster gets a DM, in their language, when their bounty is collected, runs out or is taken down (`bounty` items in the reminders feed).
 
+### Bounty claimed posts
+
+With `BOUNTY_CLAIMS_CHANNEL_ID` set, the bot posts every collected bounty in that channel (#73): who collected it, on whom and the reward, such as "**Paul** collected the **25,000 Solaris** bounty on **Feyd**.", with a link to the dashboard's bounty board. It uses character names only, as the public board does, and never names the poster or pings anyone. Empty or `off` turns the posts off; the channel can also be set on the dashboard's Discord bot page. The bot reads `GET /api/v1/bot/bounty-claims` (dashboard 2.1.1) once a minute on shard 0 and posts each bounty once, recorded in `bot_dashboard_notices` (so it needs `DATABASE_URL`). When the posts are first turned on, bounties collected in the previous 24 hours are posted too.
+
 ## Release announcements
 
 Set `DASHBOARD_URL` to the HTTPS origin of the dashboard, `DATABASE_URL` for announcement receipts, and `ANNOUNCEMENT_CHANNEL_ID` to the changelog channel.

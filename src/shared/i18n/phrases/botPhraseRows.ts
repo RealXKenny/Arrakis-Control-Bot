@@ -2151,6 +2151,11 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Accept", "Annehmen", "Accepter"],
   ["Cancel trade", "Handel abbrechen", "Annuler l'échange"],
   ["Confirm", "Bestätigen", "Confirmer"],
+  // Bounty claimed posts (#73)
+  ["**{0}** collected the **{1} Solaris** bounty on **{2}**.", "**{0}** hat das Kopfgeld von **{1} Solaris** auf **{2}** eingelöst.", "**{0}** a encaissé la prime de **{1} Solaris** sur **{2}**."],
+  ["A hunter collected the **{0} Solaris** bounty on **{1}**.", "Ein Jäger hat das Kopfgeld von **{0} Solaris** auf **{1}** eingelöst.", "Un chasseur a encaissé la prime de **{0} Solaris** sur **{1}**."],
+  ["Post your own bounty with /bounty post or on the bounty board: {0}", "Setz dein eigenes Kopfgeld mit /bounty post oder auf dem Kopfgeldbrett aus: {0}", "Publiez votre propre prime avec /bounty post ou sur le tableau des primes : {0}"],
+  ["Post your own bounty with /bounty post.", "Setz dein eigenes Kopfgeld mit /bounty post aus.", "Publiez votre propre prime avec /bounty post."],
 ];
 
 export { BOT_PHRASE_ROWS };

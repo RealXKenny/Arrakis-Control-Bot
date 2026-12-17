@@ -2136,5 +2136,9 @@
   "That button is no longer valid. Use `/trade list`.": "Bu düğme artık geçerli değil. `/trade list` kullan.",
   "Accept": "Kabul et",
   "Cancel trade": "Takası iptal et",
-  "Confirm": "Onayla"
+  "Confirm": "Onayla",
+  "**{0}** collected the **{1} Solaris** bounty on **{2}**.": "**{0}**, **{2}** için konan **{1} Solaris** ödülü aldı.",
+  "A hunter collected the **{0} Solaris** bounty on **{1}**.": "Bir avcı, **{1}** için konan **{0} Solaris** ödülü aldı.",
+  "Post your own bounty with /bounty post or on the bounty board: {0}": "Kendi ödülünü /bounty post ile ya da ödül panosunda koy: {0}",
+  "Post your own bounty with /bounty post.": "Kendi ödülünü /bounty post ile koy."
 }

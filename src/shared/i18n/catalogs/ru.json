@@ -2136,5 +2136,9 @@
   "That button is no longer valid. Use `/trade list`.": "Эта кнопка больше не действует. Используйте `/trade list`.",
   "Accept": "Принять",
   "Cancel trade": "Отменить обмен",
-  "Confirm": "Подтвердить"
+  "Confirm": "Подтвердить",
+  "**{0}** collected the **{1} Solaris** bounty on **{2}**.": "**{0}** получил награду **{1} Solaris** за **{2}**.",
+  "A hunter collected the **{0} Solaris** bounty on **{1}**.": "Охотник получил награду **{0} Solaris** за **{1}**.",
+  "Post your own bounty with /bounty post or on the bounty board: {0}": "Назначьте свою награду через /bounty post или на доске наград: {0}",
+  "Post your own bounty with /bounty post.": "Назначьте свою награду через /bounty post."
 }
