@@ -94,6 +94,7 @@ class Ready extends Listener<typeof Events.ClientReady> {
     client.giveaways?.start();
     client.lfg?.start();
     client.slowmodeSchedules?.start();
+    client.eventVoiceChannels?.start();
     client.dailyTips?.start(isPrimaryShard());
     client.guildRoles?.start();
     client.guildChatChannels?.start();

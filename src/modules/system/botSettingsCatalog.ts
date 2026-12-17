@@ -90,6 +90,7 @@ export const BOT_SETTINGS: readonly BotSettingDefinition[] = Object.freeze([
   { key: "HONEYPOT_LOG_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "Honeypot log channel" },
   { key: "VOICE_JOIN_CHANNEL_ID", kind: "channel", group: "Voice and music", label: "Join-to-create voice channel" },
   { key: "VOICE_CATEGORY_ID", kind: "category", group: "Voice and music", label: "Voice room category" },
+  { key: "EVENT_VOICE_CATEGORY_ID", kind: "category", group: "Voice and music", label: "Event voice channel category" },
   { key: "MUSIC_VOICE_CHANNEL_ID", kind: "channel", group: "Voice and music", label: "Music voice channel" },
   { key: "MUSIC_DJ_ROLE_ID", kind: "role", group: "Voice and music", label: "Music DJ role" },
   { key: "MUSIC_REQUEST_CHANNEL_ID", kind: "channel", group: "Voice and music", label: "Music request channel" },

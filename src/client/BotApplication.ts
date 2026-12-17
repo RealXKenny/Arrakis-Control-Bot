@@ -110,6 +110,9 @@ import { WarningService } from "../modules/moderation/warnings/WarningService.js
 import { RaidModeRepository } from "../infrastructure/database/moderation/RaidModeRepository.js";
 import { RaidModeService } from "../modules/moderation/raid/RaidModeService.js";
 import { SlowmodeScheduleService, discordSlowmodeDeps } from "../modules/moderation/slowmode-schedule/SlowmodeScheduleService.js";
+import { loadEventVoiceChannelsConfig } from "../infrastructure/config/eventVoiceChannels.js";
+import { EventVoiceChannelRepository } from "../infrastructure/database/events/EventVoiceChannelRepository.js";
+import { EventVoiceChannelService, discordEventVoiceDeps } from "../modules/community/events/EventVoiceChannelService.js";
 import { SlowmodeScheduleRepository } from "../infrastructure/database/moderation/SlowmodeScheduleRepository.js";
 import { NewAccountReviewRepository } from "../infrastructure/database/moderation/NewAccountReviewRepository.js";
 import { NewAccountReviewService } from "../modules/moderation/newAccounts/NewAccountReviewService.js";
@@ -425,6 +428,7 @@ function createBotApplication(config: BotConfig) {
       await client.warnings?.initialize();
       await client.raidMode?.initialize();
       await client.slowmodeSchedules?.initialize();
+      await client.eventVoiceChannels?.initialize();
       await client.newAccountReview?.initialize();
       await client.banAppeals?.initialize();
       await client.guildRoles?.initialize();
@@ -544,6 +548,7 @@ function createBotApplication(config: BotConfig) {
     client.lfg?.stop();
     client.raidMode?.stop();
     client.slowmodeSchedules?.stop();
+    client.eventVoiceChannels?.stop();
     client.dailyTips?.stop();
     client.guildRoles?.stop();
     client.guildChatChannels?.stop();
@@ -808,6 +813,13 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   // Scheduled slow mode (#107): whether a schedule holds its channel lives in PostgreSQL, so a restart mid-window still ends it.
   client.slowmodeSchedules = client.tickets
     ? new SlowmodeScheduleService(new SlowmodeScheduleRepository(client.tickets.pool), discordSlowmodeDeps(client), { info: (message) => moderationLogger.info(message), warn: (message, error) => moderationLogger.warn(message, error) })
+    : undefined;
+  // Event voice channels (#52): claims live in PostgreSQL so a restart never opens a second channel for one event.
+  const eventVoiceConfig = loadEventVoiceChannelsConfig();
+  const eventsLogger = createLogger("EVENTS", config.logLevel);
+  if (eventVoiceConfig && !client.tickets) eventsLogger.warn("Event voice channels are off: they need DATABASE_URL.");
+  client.eventVoiceChannels = eventVoiceConfig && client.tickets
+    ? new EventVoiceChannelService(eventVoiceConfig, new EventVoiceChannelRepository(client.tickets.pool), discordEventVoiceDeps(client), { info: (message) => eventsLogger.info(message), warn: (message, error) => eventsLogger.warn(message, error) })
     : undefined;
   // Ban appeals (#54): bans and appeals live in PostgreSQL, so an appeal button sent before a restart still works.
   const banAppealConfig = loadBanAppealConfig();

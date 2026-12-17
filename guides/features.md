@@ -682,6 +682,19 @@ Community events on the dashboard (2.0.36 or later) can pay each attendee a Sola
 - **Paying is on the dashboard.** An administrator reviews the list on **Admin → Events** and presses **Pay attendees**. Nothing is paid from Discord.
 - **Reward DMs.** Each paid attendee gets a DM through the dashboard reminders feed (`event-payout` items, below) in their language, saying how many Solaris reached their bank.
 
+### Event voice channels
+
+Set `EVENT_VOICE_CHANNELS=on` and each community event gets its own voice channel:
+
+- It opens 10 minutes before the event starts, named after the event, in the category `EVENT_VOICE_CATEGORY_ID` (it takes that category's permissions; empty puts it at the top of the channel list). Its text chat says what it is for. Staff can run the `/server event-attendance` roll call there.
+- It follows the event: a renamed event renames the channel.
+- Once the event is over (ended, cancelled or deleted, or past its end time), the channel is removed 15 minutes after the last person leaves. Anyone joining restarts the count, and bots in the channel don't count. While the event runs, the channel stays even when empty.
+- An event moved to a later start counts as over for its current channel, and a new channel opens 10 minutes before the new start.
+
+The events are the ones in the server's Discord **Events** tab: the dashboard puts its published community events there, and staff can add their own "somewhere else" events. Voice and stage events already have a channel and are skipped. If staff delete an event channel by hand, it is not opened again for that event.
+
+Channels are tracked in PostgreSQL (`bot_event_voice_channels`, created by the bot), and an event is claimed there before its channel is created, so a restart never opens a second channel. The bot checks once a minute and needs Manage Channels (and View Channel in the category). If Discord refuses to create a channel, the bot logs why and tries again 10 minutes later. Use a different category from the join-to-create voice rooms. Without `DATABASE_URL` event voice channels stay off and the bot logs why.
+
 ## Persistent panels
 
 The server information panel follows the server's live settings when `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` are set: every 5 minutes the bot reads the dashboard's `GET /api/v1/bot/server-config` (the RedBlink Console's settings, secrets removed), lays the client settings the server reports over the ones written in `playerConfig.ts`, rewrites "Server settings at a glance" and lists other changed server settings. The messages are edited only when what they show changes. The Landsraad block is one ~3,000-character line, so it is attached as `crimson-skies-landsraad.ini` beside the one-click script instead of being printed in the panel. When the client settings change, the **Player settings updated** post lists the change in a `diff` code block grouped by file and section: green `+` lines to add, red `-` lines to remove, and a changed value as its old line then its new one.

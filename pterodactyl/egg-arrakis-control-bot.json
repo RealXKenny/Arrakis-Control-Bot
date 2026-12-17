@@ -1939,6 +1939,26 @@
       "field_type": "text"
     },
     {
+      "name": "Event Voice Channels",
+      "description": "Optional bot setting (EVENT_VOICE_CHANNELS). See the notes beside it in .env.example.",
+      "env_variable": "EVENT_VOICE_CHANNELS",
+      "default_value": "off",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Event Voice Category ID",
+      "description": "Optional bot setting (EVENT_VOICE_CATEGORY_ID). See the notes beside it in .env.example.",
+      "env_variable": "EVENT_VOICE_CATEGORY_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Music Guild ID",
       "description": "Optional Discord server ID override for music; otherwise GUILD_ID is used.",
       "env_variable": "MUSIC_GUILD_ID",

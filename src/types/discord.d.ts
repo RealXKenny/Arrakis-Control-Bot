@@ -61,6 +61,7 @@ import type { FriendStorage } from "../infrastructure/database/friends/FriendRep
 import type { StormReminderStorage } from "../infrastructure/database/storms/StormReminderRepository.js";
 import type { RaidModeService } from "../modules/moderation/raid/RaidModeService.js";
 import type { SlowmodeScheduleService } from "../modules/moderation/slowmode-schedule/SlowmodeScheduleService.js";
+import type { EventVoiceChannelService } from "../modules/community/events/EventVoiceChannelService.js";
 import type { NewAccountReviewService } from "../modules/moderation/newAccounts/NewAccountReviewService.js";
 import type { CommandCounters } from "../modules/system/CommandCounters.js";
 import type { WelcomeDmService } from "../modules/community/welcome/WelcomeDmService.js";
@@ -209,6 +210,8 @@ declare module "discord.js" {
     raidMode?: RaidModeService;
     /** Scheduled slow mode per channel (#107; needs DATABASE_URL). */
     slowmodeSchedules?: SlowmodeScheduleService;
+    /** Voice channels for community events (#52, EVENT_VOICE_CHANNELS; needs DATABASE_URL). */
+    eventVoiceChannels?: EventVoiceChannelService;
     /** New account review (#80): set when NEW_ACCOUNT_MIN_AGE_DAYS is on and DATABASE_URL is set. */
     newAccountReview?: NewAccountReviewService;
     /** Discord roles for in-game guilds (#70, `GUILD_ROLES`; needs DATABASE_URL and the Discord Adapter). */
