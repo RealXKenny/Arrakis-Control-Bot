@@ -2483,5 +2483,19 @@
   "Open your inbox on the dashboard, or change your quiet hours in its notification preferences.": "Откройте входящие на панели или измените тихие часы в настройках уведомлений.",
   "Tip of the day": "Совет дня",
   "Full guide:": "Полное руководство:",
-  "From the guide:": "Из руководства:"
+  "From the guide:": "Из руководства:",
+  "Choose which websites may be linked in a channel; other links are removed.": "Выбрать сайты, на которые можно ссылаться в канале; другие ссылки удаляются.",
+  "Set a channel's allowed sites": "Задать разрешённые сайты канала",
+  "List channels with a rule": "Показать каналы с правилом",
+  "Remove a channel's rule": "Удалить правило канала",
+  "Channel the rule is for; its threads follow it (set, remove).": "Канал правила; его ветки тоже (задать, удалить).",
+  "Sites allowed, such as youtube.com, twitch.tv; empty allows Discord links only (set).": "Разрешённые сайты, напр. youtube.com, twitch.tv; пусто = только Discord (задать).",
+  "Your message was removed because it links to a site that isn't allowed in this channel:": "Твоё сообщение удалено: в нём ссылка на сайт, запрещённый в этом канале:",
+  "Allowed here:": "Разрешено здесь:",
+  "Only Discord links are allowed here.": "Здесь разрешены только ссылки Discord.",
+  "Allowed links": "Разрешённые ссылки",
+  "Allowed links need the bot's database, which isn't set up.": "Для разрешённых ссылок нужна база данных бота, а она не настроена.",
+  "You need the Manage Channels permission to manage allowed links.": "Чтобы управлять разрешёнными ссылками, нужно право «Управлять каналами».",
+  "Choose the `channel`.": "Выбери `channel`.",
+  "Links to other sites in that channel and its threads are removed with a short notice, and logged for staff.": "Ссылки на другие сайты в этом канале и его ветках удаляются с коротким уведомлением и записываются для команды."
 }

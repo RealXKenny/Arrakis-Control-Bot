@@ -2483,5 +2483,19 @@
   "Open your inbox on the dashboard, or change your quiet hours in its notification preferences.": "대시보드에서 받은 편지함을 열거나 알림 설정에서 방해 금지 시간을 바꾸세요.",
   "Tip of the day": "오늘의 팁",
   "Full guide:": "전체 가이드:",
-  "From the guide:": "출처 가이드:"
+  "From the guide:": "출처 가이드:",
+  "Choose which websites may be linked in a channel; other links are removed.": "채널에서 링크할 수 있는 사이트를 정합니다. 다른 링크는 삭제됩니다.",
+  "Set a channel's allowed sites": "채널의 허용 사이트 설정",
+  "List channels with a rule": "규칙이 있는 채널 목록",
+  "Remove a channel's rule": "채널 규칙 삭제",
+  "Channel the rule is for; its threads follow it (set, remove).": "규칙을 적용할 채널, 스레드에도 적용(설정, 삭제).",
+  "Sites allowed, such as youtube.com, twitch.tv; empty allows Discord links only (set).": "허용 사이트(예: youtube.com, twitch.tv). 비우면 Discord 링크만 허용(설정).",
+  "Your message was removed because it links to a site that isn't allowed in this channel:": "이 채널에서 허용되지 않는 사이트로 연결되어 메시지가 삭제되었습니다:",
+  "Allowed here:": "여기서 허용:",
+  "Only Discord links are allowed here.": "여기서는 Discord 링크만 허용됩니다.",
+  "Allowed links": "허용 링크",
+  "Allowed links need the bot's database, which isn't set up.": "허용 링크에는 봇 데이터베이스가 필요하지만 설정되지 않았습니다.",
+  "You need the Manage Channels permission to manage allowed links.": "허용 링크를 관리하려면 채널 관리 권한이 필요합니다.",
+  "Choose the `channel`.": "`channel`을 선택하세요.",
+  "Links to other sites in that channel and its threads are removed with a short notice, and logged for staff.": "그 채널과 스레드의 다른 사이트 링크는 짧은 안내와 함께 삭제되고 스태프용으로 기록됩니다."
 }

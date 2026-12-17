@@ -9,6 +9,7 @@ import { groupedAction as moderationMembersTimeout } from "../../command-actions
 import { groupedAction as moderationAutomodAutomod } from "../../command-actions/moderation/automod/automod.js";
 import { groupedAction as moderationRaidRaid } from "../../command-actions/moderation/raid/raid.js";
 import { groupedAction as moderationSlowmodeSchedule } from "../../command-actions/moderation/slowmode/slowmodeSchedule.js";
+import { groupedAction as moderationAllowedLinks } from "../../command-actions/moderation/links/allowedLinks.js";
 import { groupedAction as moderationWarningsUnwarn } from "../../command-actions/moderation/warnings/unwarn.js";
 import { groupedAction as moderationWarningsWarn } from "../../command-actions/moderation/warnings/warn.js";
 import { groupedAction as moderationWarningsWarnings } from "../../command-actions/moderation/warnings/warnings.js";
@@ -98,6 +99,7 @@ export const GROUPED_ACTIONS = [
   { legacy: "automod", group: "moderation", subgroup: null, name: "automod", access: "Staff", ...moderationAutomodAutomod },
   { legacy: "raid", group: "moderation", subgroup: null, name: "raid", access: "Staff", ...moderationRaidRaid },
   { legacy: "slowmode-schedule", group: "moderation", subgroup: null, name: "slowmode-schedule", access: "Staff", ...moderationSlowmodeSchedule },
+  { legacy: "allowed-links", group: "moderation", subgroup: null, name: "allowed-links", access: "Staff", ...moderationAllowedLinks },
   { legacy: "ban-player", group: "player", subgroup: "actions", name: "ban", access: "Owner", ...playersActionsBanPlayer },
   { legacy: "kick-player", group: "player", subgroup: "actions", name: "kick", access: "Owner", ...playersActionsKickPlayer },
   { legacy: "player-ban-status", group: "player", subgroup: "actions", name: "ban-status", access: "Owner", ...playersActionsPlayerBanStatus },

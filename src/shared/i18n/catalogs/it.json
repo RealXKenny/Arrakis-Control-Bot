@@ -2483,5 +2483,19 @@
   "Open your inbox on the dashboard, or change your quiet hours in its notification preferences.": "Apri la tua posta in arrivo nella dashboard o cambia le ore di silenzio nelle preferenze di notifica.",
   "Tip of the day": "Consiglio del giorno",
   "Full guide:": "Guida completa:",
-  "From the guide:": "Dalla guida:"
+  "From the guide:": "Dalla guida:",
+  "Choose which websites may be linked in a channel; other links are removed.": "Scegli quali siti si possono linkare in un canale; gli altri link vengono rimossi.",
+  "Set a channel's allowed sites": "Imposta i siti consentiti di un canale",
+  "List channels with a rule": "Elenca i canali con una regola",
+  "Remove a channel's rule": "Rimuovi la regola di un canale",
+  "Channel the rule is for; its threads follow it (set, remove).": "Canale della regola; i suoi thread la seguono (imposta, rimuovi).",
+  "Sites allowed, such as youtube.com, twitch.tv; empty allows Discord links only (set).": "Siti consentiti, es. youtube.com, twitch.tv; vuoto = solo link Discord (imposta).",
+  "Your message was removed because it links to a site that isn't allowed in this channel:": "Il tuo messaggio è stato rimosso perché rimanda a un sito non consentito in questo canale:",
+  "Allowed here:": "Consentito qui:",
+  "Only Discord links are allowed here.": "Qui sono consentiti solo link di Discord.",
+  "Allowed links": "Link consentiti",
+  "Allowed links need the bot's database, which isn't set up.": "I link consentiti richiedono il database del bot, che non è configurato.",
+  "You need the Manage Channels permission to manage allowed links.": "Ti serve il permesso Gestisci canali per gestire i link consentiti.",
+  "Choose the `channel`.": "Scegli il `channel`.",
+  "Links to other sites in that channel and its threads are removed with a short notice, and logged for staff.": "I link ad altri siti in quel canale e nei suoi thread vengono rimossi con un breve avviso e registrati per lo staff."
 }

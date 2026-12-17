@@ -2483,5 +2483,19 @@
   "Open your inbox on the dashboard, or change your quiet hours in its notification preferences.": "在面板中打开收件箱，或在通知偏好中更改免打扰时段。",
   "Tip of the day": "每日提示",
   "Full guide:": "完整指南：",
-  "From the guide:": "出自指南："
+  "From the guide:": "出自指南：",
+  "Choose which websites may be linked in a channel; other links are removed.": "选择频道中允许链接的网站；其他链接会被删除。",
+  "Set a channel's allowed sites": "设置频道允许的网站",
+  "List channels with a rule": "列出有规则的频道",
+  "Remove a channel's rule": "删除频道的规则",
+  "Channel the rule is for; its threads follow it (set, remove).": "规则所属频道，其子区同样适用（设置、删除）。",
+  "Sites allowed, such as youtube.com, twitch.tv; empty allows Discord links only (set).": "允许的网站，如 youtube.com, twitch.tv；留空则只允许 Discord 链接（设置）。",
+  "Your message was removed because it links to a site that isn't allowed in this channel:": "你的消息已被删除，因为它链接了此频道不允许的网站：",
+  "Allowed here:": "此处允许：",
+  "Only Discord links are allowed here.": "此处只允许 Discord 链接。",
+  "Allowed links": "允许的链接",
+  "Allowed links need the bot's database, which isn't set up.": "允许的链接需要机器人的数据库，但尚未设置。",
+  "You need the Manage Channels permission to manage allowed links.": "你需要“管理频道”权限才能管理允许的链接。",
+  "Choose the `channel`.": "请选择 `channel`。",
+  "Links to other sites in that channel and its threads are removed with a short notice, and logged for staff.": "该频道及其子区中指向其他网站的链接会被删除并附简短提示，同时为管理员记录。"
 }

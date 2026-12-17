@@ -1603,6 +1603,43 @@
             "type": 4
           }
         ]
+      },
+      {
+        "name": "allowed-links",
+        "description": "Choose which websites may be linked in a channel; other links are removed.",
+        "type": 1,
+        "options": [
+          {
+            "name": "action",
+            "description": "What to do.",
+            "type": 3,
+            "required": true,
+            "choices": [
+              {
+                "name": "Set a channel's allowed sites",
+                "value": "set"
+              },
+              {
+                "name": "List channels with a rule",
+                "value": "list"
+              },
+              {
+                "name": "Remove a channel's rule",
+                "value": "clear"
+              }
+            ]
+          },
+          {
+            "name": "channel",
+            "description": "Channel the rule is for; its threads follow it (set, remove).",
+            "type": 7
+          },
+          {
+            "name": "sites",
+            "description": "Sites allowed, such as youtube.com, twitch.tv; empty allows Discord links only (set).",
+            "type": 3
+          }
+        ]
       }
     ]
   },

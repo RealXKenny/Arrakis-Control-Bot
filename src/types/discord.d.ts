@@ -77,6 +77,7 @@ import type { MemberLanguages } from "../modules/community/language/MemberLangua
 import type { PlayerLinkRecordStorage } from "../infrastructure/database/members/PlayerLinkRecordRepository.js";
 import type { DmFallbackService } from "../modules/community/dm-fallback/dmFallback.js";
 import type { DailyTipService } from "../modules/community/daily-tip/DailyTipService.js";
+import type { AllowedLinksService } from "../modules/moderation/allowed-links/AllowedLinksService.js";
 import type { PlayerLinkHistoryStorage } from "../infrastructure/database/members/PlayerLinkHistoryRepository.js";
 import type { ModerationFeed } from "../modules/moderation/feed/ModerationFeed.js";
 import type { PlayerReportService } from "../modules/tickets/reports/PlayerReportService.js";
@@ -185,6 +186,10 @@ declare module "discord.js" {
     dmFallback?: DmFallbackService;
     /** One game tip a day from the written guides (#110; needs DATABASE_URL and DAILY_TIP_CHANNEL_ID). */
     dailyTips?: DailyTipService;
+    /** Allowed links per channel (#108; needs DATABASE_URL). */
+    allowedLinks?: AllowedLinksService;
+    /** Roles whose members may post any link in a channel with a rule (`ALLOWED_LINKS_EXEMPT_ROLE_IDS`). */
+    allowedLinksExemptRoles?: string[];
     /** Linked, switched and unlinked characters per member, for staff in /userinfo (#65; needs DATABASE_URL). */
     playerLinkHistory?: PlayerLinkHistoryStorage;
     /** Sends Discord moderation actions to the dashboard's member timelines (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */

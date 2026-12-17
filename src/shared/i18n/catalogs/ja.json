@@ -2483,5 +2483,19 @@
   "Open your inbox on the dashboard, or change your quiet hours in its notification preferences.": "ダッシュボードで受信箱を開くか、通知設定でおやすみ時間を変更してください。",
   "Tip of the day": "今日のヒント",
   "Full guide:": "ガイド全文:",
-  "From the guide:": "出典ガイド:"
+  "From the guide:": "出典ガイド:",
+  "Choose which websites may be linked in a channel; other links are removed.": "チャンネルでリンクできるサイトを選びます。それ以外のリンクは削除されます。",
+  "Set a channel's allowed sites": "チャンネルの許可サイトを設定",
+  "List channels with a rule": "ルールのあるチャンネルを一覧表示",
+  "Remove a channel's rule": "チャンネルのルールを削除",
+  "Channel the rule is for; its threads follow it (set, remove).": "ルールの対象チャンネル。スレッドにも適用（設定、削除）。",
+  "Sites allowed, such as youtube.com, twitch.tv; empty allows Discord links only (set).": "許可するサイト（例: youtube.com, twitch.tv）。空ならDiscordのリンクのみ（設定）。",
+  "Your message was removed because it links to a site that isn't allowed in this channel:": "このチャンネルで許可されていないサイトへのリンクを含むため、メッセージを削除しました:",
+  "Allowed here:": "ここで許可:",
+  "Only Discord links are allowed here.": "ここではDiscordのリンクのみ許可されています。",
+  "Allowed links": "許可リンク",
+  "Allowed links need the bot's database, which isn't set up.": "許可リンクにはボットのデータベースが必要ですが、設定されていません。",
+  "You need the Manage Channels permission to manage allowed links.": "許可リンクを管理するには「チャンネルの管理」権限が必要です。",
+  "Choose the `channel`.": "`channel` を選んでください。",
+  "Links to other sites in that channel and its threads are removed with a short notice, and logged for staff.": "そのチャンネルとスレッドでの他サイトへのリンクは、短い通知とともに削除され、スタッフ用に記録されます。"
 }

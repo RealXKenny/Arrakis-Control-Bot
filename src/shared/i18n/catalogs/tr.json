@@ -2483,5 +2483,19 @@
   "Open your inbox on the dashboard, or change your quiet hours in its notification preferences.": "Panelde gelen kutunu aç veya bildirim tercihlerinden sessiz saatlerini değiştir.",
   "Tip of the day": "Günün ipucu",
   "Full guide:": "Rehberin tamamı:",
-  "From the guide:": "Rehberden:"
+  "From the guide:": "Rehberden:",
+  "Choose which websites may be linked in a channel; other links are removed.": "Bir kanalda hangi sitelere bağlantı verilebileceğini seç; diğer bağlantılar kaldırılır.",
+  "Set a channel's allowed sites": "Bir kanalın izinli sitelerini ayarla",
+  "List channels with a rule": "Kuralı olan kanalları listele",
+  "Remove a channel's rule": "Bir kanalın kuralını kaldır",
+  "Channel the rule is for; its threads follow it (set, remove).": "Kuralın kanalı; alt başlıkları da uyar (ayarla, kaldır).",
+  "Sites allowed, such as youtube.com, twitch.tv; empty allows Discord links only (set).": "İzinli siteler, ör. youtube.com, twitch.tv; boşsa yalnızca Discord bağlantıları (ayarla).",
+  "Your message was removed because it links to a site that isn't allowed in this channel:": "Mesajın, bu kanalda izin verilmeyen bir siteye bağlantı içerdiği için kaldırıldı:",
+  "Allowed here:": "Burada izinli:",
+  "Only Discord links are allowed here.": "Burada yalnızca Discord bağlantılarına izin verilir.",
+  "Allowed links": "İzinli bağlantılar",
+  "Allowed links need the bot's database, which isn't set up.": "İzinli bağlantılar botun veritabanını gerektirir ama kurulu değil.",
+  "You need the Manage Channels permission to manage allowed links.": "İzinli bağlantıları yönetmek için Kanalları Yönet iznine ihtiyacın var.",
+  "Choose the `channel`.": "`channel` seç.",
+  "Links to other sites in that channel and its threads are removed with a short notice, and logged for staff.": "O kanalda ve alt başlıklarında diğer sitelere verilen bağlantılar kısa bir bildirimle kaldırılır ve ekip için kaydedilir."
 }

@@ -805,6 +805,22 @@ changes made through the bot are recorded; links made on the dashboard or before
 links, switches or unlinks through the bot. To roll back, an older bot ignores the table, or drop it with
 `DROP TABLE bot_player_link_history;`.
 
+## Allowed links per channel
+
+Staff choose which websites may be linked in a channel with `/moderation allowed-links` (needs **Manage Channels**; replies are private):
+
+- **Set a channel's allowed sites:** `channel` plus `sites`, such as `youtube.com, twitch.tv` (up to 25). A site also allows its subdomains (`youtube.com` allows `www.youtube.com` and `m.youtube.com`, but not `notyoutube.com`). An empty `sites` allows Discord links only. Setting a channel again replaces its list.
+- **List channels with a rule** and **Remove a channel's rule**.
+
+In a channel with a rule, and in its threads, a message (or an edit) that links to any other site is removed. The member gets a short notice that mentions them, names the blocked site and the allowed ones, and deletes itself after 15 seconds; a member gets at most one notice per channel every 30 seconds, though every bad link is still removed. Each removal goes to the audit channel (`AUDIT_CHANNEL_ID`) with the member, channel, blocked sites and the original text (Markdown and mentions neutralised).
+
+- Only `http://` and `https://` links count; text such as "example.com" is not clickable in Discord and is left alone.
+- Discord's own links (`discord.com`, `discordapp.com`, `discordapp.net`: message links and attachments) are always allowed. Invite links are handled by the AutoMod invite rule, not here.
+- Staff (the configured staff roles), members with Manage Messages in the channel and the roles in `ALLOWED_LINKS_EXEMPT_ROLE_IDS` are never checked. Bots, webhooks and system messages are skipped.
+- The bot needs **Manage Messages** in the channel to remove messages; without it the message stays and a warning is logged.
+
+Rules are stored in PostgreSQL (`bot_link_rules`, created on start) and cached in memory, so checks do not touch the database. Channels without a rule are not checked. Needs `DATABASE_URL`.
+
 ## Scheduled slow mode
 
 Staff with Manage Channels can have slow mode turn on in a channel at busy times, such as during events, and off again

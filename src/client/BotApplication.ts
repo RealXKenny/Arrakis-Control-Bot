@@ -117,6 +117,9 @@ import { sendMemberDm } from "../shared/discord/memberDm.js";
 import { DmFallbackRepository } from "../infrastructure/database/members/DmFallbackRepository.js";
 import { DmFallbackService, loadDmFallbackChannel } from "../modules/community/dm-fallback/dmFallback.js";
 import { DailyTipRepository } from "../infrastructure/database/guides/DailyTipRepository.js";
+import { LinkRuleRepository } from "../infrastructure/database/moderation/LinkRuleRepository.js";
+import { AllowedLinksService } from "../modules/moderation/allowed-links/AllowedLinksService.js";
+import { loadAllowedLinksExemptRoles } from "../modules/moderation/allowed-links/allowedLinksDiscord.js";
 import { DailyTipService } from "../modules/community/daily-tip/DailyTipService.js";
 import { TIP_TOPICS, extractTips, loadDailyTipConfig } from "../modules/community/daily-tip/dailyTips.js";
 import { fillGuideLinks, loadGuides } from "../modules/community/guides/guideLibrary.js";
@@ -433,6 +436,7 @@ function createBotApplication(config: BotConfig) {
       await client.playerLinkRecords?.initialize();
       await client.dmFallback?.initialize();
       await client.dailyTips?.initialize();
+      await client.allowedLinks?.initialize();
       await client.playerLinkHistory?.initialize();
       await client.welcomeDms?.initialize();
       await client.messageArchive?.initialize();
@@ -780,6 +784,14 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   // Raid mode (#79): what it changed lives in PostgreSQL so ending it after a restart still puts everything back.
   client.raidMode = client.tickets
     ? new RaidModeService(new RaidModeRepository(client.tickets.pool), { info: (message) => moderationLogger.info(message), warn: (message, error) => moderationLogger.warn(message, error) })
+    : undefined;
+  // Allowed links per channel (#108): rules live in PostgreSQL and are cached in memory for the message check.
+  client.allowedLinksExemptRoles = loadAllowedLinksExemptRoles();
+  client.allowedLinks = client.tickets
+    ? new AllowedLinksService(new LinkRuleRepository(client.tickets.pool), {
+      language: (userId) => memberLanguage(client, userId),
+      log: (title, lines) => client.auditLogger.send(title, lines),
+    }, { warn: (message, error) => moderationLogger.warn(message, error) })
     : undefined;
   // Scheduled slow mode (#107): whether a schedule holds its channel lives in PostgreSQL, so a restart mid-window still ends it.
   client.slowmodeSchedules = client.tickets

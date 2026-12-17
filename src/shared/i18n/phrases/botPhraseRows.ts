@@ -2507,6 +2507,20 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Tip of the day", "Tipp des Tages", "Astuce du jour"],
   ["Full guide:", "Ganzer Guide:", "Guide complet :"],
   ["From the guide:", "Aus dem Guide:", "Tiré du guide :"],
+  ["Choose which websites may be linked in a channel; other links are removed.", "Festlegen, welche Websites in einem Kanal verlinkt werden dürfen; andere Links werden entfernt.", "Choisir les sites qu'on peut lier dans un salon ; les autres liens sont supprimés."],
+  ["Set a channel's allowed sites", "Erlaubte Seiten eines Kanals festlegen", "Définir les sites autorisés d'un salon"],
+  ["List channels with a rule", "Kanäle mit Regel anzeigen", "Lister les salons avec une règle"],
+  ["Remove a channel's rule", "Regel eines Kanals entfernen", "Supprimer la règle d'un salon"],
+  ["Channel the rule is for; its threads follow it (set, remove).", "Kanal der Regel; seine Threads folgen ihr (festlegen, entfernen).", "Salon de la règle ; ses fils la suivent (définir, supprimer)."],
+  ["Sites allowed, such as youtube.com, twitch.tv; empty allows Discord links only (set).", "Erlaubte Seiten wie youtube.com, twitch.tv; leer erlaubt nur Discord-Links (festlegen).", "Sites autorisés, ex. youtube.com, twitch.tv ; vide = liens Discord seulement (définir)."],
+  ["Your message was removed because it links to a site that isn't allowed in this channel:", "Deine Nachricht wurde entfernt, weil sie auf eine Seite verlinkt, die in diesem Kanal nicht erlaubt ist:", "Ton message a été supprimé car il renvoie vers un site non autorisé dans ce salon :"],
+  ["Allowed here:", "Hier erlaubt:", "Autorisé ici :"],
+  ["Only Discord links are allowed here.", "Hier sind nur Discord-Links erlaubt.", "Seuls les liens Discord sont autorisés ici."],
+  ["Allowed links", "Erlaubte Links", "Liens autorisés"],
+  ["Allowed links need the bot's database, which isn't set up.", "Erlaubte Links brauchen die Datenbank des Bots, die nicht eingerichtet ist.", "Les liens autorisés nécessitent la base de données du bot, qui n'est pas configurée."],
+  ["You need the Manage Channels permission to manage allowed links.", "Du brauchst die Berechtigung „Kanäle verwalten“, um erlaubte Links zu verwalten.", "Il te faut la permission Gérer les salons pour gérer les liens autorisés."],
+  ["Choose the `channel`.", "Wähle den `channel`.", "Choisis le `channel`."],
+  ["Links to other sites in that channel and its threads are removed with a short notice, and logged for staff.", "Links zu anderen Seiten in diesem Kanal und seinen Threads werden mit kurzem Hinweis entfernt und für das Team protokolliert.", "Les liens vers d'autres sites dans ce salon et ses fils sont supprimés avec un court avis et consignés pour l'équipe."],
 ];
 
 export { BOT_PHRASE_ROWS };
