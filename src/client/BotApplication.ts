@@ -112,6 +112,7 @@ import { RaidModeService } from "../modules/moderation/raid/RaidModeService.js";
 import { SlowmodeScheduleService, discordSlowmodeDeps } from "../modules/moderation/slowmode-schedule/SlowmodeScheduleService.js";
 import { loadEventVoiceChannelsConfig } from "../infrastructure/config/eventVoiceChannels.js";
 import { EventVoiceChannelRepository } from "../infrastructure/database/events/EventVoiceChannelRepository.js";
+import { MonthlyLeaderboardRepository } from "../infrastructure/database/leaderboards/MonthlyLeaderboardRepository.js";
 import { EventVoiceChannelService, discordEventVoiceDeps } from "../modules/community/events/EventVoiceChannelService.js";
 import { SlowmodeScheduleRepository } from "../infrastructure/database/moderation/SlowmodeScheduleRepository.js";
 import { NewAccountReviewRepository } from "../infrastructure/database/moderation/NewAccountReviewRepository.js";
@@ -429,6 +430,7 @@ function createBotApplication(config: BotConfig) {
       await client.raidMode?.initialize();
       await client.slowmodeSchedules?.initialize();
       await client.eventVoiceChannels?.initialize();
+      await client.monthlyLeaderboards?.initialize();
       await client.newAccountReview?.initialize();
       await client.banAppeals?.initialize();
       await client.guildRoles?.initialize();
@@ -530,6 +532,7 @@ function createBotApplication(config: BotConfig) {
     if (client.spiceAlertInterval) clearInterval(client.spiceAlertInterval);
     if (client.healthAlertInterval) clearInterval(client.healthAlertInterval);
     if (client.weeklyRecapInterval) clearInterval(client.weeklyRecapInterval);
+    if (client.monthlyRecapInterval) clearInterval(client.monthlyRecapInterval);
     if (client.serverInfoRefreshInterval) clearInterval(client.serverInfoRefreshInterval);
     if (client.rulesRefreshInterval) clearInterval(client.rulesRefreshInterval);
     if (client.tradeRatesInterval) clearInterval(client.tradeRatesInterval);
@@ -821,6 +824,8 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.eventVoiceChannels = eventVoiceConfig && client.tickets
     ? new EventVoiceChannelService(eventVoiceConfig, new EventVoiceChannelRepository(client.tickets.pool), discordEventVoiceDeps(client), { info: (message) => eventsLogger.info(message), warn: (message, error) => eventsLogger.warn(message, error) })
     : undefined;
+  // Monthly leaderboard recap (#59): the month-start snapshots live in PostgreSQL so a restart never loses or retakes one.
+  client.monthlyLeaderboards = client.tickets ? new MonthlyLeaderboardRepository(client.tickets.pool) : undefined;
   // Ban appeals (#54): bans and appeals live in PostgreSQL, so an appeal button sent before a restart still works.
   const banAppealConfig = loadBanAppealConfig();
   if (banAppealConfig && !client.tickets) moderationLogger.warn("Ban appeals are off: they need DATABASE_URL.");

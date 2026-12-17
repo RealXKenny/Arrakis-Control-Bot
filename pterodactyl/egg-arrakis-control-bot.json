@@ -939,6 +939,16 @@
       "field_type": "text"
     },
     {
+      "name": "Monthly Recap Channel ID",
+      "description": "Optional channel for the monthly leaderboard recap: on the first of each month (UTC) the bot posts last month's top players and biggest climbers on the Solaris, PvP and playtime boards and the month's dungeon records. Needs DATABASE_URL. Empty turns it off.",
+      "env_variable": "MONTHLY_RECAP_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Guides Channel ID",
       "description": "Optional forum channel for the bot's Dune: Awakening guides (quests, dungeons, Deep Desert). Needs DATABASE_URL. Empty turns it off.",
       "env_variable": "GUIDES_CHANNEL_ID",

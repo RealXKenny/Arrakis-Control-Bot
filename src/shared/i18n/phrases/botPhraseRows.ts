@@ -2616,6 +2616,16 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["These problems have lasted more than {0} minutes:", "Diese Probleme bestehen seit mehr als {0} Minuten:", "Ces problèmes durent depuis plus de {0} minutes :"],
   ["Open the alert: {0}", "Warnung öffnen: {0}", "Ouvrir l'alerte : {0}"],
   ["## Server health recovered", "## Serverzustand wiederhergestellt", "## État du serveur rétabli"],
+  ["Monthly leaderboard recap: {0}", "Monatlicher Ranglisten-Rückblick: {0}", "Récapitulatif mensuel des classements : {0}"],
+  ["Counted from {0} to {1}", "Gezählt vom {0} bis {1}", "Compté du {0} au {1}"],
+  ["Top players", "Beste Spieler", "Meilleurs joueurs"],
+  ["Biggest climbers", "Größte Aufsteiger", "Plus fortes progressions"],
+  ["New records", "Neue Rekorde", "Nouveaux records"],
+  ["Playtime", "Spielzeit", "Temps de jeu"],
+  ["Dungeons", "Dungeons", "Donjons"],
+  ["Dungeon runs this month: {0}", "Dungeon-Durchläufe in diesem Monat: {0}", "Donjons terminés ce mois-ci : {0}"],
+  ["Full boards on the dashboard: {0}", "Vollständige Ranglisten im Dashboard: {0}", "Classements complets sur le tableau de bord : {0}"],
+  ["See the full boards with `/leaderboard`.", "Die vollständigen Ranglisten siehst du mit `/leaderboard`.", "Consultez les classements complets avec `/leaderboard`."],
 ];
 
 export { BOT_PHRASE_ROWS };

@@ -2592,5 +2592,15 @@
   "## Server health alert still open": "## Alert o stanie serwera nadal otwarty",
   "These problems have lasted more than {0} minutes:": "Te problemy trwają dłużej niż {0} minut:",
   "Open the alert: {0}": "Otwórz alert: {0}",
-  "## Server health recovered": "## Stan serwera przywrócony"
+  "## Server health recovered": "## Stan serwera przywrócony",
+  "Monthly leaderboard recap: {0}": "Miesięczne podsumowanie rankingów: {0}",
+  "Counted from {0} to {1}": "Liczone od {0} do {1}",
+  "Top players": "Najlepsi gracze",
+  "Biggest climbers": "Najwięksi zwycięzcy awansu",
+  "New records": "Nowe rekordy",
+  "Playtime": "Czas gry",
+  "Dungeons": "Lochy",
+  "Dungeon runs this month: {0}": "Przejścia lochów w tym miesiącu: {0}",
+  "Full boards on the dashboard: {0}": "Pełne rankingi w panelu: {0}",
+  "See the full boards with `/leaderboard`.": "Pełne rankingi znajdziesz pod `/leaderboard`."
 }

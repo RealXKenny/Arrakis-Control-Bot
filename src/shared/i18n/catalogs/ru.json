@@ -2592,5 +2592,15 @@
   "## Server health alert still open": "## Оповещение о состоянии сервера всё ещё открыто",
   "These problems have lasted more than {0} minutes:": "Эти проблемы длятся дольше {0} минут:",
   "Open the alert: {0}": "Открыть оповещение: {0}",
-  "## Server health recovered": "## Состояние сервера восстановлено"
+  "## Server health recovered": "## Состояние сервера восстановлено",
+  "Monthly leaderboard recap: {0}": "Ежемесячный обзор рейтингов: {0}",
+  "Counted from {0} to {1}": "Подсчёт с {0} по {1}",
+  "Top players": "Лучшие игроки",
+  "Biggest climbers": "Самый большой рост",
+  "New records": "Новые рекорды",
+  "Playtime": "Время в игре",
+  "Dungeons": "Подземелья",
+  "Dungeon runs this month: {0}": "Прохождений подземелий за месяц: {0}",
+  "Full boards on the dashboard: {0}": "Полные рейтинги на панели: {0}",
+  "See the full boards with `/leaderboard`.": "Полные рейтинги — в `/leaderboard`."
 }

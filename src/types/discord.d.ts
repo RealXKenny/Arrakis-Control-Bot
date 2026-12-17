@@ -62,6 +62,7 @@ import type { StormReminderStorage } from "../infrastructure/database/storms/Sto
 import type { RaidModeService } from "../modules/moderation/raid/RaidModeService.js";
 import type { SlowmodeScheduleService } from "../modules/moderation/slowmode-schedule/SlowmodeScheduleService.js";
 import type { EventVoiceChannelService } from "../modules/community/events/EventVoiceChannelService.js";
+import type { MonthlyLeaderboardRepository } from "../infrastructure/database/leaderboards/MonthlyLeaderboardRepository.js";
 import type { NewAccountReviewService } from "../modules/moderation/newAccounts/NewAccountReviewService.js";
 import type { CommandCounters } from "../modules/system/CommandCounters.js";
 import type { WelcomeDmService } from "../modules/community/welcome/WelcomeDmService.js";
@@ -212,6 +213,8 @@ declare module "discord.js" {
     slowmodeSchedules?: SlowmodeScheduleService;
     /** Voice channels for community events (#52, EVENT_VOICE_CHANNELS; needs DATABASE_URL). */
     eventVoiceChannels?: EventVoiceChannelService;
+    /** Month-start leaderboard snapshots for the monthly recap (#59; needs DATABASE_URL). */
+    monthlyLeaderboards?: MonthlyLeaderboardRepository;
     /** New account review (#80): set when NEW_ACCOUNT_MIN_AGE_DAYS is on and DATABASE_URL is set. */
     newAccountReview?: NewAccountReviewService;
     /** Discord roles for in-game guilds (#70, `GUILD_ROLES`; needs DATABASE_URL and the Discord Adapter). */
@@ -241,6 +244,7 @@ declare module "discord.js" {
     spiceAlertInterval?: NodeJS.Timeout;
     healthAlertInterval?: NodeJS.Timeout;
     weeklyRecapInterval?: NodeJS.Timeout;
+    monthlyRecapInterval?: NodeJS.Timeout;
     serverInfoRefreshInterval?: NodeJS.Timeout;
     rulesRefreshInterval?: NodeJS.Timeout;
     /** Re-reads the live stats on the bot control panel (shard 0, BOT_CONTROL_CHANNEL_ID). */

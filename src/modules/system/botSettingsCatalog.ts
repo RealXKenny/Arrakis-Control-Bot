@@ -49,6 +49,7 @@ export const BOT_SETTINGS: readonly BotSettingDefinition[] = Object.freeze([
   { key: "HEALTH_ALERT_ROLE_ID", kind: "role", group: "Announcements and alerts", label: "Health alert role" },
   { key: "WEEKLY_RECAP_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Weekly recap channel" },
   { key: "WEEKLY_RECAP_ROLE_ID", kind: "role", group: "Announcements and alerts", label: "Weekly recap role" },
+  { key: "MONTHLY_RECAP_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Monthly recap channel" },
   { key: "LEADERBOARD_SOLARIS_CHANNEL_ID", kind: "channel", group: "Leaderboards and live posts", label: "Solaris leaderboard channel" },
   { key: "LEADERBOARD_DUNGEONS_CHANNEL_ID", kind: "channel", group: "Leaderboards and live posts", label: "Dungeon leaderboard channel" },
   { key: "LEADERBOARD_PLAYTIME_CHANNEL_ID", kind: "channel", group: "Leaderboards and live posts", label: "Playtime leaderboard channel" },

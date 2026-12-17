@@ -2592,5 +2592,15 @@
   "## Server health alert still open": "## 伺服器健康警報仍未解決",
   "These problems have lasted more than {0} minutes:": "以下問題已持續超過 {0} 分鐘：",
   "Open the alert: {0}": "開啟警報：{0}",
-  "## Server health recovered": "## 伺服器健康已恢復"
+  "## Server health recovered": "## 伺服器健康已恢復",
+  "Monthly leaderboard recap: {0}": "月度排行榜回顧：{0}",
+  "Counted from {0} to {1}": "統計時間：{0} 至 {1}",
+  "Top players": "頂尖玩家",
+  "Biggest climbers": "進步最大",
+  "New records": "新紀錄",
+  "Playtime": "遊戲時數",
+  "Dungeons": "地下城",
+  "Dungeon runs this month: {0}": "本月地下城通關次數：{0}",
+  "Full boards on the dashboard: {0}": "儀表板上的完整排行榜：{0}",
+  "See the full boards with `/leaderboard`.": "使用 `/leaderboard` 查看完整排行榜。"
 }

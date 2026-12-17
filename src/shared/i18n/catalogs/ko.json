@@ -2592,5 +2592,15 @@
   "## Server health alert still open": "## 서버 상태 경고가 아직 해결되지 않았습니다",
   "These problems have lasted more than {0} minutes:": "다음 문제가 {0}분 넘게 계속되고 있습니다:",
   "Open the alert: {0}": "경고 열기: {0}",
-  "## Server health recovered": "## 서버 상태가 복구되었습니다"
+  "## Server health recovered": "## 서버 상태가 복구되었습니다",
+  "Monthly leaderboard recap: {0}": "월간 순위표 요약: {0}",
+  "Counted from {0} to {1}": "{0}부터 {1}까지 집계",
+  "Top players": "상위 플레이어",
+  "Biggest climbers": "가장 많이 오른 플레이어",
+  "New records": "새 기록",
+  "Playtime": "플레이 시간",
+  "Dungeons": "던전",
+  "Dungeon runs this month: {0}": "이번 달 던전 공략 수: {0}",
+  "Full boards on the dashboard: {0}": "대시보드의 전체 순위표: {0}",
+  "See the full boards with `/leaderboard`.": "전체 순위표는 `/leaderboard`로 확인하세요."
 }

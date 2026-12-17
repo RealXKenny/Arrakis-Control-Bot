@@ -337,6 +337,16 @@ Set `WEEKLY_RECAP_CHANNEL_ID` and, each time the dashboard closes a week of the 
 
 With dashboard 2.0.43 or later and its player bank switched on, the same channel also gets one **Weekly bank and bounties** post per week: how many deposits and withdrawals the bank had and about how many Solari they moved, the biggest single deposit and withdrawal, and how many bounties were claimed and paid. Amounts are rounded (such as 1.5M) and nobody is named. A week where nothing moved isn't posted, and nothing is posted while the bank is off.
 
+### Monthly leaderboard recap
+
+Set `MONTHLY_RECAP_CHANNEL_ID` (or pick **Monthly recap channel** on the dashboard's Discord bot page) and, on the first of each month (UTC), the bot posts last month's recap there once, with the Translate button:
+
+- **Solaris, PvP and playtime:** the top three at the end of the month and the three biggest climbers, meaning those who gained the most Solari, kills or hours during the month, with how many places they moved up.
+- **Dungeons:** how many dungeon runs were completed and the records set or beaten during the month.
+- Links to the full Solaris, PvP, playtime and dungeon boards on the dashboard when `DASHBOARD_URL` is an `https` address, else a pointer to `/leaderboard`.
+
+The game only reports all-time totals, so the bot keeps one snapshot of the boards per month in PostgreSQL (`bot_monthly_leaderboards`, created on start) and compares last month's snapshot with this month's. It checks every 15 minutes on shard 0 and takes the month's snapshot on its first check. If a board can't be read, it waits up to six hours into the month and then takes the snapshot without that board, which is then left out of the recaps that use it. The first recap comes a month after the setting is turned on, and a recap that starts mid-month says so in its "Counted from" line. A character whose Solari couldn't be read at the start of the month isn't listed as a climber, and a character new that month counts from zero for playtime and PvP. Each recap is posted once, even across restarts. It needs `DATABASE_URL`; the dashboard is only used for the links.
+
 ### Live leaderboard posts
 
 Each board can have a post that the bot keeps up to date by editing it in place, in a channel of its own:

@@ -2592,5 +2592,15 @@
   "## Server health alert still open": "## サーバーの状態アラートがまだ解決していません",
   "These problems have lasted more than {0} minutes:": "次の問題が {0} 分以上続いています：",
   "Open the alert: {0}": "アラートを開く：{0}",
-  "## Server health recovered": "## サーバーの状態が回復しました"
+  "## Server health recovered": "## サーバーの状態が回復しました",
+  "Monthly leaderboard recap: {0}": "月間ランキングのまとめ：{0}",
+  "Counted from {0} to {1}": "{0} から {1} までの集計",
+  "Top players": "トッププレイヤー",
+  "Biggest climbers": "大きく順位を上げたプレイヤー",
+  "New records": "新記録",
+  "Playtime": "プレイ時間",
+  "Dungeons": "ダンジョン",
+  "Dungeon runs this month: {0}": "今月のダンジョン攻略数：{0}",
+  "Full boards on the dashboard: {0}": "ダッシュボードの全ランキング：{0}",
+  "See the full boards with `/leaderboard`.": "全ランキングは `/leaderboard` で確認できます。"
 }

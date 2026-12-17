@@ -13,6 +13,8 @@ import { startSpiceAlerts } from "../../modules/world/spice/spiceAlerts.js";
 import { startHealthAlerts } from "../../modules/server/health/healthAlerts.js";
 import { startBotControlStatsRefresh } from "../../modules/administration/control/botControlRefresh.js";
 import { startWeeklyRecaps } from "../../modules/players/leaderboard/weeklyRecap.js";
+import { startMonthlyRecaps } from "../../modules/players/leaderboard/monthlyRecap.js";
+import { loadMonthlyRecapConfig } from "../../infrastructure/config/monthlyRecap.js";
 import { startLeaderboardPanels } from "../../modules/players/leaderboard/leaderboardPanel.js";
 import { startTradeRatesPanel } from "../../modules/market/tradeRatesPanel.js";
 import { scheduleDuplicateThreadCheck } from "../../modules/administration/threads/duplicateThreadCheck.js";
@@ -219,6 +221,10 @@ class Ready extends Listener<typeof Events.ClientReady> {
 
     await runReadyTask("configure weekly race results posts", () => {
       client.weeklyRecapInterval = startWeeklyRecaps(client);
+      return Promise.resolve();
+    });
+    await runReadyTask("configure monthly leaderboard recaps", () => {
+      client.monthlyRecapInterval = startMonthlyRecaps(client, loadMonthlyRecapConfig(), client.monthlyLeaderboards);
       return Promise.resolve();
     });
 

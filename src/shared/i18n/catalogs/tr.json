@@ -2592,5 +2592,15 @@
   "## Server health alert still open": "## Sunucu durumu uyarısı hâlâ açık",
   "These problems have lasted more than {0} minutes:": "Bu sorunlar {0} dakikadan uzun süredir devam ediyor:",
   "Open the alert: {0}": "Uyarıyı aç: {0}",
-  "## Server health recovered": "## Sunucu durumu düzeldi"
+  "## Server health recovered": "## Sunucu durumu düzeldi",
+  "Monthly leaderboard recap: {0}": "Aylık sıralama özeti: {0}",
+  "Counted from {0} to {1}": "{0} ile {1} arası sayıldı",
+  "Top players": "En iyi oyuncular",
+  "Biggest climbers": "En çok yükselenler",
+  "New records": "Yeni rekorlar",
+  "Playtime": "Oyun süresi",
+  "Dungeons": "Zindanlar",
+  "Dungeon runs this month: {0}": "Bu ayki zindan koşuları: {0}",
+  "Full boards on the dashboard: {0}": "Kontrol panelindeki tam sıralamalar: {0}",
+  "See the full boards with `/leaderboard`.": "Tam sıralamaları `/leaderboard` ile görün."
 }
