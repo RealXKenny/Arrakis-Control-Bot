@@ -90,8 +90,20 @@ When `ACTIVITY_LOG_CHANNEL_ID` is configured, each music control writes one comp
 | `/music volume level:<0–100>` | Change volume; the initial default is unity gain at 100%. |
 | `/music clear` | Clear upcoming songs while leaving the current track playing. |
 | `/music stop` | Stop playback, clear the queue, and remain in voice. |
+| `/music playlist save name:` | Save the current song and queue as a playlist (up to 10 per member). |
+| `/music playlist play playlist:` | Queue one of your playlists by name, or anyone's by its share code. |
+| `/music playlist list` | Show your playlists and their share codes. |
+| `/music playlist delete name:` | Delete one of your playlists. |
 
 All commands run in the configured request channel. Queue/music now can be viewed without joining voice. Any listener can request songs. Skip, pause, resume and volume require both voice membership and ownership of the current requested song, or the DJ role; waiting music has no playback owner. Stop and clear instead require voice membership and the role configured in `OWNER_ROLE_ID` or the DJ role; the role is checked again when confirming. With neither role configured, those two actions are unavailable. There is no administrator bypass for playback. Controls transfer to the next requester when their song starts. When a requester disconnects or moves out of the music voice channel, the bot removes only their queued songs and stops their current song, then plays the next remaining request or waiting music. Existing interaction cooldowns apply.
+
+### Saved playlists
+
+`/music playlist save name:` saves the song that is playing and every queued song as a playlist, whoever requested them; waiting music is never saved. Each member keeps up to 10 playlists per server, and saving under a name they already use replaces that playlist (names ignore case and keep their share code). Names are 1 to 40 characters without `@`, `#`, `<`, `>` or backticks.
+
+Every playlist has a six-character share code such as `K7QM2P`, shown when it is saved and by `/music playlist list`. `/music playlist play playlist:` takes the member's own playlist name or any share code from this server; the member's own name wins when both match. Playing a playlist adds its songs to the queue as the member's own requests, so the usual rules apply: be in the music voice channel, the whole playlist must fit under `MUSIC_MAX_QUEUE` (nothing is added otherwise), and their songs leave the queue if they leave the channel. Only the owner can replace or delete a playlist; a code only plays it.
+
+Playlists are stored in PostgreSQL (`bot_music_playlists`, created by the bot) with the tracks Lavalink loaded, so they play without searching again. A song whose source later stops working fails like any other unavailable song and can be skipped. Replies are private and in the member's language.
 
 ### DJ role and vote skip
 

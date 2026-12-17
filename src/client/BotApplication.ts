@@ -67,6 +67,8 @@ import type { VoiceSetupConfig } from "../infrastructure/config/voiceRooms.js";
 import type { MusicConfig } from "../infrastructure/config/music.js";
 import { MusicService } from "../modules/music/MusicService.js";
 import { MusicRepository } from "../infrastructure/database/music/MusicRepository.js";
+import { MusicPlaylistRepository } from "../infrastructure/database/music/MusicPlaylistRepository.js";
+import { PLAYLIST_RULES } from "../modules/music/musicPlaylists.js";
 import { MusicMuteRepository } from "../infrastructure/database/music/MusicMuteRepository.js";
 import { MusicVoiceMute } from "../modules/music/MusicVoiceMute.js";
 import { LevelRepository } from "../infrastructure/database/leveling/LevelRepository.js";
@@ -375,6 +377,7 @@ function createBotApplication(config: BotConfig) {
       }
       await client.voiceRooms?.initialize();
       await client.music?.initialize();
+      await client.musicPlaylists?.initialize();
       await client.leveling?.initialize();
       await client.staffApplications?.initialize();
       await client.suggestions?.initialize();
@@ -869,6 +872,8 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     config.music && client.tickets
       ? new MusicService(client, config.music, new MusicRepository(client.tickets.pool), new MusicVoiceMute(client, config.music.guildId, config.music.voiceChannelId, new MusicMuteRepository(client.tickets.pool)))
       : undefined;
+  // Saved playlists (#75) share the music database; they exist only where music does.
+  client.musicPlaylists = client.music && client.tickets ? new MusicPlaylistRepository(client.tickets.pool, PLAYLIST_RULES) : undefined;
   client.versionAnnouncementIntervalMinutes = config.versionAnnouncementIntervalMinutes;
   client.interactionRateLimiter = new RateLimiter({
     durationMs: config.interactionCooldownMs,

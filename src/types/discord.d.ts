@@ -50,6 +50,7 @@ import type { WarningService } from "../modules/moderation/warnings/WarningServi
 import type { FactionRoleService } from "../modules/community/faction-roles/FactionRoleService.js";
 import type { GuildRoleService } from "../modules/community/guild-roles/GuildRoleService.js";
 import type { LfgService } from "../modules/community/lfg/LfgService.js";
+import type { MusicPlaylistStorage } from "../infrastructure/database/music/MusicPlaylistRepository.js";
 import type { RaidModeService } from "../modules/moderation/raid/RaidModeService.js";
 import type { NewAccountReviewService } from "../modules/moderation/newAccounts/NewAccountReviewService.js";
 import type { CommandCounters } from "../modules/system/CommandCounters.js";
@@ -129,6 +130,8 @@ declare module "discord.js" {
     /** DMs when a watched Discord account goes offline (PRESENCE_ALERT_USER_IDS). */
     presenceAlerts?: PresenceAlertService;
     music?: MusicService;
+    /** Saved music playlists (#75); set when music is. */
+    musicPlaylists?: MusicPlaylistStorage;
     leveling?: LevelingService;
     staffApplications?: StaffApplicationService;
     suggestions?: SuggestionService;
