@@ -2508,6 +2508,9 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["This button is for the member I was answering. Ask me something yourself to start your own conversation.", "Dieser Button ist für das Mitglied, dem ich geantwortet habe. Frag mich selbst etwas, um dein eigenes Gespräch zu beginnen.", "Ce bouton est pour le membre à qui je répondais. Pose-moi une question toi-même pour commencer ta propre conversation."],
   ["Done. I've forgotten our conversation here, so your next question starts fresh.", "Erledigt. Ich habe unser Gespräch hier vergessen, deine nächste Frage beginnt also neu.", "C'est fait. J'ai oublié notre conversation ici, ta prochaine question repart donc de zéro."],
   ["Okay, fresh start. What would you like to know?", "Okay, wir fangen neu an. Was möchtest du wissen?", "D'accord, on repart de zéro. Que veux-tu savoir ?"],
+  ["Tip of the day", "Tipp des Tages", "Astuce du jour"],
+  ["Full guide:", "Ganzer Guide:", "Guide complet :"],
+  ["From the guide:", "Aus dem Guide:", "Tiré du guide :"],
 ];
 
 export { BOT_PHRASE_ROWS };

@@ -2389,6 +2389,36 @@
       "field_type": "text"
     },
     {
+      "name": "Daily Tip Channel ID",
+      "description": "Daily game tip (#110): channel for one tip a day from the bot's written game guides, never repeated within 60 days. Empty turns it off. Needs DATABASE_URL.",
+      "env_variable": "DAILY_TIP_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|regex:/^\\d{17,20}$/",
+      "field_type": "text"
+    },
+    {
+      "name": "Daily Tip Time",
+      "description": "Daily game tip (#110): 24-hour local time to post at, such as 18:00 (default 12:00).",
+      "env_variable": "DAILY_TIP_TIME",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|regex:/^(?!2[4-9])[0-2]?[0-9]:[0-5][0-9]$/",
+      "field_type": "text"
+    },
+    {
+      "name": "Daily Tip Time Zone",
+      "description": "Daily game tip (#110): time zone for the posting time, such as Europe/Berlin or America/New_York (default UTC).",
+      "env_variable": "DAILY_TIP_TIME_ZONE",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Auto Update Enabled",
       "description": "Check GitHub for verified releases and install them safely. Custom files are never overwritten.",
       "env_variable": "AUTO_UPDATE_ENABLED",
