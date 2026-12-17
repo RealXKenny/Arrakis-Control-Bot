@@ -3,6 +3,7 @@ import { InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommand
 
 import { scopedLogger } from "../../../client/logger.js";
 import { GUILD_ROLES_MIN_MEMBERS_LIMIT } from "../../../infrastructure/config/guildRoles.js";
+import { runFactionRolesAction, type FactionRolesAction } from "../../../modules/community/faction-roles/factionRolesAdmin.js";
 import { runGuildRolesAction, type GuildRolesAction } from "../../../modules/community/guild-roles/guildRolesAdmin.js";
 import { describeCatalog, normalizeDescription, normalizeEmoji, refuseCapacity, refuseRole, MAX_DESCRIPTION_LENGTH } from "../../../modules/community/roles/roleAdmin.js";
 import { MAX_CATEGORY_LENGTH, normalizeCategory } from "../../../modules/community/roles/roleCatalog.js";
@@ -40,7 +41,16 @@ const data = new SlashCommandBuilder()
       { name: "Turn off and delete the roles", value: "off" },
       { name: "Update now", value: "sync" },
     ))
-    .addIntegerOption((option) => option.setName("min-members").setDescription("Smallest in-game guild that gets a role.").setMinValue(1).setMaxValue(GUILD_ROLES_MIN_MEMBERS_LIMIT)));
+    .addIntegerOption((option) => option.setName("min-members").setDescription("Smallest in-game guild that gets a role.").setMinValue(1).setMaxValue(GUILD_ROLES_MIN_MEMBERS_LIMIT)))
+  .addSubcommand((command) => command
+    .setName("factions")
+    .setDescription("Give linked members an Atreides or Harkonnen role from their reputation, or turn that off.")
+    .addStringOption((option) => option.setName("action").setDescription("What to do.").setRequired(true).addChoices(
+      { name: "Show status", value: "status" },
+      { name: "Turn on", value: "on" },
+      { name: "Turn off and delete the roles", value: "off" },
+      { name: "Update now", value: "sync" },
+    )));
 
 async function reply(interaction: ChatInputCommandInteraction, content: string): Promise<void> {
   await interaction.editReply({ content, allowedMentions: { parse: [] } });
@@ -49,6 +59,10 @@ async function reply(interaction: ChatInputCommandInteraction, content: string):
 async function execute(interaction: ChatInputCommandInteraction): Promise<void> {
   if (interaction.options.getSubcommand(false) === "guilds") {
     await executeGuildRoles(interaction);
+    return;
+  }
+  if (interaction.options.getSubcommand(false) === "factions") {
+    await executeFactionRoles(interaction);
     return;
   }
   const service = interaction.client.selfRoles;
@@ -135,6 +149,26 @@ async function executeGuildRoles(interaction: ChatInputCommandInteraction): Prom
   } catch (error: unknown) {
     scopedLogger(container.logger, "ROLES").warn("Unable to change guild roles.", error);
     await reply(interaction, "Guild roles couldn't be changed right now. Try again shortly.");
+  }
+}
+
+/** `/roles factions` (#71): Atreides and Harkonnen roles. Manage Roles is checked here at execution, as for the rest of `/roles`. */
+async function executeFactionRoles(interaction: ChatInputCommandInteraction): Promise<void> {
+  if (!interaction.inGuild() || !interaction.guild || !interaction.client.allowedGuildIds.includes(interaction.guild.id)) {
+    await interaction.reply({ content: "Faction roles can only be managed inside the community server.", flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
+    return;
+  }
+  if (!interaction.memberPermissions.has(PermissionFlagsBits.ManageRoles)) {
+    await interaction.reply({ content: "You need the Manage Roles permission to change faction roles.", flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
+    return;
+  }
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+  const action = interaction.options.getString("action", true) as FactionRolesAction;
+  try {
+    await reply(interaction, await runFactionRolesAction(interaction.client.factionRoles, interaction.guild, interaction.user.id, action));
+  } catch (error: unknown) {
+    scopedLogger(container.logger, "ROLES").warn("Unable to change faction roles.", error);
+    await reply(interaction, "Faction roles couldn't be changed right now. Try again shortly.");
   }
 }
 

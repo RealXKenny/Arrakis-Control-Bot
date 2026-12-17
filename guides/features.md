@@ -86,6 +86,18 @@ Staff with Manage Roles use `/roles guilds`:
 
 Staff choices are stored in `bot_guild_role_settings` and win over the `GUILD_ROLES_MIN_MEMBERS` default. `GUILD_ROLES=remove` deletes every role the bot made at the next start and then stops; `off` (the default) never runs. Needs `DATABASE_URL`, the Discord Adapter (`ADAPTER_TOKEN`), the Manage Roles permission with the bot's role above the guild roles, and the server members intent. **Rollback:** an older release ignores both tables; delete the guild roles in Discord (or run `GUILD_ROLES=remove` once first), then `DROP TABLE bot_guild_roles, bot_guild_role_settings;`.
 
+## Faction roles
+
+With `FACTION_ROLES=on`, linked members get an **Atreides** or **Harkonnen** role for the House they have more reputation with (#71). It is the same rule as the faction bar in `/factions` and on the dashboard: the reputation each character has with each House, read from the game server's `GET /api/players/{id}/factions`; no reputation or an even split is neutral and gets no role. When a member's reputation tips the other way, their role changes on a later update. Members who unlink lose the role.
+
+The bot creates the two roles itself, in the faction bar's colours, and only ever gives, takes or deletes those two (recorded in `bot_faction_roles`, never found by name). Staff can rename them, recolour them or move them in the role list; the bot keeps using them. If one is deleted in Discord, the bot creates it again on the next update.
+
+Members choose whether to show theirs: `/factions role:Hide my faction role` takes it away at once and keeps it away, and `/factions role:Show my faction role` reads their faction fresh and gives it back. The choice is kept per server (`bot_faction_role_hidden`).
+
+Updates run on the first shard every `FACTION_ROLES_REFRESH_MINUTES` (default 10, 5 to 60). Each update reads at most 150 player links from the Discord Adapter (kept 30 minutes) and at most 150 faction standings from the game server (kept 15 minutes), oldest first, four at a time, so a large server is covered over a few updates. A link or standing that cannot be read leaves that member's role as it is, so an outage never strips roles. At most 100 member changes are made per update; the rest follow on the next one. It needs `DATABASE_URL`, the Discord Adapter, the game server API, the **Manage Roles** permission (with the bot's own role above the two faction roles) and the server members intent.
+
+Staff with Manage Roles use `/roles factions action:<status|on|off|sync>`: **Turn off and delete the roles** deletes both roles for this server and stores the choice in `bot_faction_role_settings`, **Turn on** creates them again, and **Update now** runs an update straight away. `FACTION_ROLES=remove` deletes both roles at the next start and then stops; `off` never runs and leaves existing roles alone. To roll back, set `FACTION_ROLES=remove`, restart once, then set `off`.
+
 ## Automatic member verification
 
 With `VERIFIED_MEMBER_ROLE_ID` set, every member gets that role as soon as they join; there is no captcha or button to press. If the server uses Discord's own rules screen (membership screening), the role follows as soon as the member accepts it. On every start the bot also gives the role to members who don't have it yet (bots are skipped), one at a time, and stops with one warning if Discord refuses, so a missing **Manage Roles** permission or a bot role below the verified role is logged once instead of per member. The old "Verify Your Membership" captcha panel in `VERIFY_CHANNEL_ID` is deleted on the next start; only the bot's own panel message is removed.

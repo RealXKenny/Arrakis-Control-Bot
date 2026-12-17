@@ -84,8 +84,11 @@ import { SelfRoleRepository } from "../infrastructure/database/roles/SelfRoleRep
 import { SelfRoleService } from "../modules/community/roles/SelfRoleService.js";
 import { StickyMessageService, discordStickyGateway } from "../modules/community/sticky/StickyMessageService.js";
 import { StickyMessageRepository } from "../infrastructure/database/sticky/StickyMessageRepository.js";
+import { loadFactionRolesConfig } from "../infrastructure/config/factionRoles.js";
 import { loadGuildRolesConfig } from "../infrastructure/config/guildRoles.js";
+import { FactionRoleRepository } from "../infrastructure/database/roles/FactionRoleRepository.js";
 import { GuildRoleRepository } from "../infrastructure/database/roles/GuildRoleRepository.js";
+import { FactionRoleService } from "../modules/community/faction-roles/FactionRoleService.js";
 import { GuildRoleService } from "../modules/community/guild-roles/GuildRoleService.js";
 import { LfgRepository } from "../infrastructure/database/lfg/LfgRepository.js";
 import { LfgService } from "../modules/community/lfg/LfgService.js";
@@ -378,6 +381,7 @@ function createBotApplication(config: BotConfig) {
       await client.warnings?.initialize();
       await client.raidMode?.initialize();
       await client.guildRoles?.initialize();
+      await client.factionRoles?.initialize();
       await client.lfg?.initialize();
       await client.chatAvatars?.initialize();
       await client.chatCleanup?.initialize();
@@ -483,6 +487,7 @@ function createBotApplication(config: BotConfig) {
     client.lfg?.stop();
     client.raidMode?.stop();
     client.guildRoles?.stop();
+    client.factionRoles?.stop();
     client.selfRoles?.destroy();
     client.stickyMessages?.stop();
     client.guideForums?.stop();
@@ -712,6 +717,16 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
       console: client.duneApi,
       adapter: client.discordAdapter,
       storage: new GuildRoleRepository(client.tickets.pool),
+      log: { info: (message) => rolesLogger.info(message), warn: (message, error) => rolesLogger.warn(message, error) },
+    })
+    : undefined;
+  // Faction roles (#71): Atreides or Harkonnen from faction reputation, like the faction bar; off unless FACTION_ROLES is set.
+  const factionRolesConfig = loadFactionRolesConfig();
+  client.factionRoles = client.tickets && factionRolesConfig.mode !== "off"
+    ? new FactionRoleService(client, factionRolesConfig, {
+      console: client.duneApi,
+      adapter: client.discordAdapter,
+      storage: new FactionRoleRepository(client.tickets.pool),
       log: { info: (message) => rolesLogger.info(message), warn: (message, error) => rolesLogger.warn(message, error) },
     })
     : undefined;

@@ -2159,6 +2159,26 @@
       "field_type": "text"
     },
     {
+      "name": "Faction Roles",
+      "description": "Faction roles (#71): an Atreides or Harkonnen role for linked members, for the House they have more reputation with (the same rule as the faction bar). off (default) never runs; on keeps the two roles in step every FACTION_ROLES_REFRESH_MINUTES on shard 0; remove deletes both roles it made and stops. Only roles it created are ever touched. Members hide or show theirs with /factions role:, and staff turn it off for their server with /roles factions. Needs DATABASE_URL, the Discord Adapter (ADAPTER_TOKEN), the Console API, the Manage Roles permission and the server members intent. See guides/features.md.",
+      "env_variable": "FACTION_ROLES",
+      "default_value": "off",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Faction Roles Refresh Minutes",
+      "description": "Minutes between updates, 5 to 60.",
+      "env_variable": "FACTION_ROLES_REFRESH_MINUTES",
+      "default_value": "10",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Automod Rules",
       "description": "off (default) leaves Discord AutoMod alone; on creates and updates the bot's AutoMod rules at startup (slurs, spam, mention spam, invites, blocked words); remove deletes the rules the bot made. Needs Manage Server.",
       "env_variable": "AUTOMOD_RULES",

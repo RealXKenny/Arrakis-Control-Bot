@@ -79,7 +79,7 @@ export function linkFromPlayer(player: DiscordAdapterPlayerState | null): Member
   return ids.length ? { state: "linked", playerIds: ids } : { state: "unknown" };
 }
 
-async function mapLimited<T, R>(items: readonly T[], limit: number, task: (item: T) => Promise<R>): Promise<R[]> {
+export async function mapLimited<T, R>(items: readonly T[], limit: number, task: (item: T) => Promise<R>): Promise<R[]> {
   const results: R[] = new Array<R>(items.length);
   let next = 0;
   const worker = async () => {
