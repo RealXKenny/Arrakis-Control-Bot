@@ -3,6 +3,7 @@ import { createCanvas, type Canvas } from "canvas";
 
 import type { BusiestHour, PopulationFeed } from "../../../infrastructure/http/dashboard/DashboardPopulationClient.js";
 import { encodePng } from "../../../shared/discord/canvasEncoding.js";
+import { canvasFont } from "../../../shared/discord/canvasFonts.js";
 
 /**
  * The players-online chart and busiest times on `/server status` (#90). The dashboard samples the player count and
@@ -50,10 +51,10 @@ export function drawPopulationChart(feed: PopulationFeed, now: number): Canvas {
   ctx.fillStyle = COLORS.background;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
   ctx.fillStyle = COLORS.title;
-  ctx.font = "bold 26px sans-serif";
+  ctx.font = canvasFont("bold 26px");
   ctx.fillText("PLAYERS ONLINE  /  LAST 7 DAYS", 32, 44);
   ctx.fillStyle = COLORS.subtitle;
-  ctx.font = "16px sans-serif";
+  ctx.font = canvasFont("16px");
   ctx.fillText("Hourly average (bars) and peak (marks)  |  UTC", 32, 72);
 
   const end = hourStart(now) + HOUR_MS;
@@ -63,7 +64,7 @@ export function drawPopulationChart(feed: PopulationFeed, now: number): Canvas {
   const slot = PLOT.width / WINDOW_HOURS;
   const y = (value: number): number => PLOT.top + PLOT.height * (1 - Math.min(value, ceiling) / ceiling);
 
-  ctx.font = "13px sans-serif";
+  ctx.font = canvasFont("13px");
   for (let tick = 0; tick <= 4; tick += 1) {
     const value = (ceiling * (4 - tick)) / 4;
     const yy = y(value);
@@ -95,7 +96,7 @@ export function drawPopulationChart(feed: PopulationFeed, now: number): Canvas {
   if (!hours.length) {
     ctx.textAlign = "center";
     ctx.fillStyle = COLORS.muted;
-    ctx.font = "18px sans-serif";
+    ctx.font = canvasFont("18px");
     ctx.fillText("No player count samples in the last seven days", PLOT.left + PLOT.width / 2, PLOT.top + PLOT.height / 2);
   }
 
@@ -110,7 +111,7 @@ export function drawPopulationChart(feed: PopulationFeed, now: number): Canvas {
 
   ctx.textAlign = "left";
   ctx.fillStyle = COLORS.muted;
-  ctx.font = "13px sans-serif";
+  ctx.font = canvasFont("13px");
   ctx.fillText(`${feed.samples} samples  •  Blank hours were not sampled, not empty`, 32, HEIGHT - 16);
   return canvas;
 }

@@ -8,6 +8,21 @@ The bot answers each member in their own Discord language: English, German or Fr
 
 Posts the bot makes on its own (persistent panels such as rules, FAQ, roles, tickets, music and voice, storm alerts, and welcome and leave messages) are posted once in English with a **Translate · Übersetzen · Traduire** button. Pressing it shows that member a private copy of the post in their Discord language; text without a translation stays English. The bot control panel has no button, and a post that is already at Discord's component or text limit is left without one. Release posts, direct messages, picture cards (level, leaderboard and resource graphs) and the chatbot's own answers stay English. Set `BOT_TRANSLATIONS=false` to keep every reply in English.
 
+### Images in your language
+
+The pictures the bot draws use the same translations (#63). The `/level` rank card and leaderboard are drawn in the
+language of the member who ran the command, the same language as the reply. Spice alert maps are public posts, so
+their footer is drawn in the server's community language (Server Settings → Community → Server primary language),
+and members use the post's Translate button for the text. Sector names, numbers and role names stay as they are;
+numbers use the language's digit grouping (1.234 in German).
+
+The bot carries its own fonts in `data/fonts/` (Noto Sans, SIL Open Font License), so translated headings and member
+names in Japanese, Korean, Chinese, Cyrillic or accented Latin draw correctly even on hosts with no fonts of their own.
+The Japanese, Korean and Chinese fonts are cut down to the translations plus each language's common characters (about
+3,000 to 6,000 per language), which keeps them near 10 MB together; a rare character in a name falls back to the
+host's own fonts. Every other image (banners, the player chart, server usage, level-up and achievement cards) uses
+the bundled fonts too, but its text is still English.
+
 ### Translate any message
 
 Every message has a **Translate** entry in Discord's Apps menu (right-click or long-press the message → **Apps** → **Translate**; the entry shows as Übersetzen, Traduire and so on in the member's Discord language). It shows that member a private copy of the message in their Discord language, and nobody else sees it. Posts the bot wrote come from the translation catalog straight away. Other members' messages are translated by the chatbot's AI model (`CHATBOT_AI`), which can take a few seconds and may get some wording off; the same message in the same language is kept in memory, so the next member gets it at once. When the AI model is off, busy or still starting, the member gets a short note and an **Open in Google Translate** link instead (left out when the message is too long for a link). The bot never pings anyone in a translation. It works on messages, embeds and panels, but not on pictures or attachments.

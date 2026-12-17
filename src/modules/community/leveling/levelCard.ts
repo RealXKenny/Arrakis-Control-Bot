@@ -7,6 +7,9 @@ import { levelForXp, xpForLevel } from "./levelProgress.js";
 import { encodePng } from "../../../shared/discord/canvasEncoding.js";
 import { nextRoleTier, roleTierForLevel } from "./levelRoles.js";
 import { roundedRect, setFittedFont } from "../../../shared/discord/canvasDrawing.js";
+import { canvasFont } from "../../../shared/discord/canvasFonts.js";
+import type { BotLanguage } from "../../../shared/i18n/languages.js";
+import { imageText, type ImageText } from "../../../shared/discord/imageText.js";
 
 const LEVEL_CARD_FILENAME = "arrakis-community-level.png";
 const LEVEL_CARD_BACKGROUND = path.resolve(process.cwd(), "data", "images", "community-level-background.png");
@@ -24,9 +27,12 @@ interface LevelCardOptions {
   displayName: string;
   profile: LevelProfile;
   multiplier?: number;
+  /** The reader's language for headings and numbers (#63); English when left out. */
+  language?: BotLanguage;
 }
 
-async function createLevelRankCard({ user, displayName, profile, multiplier = 1 }: LevelCardOptions): Promise<AttachmentBuilder> {
+async function createLevelRankCard({ user, displayName, profile, multiplier = 1, language = "en" }: LevelCardOptions): Promise<AttachmentBuilder> {
+  const t = imageText(language);
   const safeDisplayName = canvasDisplayName(displayName, user.username);
   const canvas = createCanvas(CARD_WIDTH, CARD_HEIGHT);
   const context = canvas.getContext("2d");
@@ -34,8 +40,8 @@ async function createLevelRankCard({ user, displayName, profile, multiplier = 1 
 
   context.drawImage(background, 0, 0, CARD_WIDTH, CARD_HEIGHT);
   drawAtmosphere(context);
-  await drawAvatar(context, user, safeDisplayName);
-  drawProfile(context, safeDisplayName, profile, multiplier);
+  await drawAvatar(context, user, safeDisplayName, t.language);
+  drawProfile(context, t, safeDisplayName, profile, multiplier);
 
   return new AttachmentBuilder(await encodePng(canvas), {
     name: LEVEL_CARD_FILENAME,
@@ -65,7 +71,7 @@ function drawAtmosphere(context: CanvasRenderingContext2D): void {
   context.stroke();
 }
 
-async function drawAvatar(context: CanvasRenderingContext2D, user: User, displayName: string): Promise<void> {
+async function drawAvatar(context: CanvasRenderingContext2D, user: User, displayName: string, language: BotLanguage): Promise<void> {
   try {
     const avatar = await loadImage(user.displayAvatarURL({ extension: "png", size: 256 }));
     context.save();
@@ -75,7 +81,7 @@ async function drawAvatar(context: CanvasRenderingContext2D, user: User, display
     context.drawImage(avatar, AVATAR_CENTER_X - AVATAR_RADIUS, AVATAR_CENTER_Y - AVATAR_RADIUS, AVATAR_RADIUS * 2, AVATAR_RADIUS * 2);
     context.restore();
   } catch {
-    drawAvatarFallback(context, displayName, AVATAR_CENTER_X, AVATAR_CENTER_Y, AVATAR_RADIUS);
+    drawAvatarFallback(context, displayName, AVATAR_CENTER_X, AVATAR_CENTER_Y, AVATAR_RADIUS, language);
   }
 
   // Dev note: This circle follows the background's solar halo; even profile pictures need proper orbital alignment.
@@ -86,7 +92,7 @@ async function drawAvatar(context: CanvasRenderingContext2D, user: User, display
   context.stroke();
 }
 
-function drawAvatarFallback(context: CanvasRenderingContext2D, displayName: string, x: number, y: number, radius: number): void {
+function drawAvatarFallback(context: CanvasRenderingContext2D, displayName: string, x: number, y: number, radius: number, language: BotLanguage): void {
   const gradient = context.createLinearGradient(x - radius, y - radius, x + radius, y + radius);
   gradient.addColorStop(0, "#3a44a0");
   gradient.addColorStop(1, "#0b0e1c");
@@ -95,7 +101,7 @@ function drawAvatarFallback(context: CanvasRenderingContext2D, displayName: stri
   context.fillStyle = gradient;
   context.fill();
   context.fillStyle = "#e4e7ff";
-  context.font = "bold 58px sans-serif";
+  context.font = canvasFont("bold 58px", language);
   context.textAlign = "center";
   context.textBaseline = "middle";
   context.fillText(initials(displayName), x, y + 3);
@@ -103,7 +109,8 @@ function drawAvatarFallback(context: CanvasRenderingContext2D, displayName: stri
   context.textBaseline = "alphabetic";
 }
 
-function drawProfile(context: CanvasRenderingContext2D, displayName: string, profile: LevelProfile, multiplier: number): void {
+function drawProfile(context: CanvasRenderingContext2D, t: ImageText, displayName: string, profile: LevelProfile, multiplier: number): void {
+  const language = t.language;
   const level = levelForXp(profile.xp);
   const tier = roleTierForLevel(level);
   const nextTier = nextRoleTier(level);
@@ -114,23 +121,23 @@ function drawProfile(context: CanvasRenderingContext2D, displayName: string, pro
   const progress = Math.min(1, earned / required);
 
   context.fillStyle = "#8f9bff";
-  context.font = "bold 18px sans-serif";
-  context.fillText("ARRAKIS CONTROL  •  COMMUNITY LEVEL", 356, 72);
+  context.font = canvasFont("bold 18px", language);
+  context.fillText(`ARRAKIS CONTROL  •  ${t.caps("Community level")}`, 356, 72);
 
   context.fillStyle = "#ffffff";
-  setFittedFont(context, displayName, 48, 28, 760, "bold");
+  setFittedFont(context, displayName, 48, 28, 760, "bold", language);
   context.fillText(displayName, 352, 126);
 
-  drawStat(context, 352, 150, 210, "LEVEL", String(level));
-  drawStat(context, 578, 150, 210, "SERVER RANK", profile.rank ? `#${profile.rank}` : "UNRANKED");
-  drawStat(context, 804, 150, 310, "TOTAL XP", profile.xp.toLocaleString());
+  drawStat(context, language, 352, 150, 210, t.caps("Level"), String(level));
+  drawStat(context, language, 578, 150, 210, t.caps("Server rank"), profile.rank ? `#${profile.rank}` : t.caps("Unranked"));
+  drawStat(context, language, 804, 150, 310, t.caps("Total XP"), t.number(profile.xp));
 
   context.fillStyle = "#c7cdff";
-  context.font = "bold 18px sans-serif";
-  context.fillText("PROGRESS TO NEXT LEVEL", 352, 282);
+  context.font = canvasFont("bold 18px", language);
+  context.fillText(t.caps("Progress to next level"), 352, 282);
   context.textAlign = "right";
   context.fillStyle = "#8f9bff";
-  context.fillText(`${earned.toLocaleString()} / ${required.toLocaleString()} XP`, 1_114, 282);
+  context.fillText(`${t.number(earned)} / ${t.number(required)} XP`, 1_114, 282);
   context.textAlign = "start";
 
   roundedRect(context, 352, 298, 762, 22, 11);
@@ -147,16 +154,16 @@ function drawProfile(context: CanvasRenderingContext2D, displayName: string, pro
   }
 
   context.fillStyle = "rgba(199, 205, 255, 0.82)";
-  context.font = "16px sans-serif";
-  const activity = `${formatCount(profile.messageCount, "message")}  •  ${formatCount(profile.voiceMinutes, "voice minute")}  •  ${multiplier}× XP`;
+  context.font = canvasFont("16px", language);
+  const activity = `${formatCount(t, profile.messageCount, "message")}  •  ${formatCount(t, profile.voiceMinutes, "voice minute")}  •  ${multiplier}× XP`;
   context.fillText(activity, 352, 348);
   context.textAlign = "right";
-  context.font = "italic 16px sans-serif";
-  context.fillText(tier?.name.toUpperCase() ?? (nextTier ? `NEXT ROLE: ${nextTier.name.toUpperCase()}` : "KEEP CLIMBING"), 1_114, 348);
+  context.font = canvasFont("italic 16px", language);
+  context.fillText(tier ? t.caps(tier.name) : nextTier ? t.caps(`Next role: ${nextTier.name}`) : t.caps("Keep climbing"), 1_114, 348);
   context.textAlign = "start";
 }
 
-function drawStat(context: CanvasRenderingContext2D, x: number, y: number, width: number, label: string, value: string): void {
+function drawStat(context: CanvasRenderingContext2D, language: BotLanguage, x: number, y: number, width: number, label: string, value: string): void {
   roundedRect(context, x, y, width, 92, 14);
   context.fillStyle = "rgba(91, 108, 255, 0.12)";
   context.fill();
@@ -164,10 +171,10 @@ function drawStat(context: CanvasRenderingContext2D, x: number, y: number, width
   context.lineWidth = 1;
   context.stroke();
   context.fillStyle = "#98a2c8";
-  context.font = "bold 14px sans-serif";
+  context.font = canvasFont("bold 14px", language);
   context.fillText(label, x + 18, y + 28);
   context.fillStyle = "#e4e7ff";
-  setFittedFont(context, value, 32, 20, width - 36, "bold");
+  setFittedFont(context, value, 32, 20, width - 36, "bold", language);
   context.fillText(value, x + 18, y + 68);
 }
 
@@ -176,8 +183,12 @@ function initials(value: string): string {
   return (parts.length > 1 ? parts.slice(0, 2).map((part) => Array.from(part)[0]).join("") : Array.from(value).slice(0, 2).join("")).toUpperCase() || "AC";
 }
 
-function formatCount(value: number, singular: string): string {
-  return `${value.toLocaleString()} ${value === 1 ? singular : `${singular}s`}`;
+/**
+ * "1 message" or "12 messages" with the language's digits. The unit is its own catalog row ("message", "messages"),
+ * not a "{0} messages" template, which would also rewrite unrelated reply lines that end in "messages".
+ */
+function formatCount(t: ImageText, value: number, singular: string): string {
+  return `${t.number(value)} ${t.text(value === 1 ? singular : `${singular}s`)}`;
 }
 
 export { LEVEL_CARD_FILENAME, createLevelRankCard };

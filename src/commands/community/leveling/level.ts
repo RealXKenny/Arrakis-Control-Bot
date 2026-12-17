@@ -3,6 +3,7 @@ import { ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, Message
 import type { LevelProfile } from "../../../infrastructure/database/leveling/LevelRepository.js";
 import { LEVEL_LEADERBOARD_FILENAME, createLevelLeaderboardCard, type LevelLeaderboardEntry } from "../../../modules/community/leveling/leaderboardCard.js";
 import { LEVEL_CARD_FILENAME, createLevelRankCard } from "../../../modules/community/leveling/levelCard.js";
+import { resolveLanguage } from "../../../shared/i18n/languages.js";
 import { levelForXp } from "../../../modules/community/leveling/levelProgress.js";
 import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
@@ -76,7 +77,8 @@ async function buildRank(interaction: ChatInputCommandInteraction): Promise<Leve
   const member = await interaction.guild?.members.fetch(user.id).catch(() => null) ?? null;
   const multiplier = member ? await interaction.client.leveling!.multiplier(member) : 1;
   const displayName = member?.displayName ?? user.globalName ?? user.username;
-  const image = await createLevelRankCard({ user, displayName, profile, multiplier });
+  // Drawn in the same language the reply text is translated into (#63).
+  const image = await createLevelRankCard({ user, displayName, profile, multiplier, language: resolveLanguage(interaction.locale, interaction.guildLocale) });
 
   const card = new ContainerBuilder()
     .setAccentColor(PANEL_COLORS.accent)
@@ -92,7 +94,7 @@ async function buildRank(interaction: ChatInputCommandInteraction): Promise<Leve
 async function buildLeaderboard(interaction: ChatInputCommandInteraction): Promise<LevelView> {
   const profiles = await interaction.client.leveling!.leaderboard(interaction.guildId!);
   const entries = await Promise.all(profiles.map((profile) => resolveLeaderboardEntry(interaction, profile)));
-  const image = await createLevelLeaderboardCard(entries);
+  const image = await createLevelLeaderboardCard(entries, resolveLanguage(interaction.locale, interaction.guildLocale));
   const card = new ContainerBuilder()
     .setAccentColor(PANEL_COLORS.accent)
     .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(

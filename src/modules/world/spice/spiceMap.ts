@@ -5,6 +5,9 @@ import { createCanvas, Image, type CanvasRenderingContext2D } from "canvas";
 import type { SpiceField, SpiceSize } from "../../../infrastructure/http/dashboard/DashboardSpiceClient.js";
 import { encodePng } from "../../../shared/discord/canvasEncoding.js";
 import { roundedRect, setFittedFont } from "../../../shared/discord/canvasDrawing.js";
+import { canvasFont } from "../../../shared/discord/canvasFonts.js";
+import type { BotLanguage } from "../../../shared/i18n/languages.js";
+import { imageText, type ImageText } from "../../../shared/discord/imageText.js";
 
 /**
  * The picture under a spice alert: the whole Deep Desert on the left with every sector that has a new field lit up,
@@ -109,12 +112,12 @@ function drawOverview(context: CanvasRenderingContext2D, map: Image, sectors: re
     context.fillRect(x, y, cell, cell);
     glowRect(context, x + 1.5, y + 1.5, cell - 3, index === 0 ? 3 : 2, index === 0 ? 22 : 12);
     drawBloom(context, x + cell / 2, y + cell / 2, index === 0 ? cell * 0.32 : cell * 0.24);
-    context.font = "bold 13px sans-serif";
+    context.font = canvasFont("bold 13px");
     context.fillStyle = "#fff4e2";
     context.fillText(summary.sector, x + 5, y + cell - 6);
     if (summary.total > 1) {
       const label = `×${summary.total}`;
-      context.font = "bold 15px sans-serif";
+      context.font = canvasFont("bold 15px");
       const badge = context.measureText(label).width + 12;
       context.fillStyle = "rgba(10, 12, 22, 0.85)";
       roundedRect(context, x + cell - badge - 4, y + 4, badge, 20, 10);
@@ -170,7 +173,7 @@ function drawCloseUp(context: CanvasRenderingContext2D, map: Image, focus: Secto
       context.lineWidth = 1;
       context.strokeRect(column * cell + 0.5, row * cell + 0.5, cell - 1, cell - 1);
       if (!isFocus) {
-        context.font = "bold 22px sans-serif";
+        context.font = canvasFont("bold 22px");
         context.fillStyle = others.has(sector) ? SPICE_LIGHT : "rgba(255, 255, 255, 0.5)";
         context.fillText(sector, column * cell + 12, row * cell + cell - 14);
       }
@@ -181,7 +184,7 @@ function drawCloseUp(context: CanvasRenderingContext2D, map: Image, focus: Secto
   glowRect(context, fx + 2, fy + 2, cell - 4, 4, 26);
   drawBloom(context, fx + cell / 2, fy + cell / 2, cell * 0.3);
   // Sector label inside the focus square.
-  context.font = "bold 30px sans-serif";
+  context.font = canvasFont("bold 30px");
   const label = focus.sector;
   const labelWidth = context.measureText(label).width + 22;
   context.fillStyle = "rgba(10, 12, 22, 0.82)";
@@ -192,7 +195,7 @@ function drawCloseUp(context: CanvasRenderingContext2D, map: Image, focus: Secto
   context.restore();
 }
 
-function drawFooter(context: CanvasRenderingContext2D, focus: SectorSummary, total: number): void {
+function drawFooter(context: CanvasRenderingContext2D, t: ImageText, focus: SectorSummary, total: number): void {
   context.fillStyle = "#0b0d18";
   context.fillRect(0, PANEL, WIDTH, FOOTER);
   context.fillStyle = SPICE;
@@ -201,17 +204,20 @@ function drawFooter(context: CanvasRenderingContext2D, focus: SectorSummary, tot
   context.fillRect(28, PANEL + 22, 5, 40);
   context.fillStyle = "#ffffff";
   const size = SIZE_ORDER.find((entry) => focus[entry] > 0);
-  const title = total === 1 ? `${size ? `${SIZE_NAMES[size]} spice` : "Spice"} field · Sector ${focus.sector}` : `${total} new spice fields · richest in ${focus.sector}`;
-  setFittedFont(context, title, 28, 18, 640, "bold");
+  // Each part between " · " is its own catalog row, so the translator can match them one by one.
+  const title = total === 1
+    ? `${t.text(size ? `${SIZE_NAMES[size]} spice field` : "Spice field")} · ${t.text("Sector")} ${focus.sector}`
+    : `${t.text(`${t.number(total)} new spice fields`)} · ${t.text(`richest in ${focus.sector}`)}`;
+  setFittedFont(context, title, 28, 18, 640, "bold", t.language);
   context.fillText(title, 46, PANEL + 50);
   context.fillStyle = "#aeb5d6";
   context.textAlign = "right";
-  const detail = `Deep Desert · ${sectorZone(focus.sector)} zone`;
-  setFittedFont(context, detail, 20, 14, 420, "normal");
+  const detail = `${t.text("Deep Desert")} · ${t.text(`${sectorZone(focus.sector)} zone`)}`;
+  setFittedFont(context, detail, 20, 14, 420, "normal", t.language);
   context.fillText(detail, WIDTH - 28, PANEL + 40);
   context.fillStyle = "#6f7799";
-  context.font = "normal 14px sans-serif";
-  context.fillText("Arrakis Control · spice watch", WIDTH - 28, PANEL + 62);
+  context.font = canvasFont("normal 14px", t.language);
+  context.fillText(`Arrakis Control · ${t.text("spice watch")}`, WIDTH - 28, PANEL + 62);
   context.textAlign = "left";
 }
 
@@ -230,8 +236,11 @@ export function spiceMapDescription(fields: readonly SpiceField[]): string {
   return `${head} Sectors: ${list}. Close-up of sector ${focus.sector} and its neighbours.`.slice(0, 1_000);
 }
 
-/** The alert picture for these new fields, or null when none of them has a sector to show. */
-export async function createSpiceMapImage(fields: readonly SpiceField[], filename = "spice-field.png"): Promise<AttachmentBuilder | null> {
+/**
+ * The alert picture for these new fields, or null when none of them has a sector to show. The footer is drawn in
+ * `language` (#63); sector names stay as they are on the game map.
+ */
+export async function createSpiceMapImage(fields: readonly SpiceField[], filename = "spice-field.png", language: BotLanguage = "en"): Promise<AttachmentBuilder | null> {
   const sectors = summarizeSectors(fields);
   const focus = sectors[0];
   if (!focus) return null;
@@ -242,7 +251,7 @@ export async function createSpiceMapImage(fields: readonly SpiceField[], filenam
   context.fillRect(0, 0, WIDTH, HEIGHT);
   drawOverview(context, map, sectors);
   drawCloseUp(context, map, focus, new Set(sectors.slice(1).map((entry) => entry.sector)));
-  drawFooter(context, focus, fields.length);
+  drawFooter(context, imageText(language), focus, fields.length);
   context.fillStyle = "rgba(255, 154, 60, 0.85)";
   context.fillRect(PANEL - 1, 0, 2, PANEL);
   return new AttachmentBuilder(await encodePng(canvas), { name: filename }).setDescription(spiceMapDescription(fields));

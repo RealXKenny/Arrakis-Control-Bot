@@ -13,6 +13,16 @@ These eight JSON files were supplied by the server owner on 2026-09-17 and are b
 
 Use `/player catalog catalog:<name> query:<text>` to search any dataset. Admin command suggestions return at most 25 choices. Identifiers longer than Discord's 100-character autocomplete limit can still be entered manually. Unknown identifiers are left for the live Console to validate, so newer game content is not blocked solely because it is absent here. Known incompatibilities are rejected; augment objects and inventory-instance IDs are not guessed from item templates.
 
+## Fonts
+
+`fonts/` holds the fonts every drawn image uses (roadmap #63), registered by `src/shared/discord/canvasFonts.ts`:
+Noto Sans Regular and Bold for Latin, Greek and Cyrillic, and Noto Sans JP, KR, SC and TC Regular and Bold cut down to
+each language's catalog text plus its common characters (JIS X 0208 level 1, KS X 1001 Hangul, GB 2312 level 1, Big5
+level 1). They are licensed under the SIL Open Font License 1.1 (`OFL.txt`, `OFL-CJK.txt`). Rebuild the cut-down
+fonts with `python3 scripts/build-image-fonts.py --source <originals>` (needs `pip install fonttools`; the script lists
+where the originals come from) after catalog text gains new Japanese, Korean or Chinese characters;
+`tests/shared/discord/canvasFonts.test.ts` fails until then.
+
 ## Command list
 
 `commands.json` is generated, not supplied: every slash command and Apps menu command the bot registers, with its options, choices and default permission, in English (roadmap #64). The documentation site builds its command reference page from this file in each released tag. Regenerate it with `npm run build && npm run commands:export` after changing a command; `tests/ci/command-export.test.ts` fails while it is out of date. It is not read at run time.
