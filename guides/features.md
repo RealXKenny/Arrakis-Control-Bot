@@ -530,6 +530,16 @@ The dashboard does all the work (`POST /api/v1/bot/bank`): the bot names only th
 
 Everything comes from the dashboard (`POST /api/v1/bot/guild-overview`), so Discord and the dashboard's Guild page always agree. The bot sends only the member who ran the command; the dashboard finds their guild from their linked character and checks the live roster before it shows anything about the guild. A part the dashboard cannot read right now says so, and the rest still shows. Members without a guild get a link to the guilds that are recruiting, and members who are not linked are pointed at the player link panel. The reply is in the member's language.
 
+## Market price alerts (/market-watch)
+
+`/market-watch` adds, lists and removes market price alerts from Discord (#74). They use the same watchlist as the dashboard's Market planner, so an alert set in Discord shows on the planner and one set on the planner shows in `/market-watch list`. Every answer is private. It needs `DASHBOARD_URL`, `DASHBOARD_API_TOKEN` and dashboard 2.1.1.
+
+- `/market-watch add item:<item> [below] [above] [grade] [cooldown]` watches an item. Item names autocomplete from the CHOAM Exchange as you type (with grade and lowest price); pick one, because the dashboard only accepts an exact item and never guesses. Set `below`, `above` or both (whole Solaris); `cooldown` is the shortest time between two alerts for the item (15 minutes, 1 hour, 4 hours or 1 day; 1 hour by default). Adding an item you already watch changes its prices instead of adding it twice. The planner holds up to 20 watches.
+- `/market-watch list` shows your watches, their alert prices and whether price DMs are on, with a link to the planner.
+- `/market-watch remove watch:<watch>` stops watching one; your watches autocomplete as you type.
+
+The bot stores nothing itself: it sends only the member who ran the command to `POST /api/v1/bot/market-watch`, and the dashboard edits that member's own planner with its usual revision check, so a change made on the website at the same moment is never overwritten. Prices are checked by the dashboard about every 10 minutes and alerts arrive as DMs through the reminders feed, following the planner's rules (one DM per crossing, the cooldown, and the opt-out on the planner or in `/notify`). The reply is in the member's language.
+
 ## Daily streak (/daily)
 
 `/daily` shows a member's daily login streak and collects its Solaris rewards into their dashboard player bank (#72). It is the dashboard's own login streak, not a separate Discord count: a streak day runs from the 4:00 AM Eastern reboot to the next one, and a day counts when the member's linked character is seen in the game, so Discord and the dashboard's **Daily streak** tab always show the same number. It needs `DASHBOARD_URL`, `DASHBOARD_API_TOKEN` and dashboard 2.1.1. The answer is private.

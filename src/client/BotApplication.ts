@@ -15,6 +15,7 @@ import { DashboardAchievementsClient } from "../infrastructure/http/dashboard/Da
 import { DashboardEventsClient } from "../infrastructure/http/dashboard/DashboardEventsClient.js";
 import { DashboardBankClient } from "../infrastructure/http/dashboard/DashboardBankClient.js";
 import { DashboardGuildOverviewClient } from "../infrastructure/http/dashboard/DashboardGuildOverviewClient.js";
+import { DashboardMarketWatchClient } from "../infrastructure/http/dashboard/DashboardMarketWatchClient.js";
 import { DashboardStreaksClient } from "../infrastructure/http/dashboard/DashboardStreaksClient.js";
 import { DashboardTradeClient } from "../infrastructure/http/dashboard/DashboardTradeClient.js";
 import { DashboardBountyClient } from "../infrastructure/http/dashboard/DashboardBountyClient.js";
@@ -654,6 +655,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.dashboardTrades = config.dashboardUrl && config.dashboardApiToken ? new DashboardTradeClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardStreaks = config.dashboardUrl && config.dashboardApiToken ? new DashboardStreaksClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardGuildOverview = config.dashboardUrl && config.dashboardApiToken ? new DashboardGuildOverviewClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardMarketWatch = config.dashboardUrl && config.dashboardApiToken ? new DashboardMarketWatchClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardBounties = config.dashboardUrl && config.dashboardApiToken ? new DashboardBountyClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardBaseBackups = config.dashboardUrl && config.dashboardApiToken ? new DashboardBaseBackupsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.panelStorage = client.tickets ? new PanelRepository(client.tickets.pool) : undefined;

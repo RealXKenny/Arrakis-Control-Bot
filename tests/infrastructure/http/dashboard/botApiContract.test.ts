@@ -8,6 +8,7 @@ import { BankRefusedError, BankUnavailableError, DashboardBankClient } from "../
 import { AchievementRewardsRefusedError, DashboardAchievementsClient } from "../../../../src/infrastructure/http/dashboard/DashboardAchievementsClient.js";
 import { DashboardBountyClaimsClient } from "../../../../src/infrastructure/http/dashboard/DashboardBountyClaimsClient.js";
 import { DashboardGuildOverviewClient } from "../../../../src/infrastructure/http/dashboard/DashboardGuildOverviewClient.js";
+import { DashboardMarketWatchClient } from "../../../../src/infrastructure/http/dashboard/DashboardMarketWatchClient.js";
 import { DashboardStreaksClient } from "../../../../src/infrastructure/http/dashboard/DashboardStreaksClient.js";
 import { DashboardTradeClient } from "../../../../src/infrastructure/http/dashboard/DashboardTradeClient.js";
 import { DashboardBasesClient } from "../../../../src/infrastructure/http/dashboard/DashboardBasesClient.js";
@@ -362,6 +363,54 @@ describe("POST /api/v1/bot/guild-overview", () => {
     expect(error).toMatchObject({ code: example.response.code, reason: example.response.error });
     const older = (() => Promise.resolve(new Response("<html>Not found</html>", { status: 404 }))) as typeof fetch;
     const missing = await client(older).view(member(example.request as Sent)).catch((caught: unknown) => caught);
+    expect(missing).toBeInstanceOf(BankUnavailableError);
+    expect((missing as BankUnavailableError).reason).toBe("unsupported");
+  });
+});
+
+describe("POST /api/v1/bot/market-watch", () => {
+  type Sent = { userId: string; guildId: string; username: string; roles: string[]; [key: string]: unknown };
+  const member = (sent: Sent) => ({ userId: sent.userId, guildId: sent.guildId, username: sent.username, roleIds: sent.roles });
+  const client = (fetcher: typeof fetch) => new DashboardMarketWatchClient(ORIGIN, "token", fetcher);
+  const body = (name: string) => omit(omit(omit(botApiExample("market-watch.json", name).response, "ok"), "apiVersion"), "status");
+
+  it("sends the example requests and reads search, list, add and remove answers", async () => {
+    const run = async (name: string, call: (watch: DashboardMarketWatchClient, sent: Sent) => Promise<unknown>) => {
+      const example = botApiExample("market-watch.json", name);
+      const { fetcher, calls } = answering(example);
+      const result = await call(client(fetcher), example.request as Sent);
+      expect(calls[0]!.init.method).toBe("POST");
+      expect(calls[0]!.url.pathname).toBe(botApiContract("market-watch.json").path);
+      expect(sentBody(calls[0]!.init), name).toEqual(example.request);
+      return result;
+    };
+    expect(await run("search", (watch, sent) => watch.search(member(sent), sent.q as string))).toEqual(body("search").items);
+    expect(await run("list", (watch, sent) => watch.list(member(sent)))).toEqual(body("list"));
+    expect(await run("add", (watch, sent) => watch.add(member(sent), {
+      item: sent.item as string,
+      grade: sent.grade as number | null,
+      below: sent.below as string | null,
+      above: sent.above as string | null,
+      cooldownMinutes: sent.cooldownMinutes as number,
+    }))).toEqual(body("add"));
+    expect(await run("remove", (watch, sent) => watch.remove(member(sent), sent.watchId as string))).toEqual(body("remove"));
+  });
+
+  it("reads the watchlist's own refusals and tells an older dashboard apart", async () => {
+    for (const name of ["add-unknown", "add-limit"]) {
+      const example = botApiExample("market-watch.json", name);
+      const sent = example.request as Sent;
+      const { fetcher } = answering(example);
+      const error = await client(fetcher).add(member(sent), { item: sent.item as string, grade: null, below: "900", above: null, cooldownMinutes: 60 }).catch((caught: unknown) => caught);
+      expect(error, name).toBeInstanceOf(BankRefusedError);
+      expect(error, name).toMatchObject({ code: example.response.code, reason: example.response.error });
+    }
+    const example = botApiExample("market-watch.json", "remove-missing");
+    const { fetcher } = answering(example);
+    const error = await client(fetcher).remove(member(example.request as Sent), (example.request as Sent).watchId as string).catch((caught: unknown) => caught);
+    expect(error).toMatchObject({ code: "NOT_FOUND" });
+    const older = (() => Promise.resolve(new Response("<html>Not found</html>", { status: 404 }))) as typeof fetch;
+    const missing = await client(older).list(member(example.request as Sent)).catch((caught: unknown) => caught);
     expect(missing).toBeInstanceOf(BankUnavailableError);
     expect((missing as BankUnavailableError).reason).toBe("unsupported");
   });
