@@ -13,6 +13,10 @@ These eight JSON files were supplied by the server owner on 2026-09-17 and are b
 
 Use `/player catalog catalog:<name> query:<text>` to search any dataset. Admin command suggestions return at most 25 choices. Identifiers longer than Discord's 100-character autocomplete limit can still be entered manually. Unknown identifiers are left for the live Console to validate, so newer game content is not blocked solely because it is absent here. Known incompatibilities are rejected; augment objects and inventory-instance IDs are not guessed from item templates.
 
+## Command list
+
+`commands.json` is generated, not supplied: every slash command and Apps menu command the bot registers, with its options, choices and default permission, in English (roadmap #64). The documentation site builds its command reference page from this file in each released tag. Regenerate it with `npm run build && npm run commands:export` after changing a command; `tests/ci/command-export.test.ts` fails while it is out of date. It is not read at run time.
+
 ## Forum guides
 
 `forum-guides/<topic>/` holds the Dune: Awakening guides the bot posts in its guide forums (`GUIDES_CHANNEL_ID`, `GAME_TIPS_CHANNEL_ID`, `BUILDS_CHANNEL_ID`, `CRAFTING_CHANNEL_ID`, `RESOURCES_CHANNEL_ID`). Each Markdown file is one forum post, posted in file-name order, and starts with a header:

@@ -22,6 +22,7 @@ npm test -- --run <test-file>     # Build and run a focused test file
 npm run typecheck                 # Type-check without emitting output
 npm run lint                      # Run ESLint with type-aware rules
 npm run audit:prod               # Check production dependencies (npm audit --omit=dev)
+npm run commands:export          # After npm run build: rewrite data/commands.json (the docs site's command list)
 git diff --check                  # Check whitespace and patch integrity
 ```
 
@@ -149,6 +150,7 @@ Dependencies should point inward: pieces may use modules/support/shared; modules
 - Use `registerApplicationCommand`; only the primary shard should synchronize global commands. The `entryPointGuard` listener wraps the global bulk overwrite with `support/commands/preserveEntryPointCommand.ts` so the Discord-created Activity Entry Point command is kept (Discord rejects an overwrite without it, error 50240); do not remove it while `/poker` uses Activities.
 - Grouped commands (`backup`, `bot`, `moderation`, `player`, `server`, and `update`) are thin adapters in `commands/groups/`. Add their subcommands through `command-actions/` and `support/commands/groupedCommandCatalog.ts` rather than creating another top-level Discord command.
 - When adding or moving pieces, update the relevant tests under `tests/stores/`.
+- After adding, removing or changing a command, its options or its default permission, run `npm run build && npm run commands:export` and commit `data/commands.json` (#64). The documentation site's Release Sync builds `bot/command-reference.md` from that file in each released tag without running bot code; `tests/ci/command-export.test.ts` fails while it is stale.
 
 ## Paths and Naming
 
