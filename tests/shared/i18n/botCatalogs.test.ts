@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { BOT_CATALOGS } from "../../../src/shared/i18n/catalogs/index.js";
+import { BOT_CATALOG_LANGUAGES, loadBotCatalog } from "../../../src/shared/i18n/catalogs/index.js";
 import { BOT_LANGUAGES } from "../../../src/shared/i18n/languages.js";
 import { BOT_PHRASE_ROWS } from "../../../src/shared/i18n/phrases/botPhraseRows.js";
 import { translate } from "../../../src/shared/i18n/botPhrases.js";
@@ -13,11 +13,12 @@ const english = BOT_PHRASE_ROWS.map(([en]) => en);
 /** Every language beyond English, German and French lives in `catalogs/<code>.json` and must be complete. */
 describe("bot language catalogs", () => {
   it("has a catalog for every language except English, German and French", () => {
-    expect(Object.keys(BOT_CATALOGS).sort()).toEqual(BOT_LANGUAGES.filter((language) => !["en", "de", "fr"].includes(language)).sort());
+    expect([...BOT_CATALOG_LANGUAGES].sort()).toEqual(BOT_LANGUAGES.filter((language) => !["en", "de", "fr"].includes(language)).sort());
   });
 
-  for (const [language, catalog] of Object.entries(BOT_CATALOGS)) {
+  for (const language of BOT_CATALOG_LANGUAGES) {
     it(`${language}: translates every row, keeps its values and lines, and lists nothing that is gone`, () => {
+      const catalog = loadBotCatalog(language);
       const listed = new Set(english);
       expect(Object.keys(catalog).filter((text) => !listed.has(text))).toEqual([]);
       expect(english.filter((text) => !catalog[text]?.trim())).toEqual([]);
@@ -32,10 +33,10 @@ describe("bot language catalogs", () => {
   }
 
   it("answers in the member's language", () => {
-    for (const language of Object.keys(BOT_CATALOGS) as Array<keyof typeof BOT_CATALOGS>) {
+    for (const language of BOT_CATALOG_LANGUAGES) {
       const reply = translate(language, "Nothing is playing right now.");
       expect(reply, language).not.toBe("Nothing is playing right now.");
-      expect(reply, language).toBe(BOT_CATALOGS[language]["Nothing is playing right now."]);
+      expect(reply, language).toBe(loadBotCatalog(language)["Nothing is playing right now."]);
     }
   });
 });
