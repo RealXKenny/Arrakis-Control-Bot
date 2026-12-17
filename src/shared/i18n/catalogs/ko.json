@@ -2438,5 +2438,17 @@
   "richest in {0}": "가장 많은 곳 {0}",
   "Deep Desert": "깊은 사막",
   "spice watch": "스파이스 감시",
-  "Tickets are not available right now. Please let staff know.": "지금은 티켓을 사용할 수 없습니다. 운영진에게 알려 주세요."
+  "Tickets are not available right now. Please let staff know.": "지금은 티켓을 사용할 수 없습니다. 운영진에게 알려 주세요.",
+  "I couldn't DM you a reminder because your direct messages are closed.": "DM이 닫혀 있어서 알림을 DM으로 보내지 못했습니다.",
+  "I couldn't DM you a base upkeep alert because your direct messages are closed.": "DM이 닫혀 있어서 기지 유지 경고를 DM으로 보내지 못했습니다.",
+  "I couldn't DM you your closed ticket's transcript because your direct messages are closed.": "DM이 닫혀 있어서 종료된 티켓의 기록을 DM으로 보내지 못했습니다.",
+  "I couldn't DM you a notification because your direct messages are closed.": "DM이 닫혀 있어서 알림 메시지를 DM으로 보내지 못했습니다.",
+  "To get DMs, open this server's Privacy Settings and allow direct messages from server members.": "DM을 받으려면 이 서버의 개인정보 보호 설정을 열고 서버 멤버의 다이렉트 메시지를 허용하세요.",
+  "Stop these notices": "이 안내 그만 받기",
+  "Channel notices are off. You won't be mentioned here when a DM can't reach you. Turn them back on with /notify.": "채널 안내가 꺼졌습니다. DM이 전달되지 않아도 멘션되지 않습니다. /notify 로 다시 켤 수 있습니다.",
+  "Channel notices are on. If a DM can't reach you, you'll get one quiet mention at most once an hour.": "채널 안내가 켜졌습니다. DM이 전달되지 않으면 1시간에 최대 한 번 조용한 멘션을 받습니다.",
+  "Only the member this notice is for can change it.": "이 안내의 대상 멤버만 변경할 수 있습니다.",
+  "Channel notices can't be changed right now. Please try again shortly.": "지금은 채널 안내를 변경할 수 없습니다. 잠시 후 다시 시도하세요.",
+  "Channel notices": "채널 안내",
+  "A quiet mention in a server channel when a DM can't reach you, at most once an hour.": "DM이 전달되지 않을 때 서버 채널에서 조용히 멘션합니다(1시간에 최대 한 번)."
 }

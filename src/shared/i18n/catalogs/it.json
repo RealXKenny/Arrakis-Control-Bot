@@ -2438,5 +2438,17 @@
   "richest in {0}": "il più ricco in {0}",
   "Deep Desert": "Deserto Profondo",
   "spice watch": "sorveglianza spezia",
-  "Tickets are not available right now. Please let staff know.": "I ticket non sono disponibili al momento. Avvisa lo staff."
+  "Tickets are not available right now. Please let staff know.": "I ticket non sono disponibili al momento. Avvisa lo staff.",
+  "I couldn't DM you a reminder because your direct messages are closed.": "Non ho potuto inviarti un promemoria in DM perché i tuoi messaggi diretti sono chiusi.",
+  "I couldn't DM you a base upkeep alert because your direct messages are closed.": "Non ho potuto inviarti un avviso di manutenzione della base in DM perché i tuoi messaggi diretti sono chiusi.",
+  "I couldn't DM you your closed ticket's transcript because your direct messages are closed.": "Non ho potuto inviarti in DM la trascrizione del tuo ticket chiuso perché i tuoi messaggi diretti sono chiusi.",
+  "I couldn't DM you a notification because your direct messages are closed.": "Non ho potuto inviarti una notifica in DM perché i tuoi messaggi diretti sono chiusi.",
+  "To get DMs, open this server's Privacy Settings and allow direct messages from server members.": "Per ricevere DM, apri le impostazioni della privacy di questo server e consenti i messaggi diretti dai membri del server.",
+  "Stop these notices": "Interrompi questi avvisi",
+  "Channel notices are off. You won't be mentioned here when a DM can't reach you. Turn them back on with /notify.": "Gli avvisi nel canale sono disattivati. Non verrai menzionato quando un DM non riesce a raggiungerti. Riattivali con /notify.",
+  "Channel notices are on. If a DM can't reach you, you'll get one quiet mention at most once an hour.": "Gli avvisi nel canale sono attivi. Se un DM non riesce a raggiungerti, riceverai una menzione silenziosa al massimo una volta all'ora.",
+  "Only the member this notice is for can change it.": "Solo il membro a cui è rivolto questo avviso può modificarlo.",
+  "Channel notices can't be changed right now. Please try again shortly.": "Gli avvisi nel canale non possono essere modificati ora. Riprova tra poco.",
+  "Channel notices": "Avvisi nel canale",
+  "A quiet mention in a server channel when a DM can't reach you, at most once an hour.": "Una menzione silenziosa in un canale del server quando un DM non riesce a raggiungerti, al massimo una volta all'ora."
 }

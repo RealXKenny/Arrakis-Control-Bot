@@ -641,6 +641,19 @@ The dashboard owns the setting (`POST /api/v1/bot/dm-settings`, dashboard 2.1.1)
 
 Each press reads the current settings first and sends the whole new list, so a change made on the dashboard in the meantime is kept and pressing the same switch twice ends in the same state. When the dashboard cannot be reached, the panel shows the reason and no switches. Needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`; an older dashboard without the route answers as unavailable.
 
+## Notice when DMs are closed
+
+Reminders, base upkeep alerts, other dashboard notices and the transcript sent when a ticket is closed all arrive as DMs. When a member has closed their DMs, Discord refuses the DM and the member never learns something was waiting. Set `DM_FALLBACK_CHANNEL_ID` (also on the dashboard's Bot page as **Closed DM notice channel**) and the bot instead posts a quiet mention in that channel: "@member I couldn't DM you a reminder because your direct messages are closed", with how to open DMs from the server's Privacy Settings.
+
+- **Quiet.** The post is sent as `@silent`: the mention shows, but no push notification is sent. It mentions only that member.
+- **Private by design.** It names only the kind of DM (a reminder, a base upkeep alert, your closed ticket's transcript or a notification), never what the DM said, because reminders can be private and the channel is not.
+- **One per hour.** A member gets at most one notice per hour, however many DMs fail. The hour is claimed in PostgreSQL (`bot_dm_fallbacks`, created on start), so restarts and shards cannot post twice. If the channel cannot take the post, the hour still counts and the bot logs a warning, so a broken channel is not retried for every DM.
+- **Members can turn it off.** **Stop these notices** under a notice works only for the member it mentions. `/notify` shows a **Channel notices** switch to turn them off or back on; it is the bot's own setting, so it works even when the dashboard's DM settings cannot be read.
+- **Only closed DMs.** Only Discord's "cannot send messages to this user" error (50007, DMs closed or the bot blocked) starts a notice. Other failures, such as a Discord outage, do not.
+- The member must still be in the channel's server, and the channel must be one the bot can post in, in a server it serves. Pick a channel every member can see.
+
+Needs `DATABASE_URL`. Empty `DM_FALLBACK_CHANNEL_ID` turns notices off.
+
 ## Community event attendance
 
 Community events on the dashboard (2.0.36 or later) can pay each attendee a Solaris reward into their player bank. Staff confirm who attended; signing up alone is never paid.

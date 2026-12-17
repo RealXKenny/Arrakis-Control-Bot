@@ -130,6 +130,8 @@ class ReminderService {
       return true;
     } catch (error: unknown) {
       this.log.error(`Unable to deliver reminder ${reminder.id} to ${reminder.userId} (channel and direct message both failed).`, error);
+      // Closed DMs (#116): a quiet mention in the notice channel, which never repeats the reminder's own text.
+      await this.client.dmFallback?.afterDmFailure(reminder.userId, "reminder", error);
       return false;
     }
   }

@@ -2438,5 +2438,17 @@
   "richest in {0}": "最丰富：{0}",
   "Deep Desert": "深漠",
   "spice watch": "香料监视",
-  "Tickets are not available right now. Please let staff know.": "工单暂时不可用。请告知管理员。"
+  "Tickets are not available right now. Please let staff know.": "工单暂时不可用。请告知管理员。",
+  "I couldn't DM you a reminder because your direct messages are closed.": "你的私信已关闭，所以我无法通过私信发送提醒。",
+  "I couldn't DM you a base upkeep alert because your direct messages are closed.": "你的私信已关闭，所以我无法通过私信发送基地维护警报。",
+  "I couldn't DM you your closed ticket's transcript because your direct messages are closed.": "你的私信已关闭，所以我无法通过私信发送你已关闭工单的记录。",
+  "I couldn't DM you a notification because your direct messages are closed.": "你的私信已关闭，所以我无法通过私信发送通知。",
+  "To get DMs, open this server's Privacy Settings and allow direct messages from server members.": "要接收私信，请打开此服务器的隐私设置，并允许来自服务器成员的私信。",
+  "Stop these notices": "停止这些提示",
+  "Channel notices are off. You won't be mentioned here when a DM can't reach you. Turn them back on with /notify.": "频道提示已关闭。私信无法送达时不会再提及你。可用 /notify 重新开启。",
+  "Channel notices are on. If a DM can't reach you, you'll get one quiet mention at most once an hour.": "频道提示已开启。私信无法送达时，每小时最多会静默提及你一次。",
+  "Only the member this notice is for can change it.": "只有此提示针对的成员可以更改它。",
+  "Channel notices can't be changed right now. Please try again shortly.": "目前无法更改频道提示，请稍后再试。",
+  "Channel notices": "频道提示",
+  "A quiet mention in a server channel when a DM can't reach you, at most once an hour.": "私信无法送达时，在服务器频道中静默提及你，每小时最多一次。"
 }

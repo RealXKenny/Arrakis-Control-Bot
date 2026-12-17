@@ -2,6 +2,7 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, type Contai
 
 import { DM_KINDS, type DmKind, type DmSettings } from "../../../infrastructure/http/dashboard/DashboardDmSettingsClient.js";
 import { createContainer } from "../../../shared/discord/componentFactory.js";
+import { dmFallbackSwitch } from "../dm-fallback/dmFallback.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
 /**
@@ -38,6 +39,8 @@ export const DM_KIND_DESCRIPTIONS: Readonly<Record<DmKind, string>> = {
 const TITLE = "## Discord DMs";
 const INTRO = "Choose which DMs the bot sends you. These are the same switches as the notification settings on the dashboard.";
 const NOTE = "-# Turning a kind on does not start alerts you have not set up, such as base upkeep or market price alerts.";
+/** The bot's own switch (#116), shown when a notice channel is set; it lives in the bot, not on the dashboard. */
+const FALLBACK_LINE = "Channel notices · A quiet mention in a server channel when a DM can't reach you, at most once an hour.";
 
 /** Parses a switch button's custom ID; null for anything that is not a known kind and state. */
 export function parseNotifySetId(customId: string): { kind: DmKind; on: boolean } | null {
@@ -93,18 +96,26 @@ function switchRows(kinds: readonly DmKind[], off: readonly DmKind[], settingsUr
  * The whole private panel as a Components V2 payload. With settings that could not be read it shows the reason and
  * no switches, so a member never presses a switch whose state is unknown.
  */
-export function notifyPanel(settings: DmSettings | { status: "missing" }, settingsUrl?: string) {
+export function notifyPanel(settings: DmSettings | { status: "missing" }, settingsUrl?: string, fallbackEnabled: boolean | null = null) {
   let container: ContainerBuilder;
+  // The channel notice switch does not depend on the dashboard, so it is shown even when the DM settings are not.
+  const fallbackLine = fallbackEnabled === null ? "" : `\n\n${fallbackEnabled ? "✅" : "🔕"} **${FALLBACK_LINE.replace(" · ", "** · ")}`;
+  const fallbackRows = fallbackEnabled === null ? [] : [new ActionRowBuilder<ButtonBuilder>().addComponents(dmFallbackSwitch(fallbackEnabled))];
   if (settings.status !== "ok" || !settingsUrl) {
     const failure = settings.status === "ok" ? "unavailable" : settings.status;
-    container = createContainer({ title: TITLE, body: notifyFailureText(failure), color: PANEL_COLORS.warning });
+    container = createContainer({
+      title: TITLE,
+      body: `${notifyFailureText(failure)}${fallbackLine}`,
+      color: PANEL_COLORS.warning,
+      children: fallbackRows.length ? [(panel) => panel.addActionRowComponents(...fallbackRows)] : undefined,
+    });
   } else {
     // Narrowed by hand: the bot still compiles some files without strictNullChecks-based narrowing on `status`.
     const ok = settings as Extract<DmSettings, { status: "ok" }>;
-    const rows = switchRows(ok.kinds, ok.off, settingsUrl);
+    const rows = [...switchRows(ok.kinds, ok.off, settingsUrl), ...fallbackRows];
     container = createContainer({
       title: TITLE,
-      body: notifyPanelBody(ok.kinds, ok.off),
+      body: `${notifyPanelBody(ok.kinds, ok.off)}${fallbackLine}`,
       color: PANEL_COLORS.info,
       children: [(panel) => panel.addActionRowComponents(...rows)],
     });

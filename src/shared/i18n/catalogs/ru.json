@@ -2438,5 +2438,17 @@
   "richest in {0}": "больше всего в {0}",
   "Deep Desert": "Глубокая пустыня",
   "spice watch": "наблюдение за пряностью",
-  "Tickets are not available right now. Please let staff know.": "Тикеты сейчас недоступны. Пожалуйста, сообщите команде."
+  "Tickets are not available right now. Please let staff know.": "Тикеты сейчас недоступны. Пожалуйста, сообщите команде.",
+  "I couldn't DM you a reminder because your direct messages are closed.": "Не удалось отправить тебе напоминание в ЛС: твои личные сообщения закрыты.",
+  "I couldn't DM you a base upkeep alert because your direct messages are closed.": "Не удалось отправить тебе в ЛС предупреждение о содержании базы: твои личные сообщения закрыты.",
+  "I couldn't DM you your closed ticket's transcript because your direct messages are closed.": "Не удалось отправить тебе в ЛС запись закрытого тикета: твои личные сообщения закрыты.",
+  "I couldn't DM you a notification because your direct messages are closed.": "Не удалось отправить тебе уведомление в ЛС: твои личные сообщения закрыты.",
+  "To get DMs, open this server's Privacy Settings and allow direct messages from server members.": "Чтобы получать ЛС, открой настройки конфиденциальности этого сервера и разреши личные сообщения от участников сервера.",
+  "Stop these notices": "Отключить эти уведомления",
+  "Channel notices are off. You won't be mentioned here when a DM can't reach you. Turn them back on with /notify.": "Уведомления в канале выключены. Тебя не будут упоминать, если ЛС не доходит. Включить снова можно через /notify.",
+  "Channel notices are on. If a DM can't reach you, you'll get one quiet mention at most once an hour.": "Уведомления в канале включены. Если ЛС не доходит, тебя тихо упомянут не чаще раза в час.",
+  "Only the member this notice is for can change it.": "Изменить это может только участник, которому адресовано уведомление.",
+  "Channel notices can't be changed right now. Please try again shortly.": "Сейчас нельзя изменить уведомления в канале. Попробуй чуть позже.",
+  "Channel notices": "Уведомления в канале",
+  "A quiet mention in a server channel when a DM can't reach you, at most once an hour.": "Тихое упоминание в канале сервера, если ЛС не доходит, не чаще раза в час."
 }
