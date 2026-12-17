@@ -82,6 +82,7 @@ import { StaffApplicationService } from "../modules/community/applications/Staff
 import { MessageArchiveRepository } from "../infrastructure/database/messages/MessageArchiveRepository.js";
 import { MessageArchiveService } from "../modules/audit/MessageArchiveService.js";
 import { HoneypotService } from "../modules/moderation/honeypot/HoneypotService.js";
+import { stopHoneypotRename } from "../modules/moderation/honeypot/honeypotRename.js";
 import { HoneypotRepository } from "../infrastructure/database/honeypot/HoneypotRepository.js";
 import { ReminderRepository } from "../infrastructure/database/reminders/ReminderRepository.js";
 import { ReminderService } from "../modules/community/reminders/ReminderService.js";
@@ -538,6 +539,7 @@ function createBotApplication(config: BotConfig) {
     if (client.tradeRatesInterval) clearInterval(client.tradeRatesInterval);
     if (client.duplicateThreadCheckTimer) clearTimeout(client.duplicateThreadCheckTimer);
     if (client.botControlStatsInterval) clearInterval(client.botControlStatsInterval);
+    stopHoneypotRename(client);
 
     // Dev note: Share one stop promise; asking the DJ twice does not make teardown a duet.
     const stopMusic = client.music?.stop() ?? Promise.resolve();

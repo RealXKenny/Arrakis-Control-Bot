@@ -227,6 +227,7 @@ const RULES = {
   MUSIC_MAX_QUEUE: "nullable|integer|min:1|max:500",
   HONEYPOT_TIMEOUT_MINUTES: "nullable|integer|min:1|max:40320",
   HONEYPOT_DELETE_MINUTES: "nullable|integer|min:0|max:10080",
+  HONEYPOT_RENAME_HOURS: "nullable|integer|min:0|max:168",
   SUGGESTIONS_AUTO_SUMMARY_MESSAGES: "nullable|integer|min:0|max:1000",
   SUGGESTIONS_BACKFILL_LIMIT: "nullable|integer|min:0|max:5000",
   SUGGESTIONS_GITHUB_INTERVAL_MINUTES: "nullable|integer|min:5|max:1440",

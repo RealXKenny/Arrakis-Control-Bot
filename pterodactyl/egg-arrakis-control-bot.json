@@ -2199,6 +2199,16 @@
       "field_type": "text"
     },
     {
+      "name": "Honeypot Rename Hours",
+      "description": "Rename the trap channel to a random 🍯・word-word name every this many hours (0-168, 0 keeps its name). Only the name changes; the channel topic is left alone. Needs Manage Channels in the trap channel.",
+      "env_variable": "HONEYPOT_RENAME_HOURS",
+      "default_value": "8",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|integer|min:0|max:168",
+      "field_type": "text"
+    },
+    {
       "name": "Guild Roles",
       "description": "Guild roles (#70): a Discord role for each in-game guild, given to members whose linked character is in it and taken away when they leave. off (default) never runs; on keeps the roles in step every GUILD_ROLES_REFRESH_MINUTES on shard 0; remove deletes every role it made and stops. Only roles it created are ever touched. Needs DATABASE_URL, the Discord Adapter (ADAPTER_TOKEN), the Manage Roles permission and the server members intent. Staff turn it off or change the smallest guild for their server with /roles guilds. See guides/features.md.",
       "env_variable": "GUILD_ROLES",
