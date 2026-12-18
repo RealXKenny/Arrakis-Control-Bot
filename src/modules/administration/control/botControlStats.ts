@@ -225,6 +225,7 @@ function enabledBotStatsSections(client: Client): Set<BotStatsSection> {
   if (client.leveling) on.add("levels");
   if (client.messageArchive) on.add("messages");
   if (client.voiceRooms) on.add("voiceRooms");
+  if (client.commandUsage) on.add("commandUsage");
   return on;
 }
 

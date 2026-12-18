@@ -14,6 +14,7 @@ const sections: BotStatsSections = {
   levels: null,
   messages: null,
   voiceRooms: null,
+  commandUsage: null,
 };
 
 function feed(send: (body: unknown) => Promise<void>) {
@@ -38,7 +39,7 @@ describe("DashboardStatsFeed", () => {
     const sent = await stats.send();
     expect(send).toHaveBeenCalledWith(sent);
     expect(sent).toMatchObject({ version: "2.0.24", members: { total: 812, online: 120 }, ...sections });
-    expect(Object.keys(sent ?? {}).sort()).toEqual(["applications", "collectedAt", "giveaways", "honeypot", "levels", "members", "messages", "reminders", "suggestions", "tickets", "version", "voiceRooms"]);
+    expect(Object.keys(sent ?? {}).sort()).toEqual(["applications", "collectedAt", "commandUsage", "giveaways", "honeypot", "levels", "members", "messages", "reminders", "suggestions", "tickets", "version", "voiceRooms"]);
   });
 
   it("warns once while failing and stops on an older dashboard", async () => {

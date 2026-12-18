@@ -74,6 +74,7 @@ import type { MonthlyLeaderboardRepository } from "../infrastructure/database/le
 import type { NewAccountReviewService } from "../modules/moderation/newAccounts/NewAccountReviewService.js";
 import type { CommandCounters } from "../modules/system/CommandCounters.js";
 import type { CommandReplyTimes } from "../modules/system/CommandReplyTimes.js";
+import type { CommandUsageRecorder } from "../modules/system/CommandUsage.js";
 import type { WelcomeDmService } from "../modules/community/welcome/WelcomeDmService.js";
 import type { GiveawayService } from "../modules/community/giveaways/GiveawayService.js";
 import type { PollService } from "../modules/community/polls/PollService.js";
@@ -288,6 +289,8 @@ declare module "discord.js" {
     commandCounters?: CommandCounters;
     /** How long commands took in the last hour, for the dashboard check-in and its Discord bot page (#146). */
     commandReplyTimes?: CommandReplyTimes;
+    /** Command uses per day (#142), stored in PostgreSQL; unset without a database. */
+    commandUsage?: CommandUsageRecorder;
     /** Modules staff paused on the dashboard's Discord bot page (needs DASHBOARD_URL and DASHBOARD_API_TOKEN to change). */
     moduleSwitches?: BotModuleSwitches;
     discordAdapter: DiscordAdapterClient | null;

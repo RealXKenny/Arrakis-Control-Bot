@@ -38,7 +38,8 @@ const MAX_SAMPLES = 2_000;
 const MAX_COMMANDS = 150;
 const MAX_DURATION_MS = 900_000;
 const ONE_SECOND_MS = 1_000;
-const NAME = /^[\p{L}\p{N}][\p{L}\p{N} _'’.-]{0,63}$/u;
+/** A command path or Apps command name; the dashboard checks names against the same pattern. */
+export const COMMAND_NAME = /^[\p{L}\p{N}][\p{L}\p{N} _'’.-]{0,63}$/u;
 
 /** Nearest-rank percentile of sorted values. */
 function percentile(sorted: readonly number[], share: number): number | null {
@@ -69,7 +70,7 @@ export class CommandReplyTimes {
   public record(name: string, durationMs: number): void {
     if (!Number.isFinite(durationMs)) return;
     const at = this.now();
-    let key = NAME.test(name.trim()) ? name.trim() : "other";
+    let key = COMMAND_NAME.test(name.trim()) ? name.trim() : "other";
     if (!this.samples.has(key) && this.samples.size >= MAX_COMMANDS) {
       this.prune(at);
       if (this.samples.size >= MAX_COMMANDS) key = "other";

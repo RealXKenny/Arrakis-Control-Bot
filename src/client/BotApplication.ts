@@ -30,6 +30,7 @@ import { DashboardHeartbeatClient } from "../infrastructure/http/dashboard/Dashb
 import { DashboardStatsClient } from "../infrastructure/http/dashboard/DashboardStatsClient.js";
 import { DashboardStaffRolesClient } from "../infrastructure/http/dashboard/DashboardStaffRolesClient.js";
 import { BotStatsRepository } from "../infrastructure/database/stats/BotStatsRepository.js";
+import { CommandUsageRepository } from "../infrastructure/database/stats/CommandUsageRepository.js";
 import { cleanupResources } from "../shared/process/cleanupResources.js";
 import { GatewayIntentBits, Options, Partials } from "discord.js";
 import { DuneApi } from "../infrastructure/http/dune-console/DuneApi.js";
@@ -169,6 +170,8 @@ import { RuntimeMonitor } from "../modules/system/RuntimeMonitor.js";
 import { enabledBotStatsSections } from "../modules/administration/control/botControlStats.js";
 import { CommandCounters } from "../modules/system/CommandCounters.js";
 import { CommandReplyTimes } from "../modules/system/CommandReplyTimes.js";
+import { CommandUsageRecorder } from "../modules/system/CommandUsage.js";
+import { commandReference } from "../modules/help/commandReference.js";
 import { DashboardHeartbeat } from "../modules/system/DashboardHeartbeat.js";
 import { BotModuleSwitches } from "../modules/system/BotModuleSwitches.js";
 import { DashboardControlClient } from "../infrastructure/http/dashboard/DashboardControlClient.js";
@@ -332,6 +335,16 @@ function createBotApplication(config: BotConfig) {
   client.commandCounters = new CommandCounters();
   // Reply times per command over the last hour (#146), sent with the same check-in.
   client.commandReplyTimes = new CommandReplyTimes();
+  // Command uses per day (#142), added to PostgreSQL once a minute by every shard; the stats feed below sends the last
+  // 30 days. Only the primary shard prunes old days.
+  client.commandUsage = client.tickets
+    ? new CommandUsageRecorder(new CommandUsageRepository(client.tickets.backgroundPool), {
+      intervalMs: 60_000,
+      prune: isPrimaryShard(),
+      warn: (message) => metricsLogger.warn(message),
+      info: (message) => metricsLogger.info(message),
+    })
+    : undefined;
   // The dashboard's Service status page shows the bot from this once-a-minute check-in.
   const startedAt = new Date();
   const heartbeat = config.dashboardUrl && config.dashboardApiToken
@@ -410,7 +423,7 @@ function createBotApplication(config: BotConfig) {
       },
       sections: () => {
         if (!client.tickets) return Promise.reject(new Error("no database"));
-        return new BotStatsRepository(client.tickets.backgroundPool).read(enabledBotStatsSections(client), (section, error) => metricsLogger.debug(`Bot stats: ${section} could not be read: ${error instanceof Error ? error.message : String(error)}`));
+        return new BotStatsRepository(client.tickets.backgroundPool, () => commandReference().keys()).read(enabledBotStatsSections(client), (section, error) => metricsLogger.debug(`Bot stats: ${section} could not be read: ${error instanceof Error ? error.message : String(error)}`));
       },
       warn: (message) => metricsLogger.warn(message),
       info: (message) => metricsLogger.info(message),
@@ -443,6 +456,7 @@ function createBotApplication(config: BotConfig) {
       await client.friends?.initialize();
       await client.crowdAlerts?.initialize();
       await client.dataCleanup?.initialize();
+      await client.commandUsage?.initialize();
       await client.stormReminders?.initialize();
       await client.leveling?.initialize();
       await client.staffApplications?.initialize();
@@ -512,6 +526,7 @@ function createBotApplication(config: BotConfig) {
     guildDirectory?.start();
     databaseViewer?.start();
     statsFeed?.start();
+    client.commandUsage?.start();
     client.moderationFeed?.start();
     // Every shard answers interactions, so every shard keeps the picked languages (#115).
     if (client.dashboardLanguage) client.memberLanguages?.startPickedSync(client.dashboardLanguage);
@@ -547,6 +562,8 @@ function createBotApplication(config: BotConfig) {
     guildDirectory?.stop();
     databaseViewer?.stop();
     statsFeed?.stop();
+    // Stores the last minute of command counts; a database that is already gone only loses that minute.
+    await client.commandUsage?.stop().catch(() => undefined);
     client.playerReports?.stop();
     if (client.moderationFeed) {
       client.moderationFeed.stop();

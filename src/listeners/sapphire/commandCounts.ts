@@ -4,15 +4,18 @@ import type { ChatInputCommandInteraction, ContextMenuCommandInteraction } from 
 import { chatInputCommandPath } from "../../modules/system/CommandReplyTimes.js";
 
 /**
- * Counts every slash and context menu command that runs (#95), for the dashboard's bot metrics. Errors are counted
+ * Counts every slash and context menu command that runs (#95), for the dashboard's bot metrics, and per command and
+ * day (#142) for its command usage list. Errors are counted
  * where they are handled, in `errors.ts`.
  */
 class ChatInputCommandCount extends Listener<typeof Events.ChatInputCommandRun> {
   public constructor(context: Listener.LoaderContext) {
     super(context, { event: Events.ChatInputCommandRun, name: "ChatInputCommandCount" });
   }
-  public override run(): void {
+  public override run(interaction: ChatInputCommandInteraction): void {
     this.container.client.commandCounters?.recordCommand();
+    // Usage per command and day (#142), by full path like the reply times.
+    this.container.client.commandUsage?.record(chatInputCommandPath(interaction));
   }
 }
 
@@ -20,8 +23,9 @@ class ContextMenuCommandCount extends Listener<typeof Events.ContextMenuCommandR
   public constructor(context: Listener.LoaderContext) {
     super(context, { event: Events.ContextMenuCommandRun, name: "ContextMenuCommandCount" });
   }
-  public override run(): void {
+  public override run(interaction: ContextMenuCommandInteraction): void {
     this.container.client.commandCounters?.recordCommand();
+    this.container.client.commandUsage?.record(interaction.commandName);
   }
 }
 

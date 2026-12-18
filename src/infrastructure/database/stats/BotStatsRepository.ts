@@ -1,5 +1,7 @@
 import type { Pool } from "pg";
 
+import { commandUsageSection, COMMAND_USAGE_DAYS, type CommandUsageSection } from "../../../modules/system/CommandUsage.js";
+
 /** Counts for the dashboard's staff pages. Aggregates only: no ids, names, channels or message text leave here. */
 export interface BotStatsSections {
   tickets: {
@@ -20,6 +22,8 @@ export interface BotStatsSections {
   levels: { members: number; active7d: number } | null;
   messages: { archived24h: number; deleted24h: number; perDay: number[] } | null;
   voiceRooms: { active: number } | null;
+  /** Command uses over the last 30 days (#142): used commands by count and known commands nobody used. */
+  commandUsage: CommandUsageSection | null;
 }
 
 export type BotStatsSection = keyof BotStatsSections;
@@ -44,7 +48,11 @@ const DAY_AGE = (column: string) => `((NOW() AT TIME ZONE 'UTC')::date - (${colu
 const SINCE_DAYS = (column: string) => `${column} >= (NOW() AT TIME ZONE 'UTC')::date - ${DAYS - 1}`;
 
 export class BotStatsRepository {
-  public constructor(private readonly pool: Pick<Pool, "query">) {}
+  /**
+   * @param knownCommands every runnable command path (`data/commands.json`), so the usage section can list the commands
+   *   nobody used. Defaults to none.
+   */
+  public constructor(private readonly pool: Pick<Pool, "query">, private readonly knownCommands: () => Iterable<string> = () => []) {}
 
   public async read(sections: ReadonlySet<BotStatsSection>, onError: (section: BotStatsSection, error: unknown) => void): Promise<BotStatsSections> {
     const readers: { [K in BotStatsSection]: () => Promise<BotStatsSections[K]> } = {
@@ -57,6 +65,7 @@ export class BotStatsRepository {
       levels: () => this.levels(),
       messages: () => this.messages(),
       voiceRooms: () => this.voiceRooms(),
+      commandUsage: () => this.commandUsage(),
     };
     const keys = Object.keys(readers) as BotStatsSection[];
     // One section at a time on the background pool: this runs every few minutes and must never crowd out replies.
@@ -172,5 +181,16 @@ export class BotStatsRepository {
   private async voiceRooms(): Promise<BotStatsSections["voiceRooms"]> {
     const result = await this.pool.query("SELECT COUNT(*) AS active FROM bot_voice_rooms WHERE channel_id IS NOT NULL");
     return { active: n(result.rows[0]?.active) };
+  }
+
+  /** The last 30 UTC days (today included) of `bot_command_usage`, written by `CommandUsageRecorder` (#142). */
+  private async commandUsage(): Promise<BotStatsSections["commandUsage"]> {
+    const since = `(NOW() AT TIME ZONE 'UTC')::date - ${COMMAND_USAGE_DAYS - 1}`;
+    const [rows, first] = await Promise.all([
+      this.pool.query(`SELECT command, SUM(uses) AS uses FROM bot_command_usage WHERE day >= ${since} GROUP BY command`),
+      this.pool.query(`SELECT to_char(MIN(day), 'YYYY-MM-DD') AS since FROM bot_command_usage WHERE day >= ${since}`),
+    ]);
+    const firstDay = first.rows[0]?.since;
+    return commandUsageSection(rows.rows, typeof firstDay === "string" ? firstDay : null, this.knownCommands());
   }
 }
