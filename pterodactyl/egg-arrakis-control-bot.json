@@ -1299,6 +1299,16 @@
       "field_type": "text"
     },
     {
+      "name": "Crash Report Channel ID",
+      "description": "Optional staff channel for crash reports: where a command, button, menu or form failed, when, and the error with the bot's own stack frames. Member data is left out and repeats edit the first report. Empty turns them off.",
+      "env_variable": "CRASH_REPORT_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Linked Player Role ID",
       "description": "Optional bot setting (LINKED_PLAYER_ROLE_ID). See the notes beside it in .env.example.",
       "env_variable": "LINKED_PLAYER_ROLE_ID",

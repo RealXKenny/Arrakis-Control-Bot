@@ -41,6 +41,7 @@ import type { DiscordGameChatBridge } from "../modules/chat/DiscordGameChatBridg
 import type { ChatRelaySettings } from "../modules/chat/relay-settings/ChatRelaySettings.js";
 import type { GameBroadcastStorage } from "../infrastructure/database/chat/GameBroadcastRepository.js";
 import type { DataCleanupStorage } from "../infrastructure/database/maintenance/DataCleanupRepository.js";
+import type { CrashReporter } from "../modules/system/crash-reports/crashReports.js";
 import type { VoiceService } from "../modules/voice/VoiceService.js";
 import type { MusicService } from "../modules/music/MusicService.js";
 import type { DonationPanelConfig } from "../infrastructure/config/donations.js";
@@ -171,6 +172,8 @@ declare module "discord.js" {
     /** Daily cleanup of old data (#144), primary shard only. */
     dataCleanupInterval?: NodeJS.Timeout;
     dataCleanup?: DataCleanupStorage;
+    /** Staff crash reports (#143); undefined while CRASH_REPORT_CHANNEL_ID is empty. */
+    crashReports?: CrashReporter;
     /** Personal storm reminder DMs (#58); present when PostgreSQL is configured. */
     stormReminders?: StormReminderStorage;
     stormReminderInterval?: NodeJS.Timeout;

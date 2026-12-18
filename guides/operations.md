@@ -30,6 +30,21 @@ ready=yes | ping=48ms | loop p99=12ms max=40ms | heap=180MB rss=310MB | db=up (i
 
 Set `HEALTH_FILE` (for example `/home/container/health.json`) to have the bot rewrite the same data as JSON each interval. A container health check can read `ready` from it and treat a file older than three intervals as unhealthy. The bot opens no network port.
 
+## Crash reports for staff
+
+Set `CRASH_REPORT_CHANNEL_ID` (also on the dashboard's **Discord bot** page, under Staff and moderation) to a private staff channel and the bot posts a short **Bot error report** there whenever a command, autocomplete, context menu, button, menu, form or event listener fails with an unexpected error. Each report says:
+
+- **Where:** the command path (`/server broadcast`), the app name, or the button, menu or form id, with ids replaced by `#`.
+- **When:** the time of the first failure.
+- **Error:** the error's type and message, cleaned the same way.
+- Up to five lines of the bot's own stack (file and line in `src/` or `dist/src/`), never library frames or the host's folders.
+
+Member data is left out: no member, channel or server ids, no names, no option values and no message text. Mentions, e-mail addresses, URL query strings and long tokens are removed from the message too.
+
+When the same error happens again in the same place, the bot edits the first report with **Seen: N times** and when it last happened, at most once a minute, instead of posting again. After an hour without it, the next one starts a new report. At most five new reports are posted every 10 minutes; past that, errors are in the log only, with one warning saying so. Grouping is kept in memory, so a restart starts fresh reports. Expired interaction tokens (Discord's 3-second window) are not errors and are never reported, and a crash that stops the bot is only in the log.
+
+The bot needs View Channel, Send Messages and Read Message History there. If it cannot post, the report is dropped with a debug log line; the error itself is always in the log. Empty turns the reports off.
+
 ## Tracing a dashboard call
 
 Every call the bot makes to the dashboard sends a fresh request id in the `X-Request-ID` header, such as `bot-3f2a9c1e-…`. The dashboard keeps that id: it logs it on every failed request, sends it back in the response and adds it as `requestId` to error answers. When a call fails, the bot's log line ends with `(request bot-…)`, also in production where the error text itself is hidden, and private error replies for `/server event-attendance`, `/bank`, `/bounty`, event sign-up buttons and base imports end with a small "Request id: `bot-…`" line. To trace a failure a member or staff member reports, search both consoles for that id. The id is random and carries no member data. Refusals the dashboard explains itself (not linked, not enough Solaris, too fast) do not show an id on members' replies.

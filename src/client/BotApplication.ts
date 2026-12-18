@@ -48,6 +48,8 @@ import { ChatRelaySettingsRepository } from "../infrastructure/database/chat/Cha
 import { GameBroadcastRepository } from "../infrastructure/database/chat/GameBroadcastRepository.js";
 import { DataCleanupRepository } from "../infrastructure/database/maintenance/DataCleanupRepository.js";
 import { loadDataCleanupConfig } from "../infrastructure/config/dataCleanup.js";
+import { loadCrashReportConfig } from "../infrastructure/config/crashReports.js";
+import { createCrashReporter } from "../modules/system/crash-reports/crashReports.js";
 import { GameChatAssistant } from "../modules/chat/GameChatAssistant.js";
 import { listGameGuildIds } from "../modules/chat/gameGuildIds.js";
 import type { GameChatAiConfig } from "../infrastructure/config/gameChatAi.js";
@@ -557,6 +559,7 @@ function createBotApplication(config: BotConfig) {
     if (client.friendAlertInterval) clearInterval(client.friendAlertInterval);
     if (client.crowdAlertInterval) clearInterval(client.crowdAlertInterval);
     if (client.dataCleanupInterval) clearInterval(client.dataCleanupInterval);
+    client.crashReports?.stop();
     if (client.stormReminderInterval) clearInterval(client.stormReminderInterval);
     if (client.statCountersInterval) clearInterval(client.statCountersInterval);
     if (client.stormCountdownInterval) clearInterval(client.stormCountdownInterval);
@@ -1161,6 +1164,13 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.interactionRateLimiter = new RateLimiter({
     durationMs: config.interactionCooldownMs,
     store: new InMemoryRateLimitStore({ maxEntries: config.rateLimitMaxEntries }),
+  });
+  // Crash reports for staff (#143). Read here so a malformed channel id stops the start; each shard reports its own
+  // errors and groups repeats in memory (see the module comment).
+  const crashLogger = createLogger("INTERACTIONS", config.logLevel);
+  client.crashReports = createCrashReporter(client, loadCrashReportConfig()?.channelId, {
+    debug: (message, error) => crashLogger.debug(message, error),
+    warn: (message) => crashLogger.warn(message),
   });
   client.auditLogger = new DiscordAuditLogger(client, config.duneDiscordAuditChannelId ?? undefined, config.duneDiscordActivityLogChannelId ?? undefined);
   client.messageArchive = client.tickets ? new MessageArchiveService(new MessageArchiveRepository(client.tickets.backgroundPool), client.auditLogger) : undefined;

@@ -89,6 +89,7 @@ export const BOT_SETTINGS: readonly BotSettingDefinition[] = Object.freeze([
   { key: "SUGGESTIONS_FORUM_CHANNEL_ID", kind: "channel", group: "Tickets and suggestions", label: "Suggestions forum channel" },
   { key: "SUGGESTIONS_STAFF_CHANNEL_ID", kind: "channel", group: "Tickets and suggestions", label: "Suggestions staff channel" },
   { key: "ACTIVITY_LOG_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "Activity log channel" },
+  { key: "CRASH_REPORT_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "Crash report channel" },
   { key: "STAFF_APPLICATION_REVIEW_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "Staff application review channel" },
   { key: "AUTOMOD_ALERT_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "AutoMod alert channel" },
   { key: "NEW_ACCOUNT_REVIEW_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "New account review channel" },
