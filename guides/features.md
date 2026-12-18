@@ -608,6 +608,12 @@ How it works: shard 0 reads the Console's online list (`GET /api/players?status=
 
 Everything comes from the dashboard (`POST /api/v1/bot/guild-overview`), so Discord and the dashboard's Guild page always agree. The bot sends only the member who ran the command; the dashboard finds their guild from their linked character and checks the live roster before it shows anything about the guild. A part the dashboard cannot read right now says so, and the rest still shows. Members without a guild get a link to the guilds that are recruiting, and members who are not linked are pointed at the player link panel. The reply is in the member's language.
 
+## Where am I (/whereami)
+
+`/whereami` shows where your own character is on the map (#113): the nearest named place (a Hagga Basin or Polar Sink region, or "near" the closest one when you are between regions; the Deep Desert sector and whether it is PvP or PvE; Arrakeen or Harko Village), the map, the coordinates and a link to the dashboard's live map. The answer is always private. It needs `DASHBOARD_URL`, `DASHBOARD_API_TOKEN` and dashboard 2.1.1.
+
+It only works for your own character, and only while you are online or for 15 minutes after you log out; later it says when your character went offline and shows no position. Everything comes from the dashboard (`GET /api/v1/bot/whereami`): the bot sends only the member who ran the command, and the dashboard finds the character from the game link, checks the link again after reading the game server, and answers only for the community's own server over an encrypted Console connection. The position is the one the game saves about once a minute, so it can be up to a minute behind while you move. Members can ask four times a minute. A place the live map does not show (a dungeon or instance) is said as such. Members who are not linked are pointed at the player link panel. The reply is in the member's language.
+
 ## Market price alerts (/market-watch)
 
 `/market-watch` adds, lists and removes market price alerts from Discord (#74). They use the same watchlist as the dashboard's Market planner, so an alert set in Discord shows on the planner and one set on the planner shows in `/market-watch list`. Every answer is private. It needs `DASHBOARD_URL`, `DASHBOARD_API_TOKEN` and dashboard 2.1.1.

@@ -12,6 +12,7 @@ import { DashboardMarketWatchClient } from "../../../../src/infrastructure/http/
 import { DashboardStreaksClient } from "../../../../src/infrastructure/http/dashboard/DashboardStreaksClient.js";
 import { DashboardTradeClient } from "../../../../src/infrastructure/http/dashboard/DashboardTradeClient.js";
 import { DashboardBasesClient } from "../../../../src/infrastructure/http/dashboard/DashboardBasesClient.js";
+import { DashboardWhereamiClient } from "../../../../src/infrastructure/http/dashboard/DashboardWhereamiClient.js";
 import { DashboardDmSettingsClient, type DmKind } from "../../../../src/infrastructure/http/dashboard/DashboardDmSettingsClient.js";
 import { BaseImportRefusedError, BaseImportUnavailableError, DashboardBaseBackupsClient } from "../../../../src/infrastructure/http/dashboard/DashboardBaseBackupsClient.js";
 import { BountyRefusedError, BountyUnavailableError, DashboardBountyClient } from "../../../../src/infrastructure/http/dashboard/DashboardBountyClient.js";
@@ -112,6 +113,46 @@ describe("GET /api/v1/bot/bases", () => {
       const example = botApiExample("bases.json", name);
       const { fetcher } = answering(example);
       expect(await new DashboardBasesClient(ORIGIN, "token", fetcher).getBases(member(example.query!))).toEqual({ status });
+    }
+  });
+});
+
+describe("GET /api/v1/bot/whereami (#113)", () => {
+  const member = (query: Record<string, string>) => ({
+    userId: query.userId!,
+    guildId: query.guildId!,
+    username: query.username!,
+    roleIds: query.roles ? query.roles.split(",") : [],
+  });
+
+  it("sends the example query and reads every position example", async () => {
+    for (const name of ["ok", "just-logged-out", "unmapped"]) {
+      const example = botApiExample("whereami.json", name);
+      const { fetcher, calls } = answering(example);
+      const result = await new DashboardWhereamiClient(ORIGIN, "token", fetcher).whereami(member(example.query!));
+      expect(Object.fromEntries(calls[0]!.url.searchParams)).toEqual(example.query);
+      expect(calls[0]!.url.pathname).toBe(botApiContract("whereami.json").path);
+      const response = example.response;
+      expect(result, name).toEqual({
+        status: "ok",
+        online: response.online,
+        lastSeenAt: at(response.lastSeenAt),
+        map: response.map,
+        mapLabel: response.mapLabel,
+        place: response.place,
+        position: response.position,
+        url: response.url,
+      });
+    }
+  });
+
+  it("reads an offline character and every refusal", async () => {
+    const offline = botApiExample("whereami.json", "offline");
+    expect(await new DashboardWhereamiClient(ORIGIN, "token", answering(offline).fetcher).whereami(member(offline.query!)))
+      .toEqual({ status: "offline", lastSeenAt: at(offline.response.lastSeenAt) });
+    for (const name of ["unlinked", "disabled", "unavailable", "limited"] as const) {
+      const example = botApiExample("whereami.json", name);
+      expect(await new DashboardWhereamiClient(ORIGIN, "token", answering(example).fetcher).whereami(member(example.query!))).toEqual({ status: name });
     }
   });
 });

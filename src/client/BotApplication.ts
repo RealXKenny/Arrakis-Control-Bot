@@ -21,6 +21,7 @@ import { DashboardTradeClient } from "../infrastructure/http/dashboard/Dashboard
 import { DashboardBountyClient } from "../infrastructure/http/dashboard/DashboardBountyClient.js";
 import { DashboardBaseBackupsClient } from "../infrastructure/http/dashboard/DashboardBaseBackupsClient.js";
 import { DashboardBasesClient } from "../infrastructure/http/dashboard/DashboardBasesClient.js";
+import { DashboardWhereamiClient } from "../infrastructure/http/dashboard/DashboardWhereamiClient.js";
 import { DashboardDmSettingsClient } from "../infrastructure/http/dashboard/DashboardDmSettingsClient.js";
 import { DashboardMarketHistoryClient } from "../infrastructure/http/dashboard/DashboardMarketHistoryClient.js";
 import { DashboardHeartbeatClient } from "../infrastructure/http/dashboard/DashboardHeartbeatClient.js";
@@ -729,6 +730,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.dashboardRules = config.dashboardUrl && config.dashboardApiToken ? new DashboardRulesClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardEvents = config.dashboardUrl && config.dashboardApiToken ? new DashboardEventsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardBases = config.dashboardUrl && config.dashboardApiToken ? new DashboardBasesClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardWhereami = config.dashboardUrl && config.dashboardApiToken ? new DashboardWhereamiClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardDmSettings = config.dashboardUrl && config.dashboardApiToken ? new DashboardDmSettingsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardMarketHistory = config.dashboardUrl && config.dashboardApiToken ? new DashboardMarketHistoryClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardBank = config.dashboardUrl && config.dashboardApiToken ? new DashboardBankClient(config.dashboardUrl, config.dashboardApiToken) : undefined;

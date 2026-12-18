@@ -4113,6 +4113,11 @@
     ]
   },
   {
+    "name": "whereami",
+    "description": "See where your character is on the map, with the nearest named place.",
+    "type": 1
+  },
+  {
     "name": "Report player",
     "ctx": "user"
   },
