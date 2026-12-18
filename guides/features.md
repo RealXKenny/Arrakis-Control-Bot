@@ -422,7 +422,11 @@ The command reads `GET /api/exchange/items` through the configured Dune Console 
 
 ## Interactive command help
 
-Run `/help` to open the public Arrakis Command Center. It catalogs all 89 grouped commands across 14 practical categories, shows Everyone, Staff, and Owner access badges, and provides category and page controls bound to the requesting member. The optional `category` argument opens a specific section immediately; interactive sessions expire after 15 minutes.
+Run `/help` to open the public Arrakis Command Center. It lists every command the bot registers (every subcommand and both right-click Apps commands) exactly once, across 21 categories: General, Your Character, Leaderboards, Market, Bank & Trading, Friends, Groups & Alerts, Voice & Music, Chatbot & Suggestions, Community Tools, Apps (right-click), Moderation, six player administration categories, Backups, Server Operations, Server Monitoring, Updates and Bot Administration. Each command shows who can run it (Everyone, Staff or Owner), its description and a short example, such as `/remind me in:2h what:Check the spice field`; commands without a hand-written example show their required options filled with sample values.
+
+Search finds commands by name and by what they do: run `/help search:<words>`, or press **Search** in the browser and type. Every word must appear in a command's name, description or category; name matches come first. Results show the category each command is in, **Clear search** goes back to the category, and picking a category ends the search. The optional `category` argument opens a section straight away. The controls only work for the member who opened the browser, and it expires after 15 minutes.
+
+Descriptions and examples come from `data/commands.json`, the list of registered commands that ships with each release (see [the command reference](commands.md)).
 
 ## Offline alerts
 

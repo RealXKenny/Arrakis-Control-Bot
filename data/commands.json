@@ -822,8 +822,36 @@
             "value": "general"
           },
           {
-            "name": "🌍 Community & World",
-            "value": "community"
+            "name": "🧭 Your Character",
+            "value": "character"
+          },
+          {
+            "name": "🏆 Leaderboards",
+            "value": "leaderboards"
+          },
+          {
+            "name": "💰 Market, Bank & Trading",
+            "value": "economy"
+          },
+          {
+            "name": "🔔 Friends, Groups & Alerts",
+            "value": "social"
+          },
+          {
+            "name": "🎵 Voice & Music",
+            "value": "voice-music"
+          },
+          {
+            "name": "💬 Chatbot & Suggestions",
+            "value": "chatbot"
+          },
+          {
+            "name": "🎉 Community Tools",
+            "value": "community-tools"
+          },
+          {
+            "name": "🖱️ Apps (right-click)",
+            "value": "apps"
           },
           {
             "name": "🛡️ Moderation",
@@ -874,6 +902,11 @@
             "value": "administration"
           }
         ]
+      },
+      {
+        "name": "search",
+        "description": "Find commands by name or by what they do.",
+        "type": 3
       }
     ]
   },

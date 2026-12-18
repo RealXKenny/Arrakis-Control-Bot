@@ -102,6 +102,8 @@ describe("Sapphire interaction-handler store", () => {
         "voice-modal",
         "blueprint-upload-button",
         "help-page-button",
+        "help-search-button",
+        "help-search-modal",
         "market-page-button",
         "leaderboard-page-button",
         "giveaway-enter-button",
@@ -168,6 +170,6 @@ describe("Sapphire interaction-handler store", () => {
         "game-broadcast-button",
       ]),
     );
-    expect(handlers).toHaveLength(80);
+    expect(handlers).toHaveLength(82);
   });
 });

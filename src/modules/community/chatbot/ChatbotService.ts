@@ -787,7 +787,8 @@ function memberRoleIds(member: AccessSubject["member"]): string[] {
 /** Every command in `/help`, described the way Discord shows it. */
 function helpCommands(client: Client): { name: string; description?: string; access?: string }[] {
   const store = client.stores?.get("commands");
-  return HELP_CATEGORIES.flatMap((category) => category.commands.map((command) => {
+  // Apps (right-click) commands are not slash commands, so the chatbot never offers them as "/name".
+  return HELP_CATEGORIES.flatMap((category) => category.commands.filter((command) => !command.app).map((command) => {
     const [top = command.name] = command.name.split(" ");
     const piece = store?.get(top);
     const description = command.description ?? (piece?.description ? `${piece.description}${command.name === top ? "" : ` (${command.name.slice(top.length + 1)})`}` : undefined);
