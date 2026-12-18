@@ -75,6 +75,7 @@ import { MusicRepository } from "../infrastructure/database/music/MusicRepositor
 import { MusicPlaylistRepository } from "../infrastructure/database/music/MusicPlaylistRepository.js";
 import { PLAYLIST_RULES } from "../modules/music/musicPlaylists.js";
 import { FriendRepository } from "../infrastructure/database/friends/FriendRepository.js";
+import { CrowdAlertRepository } from "../infrastructure/database/players/CrowdAlertRepository.js";
 import { StormReminderRepository } from "../infrastructure/database/storms/StormReminderRepository.js";
 import { MusicMuteRepository } from "../infrastructure/database/music/MusicMuteRepository.js";
 import { MusicVoiceMute } from "../modules/music/MusicVoiceMute.js";
@@ -431,6 +432,7 @@ function createBotApplication(config: BotConfig) {
       await client.music?.initialize();
       await client.musicPlaylists?.initialize();
       await client.friends?.initialize();
+      await client.crowdAlerts?.initialize();
       await client.stormReminders?.initialize();
       await client.leveling?.initialize();
       await client.staffApplications?.initialize();
@@ -548,6 +550,7 @@ function createBotApplication(config: BotConfig) {
     if (client.leaderboardPanelInterval) clearInterval(client.leaderboardPanelInterval);
     if (client.playerActivityInterval) clearInterval(client.playerActivityInterval);
     if (client.friendAlertInterval) clearInterval(client.friendAlertInterval);
+    if (client.crowdAlertInterval) clearInterval(client.crowdAlertInterval);
     if (client.stormReminderInterval) clearInterval(client.stormReminderInterval);
     if (client.statCountersInterval) clearInterval(client.statCountersInterval);
     if (client.stormCountdownInterval) clearInterval(client.stormCountdownInterval);
@@ -1139,6 +1142,8 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.musicPlaylists = client.music && client.tickets ? new MusicPlaylistRepository(client.tickets.pool, PLAYLIST_RULES) : undefined;
   // Friend online alerts (#67) keep their follows in the shared PostgreSQL pool; without a database the command says so.
   client.friends = client.tickets ? new FriendRepository(client.tickets.pool) : undefined;
+  // Server busy and quiet alerts (#137) keep each member's numbers and last alert in PostgreSQL.
+  client.crowdAlerts = client.tickets ? new CrowdAlertRepository(client.tickets.pool) : undefined;
   // Personal storm reminder DMs (#58) keep the chosen times and sent reminders in the shared pool.
   client.stormReminders = client.tickets ? new StormReminderRepository(client.tickets.pool) : undefined;
   client.versionAnnouncementIntervalMinutes = config.versionAnnouncementIntervalMinutes;

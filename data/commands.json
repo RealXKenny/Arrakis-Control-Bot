@@ -521,6 +521,70 @@
     ]
   },
   {
+    "name": "crowd-alerts",
+    "description": "Get a DM when the game server becomes quiet enough to join, or busy.",
+    "type": 1,
+    "options": [
+      {
+        "name": "quiet",
+        "description": "Get a DM when this many players or fewer are online.",
+        "type": 1,
+        "options": [
+          {
+            "name": "players",
+            "description": "Online players (0 to 1000).",
+            "type": 4,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "busy",
+        "description": "Get a DM when this many players or more are online.",
+        "type": 1,
+        "options": [
+          {
+            "name": "players",
+            "description": "Online players (1 to 1000).",
+            "type": 4,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "show",
+        "description": "Show your server alerts.",
+        "type": 1
+      },
+      {
+        "name": "off",
+        "description": "Turn your server alerts off.",
+        "type": 1,
+        "options": [
+          {
+            "name": "which",
+            "description": "Which alert to turn off (both if empty).",
+            "type": 3,
+            "choices": [
+              {
+                "name": "Quiet",
+                "value": "quiet"
+              },
+              {
+                "name": "Busy",
+                "value": "busy"
+              },
+              {
+                "name": "Both",
+                "value": "both"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "daily",
     "description": "See your daily login streak and collect its Solaris rewards into your bank.",
     "type": 1

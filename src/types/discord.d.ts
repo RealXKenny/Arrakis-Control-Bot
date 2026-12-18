@@ -62,6 +62,7 @@ import type { LfgService } from "../modules/community/lfg/LfgService.js";
 import type { LfgTemplateService } from "../modules/community/lfg/LfgTemplateService.js";
 import type { MusicPlaylistStorage } from "../infrastructure/database/music/MusicPlaylistRepository.js";
 import type { FriendStorage } from "../infrastructure/database/friends/FriendRepository.js";
+import type { CrowdAlertStorage } from "../infrastructure/database/players/CrowdAlertRepository.js";
 import type { StormReminderStorage } from "../infrastructure/database/storms/StormReminderRepository.js";
 import type { RaidModeService } from "../modules/moderation/raid/RaidModeService.js";
 import type { SlowmodeScheduleService } from "../modules/moderation/slowmode-schedule/SlowmodeScheduleService.js";
@@ -160,7 +161,11 @@ declare module "discord.js" {
     /** Saved music playlists (#75); set when music is. */
     /** Friend online alerts (#67); needs PostgreSQL. */
     friends?: FriendStorage;
+    /** Server busy and quiet alerts (#137; needs DATABASE_URL). */
+    crowdAlerts?: CrowdAlertStorage;
     friendAlertInterval?: NodeJS.Timeout;
+    /** Server busy and quiet alerts poller (#137, shard 0). */
+    crowdAlertInterval?: NodeJS.Timeout;
     /** Personal storm reminder DMs (#58); present when PostgreSQL is configured. */
     stormReminders?: StormReminderStorage;
     stormReminderInterval?: NodeJS.Timeout;
