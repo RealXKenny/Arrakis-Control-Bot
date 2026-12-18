@@ -32,6 +32,8 @@ describe("event sign-up buttons", () => {
     const evil = parseEventRsvp(answer({ event: { ...answer().event, url: "https://evil.example/", calendar: { google: "https://evil.example/", ics: `${origin}/x.ics` } } }), origin);
     expect(evil.event.url).toBeNull();
     expect(evil.event.calendar).toBeNull();
+    const long = `https://calendar.google.com/calendar/render?action=TEMPLATE&details=${"x".repeat(500)}`;
+    expect(parseEventRsvp(answer({ event: { ...answer().event, calendar: { google: long, ics: `${origin}/x.ics` } } }), origin).event.calendar).toBeNull();
     expect(() => parseEventRsvp(answer({ outcome: "hacked" }), origin)).toThrow();
     expect(() => parseEventRsvp(answer({ registration: { status: "admin" } }), origin)).toThrow();
   });

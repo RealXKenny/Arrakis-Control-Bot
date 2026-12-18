@@ -45,6 +45,9 @@ function count(value: unknown, max = 1_000): number | null {
   return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= max ? value : null;
 }
 
+/** Discord's limit for a link button's URL. */
+const LINK_BUTTON_URL_MAX = 512;
+
 function link(value: unknown, allowed: (url: URL) => boolean): string | null {
   if (typeof value !== "string" || value.length > 4_000) return null;
   try {
@@ -73,8 +76,11 @@ export function parseEventRsvp(value: unknown, origin: string): EventRsvpResult 
   }
   const startsAt = typeof event.startsAt === "string" && Number.isFinite(Date.parse(event.startsAt)) ? event.startsAt : null;
   const dashboard = (url: URL) => url.origin === origin;
-  const google = record(event.calendar) ? link(event.calendar.google, (url) => url.hostname === "calendar.google.com") : null;
-  const ics = record(event.calendar) ? link(event.calendar.ics, dashboard) : null;
+  // These become Discord link buttons, and Discord refuses the whole reply when a button URL is over 512 characters.
+  // Dashboards from 2.1.1 (#206) keep them under it; an older one could send a longer Google link, so drop them then.
+  const button = (url: string | null) => (url && url.length <= LINK_BUTTON_URL_MAX ? url : null);
+  const google = record(event.calendar) ? button(link(event.calendar.google, (url) => url.hostname === "calendar.google.com")) : null;
+  const ics = record(event.calendar) ? button(link(event.calendar.ics, dashboard)) : null;
   return {
     outcome: value.outcome as EventRsvpOutcome,
     event: {
