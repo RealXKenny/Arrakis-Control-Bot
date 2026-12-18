@@ -3329,6 +3329,11 @@
     ]
   },
   {
+    "name": "season",
+    "description": "See your season pass level, points and next reward, and which rewards you have claimed.",
+    "type": 1
+  },
+  {
     "name": "server",
     "description": "Server commands and controls.",
     "type": 1,

@@ -17,6 +17,7 @@ import { DashboardBankClient } from "../infrastructure/http/dashboard/DashboardB
 import { DashboardGuildOverviewClient } from "../infrastructure/http/dashboard/DashboardGuildOverviewClient.js";
 import { DashboardMarketWatchClient } from "../infrastructure/http/dashboard/DashboardMarketWatchClient.js";
 import { DashboardStreaksClient } from "../infrastructure/http/dashboard/DashboardStreaksClient.js";
+import { DashboardSeasonClient } from "../infrastructure/http/dashboard/DashboardSeasonClient.js";
 import { DashboardTradeClient } from "../infrastructure/http/dashboard/DashboardTradeClient.js";
 import { DashboardBountyClient } from "../infrastructure/http/dashboard/DashboardBountyClient.js";
 import { DashboardBaseBackupsClient } from "../infrastructure/http/dashboard/DashboardBaseBackupsClient.js";
@@ -747,6 +748,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.dashboardBank = config.dashboardUrl && config.dashboardApiToken ? new DashboardBankClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardTrades = config.dashboardUrl && config.dashboardApiToken ? new DashboardTradeClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardStreaks = config.dashboardUrl && config.dashboardApiToken ? new DashboardStreaksClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardSeason = config.dashboardUrl && config.dashboardApiToken ? new DashboardSeasonClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardGuildOverview = config.dashboardUrl && config.dashboardApiToken ? new DashboardGuildOverviewClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardMarketWatch = config.dashboardUrl && config.dashboardApiToken ? new DashboardMarketWatchClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardBounties = config.dashboardUrl && config.dashboardApiToken ? new DashboardBountyClient(config.dashboardUrl, config.dashboardApiToken) : undefined;

@@ -10,6 +10,7 @@ import { DashboardBountyClaimsClient } from "../../../../src/infrastructure/http
 import { DashboardGuildOverviewClient } from "../../../../src/infrastructure/http/dashboard/DashboardGuildOverviewClient.js";
 import { DashboardMarketWatchClient } from "../../../../src/infrastructure/http/dashboard/DashboardMarketWatchClient.js";
 import { DashboardStreaksClient } from "../../../../src/infrastructure/http/dashboard/DashboardStreaksClient.js";
+import { DashboardSeasonClient } from "../../../../src/infrastructure/http/dashboard/DashboardSeasonClient.js";
 import { DashboardTradeClient } from "../../../../src/infrastructure/http/dashboard/DashboardTradeClient.js";
 import { DashboardBasesClient } from "../../../../src/infrastructure/http/dashboard/DashboardBasesClient.js";
 import { DashboardWhereamiClient } from "../../../../src/infrastructure/http/dashboard/DashboardWhereamiClient.js";
@@ -437,6 +438,48 @@ describe("POST /api/v1/bot/streaks", () => {
     const older = (() => Promise.resolve(new Response("<html>Not found</html>", { status: 404 }))) as typeof fetch;
     const missing = await client(older).view(member(example.request as Sent)).catch((caught: unknown) => caught);
     expect(missing).toBeInstanceOf(BankUnavailableError);
+    expect((missing as BankUnavailableError).reason).toBe("unsupported");
+  });
+});
+
+describe("POST /api/v1/bot/season (#134)", () => {
+  type Sent = { userId: string; guildId: string };
+  const client = (fetcher: typeof fetch) => new DashboardSeasonClient(ORIGIN, "token", fetcher);
+
+  it("sends the example view requests and reads the whole pass, or none", async () => {
+    for (const name of ["view", "no-season"]) {
+      const example = botApiExample("season.json", name);
+      const { fetcher, calls } = answering(example);
+      const result = await client(fetcher).view(example.request as Sent);
+      expect(calls[0]!.init.method).toBe("POST");
+      expect(calls[0]!.url.pathname).toBe(botApiContract("season.json").path);
+      expect(sentBody(calls[0]!.init), name).toEqual(example.request);
+      const response = example.response as { pass: Record<string, unknown> | null; url: string };
+      expect(result.url, name).toBe(response.url);
+      if (!response.pass) {
+        expect(result.pass, name).toBeNull();
+        continue;
+      }
+      // Times arrive as ISO strings and are kept as epoch milliseconds for Discord timestamps; nothing is dropped.
+      const season = response.pass.season as Record<string, unknown>;
+      expect(result.pass, name).toEqual({ ...response.pass, season: { ...season, startsAt: at(season.startsAt), endsAt: at(season.endsAt) } });
+    }
+  });
+
+  it("reads the dashboard's refusals and outages and tells an older dashboard apart", async () => {
+    for (const name of ["other-server", "restricted"]) {
+      const example = botApiExample("season.json", name);
+      const { fetcher } = answering(example);
+      const error = await client(fetcher).view(example.request as Sent).catch((caught: unknown) => caught);
+      expect(error, name).toBeInstanceOf(BankRefusedError);
+      expect(error, name).toMatchObject({ code: example.response.code, reason: example.response.error });
+    }
+    const unavailable = botApiExample("season.json", "unavailable");
+    const busy = await client(answering(unavailable).fetcher).view(unavailable.request as Sent).catch((caught: unknown) => caught);
+    expect(busy).toBeInstanceOf(BankUnavailableError);
+    expect((busy as BankUnavailableError).reason).toBe("busy");
+    const older = (() => Promise.resolve(new Response("<html>Not found</html>", { status: 404 }))) as typeof fetch;
+    const missing = await client(older).view(unavailable.request as Sent).catch((caught: unknown) => caught);
     expect((missing as BankUnavailableError).reason).toBe("unsupported");
   });
 });

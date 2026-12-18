@@ -16,6 +16,7 @@ import type { DashboardBankClient } from "../infrastructure/http/dashboard/Dashb
 import type { DashboardGuildOverviewClient } from "../infrastructure/http/dashboard/DashboardGuildOverviewClient.js";
 import type { DashboardMarketWatchClient } from "../infrastructure/http/dashboard/DashboardMarketWatchClient.js";
 import type { DashboardStreaksClient } from "../infrastructure/http/dashboard/DashboardStreaksClient.js";
+import type { DashboardSeasonClient } from "../infrastructure/http/dashboard/DashboardSeasonClient.js";
 import type { DashboardTradeClient } from "../infrastructure/http/dashboard/DashboardTradeClient.js";
 import type { DashboardBountyClient } from "../infrastructure/http/dashboard/DashboardBountyClient.js";
 import type { DashboardBaseBackupsClient } from "../infrastructure/http/dashboard/DashboardBaseBackupsClient.js";
@@ -134,6 +135,7 @@ declare module "discord.js" {
     dashboardTrades?: DashboardTradeClient;
     /** `/daily` (#72): the dashboard login streak and its rewards. */
     dashboardStreaks?: DashboardStreaksClient;
+    dashboardSeason?: DashboardSeasonClient;
     /** `/guild` (#69): the member's guild at a glance. */
     dashboardGuildOverview?: DashboardGuildOverviewClient;
     /** `/market-watch` (#74): the member's market planner watchlist and price alerts. */

@@ -644,6 +644,12 @@ The bot stores nothing itself: it sends only the member who ran the command to `
 
 The reply shows the current and best streak, whether today already counts (and when the streak day ends, or the time left to keep or start a streak), and what the next streak day pays. When the member is linked, the bank is open and earned days are waiting, `/daily` collects them straight away and says how much went into the bank. Each character and streak day pays once, whichever side collects it: the dashboard keeps the claim markers (`POST /api/v1/bot/streaks`), so running `/daily` twice, or collecting on the website as well, never pays twice. If the bank cannot hold the whole amount, the rest waits until the member withdraws some Solaris. While the bank is closed, the reply shows what is waiting instead. Members who are not linked are pointed at the player link panel. The reward ladder is set on the dashboard (`LOGIN_STREAK_REWARDS`).
 
+## Season pass (/season)
+
+`/season` shows a member's season pass from the dashboard (#134): the season's name and number, their level out of the level cap, their points toward the next level, the next reward, when the season ends, and every reward they have unlocked, each marked claimed, ready to claim on the dashboard, being delivered, being checked by staff, or no longer available. An **Open the season pass** button opens the full track on the dashboard, where rewards are claimed. It needs `DASHBOARD_URL`, `DASHBOARD_API_TOKEN` and dashboard 2.1.1, and the answer is private and in the member's language.
+
+The dashboard owns the season, the points and every claim (`POST /api/v1/bot/season`); `/season` only reads them and never claims anything, and the dashboard's Portal shows the same summary in its **Season pass** card. Points are what the member's last visit to the season pass stored: the pass checks the newest progress when it is opened, so a member who has not opened it for a while can see fewer points in Discord, and the reply says so. Up to the 15 newest unlocked rewards are listed, with a count of the earlier ones. Before a season starts the reply shows when it begins; with no season at all it says so.
+
 ## Bounty board
 
 `/bounty` gives members the dashboard's bounty board in Discord (dashboard 2.0.36 or later). It needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` (the dashboard's `BOT_API_TOKEN`), and posting or collecting needs the dashboard's player bank switched on (`BANK_ENABLED=true`). Every answer is private.
