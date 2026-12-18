@@ -2529,6 +2529,16 @@
       "field_type": "text"
     },
     {
+      "name": "Event Check In Channel ID",
+      "description": "Event check-in (#105): when a dashboard community event starts, the bot posts a Check in button here. Members who signed up press it within 30 minutes to be marked present on the dashboard. Empty or off turns it off. Needs DATABASE_URL, DASHBOARD_URL, DASHBOARD_API_TOKEN and dashboard 2.1.1.",
+      "env_variable": "EVENT_CHECK_IN_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Allowed Links Exempt Role Ids",
       "description": "Allowed links per channel (#108): staff set the websites that may be linked in a channel with /moderation allowed-links (Manage Channels; needs DATABASE_URL). Links to other sites there are removed with a short notice and written to the audit log. Staff, members with Manage Messages and these roles are never checked (comma-separated role IDs).",
       "env_variable": "ALLOWED_LINKS_EXEMPT_ROLE_IDS",

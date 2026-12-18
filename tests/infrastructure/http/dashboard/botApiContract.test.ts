@@ -16,7 +16,7 @@ import { DashboardDmSettingsClient, type DmKind } from "../../../../src/infrastr
 import { BaseImportRefusedError, BaseImportUnavailableError, DashboardBaseBackupsClient } from "../../../../src/infrastructure/http/dashboard/DashboardBaseBackupsClient.js";
 import { BountyRefusedError, BountyUnavailableError, DashboardBountyClient } from "../../../../src/infrastructure/http/dashboard/DashboardBountyClient.js";
 import { DashboardMarketHistoryClient } from "../../../../src/infrastructure/http/dashboard/DashboardMarketHistoryClient.js";
-import { DashboardEventsClient, EventAttendanceRefusedError, EventRsvpUnavailableError } from "../../../../src/infrastructure/http/dashboard/DashboardEventsClient.js";
+import { DashboardEventsClient, EventAttendanceRefusedError, EventCheckInUnavailableError, EventRsvpUnavailableError } from "../../../../src/infrastructure/http/dashboard/DashboardEventsClient.js";
 import { DashboardFactionsClient } from "../../../../src/infrastructure/http/dashboard/DashboardFactionsClient.js";
 import { DashboardHallOfFameClient } from "../../../../src/infrastructure/http/dashboard/DashboardHallOfFameClient.js";
 import { buildHeartbeat, DashboardHeartbeatClient } from "../../../../src/infrastructure/http/dashboard/DashboardHeartbeatClient.js";
@@ -553,6 +553,39 @@ describe("POST /api/v1/bot/events/attendance", () => {
     expect(error).toBeInstanceOf(EventAttendanceRefusedError);
     expect((error as EventAttendanceRefusedError).reason).toBe(reason);
     expect(sentBody(calls[0]!.init)).toEqual(request);
+  });
+});
+
+describe("GET /api/v1/bot/events/check-ins", () => {
+  it.each(["open", "none"])("reads the %s example list", async (name) => {
+    const example = botApiExample("event-check-ins.json", name);
+    const { fetcher, calls } = answering(example);
+    const events = await new DashboardEventsClient(ORIGIN, "token", fetcher).openCheckIns();
+    expect(calls[0]!.url.pathname).toBe(botApiContract("event-check-ins.json").path);
+    expect(calls[0]!.init.method).toBe("GET");
+    expect(events).toEqual((example.response as { events: unknown[] }).events);
+  });
+});
+
+describe("POST /api/v1/bot/events/check-in", () => {
+  it.each(["checked-in", "already", "not-signed-up", "closed"])("sends the %s example press and reads the whole answer", async (name) => {
+    const example = botApiExample("event-check-in.json", name);
+    const request = example.request as { eventId: string; userId: string };
+    const { fetcher, calls } = answering(example);
+    const result = await new DashboardEventsClient(ORIGIN, "token", fetcher).checkIn(request.eventId, request.userId);
+    expect(calls[0]!.url.pathname).toBe(botApiContract("event-check-in.json").path);
+    expect(calls[0]!.init.method).toBe("POST");
+    expect(sentBody(calls[0]!.init)).toEqual(request);
+    expect(result).toEqual(omit(example.response, "ok", "apiVersion"));
+  });
+
+  it("turns the no-event answer into a missing event", async () => {
+    const example = botApiExample("event-check-in.json", "no-event");
+    const request = example.request as { eventId: string; userId: string };
+    const { fetcher } = answering(example);
+    const error = await new DashboardEventsClient(ORIGIN, "token", fetcher).checkIn(request.eventId, request.userId).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(EventCheckInUnavailableError);
+    expect((error as EventCheckInUnavailableError).reason).toBe("missing");
   });
 });
 

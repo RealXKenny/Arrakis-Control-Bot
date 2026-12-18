@@ -132,10 +132,14 @@ import { MessageLogRepository } from "../infrastructure/database/messages/Messag
 import { AllowedLinksService } from "../modules/moderation/allowed-links/AllowedLinksService.js";
 import { loadAllowedLinksExemptRoles } from "../modules/moderation/allowed-links/allowedLinksDiscord.js";
 import { DailyTipService } from "../modules/community/daily-tip/DailyTipService.js";
+import { EventCheckInRepository } from "../infrastructure/database/events/EventCheckInRepository.js";
+import { EventCheckInService } from "../modules/community/events/EventCheckInService.js";
+import { loadCheckInChannel } from "../modules/community/events/eventCheckIn.js";
 import { TIP_TOPICS, extractTips, loadDailyTipConfig } from "../modules/community/daily-tip/dailyTips.js";
 import { fillGuideLinks, loadGuides } from "../modules/community/guides/guideLibrary.js";
 import { serverLocale, translationsEnabled } from "../shared/discord/memberDm.js";
 import { resolveLanguage } from "../shared/i18n/languages.js";
+import { translate as translateText } from "../shared/i18n/botPhrases.js";
 import { ensureRolePanel } from "../modules/community/roles/rolePanel.js";
 import { ChatAvatarRepository } from "../infrastructure/database/chat/ChatAvatarRepository.js";
 import { ChatAvatars } from "../modules/chat/ChatAvatars.js";
@@ -451,6 +455,7 @@ function createBotApplication(config: BotConfig) {
       await client.playerLinkRecords?.initialize();
       await client.dmFallback?.initialize();
       await client.dailyTips?.initialize();
+      await client.eventCheckIns?.initialize();
       await client.allowedLinks?.initialize();
       await client.playerLinkHistory?.initialize();
       await client.welcomeDms?.initialize();
@@ -555,6 +560,7 @@ function createBotApplication(config: BotConfig) {
     client.slowmodeSchedules?.stop();
     client.eventVoiceChannels?.stop();
     client.dailyTips?.stop();
+    client.eventCheckIns?.stop();
     client.guildRoles?.stop();
     client.guildChatChannels?.stop();
     client.factionRoles?.stop();
@@ -1008,6 +1014,32 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
         await channel.send({ content, allowedMentions: { parse: [] } });
       },
     }, { info: (message) => dailyTipLogger.info(message), warn: (message, error) => dailyTipLogger.warn(message, error) })
+    : undefined;
+  const checkInChannelId = loadCheckInChannel();
+  const checkInLogger = createLogger("EVENT CHECK-IN", config.logLevel);
+  if (checkInChannelId && !client.tickets) checkInLogger.warn("EVENT_CHECK_IN_CHANNEL_ID is set, but event check-in needs DATABASE_URL to post each event once, so it is off.");
+  if (checkInChannelId && !client.dashboardEvents) checkInLogger.warn("EVENT_CHECK_IN_CHANNEL_ID is set, but event check-in needs DASHBOARD_URL and DASHBOARD_API_TOKEN, so it is off.");
+  const dashboardEvents = client.dashboardEvents;
+  client.eventCheckIns = checkInChannelId && client.tickets && dashboardEvents
+    ? new EventCheckInService(checkInChannelId, new EventCheckInRepository(client.tickets.pool), {
+      open: () => dashboardEvents.openCheckIns(),
+      usable: async (channelId) => {
+        const channel = await client.channels.fetch(channelId).catch(() => null);
+        const guild = channel && "guild" in channel ? channel.guild : null;
+        return Boolean(channel?.isSendable() && guild && client.allowedGuildIds.includes(guild.id));
+      },
+      post: async (channelId, message) => {
+        const channel = await client.channels.fetch(channelId);
+        if (!channel?.isSendable()) throw new Error(`Channel ${channelId} is not one the bot can post in.`);
+        return (await channel.send(message)).id;
+      },
+      edit: async (channelId, messageId, message) => {
+        const channel = await client.channels.fetch(channelId);
+        if (!channel?.isTextBased()) throw new Error(`Channel ${channelId} is not a text channel.`);
+        await (await channel.messages.fetch(messageId)).edit(message);
+      },
+      translate: (text) => (translationsEnabled() ? translateText(resolveLanguage(null, serverLocale(client)), text) : text),
+    }, { info: (message) => checkInLogger.info(message), warn: (message, error) => checkInLogger.warn(message, error) })
     : undefined;
   const patchNotesLogger = createLogger("PATCH NOTES", config.logLevel);
   if (config.patchNotes && !client.tickets) patchNotesLogger.warn("DUNE_UPDATES_CHANNEL_ID is set, but the patch notes need DATABASE_URL to remember what they posted, so they are off.");

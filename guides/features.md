@@ -701,8 +701,19 @@ Needs `DATABASE_URL`. Runs on the primary shard. Empty `DAILY_TIP_CHANNEL_ID` tu
 Community events on the dashboard (2.0.36 or later) can pay each attendee a Solaris reward into their player bank. Staff confirm who attended; signing up alone is never paid.
 
 - **Roll call from voice.** While everyone is in the event voice channel, a staff member (any configured staff role) runs `/server event-attendance`. It uses the voice channel they are in, or the one picked with `channel`, and the event that started most recently (within the last day, or starting within 30 minutes), or the one named with `event` (its id from the dashboard link). The bot sends who is in the channel (people only, at most 200) to the dashboard's `POST /api/v1/bot/events/attendance`, which re-checks the staff member's dashboard tier (moderator or higher) with Discord and marks every signed-up member in the channel present. The private answer has counts only: marked now, already marked, not signed up, attended and paid so far, the reward per attendee and a link to the event's attendance list. Running it again later in the event only adds newcomers.
+- **Check-in (2.1.1).** Set `EVENT_CHECK_IN_CHANNEL_ID` and, when an event starts, the bot posts a **Check in** button there (with the event's page when the dashboard has a public URL). Members who signed up press it within 30 minutes to be marked present; the dashboard's attendance list shows them as **Checked in**, and they are paid with the other attendees. A member who did not sign up is told so and not counted. The answer is private and in the member's language. After 30 minutes the button is disabled. See [Event check-in](#event-check-in).
 - **Paying is on the dashboard.** An administrator reviews the list on **Admin → Events** and presses **Pay attendees**. Nothing is paid from Discord.
 - **Reward DMs.** Each paid attendee gets a DM through the dashboard reminders feed (`event-payout` items, below) in their language, saying how many Solaris reached their bank.
+
+### Event check-in
+
+`EVENT_CHECK_IN_CHANNEL_ID` (empty or `off` turns it off) needs `DATABASE_URL`, `DASHBOARD_URL`, `DASHBOARD_API_TOKEN` and dashboard 2.1.1.
+
+- Every minute the primary shard asks the dashboard which events have check-in open (`GET /api/v1/bot/events/check-ins`: published, not cancelled, started less than 30 minutes ago) and posts one **Check in** post per event in the channel. Nobody is pinged. The post is in the server's language.
+- Each event is claimed in PostgreSQL before posting (`bot_event_check_ins`, created on start), so a restart or a second process never posts it twice. A bot that was offline at the start time posts when it comes back, if check-in is still open. If Discord refuses the post (for example, missing permissions), the claim is given back and the next minute tries again.
+- A press sends the presser's own Discord user id to `POST /api/v1/bot/events/check-in`. The dashboard decides: only members who signed up (seat or waiting list) are marked, only while check-in is open. The bot never marks anyone itself.
+- When the 30 minutes are over, the post is edited to say check-in has ended and the button is disabled. Closed rows are deleted after a week.
+- Check-in never pays. An administrator pays attendees on **Admin → Events** as before.
 
 ### Event voice channels
 

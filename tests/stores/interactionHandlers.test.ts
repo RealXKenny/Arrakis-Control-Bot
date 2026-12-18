@@ -150,6 +150,7 @@ describe("Sapphire interaction-handler store", () => {
         "translate-announcement-button",
         "translate-release-button",
         "event-rsvp-button",
+        "event-check-in-button",
         "system-restore-button",
         "system-restore-modal",
         "player-report-combat-button",
@@ -165,6 +166,6 @@ describe("Sapphire interaction-handler store", () => {
         "friend-alert-button",
       ]),
     );
-    expect(handlers).toHaveLength(77);
+    expect(handlers).toHaveLength(78);
   });
 });

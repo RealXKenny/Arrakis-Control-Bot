@@ -1,0 +1,26 @@
+{
+  "method": "GET",
+  "path": "/api/v1/bot/events/check-ins",
+  "examples": {
+    "open": {
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "events": [
+          {
+            "id": "base-building-competition",
+            "title": "Base Building Competition",
+            "startsAt": "2026-12-08T19:45:00.000Z",
+            "closesAt": "2026-12-08T20:15:00.000Z",
+            "url": "https://dashboard.example.com/events#base-building-competition"
+          }
+        ]
+      }
+    },
+    "none": {
+      "status": 200,
+      "response": { "ok": true, "apiVersion": "1", "events": [] }
+    }
+  }
+}

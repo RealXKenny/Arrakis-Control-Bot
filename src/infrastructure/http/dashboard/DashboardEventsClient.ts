@@ -150,9 +150,80 @@ export function parseEventAttendance(value: unknown, origin: string): EventAtten
   };
 }
 
+/** An event whose Discord check-in is open now (`GET /api/v1/bot/events/check-ins`, #105). */
+export interface OpenCheckIn {
+  id: string;
+  title: string;
+  startsAt: string;
+  closesAt: string;
+  /** The event on the dashboard's public events page, or null when the dashboard has no public URL. */
+  url: string | null;
+}
+
+export type EventCheckInOutcome = "checked-in" | "already" | "not-signed-up" | "full" | "not-open" | "closed";
+
+/** What a Check in press did for the member who pressed it (`POST /api/v1/bot/events/check-in`). */
+export interface EventCheckInResult {
+  outcome: EventCheckInOutcome;
+  event: { id: string; title: string; opensAt: string; closesAt: string; attendeeSolaris: string };
+}
+
+/** The dashboard could not take a check-in: the event is gone, it is busy, or it is older than 2.1.1. */
+export class EventCheckInUnavailableError extends Error {
+  public constructor(public readonly reason: "missing" | "busy" | "unsupported" | "failed") {
+    super(`Event check-in unavailable (${reason})`);
+  }
+}
+
+const CHECK_IN_OUTCOMES = new Set<EventCheckInOutcome>(["checked-in", "already", "not-signed-up", "full", "not-open", "closed"]);
+const MAX_OPEN_CHECK_INS = 50;
+
+function isoTime(value: unknown): string | null {
+  return typeof value === "string" && value.length <= 40 && Number.isFinite(Date.parse(value)) ? value : null;
+}
+
+function eventTitle(value: unknown): string | null {
+  return typeof value === "string" && value.length >= 1 && value.length <= 200 ? value : null;
+}
+
+/** Validates the open check-in list. Entries that do not parse are dropped rather than failing the whole list. */
+export function parseOpenCheckIns(value: unknown, origin: string): OpenCheckIn[] {
+  if (!record(value) || value.ok !== true || value.apiVersion !== "1" || !Array.isArray(value.events)) {
+    throw new Error("Invalid dashboard event check-in list");
+  }
+  const events: OpenCheckIn[] = [];
+  for (const entry of value.events.slice(0, MAX_OPEN_CHECK_INS)) {
+    if (!record(entry) || typeof entry.id !== "string" || !EVENT_ID.test(entry.id)) continue;
+    const title = eventTitle(entry.title);
+    const startsAt = isoTime(entry.startsAt);
+    const closesAt = isoTime(entry.closesAt);
+    if (!title || !startsAt || !closesAt || Date.parse(closesAt) <= Date.parse(startsAt)) continue;
+    events.push({ id: entry.id, title, startsAt, closesAt, url: link(entry.url, (url) => url.origin === origin) });
+  }
+  return events;
+}
+
+export function parseEventCheckIn(value: unknown): EventCheckInResult {
+  if (!record(value) || value.ok !== true || value.apiVersion !== "1" || typeof value.outcome !== "string" ||
+      !CHECK_IN_OUTCOMES.has(value.outcome as EventCheckInOutcome) || !record(value.event)) {
+    throw new Error("Invalid dashboard event check-in response");
+  }
+  const event = value.event;
+  const title = eventTitle(event.title);
+  const opensAt = isoTime(event.opensAt);
+  const closesAt = isoTime(event.closesAt);
+  if (typeof event.id !== "string" || !EVENT_ID.test(event.id) || !title || !opensAt || !closesAt ||
+      typeof event.attendeeSolaris !== "string" || !SOLARIS.test(event.attendeeSolaris)) {
+    throw new Error("Invalid dashboard event check-in response");
+  }
+  return { outcome: value.outcome as EventCheckInOutcome, event: { id: event.id, title, opensAt, closesAt, attendeeSolaris: event.attendeeSolaris } };
+}
+
 export class DashboardEventsClient {
   private readonly endpoint: URL;
   private readonly attendanceEndpoint: URL;
+  private readonly checkInsEndpoint: URL;
+  private readonly checkInEndpoint: URL;
   public readonly origin: string;
 
   public constructor(baseUrl: string, private readonly token: string, private readonly fetcher: typeof fetch = fetch) {
@@ -162,6 +233,8 @@ export class DashboardEventsClient {
     }
     this.endpoint = new URL("/api/v1/bot/events/rsvp", base);
     this.attendanceEndpoint = new URL("/api/v1/bot/events/attendance", base);
+    this.checkInsEndpoint = new URL("/api/v1/bot/events/check-ins", base);
+    this.checkInEndpoint = new URL("/api/v1/bot/events/check-in", base);
     this.origin = base.origin;
   }
 
@@ -191,6 +264,51 @@ export class DashboardEventsClient {
       if (response.status === 429 || response.status === 409 || response.status === 503) throw new EventAttendanceRefusedError("busy");
       if (!response.ok) throw new EventAttendanceRefusedError("failed");
       return parseEventAttendance(JSON.parse(text), this.origin);
+    });
+  }
+
+  /**
+   * Events whose check-in is open now (#105): published, not cancelled, started less than 30 minutes ago. A dashboard
+   * older than 2.1.1 answers 404, which reads as "none" so the poll stays quiet until the dashboard is updated.
+   */
+  public async openCheckIns(): Promise<OpenCheckIn[]> {
+    return dashboardRequest(this.fetcher, this.checkInsEndpoint, {
+      method: "GET",
+      signal: AbortSignal.timeout(10_000),
+      redirect: "error",
+      headers: { Authorization: `Bearer ${this.token}`, Accept: "application/json" },
+    }, async (response) => {
+      const text = await response.text();
+      if (text.length > MAX_RESPONSE_BYTES) throw new Error("Dashboard event check-in list too large");
+      if (response.status === 404) return [];
+      if (!response.ok) throw new Error(`Dashboard event check-in list failed (${response.status})`);
+      return parseOpenCheckIns(JSON.parse(text), this.origin);
+    });
+  }
+
+  /** A member pressed Check in (#105). The dashboard marks them present when they signed up and check-in is open. */
+  public async checkIn(eventId: string, userId: string): Promise<EventCheckInResult> {
+    return dashboardRequest(this.fetcher, this.checkInEndpoint, {
+      method: "POST",
+      signal: AbortSignal.timeout(10_000),
+      redirect: "error",
+      headers: { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ eventId, userId }),
+    }, async (response) => {
+      const text = await response.text();
+      if (text.length > MAX_RESPONSE_BYTES) throw new Error("Dashboard event check-in response too large");
+      if (response.status === 404) {
+        let code: unknown;
+        try {
+          code = (JSON.parse(text) as { code?: unknown }).code;
+        } catch {
+          code = null;
+        }
+        throw new EventCheckInUnavailableError(code === "NO_EVENT" ? "missing" : "unsupported");
+      }
+      if (response.status === 429 || response.status === 409 || response.status === 503) throw new EventCheckInUnavailableError("busy");
+      if (!response.ok) throw new EventCheckInUnavailableError("failed");
+      return parseEventCheckIn(JSON.parse(text));
     });
   }
 
