@@ -1,5 +1,6 @@
 import { Events, type Client, type Message } from "discord.js";
 import type { ChatBridgeConfig } from "../../infrastructure/config/chatBridge.js";
+import type { RelayCapabilities, RelayFilter } from "./relay-settings/relaySettings.js";
 import { GameChatConnection } from "../../infrastructure/amqp/GameChatConnection.js";
 import type { MessageProperties } from "amqplib";
 import { readableForGame, type ReadableLookups } from "./readableGameText.js";
@@ -53,6 +54,8 @@ export class DiscordGameChatBridge {
   private aiReplies = 0;
   private readonly webhooks?: ChatRelayWebhooks;
   private avatars?: ChatAvatars;
+  /** Staff choices of which game chats each bridge channel carries (#114); without it every channel carries everything. */
+  private relay?: RelayFilter;
   private readonly onMessage = (message: Message): void => {
     void this.sendToGame(message).catch(() => this.warn("Unexpected Discord chat relay failure."));
   };
@@ -167,6 +170,30 @@ export class DiscordGameChatBridge {
     return [...new Set([...this.config.routes, ...(this.config.proximity?.routes ?? [])].filter(present).map((route) => route.channelId))];
   }
 
+  /** Applies staff choices of which game chats each bridge channel carries (#114). Checked on every message. */
+  public attachRelaySettings(filter: RelayFilter): void {
+    this.relay = filter;
+  }
+
+  /**
+   * What a Discord channel can carry given the configured routes, before staff choices (#114): map chat and
+   * Discord-to-game for `CHAT_BRIDGE_ROUTES` channels, proximity chat for the proximity routes (or, without dedicated
+   * proximity routes, for the map channels when the proximity relay is on).
+   */
+  public relayCapabilities(channelId: string): RelayCapabilities {
+    const mapRoute = this.config.routes.some((route) => route.channelId === channelId);
+    const proximity = this.config.proximity;
+    const proximityRoute = proximity
+      ? (proximity.routes.length ? proximity.routes.some((route) => route.channelId === channelId) : mapRoute)
+      : false;
+    return { map: mapRoute, proximity: proximityRoute, toGame: mapRoute };
+  }
+
+  /** Whether staff let this channel carry this kind of chat (#114). */
+  private carries(channelId: string, kind: "map" | "proximity" | "toGame"): boolean {
+    return this.relay?.allows(channelId, kind) ?? true;
+  }
+
   /** Gives each player a remembered Dune icon of their own on relayed lines (needs webhooks). */
   public attachAvatars(avatars: ChatAvatars): void {
     this.avatars = avatars;
@@ -219,7 +246,7 @@ export class DiscordGameChatBridge {
   public async mirrorToDiscord(place: GameChatPlace, speaker: string, text: string): Promise<void> {
     if (place.kind !== "map") return;
     const map = place.map;
-    const routes = this.config.routes.filter((route) => route.map === map && this.client.guilds.cache.has(route.guildId));
+    const routes = this.config.routes.filter((route) => route.map === map && this.client.guilds.cache.has(route.guildId) && this.carries(route.channelId, "map"));
     this.aiReplies += 1;
     const avatar = this.client.user?.displayAvatarURL({ extension: "png", size: 128 });
     await this.deliver(routes, mapChatLabel(map), map, { id: `bot-reply-${this.aiReplies}`, sender: speaker, text, channelType: "Map" }, speaker, avatar);
@@ -243,6 +270,8 @@ export class DiscordGameChatBridge {
     if (!message.guildId || message.author.bot || message.webhookId || message.system) return;
     const routes = this.config.routes.filter((entry) => entry.channelId === message.channelId && entry.guildId === message.guildId);
     if (!routes.length) return this.sendToGuildChat(message);
+    // Staff turned Discord-to-game off for this channel (#114): it only shows game chat.
+    if (!this.carries(message.channelId, "toGame")) return;
     const readable = readableForGame(message.content, discordLookups(message), {
       // Partial messages (and the tests' plain objects) may lack these collections.
       attachments: [...(message.attachments?.values() ?? [])].map((attachment) => attachment.contentType),
@@ -315,7 +344,7 @@ export class DiscordGameChatBridge {
     if (isProximityChannelType(chat.channelType)) return this.sendProximity(map, chat);
     // Dev note: The question goes to Discord as usual; the answer follows when the oracle has spoken.
     this.assistant?.consider({ kind: "map", map }, chat)?.catch(() => this.warn("Game chat AI failed to answer a question."));
-    const routes = this.config.routes.filter((route) => route.map === map && this.client.guilds.cache.has(route.guildId));
+    const routes = this.config.routes.filter((route) => route.map === map && this.client.guilds.cache.has(route.guildId) && this.carries(route.channelId, "map"));
     await this.deliver(routes, mapChatLabel(map), map, chat);
   }
 
@@ -343,7 +372,7 @@ export class DiscordGameChatBridge {
     const destinations = proximity.routes.length
       ? dedicated.filter((route) => !route.map || route.map === map)
       : this.config.routes.filter((route) => present(route) && (!map || route.map === map));
-    const unique = [...new Map(destinations.map((route) => [route.channelId, route])).values()];
+    const unique = [...new Map(destinations.filter((route) => this.carries(route.channelId, "proximity")).map((route) => [route.channelId, route])).values()];
     const label = map ? `${mapChatLabel(map)} · Proximity` : "Proximity";
     // Dev note: One dedupe scope for both feeds, so a message heard twice is told once.
     await this.deliver(unique, label, "proximity", chat, speaker);

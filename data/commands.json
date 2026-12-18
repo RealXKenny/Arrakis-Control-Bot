@@ -3299,6 +3299,53 @@
         ]
       },
       {
+        "name": "chat-relay",
+        "description": "Choose which game chats each bridge channel shows and whether it sends to the game.",
+        "type": 1,
+        "options": [
+          {
+            "name": "action",
+            "description": "What to do.",
+            "type": 3,
+            "required": true,
+            "choices": [
+              {
+                "name": "Choose a channel's chats",
+                "value": "set"
+              },
+              {
+                "name": "List bridge channels",
+                "value": "list"
+              },
+              {
+                "name": "Reset a channel to everything",
+                "value": "reset"
+              }
+            ]
+          },
+          {
+            "name": "channel",
+            "description": "The bridge channel (choose, reset).",
+            "type": 7
+          },
+          {
+            "name": "map-chat",
+            "description": "Show the game's map chat here.",
+            "type": 5
+          },
+          {
+            "name": "proximity-chat",
+            "description": "Show proximity (nearby) chat here, when that relay is on.",
+            "type": 5
+          },
+          {
+            "name": "to-game",
+            "description": "Send messages written here into the game's map chat.",
+            "type": 5
+          }
+        ]
+      },
+      {
         "name": "restart",
         "description": "Restart all Dune server services.",
         "type": 1,

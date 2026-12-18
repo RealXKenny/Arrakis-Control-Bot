@@ -307,6 +307,22 @@ This replaces the user's permissions; adapt it if the user needs more. A refused
 
 After restarting, the log shows `RabbitMQ chat.intercept listener ready; only chat.proximity copies are let through.` The bot also logs each chat type the first time it sees it on each feed, without the message text, for example `Chat bridge first saw "Proximity" chat on chat.intercept.`
 
+## Choosing which chats each channel relays
+
+The routes above decide which Discord channels are bridge channels and for which maps. Staff with **Manage Channels** then choose, per bridge channel, what it carries with `/server chat-relay` (replies are private):
+
+| Choice | Option | What it does |
+|---|---|---|
+| Map chat | `map-chat` | Shows the game's map chat (and the game chat AI's map replies) in the channel. |
+| Proximity chat | `proximity-chat` | Shows proximity chat in the channel, when the proximity relay is on and the channel is one of its destinations. |
+| Discord to game | `to-game` | Sends messages written in the channel into the game's map chat. Off makes the channel read-only for the game. |
+
+- `/server chat-relay action:set channel:#map-chat to-game:False` keeps the channel showing game chat but stops it sending. Options left out keep their current value; a channel never changed carries everything, as before.
+- `/server chat-relay action:list` shows every bridge channel in the server and what it carries.
+- `/server chat-relay action:reset channel:#map-chat` goes back to everything the routes allow.
+
+A choice can only turn off what the routes carry: turning on proximity chat for a channel that is not a proximity destination is refused, and so is turning everything off (remove the channel from the routes instead). Changes apply at once, without a restart; other bot processes pick them up within five minutes. Choices are stored in the `bot_chat_relay_settings` table (created on start), so the command needs `DATABASE_URL`. Guild chat channels always relay both ways and are not covered.
+
 ## Storm and reboot warnings in game chat
 
 With the bridge running, storm, Deep Desert wipe and reboot warnings are also said in game chat by **Arrakis Control** in every map listed in `CHAT_BRIDGE_ROUTES`, at the same time as the Discord pings. `GAME_CHAT_WARNINGS` turns each kind on or off (empty: all, `off`: none, or a list such as `storm,reboot`). Each kind also needs its Discord alert role. See [Game chat warnings](features.md#game-chat-warnings).

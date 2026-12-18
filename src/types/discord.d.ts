@@ -35,6 +35,7 @@ import type { BotModuleSwitches } from "../modules/system/BotModuleSwitches.js";
 import type { RateLimiter } from "../infrastructure/rate-limit/InMemoryRateLimiter.js";
 import type { TicketRepository } from "../infrastructure/database/tickets/TicketRepository.js";
 import type { DiscordGameChatBridge } from "../modules/chat/DiscordGameChatBridge.js";
+import type { ChatRelaySettings } from "../modules/chat/relay-settings/ChatRelaySettings.js";
 import type { VoiceService } from "../modules/voice/VoiceService.js";
 import type { MusicService } from "../modules/music/MusicService.js";
 import type { DonationPanelConfig } from "../infrastructure/config/donations.js";
@@ -232,6 +233,8 @@ declare module "discord.js" {
     messageArchive?: MessageArchiveService;
     voiceRooms?: VoiceService;
     chatBridge?: DiscordGameChatBridge;
+    /** Which game chats each bridge channel carries (#114; needs DATABASE_URL). */
+    chatRelaySettings?: ChatRelaySettings;
     chatAvatars?: ChatAvatars;
     chatCleanup?: ChatChannelCleanup;
     auditLogger: DiscordAuditLogger;

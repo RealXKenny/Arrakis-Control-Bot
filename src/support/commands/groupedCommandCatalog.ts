@@ -66,6 +66,7 @@ import { groupedAction as serverBackupsRestoreBackup } from "../../command-actio
 import { groupedAction as serverBackupsRestoreSystemBackup } from "../../command-actions/server/backups/restore-system-backup.js";
 import { groupedAction as serverEventsEventAttendance } from "../../command-actions/server/events/event-attendance.js";
 import { groupedAction as serverCommunityLfgTemplates } from "../../command-actions/server/community/lfg-templates.js";
+import { groupedAction as serverChatRelay } from "../../command-actions/server/chat/chat-relay.js";
 import { groupedAction as serverLifecycleRestartServer } from "../../command-actions/server/lifecycle/restart-server.js";
 import { groupedAction as serverLifecycleStartServer } from "../../command-actions/server/lifecycle/start-server.js";
 import { groupedAction as serverLifecycleStopServer } from "../../command-actions/server/lifecycle/stop-server.js";
@@ -154,6 +155,7 @@ export const GROUPED_ACTIONS = [
   { legacy: "restore-system-backup", group: "backup", subgroup: null, name: "restore-system", access: "Owner", ...serverBackupsRestoreSystemBackup },
   { legacy: "event-attendance", group: "server", subgroup: null, name: "event-attendance", access: "Staff", ...serverEventsEventAttendance },
   { legacy: "lfg-templates", group: "server", subgroup: null, name: "lfg-templates", access: "Staff", ...serverCommunityLfgTemplates },
+  { legacy: "chat-relay", group: "server", subgroup: null, name: "chat-relay", access: "Staff", ...serverChatRelay },
   { legacy: "restart-server", group: "server", subgroup: null, name: "restart", access: "Owner", ...serverLifecycleRestartServer },
   { legacy: "start-server", group: "server", subgroup: null, name: "start", access: "Owner", ...serverLifecycleStartServer },
   { legacy: "stop-server", group: "server", subgroup: null, name: "stop", access: "Owner", ...serverLifecycleStopServer },

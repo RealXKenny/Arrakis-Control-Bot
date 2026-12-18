@@ -40,6 +40,8 @@ import { TicketRepository, type DatabasePoolOptions } from "../infrastructure/da
 import { ArrakisClient } from "./ArrakisClient.js";
 import type { ChatBridgeConfig } from "../infrastructure/config/chatBridge.js";
 import { DiscordGameChatBridge } from "../modules/chat/DiscordGameChatBridge.js";
+import { ChatRelaySettings } from "../modules/chat/relay-settings/ChatRelaySettings.js";
+import { ChatRelaySettingsRepository } from "../infrastructure/database/chat/ChatRelaySettingsRepository.js";
 import { GameChatAssistant } from "../modules/chat/GameChatAssistant.js";
 import { listGameGuildIds } from "../modules/chat/gameGuildIds.js";
 import type { GameChatAiConfig } from "../infrastructure/config/gameChatAi.js";
@@ -456,6 +458,7 @@ function createBotApplication(config: BotConfig) {
       await client.dmFallback?.initialize();
       await client.dailyTips?.initialize();
       await client.eventCheckIns?.initialize();
+      await client.chatRelaySettings?.initialize();
       await client.allowedLinks?.initialize();
       await client.playerLinkHistory?.initialize();
       await client.welcomeDms?.initialize();
@@ -561,6 +564,7 @@ function createBotApplication(config: BotConfig) {
     client.eventVoiceChannels?.stop();
     client.dailyTips?.stop();
     client.eventCheckIns?.stop();
+    client.chatRelaySettings?.stop();
     client.guildRoles?.stop();
     client.guildChatChannels?.stop();
     client.factionRoles?.stop();
@@ -1015,6 +1019,11 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
       },
     }, { info: (message) => dailyTipLogger.info(message), warn: (message, error) => dailyTipLogger.warn(message, error) })
     : undefined;
+  if (client.chatBridge && client.tickets) {
+    const relayLogger = createLogger("CHAT BRIDGE", config.logLevel);
+    client.chatRelaySettings = new ChatRelaySettings(new ChatRelaySettingsRepository(client.tickets.pool), { warn: (message, error) => relayLogger.warn(message, error) });
+    client.chatBridge.attachRelaySettings(client.chatRelaySettings);
+  }
   const checkInChannelId = loadCheckInChannel();
   const checkInLogger = createLogger("EVENT CHECK-IN", config.logLevel);
   if (checkInChannelId && !client.tickets) checkInLogger.warn("EVENT_CHECK_IN_CHANNEL_ID is set, but event check-in needs DATABASE_URL to post each event once, so it is off.");
