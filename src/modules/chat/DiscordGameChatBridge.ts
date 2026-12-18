@@ -3,7 +3,7 @@ import type { ChatBridgeConfig } from "../../infrastructure/config/chatBridge.js
 import type { RelayCapabilities, RelayFilter } from "./relay-settings/relaySettings.js";
 import { GameChatConnection } from "../../infrastructure/amqp/GameChatConnection.js";
 import type { MessageProperties } from "amqplib";
-import { readableForGame, type ReadableLookups } from "./readableGameText.js";
+import { readableForGame, type ReadableAttachment, type ReadableLookups } from "./readableGameText.js";
 import { decodeGameChat, decodeGuildChat, decodeProximityChat, encodeGuildChat, encodeMapChat, formatDiscordRelay, guildChatExchange, isProximityChannelType, peekChatChannelType, PROXIMITY_EXCHANGE, type GameChatMessage } from "./gameChatProtocol.js";
 import { mapChatLabel } from "./mapChatLabel.js";
 import { ChatRelayWebhooks } from "./ChatRelayWebhooks.js";
@@ -36,6 +36,20 @@ const GUILD_CHANNEL_REFRESH_MS = 5 * 60_000;
 const MAX_GUILDS = 500;
 
 const MAP_KEY = /^[A-Za-z0-9_]+\.[A-Za-z0-9_]+$/;
+
+/**
+ * What the relay may know about a message's attachments (#138): the type, the file name for its extension and the
+ * spoiler flag. Never the URL or the data, so nothing from the picture itself reaches the game.
+ */
+function relayAttachments(message: Message): ReadableAttachment[] {
+  // Partial messages (and the tests' plain objects) may lack the collection or the spoiler getter.
+  return [...(message.attachments?.values() ?? [])].map((attachment) => ({
+    contentType: attachment.contentType ?? null,
+    name: attachment.name ?? null,
+    // Discord marks a spoiler with the `SPOILER_` file name prefix; the newer IsSpoiler flag is not always set.
+    spoiler: Boolean(attachment.spoiler) || /^SPOILER_/i.test(attachment.name ?? ""),
+  }));
+}
 
 export class DiscordGameChatBridge {
   private connection?: GameChatConnection;
@@ -274,7 +288,7 @@ export class DiscordGameChatBridge {
     if (!this.carries(message.channelId, "toGame")) return;
     const readable = readableForGame(message.content, discordLookups(message), {
       // Partial messages (and the tests' plain objects) may lack these collections.
-      attachments: [...(message.attachments?.values() ?? [])].map((attachment) => attachment.contentType),
+      attachments: relayAttachments(message),
       stickers: [...(message.stickers?.values() ?? [])].map((sticker) => sticker.name),
     });
     if (!readable) {
@@ -319,7 +333,7 @@ export class DiscordGameChatBridge {
     if (!route || route.guildId !== message.guildId) return;
     if (!message.member?.roles.cache.has(route.roleId)) return;
     const readable = readableForGame(message.content, discordLookups(message), {
-      attachments: [...(message.attachments?.values() ?? [])].map((attachment) => attachment.contentType),
+      attachments: relayAttachments(message),
       stickers: [...(message.stickers?.values() ?? [])].map((sticker) => sticker.name),
     });
     if (!readable) return;

@@ -239,6 +239,17 @@ describe("Discord chat routing", () => {
     expect(decodeMapChat(channel.publish.mock.lastCall?.[2])?.text).toBe("[Discord] Kenny: @Chani look :sandworm: [image]");
     await bridge.sendToGame({ ...message, content: "", attachments: new Map([["a", { contentType: "image/jpeg" }]]) } as unknown as Message);
     expect(decodeMapChat(channel.publish.mock.lastCall?.[2])?.text).toBe("[Discord] Kenny: [image]");
+    // #138: several pictures become one counted note with who posted them; the URL never reaches the game. The
+    // spoiler is found from the SPOILER_ file name even when Discord left the IsSpoiler flag off.
+    const pictures = new Map([
+      ["a", { contentType: "image/png", name: "a.png", url: "https://cdn.discordapp.com/attachments/1/2/a.png" }],
+      ["b", { contentType: "image/png", name: "b.png", url: "https://cdn.discordapp.com/attachments/1/2/b.png" }],
+      ["c", { contentType: "image/gif", name: "SPOILER_c.gif", spoiler: false, url: "https://cdn.discordapp.com/attachments/1/2/c.gif" }],
+    ]);
+    await bridge.sendToGame({ ...message, content: "", attachments: pictures } as unknown as Message);
+    const relayed = decodeMapChat(channel.publish.mock.lastCall?.[2])?.text;
+    expect(relayed).toBe("[Discord] Kenny: [2 images] [spoiler GIF]");
+    expect(String(channel.publish.mock.lastCall?.[2])).not.toContain("cdn.discordapp.com");
     await bridge.stop();
   });
 
