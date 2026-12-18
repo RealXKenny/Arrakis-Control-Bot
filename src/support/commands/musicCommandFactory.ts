@@ -12,7 +12,7 @@ export function musicCommandDefinition(name: MusicCommandName) {
   if (name === "volume") command.addIntegerOption((option) => option.setName("level").setDescription("Volume from 0 to 100").setMinValue(0).setMaxValue(100).setRequired(true));
   return command;
 }
-/** `/music playlist` (#75): save the queue as a named playlist, play one by name or share code, list and delete. */
+/** `/music playlist` (#75): save the queue as a named playlist, play one by name or share code, list and delete; import (#111) queues a playlist or album link. */
 export function musicPlaylistGroupDefinition() {
   const name = (description: string) => (option: SlashCommandStringOption) => option.setName("name").setDescription(description).setMaxLength(MAX_NAME_LENGTH).setRequired(true);
   return new SlashCommandSubcommandGroupBuilder().setName("playlist").setDescription("Save the queue as a playlist and play it again later.")
@@ -20,7 +20,9 @@ export function musicPlaylistGroupDefinition() {
     .addSubcommand((sub) => sub.setName("play").setDescription("Queue one of your playlists, or a shared one by its code.")
       .addStringOption((option) => option.setName("playlist").setDescription("Your playlist's name, or a share code").setMaxLength(MAX_NAME_LENGTH).setRequired(true)))
     .addSubcommand((sub) => sub.setName("list").setDescription("Show your playlists and their share codes."))
-    .addSubcommand((sub) => sub.setName("delete").setDescription("Delete one of your playlists.").addStringOption(name("Playlist name")));
+    .addSubcommand((sub) => sub.setName("delete").setDescription("Delete one of your playlists.").addStringOption(name("Playlist name")))
+    .addSubcommand((sub) => sub.setName("import").setDescription("Queue a Spotify, YouTube or other playlist or album (up to 200 songs).")
+      .addStringOption((option) => option.setName("link").setDescription("Playlist or album link").setMaxLength(500).setRequired(true)));
 }
 export function musicGroupDefinition() {
   const command = new SlashCommandBuilder().setName("music").setDescription("Music requests, playback and controls.");

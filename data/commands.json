@@ -1817,6 +1817,19 @@
                 "required": true
               }
             ]
+          },
+          {
+            "name": "import",
+            "description": "Queue a Spotify, YouTube or other playlist or album (up to 200 songs).",
+            "type": 1,
+            "options": [
+              {
+                "name": "link",
+                "description": "Playlist or album link",
+                "type": 3,
+                "required": true
+              }
+            ]
           }
         ]
       }

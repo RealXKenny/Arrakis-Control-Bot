@@ -813,6 +813,19 @@ it("queues a saved playlist with the same limits and lists only requested songs 
   await expect(service.enqueue(guild, "elsewhere", "user", [track("c")])).rejects.toThrow("music request channel");
 });
 
+it("imports as many songs as fit, in order, and loads outside the playback chain (#111)", async () => {
+  const { service, guild } = setup();
+  expect(await service.enqueueAsManyAsFit(guild, "requests", "user", [track("a"), track("b"), track("c"), track("d")])).toEqual({ added: 3, noRoom: 1 });
+  expect(service.requestedTracks().map((entry) => entry.info.title)).toEqual(["a", "b", "c"]);
+  await expect(service.enqueueAsManyAsFit(guild, "requests", "user", [track("e")])).rejects.toThrow("queue is full");
+  await expect(service.enqueueAsManyAsFit(guild, "requests", "user", [])).rejects.toThrow("no songs");
+  await expect(service.enqueueAsManyAsFit(guild, "elsewhere", "user", [track("e")])).rejects.toThrow("music request channel");
+  mocked.resolve.mockResolvedValueOnce({ loadType: LoadType.EMPTY, data: {} });
+  await expect(service.load("scsearch:x")).resolves.toEqual({ loadType: LoadType.EMPTY, data: {} });
+  mocked.available = false;
+  await expect(service.load("scsearch:x")).rejects.toThrow("reconnecting");
+});
+
 describe("restart recovery (#60)", () => {
   const savedQueue = (): MusicState => ({
     current: { id: "saved-current", requester: "owner", track: track("Saved Current") },

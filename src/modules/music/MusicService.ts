@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, escapeMarkdown, GatewayOpcodes, PermissionFlagsBits, type Client, type Guild, type Message, type VoiceState } from "discord.js";
 import type { MusicVoiceMute } from "./MusicVoiceMute.js";
-import type { Player, Track } from "shoukaku";
+import type { LavalinkResponse, Player, Track } from "shoukaku";
 import type { MusicQueueEntry as QueueEntry, MusicState, MusicStorage } from "../../infrastructure/database/music/MusicRepository.js";
 import { LavalinkConnection } from "../../infrastructure/audio/LavalinkConnection.js";
 import type { MusicConfig } from "../../infrastructure/config/music.js";
@@ -299,6 +299,35 @@ export class MusicService {
       if (!tracks.length) throw new MusicUserError("That playlist has no songs that can be played.");
       const player = await this.ensurePlayer();
       return this.enqueueNow(player, userId, tracks);
+    });
+  }
+
+  /**
+   * Runs one Lavalink load or search outside the playback chain (#111), so a long playlist import never holds up
+   * skips and other controls. Needs a connected Lavalink node.
+   * @throws MusicUserError while Lavalink is unavailable.
+   */
+  public async load(identifier: string): Promise<LavalinkResponse | undefined> {
+    if (!this.backend.available()) throw new MusicUserError("Music is still reconnecting. Please try again in a moment.");
+    return this.backend.resolve(identifier);
+  }
+
+  /**
+   * Queues as many of the tracks as fit under `MUSIC_MAX_QUEUE`, in order, for a playlist import (#111), with the same
+   * channel and voice checks as a request. Unlike `enqueue` the list is not refused when it is too long: the songs that
+   * don't fit are counted in `noRoom`. A full queue adds nothing and throws.
+   * @throws MusicUserError when the member may not queue songs or the queue has no room.
+   */
+  public async enqueueAsManyAsFit(guild: Guild, channelId: string, userId: string, tracks: readonly Track[]): Promise<{ added: number; noRoom: number }> {
+    return this.serial(async () => {
+      await this.authorize(guild, channelId, userId);
+      if (!tracks.length) throw new MusicUserError("That playlist has no songs that can be played.");
+      const room = this.config.maxQueue - this.queue.length - (this.current ? 1 : 0);
+      if (room <= 0) throw new MusicUserError(`The queue is full (${this.config.maxQueue} songs). Wait for space, then import again.`);
+      const player = await this.ensurePlayer();
+      const taken = tracks.slice(0, room);
+      await this.enqueueNow(player, userId, taken);
+      return { added: taken.length, noRoom: tracks.length - taken.length };
     });
   }
 
