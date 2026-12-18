@@ -46,6 +46,8 @@ import { DiscordGameChatBridge } from "../modules/chat/DiscordGameChatBridge.js"
 import { ChatRelaySettings } from "../modules/chat/relay-settings/ChatRelaySettings.js";
 import { ChatRelaySettingsRepository } from "../infrastructure/database/chat/ChatRelaySettingsRepository.js";
 import { GameBroadcastRepository } from "../infrastructure/database/chat/GameBroadcastRepository.js";
+import { DataCleanupRepository } from "../infrastructure/database/maintenance/DataCleanupRepository.js";
+import { loadDataCleanupConfig } from "../infrastructure/config/dataCleanup.js";
 import { GameChatAssistant } from "../modules/chat/GameChatAssistant.js";
 import { listGameGuildIds } from "../modules/chat/gameGuildIds.js";
 import type { GameChatAiConfig } from "../infrastructure/config/gameChatAi.js";
@@ -434,6 +436,7 @@ function createBotApplication(config: BotConfig) {
       await client.musicPlaylists?.initialize();
       await client.friends?.initialize();
       await client.crowdAlerts?.initialize();
+      await client.dataCleanup?.initialize();
       await client.stormReminders?.initialize();
       await client.leveling?.initialize();
       await client.staffApplications?.initialize();
@@ -553,6 +556,7 @@ function createBotApplication(config: BotConfig) {
     if (client.playerActivityInterval) clearInterval(client.playerActivityInterval);
     if (client.friendAlertInterval) clearInterval(client.friendAlertInterval);
     if (client.crowdAlertInterval) clearInterval(client.crowdAlertInterval);
+    if (client.dataCleanupInterval) clearInterval(client.dataCleanupInterval);
     if (client.stormReminderInterval) clearInterval(client.stormReminderInterval);
     if (client.statCountersInterval) clearInterval(client.statCountersInterval);
     if (client.stormCountdownInterval) clearInterval(client.stormCountdownInterval);
@@ -1148,6 +1152,9 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.friends = client.tickets ? new FriendRepository(client.tickets.pool) : undefined;
   // Server busy and quiet alerts (#137) keep each member's numbers and last alert in PostgreSQL.
   client.crowdAlerts = client.tickets ? new CrowdAlertRepository(client.tickets.pool) : undefined;
+  // Daily cleanup of old data (#144). The settings are read here so a malformed keep period stops the start instead
+  // of deleting on the wrong schedule; the deletes run on the background pool, away from interactive queries.
+  client.dataCleanup = client.tickets && loadDataCleanupConfig() ? new DataCleanupRepository(client.tickets.backgroundPool) : undefined;
   // Personal storm reminder DMs (#58) keep the chosen times and sent reminders in the shared pool.
   client.stormReminders = client.tickets ? new StormReminderRepository(client.tickets.pool) : undefined;
   client.versionAnnouncementIntervalMinutes = config.versionAnnouncementIntervalMinutes;

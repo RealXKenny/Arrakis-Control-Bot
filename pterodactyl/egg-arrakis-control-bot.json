@@ -1199,6 +1199,56 @@
       "field_type": "text"
     },
     {
+      "name": "Data Cleanup Hour",
+      "description": "Optional bot setting (DATA_CLEANUP_HOUR). See the notes beside it in .env.example.",
+      "env_variable": "DATA_CLEANUP_HOUR",
+      "default_value": "4",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Data Cleanup Giveaways Days",
+      "description": "Optional bot setting (DATA_CLEANUP_GIVEAWAYS_DAYS). See the notes beside it in .env.example.",
+      "env_variable": "DATA_CLEANUP_GIVEAWAYS_DAYS",
+      "default_value": "90",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Data Cleanup Polls Days",
+      "description": "Optional bot setting (DATA_CLEANUP_POLLS_DAYS). See the notes beside it in .env.example.",
+      "env_variable": "DATA_CLEANUP_POLLS_DAYS",
+      "default_value": "90",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Data Cleanup Lfg Days",
+      "description": "Optional bot setting (DATA_CLEANUP_LFG_DAYS). See the notes beside it in .env.example.",
+      "env_variable": "DATA_CLEANUP_LFG_DAYS",
+      "default_value": "30",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Data Cleanup Broadcasts Days",
+      "description": "Optional bot setting (DATA_CLEANUP_BROADCASTS_DAYS). See the notes beside it in .env.example.",
+      "env_variable": "DATA_CLEANUP_BROADCASTS_DAYS",
+      "default_value": "365",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Runtime Metrics Interval Seconds",
       "description": "Seconds between runtime health checks. The console prints a summary every 30 minutes and warns at once on problems. 0 turns them off. Default 60.",
       "env_variable": "RUNTIME_METRICS_INTERVAL_SECONDS",

@@ -20,6 +20,7 @@ import { startTradeRatesPanel } from "../../modules/market/tradeRatesPanel.js";
 import { scheduleDuplicateThreadCheck } from "../../modules/administration/threads/duplicateThreadCheck.js";
 import { startPlayerActivity } from "../../modules/players/activity/playerListPanel.js";
 import { startCrowdAlerts } from "../../modules/players/crowd-alerts/crowdAlerts.js";
+import { startDataCleanup } from "../../modules/system/data-cleanup/dataCleanup.js";
 import { startFriendAlerts } from "../../modules/players/friends/friendAlerts.js";
 import { startStormReminders } from "../../modules/world/storms/stormReminders.js";
 import { startStatCounters } from "../../modules/community/stat-counters/statCounterDock.js";
@@ -204,6 +205,11 @@ class Ready extends Listener<typeof Events.ClientReady> {
 
     await runReadyTask("configure server busy and quiet alerts", () => {
       client.crowdAlertInterval = startCrowdAlerts(client);
+      return Promise.resolve();
+    });
+
+    await runReadyTask("configure the daily cleanup of old data", () => {
+      client.dataCleanupInterval = startDataCleanup(client);
       return Promise.resolve();
     });
 

@@ -76,6 +76,21 @@ Before a release is published, CI runs the full test suite on it. That includes 
 
 `MESSAGE_ARCHIVE_RETENTION_DAYS=0` (the default) keeps every archived message. A positive value deletes older messages and their edit history in batches every hour. Deletion cannot be undone, so take a backup first and choose the period with your moderators.
 
+## Automatic cleanup of old data
+
+Once a day, in the hour set by `DATA_CLEANUP_HOUR` (UTC, default `4`; `off` turns it off), the bot removes finished records it no longer needs (#144). Each kind has its own keep period in days; `0` keeps that kind forever.
+
+| Setting | Default | Removes |
+|---|---|---|
+| `DATA_CLEANUP_GIVEAWAYS_DAYS` | 90 | Ended giveaways, with their entries and rerolls, that ended longer ago than this. |
+| `DATA_CLEANUP_POLLS_DAYS` | 90 | Closed polls and their votes. |
+| `DATA_CLEANUP_LFG_DAYS` | 30 | Closed `/lfg` posts. |
+| `DATA_CLEANUP_BROADCASTS_DAYS` | 365 | The log of finished `/server broadcast` messages. |
+
+Nothing still running is touched: open giveaways, polls and groups stay, and a broadcast the bot stopped in the middle of stays in the log. Finished reminders need no cleanup, because each reminder is deleted when it is sent, and archived messages keep their own setting (below). Deleted rows cannot be restored except from a backup, and the old posts in Discord stay as they are (their buttons were already turned off when they ended or closed).
+
+Only the primary shard runs the cleanup. It records each day in `bot_data_cleanup_runs` (created on start, kept 90 days) before deleting, so it runs once a day even after a restart in that hour or with a second process. Deletes go in batches of 500 rows on the background database pool, at most 20,000 rows of each kind a night, so a large first backlog is spread over a few nights. If one kind fails, the log says so, the others still run, and the next night tries again. If the bot is offline for the whole hour, that day is skipped and the next night removes everything due by then. Each run logs one line, for example `Data cleanup for 2027-06-10 removed 3 giveaways, 2 LFG posts.`, and needs `DATABASE_URL`.
+
 ## Before launch
 
 - Turn off **Public Bot** in the Discord developer portal. The bot also leaves any server not in `ALLOWED_GUILD_IDS`.

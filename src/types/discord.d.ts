@@ -40,6 +40,7 @@ import type { TicketRepository } from "../infrastructure/database/tickets/Ticket
 import type { DiscordGameChatBridge } from "../modules/chat/DiscordGameChatBridge.js";
 import type { ChatRelaySettings } from "../modules/chat/relay-settings/ChatRelaySettings.js";
 import type { GameBroadcastStorage } from "../infrastructure/database/chat/GameBroadcastRepository.js";
+import type { DataCleanupStorage } from "../infrastructure/database/maintenance/DataCleanupRepository.js";
 import type { VoiceService } from "../modules/voice/VoiceService.js";
 import type { MusicService } from "../modules/music/MusicService.js";
 import type { DonationPanelConfig } from "../infrastructure/config/donations.js";
@@ -167,6 +168,9 @@ declare module "discord.js" {
     friendAlertInterval?: NodeJS.Timeout;
     /** Server busy and quiet alerts poller (#137, shard 0). */
     crowdAlertInterval?: NodeJS.Timeout;
+    /** Daily cleanup of old data (#144), primary shard only. */
+    dataCleanupInterval?: NodeJS.Timeout;
+    dataCleanup?: DataCleanupStorage;
     /** Personal storm reminder DMs (#58); present when PostgreSQL is configured. */
     stormReminders?: StormReminderStorage;
     stormReminderInterval?: NodeJS.Timeout;
