@@ -179,7 +179,7 @@ To avoid spam and rate limits the note moves only after `after` member messages,
 
 ## Discord ↔ game chat over RabbitMQ
 
-See the [complete RabbitMQ ↔ Discord setup guide](rabbitmq-discord.md) for remote-broker setup, TLS, authentication, database personas, seven-map routing and troubleshooting. The optional bridge supports one shared Discord channel or separate channels per map, plus opt-in, receive-only proximity chat. Staff choose per channel whether it shows map chat and proximity chat and whether it sends to the game with `/server chat-relay`, see [Choosing which chats each channel relays](rabbitmq-discord.md#choosing-which-chats-each-channel-relays).
+See the [complete RabbitMQ ↔ Discord setup guide](rabbitmq-discord.md) for remote-broker setup, TLS, authentication, database personas, seven-map routing and troubleshooting. The optional bridge supports one shared Discord channel or separate channels per map, plus opt-in, receive-only proximity chat. Staff choose per channel whether it shows map chat and proximity chat and whether it sends to the game with `/server chat-relay`, see [Choosing which chats each channel relays](rabbitmq-discord.md#choosing-which-chats-each-channel-relays). Staff can also send one message to every map's game chat at once with `/server broadcast` (#139): it is previewed first, sent only after a **Send to game chat** press, and logged; see [Staff broadcasts to every game chat](rabbitmq-discord.md#staff-broadcasts-to-every-game-chat).
 
 ## Join-to-create voice rooms
 

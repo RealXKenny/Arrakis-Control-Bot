@@ -24,6 +24,7 @@ The bot registers 14 top-level commands. Related actions are subcommands; option
 | `/event-attendance` | `/server event-attendance` | Staff |
 | (new in 2.1.1) | `/server lfg-templates` | Staff |
 | (new in 2.1.1) | `/server chat-relay` | Staff (Manage Channels) |
+| (new in 2.1.1) | `/server broadcast` | Staff |
 | `/ban-player` | `/player actions ban` | Owner |
 | `/kick-player` | `/player actions kick` | Owner |
 | `/player-ban-status` | `/player actions ban-status` | Owner |

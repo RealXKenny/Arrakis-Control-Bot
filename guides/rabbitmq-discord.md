@@ -323,6 +323,15 @@ The routes above decide which Discord channels are bridge channels and for which
 
 A choice can only turn off what the routes carry: turning on proximity chat for a channel that is not a proximity destination is refused, and so is turning everything off (remove the channel from the routes instead). Changes apply at once, without a restart; other bot processes pick them up within five minutes. Choices are stored in the `bot_chat_relay_settings` table (created on start), so the command needs `DATABASE_URL`. Guild chat channels always relay both ways and are not covered.
 
+## Staff broadcasts to every game chat
+
+Staff send one message to the game chat of every bridged map at once with `/server broadcast` (#139), for example before a restart or when an event starts. It needs a configured staff role, the bridge and `DATABASE_URL`, and every reply is private.
+
+- `/server broadcast action:send message:<text>` shows the line exactly as players will see it, `[Staff] <text>`, and the maps it goes to. Nothing is sent until the same staff member presses **Send to game chat** (valid once, for 5 minutes; **Cancel** drops it). The staff role is checked again on the press. Messages are one line of up to 500 characters; mentions, channels and emoji read as names, like relayed Discord messages.
+- `/server broadcast action:history` lists the ten newest broadcasts with who sent them, when, how many maps confirmed them and the text.
+
+Every broadcast is written to the `bot_game_broadcasts` table (created on start) before the first map is sent, so a broadcast that cannot be logged is not sent at all. It is then said once by **Arrakis Control** in each map listed in `CHAT_BRIDGE_ROUTES` for this server, copied to the maps' Discord bridge channels (the bot's own game lines are not relayed back otherwise), and a card goes to `AUDIT_CHANNEL_ID`. A map whose RabbitMQ publish is not confirmed is listed in the reply and the log and is never resent, because an unconfirmed publish may still have reached the game. As with every bridge message, broker confirmation is not proof that players saw it in game. Guild chats are not included.
+
 ## Storm and reboot warnings in game chat
 
 With the bridge running, storm, Deep Desert wipe and reboot warnings are also said in game chat by **Arrakis Control** in every map listed in `CHAT_BRIDGE_ROUTES`, at the same time as the Discord pings. `GAME_CHAT_WARNINGS` turns each kind on or off (empty: all, `off`: none, or a list such as `storm,reboot`). Each kind also needs its Discord alert role. See [Game chat warnings](features.md#game-chat-warnings).

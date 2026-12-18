@@ -3572,6 +3572,34 @@
         ]
       },
       {
+        "name": "broadcast",
+        "description": "Send one staff message to every game chat, or list recent broadcasts.",
+        "type": 1,
+        "options": [
+          {
+            "name": "action",
+            "description": "What to do.",
+            "type": 3,
+            "required": true,
+            "choices": [
+              {
+                "name": "Send a message to every game chat",
+                "value": "send"
+              },
+              {
+                "name": "List recent broadcasts",
+                "value": "history"
+              }
+            ]
+          },
+          {
+            "name": "message",
+            "description": "The message players see in game chat (send).",
+            "type": 3
+          }
+        ]
+      },
+      {
         "name": "restart",
         "description": "Restart all Dune server services.",
         "type": 1,

@@ -39,6 +39,7 @@ import type { RateLimiter } from "../infrastructure/rate-limit/InMemoryRateLimit
 import type { TicketRepository } from "../infrastructure/database/tickets/TicketRepository.js";
 import type { DiscordGameChatBridge } from "../modules/chat/DiscordGameChatBridge.js";
 import type { ChatRelaySettings } from "../modules/chat/relay-settings/ChatRelaySettings.js";
+import type { GameBroadcastStorage } from "../infrastructure/database/chat/GameBroadcastRepository.js";
 import type { VoiceService } from "../modules/voice/VoiceService.js";
 import type { MusicService } from "../modules/music/MusicService.js";
 import type { DonationPanelConfig } from "../infrastructure/config/donations.js";
@@ -251,6 +252,8 @@ declare module "discord.js" {
     chatBridge?: DiscordGameChatBridge;
     /** Which game chats each bridge channel carries (#114; needs DATABASE_URL). */
     chatRelaySettings?: ChatRelaySettings;
+    /** Staff broadcast log (#139); set when the chat bridge and PostgreSQL are both on. */
+    gameBroadcasts?: GameBroadcastStorage;
     chatAvatars?: ChatAvatars;
     chatCleanup?: ChatChannelCleanup;
     auditLogger: DiscordAuditLogger;

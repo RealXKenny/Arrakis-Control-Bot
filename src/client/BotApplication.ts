@@ -45,6 +45,7 @@ import type { ChatBridgeConfig } from "../infrastructure/config/chatBridge.js";
 import { DiscordGameChatBridge } from "../modules/chat/DiscordGameChatBridge.js";
 import { ChatRelaySettings } from "../modules/chat/relay-settings/ChatRelaySettings.js";
 import { ChatRelaySettingsRepository } from "../infrastructure/database/chat/ChatRelaySettingsRepository.js";
+import { GameBroadcastRepository } from "../infrastructure/database/chat/GameBroadcastRepository.js";
 import { GameChatAssistant } from "../modules/chat/GameChatAssistant.js";
 import { listGameGuildIds } from "../modules/chat/gameGuildIds.js";
 import type { GameChatAiConfig } from "../infrastructure/config/gameChatAi.js";
@@ -472,6 +473,7 @@ function createBotApplication(config: BotConfig) {
       await client.eventCheckIns?.initialize();
       await client.eventResults?.initialize();
       await client.chatRelaySettings?.initialize();
+      await client.gameBroadcasts?.initialize();
       await client.allowedLinks?.initialize();
       await client.playerLinkHistory?.initialize();
       await client.welcomeDms?.initialize();
@@ -1051,6 +1053,8 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     const relayLogger = createLogger("CHAT BRIDGE", config.logLevel);
     client.chatRelaySettings = new ChatRelaySettings(new ChatRelaySettingsRepository(client.tickets.pool), { warn: (message, error) => relayLogger.warn(message, error) });
     client.chatBridge.attachRelaySettings(client.chatRelaySettings);
+    // Staff broadcasts to game chat (#139) are logged here before they are sent, so they need the bridge and PostgreSQL.
+    client.gameBroadcasts = new GameBroadcastRepository(client.tickets.pool);
   }
   const checkInChannelId = loadCheckInChannel();
   const checkInLogger = createLogger("EVENT CHECK-IN", config.logLevel);

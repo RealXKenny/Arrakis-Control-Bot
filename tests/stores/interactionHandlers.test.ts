@@ -165,8 +165,9 @@ describe("Sapphire interaction-handler store", () => {
         "trade-button",
         "friend-alert-button",
         "poll-vote-button",
+        "game-broadcast-button",
       ]),
     );
-    expect(handlers).toHaveLength(79);
+    expect(handlers).toHaveLength(80);
   });
 });
