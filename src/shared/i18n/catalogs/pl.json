@@ -2706,5 +2706,17 @@
   "Coordinates: {0}": "Współrzędne: {0}",
   "The game saves positions about once a minute.": "Gra zapisuje pozycje mniej więcej raz na minutę.",
   "Live map: {0}": "Mapa na żywo: {0}",
-  "The game saves positions about once a minute. Live map: {0}": "Gra zapisuje pozycje mniej więcej raz na minutę. Mapa na żywo: {0}"
+  "The game saves positions about once a minute. Live map: {0}": "Gra zapisuje pozycje mniej więcej raz na minutę. Mapa na żywo: {0}",
+  "Choose the language Arrakis Control answers you in, here and on the dashboard.": "Wybierz język, w którym odpowiada ci Arrakis Control, tutaj i w panelu.",
+  "The language to use. Leave it out to see your current choice.": "Język do użycia. Pomiń, aby zobaczyć obecny wybór.",
+  "Automatic (follow Discord)": "Automatycznie (jak Discord)",
+  "## Your language": "## Twój język",
+  "Language choices are not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "Wybór języka nie jest skonfigurowany w tym bocie (wymaga `DASHBOARD_URL` i `DASHBOARD_API_TOKEN`).",
+  "Your language setting is unavailable right now. Please try again shortly.": "Ustawienie języka jest teraz niedostępne. Spróbuj ponownie za chwilę.",
+  "You changed your language too often. Please wait a minute and try again.": "Zbyt często zmieniasz język. Odczekaj minutę i spróbuj ponownie.",
+  "Done. Arrakis Control now answers you in **{0}**, here and on the dashboard.": "Gotowe. Arrakis Control odpowiada ci teraz w języku **{0}**, tutaj i w panelu.",
+  "You picked **{0}**. Arrakis Control answers you in it here and on the dashboard.": "Wybrano **{0}**. Arrakis Control odpowiada ci w tym języku, tutaj i w panelu.",
+  "Done. Arrakis Control follows your Discord language again, and the dashboard follows your browser.": "Gotowe. Arrakis Control znów używa języka twojego Discorda, a panel języka przeglądarki.",
+  "Automatic: Arrakis Control follows your Discord language (now **{0}**).": "Automatycznie: Arrakis Control używa języka twojego Discorda (teraz **{0}**).",
+  "Change it with `/language`, or with the **Language** menu at the bottom of any [dashboard page]({0}).": "Zmień go przez `/language` albo w menu **Język** na dole każdej [strony panelu]({0})."
 }

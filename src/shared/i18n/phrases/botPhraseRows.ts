@@ -2730,6 +2730,18 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["The game saves positions about once a minute.", "Das Spiel speichert Positionen etwa einmal pro Minute.", "Le jeu enregistre les positions environ une fois par minute."],
   ["Live map: {0}", "Live-Karte: {0}", "Carte en direct : {0}"],
   ["The game saves positions about once a minute. Live map: {0}", "Das Spiel speichert Positionen etwa einmal pro Minute. Live-Karte: {0}", "Le jeu enregistre les positions environ une fois par minute. Carte en direct : {0}"],
+  ["Choose the language Arrakis Control answers you in, here and on the dashboard.", "Wähle die Sprache, in der Arrakis Control dir antwortet, hier und im Dashboard.", "Choisis la langue dans laquelle Arrakis Control te répond, ici et sur le tableau de bord."],
+  ["The language to use. Leave it out to see your current choice.", "Die gewünschte Sprache. Lass sie weg, um deine aktuelle Wahl zu sehen.", "La langue à utiliser. Laisse vide pour voir ton choix actuel."],
+  ["Automatic (follow Discord)", "Automatisch (wie Discord)", "Automatique (suivre Discord)"],
+  ["## Your language", "## Deine Sprache", "## Ta langue"],
+  ["Language choices are not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).", "Die Sprachwahl ist auf diesem Bot nicht eingerichtet (er braucht `DASHBOARD_URL` und `DASHBOARD_API_TOKEN`).", "Le choix de la langue n'est pas configuré sur ce bot (il faut `DASHBOARD_URL` et `DASHBOARD_API_TOKEN`)."],
+  ["Your language setting is unavailable right now. Please try again shortly.", "Deine Spracheinstellung ist gerade nicht verfügbar. Bitte versuche es gleich noch einmal.", "Ton réglage de langue est indisponible pour le moment. Réessaie dans un instant."],
+  ["You changed your language too often. Please wait a minute and try again.", "Du hast deine Sprache zu oft geändert. Bitte warte eine Minute und versuche es dann erneut.", "Tu as changé de langue trop souvent. Attends une minute puis réessaie."],
+  ["Done. Arrakis Control now answers you in **{0}**, here and on the dashboard.", "Erledigt. Arrakis Control antwortet dir jetzt auf **{0}**, hier und im Dashboard.", "C'est fait. Arrakis Control te répond désormais en **{0}**, ici et sur le tableau de bord."],
+  ["You picked **{0}**. Arrakis Control answers you in it here and on the dashboard.", "Du hast **{0}** gewählt. Arrakis Control antwortet dir darin, hier und im Dashboard.", "Tu as choisi **{0}**. Arrakis Control te répond dans cette langue, ici et sur le tableau de bord."],
+  ["Done. Arrakis Control follows your Discord language again, and the dashboard follows your browser.", "Erledigt. Arrakis Control folgt wieder deiner Discord-Sprache, und das Dashboard folgt deinem Browser.", "C'est fait. Arrakis Control suit de nouveau la langue de ton Discord, et le tableau de bord celle de ton navigateur."],
+  ["Automatic: Arrakis Control follows your Discord language (now **{0}**).", "Automatisch: Arrakis Control folgt deiner Discord-Sprache (gerade **{0}**).", "Automatique : Arrakis Control suit la langue de ton Discord (actuellement **{0}**)."],
+  ["Change it with `/language`, or with the **Language** menu at the bottom of any [dashboard page]({0}).", "Ändern kannst du sie mit `/language` oder im Menü **Sprache** unten auf jeder [Dashboard-Seite]({0}).", "Change-la avec `/language`, ou avec le menu **Langue** en bas de chaque [page du tableau de bord]({0})."],
 ];
 
 export { BOT_PHRASE_ROWS };

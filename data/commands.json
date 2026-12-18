@@ -814,6 +814,76 @@
     ]
   },
   {
+    "name": "language",
+    "description": "Choose the language Arrakis Control answers you in, here and on the dashboard.",
+    "type": 1,
+    "options": [
+      {
+        "name": "language",
+        "description": "The language to use. Leave it out to see your current choice.",
+        "type": 3,
+        "choices": [
+          {
+            "name": "Automatic (follow Discord)",
+            "value": "automatic"
+          },
+          {
+            "name": "English",
+            "value": "en"
+          },
+          {
+            "name": "Deutsch",
+            "value": "de"
+          },
+          {
+            "name": "Español",
+            "value": "es"
+          },
+          {
+            "name": "Français",
+            "value": "fr"
+          },
+          {
+            "name": "Italiano",
+            "value": "it"
+          },
+          {
+            "name": "日本語",
+            "value": "ja"
+          },
+          {
+            "name": "한국어",
+            "value": "ko"
+          },
+          {
+            "name": "Polski",
+            "value": "pl"
+          },
+          {
+            "name": "Português (Brasil)",
+            "value": "pt-BR"
+          },
+          {
+            "name": "Русский",
+            "value": "ru"
+          },
+          {
+            "name": "Türkçe",
+            "value": "tr"
+          },
+          {
+            "name": "简体中文",
+            "value": "zh-CN"
+          },
+          {
+            "name": "繁體中文",
+            "value": "zh-TW"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "leaderboard",
     "description": "Server leaderboards: the wealthiest players and the fastest dungeon runs.",
     "type": 1,

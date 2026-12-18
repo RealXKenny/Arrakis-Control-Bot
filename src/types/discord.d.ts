@@ -21,6 +21,7 @@ import type { DashboardBountyClient } from "../infrastructure/http/dashboard/Das
 import type { DashboardBaseBackupsClient } from "../infrastructure/http/dashboard/DashboardBaseBackupsClient.js";
 import type { DashboardBasesClient } from "../infrastructure/http/dashboard/DashboardBasesClient.js";
 import type { DashboardWhereamiClient } from "../infrastructure/http/dashboard/DashboardWhereamiClient.js";
+import type { DashboardLanguageClient } from "../infrastructure/http/dashboard/DashboardLanguageClient.js";
 import type { DashboardDmSettingsClient } from "../infrastructure/http/dashboard/DashboardDmSettingsClient.js";
 import type { DashboardMarketHistoryClient } from "../infrastructure/http/dashboard/DashboardMarketHistoryClient.js";
 import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger.js";
@@ -122,6 +123,7 @@ declare module "discord.js" {
     /** A member's own bases for `/base` (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardBases?: DashboardBasesClient;
     dashboardWhereami?: DashboardWhereamiClient;
+    dashboardLanguage?: DashboardLanguageClient;
     /** A member's Discord DM settings for `/notify`, shared with the dashboard (needs DASHBOARD_URL and DASHBOARD_API_TOKEN). */
     dashboardDmSettings?: DashboardDmSettingsClient;
     dashboardMarketHistory?: DashboardMarketHistoryClient;

@@ -2706,5 +2706,17 @@
   "Coordinates: {0}": "Координаты: {0}",
   "The game saves positions about once a minute.": "Игра сохраняет позиции примерно раз в минуту.",
   "Live map: {0}": "Живая карта: {0}",
-  "The game saves positions about once a minute. Live map: {0}": "Игра сохраняет позиции примерно раз в минуту. Живая карта: {0}"
+  "The game saves positions about once a minute. Live map: {0}": "Игра сохраняет позиции примерно раз в минуту. Живая карта: {0}",
+  "Choose the language Arrakis Control answers you in, here and on the dashboard.": "Выбери язык, на котором Arrakis Control отвечает тебе, здесь и на панели.",
+  "The language to use. Leave it out to see your current choice.": "Язык для использования. Не указывай, чтобы увидеть текущий выбор.",
+  "Automatic (follow Discord)": "Автоматически (как в Discord)",
+  "## Your language": "## Твой язык",
+  "Language choices are not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "Выбор языка не настроен в этом боте (нужны `DASHBOARD_URL` и `DASHBOARD_API_TOKEN`).",
+  "Your language setting is unavailable right now. Please try again shortly.": "Настройка языка сейчас недоступна. Попробуй ещё раз чуть позже.",
+  "You changed your language too often. Please wait a minute and try again.": "Ты слишком часто меняешь язык. Подожди минуту и попробуй снова.",
+  "Done. Arrakis Control now answers you in **{0}**, here and on the dashboard.": "Готово. Теперь Arrakis Control отвечает тебе на языке **{0}**, здесь и на панели.",
+  "You picked **{0}**. Arrakis Control answers you in it here and on the dashboard.": "Ты выбрал **{0}**. Arrakis Control отвечает тебе на этом языке здесь и на панели.",
+  "Done. Arrakis Control follows your Discord language again, and the dashboard follows your browser.": "Готово. Arrakis Control снова следует языку твоего Discord, а панель — языку браузера.",
+  "Automatic: Arrakis Control follows your Discord language (now **{0}**).": "Автоматически: Arrakis Control следует языку твоего Discord (сейчас **{0}**).",
+  "Change it with `/language`, or with the **Language** menu at the bottom of any [dashboard page]({0}).": "Изменить его можно командой `/language` или в меню **Язык** внизу любой [страницы панели]({0})."
 }

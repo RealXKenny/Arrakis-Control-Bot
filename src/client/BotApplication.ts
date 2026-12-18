@@ -22,6 +22,7 @@ import { DashboardBountyClient } from "../infrastructure/http/dashboard/Dashboar
 import { DashboardBaseBackupsClient } from "../infrastructure/http/dashboard/DashboardBaseBackupsClient.js";
 import { DashboardBasesClient } from "../infrastructure/http/dashboard/DashboardBasesClient.js";
 import { DashboardWhereamiClient } from "../infrastructure/http/dashboard/DashboardWhereamiClient.js";
+import { DashboardLanguageClient } from "../infrastructure/http/dashboard/DashboardLanguageClient.js";
 import { DashboardDmSettingsClient } from "../infrastructure/http/dashboard/DashboardDmSettingsClient.js";
 import { DashboardMarketHistoryClient } from "../infrastructure/http/dashboard/DashboardMarketHistoryClient.js";
 import { DashboardHeartbeatClient } from "../infrastructure/http/dashboard/DashboardHeartbeatClient.js";
@@ -490,6 +491,8 @@ function createBotApplication(config: BotConfig) {
     databaseViewer?.start();
     statsFeed?.start();
     client.moderationFeed?.start();
+    // Every shard answers interactions, so every shard keeps the picked languages (#115).
+    if (client.dashboardLanguage) client.memberLanguages?.startPickedSync(client.dashboardLanguage);
     // Verdicts the dashboard missed are retried by one shard only.
     if (isPrimaryShard()) client.playerReports?.start();
     // Once per start on shard 0: warn when a bot staff role gives no dashboard access (guides/staff-roles.md).
@@ -530,6 +533,7 @@ function createBotApplication(config: BotConfig) {
     if (client.auditLogInterval) clearInterval(client.auditLogInterval);
     if (client.presenceInterval) clearInterval(client.presenceInterval);
     client.presenceAlerts?.stop();
+    client.memberLanguages?.stopPickedSync();
     if (client.versionAnnouncementInterval) clearInterval(client.versionAnnouncementInterval);
     if (client.stormAnnouncementInterval) clearInterval(client.stormAnnouncementInterval);
     if (client.leaderboardPanelInterval) clearInterval(client.leaderboardPanelInterval);
@@ -731,6 +735,8 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.dashboardEvents = config.dashboardUrl && config.dashboardApiToken ? new DashboardEventsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardBases = config.dashboardUrl && config.dashboardApiToken ? new DashboardBasesClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardWhereami = config.dashboardUrl && config.dashboardApiToken ? new DashboardWhereamiClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  // `/language` (#115) and the picked-language sync: the member's choice lives on the dashboard account.
+  client.dashboardLanguage = config.dashboardUrl && config.dashboardApiToken ? new DashboardLanguageClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardDmSettings = config.dashboardUrl && config.dashboardApiToken ? new DashboardDmSettingsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardMarketHistory = config.dashboardUrl && config.dashboardApiToken ? new DashboardMarketHistoryClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardBank = config.dashboardUrl && config.dashboardApiToken ? new DashboardBankClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
@@ -778,7 +784,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   }
   // Each member's last Discord language, so DMs and reminders the bot sends on its own use it.
   const languageLogger = createLogger("LANGUAGES", config.logLevel);
-  client.memberLanguages = new MemberLanguages(client.tickets ? new MemberLanguageRepository(client.tickets.pool) : null, { warn: (message) => languageLogger.warn(message) });
+  client.memberLanguages = new MemberLanguages(client.tickets ? new MemberLanguageRepository(client.tickets.pool) : null, { warn: (message) => languageLogger.warn(message), info: (message) => languageLogger.info(message) });
   // Channel notices when a DM can't reach a member (#116): one quiet mention per member per hour in
   // DM_FALLBACK_CHANNEL_ID. Needs DATABASE_URL for the hourly limit and the members' on/off choice.
   const dmFallbackLogger = createLogger("DM FALLBACK", config.logLevel);

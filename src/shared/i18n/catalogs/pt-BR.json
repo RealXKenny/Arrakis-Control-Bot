@@ -2706,5 +2706,17 @@
   "Coordinates: {0}": "Coordenadas: {0}",
   "The game saves positions about once a minute.": "O jogo salva as posições cerca de uma vez por minuto.",
   "Live map: {0}": "Mapa ao vivo: {0}",
-  "The game saves positions about once a minute. Live map: {0}": "O jogo salva as posições cerca de uma vez por minuto. Mapa ao vivo: {0}"
+  "The game saves positions about once a minute. Live map: {0}": "O jogo salva as posições cerca de uma vez por minuto. Mapa ao vivo: {0}",
+  "Choose the language Arrakis Control answers you in, here and on the dashboard.": "Escolha o idioma em que o Arrakis Control responde a você, aqui e no painel.",
+  "The language to use. Leave it out to see your current choice.": "O idioma a usar. Deixe em branco para ver sua escolha atual.",
+  "Automatic (follow Discord)": "Automático (seguir o Discord)",
+  "## Your language": "## Seu idioma",
+  "Language choices are not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "A escolha de idioma não está configurada neste bot (ele precisa de `DASHBOARD_URL` e `DASHBOARD_API_TOKEN`).",
+  "Your language setting is unavailable right now. Please try again shortly.": "Sua configuração de idioma está indisponível no momento. Tente novamente em breve.",
+  "You changed your language too often. Please wait a minute and try again.": "Você mudou de idioma vezes demais. Espere um minuto e tente novamente.",
+  "Done. Arrakis Control now answers you in **{0}**, here and on the dashboard.": "Pronto. O Arrakis Control agora responde a você em **{0}**, aqui e no painel.",
+  "You picked **{0}**. Arrakis Control answers you in it here and on the dashboard.": "Você escolheu **{0}**. O Arrakis Control responde a você nesse idioma, aqui e no painel.",
+  "Done. Arrakis Control follows your Discord language again, and the dashboard follows your browser.": "Pronto. O Arrakis Control volta a seguir o idioma do seu Discord, e o painel segue o do seu navegador.",
+  "Automatic: Arrakis Control follows your Discord language (now **{0}**).": "Automático: o Arrakis Control segue o idioma do seu Discord (agora **{0}**).",
+  "Change it with `/language`, or with the **Language** menu at the bottom of any [dashboard page]({0}).": "Altere com `/language` ou com o menu **Idioma** no rodapé de qualquer [página do painel]({0})."
 }

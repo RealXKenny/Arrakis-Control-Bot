@@ -13,6 +13,7 @@ import { DashboardStreaksClient } from "../../../../src/infrastructure/http/dash
 import { DashboardTradeClient } from "../../../../src/infrastructure/http/dashboard/DashboardTradeClient.js";
 import { DashboardBasesClient } from "../../../../src/infrastructure/http/dashboard/DashboardBasesClient.js";
 import { DashboardWhereamiClient } from "../../../../src/infrastructure/http/dashboard/DashboardWhereamiClient.js";
+import { DashboardLanguageClient } from "../../../../src/infrastructure/http/dashboard/DashboardLanguageClient.js";
 import { DashboardDmSettingsClient, type DmKind } from "../../../../src/infrastructure/http/dashboard/DashboardDmSettingsClient.js";
 import { BaseImportRefusedError, BaseImportUnavailableError, DashboardBaseBackupsClient } from "../../../../src/infrastructure/http/dashboard/DashboardBaseBackupsClient.js";
 import { BountyRefusedError, BountyUnavailableError, DashboardBountyClient } from "../../../../src/infrastructure/http/dashboard/DashboardBountyClient.js";
@@ -154,6 +155,43 @@ describe("GET /api/v1/bot/whereami (#113)", () => {
       const example = botApiExample("whereami.json", name);
       expect(await new DashboardWhereamiClient(ORIGIN, "token", answering(example).fetcher).whereami(member(example.query!))).toEqual({ status: name });
     }
+  });
+});
+
+describe("POST /api/v1/bot/language and GET /api/v1/bot/languages (#115)", () => {
+  it("sends each example request and reads the member's choice", async () => {
+    for (const name of ["status", "automatic", "set", "clear"]) {
+      const example = botApiExample("language.json", name);
+      const request = example.request as { userId: string; action: "status" | "set" | "clear"; locale?: "fr" };
+      const { fetcher, calls } = answering(example);
+      const result = await new DashboardLanguageClient(ORIGIN, "token", fetcher).change(request.userId, request.action, request.locale);
+      expect(calls[0]!.url.pathname).toBe(botApiContract("language.json").path);
+      expect(calls[0]!.init.method).toBe("POST");
+      expect(sentBody(calls[0]!.init), name).toEqual(example.request);
+      expect(result, name).toEqual({ status: "ok", locale: example.response.locale, url: example.response.url });
+    }
+  });
+
+  it("reads storage trouble and the per-member limit, and refuses a mismatched request before sending it", async () => {
+    for (const name of ["unavailable", "limited"] as const) {
+      const example = botApiExample("language.json", name);
+      expect(await new DashboardLanguageClient(ORIGIN, "token", answering(example).fetcher).change("100000000000000001", "set", "fr")).toEqual({ status: name });
+    }
+    const { fetcher, calls } = answering(botApiExample("language.json", "set"));
+    const client = new DashboardLanguageClient(ORIGIN, "token", fetcher);
+    await expect(client.change("100000000000000001", "set")).rejects.toThrow();
+    await expect(client.change("100000000000000001", "clear", "fr")).rejects.toThrow();
+    await expect(client.change("chani", "status")).rejects.toThrow();
+    expect(calls).toHaveLength(0);
+  });
+
+  it("reads every member's choice for the sync", async () => {
+    const example = botApiExample("languages.json", "ok");
+    const { fetcher, calls } = answering(example);
+    const list = await new DashboardLanguageClient(ORIGIN, "token", fetcher).list();
+    expect(calls[0]!.url.pathname).toBe(botApiContract("languages.json").path);
+    expect(list).toEqual({ complete: true, locales: new Map(Object.entries(example.response.locales as Record<string, string>)) });
+    expect(await new DashboardLanguageClient(ORIGIN, "token", answering(botApiExample("languages.json", "unavailable")).fetcher).list()).toBeNull();
   });
 });
 

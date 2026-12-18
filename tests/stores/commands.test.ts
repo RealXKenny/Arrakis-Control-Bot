@@ -77,15 +77,15 @@ describe("moderation commands", () => {
 });
 
 describe("Sapphire command store", () => {
-  it("discovers all 39 top-level slash commands and the Translate and Report player Apps commands without a gateway login", async () => {
+  it("discovers all 40 top-level slash commands and the Translate and Report player Apps commands without a gateway login", async () => {
     const { commands, slashCommands } = await getStoreSnapshot();
     expect(commands).toContain("translate-message");
     expect(slashCommands).not.toContain("translate-message");
     expect(commands).toContain("report-player");
     expect(slashCommands).not.toContain("report-player");
-    expect(slashCommands).toHaveLength(39);
-    expect(commands).toEqual(expect.arrayContaining(["server-usage", "help", "level", "achievements", "music", "voice", "market", "market-history", "leaderboard", "storm", "poker", "suggestions", "chat", "bot", "player", "backup", "server", "update", "moderation", "remind", "changelog", "roadmap", "advent", "dune", "giveaway", "factions", "base", "bank", "bounty", "roles", "sticky", "lfg", "notify", "trade", "daily", "guild", "whereami"]));
-    expect(commands).toHaveLength(41);
+    expect(slashCommands).toHaveLength(40);
+    expect(commands).toEqual(expect.arrayContaining(["server-usage", "help", "level", "achievements", "music", "voice", "market", "market-history", "leaderboard", "storm", "poker", "suggestions", "chat", "bot", "player", "backup", "server", "update", "moderation", "remind", "changelog", "roadmap", "advent", "dune", "giveaway", "factions", "base", "bank", "bounty", "roles", "sticky", "lfg", "notify", "trade", "daily", "guild", "whereami", "language"]));
+    expect(commands).toHaveLength(42);
     expect(commands.length).toBeLessThan(100);
   });
 

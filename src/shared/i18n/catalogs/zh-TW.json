@@ -2706,5 +2706,17 @@
   "Coordinates: {0}": "座標：{0}",
   "The game saves positions about once a minute.": "遊戲大約每分鐘儲存一次位置。",
   "Live map: {0}": "即時地圖：{0}",
-  "The game saves positions about once a minute. Live map: {0}": "遊戲大約每分鐘儲存一次位置。即時地圖：{0}"
+  "The game saves positions about once a minute. Live map: {0}": "遊戲大約每分鐘儲存一次位置。即時地圖：{0}",
+  "Choose the language Arrakis Control answers you in, here and on the dashboard.": "選擇 Arrakis Control 回覆你所用的語言,在這裡和控制面板上皆適用。",
+  "The language to use. Leave it out to see your current choice.": "要使用的語言。留空可查看目前的選擇。",
+  "Automatic (follow Discord)": "自動(跟隨 Discord)",
+  "## Your language": "## 你的語言",
+  "Language choices are not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "此機器人未設定語言選擇(需要 `DASHBOARD_URL` 和 `DASHBOARD_API_TOKEN`)。",
+  "Your language setting is unavailable right now. Please try again shortly.": "你的語言設定目前無法使用。請稍後再試。",
+  "You changed your language too often. Please wait a minute and try again.": "你變更語言的次數過多。請等一分鐘後再試。",
+  "Done. Arrakis Control now answers you in **{0}**, here and on the dashboard.": "完成。Arrakis Control 現在會用 **{0}** 回覆你,在這裡和控制面板上皆適用。",
+  "You picked **{0}**. Arrakis Control answers you in it here and on the dashboard.": "你選擇了 **{0}**。Arrakis Control 會在這裡和控制面板上用它回覆你。",
+  "Done. Arrakis Control follows your Discord language again, and the dashboard follows your browser.": "完成。Arrakis Control 將重新跟隨你的 Discord 語言,控制面板跟隨你的瀏覽器語言。",
+  "Automatic: Arrakis Control follows your Discord language (now **{0}**).": "自動:Arrakis Control 跟隨你的 Discord 語言(目前為 **{0}**)。",
+  "Change it with `/language`, or with the **Language** menu at the bottom of any [dashboard page]({0}).": "可以用 `/language`,或在任一[控制面板頁面]({0})底部的 **語言** 選單中變更。"
 }

@@ -2706,5 +2706,17 @@
   "Coordinates: {0}": "座標: {0}",
   "The game saves positions about once a minute.": "ゲームは約1分ごとに位置を保存します。",
   "Live map: {0}": "ライブマップ: {0}",
-  "The game saves positions about once a minute. Live map: {0}": "ゲームは約1分ごとに位置を保存します。ライブマップ: {0}"
+  "The game saves positions about once a minute. Live map: {0}": "ゲームは約1分ごとに位置を保存します。ライブマップ: {0}",
+  "Choose the language Arrakis Control answers you in, here and on the dashboard.": "Arrakis Control が返信する言語を選びます(ここでもダッシュボードでも)。",
+  "The language to use. Leave it out to see your current choice.": "使用する言語。省略すると現在の設定を表示します。",
+  "Automatic (follow Discord)": "自動(Discord に合わせる)",
+  "## Your language": "## あなたの言語",
+  "Language choices are not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "このボットでは言語の選択が設定されていません(`DASHBOARD_URL` と `DASHBOARD_API_TOKEN` が必要です)。",
+  "Your language setting is unavailable right now. Please try again shortly.": "現在、言語設定を利用できません。しばらくしてからもう一度お試しください。",
+  "You changed your language too often. Please wait a minute and try again.": "言語の変更回数が多すぎます。1 分待ってからもう一度お試しください。",
+  "Done. Arrakis Control now answers you in **{0}**, here and on the dashboard.": "完了しました。Arrakis Control はこれから **{0}** で返信します(ここでもダッシュボードでも)。",
+  "You picked **{0}**. Arrakis Control answers you in it here and on the dashboard.": "**{0}** を選択しています。Arrakis Control はここでもダッシュボードでもこの言語で返信します。",
+  "Done. Arrakis Control follows your Discord language again, and the dashboard follows your browser.": "完了しました。Arrakis Control は再び Discord の言語に合わせ、ダッシュボードはブラウザーの言語に合わせます。",
+  "Automatic: Arrakis Control follows your Discord language (now **{0}**).": "自動:Arrakis Control は Discord の言語に合わせます(現在は **{0}**)。",
+  "Change it with `/language`, or with the **Language** menu at the bottom of any [dashboard page]({0}).": "`/language` か、[ダッシュボードのページ]({0}) 下部の **言語** メニューで変更できます。"
 }
