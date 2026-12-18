@@ -1,5 +1,6 @@
 import { dashboardRequest } from "./dashboardRequest.js";
 import type { RuntimeSnapshot } from "../../../modules/system/RuntimeMonitor.js";
+import type { ReplyTimesReport } from "../../../modules/system/CommandReplyTimes.js";
 
 /**
  * Sends the bot's once-a-minute check-in to the dashboard's Service status board (`POST /api/v1/bot/heartbeat`,
@@ -17,6 +18,8 @@ export interface BotHeartbeat {
   memoryMb: number;
   /** Commands run and command errors since the bot started (#95; dashboard 2.1.1 or later). */
   commands?: { total: number; errors: number };
+  /** Command reply times over the last hour (#146; dashboard 2.1.1 or later). Command names and numbers only. */
+  replies?: ReplyTimesReport;
 }
 
 export interface HeartbeatExtras {
@@ -26,6 +29,7 @@ export interface HeartbeatExtras {
   chatBridge: { configured: boolean; connected: boolean };
   music: { configured: boolean; connected: boolean };
   commands?: { total: number; errors: number };
+  replies?: ReplyTimesReport;
 }
 
 const clamp = (value: number, max: number): number => Math.min(max, Math.max(0, Math.round(value)));
@@ -42,6 +46,7 @@ export function buildHeartbeat(snapshot: RuntimeSnapshot, extras: HeartbeatExtra
     eventLoopP99Ms: clamp(snapshot.eventLoop.p99Ms, 600_000),
     memoryMb: clamp(snapshot.memory.rssMb, 1_000_000),
     ...(extras.commands ? { commands: { total: clamp(extras.commands.total, 1e12), errors: clamp(extras.commands.errors, 1e12) } } : {}),
+    ...(extras.replies ? { replies: extras.replies } : {}),
   };
 }
 

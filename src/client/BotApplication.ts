@@ -168,6 +168,7 @@ import { DashboardReminderClient } from "../infrastructure/http/dashboard/Dashbo
 import { RuntimeMonitor } from "../modules/system/RuntimeMonitor.js";
 import { enabledBotStatsSections } from "../modules/administration/control/botControlStats.js";
 import { CommandCounters } from "../modules/system/CommandCounters.js";
+import { CommandReplyTimes } from "../modules/system/CommandReplyTimes.js";
 import { DashboardHeartbeat } from "../modules/system/DashboardHeartbeat.js";
 import { BotModuleSwitches } from "../modules/system/BotModuleSwitches.js";
 import { DashboardControlClient } from "../infrastructure/http/dashboard/DashboardControlClient.js";
@@ -329,6 +330,8 @@ function createBotApplication(config: BotConfig) {
   client.runtimeMonitor = runtimeMonitor;
   // Commands and command errors since start (#95), sent with the dashboard check-in below.
   client.commandCounters = new CommandCounters();
+  // Reply times per command over the last hour (#146), sent with the same check-in.
+  client.commandReplyTimes = new CommandReplyTimes();
   // The dashboard's Service status page shows the bot from this once-a-minute check-in.
   const startedAt = new Date();
   const heartbeat = config.dashboardUrl && config.dashboardApiToken
@@ -341,6 +344,7 @@ function createBotApplication(config: BotConfig) {
         chatBridge: { configured: Boolean(client.chatBridge), connected: client.chatBridge?.isConnected() ?? false },
         music: { configured: Boolean(client.music), connected: client.music?.nodeAvailable() ?? false },
         commands: client.commandCounters?.totals(),
+        replies: client.commandReplyTimes?.report(),
       }),
       warn: (message) => metricsLogger.warn(message),
       info: (message) => metricsLogger.info(message),

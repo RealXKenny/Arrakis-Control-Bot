@@ -505,7 +505,8 @@ With `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` set, the bot checks in with the d
 
 - **Service status page:** the dashboard's **Discord bot, last 24 hours** card shows commands and errors per hour, the average gateway ping and the peak memory per hour.
 - **Prometheus:** the bot never opens a port of its own. Scrape the dashboard's `/api/metrics` with its `METRICS_TOKEN`; it adds `arrakis_bot_up`, `arrakis_bot_gateway_ping_seconds`, `arrakis_bot_resident_memory_bytes`, `arrakis_bot_event_loop_delay_p99_seconds`, `arrakis_bot_commands_total` and `arrakis_bot_command_errors_total` from the last check-in.
-- **Older dashboard:** a dashboard before 2.1.1 refuses the new totals; the bot logs it once and keeps checking in without them until it restarts. Update the dashboard first, then the bot.
+- **Reply times (#146):** the check-in also carries how long commands took over the last hour, measured by the bot from when a command starts running (its checks passed) until it finishes, including every dashboard or game server call it waits for. It sends the overall count, median, 95th percentile and how many finished within one second, plus the same for the 15 most used commands by full name (`bank balance`, `Report message`). Command names and numbers only: never members, servers, options or messages. The dashboard's **Discord bot** page shows them in a **Reply times** card against the goal of 95% within one second. Discord's own delivery time is not included.
+- **Older dashboard:** a dashboard before 2.1.1 refuses the new fields; the bot logs it once, drops the reply times first and then the totals, and keeps checking in without them until it restarts. Update the dashboard first, then the bot.
 
 ## Server status player chart
 

@@ -131,6 +131,46 @@ describe("command counts in the check-in (#95)", () => {
     expect(bodies[2]).not.toHaveProperty("commands");
   });
 
+  it("drops the reply times first, then the totals, when an older dashboard refuses them (#146)", async () => {
+    const { HeartbeatRejectedError } = await import("../../../src/infrastructure/http/dashboard/DashboardHeartbeatClient.js");
+    const bodies: Array<{ commands?: unknown; replies?: unknown }> = [];
+    const send = vi.fn((body: { commands?: unknown; replies?: unknown }) => {
+      bodies.push(body);
+      return body.replies || body.commands ? Promise.reject(new HeartbeatRejectedError()) : Promise.resolve();
+    });
+    const replies = { windowMinutes: 60, count: 1, p50Ms: 120, p95Ms: 120, underOneSecond: 1, commands: [{ name: "help", count: 1, p50Ms: 120, p95Ms: 120, underOneSecond: 1 }] };
+    const info = vi.fn();
+    const beat = new DashboardHeartbeat({ send }, {
+      intervalMs: 60_000,
+      snapshot: () => Promise.resolve(snapshot),
+      extras: () => ({ ...extras({ total: 3, errors: 0 }), replies }),
+      warn: vi.fn(),
+      info,
+    });
+    const sent = await beat.beat();
+    expect(sent).not.toHaveProperty("replies");
+    expect(sent).not.toHaveProperty("commands");
+    expect(bodies.map((body) => [Boolean(body.replies), Boolean(body.commands)])).toEqual([[true, true], [false, true], [false, false]]);
+    expect(info).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the totals when only the reply times are refused", async () => {
+    const { HeartbeatRejectedError } = await import("../../../src/infrastructure/http/dashboard/DashboardHeartbeatClient.js");
+    const send = vi.fn((body: { replies?: unknown }) => (body.replies ? Promise.reject(new HeartbeatRejectedError()) : Promise.resolve()));
+    const replies = { windowMinutes: 60, count: 0, p50Ms: null, p95Ms: null, underOneSecond: 0, commands: [] };
+    const beat = new DashboardHeartbeat({ send }, {
+      intervalMs: 60_000,
+      snapshot: () => Promise.resolve(snapshot),
+      extras: () => ({ ...extras({ total: 3, errors: 0 }), replies }),
+      warn: vi.fn(),
+      info: vi.fn(),
+    });
+    expect(await beat.beat()).toMatchObject({ commands: { total: 3, errors: 0 } });
+    await beat.beat();
+    expect(send).toHaveBeenCalledTimes(3);
+    expect(send.mock.calls[2]![0]).not.toHaveProperty("replies");
+  });
+
   it("does not retry other refusals or a check-in without totals", async () => {
     const { HeartbeatRejectedError } = await import("../../../src/infrastructure/http/dashboard/DashboardHeartbeatClient.js");
     const send = vi.fn(() => Promise.reject(new HeartbeatRejectedError()));

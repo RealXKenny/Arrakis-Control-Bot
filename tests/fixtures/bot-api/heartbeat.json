@@ -28,6 +28,36 @@
         "commands": {
           "total": 1284,
           "errors": 3
+        },
+        "replies": {
+          "windowMinutes": 60,
+          "count": 42,
+          "p50Ms": 180,
+          "p95Ms": 920,
+          "underOneSecond": 40,
+          "commands": [
+            {
+              "name": "bank balance",
+              "count": 20,
+              "p50Ms": 150,
+              "p95Ms": 610,
+              "underOneSecond": 20
+            },
+            {
+              "name": "help",
+              "count": 15,
+              "p50Ms": 90,
+              "p95Ms": 240,
+              "underOneSecond": 15
+            },
+            {
+              "name": "Report message",
+              "count": 7,
+              "p50Ms": 820,
+              "p95Ms": 2310,
+              "underOneSecond": 5
+            }
+          ]
         }
       },
       "status": 200,

@@ -19,6 +19,8 @@ export class DashboardHeartbeat {
   private sending = false;
   /** Set once a dashboard refused the command totals (older than 2.1.1); later check-ins leave them out. */
   private withoutCommands = false;
+  /** Set once a dashboard refused the reply times (#146, built before them); later check-ins leave them out. */
+  private withoutReplies = false;
 
   public constructor(private readonly client: Pick<DashboardHeartbeatClient, "send">, private readonly options: HeartbeatOptions) {}
 
@@ -40,18 +42,28 @@ export class DashboardHeartbeat {
     try {
       const extras = this.options.extras();
       if (this.withoutCommands) delete extras.commands;
+      if (this.withoutReplies) delete extras.replies;
       let heartbeat = buildHeartbeat(await this.options.snapshot(), { ...extras, intervalSeconds: Math.round(this.options.intervalMs / 1_000) });
-      try {
-        await this.client.send(heartbeat);
-      } catch (error) {
-        // An older dashboard checks the body strictly and refuses the command totals (#95): send once more without
-        // them and keep leaving them out until the bot restarts (after the dashboard is updated).
-        if (!(error instanceof HeartbeatRejectedError) || !heartbeat.commands) throw error;
-        this.withoutCommands = true;
-        this.options.info("The dashboard is older than 2.1.1, so check-ins go without command counts until the bot restarts.");
-        heartbeat = { ...heartbeat };
-        delete heartbeat.commands;
-        await this.client.send(heartbeat);
+      // An older dashboard checks the body strictly and refuses fields it does not know yet: the reply times (#146)
+      // first, then the command totals (#95). Each refusal sends once more without the newest field still present and
+      // keeps leaving it out until the bot restarts (after the dashboard is updated).
+      for (;;) {
+        try {
+          await this.client.send(heartbeat);
+          break;
+        } catch (error) {
+          if (!(error instanceof HeartbeatRejectedError)) throw error;
+          heartbeat = { ...heartbeat };
+          if (heartbeat.replies) {
+            this.withoutReplies = true;
+            delete heartbeat.replies;
+            this.options.info("The dashboard does not take command reply times yet, so check-ins go without them until the bot restarts.");
+          } else if (heartbeat.commands) {
+            this.withoutCommands = true;
+            delete heartbeat.commands;
+            this.options.info("The dashboard is older than 2.1.1, so check-ins go without command counts until the bot restarts.");
+          } else throw error;
+        }
       }
       if (this.failing) this.options.info("Service status check-ins with the dashboard work again.");
       this.failing = false;
