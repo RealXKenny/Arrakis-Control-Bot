@@ -39,6 +39,7 @@ export const BOT_SETTINGS: readonly BotSettingDefinition[] = Object.freeze([
   { key: "LEVEL_ANNOUNCEMENT_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Level announcement channel" },
   { key: "DAILY_TIP_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Daily game tip channel" },
   { key: "EVENT_CHECK_IN_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Event check-in channel" },
+  { key: "EVENT_RESULTS_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Event results channel" },
   { key: "STORM_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Storm channel" },
   { key: "STORM_COUNTDOWN_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Storm countdown channel" },
   { key: "STORM_ALERT_ROLE_ID", kind: "role", group: "Announcements and alerts", label: "Storm alert role" },

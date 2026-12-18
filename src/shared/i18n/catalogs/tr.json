@@ -2790,5 +2790,18 @@
   "The season pass only works on the community server.": "Sezon kartı yalnızca topluluk sunucusunda çalışır.",
   "The season pass is not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "Sezon kartı bu botta ayarlanmamış (`DASHBOARD_URL` ve `DASHBOARD_API_TOKEN` gerekir).",
   "The dashboard does not have the season pass in Discord yet. Ask staff to update it.": "Panel henüz Discord'da sezon kartını desteklemiyor. Ekipten güncellemesini iste.",
-  "The season pass is unavailable right now. Please try again shortly.": "Sezon kartı şu anda kullanılamıyor. Birazdan tekrar dene."
+  "The season pass is unavailable right now. Please try again shortly.": "Sezon kartı şu anda kullanılamıyor. Birazdan tekrar dene.",
+  "## 🏆 Results: {0}": "## 🏆 Sonuçlar: {0}",
+  "{0} Solaris (paid)": "{0} Solaris (ödendi)",
+  "{0} Solaris (not paid yet)": "{0} Solaris (henüz ödenmedi)",
+  "No placements were listed for this event.": "Bu etkinlik için sıralama girilmedi.",
+  "Prizes paid into player banks: {0} Solaris": "Oyuncu bankalarına ödenen ödüller: {0} Solaris",
+  "Attendance: {0} attended": "Katılım: {0} kişi katıldı",
+  "{0} × {1} Solaris paid": "{0} × {1} Solaris ödendi",
+  "1 photo on the results page.": "Sonuç sayfasında 1 fotoğraf var.",
+  "{0} photos on the results page.": "Sonuç sayfasında {0} fotoğraf var.",
+  "1 more place on the results page.": "Sonuç sayfasında 1 sıra daha var.",
+  "{0} more places on the results page.": "Sonuç sayfasında {0} sıra daha var.",
+  "See the results": "Sonuçları gör",
+  "Event results": "Etkinlik sonuçları"
 }

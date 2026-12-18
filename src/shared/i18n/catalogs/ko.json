@@ -2790,5 +2790,18 @@
   "The season pass only works on the community server.": "시즌 패스는 커뮤니티 서버에서만 사용할 수 있습니다.",
   "The season pass is not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "이 봇에는 시즌 패스가 설정되어 있지 않습니다(`DASHBOARD_URL`과 `DASHBOARD_API_TOKEN` 필요).",
   "The dashboard does not have the season pass in Discord yet. Ask staff to update it.": "대시보드가 아직 Discord 시즌 패스를 지원하지 않습니다. 스태프에게 업데이트를 요청하세요.",
-  "The season pass is unavailable right now. Please try again shortly.": "지금은 시즌 패스를 사용할 수 없습니다. 잠시 후 다시 시도하세요."
+  "The season pass is unavailable right now. Please try again shortly.": "지금은 시즌 패스를 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
+  "## 🏆 Results: {0}": "## 🏆 결과: {0}",
+  "{0} Solaris (paid)": "{0} Solaris (지급됨)",
+  "{0} Solaris (not paid yet)": "{0} Solaris (아직 미지급)",
+  "No placements were listed for this event.": "이 이벤트에는 등록된 순위가 없습니다.",
+  "Prizes paid into player banks: {0} Solaris": "플레이어 은행에 지급된 상금: {0} Solaris",
+  "Attendance: {0} attended": "참석: {0}명",
+  "{0} × {1} Solaris paid": "{0} × {1} Solaris 지급됨",
+  "1 photo on the results page.": "결과 페이지에 사진 1장이 있습니다.",
+  "{0} photos on the results page.": "결과 페이지에 사진 {0}장이 있습니다.",
+  "1 more place on the results page.": "나머지 1개 순위는 결과 페이지에 있습니다.",
+  "{0} more places on the results page.": "나머지 {0}개 순위는 결과 페이지에 있습니다.",
+  "See the results": "결과 보기",
+  "Event results": "이벤트 결과"
 }

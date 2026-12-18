@@ -2790,5 +2790,18 @@
   "The season pass only works on the community server.": "賽季通行證只能在社群伺服器上使用。",
   "The season pass is not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "此機器人未設定賽季通行證(需要 `DASHBOARD_URL` 和 `DASHBOARD_API_TOKEN`)。",
   "The dashboard does not have the season pass in Discord yet. Ask staff to update it.": "控制面板尚不支援在 Discord 中查看賽季通行證。請讓工作人員更新。",
-  "The season pass is unavailable right now. Please try again shortly.": "賽季通行證暫時無法使用,請稍後再試。"
+  "The season pass is unavailable right now. Please try again shortly.": "賽季通行證暫時無法使用,請稍後再試。",
+  "## 🏆 Results: {0}": "## 🏆 結果:{0}",
+  "{0} Solaris (paid)": "{0} Solaris(已發放)",
+  "{0} Solaris (not paid yet)": "{0} Solaris(尚未發放)",
+  "No placements were listed for this event.": "此活動未列出名次。",
+  "Prizes paid into player banks: {0} Solaris": "已發放到玩家銀行的獎金:{0} Solaris",
+  "Attendance: {0} attended": "出席:{0} 人",
+  "{0} × {1} Solaris paid": "{0} × {1} Solaris 已發放",
+  "1 photo on the results page.": "結果頁面上有 1 張照片。",
+  "{0} photos on the results page.": "結果頁面上有 {0} 張照片。",
+  "1 more place on the results page.": "另有 1 個名次在結果頁面上。",
+  "{0} more places on the results page.": "另有 {0} 個名次在結果頁面上。",
+  "See the results": "查看結果",
+  "Event results": "活動結果"
 }

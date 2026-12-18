@@ -2814,6 +2814,19 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["The season pass is not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).", "Der Season-Pass ist auf diesem Bot nicht eingerichtet (er braucht `DASHBOARD_URL` und `DASHBOARD_API_TOKEN`).", "Le passe de saison n'est pas configuré sur ce bot (il faut `DASHBOARD_URL` et `DASHBOARD_API_TOKEN`)."],
   ["The dashboard does not have the season pass in Discord yet. Ask staff to update it.", "Das Dashboard unterstützt den Season-Pass in Discord noch nicht. Bitte das Team, es zu aktualisieren.", "Le tableau de bord ne propose pas encore le passe de saison sur Discord. Demandez à l'équipe de le mettre à jour."],
   ["The season pass is unavailable right now. Please try again shortly.", "Der Season-Pass ist gerade nicht verfügbar. Bitte versuch es gleich noch einmal.", "Le passe de saison est indisponible pour le moment. Réessayez dans un instant."],
+  ["## 🏆 Results: {0}", "## 🏆 Ergebnisse: {0}", "## 🏆 Résultats : {0}"],
+  ["{0} Solaris (paid)", "{0} Solaris (ausgezahlt)", "{0} Solaris (payé)"],
+  ["{0} Solaris (not paid yet)", "{0} Solaris (noch nicht ausgezahlt)", "{0} Solaris (pas encore payé)"],
+  ["No placements were listed for this event.", "Für dieses Event wurden keine Platzierungen eingetragen.", "Aucun classement n'a été indiqué pour cet événement."],
+  ["Prizes paid into player banks: {0} Solaris", "In Spielerbanken ausgezahlte Preise: {0} Solaris", "Prix versés dans les banques des joueurs : {0} Solaris"],
+  ["Attendance: {0} attended", "Teilnahme: {0} anwesend", "Participation : {0} présents"],
+  ["{0} × {1} Solaris paid", "{0} × {1} Solaris ausgezahlt", "{0} × {1} Solaris versés"],
+  ["1 photo on the results page.", "1 Foto auf der Ergebnisseite.", "1 photo sur la page des résultats."],
+  ["{0} photos on the results page.", "{0} Fotos auf der Ergebnisseite.", "{0} photos sur la page des résultats."],
+  ["1 more place on the results page.", "1 weiterer Platz auf der Ergebnisseite.", "1 place de plus sur la page des résultats."],
+  ["{0} more places on the results page.", "{0} weitere Plätze auf der Ergebnisseite.", "{0} places de plus sur la page des résultats."],
+  ["See the results", "Ergebnisse ansehen", "Voir les résultats"],
+  ["Event results", "Event-Ergebnisse", "Résultats de l'événement"],
 ];
 
 export { BOT_PHRASE_ROWS };

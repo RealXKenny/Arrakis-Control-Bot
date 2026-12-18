@@ -741,6 +741,17 @@ Community events on the dashboard (2.0.36 or later) can pay each attendee a Sola
 - When the 30 minutes are over, the post is edited to say check-in has ended and the button is disabled. Closed rows are deleted after a week.
 - Check-in never pays. An administrator pays attendees on **Admin → Events** as before.
 
+### Event results posts
+
+When staff publish a finished event's results on the dashboard (dashboard #204, **Admin → Events → Results**), the bot posts them in Discord (#135). On by default once `DATABASE_URL`, `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` are set (dashboard 2.1.1). `EVENT_RESULTS_CHANNEL_ID` empty posts in the channel the dashboard announces events in (its `COMMUNITY_EVENTS_CHANNEL_ID`), a channel ID posts there instead, and `off` turns results posts off. It can also be set on the dashboard's **Discord bot** page.
+
+- Every minute the primary shard reads `GET /api/v1/bot/events/results`: published results of published, finished events that changed in the last 14 days. Names and prizes only; the dashboard never sends Discord accounts, and nobody is pinged.
+- The post has the places with medals, each Solaris prize marked paid or not paid yet, other prizes in words, the total paid into player banks, attendance, the number of photos and the staff note as written, in the server's language. A podium picture shows the top three with their Solaris prizes, and a **See the results** button opens the dashboard results page with the photos.
+- The post always stays under Discord's 2,000 characters: the note is cut at 600 characters, long names and prize items are shortened, and places after the podium move to the results page if still needed.
+- Each event is claimed in PostgreSQL before posting (`bot_event_results_posts`, created on start), so a restart or a second process never posts it twice. If Discord refuses the post, the claim is given back and the next minute tries again.
+- When what the post shows changes (staff edit the results, or a prize is paid), the post is edited once, with a new picture. If the post was deleted, it is posted again; any other failed edit is retried the next minute. Unpublished results leave the post as it is.
+- Rows are deleted 30 days after their last change.
+
 ### Event voice channels
 
 Set `EVENT_VOICE_CHANNELS=on` and each community event gets its own voice channel:

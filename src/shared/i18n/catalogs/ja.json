@@ -2790,5 +2790,18 @@
   "The season pass only works on the community server.": "シーズンパスはコミュニティサーバーでのみ使えます。",
   "The season pass is not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "このボットではシーズンパスが設定されていません(`DASHBOARD_URL` と `DASHBOARD_API_TOKEN` が必要です)。",
   "The dashboard does not have the season pass in Discord yet. Ask staff to update it.": "ダッシュボードはまだ Discord のシーズンパスに対応していません。スタッフに更新を依頼してください。",
-  "The season pass is unavailable right now. Please try again shortly.": "シーズンパスは現在利用できません。しばらくしてからもう一度お試しください。"
+  "The season pass is unavailable right now. Please try again shortly.": "シーズンパスは現在利用できません。しばらくしてからもう一度お試しください。",
+  "## 🏆 Results: {0}": "## 🏆 結果: {0}",
+  "{0} Solaris (paid)": "{0} Solaris(支払い済み)",
+  "{0} Solaris (not paid yet)": "{0} Solaris(未払い)",
+  "No placements were listed for this event.": "このイベントの順位は登録されていません。",
+  "Prizes paid into player banks: {0} Solaris": "プレイヤーバンクに支払われた賞金: {0} Solaris",
+  "Attendance: {0} attended": "参加: {0} 人",
+  "{0} × {1} Solaris paid": "{0} × {1} Solaris 支払い済み",
+  "1 photo on the results page.": "結果ページに写真が 1 枚あります。",
+  "{0} photos on the results page.": "結果ページに写真が {0} 枚あります。",
+  "1 more place on the results page.": "ほか 1 位分は結果ページにあります。",
+  "{0} more places on the results page.": "ほか {0} 位分は結果ページにあります。",
+  "See the results": "結果を見る",
+  "Event results": "イベント結果"
 }

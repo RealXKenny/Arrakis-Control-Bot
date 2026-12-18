@@ -87,6 +87,7 @@ import type { PlayerLinkRecordStorage } from "../infrastructure/database/members
 import type { DmFallbackService } from "../modules/community/dm-fallback/dmFallback.js";
 import type { DailyTipService } from "../modules/community/daily-tip/DailyTipService.js";
 import type { EventCheckInService } from "../modules/community/events/EventCheckInService.js";
+import type { EventResultsService } from "../modules/community/events/EventResultsService.js";
 import type { AllowedLinksService } from "../modules/moderation/allowed-links/AllowedLinksService.js";
 import type { MessageLogSearch } from "../infrastructure/database/messages/MessageLogRepository.js";
 import type { PlayerLinkHistoryStorage } from "../infrastructure/database/members/PlayerLinkHistoryRepository.js";
@@ -205,6 +206,8 @@ declare module "discord.js" {
     dailyTips?: DailyTipService;
     /** Check in buttons for dashboard events (#105; needs EVENT_CHECK_IN_CHANNEL_ID, DATABASE_URL and the dashboard). */
     eventCheckIns?: EventCheckInService;
+    /** Results posts for finished dashboard events (#135; needs DATABASE_URL and the dashboard; EVENT_RESULTS_CHANNEL_ID). */
+    eventResults?: EventResultsService;
     /** Allowed links per channel (#108; needs DATABASE_URL). */
     allowedLinks?: AllowedLinksService;
     /** Roles whose members may post any link in a channel with a rule (`ALLOWED_LINKS_EXEMPT_ROLE_IDS`). */

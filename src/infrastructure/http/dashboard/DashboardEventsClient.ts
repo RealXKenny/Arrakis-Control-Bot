@@ -219,11 +219,113 @@ export function parseEventCheckIn(value: unknown): EventCheckInResult {
   return { outcome: value.outcome as EventCheckInOutcome, event: { id: event.id, title, opensAt, closesAt, attendeeSolaris: event.attendeeSolaris } };
 }
 
+/** One placement in posted event results (`GET /api/v1/bot/events/results`, dashboard #204, bot #135). */
+export interface EventResultPlacement {
+  place: number;
+  name: string;
+  /** Solaris as a decimal string, "0" for none. */
+  prizeSolaris: string;
+  prizeItems: string;
+  /** True only while the dashboard confirms the prize in the winner's player bank. */
+  paid: boolean;
+}
+
+/** A finished event's published results, as the bot posts them. Names and prizes only, never Discord accounts. */
+export interface EventResultsItem {
+  eventId: string;
+  title: string;
+  endsAt: string | null;
+  /** Changes whenever the results change; the bot edits its post then. */
+  revision: string;
+  updatedAt: string;
+  note: string;
+  placements: EventResultPlacement[];
+  prizesPaid: string;
+  attendance: { attended: number; paid: number; amountEach: string } | null;
+  photos: number;
+  /** The results page on the dashboard, or null when the dashboard has no public URL. */
+  url: string | null;
+}
+
+export interface EventResultsFeed {
+  /** The channel the dashboard announced events in (its COMMUNITY_EVENTS_CHANNEL_ID), or null when not set. */
+  channelId: string | null;
+  results: EventResultsItem[];
+}
+
+const MAX_RESULTS = 50;
+const MAX_RESULTS_RESPONSE_BYTES = 262_144;
+const REVISION = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SNOWFLAKE = /^\d{15,25}$/;
+const PRIZE = /^(0|[1-9][0-9]{0,12})$/;
+const TOTAL = /^(0|[1-9][0-9]{0,15})$/;
+
+function boundedText(value: unknown, max: number): string | null {
+  return typeof value === "string" && value.length <= max ? value : null;
+}
+
+function parsePlacements(value: unknown): EventResultPlacement[] | null {
+  if (!Array.isArray(value) || value.length > 10) return null;
+  const rows: EventResultPlacement[] = [];
+  for (const entry of value) {
+    if (!record(entry) || typeof entry.place !== "number" || !Number.isInteger(entry.place) || entry.place < 1 || entry.place > 10) return null;
+    const name = boundedText(entry.name, 80);
+    const prizeItems = boundedText(entry.prizeItems, 200);
+    if (!name || prizeItems === null || typeof entry.prizeSolaris !== "string" || !PRIZE.test(entry.prizeSolaris) || typeof entry.paid !== "boolean") return null;
+    rows.push({ place: entry.place, name, prizeSolaris: entry.prizeSolaris, prizeItems, paid: entry.paid });
+  }
+  if (new Set(rows.map((row) => row.place)).size !== rows.length) return null;
+  return rows.sort((a, b) => a.place - b.place);
+}
+
+/**
+ * Validates the results feed. An entry that does not parse is dropped (and so never posted) rather than failing the
+ * whole feed; a feed that is not the expected shape throws.
+ */
+export function parseEventResults(value: unknown, origin: string): EventResultsFeed {
+  if (!record(value) || value.ok !== true || value.apiVersion !== "1" || !Array.isArray(value.results) ||
+      (value.channelId !== null && (typeof value.channelId !== "string" || !SNOWFLAKE.test(value.channelId)))) {
+    throw new Error("Invalid dashboard event results feed");
+  }
+  const results: EventResultsItem[] = [];
+  for (const entry of value.results.slice(0, MAX_RESULTS)) {
+    if (!record(entry) || typeof entry.eventId !== "string" || !EVENT_ID.test(entry.eventId)) continue;
+    const title = eventTitle(entry.title);
+    const updatedAt = isoTime(entry.updatedAt);
+    const note = boundedText(entry.note, 1_000);
+    const placements = parsePlacements(entry.placements);
+    const attendance = entry.attendance === null
+      ? null
+      : record(entry.attendance) && count(entry.attendance.attended, 100_000) !== null && count(entry.attendance.paid, 100_000) !== null &&
+          typeof entry.attendance.amountEach === "string" && TOTAL.test(entry.attendance.amountEach)
+        ? { attended: entry.attendance.attended as number, paid: entry.attendance.paid as number, amountEach: entry.attendance.amountEach }
+        : undefined;
+    if (!title || !updatedAt || note === null || !placements || attendance === undefined ||
+        typeof entry.revision !== "string" || !REVISION.test(entry.revision) ||
+        typeof entry.prizesPaid !== "string" || !TOTAL.test(entry.prizesPaid) || count(entry.photos, 6) === null) continue;
+    results.push({
+      eventId: entry.eventId,
+      title,
+      endsAt: isoTime(entry.endsAt),
+      revision: entry.revision,
+      updatedAt,
+      note,
+      placements,
+      prizesPaid: entry.prizesPaid,
+      attendance,
+      photos: entry.photos as number,
+      url: link(entry.url, (url) => url.origin === origin),
+    });
+  }
+  return { channelId: value.channelId as string | null, results };
+}
+
 export class DashboardEventsClient {
   private readonly endpoint: URL;
   private readonly attendanceEndpoint: URL;
   private readonly checkInsEndpoint: URL;
   private readonly checkInEndpoint: URL;
+  private readonly resultsEndpoint: URL;
   public readonly origin: string;
 
   public constructor(baseUrl: string, private readonly token: string, private readonly fetcher: typeof fetch = fetch) {
@@ -235,6 +337,7 @@ export class DashboardEventsClient {
     this.attendanceEndpoint = new URL("/api/v1/bot/events/attendance", base);
     this.checkInsEndpoint = new URL("/api/v1/bot/events/check-ins", base);
     this.checkInEndpoint = new URL("/api/v1/bot/events/check-in", base);
+    this.resultsEndpoint = new URL("/api/v1/bot/events/results", base);
     this.origin = base.origin;
   }
 
@@ -283,6 +386,25 @@ export class DashboardEventsClient {
       if (response.status === 404) return [];
       if (!response.ok) throw new Error(`Dashboard event check-in list failed (${response.status})`);
       return parseOpenCheckIns(JSON.parse(text), this.origin);
+    });
+  }
+
+  /**
+   * Finished events' published results (#135). A dashboard older than 2.1.1 answers 404, which reads as no results.
+   * @throws when the dashboard cannot be reached or answers anything else.
+   */
+  public async eventResults(): Promise<EventResultsFeed> {
+    return dashboardRequest(this.fetcher, this.resultsEndpoint, {
+      method: "GET",
+      signal: AbortSignal.timeout(10_000),
+      redirect: "error",
+      headers: { Authorization: `Bearer ${this.token}`, Accept: "application/json" },
+    }, async (response) => {
+      const text = await response.text();
+      if (text.length > MAX_RESULTS_RESPONSE_BYTES) throw new Error("Dashboard event results feed too large");
+      if (response.status === 404) return { channelId: null, results: [] };
+      if (!response.ok) throw new Error(`Dashboard event results feed failed (${response.status})`);
+      return parseEventResults(JSON.parse(text), this.origin);
     });
   }
 

@@ -2790,5 +2790,18 @@
   "The season pass only works on the community server.": "O passe de temporada só funciona no servidor da comunidade.",
   "The season pass is not set up on this bot (it needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`).": "O passe de temporada não está configurado neste bot (precisa de `DASHBOARD_URL` e `DASHBOARD_API_TOKEN`).",
   "The dashboard does not have the season pass in Discord yet. Ask staff to update it.": "O painel ainda não tem o passe de temporada no Discord. Peça à equipe para atualizá-lo.",
-  "The season pass is unavailable right now. Please try again shortly.": "O passe de temporada está indisponível no momento. Tente novamente em instantes."
+  "The season pass is unavailable right now. Please try again shortly.": "O passe de temporada está indisponível no momento. Tente novamente em instantes.",
+  "## 🏆 Results: {0}": "## 🏆 Resultados: {0}",
+  "{0} Solaris (paid)": "{0} Solaris (pago)",
+  "{0} Solaris (not paid yet)": "{0} Solaris (ainda não pago)",
+  "No placements were listed for this event.": "Nenhuma colocação foi registrada para este evento.",
+  "Prizes paid into player banks: {0} Solaris": "Prêmios pagos nos bancos dos jogadores: {0} Solaris",
+  "Attendance: {0} attended": "Presença: {0} compareceram",
+  "{0} × {1} Solaris paid": "{0} × {1} Solaris pagos",
+  "1 photo on the results page.": "1 foto na página de resultados.",
+  "{0} photos on the results page.": "{0} fotos na página de resultados.",
+  "1 more place on the results page.": "Mais 1 colocação na página de resultados.",
+  "{0} more places on the results page.": "Mais {0} colocações na página de resultados.",
+  "See the results": "Ver os resultados",
+  "Event results": "Resultados do evento"
 }

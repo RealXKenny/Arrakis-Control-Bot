@@ -711,6 +711,22 @@ describe("GET /api/v1/bot/events/check-ins", () => {
   });
 });
 
+describe("GET /api/v1/bot/events/results", () => {
+  it.each(["posted", "none"])("reads the %s example feed", async (name) => {
+    const example = botApiExample("event-results.json", name);
+    const { fetcher, calls } = answering(example);
+    const feed = await new DashboardEventsClient(ORIGIN, "token", fetcher).eventResults();
+    expect(calls[0]!.url.pathname).toBe(botApiContract("event-results.json").path);
+    expect(calls[0]!.init.method).toBe("GET");
+    expect(feed).toEqual(omit(example.response, "ok", "apiVersion"));
+  });
+
+  it("throws on the unavailable example so the last post stays as it is", async () => {
+    const { fetcher } = answering(botApiExample("event-results.json", "unavailable"));
+    await expect(new DashboardEventsClient(ORIGIN, "token", fetcher).eventResults()).rejects.toThrow(/503/);
+  });
+});
+
 describe("POST /api/v1/bot/events/check-in", () => {
   it.each(["checked-in", "already", "not-signed-up", "closed"])("sends the %s example press and reads the whole answer", async (name) => {
     const example = botApiExample("event-check-in.json", name);
