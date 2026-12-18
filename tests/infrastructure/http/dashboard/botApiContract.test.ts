@@ -14,6 +14,7 @@ import { DashboardTradeClient } from "../../../../src/infrastructure/http/dashbo
 import { DashboardBasesClient } from "../../../../src/infrastructure/http/dashboard/DashboardBasesClient.js";
 import { DashboardWhereamiClient } from "../../../../src/infrastructure/http/dashboard/DashboardWhereamiClient.js";
 import { DashboardLanguageClient } from "../../../../src/infrastructure/http/dashboard/DashboardLanguageClient.js";
+import { DashboardPollsClient, PollsUnsupportedError, type PollSnapshot } from "../../../../src/infrastructure/http/dashboard/DashboardPollsClient.js";
 import { DashboardDmSettingsClient, type DmKind } from "../../../../src/infrastructure/http/dashboard/DashboardDmSettingsClient.js";
 import { BaseImportRefusedError, BaseImportUnavailableError, DashboardBaseBackupsClient } from "../../../../src/infrastructure/http/dashboard/DashboardBaseBackupsClient.js";
 import { BountyRefusedError, BountyUnavailableError, DashboardBountyClient } from "../../../../src/infrastructure/http/dashboard/DashboardBountyClient.js";
@@ -192,6 +193,27 @@ describe("POST /api/v1/bot/language and GET /api/v1/bot/languages (#115)", () =>
     expect(calls[0]!.url.pathname).toBe(botApiContract("languages.json").path);
     expect(list).toEqual({ complete: true, locales: new Map(Object.entries(example.response.locales as Record<string, string>)) });
     expect(await new DashboardLanguageClient(ORIGIN, "token", answering(botApiExample("languages.json", "unavailable")).fetcher).list()).toBeNull();
+  });
+});
+
+describe("POST /api/v1/bot/polls (#104)", () => {
+  it("sends each example snapshot exactly and reads whether it was kept", async () => {
+    for (const name of ["open", "closed", "other-server"]) {
+      const example = botApiExample("polls.json", name);
+      const request = example.request as { guildId: string; poll: PollSnapshot };
+      const { fetcher, calls } = answering(example);
+      expect(await new DashboardPollsClient(ORIGIN, "token", fetcher).report(request.guildId, request.poll), name).toBe(example.response.saved);
+      expect(calls[0]!.url.pathname).toBe(botApiContract("polls.json").path);
+      expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    }
+  });
+
+  it("throws on storage trouble and on a dashboard without the route", async () => {
+    const example = botApiExample("polls.json", "unavailable");
+    const request = example.request as { guildId: string; poll: PollSnapshot };
+    await expect(new DashboardPollsClient(ORIGIN, "token", answering(example).fetcher).report(request.guildId, request.poll)).rejects.toThrow("HTTP 503");
+    const missing = { ...example, status: 404, response: { ok: false } };
+    await expect(new DashboardPollsClient(ORIGIN, "token", answering(missing).fetcher).report(request.guildId, request.poll)).rejects.toBeInstanceOf(PollsUnsupportedError);
   });
 });
 

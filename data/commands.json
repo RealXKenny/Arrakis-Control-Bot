@@ -3042,6 +3042,80 @@
     "type": 1
   },
   {
+    "name": "poll",
+    "description": "Run a community poll: members vote once, and results show in Discord and on the dashboard.",
+    "type": 1,
+    "default_member_permissions": "32",
+    "options": [
+      {
+        "name": "create",
+        "description": "Start a poll in this channel or another one.",
+        "type": 1,
+        "options": [
+          {
+            "name": "question",
+            "description": "What members vote on.",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "answers",
+            "description": "2 to 10 answers separated by ; such as Friday; Saturday; Sunday",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "duration",
+            "description": "How long it runs, such as 30m, 2h, 1d or 1 week (up to 30 days).",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "role",
+            "description": "Only members with this role can vote.",
+            "type": 8
+          },
+          {
+            "name": "channel",
+            "description": "Where to post it; this channel when left out.",
+            "type": 7
+          }
+        ]
+      },
+      {
+        "name": "end",
+        "description": "Close a poll now and post its result.",
+        "type": 1,
+        "options": [
+          {
+            "name": "id",
+            "description": "The poll number shown under its post.",
+            "type": 4,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "results",
+        "description": "See a poll's votes so far, privately.",
+        "type": 1,
+        "options": [
+          {
+            "name": "id",
+            "description": "The poll number shown under its post.",
+            "type": 4,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "list",
+        "description": "See the polls that are running.",
+        "type": 1
+      }
+    ]
+  },
+  {
     "name": "remind",
     "description": "Set yourself a reminder, see your reminders, or cancel one.",
     "type": 1,

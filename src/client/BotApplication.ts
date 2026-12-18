@@ -92,6 +92,9 @@ import { ReminderRepository } from "../infrastructure/database/reminders/Reminde
 import { ReminderService } from "../modules/community/reminders/ReminderService.js";
 import { GiveawayRepository } from "../infrastructure/database/giveaways/GiveawayRepository.js";
 import { GiveawayService } from "../modules/community/giveaways/GiveawayService.js";
+import { PollRepository } from "../infrastructure/database/polls/PollRepository.js";
+import { PollService } from "../modules/community/polls/PollService.js";
+import { DashboardPollsClient } from "../infrastructure/http/dashboard/DashboardPollsClient.js";
 import { SelfRoleRepository } from "../infrastructure/database/roles/SelfRoleRepository.js";
 import { SelfRoleService } from "../modules/community/roles/SelfRoleService.js";
 import { StickyMessageService, discordStickyGateway } from "../modules/community/sticky/StickyMessageService.js";
@@ -433,6 +436,7 @@ function createBotApplication(config: BotConfig) {
       await client.ticketWaits?.initialize();
       await client.reminders?.initialize();
       await client.giveaways?.initialize();
+      await client.polls?.initialize();
       await client.selfRoles?.initialize();
       await client.stickyMessages?.initialize();
       await client.warnings?.initialize();
@@ -563,6 +567,7 @@ function createBotApplication(config: BotConfig) {
     client.ticketWaits?.stop();
     client.reminders?.stop();
     client.giveaways?.stop();
+    client.polls?.stop();
     client.lfg?.stop();
     client.raidMode?.stop();
     client.slowmodeSchedules?.stop();
@@ -761,6 +766,11 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.reminders = client.tickets ? new ReminderService(client, new ReminderRepository(client.tickets.pool), { error: (message, error) => reminderLogger.error(message, error) }) : undefined;
   const giveawayLogger = createLogger("GIVEAWAYS", config.logLevel);
   client.giveaways = client.tickets ? new GiveawayService(client, new GiveawayRepository(client.tickets.pool), { error: (message, error) => giveawayLogger.error(message, error) }) : undefined;
+  // Community polls (#104): votes in PostgreSQL; snapshots go to the dashboard's Community events page when it is set up.
+  const pollLogger = createLogger("POLLS", config.logLevel);
+  client.polls = client.tickets
+    ? new PollService(client, new PollRepository(client.tickets.pool), { warn: (message) => pollLogger.warn(message), error: (message, error) => pollLogger.error(message, error) }, config.dashboardUrl && config.dashboardApiToken ? new DashboardPollsClient(config.dashboardUrl, config.dashboardApiToken) : undefined)
+    : undefined;
   const lfgLogger = createLogger("LFG", config.logLevel);
   client.lfg = client.tickets ? new LfgService(client, new LfgRepository(client.tickets.pool), { warn: (message, error) => lfgLogger.warn(message, error) }) : undefined;
   client.lfgTemplates = client.tickets ? new LfgTemplateService(new LfgTemplateRepository(client.tickets.pool)) : undefined;

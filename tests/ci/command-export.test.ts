@@ -26,7 +26,7 @@ describe("command export for the documentation site (#64)", () => {
   it("lists every slash command once, the two Apps menus last, and no translations", () => {
     const commands = JSON.parse(readFileSync("data/commands.json", "utf8")) as ExportedCommand[];
     const slash = commands.filter((command) => !command.ctx);
-    expect(slash).toHaveLength(40);
+    expect(slash).toHaveLength(41);
     expect(new Set(slash.map((command) => command.name)).size).toBe(slash.length);
     expect(commands.slice(-2).map((command) => [command.name, command.ctx])).toEqual([
       ["Report player", "user"],

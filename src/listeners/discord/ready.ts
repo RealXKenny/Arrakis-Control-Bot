@@ -95,6 +95,7 @@ class Ready extends Listener<typeof Events.ClientReady> {
     client.suggestions?.start();
     client.reminders?.start();
     client.giveaways?.start();
+    client.polls?.start();
     client.lfg?.start();
     client.slowmodeSchedules?.start();
     client.eventVoiceChannels?.start();

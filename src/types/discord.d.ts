@@ -70,6 +70,7 @@ import type { NewAccountReviewService } from "../modules/moderation/newAccounts/
 import type { CommandCounters } from "../modules/system/CommandCounters.js";
 import type { WelcomeDmService } from "../modules/community/welcome/WelcomeDmService.js";
 import type { GiveawayService } from "../modules/community/giveaways/GiveawayService.js";
+import type { PollService } from "../modules/community/polls/PollService.js";
 import type { SelfRoleService } from "../modules/community/roles/SelfRoleService.js";
 import type { StickyMessageService } from "../modules/community/sticky/StickyMessageService.js";
 import type { ChatAvatars } from "../modules/chat/ChatAvatars.js";
@@ -174,6 +175,7 @@ declare module "discord.js" {
     ticketTranscripts?: TicketTranscriptUploader;
     reminders?: ReminderService;
     giveaways?: GiveawayService;
+    polls?: PollService;
     /** Looking-for-group posts from `/lfg` (needs DATABASE_URL). */
     lfg?: LfgService;
     /** `/lfg` templates (#103; needs DATABASE_URL). */

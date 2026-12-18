@@ -1,0 +1,143 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/polls",
+  "examples": {
+    "open": {
+      "request": {
+        "guildId": "200000000000000001",
+        "poll": {
+          "id": 7,
+          "question": "Which day should the next guild-wide spice run be?",
+          "options": [
+            {
+              "label": "Friday evening",
+              "votes": 12
+            },
+            {
+              "label": "Saturday afternoon",
+              "votes": 20
+            },
+            {
+              "label": "Sunday morning",
+              "votes": 4
+            }
+          ],
+          "role": "Spice Runners",
+          "status": "open",
+          "createdAt": "2026-12-08T18:00:00.000Z",
+          "endsAt": "2026-12-09T18:00:00.000Z",
+          "closedAt": null,
+          "url": "https://discord.com/channels/200000000000000001/600000000000000001/700000000000000007"
+        }
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "saved": true
+      }
+    },
+    "closed": {
+      "request": {
+        "guildId": "200000000000000001",
+        "poll": {
+          "id": 6,
+          "question": "Should Sunday raids start an hour earlier?",
+          "options": [
+            {
+              "label": "Yes",
+              "votes": 31
+            },
+            {
+              "label": "No",
+              "votes": 9
+            }
+          ],
+          "role": null,
+          "status": "closed",
+          "createdAt": "2026-12-06T18:00:00.000Z",
+          "endsAt": "2026-12-08T18:00:00.000Z",
+          "closedAt": "2026-12-08T18:00:30.000Z",
+          "url": "https://discord.com/channels/200000000000000001/600000000000000001/700000000000000006"
+        }
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "saved": true
+      }
+    },
+    "other-server": {
+      "request": {
+        "guildId": "200000000000000009",
+        "poll": {
+          "id": 7,
+          "question": "Which day should the next guild-wide spice run be?",
+          "options": [
+            {
+              "label": "Friday evening",
+              "votes": 12
+            },
+            {
+              "label": "Saturday afternoon",
+              "votes": 20
+            },
+            {
+              "label": "Sunday morning",
+              "votes": 4
+            }
+          ],
+          "role": "Spice Runners",
+          "status": "open",
+          "createdAt": "2026-12-08T18:00:00.000Z",
+          "endsAt": "2026-12-09T18:00:00.000Z",
+          "closedAt": null,
+          "url": "https://discord.com/channels/200000000000000001/600000000000000001/700000000000000007"
+        }
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "saved": false
+      }
+    },
+    "unavailable": {
+      "request": {
+        "guildId": "200000000000000001",
+        "poll": {
+          "id": 7,
+          "question": "Which day should the next guild-wide spice run be?",
+          "options": [
+            {
+              "label": "Friday evening",
+              "votes": 12
+            },
+            {
+              "label": "Saturday afternoon",
+              "votes": 20
+            },
+            {
+              "label": "Sunday morning",
+              "votes": 4
+            }
+          ],
+          "role": "Spice Runners",
+          "status": "open",
+          "createdAt": "2026-12-08T18:00:00.000Z",
+          "endsAt": "2026-12-09T18:00:00.000Z",
+          "closedAt": null,
+          "url": "https://discord.com/channels/200000000000000001/600000000000000001/700000000000000007"
+        }
+      },
+      "status": 503,
+      "response": {
+        "ok": false,
+        "apiVersion": "1",
+        "error": "Poll storage is unavailable.",
+        "code": "INTERNAL_ERROR"
+      }
+    }
+  }
+}
