@@ -42,9 +42,19 @@ function escapeText(text: string): string {
   return text.replace(/([\\*_~`|])/g, "\\$1");
 }
 
+function stripHtmlTags(text: string): string {
+  let previous: string;
+  let current = text;
+  do {
+    previous = current;
+    current = current.replace(/<[^>]*>/g, "");
+  } while (current !== previous);
+  return current;
+}
+
 /** The thread name: the article's title without the game's name in front, within Discord's 100 characters. */
 function patchNotesTitle(rawTitle: string): string {
-  const title = decodeEntities(rawTitle.replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim();
+  const title = decodeEntities(stripHtmlTags(rawTitle)).replace(/\s+/g, " ").trim();
   const short = title.replace(/^Dune:?\s*Awakening\s*[–—:-]\s*/i, "").trim() || title;
   return Array.from(short).length > TITLE_LIMIT ? `${Array.from(short).slice(0, TITLE_LIMIT - 1).join("")}…` : short;
 }
