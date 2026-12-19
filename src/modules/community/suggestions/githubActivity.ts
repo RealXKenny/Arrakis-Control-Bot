@@ -111,7 +111,13 @@ function happenedAfter(item: Pick<WorkItem, "at" | "ongoing">, postedAt: Date): 
 
 function firstParagraphs(body: string): string {
   // Templates and checklists add noise, so only the opening of the description is matched.
-  return body.replace(/<!--[\s\S]*?-->/g, "").replace(/```[\s\S]*?```/g, " ").slice(0, MAX_TEXT);
+  let withoutComments = body;
+  let previous: string;
+  do {
+    previous = withoutComments;
+    withoutComments = withoutComments.replace(/<!--[\s\S]*?-->/g, "");
+  } while (withoutComments !== previous);
+  return withoutComments.replace(/```[\s\S]*?```/g, " ").slice(0, MAX_TEXT);
 }
 
 export { STATUS_RANK, canAdvance, happenedAfter, referencedThreadIds, releaseBullets, toWorkItems };
