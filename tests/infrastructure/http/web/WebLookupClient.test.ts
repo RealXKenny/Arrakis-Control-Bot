@@ -101,6 +101,11 @@ describe("WebLookupClient", () => {
     expect(matchScore("spice", "Spice melange")).toBe(1);
     expect(firstParagraph("<table><p>in a table, ignore this paragraph please, it is long enough</p></table><p>Hi</p>")).toBeNull();
   });
+
+  it("decodes HTML entities before removing encoded tags and script blocks", () => {
+    expect(firstParagraph("<p>&lt;script&gt;do not include this script content&lt;/script&gt;</p><p>A <b title=\"greater > than\">stillsuit</b> recycles water from the wearer's body and keeps a person alive in the deep desert for a long time.</p>"))
+      .toBe("A stillsuit recycles water from the wearer's body and keeps a person alive in the deep desert for a long time.");
+  });
 });
 
 describe("WebLookupClient research", () => {

@@ -2,6 +2,7 @@ import { PermissionFlagsBits, type Client, type Guild, type GuildMember } from "
 
 import type { FactionRolesConfig } from "../../../infrastructure/config/factionRoles.js";
 import type { FactionRoleStorage } from "../../../infrastructure/database/roles/FactionRoleRepository.js";
+import { createBackgroundActorContext } from "../../../shared/actors/createActorContext.js";
 import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
 import { linkFromPlayer, mapLimited, type GuildRoleDeps } from "../guild-roles/GuildRoleService.js";
 import type { MemberLink } from "../guild-roles/guildRolePlan.js";
@@ -19,6 +20,7 @@ import { factionSide, planFactionRoles, type FactionPlanMember, type FactionRole
  * Only the two roles recorded in `bot_faction_roles` are ever touched.
  */
 export const LINK_TTL_MS = 30 * 60_000;
+export const LINK_FAILURE_RETRY_MS = 5 * 60_000;
 export const SIDE_TTL_MS = 15 * 60_000;
 export const LOOKUPS_PER_PASS = 150;
 const CONCURRENCY = 4;
@@ -53,6 +55,7 @@ const record = (value: unknown): value is Record<string, unknown> => typeof valu
 
 export class FactionRoleService {
   private readonly links = new Map<string, { link: MemberLink; at: number }>();
+  private readonly linkFailures = new Map<string, number>();
   private readonly sides = new Map<string, { side: FactionSide; at: number }>();
   private readonly busy = new Set<string>();
   private timer: NodeJS.Timeout | undefined;
@@ -121,7 +124,7 @@ export class FactionRoleService {
     if (!(await this.enabled(guild.id))) return { shown: null };
     this.links.delete(member.id);
     this.sides.delete(member.id);
-    await this.refresh([member.id]);
+    await this.refresh(guild.id, [member]);
     const plan = planFactionRoles({ enabled: true, managed, existingRoleIds: new Set(managed.map((role) => role.roleId)), members: [this.planMember(member, new Set())] });
     const change = plan.members[0];
     const roleId = change?.add ? managed.find((role) => role.house === change.add)?.roleId : undefined;
@@ -171,7 +174,7 @@ export class FactionRoleService {
     let members: FactionPlanMember[] = [];
     if (enabled) {
       const roster = [...guild.members.cache.values()].filter((member) => !member.user.bot);
-      await this.refresh(roster.map((member) => member.id));
+      await this.refresh(guild.id, roster);
       const hidden = await this.deps.storage.hidden(guild.id);
       members = roster.map((member) => this.planMember(member, hidden));
     }
@@ -180,10 +183,13 @@ export class FactionRoleService {
   }
 
   /** Oldest-first link and reputation reads, each capped per pass; a failed read keeps the previous value. */
-  private async refresh(userIds: readonly string[]): Promise<void> {
+  private async refresh(guildId: string, members: readonly GuildMember[]): Promise<void> {
     const now = this.now();
+    const userIds = members.map((member) => member.id);
+    const memberById = new Map(members.map((member) => [member.id, member]));
     const present = new Set(userIds);
     for (const cache of [this.links, this.sides]) for (const id of cache.keys()) if (!present.has(id)) cache.delete(id);
+    for (const id of this.linkFailures.keys()) if (!present.has(id)) this.linkFailures.delete(id);
     const due = <T>(cache: Map<string, { at: number } & T>, ttl: number, ids: readonly string[]) => ids
       .filter((id) => now - (cache.get(id)?.at ?? -Infinity) >= ttl)
       .sort((a, b) => (cache.get(a)?.at ?? -1) - (cache.get(b)?.at ?? -1))
@@ -191,10 +197,24 @@ export class FactionRoleService {
     let failures = 0;
     const adapter = this.deps.adapter;
     if (adapter) {
-      await mapLimited(due(this.links, LINK_TTL_MS, userIds), CONCURRENCY, async (userId) => {
+      const dueLinks = userIds
+        .filter((id) => {
+          const failedAt = this.linkFailures.get(id);
+          if (failedAt !== undefined) return now - failedAt >= LINK_FAILURE_RETRY_MS;
+          return now - (this.links.get(id)?.at ?? -Infinity) >= LINK_TTL_MS;
+        })
+        .sort((a, b) => (this.links.get(a)?.at ?? -1) - (this.links.get(b)?.at ?? -1))
+        .slice(0, LOOKUPS_PER_PASS);
+      await mapLimited(dueLinks, CONCURRENCY, async (userId) => {
         try {
-          this.links.set(userId, { link: linkFromPlayer(await adapter.getCurrentPlayer({ userId, commandName: "faction-roles" })), at: now });
+          const member = memberById.get(userId);
+          if (!member) return;
+          const actor = createBackgroundActorContext(guildId, member, "faction-roles");
+          const link = linkFromPlayer(await adapter.getCurrentPlayer(actor));
+          this.linkFailures.delete(userId);
+          this.links.set(userId, { link, at: now });
         } catch {
+          this.linkFailures.set(userId, now);
           failures += 1;
         }
       });

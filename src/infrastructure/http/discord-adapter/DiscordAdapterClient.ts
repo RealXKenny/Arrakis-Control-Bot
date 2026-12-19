@@ -5,7 +5,12 @@ import { readBoundedBody } from "../readBoundedBody.js";
 const logger = createLogger("DISCORD ADAPTER");
 
 interface DiscordAdapterActor {
+  guildId?: string | null;
+  channelId?: string | null;
   userId?: string;
+  username?: string;
+  roleIds?: string[];
+  interactionId?: string;
   commandName?: string;
 }
 
@@ -156,7 +161,9 @@ class DiscordAdapterClient {
     const data = await readResponse(response);
 
     if (!response.ok) {
-      logger.warn(`${method} ${route} failed with HTTP ${response.status} after ${Date.now() - startedAt}ms.${credentialHint(response.status, getErrorCode(data))}`);
+      if (shouldLogResponseWarning(route, response.status, data)) {
+        logger.warn(`${method} ${route} failed with HTTP ${response.status} after ${Date.now() - startedAt}ms.${credentialHint(response.status, getErrorCode(data))}`);
+      }
 
       throw new DiscordAdapterError(getErrorMessage(data, response.status), response.status, data);
     }
@@ -168,6 +175,22 @@ class DiscordAdapterClient {
 }
 
 const MAX_RESPONSE_BYTES = 1024 * 1024;
+const RESPONSE_WARNING_INTERVAL_MS = 60_000;
+const recentResponseWarnings = new Map<string, number>();
+
+function shouldLogResponseWarning(route: string, status: number, data: unknown): boolean {
+  const now = Date.now();
+  const code = getErrorCode(data) ?? "unknown";
+  const key = `${route}:${status}:${code}`;
+  const previous = recentResponseWarnings.get(key);
+  if (previous !== undefined && now - previous < RESPONSE_WARNING_INTERVAL_MS) return false;
+
+  for (const [warningKey, warningAt] of recentResponseWarnings) {
+    if (now - warningAt >= RESPONSE_WARNING_INTERVAL_MS) recentResponseWarnings.delete(warningKey);
+  }
+  recentResponseWarnings.set(key, now);
+  return true;
+}
 
 async function readResponse(response: Response): Promise<unknown> {
   if (response.status === 204) {

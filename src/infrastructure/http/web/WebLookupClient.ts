@@ -400,14 +400,45 @@ function steamText(value: string): string {
 
 /** The first real paragraph of a MediaWiki page section, as plain text. */
 function firstParagraph(html: string): string | null {
-  const cleaned = html
+  const cleaned = decodeEntities(html)
     .replace(/<(script|style|table|aside|figure|sup|div class="toc")[\s\S]*?<\/\1>/gi, " ")
     .replace(/<div[^>]*class="[^"]*(infobox|portable-infobox|navbox|hatnote|notice)[^"]*"[\s\S]*?<\/div>/gi, " ");
   for (const match of cleaned.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)) {
-    const text = decodeEntities(match[1]!.replace(/[<>]/g, "")).replace(/\[\d+\]/g, "").replace(/\s+/g, " ").trim();
+    const text = stripHtmlTags(match[1]!).replace(/\[\d+\]/g, "").replace(/\s+/g, " ").trim();
     if (text.length >= 60) return text;
   }
   return null;
+}
+
+function stripHtmlTags(value: string): string {
+  let text = "";
+  let inTag = false;
+  let quote: "'" | '"' | null = null;
+  for (let index = 0; index < value.length; index += 1) {
+    const character = value[index]!;
+    if (inTag) {
+      if (quote) {
+        if (character === quote) quote = null;
+      } else if (character === "'" || character === '"') {
+        quote = character;
+      } else if (character === ">") {
+        inTag = false;
+      }
+      continue;
+    }
+
+    const next = value[index + 1] ?? "";
+    if (character === "<" && (isAsciiLetter(next) || next === "/" || next === "!" || next === "?")) {
+      inTag = true;
+      continue;
+    }
+    text += character;
+  }
+  return text;
+}
+
+function isAsciiLetter(value: string): boolean {
+  return (value >= "A" && value <= "Z") || (value >= "a" && value <= "z");
 }
 
 /** A wiki intro as one line, without the in-game flavour quote many game wiki pages open with. */

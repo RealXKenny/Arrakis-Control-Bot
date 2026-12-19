@@ -1,4 +1,4 @@
-import type { Interaction } from "discord.js";
+import type { GuildMember, Interaction } from "discord.js";
 
 interface ActorContext {
   guildId: string | null;
@@ -6,7 +6,7 @@ interface ActorContext {
   userId: string;
   username: string;
   roleIds: string[];
-  interactionId: string;
+  interactionId?: string;
   commandName: string;
 }
 
@@ -24,4 +24,15 @@ function createActorContext(interaction: Interaction, commandName: string): Acto
   };
 }
 
-export { createActorContext };
+function createBackgroundActorContext(guildId: string, member: GuildMember, commandName: string): ActorContext {
+  return {
+    guildId,
+    channelId: "background",
+    userId: member.id,
+    username: member.user.username,
+    roleIds: [...member.roles.cache.keys()],
+    commandName,
+  };
+}
+
+export { createActorContext, createBackgroundActorContext };
