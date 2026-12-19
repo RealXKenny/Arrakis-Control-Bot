@@ -404,7 +404,7 @@ function firstParagraph(html: string): string | null {
     .replace(/<(script|style|table|aside|figure|sup|div class="toc")[\s\S]*?<\/\1>/gi, " ")
     .replace(/<div[^>]*class="[^"]*(infobox|portable-infobox|navbox|hatnote|notice)[^"]*"[\s\S]*?<\/div>/gi, " ");
   for (const match of cleaned.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)) {
-    const text = decodeEntities(match[1]!.replace(/[<>]/g, "")).replace(/\[\d+\]/g, "").replace(/\s+/g, " ").trim();
+    const text = decodeEntities(match[1]!.replace(/<[^>]*>/g, "")).replace(/\[\d+\]/g, "").replace(/\s+/g, " ").trim();
     if (text.length >= 60) return text;
   }
   return null;
