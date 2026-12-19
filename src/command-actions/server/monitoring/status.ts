@@ -2,6 +2,8 @@ import { container } from "@sapphire/framework";
 import { ChatInputCommandInteraction, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, SeparatorSpacingSize, SlashCommandBuilder } from "discord.js";
 
 import { scopedLogger } from "../../../client/logger.js";
+import type { PopulationFeed } from "../../../infrastructure/http/dashboard/DashboardPopulationClient.js";
+import { busiestTimeLines, POPULATION_CHART_NAME, populationChartDescription, populationSummaryLines, renderPopulationChart } from "../../../modules/server/status/populationChart.js";
 import { createV2Response } from "../../../shared/discord/componentFactory.js";
 import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
 import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
@@ -134,6 +136,8 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
   }
 
   try {
+    // The players-online history comes from the dashboard, not the Console; it is optional and never fails the card.
+    const populationRead = readPopulation();
     const [status, performance, readiness, ports, services] = await Promise.all([
       client.duneApi.call("GET", "/api/server/status", STATUS_CACHE),
       client.duneApi.call("GET", "/api/server/performance", STATUS_CACHE),
@@ -164,8 +168,18 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
       region: statusData.region,
     });
 
+    const population = await populationRead;
+    const now = Date.now();
+    const chart = population?.hours.length ? await renderPopulationChart(population, now).catch((error: unknown) => {
+      scopedLogger(container.logger, "SERVER").warn(`Unable to draw the players-online chart: ${getErrorMessage(error)}`);
+      return null;
+    }) : null;
+
     const statusCard = createStatusCard({
       serverName,
+      population,
+      chart: chart !== null,
+      now,
       healthy,
       status: statusData,
       readiness: readinessData,
@@ -177,7 +191,7 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
     });
 
     await interaction.editReply({
-      ...createV2Response([statusCard], [banner]),
+      ...createV2Response([statusCard], chart ? [banner, chart] : [banner]),
       allowedMentions: {
         parse: [],
       },
@@ -198,8 +212,39 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
   }
 }
 
+/**
+ * Reads the dashboard's seven-day player count (#90). `null` when the dashboard is not configured, has no history yet,
+ * is older (404) or fails: the status card then shows without the chart. Failures log at debug level only, because the
+ * dashboard being down must not fill the log every time someone runs `/server status`.
+ */
+async function readPopulation(): Promise<PopulationFeed | null> {
+  const client = container.client.dashboardPopulation;
+  if (!client) return null;
+  try {
+    return await client.getPopulation();
+  } catch (error: unknown) {
+    scopedLogger(container.logger, "SERVER").debug(`Players-online history unavailable: ${getErrorMessage(error)}`);
+    return null;
+  }
+}
+
+/** The "Players online" section: week figures, the chart (when drawn) and the busiest times in the reader's time zone. */
+function addPopulationSection(card: ContainerBuilder, population: PopulationFeed, chart: boolean, now: number): void {
+  addSection(card, ["### 👥 Players Online (7 Days)", ...populationSummaryLines(population)]);
+  if (chart) {
+    card.addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(`attachment://${POPULATION_CHART_NAME}`).setDescription(populationChartDescription(population))));
+  }
+  const busiest = busiestTimeLines(population.busiest, now);
+  if (busiest.length) {
+    card.addTextDisplayComponents((text) => text.setContent(["**Busiest times** (your local time)", ...busiest].join("\n")));
+  }
+}
+
 function createStatusCard({
   serverName,
+  population,
+  chart,
+  now,
   healthy,
   status,
   readiness,
@@ -210,6 +255,9 @@ function createStatusCard({
   requester,
 }: {
   serverName: string;
+  population: PopulationFeed | null;
+  chart: boolean;
+  now: number;
   healthy: boolean;
   status: ServerStatusData;
   readiness: ReadinessData;
@@ -231,6 +279,8 @@ function createStatusCard({
     `**Region:** ${status.region || "Unknown"}`,
     `**Population:** ${status.population || "Unknown"}`,
   ]);
+
+  if (population) addPopulationSection(card, population, chart, now);
 
   addSection(card, [
     "### 📊 Performance",

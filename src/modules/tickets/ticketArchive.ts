@@ -1,4 +1,4 @@
-import { AttachmentBuilder, ContainerBuilder, FileBuilder, SeparatorSpacingSize, type Client, type TextChannel } from "discord.js";
+import { AttachmentBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, FileBuilder, SeparatorSpacingSize, type Client, type TextChannel } from "discord.js";
 
 import type { TicketRecord } from "../../infrastructure/database/tickets/TicketRepository.js";
 import { createLogger } from "../../client/logger.js";
@@ -25,7 +25,7 @@ function buildTicketArchiveContainer(ticket: TicketRecord): ContainerBuilder {
         `**Reviewed:** ${ticket.reviewedAt?.toISOString() ?? "Unknown"}`,
       ].join("\n");
 
-  return new ContainerBuilder()
+  const container = new ContainerBuilder()
     .setAccentColor(ticket.reviewRating === null ? PANEL_COLORS.accent : ticket.reviewRating >= 4 ? PANEL_COLORS.success : ticket.reviewRating >= 3 ? PANEL_COLORS.accent : PANEL_COLORS.danger)
     .addTextDisplayComponents((text) => text.setContent(`## Ticket #${ticket.id} archive`))
     .addTextDisplayComponents((text) =>
@@ -54,8 +54,17 @@ function buildTicketArchiveContainer(ticket: TicketRecord): ContainerBuilder {
     )
     .addTextDisplayComponents((text) => text.setContent(truncateDiscordText(formatDuneSummary(ticket), 500)))
     .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small))
-    .addTextDisplayComponents((text) => text.setContent(truncateDiscordText(`### Member review\n${review}`, 850)))
-    .addFileComponents(new FileBuilder().setURL(`attachment://ticket-${ticket.id}-transcript.txt`), new FileBuilder().setURL(`attachment://ticket-${ticket.id}.json`));
+    .addTextDisplayComponents((text) => text.setContent(truncateDiscordText(`### Member review\n${review}`, 850)));
+
+  // A transcript on the dashboard (#78) is linked: only the opener and staff can open it there, and it follows the
+  // dashboard's retention. Otherwise the text file is attached, as before.
+  if (ticket.transcriptUrl) {
+    return container
+      .addTextDisplayComponents((text) => text.setContent("-# The transcript is on the dashboard, where only the member who opened the ticket and staff can read it."))
+      .addActionRowComponents((row) => row.setComponents(new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel("View transcript").setURL(ticket.transcriptUrl!)))
+      .addFileComponents(new FileBuilder().setURL(`attachment://ticket-${ticket.id}.json`));
+  }
+  return container.addFileComponents(new FileBuilder().setURL(`attachment://ticket-${ticket.id}-transcript.txt`), new FileBuilder().setURL(`attachment://ticket-${ticket.id}.json`));
 }
 
 function buildTicketJson(ticket: TicketRecord): string {
@@ -84,7 +93,8 @@ function buildTicketJson(ticket: TicketRecord): string {
         transcriptCreatedAt: ticket.transcriptCreatedAt?.toISOString() ?? null,
         transcriptMessageCount: ticket.transcriptMessageCount,
         transcript: {
-          filename: `ticket-${ticket.id}-transcript.txt`,
+          filename: ticket.transcriptUrl ? null : `ticket-${ticket.id}-transcript.txt`,
+          url: ticket.transcriptUrl,
           messageCount: ticket.transcriptMessageCount,
           createdAt: ticket.transcriptCreatedAt?.toISOString() ?? null,
           storedInPostgreSQL: true,
@@ -156,6 +166,7 @@ async function updateTicketArchive(client: Client, ticket: TicketRecord): Promis
 }
 
 function createArchiveFiles(ticket: TicketRecord): AttachmentBuilder[] {
+  if (ticket.transcriptUrl) return [createJsonFile(ticket)];
   return [
     new AttachmentBuilder(Buffer.from(ticket.transcript ?? "Transcript unavailable", "utf8"), { name: `ticket-${ticket.id}-transcript.txt` }),
     createJsonFile(ticket),

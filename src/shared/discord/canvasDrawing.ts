@@ -1,5 +1,8 @@
 import type { CanvasRenderingContext2D } from "canvas";
 
+import type { BotLanguage } from "../i18n/languages.js";
+import { canvasFont } from "./canvasFonts.js";
+
 function roundedRect(context: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number): void {
   const bounded = Math.min(radius, width / 2, height / 2);
   context.beginPath();
@@ -15,10 +18,10 @@ function roundedRect(context: CanvasRenderingContext2D, x: number, y: number, wi
   context.closePath();
 }
 
-function setFittedFont(context: CanvasRenderingContext2D, text: string, start: number, minimum: number, width: number, weight: string): void {
+function setFittedFont(context: CanvasRenderingContext2D, text: string, start: number, minimum: number, width: number, weight: string, language: BotLanguage = "en"): void {
   let size = start;
   do {
-    context.font = `${weight} ${size}px sans-serif`;
+    context.font = canvasFont(`${weight} ${size}px`, language);
     size -= 1;
   } while (size >= minimum && context.measureText(text).width > width);
 }

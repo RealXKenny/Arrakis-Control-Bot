@@ -1,5 +1,5 @@
 import type { User } from "discord.js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { LEVEL_LEADERBOARD_FILENAME, createLevelLeaderboardCard } from "../../../../src/modules/community/leveling/leaderboardCard.js";
 import { LEVEL_CARD_FILENAME, createLevelRankCard } from "../../../../src/modules/community/leveling/levelCard.js";
 import { ACHIEVEMENTS } from "../../../../src/modules/community/leveling/achievements.js";
@@ -65,5 +65,50 @@ describe("community level image card", () => {
 
     expect(card.description).toContain("EMSGAMERDUDE");
     expect(card.description).not.toContain("𝓔");
+  });
+});
+
+describe("translated level images (#63)", () => {
+  async function drawnText(draw: () => Promise<unknown>): Promise<string[]> {
+    const { CanvasRenderingContext2D } = await import("canvas");
+    const texts: string[] = [];
+    const original = CanvasRenderingContext2D.prototype.fillText;
+    const spy = vi.spyOn(CanvasRenderingContext2D.prototype, "fillText").mockImplementation(function (this: InstanceType<typeof CanvasRenderingContext2D>, text: string, x: number, y: number, maxWidth?: number) {
+      texts.push(text);
+      return original.call(this, text, x, y, maxWidth);
+    });
+    try {
+      await draw();
+    } finally {
+      spy.mockRestore();
+    }
+    return texts;
+  }
+
+  const user = { username: "Paul", displayAvatarURL: () => "invalid-avatar" } as unknown as User;
+  const profile = { guildId: "guild", userId: "user", xp: 2_735, messageCount: 1, voiceMinutes: 1_264, lastAwardedAt: new Date(), rank: null };
+
+  it("draws the rank card headings in the reader's language", async () => {
+    const japanese = await drawnText(() => createLevelRankCard({ user, displayName: "パウル", profile, language: "ja" }));
+    expect(japanese).toEqual(expect.arrayContaining(["ARRAKIS CONTROL  •  コミュニティレベル", "レベル", "サーバー順位", "ランク外", "合計 XP", "次のレベルまでの進捗"]));
+    expect(japanese.some((text) => text.startsWith("1 メッセージ  •  1,264 分のボイス"))).toBe(true);
+
+    const german = await drawnText(() => createLevelRankCard({ user, displayName: "Paul", profile, language: "de" }));
+    expect(german).toEqual(expect.arrayContaining(["SERVERRANG", "OHNE RANG", "GESAMT-EP"]));
+    expect(german.some((text) => text.startsWith("1 Nachricht  •  1.264 Sprachminuten"))).toBe(true);
+  });
+
+  it("stays English by default", async () => {
+    const english = await drawnText(() => createLevelRankCard({ user, displayName: "Paul", profile }));
+    expect(english).toEqual(expect.arrayContaining(["ARRAKIS CONTROL  •  COMMUNITY LEVEL", "SERVER RANK", "UNRANKED", "PROGRESS TO NEXT LEVEL"]));
+    expect(english.some((text) => text.startsWith("1 message  •  1,264 voice minutes"))).toBe(true);
+  });
+
+  it("draws the leaderboard headings and empty state in the reader's language", async () => {
+    const korean = await drawnText(() => createLevelLeaderboardCard([], "ko"));
+    expect(korean).toEqual(expect.arrayContaining(["서버 순위표", "순위", "멤버", "등급", "레벨", "총 XP", "아직 순위에 오른 멤버가 없습니다", "계속 올라가세요"]));
+
+    const chinese = await drawnText(() => createLevelLeaderboardCard([{ user: null, displayName: "沙虫", profile: { ...profile, rank: 1, xp: 12_345 } }], "zh-CN"));
+    expect(chinese).toEqual(expect.arrayContaining(["服务器排行榜", "12,345", "沙虫"]));
   });
 });

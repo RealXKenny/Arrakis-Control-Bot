@@ -1,0 +1,67 @@
+name: Branch Cleanup
+
+# Deletes merged release branches (release/<version>) so the branch list stays short: right after their pull request
+# is merged into main, and once a week for any left behind. A branch is only deleted when its pull request was merged,
+# it still points at that pull request's last commit, and no open pull request uses it (scripts/clean-merged-branches.mjs).
+# Same workflow as the dashboard's Branch Cleanup. No code from the pull
+# request runs here: the job checks out main and only calls the GitHub API.
+on:
+  pull_request:
+    types: [closed]
+    branches:
+      - main
+  schedule:
+    - cron: "23 7 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only list what would be deleted
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: branch-cleanup
+  cancel-in-progress: false
+
+jobs:
+  clean:
+    name: Branch Cleanup
+    # On a pull request, run only for a merged release/<version> pull request into main from this repository. The
+    # `branches: [main]` filter alone also let a pull request into release/2.1.1 start this job (PR 257, run
+    # 50177482235), which failed because main does not have the script until the release that adds it is merged.
+    if: >-
+      github.event_name != 'pull_request' || (
+        github.event.pull_request.merged == true &&
+        github.event.pull_request.base.ref == 'main' &&
+        startsWith(github.event.pull_request.head.ref, 'release/') &&
+        github.event.pull_request.head.repo.full_name == github.repository
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      # Deleting a branch ref needs contents: write; pull requests are only read.
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Delete merged release branches
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # The merged pull request's branch; empty on the weekly sweep, which checks every matching branch.
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          if [ -n "$BRANCH" ]; then
+            node scripts/clean-merged-branches.mjs "$BRANCH"
+          else
+            node scripts/clean-merged-branches.mjs
+          fi

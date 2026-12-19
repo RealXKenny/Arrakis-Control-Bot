@@ -2,7 +2,7 @@ import type { Client } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 import { parseReminderFeed, type DashboardReminder } from "../../../../src/infrastructure/http/dashboard/DashboardReminderClient.js";
 import { MemberLanguages } from "../../../../src/modules/community/language/MemberLanguages.js";
-import { DashboardReminderService, eventReminderComponents, formatAdventReminder, formatBountyNotice, formatDashboardReminder, formatEventPayout, formatMarketAlert, formatUpkeepAlert } from "../../../../src/modules/community/reminders/DashboardReminderService.js";
+import { DashboardReminderService, eventReminderComponents, formatAdventReminder, formatBountyNotice, formatDashboardReminder, formatEventPayout, formatInboxDigest, formatMarketAlert, formatUpkeepAlert } from "../../../../src/modules/community/reminders/DashboardReminderService.js";
 
 const origin = "https://dash.example";
 const member = "123456789012345678";
@@ -95,6 +95,18 @@ describe("low-upkeep DMs", () => {
     const rows = dm.mock.calls[0][0].components.map((row: { toJSON?: () => unknown }) => (row.toJSON ? row.toJSON() : row));
     expect(rows).toHaveLength(1);
     expect(rows[0].components[0]).toMatchObject({ custom_id: "upkeep-alerts:off", label: "Unterhalts-DMs ausschalten" });
+  });
+
+  it("adds a Notification settings button to every DM when /notify can reach the dashboard (#85)", async () => {
+    const [alert] = parseReminderFeed({ ok: true, apiVersion: "1", items: [upkeepItem({})] }, origin);
+    const { client, dm } = fakeClient();
+    (client as unknown as { memberLanguages: unknown }).memberLanguages = new MemberLanguages(null);
+    (client as unknown as { memberLanguages: MemberLanguages }).memberLanguages.remember(member, "de");
+    (client as unknown as { dashboardDmSettings: unknown }).dashboardDmSettings = {};
+    await new DashboardReminderService(client, { fetchDue: () => Promise.resolve([alert]) }, storage(), { warn: vi.fn(), error: vi.fn() }).run();
+    const rows = dm.mock.calls[0][0].components.map((row: { toJSON?: () => unknown }) => (row.toJSON ? row.toJSON() : row));
+    expect(rows).toHaveLength(2);
+    expect(rows[1].components[0]).toMatchObject({ custom_id: "notify:open", label: "Benachrichtigungseinstellungen" });
   });
 });
 
@@ -248,6 +260,81 @@ describe("last advent door reminder DMs", () => {
     expect(english).toContain("Door 25 opens <t:1798174800:R> (<t:1798174800:t> your time).");
     expect(english).toContain(`${origin}/advent`);
     expect(formatAdventReminder(reminder!, "de")).toContain("Türchen 25 öffnet sich <t:1798174800:R>");
+  });
+});
+
+describe("daily digest DMs (dashboard #114)", () => {
+  const upkeepEntry = {
+    id: "upkeep-low:abc:11:water:1:low", kind: "upkeep-low", title: "Home: water at 8%", url: `${origin}/upkeep`,
+    heldAt: "2026-12-17T06:00:00.000Z", upkeep: { resource: "water", urgent: false, base: "Home", percent: 8, runsOutAt: null },
+  };
+  const marketEntry = {
+    id: "market-price:1", kind: "market-price", title: "Spice is below your alert", url: `${origin}/market`, heldAt: "2026-12-17T07:00:00.000Z",
+    market: { item: "Spice Melange", grade: null, condition: "below", lowest: "900", threshold: "1000" },
+  };
+  const eventEntry = { id: "event-reminder:e", kind: "event-reminder", title: "Community event: Race", url: `${origin}/events#race`, heldAt: "2026-12-17T07:30:00.000Z", eventId: "race" };
+  const digestItem = (digest: Record<string, unknown>, overrides: Record<string, unknown> = {}) => ({
+    id: `inbox-digest:${member}:2026-12-17`, kind: "inbox-digest", delivery: { mode: "dm", channelId: null }, recipients: [member],
+    title: "Your daily Arrakis Control digest", text: "3 alerts", startsAt: null, url: `${origin}/inbox`, digest, ...overrides,
+  });
+
+  it("keeps one-member digests and leaves out entries it cannot read, counting them instead", () => {
+    const parsed = parseReminderFeed({ ok: true, apiVersion: "1", items: [
+      digestItem({ day: "2026-12-17", entries: [upkeepEntry, { ...marketEntry, url: "https://evil.example/" }, { ...upkeepEntry, id: "u2", upkeep: { resource: "water" } }, eventEntry], more: 1 }),
+      digestItem({ day: "2026-12-17", entries: [upkeepEntry], more: 0 }, { id: "many", recipients: [member, "223456789012345678"] }),
+      digestItem({ day: "2026-12-17", entries: [upkeepEntry], more: 0 }, { id: "channel", delivery: { mode: "channel", channelId: "300000000000000001" } }),
+      digestItem({ day: "tomorrow", entries: [], more: 1 }, { id: "bad-day" }),
+      digestItem({ day: "2026-12-17", entries: [{ ...eventEntry, kind: "inbox-digest" }], more: 0 }, { id: "nested" }),
+    ] }, origin);
+    expect(parsed.map((entry) => entry.id)).toEqual([`inbox-digest:${member}:2026-12-17`, "nested"]);
+    expect(parsed[0]!.digest).toEqual({ day: "2026-12-17", entries: [upkeepEntry, eventEntry], more: 3 });
+    // A digest whose only entry is unreadable still tells the member there was an alert.
+    expect(parsed[1]!.digest).toEqual({ day: "2026-12-17", entries: [], more: 1 });
+  });
+
+  it("writes one line per held DM in the member's language, then the rest and a link to the inbox", () => {
+    const [digest] = parseReminderFeed({ ok: true, apiVersion: "1", items: [digestItem({ day: "2026-12-17", entries: [upkeepEntry, marketEntry, eventEntry], more: 2 })] }, origin);
+    const english = formatInboxDigest(digest!);
+    expect(english.split("\n")).toEqual([
+      "📬 **Your daily digest**",
+      "5 alerts since your last digest:",
+      "- ⚠️ **Upkeep is low at Home** · <t:1797487200:R>",
+      "- 📉 **Spice Melange dropped to your alert price** · <t:1797490800:R>",
+      "- 🏁 **Community event: Race** · <t:1797492600:R>",
+      "…and 2 more on the dashboard.",
+      `-# Open your inbox on the dashboard, or change when this digest arrives under Discord DMs in its settings. ${origin}/inbox`,
+    ]);
+    const german = formatInboxDigest(digest!, "de");
+    expect(german).toContain("**Deine tägliche Zusammenfassung**");
+    expect(german).toContain("5 Meldungen seit deiner letzten Zusammenfassung:");
+    expect(german).toContain("Unterhalt knapp bei Home");
+    expect(german).toContain("…und 2 weitere im Dashboard.");
+  });
+
+  it("writes quiet-hour bundles (dashboard #131) under their own heading and keeps unknown sources as digests", () => {
+    const parsed = parseReminderFeed({ ok: true, apiVersion: "1", items: [
+      digestItem({ day: "2026-12-17", entries: [marketEntry], more: 1, source: "quiet" }, { id: `inbox-quiet:${member}:2026-12-17`, title: "Alerts from your quiet hours" }),
+      digestItem({ day: "2026-12-17", entries: [marketEntry], more: 0, source: "weekly" }),
+    ] }, origin);
+    expect(parsed[0]!.digest).toEqual({ day: "2026-12-17", entries: [marketEntry], more: 1, source: "quiet" });
+    expect(parsed[1]!.digest).toEqual({ day: "2026-12-17", entries: [marketEntry], more: 0 });
+    const english = formatInboxDigest(parsed[0]!).split("\n");
+    expect(english[0]).toBe("🌙 **Alerts from your quiet hours**");
+    expect(english[1]).toBe("2 alerts arrived during your quiet hours:");
+    expect(english.at(-1)).toBe(`-# Open your inbox on the dashboard, or change your quiet hours in its notification preferences. ${origin}/inbox`);
+    const german = formatInboxDigest(parsed[0]!, "de");
+    expect(german).toContain("**Meldungen aus deinen Ruhezeiten**");
+    expect(german).toContain("2 Meldungen kamen während deiner Ruhezeiten:");
+    expect(formatInboxDigest(parsed[1]!)).toContain("**Your daily digest**");
+  });
+
+  it("stays within Discord's 2,000 characters by counting lines it cannot fit", () => {
+    const long = Array.from({ length: 20 }, (_, index) => ({ ...eventEntry, id: `e${index}`, title: `Community event: ${"x".repeat(200)} ${index}` }));
+    const [digest] = parseReminderFeed({ ok: true, apiVersion: "1", items: [digestItem({ day: "2026-12-17", entries: long, more: 0 })] }, origin);
+    const text = formatInboxDigest(digest!);
+    expect(text.length).toBeLessThanOrEqual(2000);
+    expect(text).toMatch(/…and \d+ more on the dashboard\./);
+    expect(text).toContain(`${origin}/inbox`);
   });
 });
 

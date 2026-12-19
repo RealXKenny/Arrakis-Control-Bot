@@ -7,6 +7,7 @@ import { readStormChannelId } from "../storms/stormAnnouncement.js";
 import { toggleStormAlertRole } from "../storms/stormAlertToggle.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 import { createSpiceMapImage, describeSizes, sectorCell, sectorZone, summarizeSectors } from "./spiceMap.js";
+import { supportedLanguage, type BotLanguage } from "../../../shared/i18n/languages.js";
 
 export const SPICE_ALERT_TOGGLE_ID = "spice:alerts";
 const CHECK_MS = 2 * 60_000;
@@ -150,9 +151,9 @@ function sectorLines(fields: readonly SpiceField[], observedAt: number): string 
  * The spice alert: a Components V2 card with the role ping, the Deep Desert map with every new field's sector lit up
  * and a close-up of the richest one, the sector list, and the alert toggle plus a live map link.
  */
-export async function buildSpiceAlert(roleId: string, fields: readonly SpiceField[], observedAt: number, dashboardUrl?: string): Promise<MessageCreateOptions> {
+export async function buildSpiceAlert(roleId: string, fields: readonly SpiceField[], observedAt: number, dashboardUrl?: string, language: BotLanguage = "en"): Promise<MessageCreateOptions> {
   const filename = "spice-field.png";
-  const image = await createSpiceMapImage(fields, filename);
+  const image = await createSpiceMapImage(fields, filename, language);
   const sectors = summarizeSectors(fields);
   const heading = fields.length === 1 && sectors.length === 1 ? `${spiceHeadline(fields)} in sector ${sectors[0]!.sector}` : `${spiceHeadline(fields)} in the Deep Desert`;
   const card = new ContainerBuilder()
@@ -181,10 +182,10 @@ export interface HeldSpiceField extends SpiceField { spottedAt: number }
  * The morning summary after the quiet hours: one card listing every field that bloomed overnight, with the Deep Desert
  * map. No ping, so the end of the quiet hours stays quiet; members read it when they look.
  */
-export async function buildSpiceSummary(fields: readonly HeldSpiceField[], quiet: QuietHours, dashboardUrl?: string): Promise<MessageCreateOptions> {
+export async function buildSpiceSummary(fields: readonly HeldSpiceField[], quiet: QuietHours, dashboardUrl?: string, language: BotLanguage = "en"): Promise<MessageCreateOptions> {
   const filename = "spice-fields-overnight.png";
   const listed = fields.slice(0, MAX_SUMMARY_FIELDS);
-  const image = await createSpiceMapImage(listed, filename);
+  const image = await createSpiceMapImage(listed, filename, language);
   const first = Math.min(...listed.map((entry) => entry.spottedAt));
   const last = Math.max(...listed.map((entry) => entry.spottedAt));
   const sectors = summarizeSectors(listed);
@@ -254,12 +255,15 @@ export function createSpiceAlerter(client: Client, config: SpiceAlertConfig, rea
       if (!fresh.length && !held.size) return false;
       const channel = await client.channels.fetch(config.channelId);
       if (!channel?.isSendable()) throw new Error(`Spice alert channel ${config.channelId} is not sendable.`);
+      // The post is public, so its map is drawn in the server's community language (#63); members' own copies come
+      // from the Translate button.
+      const language = ("guild" in channel ? supportedLanguage(channel.guild.preferredLocale) : null) ?? "en";
       if (held.size && config.quiet) {
         const overnight = [...held.values()];
-        await channel.send(await buildSpiceSummary(overnight, config.quiet, dashboardUrl));
+        await channel.send(await buildSpiceSummary(overnight, config.quiet, dashboardUrl, language));
         held.clear();
       }
-      if (fresh.length) await channel.send(await buildSpiceAlert(config.roleId, fresh, spottedAt, dashboardUrl));
+      if (fresh.length) await channel.send(await buildSpiceAlert(config.roleId, fresh, spottedAt, dashboardUrl, language));
       return true;
     } finally {
       busy = false;

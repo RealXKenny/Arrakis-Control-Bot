@@ -172,6 +172,10 @@ Connect using a hostname covered by the certificate, or set `RABBITMQ_TLS_SERVER
 
 Discord-to-game messages get an `[Owner]` label when the Discord sender holds `OWNER_ROLE_ID` in the source server. For example: `[Discord] [Owner] Kenny: hello`. The bridge checks the message member roles directly; no player link, verification, Discord Adapter or Console player-profile lookup is required for this label. Game-to-Discord messages show the game sender without an Owner tag.
 
+Discord markup is turned into readable text before it reaches game chat (#82), because game chat shows plain text only: custom emoji become `:name:`, mentions show the person's display name (`@Chani`), the channel (`#deep-desert`) or the role (`@Fremen`) instead of an ID, slash commands become `/name`, Discord timestamps become a UTC date and time, and links become their site (`youtube.com/…`, or `discord.gg/dune` when short). Bold, underline, strikethrough, spoiler, heading, subtext and quote markers are dropped and line breaks become spaces. Pictures, videos, files and stickers are named at the end (`[image]`, `[sticker: Shai-Hulud]`), so a picture posted without text still shows in game as `[Discord] Kenny: [image]`.
+
+Pictures never reach the game (#138): game chat only gets a short note on the same line, after the name of who posted them. Several of one kind are counted (`[Discord] Kenny: our base [3 images]`), GIFs say `[GIF]`, spoilered attachments say so (`[spoiler image]`), and an attachment without a type is named from its file extension. A bare link to a picture or GIF (Tenor, Giphy, or a link ending in `.png`, `.jpg`, `.gif` and similar, such as a Discord attachment link) becomes `[GIF]` or `[image]` where it stood. A link in `<…>` (preview turned off in Discord) or a masked link stays a link. No image data, attachment link or file name is sent to the game. Names come from what Discord sent with the message and the bot's caches; the relay never waits on extra Discord requests, so an unknown mention shows as `@member`, `#channel` or `@role`. Unicode emoji are passed through unchanged.
+
 The optional bridge connects directly from the bot machine to the game's RabbitMQ server. Each configured Discord channel sends human messages to its mapped game maps and receives their chat. Repeat a channel ID with different map keys to share one channel across maps. Discord messages appear through the registered game persona with `[Discord] Display Name: message` attribution. The first `: ` ends the name, so a colon in a display name is written without the space after it (`Shai: Hulud` appears as `[Discord] Shai:Hulud: message`); line breaks and other control characters in a name become spaces, and names are cut to 80 characters. Incoming messages display the in-game character name resolved from the Console player directory, using the exact Funcom ID in the AMQP message.
 
 Add these variables to the bot machine's `.env` (replace the example IDs, host and password):
@@ -305,6 +309,35 @@ This replaces the user's permissions; adapt it if the user needs more. A refused
 
 After restarting, the log shows `RabbitMQ chat.intercept listener ready; only chat.proximity copies are let through.` The bot also logs each chat type the first time it sees it on each feed, without the message text, for example `Chat bridge first saw "Proximity" chat on chat.intercept.`
 
+## Choosing which chats each channel relays
+
+The routes above decide which Discord channels are bridge channels and for which maps. Staff with **Manage Channels** then choose, per bridge channel, what it carries with `/server chat-relay` (replies are private):
+
+| Choice | Option | What it does |
+|---|---|---|
+| Map chat | `map-chat` | Shows the game's map chat (and the game chat AI's map replies) in the channel. |
+| Proximity chat | `proximity-chat` | Shows proximity chat in the channel, when the proximity relay is on and the channel is one of its destinations. |
+| Discord to game | `to-game` | Sends messages written in the channel into the game's map chat. Off makes the channel read-only for the game. |
+
+- `/server chat-relay action:set channel:#map-chat to-game:False` keeps the channel showing game chat but stops it sending. Options left out keep their current value; a channel never changed carries everything, as before.
+- `/server chat-relay action:list` shows every bridge channel in the server and what it carries.
+- `/server chat-relay action:reset channel:#map-chat` goes back to everything the routes allow.
+
+A choice can only turn off what the routes carry: turning on proximity chat for a channel that is not a proximity destination is refused, and so is turning everything off (remove the channel from the routes instead). Changes apply at once, without a restart; other bot processes pick them up within five minutes. Choices are stored in the `bot_chat_relay_settings` table (created on start), so the command needs `DATABASE_URL`. Guild chat channels always relay both ways and are not covered.
+
+## Staff broadcasts to every game chat
+
+Staff send one message to the game chat of every bridged map at once with `/server broadcast` (#139), for example before a restart or when an event starts. It needs a configured staff role, the bridge and `DATABASE_URL`, and every reply is private.
+
+- `/server broadcast action:send message:<text>` shows the line exactly as players will see it, `[Staff] <text>`, and the maps it goes to. Nothing is sent until the same staff member presses **Send to game chat** (valid once, for 5 minutes; **Cancel** drops it). The staff role is checked again on the press. Messages are one line of up to 500 characters; mentions, channels and emoji read as names, like relayed Discord messages.
+- `/server broadcast action:history` lists the ten newest broadcasts with who sent them, when, how many maps confirmed them and the text.
+
+Every broadcast is written to the `bot_game_broadcasts` table (created on start) before the first map is sent, so a broadcast that cannot be logged is not sent at all. It is then said once by **Arrakis Control** in each map listed in `CHAT_BRIDGE_ROUTES` for this server, copied to the maps' Discord bridge channels (the bot's own game lines are not relayed back otherwise), and a card goes to `AUDIT_CHANNEL_ID`. A map whose RabbitMQ publish is not confirmed is listed in the reply and the log and is never resent, because an unconfirmed publish may still have reached the game. As with every bridge message, broker confirmation is not proof that players saw it in game. Guild chats are not included.
+
+## Storm and reboot warnings in game chat
+
+With the bridge running, storm, Deep Desert wipe and reboot warnings are also said in game chat by **Arrakis Control** in every map listed in `CHAT_BRIDGE_ROUTES`, at the same time as the Discord pings. `GAME_CHAT_WARNINGS` turns each kind on or off (empty: all, `off`: none, or a list such as `storm,reboot`). Each kind also needs its Discord alert role. See [Game chat warnings](features.md#game-chat-warnings).
+
 ## Game chat AI
 
 Players can ask the bot's chatbot a question straight from game chat. They start a **map chat** message with `Arrakis` and the question, and the answer comes back in the same map's chat a moment later:
@@ -341,7 +374,7 @@ What to know:
 
 ### Guild chat
 
-In Dune: Awakening guild and party chat are the same channel. With `GAME_CHAT_AI_GUILD_CHAT=on`, "Arrakis" questions in guild chat are answered in that guild's chat, so only its members see them. Guild chat is never posted to Discord, and every other guild chat message is ignored: nothing is relayed, logged or kept.
+In Dune: Awakening guild and party chat are the same channel. With `GAME_CHAT_AI_GUILD_CHAT=on`, "Arrakis" questions in guild chat are answered in that guild's chat, so only its members see them. Without guild chat channels (below), guild chat is never posted to Discord, and every other guild chat message is ignored: nothing is relayed, logged or kept.
 
 ```dotenv
 GAME_CHAT_AI_GUILD_CHAT=on
@@ -356,6 +389,32 @@ docker exec dune-rmq-game rabbitmqctl set_permissions -p / '5E121CE000000004' '^
 ```
 
 This replaces the user's permissions and also covers proximity chat. Guild chat answers are not live-tested yet: if questions are heard (the log shows `Chat bridge first saw "Guild" chat on chat.intercept`) but answers don't appear in game, the game may not deliver messages published straight to a guild exchange.
+
+## Guild chat channels
+
+Each in-game guild can get its own private Discord channel that carries its guild chat both ways (#81). Only members whose linked character is in that guild can see it, through the guild's Discord role from [guild roles](features.md#guild-roles), so `GUILD_ROLES=on` is required.
+
+```dotenv
+# on: one channel per guild role, relayed both ways. remove: delete every channel this made. off (default): nothing.
+GUILD_CHAT_CHANNELS=on
+# Optional: a category of your own for the channels. Empty: the bot makes its own (below).
+GUILD_CHAT_CATEGORY_ID=
+# Name of the category the bot makes. Empty: ༺・🛡️ GUILDS・༻. none: no category.
+GUILD_CHAT_CATEGORY_NAME=
+```
+
+How it works:
+
+- Every 5 minutes (on shard 0) the bot makes one channel per guild role, named like the server's other channels (`🛡️・sand-walkers`, with the `GUILD_ROLES_EMOJI` emoji; `guild-<guild name>` when that is `none`), and renames it when the guild is renamed. At most 5 channels are created and 10 changes made per pass; the rest follow on the next pass. A guild that loses its role loses its channel. A channel deleted by hand is made again.
+- The channels go in one category: yours (`GUILD_CHAT_CATEGORY_ID`) or one the bot makes, `༺・🛡️ GUILDS・༻` (`GUILD_CHAT_CATEGORY_NAME`), in the style of categories like `༺・🌵 THE SIETCH・༻`. The bot's category is hidden from `@everyone` (each channel opens itself to its guild) and starts at the bottom of the channel list: move it where you like, rename it if you want, and the bot leaves it there. It is made again only if Discord says it was deleted. Channels made before the category, outside any category, are moved into it; a channel staff moved to another category stays there.
+- Inside the category the guild channels are kept A–Z among the places they hold, so channels staff add to the category (rules, info) keep their places.
+- Each channel hides from `@everyone` and lets the guild role view, write and read history. If the role's permission entry is removed by hand, the next pass puts it back. Administrators can still see every channel, as Discord always allows them.
+- Game to Discord: the guild's chat from `chat.guild.<id>` is posted in its channel with the speaker's character name, through the same `chat.intercept` listener as the game chat AI's guild chat. That listener now runs for every guild with a channel, even with `GAME_CHAT_AI_GUILD_CHAT` off.
+- Discord to game: a message in the channel goes to that guild's chat as `[Discord] Name: text` only when the writer holds the guild role. Anyone else who can see the channel (an administrator, for example) is not relayed. Like map chat, a send is not retried; if it can't be confirmed the bot replies in the channel.
+- The bot needs **Manage Channels** and **Manage Roles**; without them the log says so and nothing is created. The broker user needs the guild chat permissions shown under [Guild chat](#guild-chat).
+- To turn the feature off, set `GUILD_CHAT_CHANNELS=remove` and restart: every channel the bot made is deleted (their history goes with them), and so is the bot's category once nothing else is in it. Then set it to `off`. Setting `off` straight away leaves the channels in place, unrelayed.
+
+The bot records the channels in the table `bot_guild_chat_channels` and its category in `bot_guild_layout` (both created on start). Like guild chat answers, sending into guild chat is not live-tested yet; the same note applies. **Rollback:** an older release ignores the table; run `GUILD_CHAT_CHANNELS=remove` once first (or delete the channels in Discord), then `DROP TABLE bot_guild_chat_channels;` (and `bot_guild_layout` once guild roles are gone too).
 
 ## Troubleshooting by symptom
 

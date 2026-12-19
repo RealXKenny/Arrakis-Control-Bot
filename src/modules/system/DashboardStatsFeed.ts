@@ -22,11 +22,13 @@ const EMPTY: BotStatsSections = {
   levels: null,
   messages: null,
   voiceRooms: null,
+  commandUsage: null,
 };
 
 /**
  * Every five minutes, sends the dashboard counts for its moderator, admin and owner dashboards: tickets, suggestions,
- * giveaways, honeypot catches, staff applications, reminders, levels, archived messages and voice rooms. A failed send
+ * giveaways, honeypot catches, staff applications, reminders, levels, archived messages, voice rooms and 30-day
+ * command usage (#142). A failed send
  * is logged once until one works again; nothing retries in between.
  */
 export class DashboardStatsFeed {

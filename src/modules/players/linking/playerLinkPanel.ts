@@ -14,11 +14,14 @@ function buildPlayerLinkPanel(): ContainerBuilder {
     .setAccentColor(PANEL_COLORS.accent)
     .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(`attachment://${PANEL_IMAGE_NAME}`).setDescription("Dune desert landscape for character linking")))
     .addTextDisplayComponents((text) => text.setContent(PANEL_MARKER))
-    .addTextDisplayComponents((text) => text.setContent("Link your Discord account to your Dune account.\n\nYou must be online before you can receive a verification code."))
+    .addTextDisplayComponents((text) => text.setContent("Link your Discord account to your Dune account.\n\nYou must be online before you can receive a verification code.\n\nPlaying a new character? Press Switch Character to move your link to it. Your roles and bank stay with you."))
     .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small))
     .addActionRowComponents((row) =>
       row.setComponents(
         new ButtonBuilder().setCustomId("player-link").setLabel("Link Account").setStyle(ButtonStyle.Primary),
+
+        // #65: moves an existing link to another character in one verification.
+        new ButtonBuilder().setCustomId("player-switch").setLabel("Switch Character").setStyle(ButtonStyle.Secondary),
 
         new ButtonBuilder().setCustomId("player-unlink").setLabel("Unlink Account").setStyle(ButtonStyle.Danger),
       ),
@@ -56,4 +59,4 @@ function createPlayerLinkBanner() {
   });
 }
 
-export { ensurePlayerLinkPanel };
+export { buildPlayerLinkPanel, ensurePlayerLinkPanel };

@@ -6,6 +6,7 @@ import { canvasDisplayName } from "../../../shared/discord/canvasText.js";
 import { encodePng } from "../../../shared/discord/canvasEncoding.js";
 import { achievementProgressLabel, type AchievementKind, type LevelAchievement } from "./achievements.js";
 import { setFittedFont } from "../../../shared/discord/canvasDrawing.js";
+import { canvasFont } from "../../../shared/discord/canvasFonts.js";
 
 const LEVEL_UP_CARD_FILENAME = "arrakis-level-up.png";
 const ACHIEVEMENT_CARD_FILENAMES: Readonly<Record<AchievementKind, string>> = {
@@ -45,10 +46,10 @@ async function createLevelUpCard(options: LevelUpCardOptions): Promise<Attachmen
   drawEyebrow(context, "LEVEL UP", "#8f9bff");
   drawName(context, name);
   context.fillStyle = "#ffffff";
-  context.font = "bold 76px sans-serif";
+  context.font = canvasFont("bold 76px");
   context.fillText(`LEVEL ${options.level}`, 410, 240);
   context.fillStyle = "rgba(199, 205, 255, 0.88)";
-  context.font = "22px sans-serif";
+  context.font = canvasFont("22px");
   context.fillText(`${options.profile.xp.toLocaleString()} TOTAL XP  •  THE JOURNEY CONTINUES`, 414, 292);
   drawSeal(context, "▲", "ASCENDED", "#8f9bff");
   return attachment(await encodePng(canvas), LEVEL_UP_CARD_FILENAME, `${name} reached community level ${options.level}`);
@@ -66,10 +67,10 @@ async function createAchievementCard(options: AchievementCardOptions): Promise<A
   setFittedFont(context, options.achievement.name, 58, 32, 610, "bold");
   context.fillText(options.achievement.name, 410, 234);
   context.fillStyle = theme.accent;
-  context.font = "bold 20px sans-serif";
+  context.font = canvasFont("bold 20px");
   context.fillText(achievementProgressLabel(options.achievement), 414, 278);
   context.fillStyle = "rgba(228, 231, 255, 0.78)";
-  context.font = "18px sans-serif";
+  context.font = canvasFont("18px");
   context.fillText(options.achievement.description, 414, 318);
   drawSeal(context, theme.icon, options.achievement.tier.toUpperCase(), theme.accent);
   return attachment(await encodePng(canvas), ACHIEVEMENT_CARD_FILENAMES[options.achievement.kind], `${name} unlocked ${options.achievement.name} (${options.achievement.tier})`);
@@ -122,7 +123,7 @@ async function drawAvatar(context: CanvasRenderingContext2D, user: User, name: s
     context.fillStyle = gradient;
     context.fillRect(x - radius, y - radius, radius * 2, radius * 2);
     context.fillStyle = "#ffffff";
-    context.font = "bold 64px sans-serif";
+    context.font = canvasFont("bold 64px");
     context.textAlign = "center";
     context.textBaseline = "middle";
     context.fillText(initials(name), x, y + 4);
@@ -139,7 +140,7 @@ async function drawAvatar(context: CanvasRenderingContext2D, user: User, name: s
 
 function drawEyebrow(context: CanvasRenderingContext2D, text: string, accent: string): void {
   context.fillStyle = accent;
-  context.font = "bold 18px sans-serif";
+  context.font = canvasFont("bold 18px");
   context.fillText(text, 414, 88);
 }
 
@@ -159,9 +160,9 @@ function drawSeal(context: CanvasRenderingContext2D, icon: string, label: string
   context.stroke();
   context.fillStyle = accent;
   context.textAlign = "center";
-  context.font = "bold 42px sans-serif";
+  context.font = canvasFont("bold 42px");
   context.fillText(icon, 1_070, 202);
-  context.font = "bold 13px sans-serif";
+  context.font = canvasFont("bold 13px");
   context.fillText(label, 1_070, 236);
   context.textAlign = "start";
 }

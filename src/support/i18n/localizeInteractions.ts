@@ -7,13 +7,18 @@ const INSTALLED = Symbol.for("arrakis.i18n.interactions");
 interface LocalizedInteraction {
   readonly locale?: string | null;
   readonly guildLocale?: string | null;
+  readonly user?: { readonly id: string } | null;
+  readonly client?: { readonly memberLanguages?: { pickedFor(userId: string | null | undefined): BotLanguage | null } } | null;
 }
 
 type Method = (this: LocalizedInteraction, ...args: unknown[]) => unknown;
 
-/** The language of one interaction: the member's Discord language, then the server's, then English. */
+/**
+ * The language of one interaction: the language the member picked (`/language` or the dashboard, #115), then their
+ * Discord language, then the server's, then English. The picked language comes from memory, so this stays synchronous.
+ */
 function interactionLanguage(interaction: LocalizedInteraction): BotLanguage {
-  return resolveLanguage(interaction.locale, interaction.guildLocale);
+  return interaction.client?.memberLanguages?.pickedFor(interaction.user?.id) ?? resolveLanguage(interaction.locale, interaction.guildLocale);
 }
 
 function wrap(prototype: object, name: string, localize: (language: BotLanguage, args: unknown[]) => unknown[]): void {
@@ -37,7 +42,7 @@ const choicePayload = (language: BotLanguage, args: unknown[]): unknown[] =>
   Array.isArray(args[0]) ? [localizeChoices(language, args[0] as Array<{ name: string }>), ...args.slice(1)] : args;
 
 /**
- * Makes every interaction answer in the member's Discord language (any language Discord offers). Replies, edits,
+ * Makes every interaction answer in the member's language (`interactionLanguage`: picked, then Discord's). Replies, edits,
  * follow-ups, component updates, modals and autocomplete choices are translated from the English text through the
  * phrase catalog, so features keep writing English and need no changes of their own. Installed once per process.
  * `BOT_TRANSLATIONS=false` keeps every reply in English.

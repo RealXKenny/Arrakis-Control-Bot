@@ -7,6 +7,7 @@ import { createV2Response, type ResponseBanner } from "../../../shared/discord/c
 import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
 import { matchesCustomId } from "../../../support/interactions/componentCustomIds.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { replyLinkingNotSetUp } from "../../../support/interactions/adapterFailureReply.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "player-link", title: "Player linking", subtitle: "Link your character", detail: "Discord and Dune: Awakening" };
 
@@ -17,7 +18,8 @@ const handler = {
     const { discordAdapter } = container.client;
 
     if (!discordAdapter) {
-      throw new Error("Discord Adapter integration is not configured.");
+      await replyLinkingNotSetUp(interaction);
+      return;
     }
 
     const actorContext = createActorContext(interaction, "player-link");
@@ -28,13 +30,14 @@ const handler = {
     if (linked?.linked === true) {
       const characterName = linked.characterName ?? "your Dune character";
 
+      const switchButton = new ButtonBuilder().setCustomId("player-switch").setLabel("Switch Character").setStyle(ButtonStyle.Primary);
       const unlinkButton = new ButtonBuilder().setCustomId("player-unlink").setLabel("Unlink Account").setStyle(ButtonStyle.Danger);
 
       const card = new ContainerBuilder()
         .setAccentColor(PANEL_COLORS.accent)
         .addTextDisplayComponents((text) => text.setContent("## Account already linked"))
-        .addTextDisplayComponents((text) => text.setContent(`Your Discord account is already linked to **${characterName}**. ` + "Unlink it below if you want to connect a different character."))
-        .addActionRowComponents((row) => row.setComponents(unlinkButton));
+        .addTextDisplayComponents((text) => text.setContent(`Your Discord account is already linked to **${characterName}**. ` + "Press Switch Character to move the link to a different character in one step. Your roles and bank stay with you."))
+        .addActionRowComponents((row) => row.setComponents(switchButton, unlinkButton));
 
       await interaction.reply({
         ...createV2Response([card], [], RESPONSE_BANNER),

@@ -61,6 +61,14 @@ function getTicketCategory(value: string | undefined): TicketCategory {
   return TICKET_CATEGORIES.find((category) => category.value === value) ?? TICKET_CATEGORIES[TICKET_CATEGORIES.length - 1];
 }
 
+/**
+ * The category value for a stored ticket. Tickets store the label members picked (such as "Report a Player"), so a
+ * label that no longer matches a category (renamed or from an older release) falls back to "general-other".
+ */
+function ticketCategoryValueForLabel(label: string): TicketCategoryValue {
+  return (TICKET_CATEGORIES.find((category) => category.label === label) ?? TICKET_CATEGORIES[TICKET_CATEGORIES.length - 1]).value;
+}
+
 function buildTicketModal(categoryValue: TicketCategoryValue): ModalBuilder {
   const category = getTicketCategory(categoryValue);
   const subject = new TextInputBuilder().setCustomId("ticket-subject").setStyle(TextInputStyle.Short).setPlaceholder("Briefly summarize the request").setMinLength(3).setMaxLength(100).setRequired(true);
@@ -79,4 +87,4 @@ function buildTicketModal(categoryValue: TicketCategoryValue): ModalBuilder {
     );
 }
 
-export { PLAYER_REPORT_CATEGORY, PLAYER_REPORT_LABEL, TICKET_CATEGORIES, buildTicketModal, getTicketCategory, isPlayerReportCategory, ticketFieldLabels };
+export { PLAYER_REPORT_CATEGORY, PLAYER_REPORT_LABEL, TICKET_CATEGORIES, buildTicketModal, getTicketCategory, isPlayerReportCategory, ticketCategoryValueForLabel, ticketFieldLabels };

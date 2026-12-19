@@ -3,8 +3,12 @@
  * environment at start; a saved portal override replaces the value the next time the bot starts. Keep in step with
  * `.env.example` (a test checks every `*_CHANNEL_ID`, `*_ROLE_ID` and `*_CATEGORY_ID` there is listed here or in
  * `ENV_ONLY_SETTINGS`).
+ *
+ * A list setting (`channels`, keys ending in `_CHANNEL_IDS`) needs dashboard 2.1.1 or newer: older dashboards refuse
+ * the whole server directory when it holds one, so `GuildDirectoryReporter` sends it again without list settings.
  */
-export type BotSettingKind = "channel" | "role" | "category";
+/** `channels` is a comma-separated list of channel ids (#57), such as the chatbot's channels. */
+export type BotSettingKind = "channel" | "role" | "category" | "channels";
 
 export interface BotSettingDefinition {
   key: string;
@@ -30,8 +34,12 @@ export const BOT_SETTINGS: readonly BotSettingDefinition[] = Object.freeze([
   { key: "VOICE_PANEL_CHANNEL_ID", kind: "channel", group: "Panels", label: "Voice panel channel" },
   { key: "ANNOUNCEMENT_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Changelog channel" },
   { key: "DONATION_ANNOUNCE_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Donation thank-you channel" },
+  { key: "BOUNTY_CLAIMS_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Bounty claimed channel" },
   { key: "DUNE_UPDATES_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Dune updates channel" },
   { key: "LEVEL_ANNOUNCEMENT_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Level announcement channel" },
+  { key: "DAILY_TIP_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Daily game tip channel" },
+  { key: "EVENT_CHECK_IN_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Event check-in channel" },
+  { key: "EVENT_RESULTS_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Event results channel" },
   { key: "STORM_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Storm channel" },
   { key: "STORM_COUNTDOWN_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Storm countdown channel" },
   { key: "STORM_ALERT_ROLE_ID", kind: "role", group: "Announcements and alerts", label: "Storm alert role" },
@@ -43,6 +51,7 @@ export const BOT_SETTINGS: readonly BotSettingDefinition[] = Object.freeze([
   { key: "HEALTH_ALERT_ROLE_ID", kind: "role", group: "Announcements and alerts", label: "Health alert role" },
   { key: "WEEKLY_RECAP_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Weekly recap channel" },
   { key: "WEEKLY_RECAP_ROLE_ID", kind: "role", group: "Announcements and alerts", label: "Weekly recap role" },
+  { key: "MONTHLY_RECAP_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Monthly recap channel" },
   { key: "LEADERBOARD_SOLARIS_CHANNEL_ID", kind: "channel", group: "Leaderboards and live posts", label: "Solaris leaderboard channel" },
   { key: "LEADERBOARD_DUNGEONS_CHANNEL_ID", kind: "channel", group: "Leaderboards and live posts", label: "Dungeon leaderboard channel" },
   { key: "LEADERBOARD_PLAYTIME_CHANNEL_ID", kind: "channel", group: "Leaderboards and live posts", label: "Playtime leaderboard channel" },
@@ -61,22 +70,39 @@ export const BOT_SETTINGS: readonly BotSettingDefinition[] = Object.freeze([
   { key: "WELCOME_CHANNEL_ID", kind: "channel", group: "Members", label: "Welcome channel" },
   { key: "GOODBYE_CHANNEL_ID", kind: "channel", group: "Members", label: "Goodbye channel" },
   { key: "VERIFIED_MEMBER_ROLE_ID", kind: "role", group: "Members", label: "Verified member role" },
+  { key: "NEW_ACCOUNT_HOLD_ROLE_ID", kind: "role", group: "Members", label: "New account waiting role" },
   { key: "LINKED_PLAYER_ROLE_ID", kind: "role", group: "Members", label: "Linked player role" },
   { key: "STAFF_APPLICATION_PENDING_ROLE_ID", kind: "role", group: "Members", label: "Staff applicant role" },
   { key: "KOFI_SUPPORTER_ROLE_ID", kind: "role", group: "Members", label: "Ko-fi supporter role" },
+  { key: "GUILD_CHAT_CATEGORY_ID", kind: "category", group: "Members", label: "Guild chat channels category" },
+  { key: "DM_FALLBACK_CHANNEL_ID", kind: "channel", group: "Members", label: "Closed DM notice channel" },
   { key: "TICKET_CATEGORY_ID", kind: "category", group: "Tickets and suggestions", label: "Ticket category" },
   { key: "TICKET_TRANSCRIPT_CHANNEL_ID", kind: "channel", group: "Tickets and suggestions", label: "Ticket transcript channel" },
+  { key: "TICKET_WAIT_ALERT_CHANNEL_ID", kind: "channel", group: "Tickets and suggestions", label: "Ticket wait alert channel" },
+  { key: "TICKET_STAFF_ROLE_ID", kind: "role", group: "Tickets and suggestions", label: "Ticket staff role (all types)" },
+  { key: "TICKET_ACCOUNT_LINKING_ROLE_ID", kind: "role", group: "Tickets and suggestions", label: "Ticket staff role: account and linking" },
+  { key: "TICKET_TECHNICAL_SUPPORT_ROLE_ID", kind: "role", group: "Tickets and suggestions", label: "Ticket staff role: technical support" },
+  { key: "TICKET_PLAYER_REPORT_ROLE_ID", kind: "role", group: "Tickets and suggestions", label: "Ticket staff role: player reports" },
+  { key: "TICKET_GUILD_COMMUNITY_ROLE_ID", kind: "role", group: "Tickets and suggestions", label: "Ticket staff role: guild and community" },
+  { key: "TICKET_GAMEPLAY_SERVER_ROLE_ID", kind: "role", group: "Tickets and suggestions", label: "Ticket staff role: gameplay and server" },
+  { key: "TICKET_GENERAL_OTHER_ROLE_ID", kind: "role", group: "Tickets and suggestions", label: "Ticket staff role: general and other" },
   { key: "SUGGESTIONS_FORUM_CHANNEL_ID", kind: "channel", group: "Tickets and suggestions", label: "Suggestions forum channel" },
   { key: "SUGGESTIONS_STAFF_CHANNEL_ID", kind: "channel", group: "Tickets and suggestions", label: "Suggestions staff channel" },
   { key: "ACTIVITY_LOG_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "Activity log channel" },
+  { key: "CRASH_REPORT_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "Crash report channel" },
   { key: "STAFF_APPLICATION_REVIEW_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "Staff application review channel" },
   { key: "AUTOMOD_ALERT_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "AutoMod alert channel" },
+  { key: "NEW_ACCOUNT_REVIEW_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "New account review channel" },
+  { key: "BAN_APPEAL_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "Ban appeal channel" },
   { key: "HONEYPOT_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "Honeypot channel" },
   { key: "HONEYPOT_LOG_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "Honeypot log channel" },
   { key: "VOICE_JOIN_CHANNEL_ID", kind: "channel", group: "Voice and music", label: "Join-to-create voice channel" },
   { key: "VOICE_CATEGORY_ID", kind: "category", group: "Voice and music", label: "Voice room category" },
+  { key: "EVENT_VOICE_CATEGORY_ID", kind: "category", group: "Voice and music", label: "Event voice channel category" },
   { key: "MUSIC_VOICE_CHANNEL_ID", kind: "channel", group: "Voice and music", label: "Music voice channel" },
+  { key: "MUSIC_DJ_ROLE_ID", kind: "role", group: "Voice and music", label: "Music DJ role" },
   { key: "MUSIC_REQUEST_CHANNEL_ID", kind: "channel", group: "Voice and music", label: "Music request channel" },
+  { key: "CHATBOT_CHANNEL_IDS", kind: "channels", group: "Chatbot", label: "Chatbot channels" },
 ]);
 
 /**
@@ -101,4 +127,22 @@ const byKey = new Map(BOT_SETTINGS.map((setting) => [setting.key, setting]));
 
 export function botSetting(key: string): BotSettingDefinition | undefined {
   return byKey.get(key);
+}
+
+const SNOWFLAKE = /^\d{17,20}$/;
+/** Most channels one list setting holds; the portal's picker stops at the same number. */
+export const MAX_SETTING_CHANNELS = 25;
+
+/**
+ * The value a setting of `kind` may hold, normalized, or null when it is not one: a single id, or for `channels` a
+ * list of distinct channel ids separated by commas (spaces allowed, at most `MAX_SETTING_CHANNELS`), returned as
+ * `id1,id2`. Used for the environment value the bot reports and for overrides saved on the portal.
+ */
+export function normalizeSettingValue(kind: BotSettingKind, raw: string | undefined | null): string | null {
+  const value = raw?.trim() ?? "";
+  if (!value) return null;
+  if (kind !== "channels") return SNOWFLAKE.test(value) ? value : null;
+  const ids = [...new Set(value.split(/[\s,]+/).filter(Boolean))];
+  if (ids.length === 0 || ids.length > MAX_SETTING_CHANNELS || !ids.every((id) => SNOWFLAKE.test(id))) return null;
+  return ids.join(",");
 }

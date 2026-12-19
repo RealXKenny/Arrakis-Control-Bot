@@ -141,6 +141,56 @@
             "advent": {
               "opensAt": "2026-12-25T05:00:00.000Z"
             }
+          },
+          {
+            "id": "inbox-digest:100000000000000003:2026-12-08",
+            "kind": "inbox-digest",
+            "delivery": {
+              "mode": "dm",
+              "channelId": null
+            },
+            "recipients": ["100000000000000003"],
+            "title": "Your daily Arrakis Control digest",
+            "text": "3 alerts since your last digest:\n- Sietch Home is low on water\n- Spice Melange is below your alert\n- and 1 more",
+            "startsAt": null,
+            "url": "https://dashboard.example.com/inbox",
+            "digest": {
+              "day": "2026-12-08",
+              "entries": [
+                {
+                  "id": "upkeep-low:100000000000000003:water-11:1796680000000:low",
+                  "kind": "upkeep-low",
+                  "title": "Sietch Home is low on water",
+                  "url": "https://dashboard.example.com/upkeep",
+                  "heldAt": "2026-12-07T21:15:00.000Z",
+                  "upkeep": {
+                    "resource": "water",
+                    "urgent": false,
+                    "base": "Sietch Home",
+                    "percent": 9,
+                    "runsOutAt": null
+                  }
+                },
+                {
+                  "id": "market-price:100000000000000003:watch-1:1796680000000",
+                  "kind": "market-price",
+                  "title": "Spice Melange is below your alert",
+                  "url": "https://dashboard.example.com/market",
+                  "heldAt": "2026-12-08T03:40:00.000Z",
+                  "market": {
+                    "item": "Spice Melange",
+                    "grade": null,
+                    "condition": "below",
+                    "lowest": "900",
+                    "threshold": "1000"
+                  }
+                }
+              ],
+              "more": 1
+            },
+            "locales": {
+              "100000000000000003": "fr"
+            }
           }
         ]
       }

@@ -13,6 +13,7 @@ import type { MessageContextMenuCommandInteraction, UserContextMenuCommandIntera
 
 import { describeInteraction, formatError, isUnknownInteractionError, respondWithInteractionError } from "../../support/interactions/interactionResponses.js";
 import { scopedLogger } from "../../client/logger.js";
+import { crashPlace } from "../../modules/system/crash-reports/crashReports.js";
 
 async function handleInteractionError(error: unknown, interaction: ChatInputCommandErrorPayload["interaction"] | MessageContextMenuCommandInteraction | UserContextMenuCommandInteraction | AutocompleteInteractionPayload["interaction"] | InteractionHandlerErrorPayload["interaction"]): Promise<void> {
   const logger = scopedLogger(container.logger, "INTERACTIONS");
@@ -26,6 +27,10 @@ async function handleInteractionError(error: unknown, interaction: ChatInputComm
     });
     return;
   }
+  // Counted for the dashboard's bot metrics (#95); expired tokens above are Discord timing, not bot errors.
+  container.client.commandCounters?.recordError();
+  // Staff crash report (#143): only where and what failed, never who; never throws or waits on Discord.
+  container.client.crashReports?.report({ ...crashPlace(interaction), error, at: Date.now() });
   logger.error(`Unhandled ${describeInteraction(interaction)} interaction error. ${formatError(error)}`);
   logger.error("Interaction handler failed with full context.", {
     interaction: describeInteraction(interaction),
@@ -90,6 +95,7 @@ class ListenerError extends Listener<typeof Events.ListenerError> {
   }
   public override run(error: unknown, { piece }: ListenerErrorPayload): void {
     scopedLogger(this.container.logger, "SAPPHIRE").error(`Listener ${piece.name} failed. ${formatError(error)}`);
+    this.container.client.crashReports?.report({ source: "listener", place: `listener ${piece.name}`, error, at: Date.now() });
   }
 }
 

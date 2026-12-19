@@ -84,6 +84,13 @@
             "group": "Roles",
             "label": "Verified role",
             "value": null
+          },
+          {
+            "key": "CHATBOT_CHANNEL_IDS",
+            "kind": "channels",
+            "group": "Chatbot",
+            "label": "Chatbot channels",
+            "value": "300000000000000002,300000000000000001"
           }
         ]
       },

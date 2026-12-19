@@ -8,7 +8,7 @@ import type { HoneypotConfig } from "../../../../src/infrastructure/config/honey
 import { createPanelBanner } from "../../../../src/shared/discord/imageFactory.js";
 
 vi.mock("../../../../src/shared/discord/imageFactory.js", () => ({ createPanelBanner: vi.fn(() => ({ attachment: Buffer.from("banner"), name: "honeypot-warning.png" })) }));
-const config: HoneypotConfig = { guildId: "123456789012345678", channelId: "223456789012345678", logChannelId: "323456789012345678", action: "ban", timeoutMinutes: 1440, deleteMessageMinutes: 60, timeoutFirst: false, dmMember: true, forwardMessage: false };
+const config: HoneypotConfig = { guildId: "123456789012345678", channelId: "223456789012345678", logChannelId: "323456789012345678", action: "ban", timeoutMinutes: 1440, deleteMessageMinutes: 60, timeoutFirst: false, dmMember: true, forwardMessage: false, renameHours: 0 };
 
 function fixture(existing = false) {
   const edit = vi.fn().mockResolvedValue(undefined);

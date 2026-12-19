@@ -5,7 +5,7 @@ import type { TicketAssistantConfig } from "../../../infrastructure/config/ticke
 import type { TicketRecord, TicketRepository } from "../../../infrastructure/database/tickets/TicketRepository.js";
 import { getConfiguredStaffRoleIds } from "../../../support/access/staffAccess.js";
 import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
-import { buildTicketCard } from "../ticketService.js";
+import { buildTicketCard, ticketStaffRole } from "../ticketService.js";
 import { decideTicketReply, type HandoffReason, type TicketAdvisor } from "./ticketAssistantBrain.js";
 
 /**
@@ -72,9 +72,14 @@ class TicketAssistantService {
     return this.active.has(channelId);
   }
 
+  /** True when the helper will answer this new ticket first (and so pings staff itself only if it can't help). */
+  public willAnswer(ticket: Pick<TicketRecord, "category">): boolean {
+    return !this.stopped && !this.config.staffOnlyCategories.includes(ticket.category);
+  }
+
   /** Answers a ticket's form right after the ticket channel is created. */
   public async onTicketCreated(ticket: TicketRecord, channel: TextChannel): Promise<void> {
-    if (this.stopped || this.config.staffOnlyCategories.includes(ticket.category)) return;
+    if (!this.willAnswer(ticket)) return;
     const started = await this.store.startAssistant(ticket.id);
     if (!started || !started.channelId) return;
     this.active.set(started.channelId, started.id);
@@ -182,7 +187,7 @@ class TicketAssistantService {
     }
     if (reason === "staff-joined") return true;
 
-    const roleIds = this.pingRoles(channel);
+    const roleIds = this.pingRoles(channel, ticket);
     const ping = roleIds.map((id) => `<@&${id}>`).join(" ");
     await channel.send({
       content: truncateDiscordText([
@@ -194,7 +199,10 @@ class TicketAssistantService {
     return true;
   }
 
-  private pingRoles(channel: TextChannel): string[] {
+  private pingRoles(channel: TextChannel, ticket: TicketRecord): string[] {
+    // The ticket category's own staff role (#77) comes first: only the team for that kind of ticket is pinged.
+    const categoryRole = ticketStaffRole(channel.client?.ticketRouting, ticket.category);
+    if (categoryRole && channel.guild.roles.cache.has(categoryRole)) return [categoryRole];
     const configured = this.config.staffRoleIds.length > 0 ? [...this.config.staffRoleIds] : getConfiguredStaffRoleIds();
     return configured.filter((id) => channel.guild.roles.cache.has(id)).slice(0, 10);
   }

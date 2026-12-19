@@ -56,6 +56,17 @@ class GuideForumService {
     return this.config.forums.find((forum) => forum.topic === topic);
   }
 
+  /**
+   * The thread of a written guide's post in its forum (for example how-to `start-here`), or null when that forum is not
+   * set up or the guide was never posted. Used for links to a guide, such as the welcome DM's Start here button.
+   */
+  public async postThreadId(topic: GuideTopic, slug: string): Promise<string | null> {
+    const forum = this.forumFor(topic);
+    if (!forum) return null;
+    const posts = await this.storage.posts(forum.channelId);
+    return posts.find((post) => post.slug === slug)?.threadId ?? null;
+  }
+
   public start(): void {
     if (this.timer || this.firstScout || !isPrimaryShard()) return;
     // The written guides sync right away; the scout waits, so a restart doesn't start the AI model writing guides

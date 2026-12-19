@@ -22,7 +22,8 @@ import { escapeDiscordText, publishTicketArchive } from "./ticketArchive.js";
 import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
 import { sendMemberDm } from "../../shared/discord/memberDm.js";
 import { playerReportButtons } from "./reports/playerReports.js";
-import { isPlayerReportCategory, ticketFieldLabels } from "./ticketCategories.js";
+import { isPlayerReportCategory, ticketCategoryValueForLabel, ticketFieldLabels } from "./ticketCategories.js";
+import { ticketCategoryRole, type TicketRoutingConfig } from "../../infrastructure/config/ticketRouting.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "tickets", title: "Support ticket", subtitle: "Private help from the staff team", detail: "Private • Tracked • Transcript saved" };
 
@@ -89,7 +90,7 @@ async function createTicket(interaction: ModalSubmitInteraction, intake: TicketI
       type: ChannelType.GuildText,
       parent: interaction.client.discordTicketCategoryId,
       topic: `Ticket #${reservation.id} opened by ${interaction.user.tag} (${interaction.user.id})`,
-      permissionOverwrites: buildPermissionOverwrites(guild, interaction.user.id, interaction.client.user.id),
+      permissionOverwrites: buildPermissionOverwrites(guild, interaction.user.id, interaction.client.user.id, ticketStaffRole(interaction.client.ticketRouting, intake.category)),
     });
 
     const ticketMessage = await channel.send({
@@ -147,8 +148,12 @@ async function closeTicket(channel: TextChannel, member: GuildMember): Promise<C
   }
 
   channel.client.ticketAssistant?.onTicketClosed(channel.id);
+  channel.client.ticketWaits?.onClosed(channel.id);
   const transcript = buildTicketTranscript(closed, member, fetched.messages, fetched.truncated);
-  const finalized = await repository.updateTranscript(closed.id, transcript, fetched.messages.length);
+  let finalized = await repository.updateTranscript(closed.id, transcript, fetched.messages.length);
+  // The transcript goes to the dashboard (#78); the archive post links there, or attaches the file when it couldn't.
+  const stored = await channel.client.ticketTranscripts?.upload(finalized, transcript);
+  if (stored) finalized = await repository.setTranscriptUrl(finalized.id, stored.url).catch(() => ({ ...finalized, transcriptUrl: stored.url }));
 
   try {
     await channel.permissionOverwrites.edit(ticket.openerId, {
@@ -206,6 +211,8 @@ async function sendClosureDm(ticketChannel: TextChannel, ticket: TicketRecord, t
     return true;
   } catch (error) {
     logger.warn(`Ticket #${ticket.id} was closed, but the creator could not be sent a DM: ${error instanceof Error ? error.message : String(error)}`);
+    // Closed DMs (#116): a quiet mention in the notice channel. The transcript itself stays in the ticket archive.
+    await ticketChannel.client.dmFallback?.afterDmFailure(ticket.openerId, "ticket", error);
     return false;
   }
 }
@@ -323,10 +330,29 @@ function truncateUtf8(value: string, maxBytes: number): string {
   return value.slice(0, end) + suffix;
 }
 
-function buildPermissionOverwrites(guild: Guild, openerId: string, botId: string) {
+/**
+ * The staff role for a stored ticket's category (#77): `TICKET_<CATEGORY>_ROLE_ID`, else `TICKET_STAFF_ROLE_ID`.
+ * Tickets store the category label, so the label is mapped back to its value first.
+ */
+function ticketStaffRole(routing: TicketRoutingConfig | undefined, categoryLabel: string): string | undefined {
+  return ticketCategoryRole(routing, ticketCategoryValueForLabel(categoryLabel));
+}
+
+/**
+ * Pings the ticket category's staff role once in a new ticket (#77). Only that role can be mentioned; with no role
+ * configured, or a role that no longer exists, nothing is sent, as before categories had roles.
+ */
+async function announceTicketToStaff(channel: TextChannel, ticket: TicketRecord, roleId: string | undefined): Promise<boolean> {
+  if (!roleId || !channel.guild.roles.cache.has(roleId)) return false;
+  await channel.send({ content: `<@&${roleId}> New ticket #${ticket.id} (${ticket.category}) is waiting for staff.`, allowedMentions: { parse: [], roles: [roleId] } });
+  return true;
+}
+
+function buildPermissionOverwrites(guild: Guild, openerId: string, botId: string, categoryRoleId?: string) {
   const memberPermissions = [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AttachFiles, PermissionFlagsBits.EmbedLinks];
   const staffPermissions = [...memberPermissions, PermissionFlagsBits.ManageMessages];
-  const staffRoleIds = getConfiguredStaffRoleIds().filter((roleId) => guild.roles.cache.has(roleId));
+  // The category's own staff role (#77) sees its tickets like the staff tiers do; a deleted role is skipped.
+  const staffRoleIds = [...new Set([...getConfiguredStaffRoleIds(), ...(categoryRoleId ? [categoryRoleId] : [])])].filter((roleId) => guild.roles.cache.has(roleId));
 
   return [
     { id: guild.roles.everyone.id, deny: [PermissionFlagsBits.ViewChannel] },
@@ -456,4 +482,4 @@ class TicketClaimedByAnotherStaffError extends Error {
 }
 
 export type { TicketReportTarget };
-export { TicketClaimedByAnotherStaffError, TicketPermissionError, buildTicketCard, buildTicketChannelName, buildTicketTranscript, closeTicket, createTicket, formatDuneAccount };
+export { TicketClaimedByAnotherStaffError, TicketPermissionError, announceTicketToStaff, buildPermissionOverwrites, ticketStaffRole, buildTicketCard, buildTicketChannelName, buildTicketTranscript, closeTicket, createTicket, formatDuneAccount };

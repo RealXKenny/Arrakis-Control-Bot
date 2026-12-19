@@ -13,10 +13,13 @@ import {
 
 import { loadAutoModConfig, type AutoModConfig } from "../../../infrastructure/config/automod.js";
 import { getConfiguredStaffRoleIds } from "../../../support/access/staffAccess.js";
+import { SCAM_LINK_KEYWORDS, SCAM_LINK_PATTERNS } from "./scamLinks.js";
 
 /** Every rule the bot owns starts with this, so it never touches rules staff made by hand. */
 const RULE_PREFIX = "Arrakis Control: ";
 const REASON = "Arrakis Control AutoMod rules (AUTOMOD_RULES)";
+/** Discord's limit on keywords in one rule. */
+const MAX_KEYWORDS = 1_000;
 /** Discord shows this to the member whose message was blocked (150 characters at most). */
 const BLOCK_MESSAGE = "Blocked by this server's AutoMod. If this was a mistake, open a ticket or ask a staff member.";
 /** Invite links in any form Discord accepts. AutoMod uses Rust regex syntax. */
@@ -76,6 +79,10 @@ function desiredRules(config: AutoModConfig, exemptRoles: readonly string[], own
     const allowList = [...new Set([...config.inviteAllowList, ...ownInviteCodes])].slice(0, MAX_ALLOWED_INVITES).map((code) => `*${code}*`);
     rules.push({ name: `${RULE_PREFIX}Invites to other servers`, triggerType: AutoModerationRuleTriggerType.Keyword, triggerMetadata: { regexPatterns: [INVITE_PATTERN], allowList }, ...shared });
   }
+  if (config.blockScamLinks) {
+    const keywords = [...new Set([...SCAM_LINK_KEYWORDS, ...config.scamLinkWords])].slice(0, MAX_KEYWORDS);
+    rules.push({ name: `${RULE_PREFIX}Known scam links`, triggerType: AutoModerationRuleTriggerType.Keyword, triggerMetadata: { keywordFilter: keywords, regexPatterns: [...SCAM_LINK_PATTERNS] }, ...shared });
+  }
   if (config.blockedWords.length) {
     rules.push({ name: `${RULE_PREFIX}Blocked words`, triggerType: AutoModerationRuleTriggerType.Keyword, triggerMetadata: { keywordFilter: [...config.blockedWords] }, ...shared });
   }
@@ -111,6 +118,15 @@ function signature(rule: {
 
 function existingSignature(rule: AutoModerationRule): string {
   return signature({ enabled: rule.enabled, triggerMetadata: rule.triggerMetadata, actions: rule.actions, exemptRoles: [...rule.exemptRoles.keys()] });
+}
+
+/** The staff channel the bot's existing rules send Discord's alerts to, or null when they send none. */
+function currentAlertChannel(rules: readonly AutoModerationRule[]): string | null {
+  for (const rule of rules) {
+    const alert = rule.actions.find((action) => action.type === AutoModerationActionType.SendAlertMessage);
+    if (alert?.metadata.channelId) return alert.metadata.channelId;
+  }
+  return null;
 }
 
 /** This server's own invite codes and vanity name, so its own links stay allowed. Empty when the bot can't read them. */
@@ -150,7 +166,10 @@ async function syncAutoModRules(guild: Guild, config: AutoModConfig, botUserId: 
   }
 
   const exempt = (config.exemptRoleIds.length ? config.exemptRoleIds : staffRoleIds).filter((id) => guild.roles.cache.has(id));
-  const wanted = desiredRules(config, exempt, config.blockInvites ? await ownInviteCodes(guild) : []);
+  // Without AUTOMOD_ALERT_CHANNEL_ID the alert channel staff picked with `/moderation automod` stays, so a restart
+  // does not quietly stop the staff alerts.
+  const settings = config.alertChannelId ? config : { ...config, alertChannelId: currentAlertChannel(ours) };
+  const wanted = desiredRules(settings, exempt, config.blockInvites ? await ownInviteCodes(guild) : []);
   // Dev note: Even the Fremen keep a few rules about what gets said around the sietch.
   for (const rule of wanted) {
     const mine = ours.find((candidate) => candidate.name === rule.name && candidate.triggerType === rule.triggerType);
@@ -217,4 +236,13 @@ async function applyAutoModRules(client: Client, log: AutoModLog, env: NodeJS.Pr
   }
 }
 
-export { applyAutoModRules, BLOCK_MESSAGE, INVITE_PATTERN, RULE_PREFIX, desiredRules, syncAutoModRules, type AutoModSyncResult };
+/** The bot's own rules in a server right now, for `/moderation automod status`. */
+async function listAutoModRules(guild: Guild, botUserId: string): Promise<{ name: string; enabled: boolean; alertChannelId: string | null }[]> {
+  const existing = [...(await guild.autoModerationRules.fetch()).values()];
+  return existing
+    .filter((rule) => rule.creatorId === botUserId && rule.name.startsWith(RULE_PREFIX))
+    .map((rule) => ({ name: rule.name, enabled: rule.enabled, alertChannelId: currentAlertChannel([rule]) }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export { applyAutoModRules, BLOCK_MESSAGE, INVITE_PATTERN, RULE_PREFIX, desiredRules, listAutoModRules, syncAutoModRules, type AutoModSyncResult };

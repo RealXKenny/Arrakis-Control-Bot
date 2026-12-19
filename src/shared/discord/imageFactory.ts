@@ -4,6 +4,7 @@ import { AttachmentBuilder, type GuildMember } from "discord.js";
 import { encodePng, RenderCache } from "./canvasEncoding.js";
 import { createCanvas, Image, loadImage, type CanvasRenderingContext2D } from "canvas";
 import { roundedRect, setFittedFont } from "./canvasDrawing.js";
+import { canvasFont } from "./canvasFonts.js";
 
 type PanelArtworkKey = "achievements" | "advent" | "backups" | "blueprint" | "bot-control" | "bot-info" | "faq" | "giveaway" | "goodbye" | "help" | "market" | "moderation" | "music" | "ping" | "player-link" | "players" | "profile" | "release" | "roadmap" | "roles" | "rules" | "server-info" | "server-status" | "staff-application" | "storm" | "support" | "temporary" | "tickets" | "updates" | "verification" | "voice" | "vps" | "welcome";
 
@@ -126,15 +127,15 @@ function renderTicketSupportBanner(categories: readonly string[]): Buffer {
   context.fillRect(70, 66, 72, 5);
 
   context.fillStyle = "#8f9bff";
-  context.font = "bold 20px sans-serif";
+  context.font = canvasFont("bold 20px");
   context.fillText("ARRAKIS CONTROL", 70, 112);
 
   context.fillStyle = "#ffffff";
-  context.font = "bold 64px sans-serif";
+  context.font = canvasFont("bold 64px");
   context.fillText("Support Desk", 66, 190);
 
   context.fillStyle = "#c7cdff";
-  context.font = "26px sans-serif";
+  context.font = canvasFont("26px");
   context.fillText("Private help from the staff team", 70, 238);
 
   context.strokeStyle = "rgba(143, 155, 255, 0.5)";
@@ -145,12 +146,12 @@ function renderTicketSupportBanner(categories: readonly string[]): Buffer {
   context.stroke();
 
   context.fillStyle = "#e4e7ff";
-  context.font = "24px sans-serif";
+  context.font = canvasFont("24px");
   context.fillText("Choose a category and share the details.", 70, 328);
   context.fillText("Staff will follow up in your private channel.", 70, 366);
 
   context.fillStyle = "#98a2c8";
-  context.font = "bold 18px sans-serif";
+  context.font = canvasFont("bold 18px");
   context.fillText("Private  •  Tracked  •  Transcript saved", 70, 448);
 
   drawCategoryCard(context, categories);
@@ -172,11 +173,11 @@ function drawCategoryCard(context: CanvasRenderingContext2D, categories: readonl
   context.stroke();
 
   context.fillStyle = "#ffffff";
-  context.font = "bold 25px sans-serif";
+  context.font = canvasFont("bold 25px");
   context.fillText("Categories", x + 34, y + 52);
 
   context.fillStyle = "#98a2c8";
-  context.font = "19px sans-serif";
+  context.font = canvasFont("19px");
   context.fillText("Select the closest match in Discord", x + 34, y + 82);
 
   // Dev note: Six categories fit the card; a seventh would need a scrollbar and a strongly worded RFC.
@@ -199,7 +200,7 @@ function drawCategoryCard(context: CanvasRenderingContext2D, categories: readonl
     context.fill();
 
     context.fillStyle = "#e4e7ff";
-    context.font = "bold 19px sans-serif";
+    context.font = canvasFont("bold 19px");
     context.fillText(label, itemX + 38, itemY + 36, 162);
   });
 }

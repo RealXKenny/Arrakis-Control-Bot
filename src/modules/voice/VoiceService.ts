@@ -1,7 +1,7 @@
 import { withTranslateButton } from "../../shared/discord/translateButton.js";
 import { randomUUID } from "node:crypto";
 import { ChannelType, PermissionFlagsBits, type Client, type Guild, type GuildMember, type VoiceChannel, type VoiceState } from "discord.js";
-import { VoiceRepository, type VoiceRoom } from "../../infrastructure/database/voice/VoiceRepository.js";
+import { MAX_VOICE_TEMPLATES, VoiceRepository, type VoiceRoom, type VoiceTemplate } from "../../infrastructure/database/voice/VoiceRepository.js";
 import { voicePanel } from "./voicePanel.js";
 import type { VoiceSetupConfig } from "../../infrastructure/config/voiceRooms.js";
 import { scopedLogger, type Logger } from "../../client/logger.js";
@@ -9,9 +9,17 @@ import { scopedLogger, type Logger } from "../../client/logger.js";
 export class VoiceUserError extends Error {}
 export type VoiceAction = "rename" | "limit" | "lock" | "unlock" | "hide" | "show" | "permit" | "reject" | "kick" | "delete" | "reset";
 
-function defaultVoiceRoomName(displayName: string): string {
+/**
+ * The name a new room gets: "🔊・Owner's Room" from the main Join to Create channel, or "🔊・Squad · Owner" from a squad
+ * template (#102). Always 100 characters or fewer, Discord's channel name limit.
+ */
+function defaultVoiceRoomName(displayName: string, templateName?: string | null): string {
+  if (templateName) return `🔊・${templateName} · ${displayName}`.slice(0, 100);
   return `🔊・${displayName.slice(0, 90)}'s Room`;
 }
+
+/** Longest template name; leaves room for the owner's name in "🔊・Name · Owner". */
+const TEMPLATE_NAME_MAX = 40;
 
 function missingChannel(error: unknown): boolean {
   return typeof error === "object" && error !== null && "code" in error && error.code === 10003;
@@ -38,7 +46,9 @@ export class VoiceService {
 
   public async isManagedChannel(guildId: string, channelId: string): Promise<boolean> {
     const settings = await this.repository.settings(guildId);
-    return settings?.join_channel_id === channelId || (await this.repository.rooms(guildId)).some((room) => room.channel_id === channelId);
+    if (settings?.join_channel_id === channelId) return true;
+    if ((await this.repository.templates(guildId)).some((template) => template.join_channel_id === channelId)) return true;
+    return (await this.repository.rooms(guildId)).some((room) => room.channel_id === channelId);
   }
 
   // Dev note: One guild, one queue; otherwise every room becomes a conference call.
@@ -76,9 +86,14 @@ export class VoiceService {
       const left = oldState.channelId ? rooms.find((room) => room.channel_id === oldState.channelId) : undefined;
       if (left) await this.removeIfEmpty(newState.guild, left);
       const settings = await this.repository.settings(newState.guild.id);
-      if (settings?.enabled && newState.channelId === settings.join_channel_id && newState.member && !newState.member.user.bot) {
+      if (!settings?.enabled || !newState.channelId || !newState.member || newState.member.user.bot) return;
+      if (newState.channelId === settings.join_channel_id) {
         await this.createRoom(newState.member, settings.join_channel_id, settings.category_id);
+        return;
       }
+      // Squad templates (#102) only work while Join to Create is enabled: disabling stops new rooms of every kind.
+      const template = (await this.repository.templates(newState.guild.id)).find((entry) => entry.join_channel_id === newState.channelId);
+      if (template) await this.createRoom(newState.member, template.join_channel_id, settings.category_id, template);
     });
   }
 
@@ -93,6 +108,9 @@ export class VoiceService {
       }
       const managed = await this.repository.rooms(guild.id);
       if (managed.some((room) => room.channel_id === joinId)) throw new VoiceUserError("A temporary room cannot be the join channel.");
+      if ((await this.repository.templates(guild.id)).some((template) => template.join_channel_id === joinId)) {
+        throw new VoiceUserError("That channel is a squad template. Remove the template first, or pick another join channel.");
+      }
       if (!category.permissionsFor(me)?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ManageChannels, PermissionFlagsBits.ManageRoles, PermissionFlagsBits.MoveMembers, PermissionFlagsBits.Connect]) ||
           !join.permissionsFor(me)?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.MoveMembers, PermissionFlagsBits.Connect]) ||
           !panel.permissionsFor(me)?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks, PermissionFlagsBits.ReadMessageHistory]) ||
@@ -123,6 +141,7 @@ export class VoiceService {
     if (!settings) throw new VoiceUserError("Run /voice setup first.");
     const channel = await guild.channels.fetch(settings.panel_channel_id);
     if (channel?.type !== ChannelType.GuildText) throw new VoiceUserError("The configured control-panel channel is unavailable. Run /voice setup again.");
+    const templates = await this.repository.templates(guild.id);
     if (this.panelPublic) {
       // Dev note: Open the curtains without rearranging the rest of the furniture.
       const publicBits = PermissionFlagsBits.ViewChannel | PermissionFlagsBits.ReadMessageHistory;
@@ -137,14 +156,60 @@ export class VoiceService {
     if (settings.panel_message_id) {
       try {
         const message = await channel.messages.fetch(settings.panel_message_id);
-        await message.edit({ ...withTranslateButton(voicePanel(settings.join_channel_id)), content: null, embeds: [], attachments: [] });
+        await message.edit({ ...withTranslateButton(voicePanel(settings.join_channel_id, templates)), content: null, embeds: [], attachments: [] });
         return;
       } catch (error) {
         if (!(typeof error === "object" && error !== null && "code" in error && error.code === 10008)) throw error;
       }
     }
-    const message = await channel.send(withTranslateButton(voicePanel(settings.join_channel_id)));
+    const message = await channel.send(withTranslateButton(voicePanel(settings.join_channel_id, templates)));
     await this.repository.setPanel(guild.id, message.id);
+  }
+
+  /** The server's squad templates, smallest first. */
+  public async templates(guildId: string): Promise<VoiceTemplate[]> {
+    return this.repository.templates(guildId);
+  }
+
+  /**
+   * Adds a squad template (#102) or changes the one on that channel. The channel is an existing voice channel staff
+   * picked (so they control where it sits and who sees it); members who join it get a temporary room named after the
+   * template with its player limit set, in the Join to Create category. Needs /voice setup first, because rooms use
+   * that category. Refreshes the control panel so members see the new size; a panel failure doesn't undo the template.
+   *
+   * @throws VoiceUserError when setup is missing, the channel can't be used, the name or limit is invalid, or the
+   * server already has MAX_VOICE_TEMPLATES templates.
+   */
+  public async saveTemplate(guild: Guild, channelId: string, name: string, userLimit: number): Promise<VoiceTemplate> {
+    const trimmed = name.trim();
+    if (!trimmed || trimmed.length > TEMPLATE_NAME_MAX || [...trimmed].some((character) => character.charCodeAt(0) < 32)) {
+      throw new VoiceUserError(`Enter a template name between 1 and ${TEMPLATE_NAME_MAX} characters without line breaks.`);
+    }
+    if (!Number.isInteger(userLimit) || userLimit < 1 || userLimit > 99) throw new VoiceUserError("Enter a player limit from 1 to 99.");
+    if (this.client.music?.config.voiceChannelId === channelId) throw new VoiceUserError("The music lounge cannot be a squad template channel.");
+    const template = await this.serial(guild.id, async () => {
+      const settings = await this.repository.settings(guild.id);
+      if (!settings) throw new VoiceUserError("Run /voice setup first.");
+      if (settings.join_channel_id === channelId) throw new VoiceUserError("That's the main Join to Create channel. Pick another voice channel for the template.");
+      if ((await this.repository.rooms(guild.id)).some((room) => room.channel_id === channelId)) throw new VoiceUserError("A temporary room cannot be a template channel.");
+      const [channel, me] = await Promise.all([guild.channels.fetch(channelId).catch(() => null), guild.members.fetchMe()]);
+      if (channel?.type !== ChannelType.GuildVoice) throw new VoiceUserError("Choose a voice channel in this server.");
+      if (!channel.permissionsFor(me)?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.MoveMembers, PermissionFlagsBits.Connect])) {
+        throw new VoiceUserError("The bot needs View Channel, Connect and Move Members in that channel.");
+      }
+      const saved: VoiceTemplate = { guild_id: guild.id, join_channel_id: channelId, name: trimmed, user_limit: userLimit };
+      if (!await this.repository.saveTemplate(saved)) throw new VoiceUserError(`This server already has ${MAX_VOICE_TEMPLATES} squad templates. Remove one first.`);
+      return saved;
+    });
+    await this.panel(guild).catch((error: unknown) => this.logger.error(`Unable to refresh the voice panel in guild ${guild.id} after a template change.`, error));
+    return template;
+  }
+
+  /** Removes the template on that channel. Rooms made from it stay until they are empty. Answers false when none. */
+  public async removeTemplate(guild: Guild, channelId: string): Promise<boolean> {
+    const removed = await this.serial(guild.id, () => this.repository.removeTemplate(guild.id, channelId));
+    if (removed) await this.panel(guild).catch((error: unknown) => this.logger.error(`Unable to refresh the voice panel in guild ${guild.id} after a template change.`, error));
+    return removed;
   }
 
   public async disable(guildId: string): Promise<void> {
@@ -176,8 +241,9 @@ export class VoiceService {
       switch (action) {
         case "reset":
           await channel.edit({
-            name: defaultVoiceRoomName(member.displayName),
-            userLimit: 0,
+            // A template room (#102) goes back to its template's name and player limit, not to unlimited.
+            name: defaultVoiceRoomName(member.displayName, room.template_name),
+            userLimit: room.user_limit ?? 0,
             permissionOverwrites: this.accessOverwrites(channel, room, "reset"),
             reason,
           });
@@ -237,7 +303,12 @@ export class VoiceService {
     return overwrites;
   }
 
-  private async createRoom(member: GuildMember, joinId: string, categoryId: string): Promise<void> {
+  /**
+   * Creates the member's temporary room and moves them in. `joinId` is the channel they joined (the main Join to Create
+   * channel or a squad template's channel); with `template` the room is named after it and gets its player limit.
+   * A member still has one room at most: joining any join channel while owning a room moves them back to it.
+   */
+  private async createRoom(member: GuildMember, joinId: string, categoryId: string, template?: VoiceTemplate): Promise<void> {
     if (member.voice.channelId !== joinId) return;
     const existing = await this.repository.owned(member.guild.id, member.id);
     if (existing) {
@@ -256,16 +327,23 @@ export class VoiceService {
       guild_id: member.guild.id, owner_id: member.id, channel_id: null, category_id: categoryId,
       creation_key: `jtc-${randomUUID()}`,
       role_permissions: category.permissionOverwrites.cache.filter((entry) => entry.type === 0).map((entry) => ({ id: entry.id, type: 0, allow: entry.allow.bitfield.toString(), deny: entry.deny.bitfield.toString() })),
+      template_name: template?.name ?? null,
+      user_limit: template?.user_limit ?? 0,
     };
     if (!await this.repository.reserve(room)) return;
     // Dev note: The random name marks a trail through Discord/PostgreSQL crash country.
     const overwrites = category.permissionOverwrites.cache.filter((entry) => entry.id !== member.id && entry.id !== this.client.user!.id).map((entry) => ({ id: entry.id, type: entry.type, allow: entry.allow.bitfield, deny: entry.deny.bitfield }));
     overwrites.push({ id: member.id, type: 1, allow: PermissionFlagsBits.ViewChannel | PermissionFlagsBits.Connect | PermissionFlagsBits.Speak | PermissionFlagsBits.Stream, deny: 0n });
     overwrites.push({ id: this.client.user!.id, type: 1, allow: PermissionFlagsBits.ViewChannel | PermissionFlagsBits.Connect | PermissionFlagsBits.ManageChannels | PermissionFlagsBits.ManageRoles | PermissionFlagsBits.MoveMembers, deny: 0n });
-    const channel = await member.guild.channels.create({ name: room.creation_key, type: ChannelType.GuildVoice, parent: categoryId, permissionOverwrites: overwrites, reason: `Join to create for ${member.id}` });
+    const channel = await member.guild.channels.create({
+      name: room.creation_key, type: ChannelType.GuildVoice, parent: categoryId, permissionOverwrites: overwrites,
+      // The limit is set at creation so the room is never briefly open to more players than the template allows.
+      ...(room.user_limit ? { userLimit: room.user_limit } : {}),
+      reason: template ? `Squad template "${template.name}" for ${member.id}` : `Join to create for ${member.id}`,
+    });
     await this.repository.attach(room, channel.id);
     room.channel_id = channel.id;
-    await channel.setName(defaultVoiceRoomName(member.displayName));
+    await channel.setName(defaultVoiceRoomName(member.displayName, room.template_name));
     if (member.voice.channelId === joinId) await member.voice.setChannel(channel, "Your temporary voice room");
     else await this.removeIfEmpty(member.guild, room);
   }
@@ -314,12 +392,19 @@ export class VoiceService {
             }
             const settings = await this.repository.settings(guild.id);
             if (!settings?.enabled) return;
-            const join = await guild.channels.fetch(settings.join_channel_id);
-            if (join?.type !== ChannelType.GuildVoice) return;
-            for (const member of join.members.values()) {
-              if (!member.user.bot) {
-                try { await this.createRoom(member, join.id, settings.category_id); }
-                catch (error) { this.logger.error(`Unable to create temporary voice room in guild ${guild.id}.`, error); }
+            // Members who joined a join channel while the bot was offline or busy still get their room.
+            const entries: Array<{ channelId: string; template?: VoiceTemplate }> = [
+              { channelId: settings.join_channel_id },
+              ...(await this.repository.templates(guild.id)).map((template) => ({ channelId: template.join_channel_id, template })),
+            ];
+            for (const entry of entries) {
+              const join = await guild.channels.fetch(entry.channelId).catch((error: unknown) => { if (missingChannel(error)) return null; throw error; });
+              if (join?.type !== ChannelType.GuildVoice) continue;
+              for (const member of join.members.values()) {
+                if (!member.user.bot) {
+                  try { await this.createRoom(member, join.id, settings.category_id, entry.template); }
+                  catch (error) { this.logger.error(`Unable to create temporary voice room in guild ${guild.id}.`, error); }
+                }
               }
             }
           });

@@ -1,8 +1,9 @@
 import { Collection, type Client } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
-import { buildHealthAlert, buildHealthRecovery, createHealthMonitor, HealthTracker, inRebootWindow, openKeysFromHistory, safeHealthAlertConfig, type HealthReader } from "../../../../src/modules/server/health/healthAlerts.js";
+import { buildEscalationNote, buildHealthAlert, buildHealthRecovery, createHealthMonitor, HealthTracker, inRebootWindow, openAlertsFromHistory, openKeysFromHistory, safeHealthAlertConfig, type HealthReader } from "../../../../src/modules/server/health/healthAlerts.js";
 import { findHealthIssues, newestBackupAt, readHealthAlertConfig, type HealthAlertConfig } from "../../../../src/modules/server/health/healthChecks.js";
 import { DEFAULT_REBOOT_SCHEDULE } from "../../../../src/modules/world/reboots/rebootSchedule.js";
+import { translate } from "../../../../src/shared/i18n/botPhrases.js";
 
 const channelId = "123456789012345678";
 const roleId = "223456789012345678";
@@ -12,7 +13,7 @@ const NOON = Date.parse("2026-12-12T17:00:00Z");
 
 const config = (overrides: Partial<HealthAlertConfig> = {}): HealthAlertConfig => ({
   channelId, roleId, cpuPercent: 90, memoryPercent: 90, diskPercent: 90, backupHours: 26, downMinutes: 4, loadMinutes: 10,
-  ignoredServices: new Set(), rebootQuietMinutes: 20, schedule: DEFAULT_REBOOT_SCHEDULE, ...overrides,
+  ignoredServices: new Set(), rebootQuietMinutes: 20, schedule: DEFAULT_REBOOT_SCHEDULE, escalateMinutes: 15, escalateUserIds: [], ...overrides,
 });
 
 const READY = { stdout: "=== Dune status ===\nOverall: READY\n=== Game servers ===\nSurvival_1  READY  2h" };
@@ -158,17 +159,25 @@ describe("health alert messages", () => {
   });
 });
 
-type FakeMessage = { id: string; author: { id: string }; content: string; createdTimestamp: number };
+type FakeMessage = { id: string; author: { id: string }; content: string; createdTimestamp: number; url?: string };
 
-function fakeClient(history: Collection<string, FakeMessage>) {
+const OWNER = "923456789012345678";
+
+function fakeClient(history: Collection<string, FakeMessage>, options: { dmFails?: boolean } = {}) {
   const send = vi.fn().mockImplementation((payload: { content: string }) => {
     const id = String(history.size + 1);
-    history.set(id, { id, author: { id: "bot" }, content: payload.content, createdTimestamp: Number(id) });
-    return Promise.resolve();
+    const message = { id, author: { id: "bot" }, content: payload.content, createdTimestamp: Number(id), url: `https://discord.com/channels/g/c/${id}` };
+    history.set(id, message);
+    return Promise.resolve(message);
   });
-  const channel = { isSendable: () => true, messages: { fetch: vi.fn().mockResolvedValue(history) }, send };
-  const client = { user: { id: "bot" }, channels: { fetch: vi.fn().mockResolvedValue(channel) } } as unknown as Client;
-  return { client, send };
+  const dm = vi.fn((payload: { content: string }) => (options.dmFails ? Promise.reject(new Error("Cannot send messages to this user")) : Promise.resolve(payload)));
+  const channel = { isSendable: () => true, guild: { ownerId: OWNER }, messages: { fetch: vi.fn().mockResolvedValue(history) }, send };
+  const client = {
+    user: { id: "bot" },
+    channels: { fetch: vi.fn().mockResolvedValue(channel) },
+    users: { fetch: vi.fn((id: string) => Promise.resolve({ id, send: dm })) },
+  } as unknown as Client;
+  return { client, send, dm };
 }
 
 function reader(sample: { status?: unknown; services?: unknown; performance?: unknown; backups?: unknown }): HealthReader {
@@ -194,7 +203,7 @@ describe("health monitor", () => {
 
   it("does not ping again after a restart while the issue is still open", async () => {
     const history = new Collection<string, FakeMessage>();
-    history.set("1", { id: "1", author: { id: "bot" }, content: buildHealthAlert(findHealthIssues({ services: SERVICES_DOWN }, config(), NOON).issues, roleId), createdTimestamp: 1 });
+    history.set("1", { id: "1", author: { id: "bot" }, content: buildHealthAlert(findHealthIssues({ services: SERVICES_DOWN }, config(), NOON).issues, roleId), createdTimestamp: NOON - MINUTE });
     const { client, send } = fakeClient(history);
     await createHealthMonitor(client, config({ downMinutes: 0 }), reader({ status: READY, services: SERVICES_DOWN, performance: CALM }))(NOON);
     expect(send).not.toHaveBeenCalled();
@@ -206,5 +215,98 @@ describe("health monitor", () => {
     await createHealthMonitor(client, config({ downMinutes: 0 }), { ...reader({}), status })(Date.parse("2026-12-13T09:05:00Z"));
     expect(status).not.toHaveBeenCalled();
     expect(send).not.toHaveBeenCalled();
+  });
+});
+
+describe("health alert escalation (#66)", () => {
+  it("reads the escalation settings", () => {
+    expect(readHealthAlertConfig({ HEALTH_ALERT_CHANNEL_ID: channelId })).toMatchObject({ escalateMinutes: 15, escalateUserIds: [] });
+    expect(readHealthAlertConfig({ HEALTH_ALERT_CHANNEL_ID: channelId, HEALTH_ALERT_ESCALATE_MINUTES: "0", HEALTH_ALERT_ESCALATE_USER_IDS: `${OWNER}, ${roleId}` })).toMatchObject({ escalateMinutes: 0, escalateUserIds: [OWNER, roleId] });
+    expect(() => readHealthAlertConfig({ HEALTH_ALERT_CHANNEL_ID: channelId, HEALTH_ALERT_ESCALATE_MINUTES: "2000" })).toThrow("HEALTH_ALERT_ESCALATE_MINUTES");
+    expect(() => readHealthAlertConfig({ HEALTH_ALERT_CHANNEL_ID: channelId, HEALTH_ALERT_ESCALATE_USER_IDS: "owner" })).toThrow("HEALTH_ALERT_ESCALATE_USER_IDS");
+  });
+
+  it("DMs the server owner once when an alert is still open after 15 minutes, and again when it clears", async () => {
+    const { client, send, dm } = fakeClient(new Collection());
+    const live = { status: READY, services: SERVICES_DOWN, performance: CALM };
+    const check = createHealthMonitor(client, config({ downMinutes: 0 }), { ...reader(live), services: () => Promise.resolve(live.services) });
+    await check(NOON);
+    await check(NOON + 14 * MINUTE);
+    expect(dm).not.toHaveBeenCalled();
+    await check(NOON + 15 * MINUTE);
+    await check(NOON + 16 * MINUTE);
+    expect(client.users.fetch).toHaveBeenCalledWith(OWNER);
+    expect(dm).toHaveBeenCalledTimes(1);
+    const dmText = String((dm.mock.calls[0]![0]).content);
+    expect(dmText).toContain("Server health alert still open");
+    expect(dmText).toContain("Open the alert: https://discord.com/channels/g/c/1");
+    const note = String((send.mock.calls[1]![0] as { content: string }).content);
+    expect(note).toContain("Still open after 15 minutes");
+    expect(note).toContain(`Sent a DM to <@${OWNER}>`);
+    expect(note).toContain("-# health-escalated: ");
+    live.services = SERVICES_UP;
+    await check(NOON + 20 * MINUTE);
+    const recovery = String((send.mock.calls[2]![0] as { content: string }).content);
+    expect(recovery).toContain("Server health recovered");
+    expect(recovery).toContain("([alert](https://discord.com/channels/g/c/1))");
+    expect(dm).toHaveBeenCalledTimes(2);
+    expect(String((dm.mock.calls[1]![0]).content)).toContain("Server health recovered");
+  });
+
+  it("doesn't escalate again after a restart, and still links the recovery to the alert", async () => {
+    const history = new Collection<string, FakeMessage>();
+    const issues = findHealthIssues({ services: SERVICES_DOWN }, config(), NOON).issues;
+    history.set("1", { id: "1", author: { id: "bot" }, content: buildHealthAlert(issues, roleId), createdTimestamp: NOON - 40 * MINUTE, url: "https://discord.com/channels/g/c/1" });
+    history.set("2", { id: "2", author: { id: "bot" }, content: buildEscalationNote(issues, 15, [OWNER], false), createdTimestamp: NOON - 20 * MINUTE });
+    const { client, send, dm } = fakeClient(history);
+    const live = { status: READY, services: SERVICES_DOWN, performance: CALM };
+    const check = createHealthMonitor(client, config({ downMinutes: 0 }), { ...reader(live), services: () => Promise.resolve(live.services) });
+    await check(NOON);
+    expect(send).not.toHaveBeenCalled();
+    live.services = SERVICES_UP;
+    await check(NOON + MINUTE);
+    expect(String((send.mock.calls[0]![0] as { content: string }).content)).toContain("([alert](https://discord.com/channels/g/c/1))");
+    expect(dm).toHaveBeenCalledTimes(1);
+  });
+
+  it("escalates an alert restored after a restart once its time is up, from when it was posted", async () => {
+    const history = new Collection<string, FakeMessage>();
+    history.set("1", { id: "1", author: { id: "bot" }, content: buildHealthAlert(findHealthIssues({ services: SERVICES_DOWN }, config(), NOON).issues, roleId), createdTimestamp: NOON - 20 * MINUTE, url: "https://discord.com/channels/g/c/1" });
+    const { client, dm } = fakeClient(history);
+    await createHealthMonitor(client, config({ downMinutes: 0 }), reader({ status: READY, services: SERVICES_DOWN, performance: CALM }))(NOON);
+    expect(dm).toHaveBeenCalledTimes(1);
+  });
+
+  it("notes in the channel when no DM could be sent, and never retries every minute", async () => {
+    const { client, send, dm } = fakeClient(new Collection(), { dmFails: true });
+    const check = createHealthMonitor(client, config({ downMinutes: 0, escalateUserIds: [OWNER] }), reader({ status: READY, services: SERVICES_DOWN, performance: CALM }));
+    await check(NOON);
+    await check(NOON + 15 * MINUTE);
+    await check(NOON + 16 * MINUTE);
+    expect(dm).toHaveBeenCalledTimes(1);
+    expect(String((send.mock.calls[1]![0] as { content: string }).content)).toContain("No DM could be sent");
+  });
+
+  it("never escalates with HEALTH_ALERT_ESCALATE_MINUTES=0", async () => {
+    const { client, dm } = fakeClient(new Collection());
+    const check = createHealthMonitor(client, config({ downMinutes: 0, escalateMinutes: 0 }), reader({ status: READY, services: SERVICES_DOWN, performance: CALM }));
+    await check(NOON);
+    await check(NOON + 60 * MINUTE);
+    expect(dm).not.toHaveBeenCalled();
+  });
+
+  it("writes the owner's DM in their language", () => {
+    for (const line of ["## Server health alert still open", "These problems have lasted more than 15 minutes:", "Open the alert: https://discord.com/channels/g/c/1", "## Server health recovered"]) {
+      expect(translate("de", line), line).not.toBe(line);
+    }
+  });
+
+  it("reads open, escalated and cleared alerts back from the channel", () => {
+    const open = openAlertsFromHistory([
+      { content: "x\n-# health-open: a b", url: "u1", createdAt: 5 },
+      { content: "y\n-# health-escalated: a", url: "u2", createdAt: 6 },
+      { content: "z\n-# health-clear: b", url: "u3", createdAt: 7 },
+    ]);
+    expect([...open.entries()]).toEqual([["a", { url: "u1", at: 5, escalated: true }]]);
   });
 });

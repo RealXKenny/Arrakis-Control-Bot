@@ -1,10 +1,12 @@
 ---
 title: Voice rooms and music
 tags: Community, Commands
-updated: 2026-12-06
+updated: 2026-12-16
 ---
 ## Your own voice room
 Join the **join-to-create** voice channel and the bot makes you a personal room and moves you in. When everyone leaves, the room is deleted.
+
+Playing with a set group? Some servers also have squad channels, listed on the voice control panel under **Or pick a squad size** (such as Duo, Squad of 4 or Raid of 10). Join one and your room is made for that many players.
 
 While you are in your own room you control it with the buttons on the voice control panel or these commands:
 - `/voice rename name:` · `/voice limit users:` (0 = no limit, up to 99)

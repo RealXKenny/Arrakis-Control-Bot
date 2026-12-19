@@ -2,6 +2,7 @@ export const VOICE_COMMANDS = {
   setup: "Configure join-to-create rooms (Manage Server required).",
   panel: "Restore the voice control panel (Manage Server required).",
   disable: "Stop new rooms; existing rooms keep working (Manage Server required).",
+  templates: "Add, remove or list squad room templates (Manage Server required).",
   rename: "Rename the room you own and are currently in.",
   limit: "Set your room's user limit.",
   lock: "Prevent new members from joining your room.",

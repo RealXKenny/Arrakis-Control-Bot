@@ -4,18 +4,25 @@ Arrakis Control has its own homemade chatbot. It runs entirely inside the bot: t
 
 ## Talking to it
 
-- **Ping the bot** in any channel: `@Arrakis Control is the server up?` A ping always gets a reply.
+- **Ping the bot** in any channel: `@Arrakis Control is the server up?` A ping always gets a reply, unless staff picked chatbot channels (below).
 - **Reply to one of its answers** to keep the conversation going. "tell me more" shows the next best answer, and "what about @someone?" after a level question looks up that member.
 - **`/chat ask`** works in any channel. Turn on `private` to be the only one who sees the answer.
+- **Message it directly.** Members of the server can DM the bot and chat there without a ping, under the same `CHATBOT_ACCESS` rule and cooldown. People who aren't in the server get no answer. Set `CHATBOT_DMS=false` to turn this off.
 - **Just ask in chat.** When someone asks a question in a public channel and the bot is confident it knows the answer, it replies by itself after a short wait (15 seconds by default). If another member answers first, it stays quiet.
 
 Replies never ping anyone, not even the person who asked.
+
+### Choosing the chatbot channels
+
+Staff can keep the chatbot to a few channels, so it stays out of channels meant only for people. Pick them on the dashboard's **Discord bot** page under **Chatbot channels** (up to 25), or list them in `CHATBOT_CHANNEL_IDS`; the bot uses a change from the dashboard after its next restart. Threads in those channels count too. Pings anywhere else get one short reply naming the chatbot channels the member can see (at most once every 10 minutes per member, and only to members who may use the chatbot), plus a note that they can DM the bot when DMs are on. `/chat ask` still works in every channel, and automatic answers and learning keep their own channel settings (`CHATBOT_AUTO_CHANNEL_IDS`, `CHATBOT_LEARN_CHANNEL_IDS`). Picking channels on the dashboard needs dashboard 2.1.1 or newer; with an older dashboard the setting stays in the bot's environment.
 
 ## What it knows
 
 | Ask about | Where the answer comes from |
 | --- | --- |
 | Server questions ("is this PvP?", "how do I get started?", "where can I trade?") | The FAQ panel, read straight from the bot, so it always matches what members see |
+| This server's rules ("is combat logging allowed?", "what happens after a warning?") | The rule book behind the rules post: the dashboard's (`/admin/rules`) or the built-in one. Each rule is quoted word for word with its number (#83) |
+| This server's settings and rates ("what's the harvest multiplier?") | The live server settings from the dashboard, the same reading as the server information panel, with the official default when changed (#83) |
 | Anything staff taught it | `/chat teach` (see below) |
 | Anything members answered before | What it learned from chat (see below) |
 | "How do I…" a command | The `/help` catalog |
@@ -37,6 +44,10 @@ Replies never ping anyone, not even the person who asked.
 | Anything else ("who is Paul Atreides?", "search for ornithopter") | Looked up online (see below) |
 
 Every lookup is read-only. The chatbot can't run commands, change settings, or act on the game server.
+
+## Server rules and settings first
+
+Questions about this server are answered from this server's own text before general game knowledge (#83). The rules and live settings rank above the built-in Dune: Awakening facts and the wiki; only answers staff taught with `/chat teach` rank higher. Every five minutes the bot re-reads the rule book (the dashboard's, or the built-in rules when the dashboard has none) and the live server settings (needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN`), so a rule or setting changed on the dashboard is answered with the new text within five minutes, without a release or restart. If the dashboard cannot be read, the last good answers stay; while the dashboard is set up but has not been read since startup, the chatbot says nothing about rules rather than quote the built-in ones.
 
 ## Dune: Awakening knowledge
 
@@ -81,7 +92,7 @@ Reply times are estimates and depend on the host. The bot shows "typing…" whil
 
 How it answers with the model:
 
-- Staff-written answers (the FAQ and `/chat teach`) are still given word for word, and live lookups (levels, leaderboards, storms, server status, weather, Steam, currency) still come from the real sources, so the model can't make those up.
+- Staff-written answers (the FAQ, the server rules and `/chat teach`) and live server settings are still given word for word, and live lookups (levels, leaderboards, storms, server status, weather, Steam, currency) still come from the real sources, so the model can't make those up.
 - For everything else, the bot searches first: it reads the game wiki's best hits, matching official Steam news posts and the opening of a Wikipedia article or two for your message, and gives them to the model together with close FAQ, taught and learned answers, the last few messages of your conversation, its mood and how it gets on with you. The model is told its own knowledge is out of date and to answer from those sources, and the sources are listed under its reply. It only says it doesn't know when the sources don't have the answer, but a model can still be wrong.
 - It answers one message at a time. If several people are waiting, or an answer takes longer than `CHATBOT_AI_TIMEOUT_SECONDS`, the chatbot answers with its rules instead.
 - Answers to questions nobody asked the bot (automatic answers) never use the model.
@@ -154,8 +165,9 @@ Players can ask it from inside the game too: a map chat message that starts with
 | `CHATBOT_ENABLED` | `true` | `false` turns the chatbot and `/chat` off. |
 | `CHATBOT_ACCESS` | `everyone` | Who can ping it or use `/chat ask`: `everyone`, `staff`, or `roles` (staff plus `CHATBOT_ROLE_IDS`). |
 | `CHATBOT_ROLE_IDS` | empty | Roles allowed when `CHATBOT_ACCESS=roles`. |
-| `CHATBOT_CHANNEL_IDS` | empty | Channels (and their threads) where pings are answered. Empty means everywhere the bot can read. |
+| `CHATBOT_CHANNEL_IDS` | empty | Channels (and their threads) where pings are answered; pings elsewhere get a pointer to them. Also set from the dashboard's Discord bot page. Empty means everywhere the bot can read. |
 | `CHATBOT_COOLDOWN_SECONDS` | `3` | Wait between answers for each member. |
+| `CHATBOT_DMS` | `true` | Answer server members who message the bot directly. `false` ignores DMs. |
 | `CHATBOT_LEARN` | `true` | Learn from chat. Needs `DATABASE_URL`. |
 | `CHATBOT_LEARN_CHANNEL_IDS` | empty | Only learn in these channels. Empty means every public channel. |
 | `CHATBOT_LEARN_LIMIT` | `5000` | Most learned answers kept. |
@@ -183,8 +195,17 @@ Members without access are ignored quietly when they ping the bot, and get a sho
 ## How it works
 
 1. A short list of rules spots questions it can look up or work out itself (levels, storms, math, dice and so on).
-2. Everything else is matched against the FAQ, the command list, taught answers and learned answers with the same local TF-IDF search the suggestion assistant uses. A good match is answered. If nothing matches, a question is looked up online; otherwise a weak match is offered as "maybe one of these helps".
+2. Everything else is matched against the FAQ, the server rules and live settings, the command list, taught answers and learned answers with the same local TF-IDF search the suggestion assistant uses. A good match is answered. If nothing matches, a question is looked up online; otherwise a weak match is offered as "maybe one of these helps".
 3. Small talk gets a reply from hand-written phrase banks, picked by its mood and how it gets on with you. The same message always gets the same wording.
 4. When its own AI model is on and loaded, small talk and anything not covered by a staff-written answer or a live lookup goes to the model, with the notes from steps 2 and 3. If the model can't answer, steps 2 and 3 answer as before.
 
-It remembers your last question in a channel for 10 minutes so follow-ups work.
+### It remembers the conversation
+
+For 10 minutes after each answer, the bot keeps your last few messages in mind, separately in each channel, thread and DM, and separately for each member. So follow-up questions work the way you'd ask a person:
+
+> **You:** @Arrakis Control how cold does the Deep Desert get at night?
+> **You:** and what about the Polar Sink?
+
+The second question is answered as "how cold does the Polar Sink get at night?". Short follow-ups such as "and what about X?", "how about X?" and "and X?" swap X into your previous question; it works for game questions, lookups such as weather ("weather in London", then "what about Paris?") and dictionary or Steam questions. Small talk in between ("thanks!") doesn't lose your question. With its own AI model on, the model also sees the last four exchanges.
+
+Answers that used earlier messages have a **Start fresh** button. Only the member the answer was for can press it; it makes the bot forget that conversation, so the next question starts on its own. Saying "start over", "reset" or "new topic" does the same, also in game chat. After 10 minutes without a question the conversation is forgotten anyway. Conversations are kept in memory only, never saved, and are forgotten on a restart.

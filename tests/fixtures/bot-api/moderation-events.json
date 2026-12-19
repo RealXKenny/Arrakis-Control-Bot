@@ -37,6 +37,42 @@
         "apiVersion": "1",
         "saved": 2
       }
+    },
+    "warning": {
+      "request": {
+        "events": [
+          {
+            "id": "600000000000000003",
+            "action": "warn",
+            "targetId": "100000000000000001",
+            "targetName": "Paul",
+            "moderatorId": "400000000000000001",
+            "moderatorName": "Gurney",
+            "viaBot": true,
+            "reason": "2 points (5 in 30 days): Spam in trade chat",
+            "until": null,
+            "at": "2026-12-08T20:00:00.000Z"
+          },
+          {
+            "id": "600000000000000004",
+            "action": "warning-removed",
+            "targetId": "100000000000000001",
+            "targetName": null,
+            "moderatorId": "400000000000000001",
+            "moderatorName": "Gurney",
+            "viaBot": true,
+            "reason": "Warning #12 (2 points) removed: Spam in trade chat",
+            "until": null,
+            "at": "2026-12-08T21:00:00.000Z"
+          }
+        ]
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "saved": 2
+      }
     }
   }
 }

@@ -62,8 +62,8 @@ export async function handleMusicInteraction(interaction: ButtonInteraction | Mo
       audit.outcome = action === "stop" ? "Displayed the stop-playback confirmation." : "Displayed the clear-queue confirmation.";
       return;
     } else {
-      await service.action(interaction.guild, interaction.channelId, interaction.user.id, action as MusicAction);
-      content = action === "stop" ? "Requested playback stopped and the queue was cleared. Waiting music has resumed." : "Music controls updated.";
+      const vote = await service.action(interaction.guild, interaction.channelId, interaction.user.id, action as MusicAction);
+      content = vote ?? (action === "stop" ? "Requested playback stopped and the queue was cleared. Waiting music has resumed." : "Music controls updated.");
     }
     if (action !== "queue") audit.outcome = content;
     await interaction.editReply({ content, components: [], allowedMentions: { parse: [] } });

@@ -1,12 +1,13 @@
 ---
 title: Giveaways, the advent calendar and seasons
 tags: Events, Community
-updated: 2026-12-14
+updated: 2026-12-16
 ---
 ## Giveaways
 Staff post giveaways with the prize, the end time and an entry count.
 - Press **Enter** 🎉 to join. Press it again to leave.
 - When time is up the bot draws the winners at random, marks the post as ended and replies pinging the winners.
+- Some giveaways have entry rules, shown on a **Who can enter** line: a linked character, a minimum server level (from chatting and voice) or a role. If you don't meet them yet, the bot tells you privately which ones you're missing.
 - Each giveaway has a number under its post (`Giveaway #12`) in case staff need it.
 - Staff can schedule giveaways ahead of time, such as one a day for Christmas week. Each one appears in the giveaway channel when it starts.
 

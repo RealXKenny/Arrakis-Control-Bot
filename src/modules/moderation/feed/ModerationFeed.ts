@@ -1,6 +1,8 @@
 import { AuditLogEvent, type Guild, type GuildAuditLogsEntry } from "discord.js";
 import {
+  ModerationEventsRejectedError,
   ModerationFeedUnsupportedError,
+  WARNING_ACTIONS,
   type DashboardModerationClient,
   type ModerationAction,
   type ModerationEvent,
@@ -83,6 +85,8 @@ export class ModerationFeed {
   private sending = false;
   private failing = false;
   private stopped = false;
+  /** Set when a dashboard older than 2.1.1 refused a warning; warnings are then kept out until the bot restarts. */
+  private warningsUnsupported = false;
 
   public constructor(
     private readonly client: Pick<DashboardModerationClient, "send">,
@@ -115,6 +119,17 @@ export class ModerationFeed {
     return event;
   }
 
+  /**
+   * Records an event the bot made itself rather than read from the audit log: warnings and their removal (#53), which
+   * Discord has no audit log entry for.
+   */
+  public recordDirect(event: ModerationEvent, guildId: string): ModerationEvent | null {
+    if (this.stopped || this.warningsUnsupported && WARNING_ACTIONS.has(event.action) || !this.allowedGuild(guildId)) return null;
+    this.queue.push(event);
+    if (this.queue.length > MAX_QUEUE) this.queue.splice(0, this.queue.length - MAX_QUEUE);
+    return event;
+  }
+
   public async flush(): Promise<number> {
     if (this.sending || this.stopped || this.queue.length === 0) return 0;
     this.sending = true;
@@ -126,6 +141,14 @@ export class ModerationFeed {
       this.failing = false;
       return batch.length;
     } catch (error) {
+      if (error instanceof ModerationEventsRejectedError && batch.some((event) => WARNING_ACTIONS.has(event.action))) {
+        // An older dashboard refuses the whole batch over one warning. Drop the warnings so the bans, kicks and
+        // timeouts behind them still arrive, instead of retrying the same refused batch forever.
+        this.warningsUnsupported = true;
+        this.log.warn("The dashboard does not take warnings yet (older than 2.1.1); member histories there will not show them.");
+        for (let index = this.queue.length - 1; index >= 0; index--) if (WARNING_ACTIONS.has(this.queue[index]!.action)) this.queue.splice(index, 1);
+        return 0;
+      }
       if (error instanceof ModerationFeedUnsupportedError) {
         this.log.warn(`${error.message}; member histories there will not show Discord moderation.`);
         this.stopped = true;

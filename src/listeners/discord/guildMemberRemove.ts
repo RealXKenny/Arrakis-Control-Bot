@@ -5,6 +5,8 @@ import { GuildMember, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags
 import { createContainer, createV2Response } from "../../shared/discord/componentFactory.js";
 import { createMemberBanner } from "../../shared/discord/imageFactory.js";
 import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
+import { scopedLogger } from "../../client/logger.js";
+import { discordReviewGuild } from "../../modules/moderation/newAccounts/NewAccountReviewService.js";
 
 class GuildMemberRemove extends Listener<typeof Events.GuildMemberRemove> {
   public constructor(context: Listener.LoaderContext) {
@@ -12,7 +14,13 @@ class GuildMemberRemove extends Listener<typeof Events.GuildMemberRemove> {
   }
 
   public override async run(member: GuildMember): Promise<void> {
-    const { auditLogger } = this.container.client;
+    const { auditLogger, newAccountReview } = this.container.client;
+    // New account review (#80): a held member who leaves is taken off the list and their card says so.
+    if (newAccountReview?.isHeld(member.guild.id, member.id)) {
+      void newAccountReview.memberLeft(discordReviewGuild(member.guild, () => Promise.resolve()), member.id).catch((error: unknown) => {
+        scopedLogger(this.container.logger, "MODERATION").warn(`New account review couldn't close the hold for ${member.id}.`, error);
+      });
+    }
 
     await auditLogger?.sendTo(auditLogger.activityChannelId, "Member left", [`**User:** ${member.user.tag} (${member.id})`, `**Guild:** ${member.guild.name}`]);
 

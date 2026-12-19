@@ -1,6 +1,6 @@
 {
   "name": "Arrakis-Control-Bot",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "A modular Sapphire Framework and Discord.js v14 bot.",
   "type": "module",
   "main": "src/index.ts",
@@ -15,10 +15,12 @@
     "start:single": "node dist/src/client/shard.js",
     "test": "npm run build && vitest run",
     "test:load": "vitest run tests/load --mode soak",
+    "smoke:interactions": "node scripts/smoke-interactions.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "audit:prod": "npm audit --omit=dev",
     "env:migrate": "node scripts/migrate-env.mjs",
+    "commands:export": "node scripts/export-bot-commands.mjs",
     "updater:sync:check": "node scripts/check-updater-sync.mjs"
   },
   "dependencies": {

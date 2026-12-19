@@ -14,7 +14,8 @@ export type DashboardReminderKind =
   | "market-price"
   | "event-payout"
   | "bounty"
-  | "advent-last-door";
+  | "advent-last-door"
+  | "inbox-digest";
 
 /** Values of a low-upkeep DM (`upkeep-low`), so the bot can write it in the server's language. */
 export interface DashboardUpkeepAlert {
@@ -54,6 +55,33 @@ export interface DashboardAdventReminder {
   opensAt: string;
 }
 
+/**
+ * One DM held for a member's daily digest (dashboard #114): the item as it would have been sent, without delivery,
+ * recipients, locales or long text, plus when it was held.
+ */
+export interface DashboardDigestEntry {
+  id: string;
+  kind: Exclude<DashboardReminderKind, "inbox-digest">;
+  title: string;
+  url: string;
+  heldAt: string;
+  upkeep?: DashboardUpkeepAlert;
+  market?: DashboardMarketAlert;
+  payout?: DashboardEventPayout;
+  bounty?: DashboardBountyNotice;
+  advent?: DashboardAdventReminder;
+  eventId?: string;
+}
+
+/** The daily digest DM (`inbox-digest`): the member's local day, the held DMs (oldest first) and how many more there were. */
+export interface DashboardDigest {
+  day: string;
+  entries: DashboardDigestEntry[];
+  more: number;
+  /** `quiet`: the DMs held during the member's quiet hours (dashboard #131), sent when they ended. */
+  source?: "quiet";
+}
+
 export interface DashboardReminder {
   id: string;
   kind: DashboardReminderKind;
@@ -67,6 +95,7 @@ export interface DashboardReminder {
   payout?: DashboardEventPayout;
   bounty?: DashboardBountyNotice;
   advent?: DashboardAdventReminder;
+  digest?: DashboardDigest;
   /** Community event reminders name their event, for the Leave button on the DM. */
   eventId?: string;
   /** Dashboard language each recipient picked (dashboard 2.0.24+), by Discord user id. */
@@ -74,8 +103,12 @@ export interface DashboardReminder {
 }
 
 const KINDS = new Set<DashboardReminderKind>([
-  "operation-reminder", "operation-changed", "operation-cancelled", "poll-opened", "poll-closed", "event-reminder", "upkeep-low", "market-price", "event-payout", "bounty", "advent-last-door",
+  "operation-reminder", "operation-changed", "operation-cancelled", "poll-opened", "poll-closed", "event-reminder", "upkeep-low", "market-price", "event-payout", "bounty", "advent-last-door", "inbox-digest",
 ]);
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const EVENT_ID = /^[a-z0-9][a-z0-9-]{0,79}$/;
+/** The dashboard lists at most 20 held DMs per digest; a little slack for a newer dashboard. */
+const MAX_DIGEST_ENTRIES = 25;
 const SNOWFLAKE = /^\d{15,25}$/;
 const LOCALE = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$/;
 const MAX_RESPONSE_BYTES = 1_000_000;
@@ -133,6 +166,78 @@ function parseAdventReminder(value: unknown): DashboardAdventReminder | null {
   return { opensAt: value.opensAt };
 }
 
+/**
+ * The typed values a kind is written from, or null when that kind needs them and they are missing or invalid. Kinds
+ * written from their title and text alone answer an empty object.
+ */
+function parseTyped(kind: string, entry: Record<string, unknown>): Partial<DashboardReminder> | null {
+  switch (kind) {
+    case "upkeep-low": {
+      const upkeep = parseUpkeep(entry.upkeep);
+      return upkeep ? { upkeep } : null;
+    }
+    case "market-price": {
+      const market = parseMarket(entry.market);
+      return market ? { market } : null;
+    }
+    case "event-payout": {
+      const payout = parsePayout(entry.payout);
+      return payout ? { payout } : null;
+    }
+    case "bounty": {
+      const bounty = parseBountyNotice(entry.bounty);
+      return bounty ? { bounty } : null;
+    }
+    case "advent-last-door": {
+      const advent = parseAdventReminder(entry.advent);
+      return advent ? { advent } : null;
+    }
+    default:
+      return {};
+  }
+}
+
+/** One held DM of a digest; null (the entry is left out) when anything about it is off. */
+function parseDigestEntry(value: unknown, origin: string): DashboardDigestEntry | null {
+  if (!record(value) || typeof value.id !== "string" || value.id.length < 1 || value.id.length > 400 ||
+      typeof value.kind !== "string" || value.kind === "inbox-digest" || !KINDS.has(value.kind as DashboardReminderKind) ||
+      typeof value.title !== "string" || value.title.length < 1 || value.title.length > 300 ||
+      typeof value.url !== "string" || typeof value.heldAt !== "string" || value.heldAt.length > 40 ||
+      !Number.isFinite(Date.parse(value.heldAt))) return null;
+  let url: URL;
+  try {
+    url = new URL(value.url);
+  } catch {
+    return null;
+  }
+  if (url.origin !== origin) return null;
+  const typed = parseTyped(value.kind, value);
+  if (!typed) return null;
+  return {
+    id: value.id,
+    kind: value.kind as DashboardDigestEntry["kind"],
+    title: value.title,
+    url: url.toString(),
+    heldAt: value.heldAt,
+    ...typed,
+    ...((value.kind === "event-reminder" || value.kind === "event-payout") && typeof value.eventId === "string" && EVENT_ID.test(value.eventId)
+      ? { eventId: value.eventId }
+      : {}),
+  } as DashboardDigestEntry;
+}
+
+function parseDigest(value: unknown, origin: string): DashboardDigest | null {
+  if (!record(value) || typeof value.day !== "string" || !DAY.test(value.day) || !Array.isArray(value.entries) ||
+      value.entries.length > MAX_DIGEST_ENTRIES || !Number.isSafeInteger(value.more) || (value.more as number) < 0 ||
+      (value.more as number) > 100_000) return null;
+  const entries = value.entries.map((entry) => parseDigestEntry(entry, origin));
+  // An entry the bot cannot read is still an alert the member had: count it with the rest rather than lose it.
+  const kept = entries.filter((entry): entry is DashboardDigestEntry => entry !== null);
+  const more = (value.more as number) + entries.length - kept.length;
+  if (!kept.length && !more) return null;
+  return value.source === "quiet" ? { day: value.day, entries: kept, more, source: "quiet" } : { day: value.day, entries: kept, more };
+}
+
 export function parseReminderFeed(value: unknown, origin: string): DashboardReminder[] {
   if (!record(value) || value.ok !== true || value.apiVersion !== "1" || !Array.isArray(value.items) || value.items.length > 500) {
     throw new Error("Invalid dashboard reminders response");
@@ -171,6 +276,9 @@ export function parseReminderFeed(value: unknown, origin: string): DashboardRemi
     // The last advent door reminder likewise: written from its values, one member each.
     const advent = entry.kind === "advent-last-door" ? parseAdventReminder(entry.advent) : null;
     if (entry.kind === "advent-last-door" && (!advent || entry.delivery.mode !== "dm" || entry.recipients.length !== 1)) continue;
+    // The daily digest (dashboard #114): one member, written from its held entries.
+    const digest = entry.kind === "inbox-digest" ? parseDigest(entry.digest, origin) : null;
+    if (entry.kind === "inbox-digest" && (!digest || entry.delivery.mode !== "dm" || entry.recipients.length !== 1)) continue;
     const recipients = [...new Set(entry.recipients as string[])];
     const locales = parseLocales(entry.locales, recipients);
     items.push({
@@ -186,7 +294,8 @@ export function parseReminderFeed(value: unknown, origin: string): DashboardRemi
       ...(payout ? { payout } : {}),
       ...(bounty ? { bounty } : {}),
       ...(advent ? { advent } : {}),
-      ...((entry.kind === "event-reminder" || entry.kind === "event-payout") && typeof entry.eventId === "string" && /^[a-z0-9][a-z0-9-]{0,79}$/.test(entry.eventId)
+      ...(digest ? { digest } : {}),
+      ...((entry.kind === "event-reminder" || entry.kind === "event-payout") && typeof entry.eventId === "string" && EVENT_ID.test(entry.eventId)
         ? { eventId: entry.eventId }
         : {}),
       ...(locales ? { locales } : {}),

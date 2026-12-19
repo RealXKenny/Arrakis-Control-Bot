@@ -243,7 +243,7 @@ function splitReleaseNotes(notes: string, firstBudget: number, restBudget: numbe
 function buildReleaseCard(entry: ChangelogEntry, place: "forum" | "thread" = "thread"): ContainerBuilder {
   const card = new ContainerBuilder()
     .setAccentColor(entry.project.accentColor)
-    .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(`attachment://${bannerName(entry)}`)))
+    .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(`attachment://${bannerName(entry)}`).setDescription(`${entry.project.name} version ${entry.version} release banner`)))
     .addTextDisplayComponents((text) => text.setContent(releaseMarker(entry)))
     .addTextDisplayComponents((text) => text.setContent(productLine(entry)))
     .addTextDisplayComponents((text) => text.setContent(releaseSummary(entry)));

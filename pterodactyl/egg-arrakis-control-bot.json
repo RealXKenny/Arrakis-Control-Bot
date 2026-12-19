@@ -329,6 +329,16 @@
       "field_type": "text"
     },
     {
+      "name": "Bounty Claims Channel ID",
+      "description": "Channel for public \"bounty claimed\" posts: who collected a bounty, on whom and the reward (character names only, the poster is never named). Empty or off turns them off. Needs DASHBOARD_URL, DASHBOARD_API_TOKEN, DATABASE_URL and dashboard 2.1.1 or later.",
+      "env_variable": "BOUNTY_CLAIMS_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Kofi Supporter Role ID",
       "description": "Role given to Ko-fi supporters who connected Discord on Ko-fi and made their payment public. The bot DMs them a button to take it off, and never gives it back after that. Empty turns it off. Needs DASHBOARD_URL, DASHBOARD_API_TOKEN, DATABASE_URL and Manage Roles above the role.",
       "env_variable": "KOFI_SUPPORTER_ROLE_ID",
@@ -489,6 +499,16 @@
       "field_type": "text"
     },
     {
+      "name": "Game Chat Warnings",
+      "description": "Game chat copies of the storm, Deep Desert wipe and reboot pings, sent at the same times as the Discord pings to every map in CHAT_BRIDGE_ROUTES (needs RABBITMQ_URL). Empty sends all three; \"off\" sends none; or list the ones to keep, such as \"storm,reboot\". Each kind also needs its Discord alert (STORM_ALERT_ROLE_ID, REBOOT_ALERT_ROLE_ID).",
+      "env_variable": "GAME_CHAT_WARNINGS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Spice Alert Role ID",
       "description": "Optional: ping this role when a new rich spice field blooms in the Deep Desert (read from the dashboard every 2 minutes; needs DASHBOARD_URL and DASHBOARD_API_TOKEN), with a \"Spice alerts\" button so members opt in or out.",
       "env_variable": "SPICE_ALERT_ROLE_ID",
@@ -626,6 +646,26 @@
       "user_viewable": true,
       "user_editable": true,
       "rules": "nullable|integer|min:0|max:120",
+      "field_type": "text"
+    },
+    {
+      "name": "Health Alert Escalate Minutes",
+      "description": "An alert still open after HEALTH_ALERT_ESCALATE_MINUTES (0-1440, default 15; 0 never escalates) is sent by DM to the server owner, or to HEALTH_ALERT_ESCALATE_USER_IDS (up to 5 comma-separated user IDs) when set, once per alert (#66). The channel gets a \"still open\" note, the same people get a DM when it clears, and the recovery post links to the alert.",
+      "env_variable": "HEALTH_ALERT_ESCALATE_MINUTES",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Health Alert Escalate User Ids",
+      "description": "Optional bot setting (HEALTH_ALERT_ESCALATE_USER_IDS). See the notes beside it in .env.example.",
+      "env_variable": "HEALTH_ALERT_ESCALATE_USER_IDS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
       "field_type": "text"
     },
     {
@@ -899,6 +939,16 @@
       "field_type": "text"
     },
     {
+      "name": "Monthly Recap Channel ID",
+      "description": "Optional monthly leaderboard recap (#59): on the first of each month (UTC) the bot posts last month's top players and biggest climbers on the Solaris, PvP and playtime boards and the month's dungeon records here, with links to the dashboard's boards when DASHBOARD_URL is set. Needs DATABASE_URL (it keeps one snapshot of the boards per month).",
+      "env_variable": "MONTHLY_RECAP_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Guides Channel ID",
       "description": "Optional forum channel for the bot's Dune: Awakening guides (quests, dungeons, Deep Desert). Needs DATABASE_URL. Empty turns it off.",
       "env_variable": "GUIDES_CHANNEL_ID",
@@ -1059,6 +1109,16 @@
       "field_type": "text"
     },
     {
+      "name": "Welcome Dm",
+      "description": "on (default) to DM new members quick-start buttons (link character, pick roles, start here) in their language; off to stop it. Needs DATABASE_URL.",
+      "env_variable": "WELCOME_DM",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Goodbye Channel ID",
       "description": "Optional bot setting (GOODBYE_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "GOODBYE_CHANNEL_ID",
@@ -1139,6 +1199,56 @@
       "field_type": "text"
     },
     {
+      "name": "Data Cleanup Hour",
+      "description": "Optional bot setting (DATA_CLEANUP_HOUR). See the notes beside it in .env.example.",
+      "env_variable": "DATA_CLEANUP_HOUR",
+      "default_value": "4",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Data Cleanup Giveaways Days",
+      "description": "Optional bot setting (DATA_CLEANUP_GIVEAWAYS_DAYS). See the notes beside it in .env.example.",
+      "env_variable": "DATA_CLEANUP_GIVEAWAYS_DAYS",
+      "default_value": "90",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Data Cleanup Polls Days",
+      "description": "Optional bot setting (DATA_CLEANUP_POLLS_DAYS). See the notes beside it in .env.example.",
+      "env_variable": "DATA_CLEANUP_POLLS_DAYS",
+      "default_value": "90",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Data Cleanup Lfg Days",
+      "description": "Optional bot setting (DATA_CLEANUP_LFG_DAYS). See the notes beside it in .env.example.",
+      "env_variable": "DATA_CLEANUP_LFG_DAYS",
+      "default_value": "30",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Data Cleanup Broadcasts Days",
+      "description": "Optional bot setting (DATA_CLEANUP_BROADCASTS_DAYS). See the notes beside it in .env.example.",
+      "env_variable": "DATA_CLEANUP_BROADCASTS_DAYS",
+      "default_value": "365",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Runtime Metrics Interval Seconds",
       "description": "Seconds between runtime health checks. The console prints a summary every 30 minutes and warns at once on problems. 0 turns them off. Default 60.",
       "env_variable": "RUNTIME_METRICS_INTERVAL_SECONDS",
@@ -1182,6 +1292,16 @@
       "name": "Activity Log Channel ID",
       "description": "Optional bot setting (ACTIVITY_LOG_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "ACTIVITY_LOG_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Crash Report Channel ID",
+      "description": "Optional staff channel for crash reports: where a command, button, menu or form failed, when, and the error with the bot's own stack frames. Member data is left out and repeats edit the first report. Empty turns them off.",
+      "env_variable": "CRASH_REPORT_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
       "user_editable": true,
@@ -1909,6 +2029,26 @@
       "field_type": "text"
     },
     {
+      "name": "Event Voice Channels",
+      "description": "Optional bot setting (EVENT_VOICE_CHANNELS). See the notes beside it in .env.example.",
+      "env_variable": "EVENT_VOICE_CHANNELS",
+      "default_value": "off",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Event Voice Category ID",
+      "description": "Optional bot setting (EVENT_VOICE_CATEGORY_ID). See the notes beside it in .env.example.",
+      "env_variable": "EVENT_VOICE_CATEGORY_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Music Guild ID",
       "description": "Optional Discord server ID override for music; otherwise GUILD_ID is used.",
       "env_variable": "MUSIC_GUILD_ID",
@@ -1996,6 +2136,16 @@
       "user_viewable": true,
       "user_editable": true,
       "rules": "nullable|integer|min:1|max:500",
+      "field_type": "text"
+    },
+    {
+      "name": "Music Dj Role ID",
+      "description": "DJ role (#76): members with it can skip, pause, resume and change the volume of any song, and clear the queue or stop playback like the Owner role. Everyone else in the music channel can vote to skip; the song skips when half of the listeners (people who aren't deafened) agree. Empty means no DJ role; vote skip still works.",
+      "env_variable": "MUSIC_DJ_ROLE_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
       "field_type": "text"
     },
     {
@@ -2109,6 +2259,116 @@
       "field_type": "text"
     },
     {
+      "name": "Honeypot Rename Hours",
+      "description": "Rename the trap channel to a random 🍯・word-word name every this many hours (0-168, 0 keeps its name). Only the name changes; the channel topic is left alone. Needs Manage Channels in the trap channel.",
+      "env_variable": "HONEYPOT_RENAME_HOURS",
+      "default_value": "8",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|integer|min:0|max:168",
+      "field_type": "text"
+    },
+    {
+      "name": "Guild Roles",
+      "description": "Guild roles (#70): a Discord role for each in-game guild, given to members whose linked character is in it and taken away when they leave. off (default) never runs; on keeps the roles in step every GUILD_ROLES_REFRESH_MINUTES on shard 0; remove deletes every role it made and stops. Only roles it created are ever touched. Needs DATABASE_URL, the Discord Adapter (ADAPTER_TOKEN), the Manage Roles permission and the server members intent. Staff turn it off or change the smallest guild for their server with /roles guilds. See guides/features.md.",
+      "env_variable": "GUILD_ROLES",
+      "default_value": "off",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Guild Roles Min Members",
+      "description": "Smallest in-game guild (members on its roster) that gets a role, 1 to 200.",
+      "env_variable": "GUILD_ROLES_MIN_MEMBERS",
+      "default_value": "3",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Guild Roles Refresh Minutes",
+      "description": "Minutes between updates, 2 to 10.",
+      "env_variable": "GUILD_ROLES_REFRESH_MINUTES",
+      "default_value": "5",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Guild Roles Emoji",
+      "description": "Emoji in front of each guild role and guild chat channel name, in the server's \"emoji・Name\" style (🛡️・Sand Walkers, 🛡️・sand-walkers). Empty uses 🛡️; none names them after the guild alone. At most 10 characters.",
+      "env_variable": "GUILD_ROLES_EMOJI",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Guild Roles Divider",
+      "description": "Divider role the bot makes above the guild roles, like the server's other section dividers. The guild roles are kept A–Z directly below it; drag the divider where the section belongs and they follow. Each role gets a two-colour gradient picked from its guild's name (a solid colour without Discord's gradient role colours, Boost Level 2). Empty uses ───・🛡️ GUILDS・───; none makes no divider (the guild roles are then sorted where they are). The bot never renames or moves an existing divider.",
+      "env_variable": "GUILD_ROLES_DIVIDER",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Guild Chat Channels",
+      "description": "Guild chat channels: one private text channel per guild role above, which only that guild's linked members (and the bot) can see. The guild's in-game chat is relayed into it and members' messages back to the guild chat. on needs GUILD_ROLES=on, the game chat bridge and DATABASE_URL; remove deletes every channel it made, then stops; off (default) never runs. Needs Manage Channels, Manage Roles and Manage Webhooks.",
+      "env_variable": "GUILD_CHAT_CHANNELS",
+      "default_value": "off",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Guild Chat Category ID",
+      "description": "Optional category of your own for the guild chat channels. Empty: the bot makes its own (GUILD_CHAT_CATEGORY_NAME).",
+      "env_variable": "GUILD_CHAT_CATEGORY_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Guild Chat Category Name",
+      "description": "Name of the category the bot makes when GUILD_CHAT_CATEGORY_ID is empty, in the server's category style. Empty uses ༺・🛡️ GUILDS・༻; none makes no category (channels outside any category, as before). The channels inside are kept A–Z; the bot never renames or moves the category, and makes it again only if it is deleted.",
+      "env_variable": "GUILD_CHAT_CATEGORY_NAME",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Faction Roles",
+      "description": "Faction roles (#71): an Atreides or Harkonnen role for linked members, for the House they have more reputation with (the same rule as the faction bar). off (default) never runs; on keeps the two roles in step every FACTION_ROLES_REFRESH_MINUTES on shard 0; remove deletes both roles it made and stops. Only roles it created are ever touched. Members hide or show theirs with /factions role:, and staff turn it off for their server with /roles factions. Needs DATABASE_URL, the Discord Adapter (ADAPTER_TOKEN), the Console API, the Manage Roles permission and the server members intent. See guides/features.md.",
+      "env_variable": "FACTION_ROLES",
+      "default_value": "off",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Faction Roles Refresh Minutes",
+      "description": "Minutes between updates, 5 to 60.",
+      "env_variable": "FACTION_ROLES_REFRESH_MINUTES",
+      "default_value": "10",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Automod Rules",
       "description": "off (default) leaves Discord AutoMod alone; on creates and updates the bot's AutoMod rules at startup (slurs, spam, mention spam, invites, blocked words); remove deletes the rules the bot made. Needs Manage Server.",
       "env_variable": "AUTOMOD_RULES",
@@ -2172,6 +2432,186 @@
       "name": "Automod Exempt Role Ids",
       "description": "Optional comma-separated role IDs the AutoMod rules ignore (up to 20). Empty uses the staff roles.",
       "env_variable": "AUTOMOD_EXEMPT_ROLE_IDS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Automod Scam Links",
+      "description": "Block links that imitate Discord or Steam, such as fake Nitro gifts and look-alike login pages (on by default).",
+      "env_variable": "AUTOMOD_SCAM_LINKS",
+      "default_value": "on",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Automod Scam Link Words",
+      "description": "Extra comma-separated scam words or domains for that rule (* is a wildcard, such as *fake-domain*), up to 900.",
+      "env_variable": "AUTOMOD_SCAM_LINK_WORDS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Warn Window Days",
+      "description": "Warning points from /moderation warn. Points count for WARN_WINDOW_DAYS (1-365, default 30). WARN_TIMEOUT_STEPS lists points:minutes pairs: reaching that many points in the window times the member out for that long (at most 40320 minutes, 28 days). Default 3:60,5:1440,8:10080 (3 points: an hour, 5: a day, 8: a week); off never times out.",
+      "env_variable": "WARN_WINDOW_DAYS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Warn Timeout Steps",
+      "description": "Optional bot setting (WARN_TIMEOUT_STEPS). See the notes beside it in .env.example.",
+      "env_variable": "WARN_TIMEOUT_STEPS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "New Account Min Age Days",
+      "description": "New account review (#80): Discord accounts younger than NEW_ACCOUNT_MIN_AGE_DAYS (1-365; empty or 0 turns it off) are held when they join. They get NEW_ACCOUNT_HOLD_ROLE_ID (a limited role you set up with channel permissions) instead of VERIFIED_MEMBER_ROLE_ID, a DM explains the wait (NEW_ACCOUNT_DM, default true), and a card with Approve and Kick buttons goes to NEW_ACCOUNT_REVIEW_CHANNEL_ID. Needs DATABASE_URL, the review channel, and the hold role or the verified role. Approve needs Moderate Members and Kick needs Kick Members, checked when the button is pressed.",
+      "env_variable": "NEW_ACCOUNT_MIN_AGE_DAYS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "New Account Review Channel ID",
+      "description": "Optional bot setting (NEW_ACCOUNT_REVIEW_CHANNEL_ID). See the notes beside it in .env.example.",
+      "env_variable": "NEW_ACCOUNT_REVIEW_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "New Account Hold Role ID",
+      "description": "Optional bot setting (NEW_ACCOUNT_HOLD_ROLE_ID). See the notes beside it in .env.example.",
+      "env_variable": "NEW_ACCOUNT_HOLD_ROLE_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "New Account Dm",
+      "description": "Optional bot setting (NEW_ACCOUNT_DM). See the notes beside it in .env.example.",
+      "env_variable": "NEW_ACCOUNT_DM",
+      "default_value": "true",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Ban Appeal Channel ID",
+      "description": "Ban appeals (#54): when BAN_APPEAL_CHANNEL_ID is set, a member banned with /moderation ban gets a DM (sent just before the ban) with an Appeal button. The appeal form goes to that staff channel as a card with the ban, the member's recent warnings and Accept and unban / Decline buttons, plus a thread to discuss it; the member gets a DM with the decision. Deciding needs Ban Members, checked when the button is pressed. After a declined appeal the member can appeal again after BAN_APPEAL_COOLDOWN_DAYS (0-365, default 30; 0 makes the first decision final). Needs DATABASE_URL. Empty BAN_APPEAL_CHANNEL_ID turns appeals off.",
+      "env_variable": "BAN_APPEAL_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Ban Appeal Cooldown Days",
+      "description": "Optional bot setting (BAN_APPEAL_COOLDOWN_DAYS). See the notes beside it in .env.example.",
+      "env_variable": "BAN_APPEAL_COOLDOWN_DAYS",
+      "default_value": "30",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Slowmode Schedule Time Zone",
+      "description": "Scheduled slow mode (#107): staff add schedules with /moderation slowmode-schedule (Manage Channels; needs DATABASE_URL). SLOWMODE_SCHEDULE_TIME_ZONE is the time zone a schedule uses when staff don't give one, such as Europe/Berlin or America/New_York (default UTC).",
+      "env_variable": "SLOWMODE_SCHEDULE_TIME_ZONE",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Dm Fallback Channel ID",
+      "description": "Closed DM notices (#116): when a reminder, base upkeep alert, dashboard notice or closed-ticket transcript can't be sent because a member's DMs are closed, the bot posts one quiet mention (no push notification) in this channel telling them how to open their DMs. Never the DM's content. At most one per member per hour; members turn it off with the button under the notice or with /notify. Empty turns notices off. Needs DATABASE_URL.",
+      "env_variable": "DM_FALLBACK_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Daily Tip Channel ID",
+      "description": "Optional bot setting (DAILY_TIP_CHANNEL_ID). See the notes beside it in .env.example.",
+      "env_variable": "DAILY_TIP_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Daily Tip Time",
+      "description": "Optional bot setting (DAILY_TIP_TIME). See the notes beside it in .env.example.",
+      "env_variable": "DAILY_TIP_TIME",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Daily Tip Time Zone",
+      "description": "Optional bot setting (DAILY_TIP_TIME_ZONE). See the notes beside it in .env.example.",
+      "env_variable": "DAILY_TIP_TIME_ZONE",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Event Check In Channel ID",
+      "description": "Event check-in (#105): when a dashboard community event starts, the bot posts a Check in button in this channel. Members who signed up press it within 30 minutes to be marked present on the dashboard's attendance list (shown as \"Checked in\"); an administrator still pays the attendance reward on Admin -> Events. Empty or off turns it off. Needs DATABASE_URL, DASHBOARD_URL, DASHBOARD_API_TOKEN and dashboard 2.1.1.",
+      "env_variable": "EVENT_CHECK_IN_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Event Results Channel ID",
+      "description": "Event results (#135): when staff publish a finished event's results on the dashboard (dashboard #204), the bot posts them with a podium picture, the prizes paid and a See the results button, and edits the post when the results change. Empty posts in the channel the dashboard announces events in (its COMMUNITY_EVENTS_CHANNEL_ID); a channel ID posts there instead; off turns it off. Needs DATABASE_URL, DASHBOARD_URL, DASHBOARD_API_TOKEN and dashboard 2.1.1.",
+      "env_variable": "EVENT_RESULTS_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Allowed Links Exempt Role Ids",
+      "description": "Allowed links per channel (#108): staff set the websites that may be linked in a channel with /moderation allowed-links (Manage Channels; needs DATABASE_URL). Links to other sites there are removed with a short notice and written to the audit log. Staff, members with Manage Messages and these roles are never checked (comma-separated role IDs).",
+      "env_variable": "ALLOWED_LINKS_EXEMPT_ROLE_IDS",
       "default_value": "",
       "user_viewable": true,
       "user_editable": true,
@@ -2570,7 +3010,7 @@
     },
     {
       "name": "Chatbot Channel Ids",
-      "description": "Comma-separated channel IDs where mentions are answered. Empty means every channel the bot can read. /chat ask works anywhere.",
+      "description": "Comma-separated channel IDs where mentions are answered (up to 25; also set from the dashboard's Discord bot page, #57). Mentions elsewhere get a short pointer to these channels. Empty means every channel the bot can read. /chat ask works anywhere.",
       "env_variable": "CHATBOT_CHANNEL_IDS",
       "default_value": "",
       "user_viewable": true,
@@ -2586,6 +3026,16 @@
       "user_viewable": true,
       "user_editable": true,
       "rules": "nullable|integer|min:0|max:600",
+      "field_type": "text"
+    },
+    {
+      "name": "Chatbot Dms",
+      "description": "Answer server members who message the bot directly, with the same access rules. false: the bot ignores DMs.",
+      "env_variable": "CHATBOT_DMS",
+      "default_value": "true",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
       "field_type": "text"
     },
     {
@@ -2833,6 +3283,96 @@
       "description": "Ticket types that go straight to staff without the helper (account-linking, technical-support, player-report, guild-community, gameplay-server, general-other), comma-separated, or none.",
       "env_variable": "TICKET_ASSISTANT_SKIP_CATEGORIES",
       "default_value": "player-report",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Ticket Staff Role ID",
+      "description": "Ticket category staff roles: each ticket type can have its own staff role, which can see that type's tickets and is pinged once when one opens (or, while the AI ticket helper answers first, when it hands the ticket over). A type without its own role uses TICKET_STAFF_ROLE_ID; with neither, nobody is pinged, as before. All optional.",
+      "env_variable": "TICKET_STAFF_ROLE_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Ticket Account Linking Role ID",
+      "description": "Optional bot setting (TICKET_ACCOUNT_LINKING_ROLE_ID). See the notes beside it in .env.example.",
+      "env_variable": "TICKET_ACCOUNT_LINKING_ROLE_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Ticket Technical Support Role ID",
+      "description": "Optional bot setting (TICKET_TECHNICAL_SUPPORT_ROLE_ID). See the notes beside it in .env.example.",
+      "env_variable": "TICKET_TECHNICAL_SUPPORT_ROLE_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Ticket Player Report Role ID",
+      "description": "Optional bot setting (TICKET_PLAYER_REPORT_ROLE_ID). See the notes beside it in .env.example.",
+      "env_variable": "TICKET_PLAYER_REPORT_ROLE_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Ticket Guild Community Role ID",
+      "description": "Optional bot setting (TICKET_GUILD_COMMUNITY_ROLE_ID). See the notes beside it in .env.example.",
+      "env_variable": "TICKET_GUILD_COMMUNITY_ROLE_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Ticket Gameplay Server Role ID",
+      "description": "Optional bot setting (TICKET_GAMEPLAY_SERVER_ROLE_ID). See the notes beside it in .env.example.",
+      "env_variable": "TICKET_GAMEPLAY_SERVER_ROLE_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Ticket General Other Role ID",
+      "description": "Optional bot setting (TICKET_GENERAL_OTHER_ROLE_ID). See the notes beside it in .env.example.",
+      "env_variable": "TICKET_GENERAL_OTHER_ROLE_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Ticket Wait Alert Minutes",
+      "description": "Optional bot setting (TICKET_WAIT_ALERT_MINUTES). See the notes beside it in .env.example.",
+      "env_variable": "TICKET_WAIT_ALERT_MINUTES",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Ticket Wait Alert Channel ID",
+      "description": "Optional bot setting (TICKET_WAIT_ALERT_CHANNEL_ID). See the notes beside it in .env.example.",
+      "env_variable": "TICKET_WAIT_ALERT_CHANNEL_ID",
+      "default_value": "",
       "user_viewable": true,
       "user_editable": true,
       "rules": "nullable|string",

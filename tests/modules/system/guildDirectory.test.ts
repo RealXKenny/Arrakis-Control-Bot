@@ -1,7 +1,10 @@
 import { ChannelType, PermissionFlagsBits, PermissionsBitField } from "discord.js";
 import { describe, expect, it } from "vitest";
 
-import { buildGuildDirectory } from "../../../src/modules/system/guildDirectory.js";
+import { vi } from "vitest";
+
+import { DirectoryRejectedError, type BotGuildDirectory } from "../../../src/infrastructure/http/dashboard/DashboardControlClient.js";
+import { GuildDirectoryReporter, buildGuildDirectory } from "../../../src/modules/system/guildDirectory.js";
 import { BOT_SETTINGS, ENV_ONLY_SETTINGS } from "../../../src/modules/system/botSettingsCatalog.js";
 import { botApiExample } from "../../helpers/botApiContract.js";
 
@@ -51,5 +54,26 @@ describe("guild directory for the portal", () => {
     const keys = BOT_SETTINGS.map((setting) => setting.key);
     for (const key of ENV_ONLY_SETTINGS) expect(keys).not.toContain(key);
     expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it("reports the chatbot channels as a normalized list (#57)", () => {
+    const directory = buildGuildDirectory(guild(), [], { CHATBOT_CHANNEL_IDS: "300000000000000001 300000000000000002" });
+    expect(directory.settings.find((setting) => setting.key === "CHATBOT_CHANNEL_IDS")).toMatchObject({ kind: "channels", value: "300000000000000001,300000000000000002" });
+  });
+
+  it("sends the directory again without list settings to a dashboard that refuses them, until the next start (#57)", async () => {
+    const sent: BotGuildDirectory[] = [];
+    const sendDirectory = vi.fn((directory: BotGuildDirectory) => {
+      sent.push(directory);
+      return directory.settings.some((setting) => setting.kind === "channels") ? Promise.reject(new DirectoryRejectedError(400)) : Promise.resolve();
+    });
+    const client = { allowedGuildIds: ["200000000000000000"], guilds: { cache: new Map([["200000000000000000", guild()]]) } };
+    const log = { info: vi.fn(), warn: vi.fn() };
+    const reporter = new GuildDirectoryReporter(client as never, { sendDirectory }, log);
+    expect(await reporter.send()).toBe(true);
+    expect(await reporter.send()).toBe(true);
+    expect(sent.map((directory) => directory.settings.some((setting) => setting.kind === "channels"))).toEqual([true, false, false]);
+    expect(log.info).toHaveBeenCalledTimes(1);
+    expect(log.warn).not.toHaveBeenCalled();
   });
 });

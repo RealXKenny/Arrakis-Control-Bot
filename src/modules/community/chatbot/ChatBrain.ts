@@ -1,5 +1,6 @@
 import { escapeMarkdown } from "discord.js";
 import { detectIntent, detectSmallTalk, type ChatIntent } from "./chatbotIntents.js";
+import { isResetRequest, questionTopic, rememberedQuestion, resolveFollowUp } from "./chatbotFollowUp.js";
 import { parseSearchRequest } from "./chatbotSearch.js";
 import { isQuestion } from "./chatbotLearning.js";
 import { ANSWER_SCORE, SUGGEST_SCORE, type ChatKnowledge, type KnowledgeEntry, type KnowledgeMatch } from "./chatbotKnowledge.js";
@@ -72,6 +73,12 @@ interface ChatMemory {
   shown?: number;
   /** The last few exchanges, so the language model can follow the conversation. */
   history?: ChatTurn[];
+  /**
+   * The last question a follow-up can continue (#56), as asked or as a follow-up rewrote it, and what it was about.
+   * Small talk, "more" and lookups without a subject keep the earlier question, so "thanks" in between doesn't lose it.
+   */
+  question?: string;
+  topic?: string;
   at: number;
 }
 
@@ -102,11 +109,14 @@ interface ChatReply {
 }
 
 const MEMORY_TTL_MS = 10 * 60_000;
+const FRESH_START = "Okay, fresh start. What would you like to know?";
+/** Questions a later "and what about …?" can continue: knowledge questions and lookups that name a subject. */
+const CONTINUABLE_QUESTIONS: ReadonlySet<ChatIntent["kind"]> = new Set(["unknown", "webSearch", "define", "weather", "item", "steam", "news"]);
 /** A knowledge match this close is answer enough; below it the model also gets web sources. */
 const STRONG_MATCH = 0.6;
 /** Exchanges kept for the language model. */
 const HISTORY_TURNS = 4;
-const SOURCE_LABEL: Readonly<Record<KnowledgeEntry["source"], string>> = Object.freeze({ faq: "[Server FAQ]", taught: "[Staff answer]", game: "[Dune: Awakening game facts]", wiki: "[Dune: Awakening wiki]", learned: "[Member answer]", command: "[Bot command]" });
+const SOURCE_LABEL: Readonly<Record<KnowledgeEntry["source"], string>> = Object.freeze({ faq: "[Server FAQ]", taught: "[Staff answer]", game: "[Dune: Awakening game facts]", wiki: "[Dune: Awakening wiki]", learned: "[Member answer]", command: "[Bot command]", rule: "[Server rules]", setting: "[Live server setting]" });
 const MOOD_WORDS: Readonly<Record<ReturnType<typeof moodLabel>, string>> = Object.freeze({ thrilled: "cheerful and upbeat", happy: "happy", content: "relaxed", meh: "a bit flat", down: "a bit low", hurt: "hurt and quiet" });
 const FEELINGS: Partial<Record<SmallTalk, FeelingEvent>> = Object.freeze({ compliment: "compliment", thanks: "thanks", greeting: "greeting", insult: "insult", farewell: "farewell" });
 
@@ -119,9 +129,21 @@ class ChatBrain {
 
   public async reply(input: ChatInput): Promise<ChatReply> {
     const memory = input.memory && this.now() - input.memory.at < MEMORY_TTL_MS ? input.memory : undefined;
-    const reply = await this.respond(input, memory);
+    // "start over" forgets the conversation, like the Start fresh button (#56).
+    if (isResetRequest(input.text)) return { content: FRESH_START, memory: { lastKind: "unknown", at: this.now() } };
+    // "and what about the Polar Sink?" becomes the previous question about the Polar Sink, so the rules can answer it.
+    const followUp = resolveFollowUp(input.text, memory);
+    const asked = followUp ? { ...input, text: followUp.text } : input;
+    const reply = await this.respond(asked, memory);
     const turn = { user: clip(input.text, 300), bot: clip(reply.content, 500) };
-    return { ...reply, memory: { ...reply.memory, history: [...(memory?.history ?? []), turn].slice(-HISTORY_TURNS) } };
+    const intent = detectIntent(asked.text, input.botId);
+    const continuable = CONTINUABLE_QUESTIONS.has(intent.kind) && !(intent.kind === "unknown" && reply.memory.lastKind !== "unknown" && reply.memory.lastKind !== "webSearch");
+    // The entry that answered first, then the closest matches: the first short name the question mentions is its topic.
+    const titles = continuable ? [...(reply.memory.matches ?? []).map((id) => this.knowledge().get(id)?.title), ...this.knowledge().search(asked.text, 5).map((match) => match.entry.title)].filter((title): title is string => Boolean(title)) : [];
+    const thread = continuable
+      ? { question: rememberedQuestion(asked.text), topic: followUp?.topic ?? questionTopic(intent, asked.text, titles) }
+      : { question: memory?.question, topic: memory?.topic };
+    return { ...reply, memory: { ...reply.memory, ...thread, history: [...(memory?.history ?? []), turn].slice(-HISTORY_TURNS) } };
   }
 
   private async respond(input: ChatInput, memory: ChatMemory | undefined): Promise<ChatReply> {
@@ -219,8 +241,9 @@ class ChatBrain {
     const matches = this.knowledge().search(input.text, 5);
     const best = matches[0];
     const at = this.now();
-    // Staff-written answers (FAQ, taught) and built-in game facts are given as written; the model rephrases everything else.
-    const authored = best && best.score >= ANSWER_SCORE && (best.entry.source === "faq" || best.entry.source === "taught" || best.entry.source === "game");
+    // Staff-written answers (FAQ, rules, taught), live settings and built-in game facts are given as written, so rules are
+    // quoted word for word (#83); the model rephrases everything else.
+    const authored = best && best.score >= ANSWER_SCORE && (best.entry.source === "faq" || best.entry.source === "rule" || best.entry.source === "setting" || best.entry.source === "taught" || best.entry.source === "game");
     if (this.skills.think && !authored) {
       const thought = await this.thinkWithNotes(input, matches);
       if (thought) return { ...thought, memory: { ...thought.memory, matches: matches.map((match) => match.entry.id), shown: 0 } };
@@ -440,7 +463,8 @@ class ChatBrain {
 
 function formatAnswer(match: KnowledgeMatch, say: (template: string) => string): string {
   const { entry } = match;
-  if (entry.source === "faq") return `**${entry.title}**\n${entry.answer}`;
+  // FAQ, rule and setting text is the server's own wording: quoted as it is, never filled in as a template.
+  if (entry.source === "faq" || entry.source === "rule" || entry.source === "setting") return `**${entry.title}**\n${entry.answer}`;
   // Learned answers are members' own words: shown as said, never filled in.
   if (entry.source === "learned") return entry.answer;
   // Wiki snapshot text is never a template.

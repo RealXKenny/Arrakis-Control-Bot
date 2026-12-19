@@ -55,6 +55,17 @@
         },
         "voiceRooms": {
           "active": 3
+        },
+        "commandUsage": {
+          "days": 30,
+          "since": "2026-11-09",
+          "total": 1240,
+          "used": [
+            { "name": "bank balance", "uses": 610 },
+            { "name": "help", "uses": 402 },
+            { "name": "Report message", "uses": 228 }
+          ],
+          "unused": ["music playlist import", "server broadcast"]
         }
       },
       "status": 200,

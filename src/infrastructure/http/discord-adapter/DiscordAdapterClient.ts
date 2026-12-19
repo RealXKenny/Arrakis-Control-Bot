@@ -336,4 +336,4 @@ function toRecord(value: unknown): Record<string, unknown> {
 }
 
 export { DiscordAdapterClient, DiscordAdapterError, credentialHint, normalizeAdapterToken };
-export type { DiscordAdapterCredentialCheck, DiscordAdapterPlayerState, DiscordAdapterVerifyResult };
+export type { DiscordAdapterCredentialCheck, DiscordAdapterMutationResult, DiscordAdapterPlayerState, DiscordAdapterVerifyResult };

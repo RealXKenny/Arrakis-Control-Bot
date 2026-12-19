@@ -29,7 +29,11 @@
         "paused": ["chatbot", "leveling"],
         "settings": {
           "revision": 2,
-          "values": { "WELCOME_CHANNEL_ID": "300000000000000001", "VERIFIED_ROLE_ID": "400000000000000001" }
+          "values": {
+            "WELCOME_CHANNEL_ID": "300000000000000001",
+            "VERIFIED_ROLE_ID": "400000000000000001",
+            "CHATBOT_CHANNEL_IDS": "300000000000000002,300000000000000001"
+          }
         },
         "actions": [
           {

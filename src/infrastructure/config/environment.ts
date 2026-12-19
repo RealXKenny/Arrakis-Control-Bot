@@ -1,3 +1,4 @@
+import { loadBountyClaimsConfig, type BountyClaimsConfig } from "./bountyClaims.js";
 import dotenv from "dotenv";
 import { loadHoneypotConfig, type HoneypotConfig } from "./honeypot.js";
 import path from "node:path";
@@ -9,6 +10,7 @@ import { loadStaffApplicationConfig, type StaffApplicationConfig } from "./staff
 import { loadSuggestionConfig, type SuggestionConfig } from "./suggestions.js";
 import { loadChatbotConfig, type ChatbotConfig } from "./chatbot.js";
 import { loadTicketAssistantConfig, type TicketAssistantConfig } from "./ticketAssistant.js";
+import { loadTicketRoutingConfig, type TicketRoutingConfig } from "./ticketRouting.js";
 import { loadGameChatAiConfig, type GameChatAiConfig } from "./gameChatAi.js";
 import { loadGuidesConfig, type GuidesConfig } from "./guides.js";
 import { loadPatchNotesConfig, type PatchNotesConfig } from "./patchNotes.js";
@@ -40,6 +42,8 @@ interface EnvironmentConfig {
   suggestions?: SuggestionConfig;
   chatbot?: ChatbotConfig;
   ticketAssistant?: TicketAssistantConfig;
+  /** Ticket category staff roles and wait alerts (#77). */
+  ticketRouting: TicketRoutingConfig;
   /** The chatbot answering "Arrakis …" questions in game map chat. Needs the chat bridge and the chatbot. */
   gameChatAi?: GameChatAiConfig;
   /** Game guide forums and the guide scout. */
@@ -56,6 +60,8 @@ interface EnvironmentConfig {
   linkPreviews: LinkPreviewConfig;
   /** Ko-fi thank-you posts (DONATION_ANNOUNCE_CHANNEL_ID, else the donation panel channel). */
   donationThanks?: DonationThanksConfig;
+  /** Public "bounty claimed" posts (BOUNTY_CLAIMS_CHANNEL_ID, #73). */
+  bountyClaims?: BountyClaimsConfig;
   /** The Ko-fi supporter role (KOFI_SUPPORTER_ROLE_ID). */
   supporterRole?: SupporterRoleConfig;
   /** Read-only token for the suggestion autopilot. Never logged. */
@@ -260,6 +266,7 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
     suggestions,
     chatbot: loadChatbotConfig(process.env),
     ticketAssistant: loadTicketAssistantConfig(process.env),
+    ticketRouting: loadTicketRoutingConfig(process.env),
     gameChatAi: loadGameChatAiConfig(process.env),
     guides: loadGuidesConfig(process.env),
     patchNotes: loadPatchNotesConfig(process.env),
@@ -267,6 +274,7 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
     serverSettingsPanel: loadServerSettingsPanelConfig(process.env),
     tradeRatesPanel: loadTradeRatesPanelConfig(process.env),
     donationThanks: loadDonationThanksConfig(process.env),
+    bountyClaims: loadBountyClaimsConfig(process.env),
     supporterRole: loadSupporterRoleConfig(process.env),
     suggestionsGitHubToken: process.env.SUGGESTIONS_GITHUB_TOKEN?.trim() || undefined,
     discordToken,

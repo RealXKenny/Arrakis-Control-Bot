@@ -1,4 +1,5 @@
 import { guildListLabel } from "../../shared/discord/logLabels.js";
+import { isPrimaryShard } from "../../shared/process/shardIdentity.js";
 import { Events, Listener, container } from "@sapphire/framework";
 import { ActivityType, PermissionFlagsBits } from "discord.js";
 
@@ -12,10 +13,16 @@ import { startSpiceAlerts } from "../../modules/world/spice/spiceAlerts.js";
 import { startHealthAlerts } from "../../modules/server/health/healthAlerts.js";
 import { startBotControlStatsRefresh } from "../../modules/administration/control/botControlRefresh.js";
 import { startWeeklyRecaps } from "../../modules/players/leaderboard/weeklyRecap.js";
+import { startMonthlyRecaps } from "../../modules/players/leaderboard/monthlyRecap.js";
+import { loadMonthlyRecapConfig } from "../../infrastructure/config/monthlyRecap.js";
 import { startLeaderboardPanels } from "../../modules/players/leaderboard/leaderboardPanel.js";
 import { startTradeRatesPanel } from "../../modules/market/tradeRatesPanel.js";
 import { scheduleDuplicateThreadCheck } from "../../modules/administration/threads/duplicateThreadCheck.js";
 import { startPlayerActivity } from "../../modules/players/activity/playerListPanel.js";
+import { startCrowdAlerts } from "../../modules/players/crowd-alerts/crowdAlerts.js";
+import { startDataCleanup } from "../../modules/system/data-cleanup/dataCleanup.js";
+import { startFriendAlerts } from "../../modules/players/friends/friendAlerts.js";
+import { startStormReminders } from "../../modules/world/storms/stormReminders.js";
 import { startStatCounters } from "../../modules/community/stat-counters/statCounterDock.js";
 import { backfillVerifiedRole, readVerifiedRoleId } from "../../modules/community/verification/autoVerify.js";
 import { removeVerificationPanel } from "../../modules/community/verification/verificationPanel.js";
@@ -24,6 +31,7 @@ import { startRulesRefresh } from "../../modules/community/rules/rulesRefresh.js
 import { scopedLogger } from "../../client/logger.js";
 import { discordValidationIssues } from "../../shared/discord/discordValidation.js";
 import { ensureHoneypotPanel } from "../../modules/moderation/honeypot/honeypotPanel.js";
+import { startHoneypotRename } from "../../modules/moderation/honeypot/honeypotRename.js";
 import { applyAutoModRules } from "../../modules/moderation/automod/automodRules.js";
 import { leaveUnauthorizedGuilds } from "../../modules/administration/guildAllowlist.js";
 import { checkAdapterCredential } from "../../modules/players/linking/adapterCredentialCheck.js";
@@ -89,10 +97,24 @@ class Ready extends Listener<typeof Events.ClientReady> {
     client.suggestions?.start();
     client.reminders?.start();
     client.giveaways?.start();
+    client.polls?.start();
+    client.lfg?.start();
+    client.slowmodeSchedules?.start();
+    client.eventVoiceChannels?.start();
+    client.dailyTips?.start(isPrimaryShard());
+    client.eventCheckIns?.start(isPrimaryShard());
+    client.eventResults?.start(isPrimaryShard());
+    // Every shard relays chat for its own servers, so every shard keeps its relay settings fresh.
+    client.chatRelaySettings?.start();
+    client.guildRoles?.start();
+    client.guildChatChannels?.start();
+    client.factionRoles?.start();
     client.guideForums?.start();
     client.patchNotes?.start();
     client.dashboardReminders?.start();
     client.donationThanks?.start();
+    client.bountyClaimPosts?.start();
+    client.ticketWaits?.start();
     client.supporterRole?.start();
     if (client.moderationFeed) {
       const missing = client.guilds.cache.filter((guild) => !guild.members.me?.permissions.has(PermissionFlagsBits.ViewAuditLog));
@@ -128,6 +150,7 @@ class Ready extends Listener<typeof Events.ClientReady> {
 
     client.auditLogInterval = startAuditLogForwarder(client);
     await runReadyTask("publish the honeypot warning panel", () => ensureHoneypotPanel(client));
+    await runReadyTask("rotate the honeypot channel name", () => startHoneypotRename(client));
     await runReadyTask("recover temporary voice rooms", async () => { await client.voiceRooms?.start(); });
     await runReadyTask("update the AutoMod rules", () => applyAutoModRules(client, scopedLogger(this.container.logger, "MODERATION")));
     await runReadyTask("configure storm announcements", () => {
@@ -175,6 +198,26 @@ class Ready extends Listener<typeof Events.ClientReady> {
       return Promise.resolve();
     });
 
+    await runReadyTask("configure friend online alerts", () => {
+      client.friendAlertInterval = startFriendAlerts(client);
+      return Promise.resolve();
+    });
+
+    await runReadyTask("configure server busy and quiet alerts", () => {
+      client.crowdAlertInterval = startCrowdAlerts(client);
+      return Promise.resolve();
+    });
+
+    await runReadyTask("configure the daily cleanup of old data", () => {
+      client.dataCleanupInterval = startDataCleanup(client);
+      return Promise.resolve();
+    });
+
+    await runReadyTask("configure personal storm reminders", () => {
+      client.stormReminderInterval = startStormReminders(client);
+      return Promise.resolve();
+    });
+
     await runReadyTask("configure the stat counter channels", () => {
       client.statCountersInterval = startStatCounters(client);
       return Promise.resolve();
@@ -191,12 +234,16 @@ class Ready extends Listener<typeof Events.ClientReady> {
     if (verifiedRoleId) {
       const verifyLogger = { info: (message: string) => communityLogger.info(message), warn: (message: string, error?: unknown) => communityLogger.warn(message, error) };
       for (const guild of client.guilds.cache.values()) {
-        void runReadyTask(`verify existing members in ${guild.name}`, () => backfillVerifiedRole(guild, verifiedRoleId, verifyLogger));
+        void runReadyTask(`verify existing members in ${guild.name}`, () => backfillVerifiedRole(guild, verifiedRoleId, verifyLogger, (userId) => (client.raidMode?.isHeld(guild.id, userId) ?? false) || (client.newAccountReview?.isHeld(guild.id, userId) ?? false)));
       }
     }
 
     await runReadyTask("configure weekly race results posts", () => {
       client.weeklyRecapInterval = startWeeklyRecaps(client);
+      return Promise.resolve();
+    });
+    await runReadyTask("configure monthly leaderboard recaps", () => {
+      client.monthlyRecapInterval = startMonthlyRecaps(client, loadMonthlyRecapConfig(), client.monthlyLeaderboards);
       return Promise.resolve();
     });
 

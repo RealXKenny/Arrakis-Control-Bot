@@ -86,7 +86,7 @@ describe("bot control panel", () => {
     const text = formatCommunityStats({
       tickets: { open: 3, unclaimed: 1, opened24h: 2, opened7d: 9, closed7d: 8, medianCloseHours7d: 4.25, openedPerDay: [], byCategory: [] },
       suggestions: null, giveaways: { active: 1, activeEntries: 1, ended30d: 2 }, honeypot: null, applications: null, reminders: null,
-      levels: { members: 50, active7d: 20 }, messages: null, voiceRooms: null,
+      levels: { members: 50, active7d: 20 }, messages: null, voiceRooms: null, commandUsage: null,
     }, { members: 1_234, guilds: 1 });
     expect(text).toContain("Tickets: 3 open (1 unclaimed)");
     expect(text).toContain("median close 4.3 h");

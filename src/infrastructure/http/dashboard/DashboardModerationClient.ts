@@ -3,10 +3,13 @@ import { dashboardRequest } from "./dashboardRequest.js";
  * Sends Discord moderation actions to the dashboard's member timelines (`POST /api/v1/bot/moderation-events`, Bearer
  * `DASHBOARD_API_TOKEN`). Only what staff need on a member's history: who, what, when, why. Never message content.
  */
-export type ModerationAction = "ban" | "unban" | "kick" | "timeout" | "timeout-lifted" | "automod-block";
+export type ModerationAction = "ban" | "unban" | "kick" | "timeout" | "timeout-lifted" | "automod-block" | "warn" | "warning-removed";
+
+/** Actions a dashboard older than 2.1.1 does not know; it refuses a batch that holds one (HTTP 400). */
+export const WARNING_ACTIONS: ReadonlySet<ModerationAction> = new Set(["warn", "warning-removed"]);
 
 export interface ModerationEvent {
-  /** Discord's audit log entry id, so the dashboard keeps each action once. */
+  /** Discord's audit log entry id (or the command's interaction id for warnings), so the dashboard keeps each action once. */
   id: string;
   action: ModerationAction;
   targetId: string;
@@ -42,6 +45,7 @@ export class DashboardModerationClient {
     }, async (response) => {
       await response.arrayBuffer().catch(() => undefined);
       if (response.status === 404) throw new ModerationFeedUnsupportedError();
+      if (response.status === 400) throw new ModerationEventsRejectedError();
       if (!response.ok) throw new Error(`Dashboard refused the moderation events (HTTP ${response.status})`);
     });
   }
@@ -51,5 +55,12 @@ export class DashboardModerationClient {
 export class ModerationFeedUnsupportedError extends Error {
   public constructor() {
     super("The dashboard has no moderation events feed (older than 2.0.24)");
+  }
+}
+
+/** The dashboard refused the batch as invalid (HTTP 400): an older dashboard that does not know warnings yet. */
+export class ModerationEventsRejectedError extends Error {
+  public constructor() {
+    super("The dashboard refused the moderation events as invalid");
   }
 }

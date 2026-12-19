@@ -1,5 +1,6 @@
 import { dashboardRequest } from "./dashboardRequest.js";
 import type { RuntimeSnapshot } from "../../../modules/system/RuntimeMonitor.js";
+import type { ReplyTimesReport } from "../../../modules/system/CommandReplyTimes.js";
 
 /**
  * Sends the bot's once-a-minute check-in to the dashboard's Service status board (`POST /api/v1/bot/heartbeat`,
@@ -15,6 +16,10 @@ export interface BotHeartbeat {
   music: { configured: boolean; connected: boolean };
   eventLoopP99Ms: number;
   memoryMb: number;
+  /** Commands run and command errors since the bot started (#95; dashboard 2.1.1 or later). */
+  commands?: { total: number; errors: number };
+  /** Command reply times over the last hour (#146; dashboard 2.1.1 or later). Command names and numbers only. */
+  replies?: ReplyTimesReport;
 }
 
 export interface HeartbeatExtras {
@@ -23,6 +28,8 @@ export interface HeartbeatExtras {
   startedAt: Date;
   chatBridge: { configured: boolean; connected: boolean };
   music: { configured: boolean; connected: boolean };
+  commands?: { total: number; errors: number };
+  replies?: ReplyTimesReport;
 }
 
 const clamp = (value: number, max: number): number => Math.min(max, Math.max(0, Math.round(value)));
@@ -38,6 +45,8 @@ export function buildHeartbeat(snapshot: RuntimeSnapshot, extras: HeartbeatExtra
     music: extras.music,
     eventLoopP99Ms: clamp(snapshot.eventLoop.p99Ms, 600_000),
     memoryMb: clamp(snapshot.memory.rssMb, 1_000_000),
+    ...(extras.commands ? { commands: { total: clamp(extras.commands.total, 1e12), errors: clamp(extras.commands.errors, 1e12) } } : {}),
+    ...(extras.replies ? { replies: extras.replies } : {}),
   };
 }
 
@@ -63,8 +72,19 @@ export class DashboardHeartbeatClient {
       // Drain the small reply so the connection can be reused.
       await response.arrayBuffer().catch(() => undefined);
       if (response.status === 404) throw new HeartbeatUnsupportedError();
+      if (response.status === 400) throw new HeartbeatRejectedError();
       if (!response.ok) throw new Error(`Dashboard check-in refused (HTTP ${response.status})`);
     });
+  }
+}
+
+/**
+ * The dashboard refused the check-in's shape (400). A dashboard older than 2.1.1 refuses the `commands` totals (#95)
+ * because it checks the body strictly; the heartbeat then goes on without them.
+ */
+export class HeartbeatRejectedError extends Error {
+  public constructor() {
+    super("Dashboard check-in refused (HTTP 400)");
   }
 }
 

@@ -172,7 +172,7 @@ never printed and unknown custom keys are kept.
 
 Commonly tuned settings: `LOG_LEVEL` (`DEBUG` to `FATAL`), `TOTAL_SHARDS` (keep `1` for one server),
 `CONSOLE_TIMEOUT_MS` (Console request timeout, default 30000), the `DATABASE_*` pool and timeout settings,
-`MESSAGE_ARCHIVE_RETENTION_DAYS`, `RUNTIME_METRICS_INTERVAL_SECONDS` and `HEALTH_FILE`. Production integration URLs
+`MESSAGE_ARCHIVE_RETENTION_DAYS`, the `DATA_CLEANUP_*` keep periods, `RUNTIME_METRICS_INTERVAL_SECONDS`, `HEALTH_FILE` and `CRASH_REPORT_CHANNEL_ID` (staff crash reports). Production integration URLs
 must use HTTPS.
 
 ## Production deployment

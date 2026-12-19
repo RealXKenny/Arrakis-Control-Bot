@@ -1,0 +1,47 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/ticket-transcripts",
+  "examples": {
+    "ok": {
+      "request": {
+        "ticketId": 7,
+        "openerId": "100000000000000002",
+        "category": "Technical Support",
+        "subject": "The link panel rejects my code",
+        "openedAt": "2026-12-08T19:00:00.000Z",
+        "closedAt": "2026-12-08T20:00:00.000Z",
+        "closedBy": "400000000000000001",
+        "claimedBy": "400000000000000001",
+        "messageCount": 3,
+        "transcript": "Ticket #7\nCategory: Technical Support\n\n[2026-12-08T19:00:00.000Z] Chani: The link panel rejects my code.\n[2026-12-08T19:05:00.000Z] Gurney: Try the new code from /link.\n[2026-12-08T19:10:00.000Z] Chani: That worked, thanks.\n"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "url": "https://dashboard.example.com/tickets/7/transcript",
+        "expiresAt": "2027-12-08T20:00:00.000Z"
+      }
+    },
+    "unavailable": {
+      "request": {
+        "ticketId": 8,
+        "openerId": "100000000000000002",
+        "category": "General & Other",
+        "subject": "Question about events",
+        "openedAt": "2026-12-08T19:00:00.000Z",
+        "closedAt": "2026-12-08T20:00:00.000Z",
+        "closedBy": "100000000000000002",
+        "claimedBy": null,
+        "messageCount": 1,
+        "transcript": "Ticket #8\n"
+      },
+      "status": 503,
+      "response": {
+        "ok": false,
+        "error": "Ticket transcript storage needs Redis.",
+        "code": "TRANSCRIPTS_UNAVAILABLE"
+      }
+    }
+  }
+}

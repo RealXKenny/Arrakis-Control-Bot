@@ -1,0 +1,4402 @@
+[
+  {
+    "name": "achievements",
+    "description": "View your community achievements or another member's progress.",
+    "type": 1,
+    "options": [
+      {
+        "name": "member",
+        "description": "Member whose achievements you want to view.",
+        "type": 6
+      }
+    ]
+  },
+  {
+    "name": "advent",
+    "description": "See today's advent calendar door and the free in-game gifts you can claim.",
+    "type": 1
+  },
+  {
+    "name": "backup",
+    "description": "Backup commands and controls.",
+    "type": 1,
+    "options": [
+      {
+        "name": "list",
+        "description": "Show available Dune server backups and auto-backup status.",
+        "type": 1
+      },
+      {
+        "name": "configure-auto",
+        "description": "Save automatic backup settings.",
+        "type": 1,
+        "options": [
+          {
+            "name": "enabled",
+            "description": "Enable automatic backups.",
+            "type": 5,
+            "required": true
+          },
+          {
+            "name": "time",
+            "description": "Daily backup time, such as 03:00.",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "retention-days",
+            "description": "Days to retain backups.",
+            "type": 4,
+            "required": true
+          },
+          {
+            "name": "interval-hours",
+            "description": "Hours between backups.",
+            "type": 4,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "create",
+        "description": "Create a new server backup.",
+        "type": 1
+      },
+      {
+        "name": "delete-all",
+        "description": "Delete every server backup.",
+        "type": 1,
+        "options": [
+          {
+            "name": "confirm",
+            "description": "Confirm permanent deletion of every backup.",
+            "type": 5,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "delete",
+        "description": "Delete one server backup.",
+        "type": 1,
+        "options": [
+          {
+            "name": "backup",
+            "description": "Exact backup filename to delete.",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "confirm",
+            "description": "Confirm permanent deletion of this backup.",
+            "type": 5,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "download",
+        "description": "Download a server backup archive.",
+        "type": 1,
+        "options": [
+          {
+            "name": "backup",
+            "description": "Exact backup filename to download.",
+            "type": 3,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "import",
+        "description": "Import an external backup and its metadata.",
+        "type": 1,
+        "options": [
+          {
+            "name": "backup",
+            "description": "Backup archive file.",
+            "type": 11,
+            "required": true
+          },
+          {
+            "name": "metadata",
+            "description": "Backup metadata file.",
+            "type": 11,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "restore",
+        "description": "Restore the server from a backup.",
+        "type": 1,
+        "options": [
+          {
+            "name": "backup",
+            "description": "Exact backup filename to restore.",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "confirm",
+            "description": "Confirm that the current server data will be replaced.",
+            "type": 5,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "restore-system",
+        "description": "Preview an encrypted system backup restore, then confirm it.",
+        "type": 1,
+        "options": [
+          {
+            "name": "backup",
+            "description": "Exact system backup archive name.",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "identity",
+            "description": "Battlegroup identity, when the archive's differs from this server's.",
+            "type": 3,
+            "choices": [
+              {
+                "name": "Adopt the backup's",
+                "value": "adopt-backup"
+              },
+              {
+                "name": "Keep this server's",
+                "value": "keep-current"
+              }
+            ]
+          },
+          {
+            "name": "audit-log",
+            "description": "Admin audit log, when both the archive and this server have one.",
+            "type": 3,
+            "choices": [
+              {
+                "name": "Adopt the backup's",
+                "value": "adopt-backup"
+              },
+              {
+                "name": "Keep this server's",
+                "value": "keep-current"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bank",
+    "description": "See your player bank and take Solaris or items out to your character.",
+    "type": 1,
+    "options": [
+      {
+        "name": "balance",
+        "description": "See your stored Solaris, items and recent transfers.",
+        "type": 1
+      },
+      {
+        "name": "withdraw",
+        "description": "Move something from your bank to your character while you are logged out.",
+        "type": 2,
+        "options": [
+          {
+            "name": "solaris",
+            "description": "Move Solaris from your bank to your character while you are logged out.",
+            "type": 1,
+            "options": [
+              {
+                "name": "amount",
+                "description": "How many Solaris, for example 25000.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "item",
+            "description": "Move an item from your bank to your character while you are logged out.",
+            "type": 1,
+            "options": [
+              {
+                "name": "item",
+                "description": "The stored item; start typing to pick one.",
+                "type": 3,
+                "required": true,
+                "autocomplete": true
+              },
+              {
+                "name": "quantity",
+                "description": "How many (default 1).",
+                "type": 4
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "base",
+    "description": "See your bases' water, generator fuel and how long they last.",
+    "type": 1,
+    "options": [
+      {
+        "name": "public",
+        "description": "Show the answer to everyone in the channel.",
+        "type": 5
+      },
+      {
+        "name": "alerts",
+        "description": "Get DMs when your bases run low on water or generator fuel.",
+        "type": 3,
+        "choices": [
+          {
+            "name": "Turn on",
+            "value": "on"
+          },
+          {
+            "name": "Turn off",
+            "value": "off"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bot",
+    "description": "Bot commands and controls.",
+    "type": 1,
+    "options": [
+      {
+        "name": "reload",
+        "description": "Reload bot modules without restarting the process.",
+        "type": 1,
+        "options": [
+          {
+            "name": "area",
+            "description": "Area to reload",
+            "type": 3,
+            "required": true,
+            "choices": [
+              {
+                "name": "Commands",
+                "value": "commands"
+              },
+              {
+                "name": "Components",
+                "value": "components"
+              },
+              {
+                "name": "All",
+                "value": "all"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "info",
+        "description": "View information about this bot.",
+        "type": 1
+      },
+      {
+        "name": "ping",
+        "description": "Check the bot response time.",
+        "type": 1
+      },
+      {
+        "name": "userinfo",
+        "description": "Display information about a Discord member.",
+        "type": 1,
+        "options": [
+          {
+            "name": "user",
+            "description": "Member to inspect.",
+            "type": 6
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bounty",
+    "description": "Put Solaris on another player's head, or collect a bounty you earned in PvP.",
+    "type": 1,
+    "options": [
+      {
+        "name": "board",
+        "description": "See the open bounties and your own.",
+        "type": 1
+      },
+      {
+        "name": "post",
+        "description": "Put Solaris from your bank on a player; whoever kills them in PvP collects it.",
+        "type": 1,
+        "options": [
+          {
+            "name": "target",
+            "description": "The player's character; start typing to pick one.",
+            "type": 3,
+            "required": true,
+            "autocomplete": true
+          },
+          {
+            "name": "amount",
+            "description": "How many Solaris, at least 1000.",
+            "type": 3,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "cancel",
+        "description": "Take down one of your open bounties and get the Solaris back.",
+        "type": 1,
+        "options": [
+          {
+            "name": "bounty",
+            "description": "Your open bounty; start typing to pick one.",
+            "type": 3,
+            "required": true,
+            "autocomplete": true
+          }
+        ]
+      },
+      {
+        "name": "collect",
+        "description": "Collect every bounty you earned with a PvP kill into your bank.",
+        "type": 1
+      }
+    ]
+  },
+  {
+    "name": "changelog",
+    "description": "Show the release notes of the bot or the dashboard.",
+    "type": 1,
+    "options": [
+      {
+        "name": "product",
+        "description": "Which product (default: the bot).",
+        "type": 3,
+        "choices": [
+          {
+            "name": "Bot",
+            "value": "bot"
+          },
+          {
+            "name": "Dashboard",
+            "value": "dashboard"
+          }
+        ]
+      },
+      {
+        "name": "version",
+        "description": "A version such as 2.0.10 (default: the newest).",
+        "type": 3,
+        "autocomplete": true
+      }
+    ]
+  },
+  {
+    "name": "chat",
+    "description": "Talk to the Arrakis Control chatbot, teach it answers, or manage what it learned.",
+    "type": 1,
+    "options": [
+      {
+        "name": "ask",
+        "description": "Ask the chatbot anything about the server, your level, storms and more.",
+        "type": 1,
+        "options": [
+          {
+            "name": "message",
+            "description": "What you want to ask or say.",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "private",
+            "description": "Only you see the answer.",
+            "type": 5
+          }
+        ]
+      },
+      {
+        "name": "teach",
+        "description": "Staff: teach the chatbot an answer to a question.",
+        "type": 1,
+        "options": [
+          {
+            "name": "question",
+            "description": "How members would ask it, such as How do I join the server?",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "answer",
+            "description": "What the chatbot should say. Use \\n for a new line and {name} for the asker.",
+            "type": 3,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "forget",
+        "description": "Staff: remove an answer the chatbot was taught.",
+        "type": 1,
+        "options": [
+          {
+            "name": "answer",
+            "description": "Taught answer to remove.",
+            "type": 3,
+            "required": true,
+            "autocomplete": true
+          }
+        ]
+      },
+      {
+        "name": "taught",
+        "description": "Staff: list the answers the chatbot was taught.",
+        "type": 1
+      },
+      {
+        "name": "learned",
+        "description": "Staff: see what the chatbot learned from chat.",
+        "type": 1,
+        "options": [
+          {
+            "name": "search",
+            "description": "Only show learned questions containing these words.",
+            "type": 3
+          }
+        ]
+      },
+      {
+        "name": "unlearn",
+        "description": "Staff: remove something the chatbot learned from chat.",
+        "type": 1,
+        "options": [
+          {
+            "name": "answer",
+            "description": "Learned answer to remove.",
+            "type": 3,
+            "required": true,
+            "autocomplete": true
+          }
+        ]
+      },
+      {
+        "name": "purge",
+        "description": "Staff: forget everything the chatbot learned from chat (taught answers stay).",
+        "type": 1,
+        "options": [
+          {
+            "name": "confirm",
+            "description": "Set to true to confirm. This can't be undone.",
+            "type": 5,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "mood",
+        "description": "See how the chatbot is feeling.",
+        "type": 1
+      },
+      {
+        "name": "optout",
+        "description": "Stop the chatbot learning from your messages and forget what it learned from you.",
+        "type": 1
+      },
+      {
+        "name": "optin",
+        "description": "Let the chatbot learn from your messages again.",
+        "type": 1
+      }
+    ]
+  },
+  {
+    "name": "crowd-alerts",
+    "description": "Get a DM when the game server becomes quiet enough to join, or busy.",
+    "type": 1,
+    "options": [
+      {
+        "name": "quiet",
+        "description": "Get a DM when this many players or fewer are online.",
+        "type": 1,
+        "options": [
+          {
+            "name": "players",
+            "description": "Online players (0 to 1000).",
+            "type": 4,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "busy",
+        "description": "Get a DM when this many players or more are online.",
+        "type": 1,
+        "options": [
+          {
+            "name": "players",
+            "description": "Online players (1 to 1000).",
+            "type": 4,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "show",
+        "description": "Show your server alerts.",
+        "type": 1
+      },
+      {
+        "name": "off",
+        "description": "Turn your server alerts off.",
+        "type": 1,
+        "options": [
+          {
+            "name": "which",
+            "description": "Which alert to turn off (both if empty).",
+            "type": 3,
+            "choices": [
+              {
+                "name": "Quiet",
+                "value": "quiet"
+              },
+              {
+                "name": "Busy",
+                "value": "busy"
+              },
+              {
+                "name": "Both",
+                "value": "both"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "daily",
+    "description": "See your daily login streak and collect its Solaris rewards into your bank.",
+    "type": 1
+  },
+  {
+    "name": "dune",
+    "description": "Quick Dune: Awakening reference: vehicles, regions, storms, spice, water and more.",
+    "type": 1,
+    "options": [
+      {
+        "name": "topic",
+        "description": "What to look up; start typing to pick a topic.",
+        "type": 3,
+        "required": true,
+        "autocomplete": true
+      },
+      {
+        "name": "private",
+        "description": "Only show the answer to you.",
+        "type": 5
+      }
+    ]
+  },
+  {
+    "name": "factions",
+    "description": "See how many players are Atreides, Harkonnen or neutral.",
+    "type": 1,
+    "options": [
+      {
+        "name": "private",
+        "description": "Only show the answer to you.",
+        "type": 5
+      },
+      {
+        "name": "role",
+        "description": "Hide or show your own Atreides or Harkonnen role.",
+        "type": 3,
+        "choices": [
+          {
+            "name": "Hide my faction role",
+            "value": "hide"
+          },
+          {
+            "name": "Show my faction role",
+            "value": "show"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "friends",
+    "description": "Follow friends and get a DM when they log into the game.",
+    "type": 1,
+    "options": [
+      {
+        "name": "add",
+        "description": "Follow a player and get a DM when they log in (up to 20).",
+        "type": 1,
+        "options": [
+          {
+            "name": "player",
+            "description": "Start typing to pick a character.",
+            "type": 3,
+            "required": true,
+            "autocomplete": true
+          }
+        ]
+      },
+      {
+        "name": "remove",
+        "description": "Stop following a player.",
+        "type": 1,
+        "options": [
+          {
+            "name": "player",
+            "description": "Start typing to pick one of the players you follow.",
+            "type": 3,
+            "required": true,
+            "autocomplete": true
+          }
+        ]
+      },
+      {
+        "name": "list",
+        "description": "Show the players you follow.",
+        "type": 1
+      },
+      {
+        "name": "alerts",
+        "description": "Pause or resume all friend alerts without unfollowing anyone.",
+        "type": 1,
+        "options": [
+          {
+            "name": "state",
+            "description": "On or off.",
+            "type": 3,
+            "required": true,
+            "choices": [
+              {
+                "name": "On",
+                "value": "on"
+              },
+              {
+                "name": "Off",
+                "value": "off"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "hide",
+        "description": "Stop others from following your linked character.",
+        "type": 1
+      },
+      {
+        "name": "show",
+        "description": "Let others follow your linked character again.",
+        "type": 1
+      }
+    ]
+  },
+  {
+    "name": "giveaway",
+    "description": "Run a giveaway: members press Enter and the bot draws the winners.",
+    "type": 1,
+    "default_member_permissions": "32",
+    "options": [
+      {
+        "name": "start",
+        "description": "Start a giveaway in this channel or another one.",
+        "type": 1,
+        "options": [
+          {
+            "name": "prize",
+            "description": "What the winners get.",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "duration",
+            "description": "How long it runs, such as 30m, 2h, 1d or 1 week (up to 60 days).",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "winners",
+            "description": "How many winners to draw (1 to 20).",
+            "type": 4
+          },
+          {
+            "name": "channel",
+            "description": "Where to post it; this channel when left out.",
+            "type": 7
+          },
+          {
+            "name": "starts",
+            "description": "Post it later: 2d, or a date such as 12-18 6pm (Eastern time). Now when left out.",
+            "type": 3
+          },
+          {
+            "name": "require_linked",
+            "description": "Only members who linked their game character can enter.",
+            "type": 5
+          },
+          {
+            "name": "min_level",
+            "description": "Lowest server level (from chatting and voice) that can enter.",
+            "type": 4
+          },
+          {
+            "name": "required_role",
+            "description": "Only members with this role can enter.",
+            "type": 8
+          }
+        ]
+      },
+      {
+        "name": "end",
+        "description": "End a giveaway now and draw its winners, or cancel one that hasn't been posted yet.",
+        "type": 1,
+        "options": [
+          {
+            "name": "id",
+            "description": "The giveaway; start typing to pick one.",
+            "type": 4,
+            "required": true,
+            "autocomplete": true
+          }
+        ]
+      },
+      {
+        "name": "reroll",
+        "description": "Replace one winner of an ended giveaway, or draw one more winner.",
+        "type": 1,
+        "options": [
+          {
+            "name": "id",
+            "description": "The giveaway number shown under its post.",
+            "type": 4,
+            "required": true
+          },
+          {
+            "name": "winner",
+            "description": "The winner to replace; the other winners keep their win. Leave out to add one more winner.",
+            "type": 6
+          }
+        ]
+      },
+      {
+        "name": "list",
+        "description": "See the giveaways that are running.",
+        "type": 1
+      }
+    ]
+  },
+  {
+    "name": "guild",
+    "description": "See your guild at a glance: who is online, the guild bank, operations and guild wars.",
+    "type": 1
+  },
+  {
+    "name": "help",
+    "description": "Browse the bot command directory.",
+    "type": 1,
+    "options": [
+      {
+        "name": "category",
+        "description": "Open a specific command category.",
+        "type": 3,
+        "choices": [
+          {
+            "name": "📖 General",
+            "value": "general"
+          },
+          {
+            "name": "🧭 Your Character",
+            "value": "character"
+          },
+          {
+            "name": "🏆 Leaderboards",
+            "value": "leaderboards"
+          },
+          {
+            "name": "💰 Market, Bank & Trading",
+            "value": "economy"
+          },
+          {
+            "name": "🔔 Friends, Groups & Alerts",
+            "value": "social"
+          },
+          {
+            "name": "🎵 Voice & Music",
+            "value": "voice-music"
+          },
+          {
+            "name": "💬 Chatbot & Suggestions",
+            "value": "chatbot"
+          },
+          {
+            "name": "🎉 Community Tools",
+            "value": "community-tools"
+          },
+          {
+            "name": "🖱️ Apps (right-click)",
+            "value": "apps"
+          },
+          {
+            "name": "🛡️ Moderation",
+            "value": "moderation"
+          },
+          {
+            "name": "🎒 Player Items & Skills",
+            "value": "player-items"
+          },
+          {
+            "name": "🎯 Player Actions",
+            "value": "player-actions"
+          },
+          {
+            "name": "📈 Player Progression",
+            "value": "player-progression"
+          },
+          {
+            "name": "🔧 Player Equipment",
+            "value": "player-equipment"
+          },
+          {
+            "name": "📦 Player Inventory",
+            "value": "player-inventory"
+          },
+          {
+            "name": "⚠️ Player Resets & Bulk",
+            "value": "player-resets"
+          },
+          {
+            "name": "💾 Backups",
+            "value": "backups"
+          },
+          {
+            "name": "🖥️ Server Operations",
+            "value": "server-operations"
+          },
+          {
+            "name": "📡 Server Monitoring",
+            "value": "server-monitoring"
+          },
+          {
+            "name": "🔄 Updates",
+            "value": "updates"
+          },
+          {
+            "name": "⚙️ Bot Administration",
+            "value": "administration"
+          }
+        ]
+      },
+      {
+        "name": "search",
+        "description": "Find commands by name or by what they do.",
+        "type": 3
+      }
+    ]
+  },
+  {
+    "name": "language",
+    "description": "Choose the language Arrakis Control answers you in, here and on the dashboard.",
+    "type": 1,
+    "options": [
+      {
+        "name": "language",
+        "description": "The language to use. Leave it out to see your current choice.",
+        "type": 3,
+        "choices": [
+          {
+            "name": "Automatic (follow Discord)",
+            "value": "automatic"
+          },
+          {
+            "name": "English",
+            "value": "en"
+          },
+          {
+            "name": "Deutsch",
+            "value": "de"
+          },
+          {
+            "name": "Español",
+            "value": "es"
+          },
+          {
+            "name": "Français",
+            "value": "fr"
+          },
+          {
+            "name": "Italiano",
+            "value": "it"
+          },
+          {
+            "name": "日本語",
+            "value": "ja"
+          },
+          {
+            "name": "한국어",
+            "value": "ko"
+          },
+          {
+            "name": "Polski",
+            "value": "pl"
+          },
+          {
+            "name": "Português (Brasil)",
+            "value": "pt-BR"
+          },
+          {
+            "name": "Русский",
+            "value": "ru"
+          },
+          {
+            "name": "Türkçe",
+            "value": "tr"
+          },
+          {
+            "name": "简体中文",
+            "value": "zh-CN"
+          },
+          {
+            "name": "繁體中文",
+            "value": "zh-TW"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "leaderboard",
+    "description": "Server leaderboards: the wealthiest players and the fastest dungeon runs.",
+    "type": 1,
+    "options": [
+      {
+        "name": "solaris",
+        "description": "The wealthiest players: banked Solari, coins carried and coins in their bases.",
+        "type": 1,
+        "options": [
+          {
+            "name": "page",
+            "description": "Leaderboard page to display.",
+            "type": 4
+          },
+          {
+            "name": "player",
+            "description": "Jump to a character's rank; part of the name works.",
+            "type": 3
+          }
+        ]
+      },
+      {
+        "name": "dungeons",
+        "description": "The fastest run for every dungeon and difficulty.",
+        "type": 1,
+        "options": [
+          {
+            "name": "page",
+            "description": "Leaderboard page to display.",
+            "type": 4
+          }
+        ]
+      },
+      {
+        "name": "playtime",
+        "description": "The players with the most time in game.",
+        "type": 1,
+        "options": [
+          {
+            "name": "page",
+            "description": "Leaderboard page to display.",
+            "type": 4
+          },
+          {
+            "name": "player",
+            "description": "Jump to a character's rank; part of the name works.",
+            "type": 3
+          }
+        ]
+      },
+      {
+        "name": "pvp",
+        "description": "The players with the most PvP kills, with their deaths and K/D ratio.",
+        "type": 1,
+        "options": [
+          {
+            "name": "page",
+            "description": "Leaderboard page to display.",
+            "type": 4
+          },
+          {
+            "name": "player",
+            "description": "Jump to a character's rank; part of the name works.",
+            "type": 3
+          }
+        ]
+      },
+      {
+        "name": "ice",
+        "description": "The players with the most Processed Ice, carried and in their bases.",
+        "type": 1,
+        "options": [
+          {
+            "name": "page",
+            "description": "Leaderboard page to display.",
+            "type": 4
+          },
+          {
+            "name": "player",
+            "description": "Jump to a character's rank; part of the name works.",
+            "type": 3
+          }
+        ]
+      },
+      {
+        "name": "builders",
+        "description": "The top base builders: most building pieces across the bases they own.",
+        "type": 1,
+        "options": [
+          {
+            "name": "page",
+            "description": "Leaderboard page to display.",
+            "type": 4
+          },
+          {
+            "name": "player",
+            "description": "Jump to a character's rank; part of the name works.",
+            "type": 3
+          }
+        ]
+      },
+      {
+        "name": "halloffame",
+        "description": "Past weekly race winners and the most weekly wins.",
+        "type": 1
+      }
+    ]
+  },
+  {
+    "name": "level",
+    "description": "View community levels and message activity.",
+    "type": 1,
+    "options": [
+      {
+        "name": "rank",
+        "description": "View your community level or another member's level.",
+        "type": 1,
+        "options": [
+          {
+            "name": "member",
+            "description": "Member whose level you want to view.",
+            "type": 6
+          }
+        ]
+      },
+      {
+        "name": "leaderboard",
+        "description": "View the server's top community levels.",
+        "type": 1
+      },
+      {
+        "name": "event",
+        "description": "Configure server double-XP events.",
+        "type": 2,
+        "options": [
+          {
+            "name": "schedule",
+            "description": "Schedule a double-XP window now or at an ISO date and time.",
+            "type": 1,
+            "options": [
+              {
+                "name": "duration-minutes",
+                "description": "Event length from 15 minutes to 7 days.",
+                "type": 4,
+                "required": true
+              },
+              {
+                "name": "starts-at",
+                "description": "Optional ISO date/time; omit to start now.",
+                "type": 3
+              }
+            ]
+          },
+          {
+            "name": "status",
+            "description": "Show the scheduled or active double-XP event.",
+            "type": 1
+          },
+          {
+            "name": "stop",
+            "description": "Cancel the scheduled or active double-XP event.",
+            "type": 1
+          }
+        ]
+      },
+      {
+        "name": "roles",
+        "description": "Inspect the configured community level roles.",
+        "type": 2,
+        "options": [
+          {
+            "name": "status",
+            "description": "Show every configured level role and its required level.",
+            "type": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "lfg",
+    "description": "Find a group for a dungeon, PvP or a Deep Desert trip.",
+    "type": 1,
+    "options": [
+      {
+        "name": "template",
+        "description": "A ready-made group; anything you also fill in replaces its value.",
+        "type": 3,
+        "autocomplete": true
+      },
+      {
+        "name": "activity",
+        "description": "What the group is for (or pick a template).",
+        "type": 3,
+        "choices": [
+          {
+            "name": "Dungeon run",
+            "value": "dungeon"
+          },
+          {
+            "name": "PvP",
+            "value": "pvp"
+          },
+          {
+            "name": "Deep Desert trip",
+            "value": "deep-desert"
+          },
+          {
+            "name": "Spice harvest",
+            "value": "spice"
+          },
+          {
+            "name": "Something else",
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "spots",
+        "description": "Group size, you included (2 to 20).",
+        "type": 4
+      },
+      {
+        "name": "title",
+        "description": "A short line, such as the dungeon or the meeting point.",
+        "type": 3
+      },
+      {
+        "name": "ping",
+        "description": "A role to ping, such as a dungeon or PvP role.",
+        "type": 8
+      },
+      {
+        "name": "open-for",
+        "description": "How long the post takes members (default 2 hours).",
+        "type": 4,
+        "choices": [
+          {
+            "name": "30 minutes",
+            "value": 30
+          },
+          {
+            "name": "1 hour",
+            "value": 60
+          },
+          {
+            "name": "2 hours",
+            "value": 120
+          },
+          {
+            "name": "4 hours",
+            "value": 240
+          },
+          {
+            "name": "8 hours",
+            "value": 480
+          },
+          {
+            "name": "1 day",
+            "value": 1440
+          }
+        ]
+      },
+      {
+        "name": "note",
+        "description": "Anything else the group should know, such as gear or voice channel.",
+        "type": 3
+      }
+    ]
+  },
+  {
+    "name": "market",
+    "description": "Browse active CHOAM Exchange sell orders and lowest asking prices.",
+    "type": 1,
+    "options": [
+      {
+        "name": "search",
+        "description": "Search by item name, category, or template ID.",
+        "type": 3
+      },
+      {
+        "name": "category",
+        "description": "Start with one exact market category.",
+        "type": 3
+      },
+      {
+        "name": "seller",
+        "description": "Filter listings by seller type.",
+        "type": 3,
+        "choices": [
+          {
+            "name": "All sellers",
+            "value": "all"
+          },
+          {
+            "name": "Players",
+            "value": "player"
+          },
+          {
+            "name": "Market bot",
+            "value": "bot"
+          }
+        ]
+      },
+      {
+        "name": "page",
+        "description": "Market page to display.",
+        "type": 4
+      }
+    ]
+  },
+  {
+    "name": "market-history",
+    "description": "See how an item's lowest market price moved over the last five days.",
+    "type": 1,
+    "options": [
+      {
+        "name": "item",
+        "description": "Item name or template ID.",
+        "type": 3,
+        "required": true
+      },
+      {
+        "name": "grade",
+        "description": "Only this grade.",
+        "type": 4
+      },
+      {
+        "name": "public",
+        "description": "Show the answer to everyone in the channel.",
+        "type": 5
+      }
+    ]
+  },
+  {
+    "name": "market-watch",
+    "description": "Get a DM when a market item's price reaches yours, using your dashboard market planner watchlist.",
+    "type": 1,
+    "options": [
+      {
+        "name": "add",
+        "description": "Watch a market item and get a DM when its lowest price reaches yours.",
+        "type": 1,
+        "options": [
+          {
+            "name": "item",
+            "description": "Start typing to pick a market item.",
+            "type": 3,
+            "required": true,
+            "autocomplete": true
+          },
+          {
+            "name": "below",
+            "description": "Alert when the lowest price is at or below this many Solaris.",
+            "type": 4
+          },
+          {
+            "name": "above",
+            "description": "Alert when the lowest price is at or above this many Solaris.",
+            "type": 4
+          },
+          {
+            "name": "grade",
+            "description": "Only this grade.",
+            "type": 4
+          },
+          {
+            "name": "cooldown",
+            "description": "The shortest time between two alerts for this item (default 1 hour).",
+            "type": 4,
+            "choices": [
+              {
+                "name": "15 minutes",
+                "value": 15
+              },
+              {
+                "name": "1 hour",
+                "value": 60
+              },
+              {
+                "name": "4 hours",
+                "value": 240
+              },
+              {
+                "name": "1 day",
+                "value": 1440
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "list",
+        "description": "Show the market items you are watching.",
+        "type": 1
+      },
+      {
+        "name": "remove",
+        "description": "Stop watching a market item.",
+        "type": 1,
+        "options": [
+          {
+            "name": "watch",
+            "description": "Start typing to pick one of your watches.",
+            "type": 3,
+            "required": true,
+            "autocomplete": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "moderation",
+    "description": "Moderation commands and controls.",
+    "type": 1,
+    "options": [
+      {
+        "name": "ban",
+        "description": "Ban a member from the server.",
+        "type": 1,
+        "options": [
+          {
+            "name": "user",
+            "description": "Member to ban.",
+            "type": 6,
+            "required": true
+          },
+          {
+            "name": "reason",
+            "description": "Reason for the ban.",
+            "type": 3
+          }
+        ]
+      },
+      {
+        "name": "unban",
+        "description": "Unban a member, and lift their linked character's game ban.",
+        "type": 1,
+        "options": [
+          {
+            "name": "user",
+            "description": "Member to unban (pick them or paste their user ID).",
+            "type": 6,
+            "required": true
+          },
+          {
+            "name": "reason",
+            "description": "Reason for the unban.",
+            "type": 3
+          }
+        ]
+      },
+      {
+        "name": "kick",
+        "description": "Kick a member from the server.",
+        "type": 1,
+        "options": [
+          {
+            "name": "user",
+            "description": "Member to kick.",
+            "type": 6,
+            "required": true
+          },
+          {
+            "name": "reason",
+            "description": "Reason for the kick.",
+            "type": 3
+          }
+        ]
+      },
+      {
+        "name": "timeout",
+        "description": "Timeout a member.",
+        "type": 1,
+        "options": [
+          {
+            "name": "user",
+            "description": "Member to timeout.",
+            "type": 6,
+            "required": true
+          },
+          {
+            "name": "minutes",
+            "description": "Timeout duration in minutes.",
+            "type": 4,
+            "required": true
+          },
+          {
+            "name": "reason",
+            "description": "Reason for the timeout.",
+            "type": 3
+          }
+        ]
+      },
+      {
+        "name": "purge",
+        "description": "Delete recent messages from this channel.",
+        "type": 1,
+        "options": [
+          {
+            "name": "amount",
+            "description": "Number of messages to delete (1–100).",
+            "type": 4,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "warn",
+        "description": "Warn a member. Warning points add up and time the member out at set totals.",
+        "type": 1,
+        "options": [
+          {
+            "name": "user",
+            "description": "Member to warn.",
+            "type": 6,
+            "required": true
+          },
+          {
+            "name": "reason",
+            "description": "Why the member is warned. They see it in a DM.",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "points",
+            "description": "Warning points, 1 to 10 (default 1).",
+            "type": 4
+          }
+        ]
+      },
+      {
+        "name": "warnings",
+        "description": "See a member's warnings and the points that count right now.",
+        "type": 1,
+        "options": [
+          {
+            "name": "user",
+            "description": "Member whose warnings to show.",
+            "type": 6,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "unwarn",
+        "description": "Remove a warning so its points stop counting.",
+        "type": 1,
+        "options": [
+          {
+            "name": "warning",
+            "description": "The warning number from /moderation warnings.",
+            "type": 4,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "automod",
+        "description": "Set up AutoMod rules against scam links, mass mentions and invite spam.",
+        "type": 1,
+        "options": [
+          {
+            "name": "action",
+            "description": "What to do (default: create or update the rules).",
+            "type": 3,
+            "choices": [
+              {
+                "name": "Create or update the rules",
+                "value": "apply"
+              },
+              {
+                "name": "Show the rules",
+                "value": "status"
+              },
+              {
+                "name": "Delete the bot's rules",
+                "value": "remove"
+              }
+            ]
+          },
+          {
+            "name": "alert-channel",
+            "description": "Staff channel that gets each blocked message with the member.",
+            "type": 7
+          }
+        ]
+      },
+      {
+        "name": "raid",
+        "description": "Raid mode: slowmode, paused invites and new members held for review.",
+        "type": 1,
+        "options": [
+          {
+            "name": "action",
+            "description": "What to do.",
+            "type": 3,
+            "required": true,
+            "choices": [
+              {
+                "name": "Turn raid mode on",
+                "value": "on"
+              },
+              {
+                "name": "Turn raid mode off and put everything back",
+                "value": "off"
+              },
+              {
+                "name": "Show raid mode",
+                "value": "status"
+              },
+              {
+                "name": "Let a held member in",
+                "value": "admit"
+              }
+            ]
+          },
+          {
+            "name": "slowmode",
+            "description": "Slowmode for text channels while raid mode is on (default 30 seconds).",
+            "type": 4,
+            "choices": [
+              {
+                "name": "5 seconds",
+                "value": 5
+              },
+              {
+                "name": "10 seconds",
+                "value": 10
+              },
+              {
+                "name": "30 seconds",
+                "value": 30
+              },
+              {
+                "name": "1 minute",
+                "value": 60
+              },
+              {
+                "name": "2 minutes",
+                "value": 120
+              },
+              {
+                "name": "5 minutes",
+                "value": 300
+              }
+            ]
+          },
+          {
+            "name": "pause-invites",
+            "description": "Pause invites while raid mode is on (default yes).",
+            "type": 5
+          },
+          {
+            "name": "hold-joins",
+            "description": "Hold new members for review while raid mode is on (default yes).",
+            "type": 5
+          },
+          {
+            "name": "review-channel",
+            "description": "Staff channel for the raid mode card and the held members list.",
+            "type": 7
+          },
+          {
+            "name": "member",
+            "description": "The held member to let in.",
+            "type": 6
+          },
+          {
+            "name": "held",
+            "description": "What happens to held members when raid mode ends (default: let them in).",
+            "type": 3,
+            "choices": [
+              {
+                "name": "Let them in",
+                "value": "admit"
+              },
+              {
+                "name": "Kick them",
+                "value": "kick"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "slowmode-schedule",
+        "description": "Turn slow mode on in a channel at set times, and off again at the end time.",
+        "type": 1,
+        "options": [
+          {
+            "name": "action",
+            "description": "What to do.",
+            "type": 3,
+            "required": true,
+            "choices": [
+              {
+                "name": "Add a schedule",
+                "value": "add"
+              },
+              {
+                "name": "List schedules",
+                "value": "list"
+              },
+              {
+                "name": "Remove a schedule",
+                "value": "remove"
+              }
+            ]
+          },
+          {
+            "name": "channel",
+            "description": "Channel to slow down (add).",
+            "type": 7
+          },
+          {
+            "name": "seconds",
+            "description": "Slow mode delay while the schedule runs (add).",
+            "type": 4,
+            "choices": [
+              {
+                "name": "5 seconds",
+                "value": 5
+              },
+              {
+                "name": "10 seconds",
+                "value": 10
+              },
+              {
+                "name": "15 seconds",
+                "value": 15
+              },
+              {
+                "name": "30 seconds",
+                "value": 30
+              },
+              {
+                "name": "1 minute",
+                "value": 60
+              },
+              {
+                "name": "2 minutes",
+                "value": 120
+              },
+              {
+                "name": "5 minutes",
+                "value": 300
+              },
+              {
+                "name": "10 minutes",
+                "value": 600
+              },
+              {
+                "name": "15 minutes",
+                "value": 900
+              },
+              {
+                "name": "30 minutes",
+                "value": 1800
+              },
+              {
+                "name": "1 hour",
+                "value": 3600
+              }
+            ]
+          },
+          {
+            "name": "start",
+            "description": "Start time, 24-hour HH:MM such as 19:00 (add).",
+            "type": 3
+          },
+          {
+            "name": "end",
+            "description": "End time, 24-hour HH:MM; earlier than start runs past midnight (add).",
+            "type": 3
+          },
+          {
+            "name": "days",
+            "description": "daily, weekdays, weekends or days such as fri,sat (add; default daily).",
+            "type": 3
+          },
+          {
+            "name": "time-zone",
+            "description": "Time zone such as Europe/Berlin (add; default SLOWMODE_SCHEDULE_TIME_ZONE or UTC).",
+            "type": 3
+          },
+          {
+            "name": "id",
+            "description": "Schedule number from the list (remove).",
+            "type": 4
+          }
+        ]
+      },
+      {
+        "name": "allowed-links",
+        "description": "Choose which websites may be linked in a channel; other links are removed.",
+        "type": 1,
+        "options": [
+          {
+            "name": "action",
+            "description": "What to do.",
+            "type": 3,
+            "required": true,
+            "choices": [
+              {
+                "name": "Set a channel's allowed sites",
+                "value": "set"
+              },
+              {
+                "name": "List channels with a rule",
+                "value": "list"
+              },
+              {
+                "name": "Remove a channel's rule",
+                "value": "clear"
+              }
+            ]
+          },
+          {
+            "name": "channel",
+            "description": "Channel the rule is for; its threads follow it (set, remove).",
+            "type": 7
+          },
+          {
+            "name": "sites",
+            "description": "Sites allowed, such as youtube.com, twitch.tv; empty allows Discord links only (set).",
+            "type": 3
+          }
+        ]
+      },
+      {
+        "name": "message-log",
+        "description": "Search deleted and edited messages by member, channel and date.",
+        "type": 1,
+        "options": [
+          {
+            "name": "kind",
+            "description": "Deleted, edited or both (default both).",
+            "type": 3,
+            "choices": [
+              {
+                "name": "Deleted and edited",
+                "value": "both"
+              },
+              {
+                "name": "Deleted only",
+                "value": "deleted"
+              },
+              {
+                "name": "Edited only",
+                "value": "edited"
+              }
+            ]
+          },
+          {
+            "name": "member",
+            "description": "Only this member's messages.",
+            "type": 6
+          },
+          {
+            "name": "channel",
+            "description": "Only this channel or thread.",
+            "type": 7
+          },
+          {
+            "name": "from",
+            "description": "First day, YYYY-MM-DD in UTC.",
+            "type": 3
+          },
+          {
+            "name": "to",
+            "description": "Last day, YYYY-MM-DD in UTC (included).",
+            "type": 3
+          },
+          {
+            "name": "page",
+            "description": "Page of results (default 1).",
+            "type": 4
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "music",
+    "description": "Music requests, playback and controls.",
+    "type": 1,
+    "options": [
+      {
+        "name": "play",
+        "description": "Request a song or playlist in the music lounge.",
+        "type": 1,
+        "options": [
+          {
+            "name": "query",
+            "description": "Song name or supported HTTPS link",
+            "type": 3,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "queue",
+        "description": "Show the current song and upcoming requests.",
+        "type": 1
+      },
+      {
+        "name": "now",
+        "description": "Show the current song and artwork.",
+        "type": 1
+      },
+      {
+        "name": "skip",
+        "description": "Skip your song, or vote to skip someone else's.",
+        "type": 1
+      },
+      {
+        "name": "pause",
+        "description": "Pause your currently playing song.",
+        "type": 1
+      },
+      {
+        "name": "resume",
+        "description": "Resume your currently playing song.",
+        "type": 1
+      },
+      {
+        "name": "volume",
+        "description": "Set the volume while your song is playing.",
+        "type": 1,
+        "options": [
+          {
+            "name": "level",
+            "description": "Volume from 0 to 100",
+            "type": 4,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "stop",
+        "description": "Clear requests and return to waiting music (Owner or DJ role).",
+        "type": 1
+      },
+      {
+        "name": "clear",
+        "description": "Clear upcoming songs (Owner or DJ role).",
+        "type": 1
+      },
+      {
+        "name": "panel",
+        "description": "Publish or refresh the music controls (Manage Server).",
+        "type": 1
+      },
+      {
+        "name": "playlist",
+        "description": "Save the queue as a playlist and play it again later.",
+        "type": 2,
+        "options": [
+          {
+            "name": "save",
+            "description": "Save the current song and queue as a playlist (up to 10).",
+            "type": 1,
+            "options": [
+              {
+                "name": "name",
+                "description": "Playlist name; an existing name is replaced",
+                "type": 3,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "play",
+            "description": "Queue one of your playlists, or a shared one by its code.",
+            "type": 1,
+            "options": [
+              {
+                "name": "playlist",
+                "description": "Your playlist's name, or a share code",
+                "type": 3,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "list",
+            "description": "Show your playlists and their share codes.",
+            "type": 1
+          },
+          {
+            "name": "delete",
+            "description": "Delete one of your playlists.",
+            "type": 1,
+            "options": [
+              {
+                "name": "name",
+                "description": "Playlist name",
+                "type": 3,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "import",
+            "description": "Queue a Spotify, YouTube or other playlist or album (up to 200 songs).",
+            "type": 1,
+            "options": [
+              {
+                "name": "link",
+                "description": "Playlist or album link",
+                "type": 3,
+                "required": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "notify",
+    "description": "Choose which DMs the bot sends you: upkeep, market, reminders, events and more.",
+    "type": 1
+  },
+  {
+    "name": "player",
+    "description": "Player commands and controls.",
+    "type": 1,
+    "options": [
+      {
+        "name": "actions",
+        "description": "actions actions.",
+        "type": 2,
+        "options": [
+          {
+            "name": "ban",
+            "description": "Persistently ban a player account.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "confirm",
+                "description": "Confirm this action.",
+                "type": 5,
+                "required": true
+              },
+              {
+                "name": "reason",
+                "description": "Optional ban reason.",
+                "type": 3
+              }
+            ]
+          },
+          {
+            "name": "kick",
+            "description": "Kick a player from the game server.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "confirm",
+                "description": "Confirm this action.",
+                "type": 5,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "ban-status",
+            "description": "Show persistent account-ban status.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "repair-login-queue",
+            "description": "Repair a player's login queue state.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "spawn-vehicle",
+            "description": "Spawn a vehicle near a player.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "vehicle-id",
+                "description": "Vehicle identifier.",
+                "type": 3,
+                "required": true,
+                "autocomplete": true
+              },
+              {
+                "name": "template",
+                "description": "Vehicle template.",
+                "type": 3,
+                "required": true,
+                "autocomplete": true
+              },
+              {
+                "name": "offset",
+                "description": "Spawn offset.",
+                "type": 10,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "teleport",
+            "description": "Teleport a player to coordinates.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "x",
+                "description": "X coordinate.",
+                "type": 10,
+                "required": true
+              },
+              {
+                "name": "y",
+                "description": "Y coordinate.",
+                "type": 10,
+                "required": true
+              },
+              {
+                "name": "z",
+                "description": "Z coordinate.",
+                "type": 10,
+                "required": true
+              },
+              {
+                "name": "yaw",
+                "description": "Facing yaw.",
+                "type": 10,
+                "required": true
+              },
+              {
+                "name": "online",
+                "description": "Require the player to be online.",
+                "type": 5
+              },
+              {
+                "name": "partition-id",
+                "description": "Optional partition ID.",
+                "type": 3
+              }
+            ]
+          },
+          {
+            "name": "unban",
+            "description": "Remove a persistent account ban.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "confirm",
+                "description": "Confirm this action.",
+                "type": 5,
+                "required": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "bulk",
+        "description": "bulk actions.",
+        "type": 2,
+        "options": [
+          {
+            "name": "kick-all-online",
+            "description": "Kick every online player.",
+            "type": 1,
+            "options": [
+              {
+                "name": "confirm",
+                "description": "Confirm this action.",
+                "type": 5,
+                "required": true
+              },
+              {
+                "name": "confirmation",
+                "description": "Console confirmation phrase.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "list",
+        "description": "Show online and offline Dune players.",
+        "type": 1
+      },
+      {
+        "name": "profile",
+        "description": "Show your linked Dune player profile.",
+        "type": 1
+      },
+      {
+        "name": "equipment",
+        "description": "equipment actions.",
+        "type": 2,
+        "options": [
+          {
+            "name": "augment-item",
+            "description": "Apply augments to an inventory item.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "item-id",
+                "description": "Inventory item identifier.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "augments-json",
+                "description": "JSON array of augments.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "augment-quality",
+                "description": "Augment quality.",
+                "type": 4,
+                "required": true
+              },
+              {
+                "name": "confirmation",
+                "description": "Console confirmation phrase.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "refuel-vehicle",
+            "description": "Refuel a player's vehicle.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "vehicle-id",
+                "description": "Vehicle identifier.",
+                "type": 3,
+                "required": true,
+                "autocomplete": true
+              },
+              {
+                "name": "confirmation",
+                "description": "Console confirmation phrase.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "repair-gear",
+            "description": "Repair all player equipment.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "confirmation",
+                "description": "Console confirmation phrase.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "repair-vehicle-decay",
+            "description": "Repair vehicle decay above a threshold.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "threshold-percent",
+                "description": "Decay threshold percentage.",
+                "type": 10,
+                "required": true
+              },
+              {
+                "name": "confirmation",
+                "description": "Console confirmation phrase.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "inventory",
+        "description": "inventory actions.",
+        "type": 2,
+        "options": [
+          {
+            "name": "delete-item",
+            "description": "Delete an inventory item.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "confirm",
+                "description": "Confirm this action.",
+                "type": 5,
+                "required": true
+              },
+              {
+                "name": "item-id",
+                "description": "Inventory item identifier.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "modify-item",
+            "description": "Modify inventory item values.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "confirm",
+                "description": "Confirm this action.",
+                "type": 5,
+                "required": true
+              },
+              {
+                "name": "item-id",
+                "description": "Inventory item identifier.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "values-json",
+                "description": "JSON object containing item changes.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "items",
+        "description": "items actions.",
+        "type": 2,
+        "options": [
+          {
+            "name": "add-xp",
+            "description": "Add character XP.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "amount",
+                "description": "XP amount to add.",
+                "type": 10,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "give-item-id",
+            "description": "Give an item by template ID.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "item-id",
+                "description": "Item template ID.",
+                "type": 3,
+                "required": true,
+                "autocomplete": true
+              },
+              {
+                "name": "quantity",
+                "description": "Quantity to grant.",
+                "type": 4,
+                "required": true
+              },
+              {
+                "name": "durability",
+                "description": "Optional durability override.",
+                "type": 10
+              },
+              {
+                "name": "quality",
+                "description": "Optional quality override.",
+                "type": 4
+              },
+              {
+                "name": "grade",
+                "description": "Optional item grade.",
+                "type": 4
+              },
+              {
+                "name": "augments-json",
+                "description": "Optional JSON array of augments.",
+                "type": 3
+              },
+              {
+                "name": "augment-quality",
+                "description": "Optional augment quality.",
+                "type": 4
+              }
+            ]
+          },
+          {
+            "name": "give-item",
+            "description": "Give an item by name.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "item-name",
+                "description": "Exact item name.",
+                "type": 3,
+                "required": true,
+                "autocomplete": true
+              },
+              {
+                "name": "quantity",
+                "description": "Quantity to grant.",
+                "type": 4,
+                "required": true
+              },
+              {
+                "name": "durability",
+                "description": "Optional durability override.",
+                "type": 10
+              },
+              {
+                "name": "quality",
+                "description": "Optional quality override.",
+                "type": 4
+              },
+              {
+                "name": "grade",
+                "description": "Optional item grade.",
+                "type": 4
+              },
+              {
+                "name": "augments-json",
+                "description": "Optional JSON array of augments.",
+                "type": 3
+              },
+              {
+                "name": "augment-quality",
+                "description": "Optional augment quality.",
+                "type": 4
+              }
+            ]
+          },
+          {
+            "name": "give-items",
+            "description": "Give multiple items from JSON.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "items-json",
+                "description": "JSON array of item grant objects.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "history-scope",
+                "description": "Optional history scope.",
+                "type": 3
+              },
+              {
+                "name": "history-friendly",
+                "description": "Use friendly history descriptions.",
+                "type": 5
+              }
+            ]
+          },
+          {
+            "name": "refill-water",
+            "description": "Refill player hydration.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "amount",
+                "description": "Optional hydration amount.",
+                "type": 10
+              }
+            ]
+          },
+          {
+            "name": "set-skill-module",
+            "description": "Set a skill module level.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "module",
+                "description": "Skill module identifier.",
+                "type": 3,
+                "required": true,
+                "autocomplete": true
+              },
+              {
+                "name": "level",
+                "description": "Module level.",
+                "type": 4,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "set-skill-points",
+            "description": "Set available skill points.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "points",
+                "description": "New skill-point total.",
+                "type": 4,
+                "required": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "progression",
+        "description": "progression actions.",
+        "type": 2,
+        "options": [
+          {
+            "name": "faction-reputation",
+            "description": "Add faction reputation.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "faction-id",
+                "description": "Faction identifier.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "amount",
+                "description": "Reputation to add.",
+                "type": 10,
+                "required": true
+              },
+              {
+                "name": "confirmation",
+                "description": "Console confirmation phrase.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "add-currency",
+            "description": "Add player currency.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "currency-id",
+                "description": "Currency identifier.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "amount",
+                "description": "Amount to add.",
+                "type": 10,
+                "required": true
+              },
+              {
+                "name": "confirmation",
+                "description": "Console confirmation phrase.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "add-intel",
+            "description": "Add player intel.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "amount",
+                "description": "Intel amount to add.",
+                "type": 10,
+                "required": true
+              },
+              {
+                "name": "confirmation",
+                "description": "Console confirmation phrase.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "specialization-add-xp",
+            "description": "Add specialization XP.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "track-type",
+                "description": "Specialization track type.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "amount",
+                "description": "Specialization XP to add.",
+                "type": 10,
+                "required": true
+              },
+              {
+                "name": "confirmation",
+                "description": "Console confirmation phrase.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "assign-faction",
+            "description": "Assign Atreides, Harkonnen, or Neutral.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "faction-id",
+                "description": "Faction: 1 Atreides, 2 Harkonnen, 3 Neutral.",
+                "type": 4,
+                "required": true
+              },
+              {
+                "name": "confirmation",
+                "description": "Console confirmation phrase.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "journey-complete",
+            "description": "Complete a journey node.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "node-id",
+                "description": "Journey node identifier.",
+                "type": 3,
+                "required": true,
+                "autocomplete": true
+              },
+              {
+                "name": "confirmation",
+                "description": "Console confirmation phrase.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "tutorial-complete",
+            "description": "Complete a tutorial.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "tutorial-id",
+                "description": "Tutorial identifier.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "confirmation",
+                "description": "Console confirmation phrase.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "keystones-grant-all",
+            "description": "Grant all specialization keystones.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "confirmation",
+                "description": "Console confirmation phrase.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "specialization-max",
+            "description": "Max out a specialization.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "track-type",
+                "description": "Specialization track type.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "confirmation",
+                "description": "Console confirmation phrase.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "keystones-reset-all",
+            "description": "Reset all specialization keystones.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "confirm",
+                "description": "Confirm this action.",
+                "type": 5,
+                "required": true
+              },
+              {
+                "name": "confirmation",
+                "description": "Console confirmation phrase.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "journey-reset",
+            "description": "Reset a journey node.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "confirm",
+                "description": "Confirm this action.",
+                "type": 5,
+                "required": true
+              },
+              {
+                "name": "node-id",
+                "description": "Journey node identifier.",
+                "type": 3,
+                "required": true,
+                "autocomplete": true
+              },
+              {
+                "name": "confirmation",
+                "description": "Console confirmation phrase.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "specialization-reset",
+            "description": "Reset a specialization.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "confirm",
+                "description": "Confirm this action.",
+                "type": 5,
+                "required": true
+              },
+              {
+                "name": "track-type",
+                "description": "Specialization track type.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "confirmation",
+                "description": "Console confirmation phrase.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "tutorial-reset",
+            "description": "Reset a tutorial.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "confirm",
+                "description": "Confirm this action.",
+                "type": 5,
+                "required": true
+              },
+              {
+                "name": "tutorial-id",
+                "description": "Tutorial identifier.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "confirmation",
+                "description": "Console confirmation phrase.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "unlock-recipe",
+            "description": "Unlock a crafting recipe.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "recipe-id",
+                "description": "Recipe identifier.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "confirmation",
+                "description": "Console confirmation phrase.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "unlock-research",
+            "description": "Unlock a research item.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "item-key",
+                "description": "Research item key.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "confirmation",
+                "description": "Console confirmation phrase.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "reset",
+        "description": "reset actions.",
+        "type": 2,
+        "options": [
+          {
+            "name": "clean-inventory",
+            "description": "Remove invalid inventory items.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "confirm",
+                "description": "Confirm this action.",
+                "type": 5,
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "reset-progression",
+            "description": "Reset a player's character level.",
+            "type": 1,
+            "options": [
+              {
+                "name": "player-id",
+                "description": "Dune player ID.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "confirm",
+                "description": "Confirm this action.",
+                "type": 5,
+                "required": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "catalog",
+        "description": "Search the bundled game reference data.",
+        "type": 1,
+        "options": [
+          {
+            "name": "catalog",
+            "description": "Reference catalog",
+            "type": 3,
+            "required": true,
+            "choices": [
+              {
+                "name": "items",
+                "value": "items"
+              },
+              {
+                "name": "skills",
+                "value": "skills"
+              },
+              {
+                "name": "vehicles",
+                "value": "vehicles"
+              },
+              {
+                "name": "journeys",
+                "value": "journeys"
+              },
+              {
+                "name": "augments",
+                "value": "augments"
+              },
+              {
+                "name": "xp-events",
+                "value": "xp-events"
+              },
+              {
+                "name": "regions",
+                "value": "regions"
+              },
+              {
+                "name": "market",
+                "value": "market"
+              }
+            ]
+          },
+          {
+            "name": "query",
+            "description": "Name or identifier to search",
+            "type": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "poker",
+    "description": "Open a play-money Texas Hold'em table as a Discord Activity.",
+    "type": 1
+  },
+  {
+    "name": "poll",
+    "description": "Run a community poll: members vote once, and results show in Discord and on the dashboard.",
+    "type": 1,
+    "default_member_permissions": "32",
+    "options": [
+      {
+        "name": "create",
+        "description": "Start a poll in this channel or another one.",
+        "type": 1,
+        "options": [
+          {
+            "name": "question",
+            "description": "What members vote on.",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "answers",
+            "description": "2 to 10 answers separated by ; such as Friday; Saturday; Sunday",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "duration",
+            "description": "How long it runs, such as 30m, 2h, 1d or 1 week (up to 30 days).",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "role",
+            "description": "Only members with this role can vote.",
+            "type": 8
+          },
+          {
+            "name": "channel",
+            "description": "Where to post it; this channel when left out.",
+            "type": 7
+          }
+        ]
+      },
+      {
+        "name": "end",
+        "description": "Close a poll now and post its result.",
+        "type": 1,
+        "options": [
+          {
+            "name": "id",
+            "description": "The poll number shown under its post.",
+            "type": 4,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "results",
+        "description": "See a poll's votes so far, privately.",
+        "type": 1,
+        "options": [
+          {
+            "name": "id",
+            "description": "The poll number shown under its post.",
+            "type": 4,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "list",
+        "description": "See the polls that are running.",
+        "type": 1
+      }
+    ]
+  },
+  {
+    "name": "remind",
+    "description": "Set yourself a reminder, see your reminders, or cancel one.",
+    "type": 1,
+    "options": [
+      {
+        "name": "me",
+        "description": "Get a ping here (or a direct message) after a delay.",
+        "type": 1,
+        "options": [
+          {
+            "name": "in",
+            "description": "When, such as 10m, 2h30m, 1d or 1 week (1 minute to 365 days).",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "what",
+            "description": "What to remind you about.",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "private",
+            "description": "Send it as a direct message instead of in this channel.",
+            "type": 5
+          }
+        ]
+      },
+      {
+        "name": "list",
+        "description": "See the reminders you have waiting.",
+        "type": 1
+      },
+      {
+        "name": "clear",
+        "description": "Cancel all of your waiting reminders.",
+        "type": 1
+      },
+      {
+        "name": "cancel",
+        "description": "Cancel one of your reminders.",
+        "type": 1,
+        "options": [
+          {
+            "name": "id",
+            "description": "The reminder to cancel; start typing to pick one.",
+            "type": 4,
+            "required": true,
+            "autocomplete": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "roadmap",
+    "description": "See what's being built, tested and planned for the bot and the dashboard.",
+    "type": 1,
+    "options": [
+      {
+        "name": "status",
+        "description": "Only one stage of the roadmap.",
+        "type": 3,
+        "choices": [
+          {
+            "name": "In development",
+            "value": "in-progress"
+          },
+          {
+            "name": "Testing",
+            "value": "testing"
+          },
+          {
+            "name": "Planned",
+            "value": "planned"
+          },
+          {
+            "name": "Released",
+            "value": "released"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "roles",
+    "description": "Choose which roles members can pick on the role panel.",
+    "type": 1,
+    "default_member_permissions": "268435456",
+    "options": [
+      {
+        "name": "add",
+        "description": "Put a role on the role panel, or change its group, emoji or description.",
+        "type": 1,
+        "options": [
+          {
+            "name": "role",
+            "description": "The role members can pick.",
+            "type": 8,
+            "required": true
+          },
+          {
+            "name": "group",
+            "description": "The panel group, such as Playstyle, Factions or Notifications.",
+            "type": 3,
+            "required": true,
+            "autocomplete": true
+          },
+          {
+            "name": "emoji",
+            "description": "One emoji shown beside the role.",
+            "type": 3
+          },
+          {
+            "name": "description",
+            "description": "A short line under the role in the menu.",
+            "type": 3
+          }
+        ]
+      },
+      {
+        "name": "remove",
+        "description": "Take a role off the role panel. Members keep it until they change their roles.",
+        "type": 1,
+        "options": [
+          {
+            "name": "role",
+            "description": "The role to take off the panel.",
+            "type": 8,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "list",
+        "description": "See every role on the role panel and any that can't be shown.",
+        "type": 1
+      },
+      {
+        "name": "refresh",
+        "description": "Rebuild the role panel post now.",
+        "type": 1
+      },
+      {
+        "name": "guilds",
+        "description": "Give linked members a role for their in-game guild, or turn that off.",
+        "type": 1,
+        "options": [
+          {
+            "name": "action",
+            "description": "What to do.",
+            "type": 3,
+            "required": true,
+            "choices": [
+              {
+                "name": "Show status",
+                "value": "status"
+              },
+              {
+                "name": "Turn on",
+                "value": "on"
+              },
+              {
+                "name": "Turn off and delete the roles",
+                "value": "off"
+              },
+              {
+                "name": "Update now",
+                "value": "sync"
+              }
+            ]
+          },
+          {
+            "name": "min-members",
+            "description": "Smallest in-game guild that gets a role.",
+            "type": 4
+          }
+        ]
+      },
+      {
+        "name": "factions",
+        "description": "Give linked members an Atreides or Harkonnen role from their reputation, or turn that off.",
+        "type": 1,
+        "options": [
+          {
+            "name": "action",
+            "description": "What to do.",
+            "type": 3,
+            "required": true,
+            "choices": [
+              {
+                "name": "Show status",
+                "value": "status"
+              },
+              {
+                "name": "Turn on",
+                "value": "on"
+              },
+              {
+                "name": "Turn off and delete the roles",
+                "value": "off"
+              },
+              {
+                "name": "Update now",
+                "value": "sync"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "season",
+    "description": "See your season pass level, points and next reward, and which rewards you have claimed.",
+    "type": 1
+  },
+  {
+    "name": "server",
+    "description": "Server commands and controls.",
+    "type": 1,
+    "options": [
+      {
+        "name": "event-attendance",
+        "description": "Mark the signed-up members in the event voice channel as attended.",
+        "type": 1,
+        "options": [
+          {
+            "name": "channel",
+            "description": "Event voice channel (default: the one you are in).",
+            "type": 7
+          },
+          {
+            "name": "event",
+            "description": "Event id from the dashboard (default: the event that started most recently).",
+            "type": 3
+          }
+        ]
+      },
+      {
+        "name": "lfg-templates",
+        "description": "Add, change or remove the ready-made groups members pick in /lfg.",
+        "type": 1,
+        "options": [
+          {
+            "name": "action",
+            "description": "What to do.",
+            "type": 3,
+            "required": true,
+            "choices": [
+              {
+                "name": "Add or change a template",
+                "value": "save"
+              },
+              {
+                "name": "List templates",
+                "value": "list"
+              },
+              {
+                "name": "Remove a template",
+                "value": "remove"
+              }
+            ]
+          },
+          {
+            "name": "name",
+            "description": "Template name, such as Dungeon run (add, change, remove).",
+            "type": 3
+          },
+          {
+            "name": "activity",
+            "description": "What the group is for (needed for a new template).",
+            "type": 3,
+            "choices": [
+              {
+                "name": "Dungeon run",
+                "value": "dungeon"
+              },
+              {
+                "name": "PvP",
+                "value": "pvp"
+              },
+              {
+                "name": "Deep Desert trip",
+                "value": "deep-desert"
+              },
+              {
+                "name": "Spice harvest",
+                "value": "spice"
+              },
+              {
+                "name": "Something else",
+                "value": "other"
+              }
+            ]
+          },
+          {
+            "name": "spots",
+            "description": "Group size, the host included, 2 to 20 (needed for a new template).",
+            "type": 4
+          },
+          {
+            "name": "title",
+            "description": "Title for posts; empty uses the template name, - clears it.",
+            "type": 3
+          },
+          {
+            "name": "note",
+            "description": "Note for posts, such as gear or voice channel; - clears it.",
+            "type": 3
+          },
+          {
+            "name": "open-for",
+            "description": "How long posts take members (default 2 hours).",
+            "type": 4,
+            "choices": [
+              {
+                "name": "30 minutes",
+                "value": 30
+              },
+              {
+                "name": "1 hour",
+                "value": 60
+              },
+              {
+                "name": "2 hours",
+                "value": 120
+              },
+              {
+                "name": "4 hours",
+                "value": 240
+              },
+              {
+                "name": "8 hours",
+                "value": 480
+              },
+              {
+                "name": "1 day",
+                "value": 1440
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "chat-relay",
+        "description": "Choose which game chats each bridge channel shows and whether it sends to the game.",
+        "type": 1,
+        "options": [
+          {
+            "name": "action",
+            "description": "What to do.",
+            "type": 3,
+            "required": true,
+            "choices": [
+              {
+                "name": "Choose a channel's chats",
+                "value": "set"
+              },
+              {
+                "name": "List bridge channels",
+                "value": "list"
+              },
+              {
+                "name": "Reset a channel to everything",
+                "value": "reset"
+              }
+            ]
+          },
+          {
+            "name": "channel",
+            "description": "The bridge channel (choose, reset).",
+            "type": 7
+          },
+          {
+            "name": "map-chat",
+            "description": "Show the game's map chat here.",
+            "type": 5
+          },
+          {
+            "name": "proximity-chat",
+            "description": "Show proximity (nearby) chat here, when that relay is on.",
+            "type": 5
+          },
+          {
+            "name": "to-game",
+            "description": "Send messages written here into the game's map chat.",
+            "type": 5
+          }
+        ]
+      },
+      {
+        "name": "broadcast",
+        "description": "Send one staff message to every game chat, or list recent broadcasts.",
+        "type": 1,
+        "options": [
+          {
+            "name": "action",
+            "description": "What to do.",
+            "type": 3,
+            "required": true,
+            "choices": [
+              {
+                "name": "Send a message to every game chat",
+                "value": "send"
+              },
+              {
+                "name": "List recent broadcasts",
+                "value": "history"
+              }
+            ]
+          },
+          {
+            "name": "message",
+            "description": "The message players see in game chat (send).",
+            "type": 3
+          }
+        ]
+      },
+      {
+        "name": "restart",
+        "description": "Restart all Dune server services.",
+        "type": 1,
+        "options": [
+          {
+            "name": "immediate",
+            "description": "Bypass the Restart Queue countdown.",
+            "type": 5
+          }
+        ]
+      },
+      {
+        "name": "start",
+        "description": "Start the Dune server.",
+        "type": 1
+      },
+      {
+        "name": "stop",
+        "description": "Stop the Dune server.",
+        "type": 1
+      },
+      {
+        "name": "cleanup-build-cache",
+        "description": "Clean the Dune Docker build cache.",
+        "type": 1
+      },
+      {
+        "name": "cleanup-images",
+        "description": "Clean obsolete Dune Docker images.",
+        "type": 1
+      },
+      {
+        "name": "fix-network",
+        "description": "Fix the Dune server network binding.",
+        "type": 1
+      },
+      {
+        "name": "vps",
+        "description": "List your Advin VPS servers.",
+        "type": 1
+      },
+      {
+        "name": "status",
+        "description": "Show the current Dune server status.",
+        "type": 1
+      },
+      {
+        "name": "restart-service",
+        "description": "Restart one Dune server service.",
+        "type": 1,
+        "options": [
+          {
+            "name": "service",
+            "description": "Service name reported by /services.",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "immediate",
+            "description": "Bypass the Restart Queue countdown.",
+            "type": 5
+          }
+        ]
+      },
+      {
+        "name": "services",
+        "description": "List Dune server services and their status.",
+        "type": 1
+      }
+    ]
+  },
+  {
+    "name": "server-usage",
+    "description": "View CPU, memory, network and disk resource graphs.",
+    "type": 1,
+    "options": [
+      {
+        "name": "server",
+        "description": "Convoy server UUID (choose a server or paste its UUID)",
+        "type": 3,
+        "required": true,
+        "autocomplete": true
+      },
+      {
+        "name": "period",
+        "description": "History window (default: hour)",
+        "type": 3,
+        "choices": [
+          {
+            "name": "hour",
+            "value": "hour"
+          },
+          {
+            "name": "day",
+            "value": "day"
+          },
+          {
+            "name": "week",
+            "value": "week"
+          },
+          {
+            "name": "month",
+            "value": "month"
+          },
+          {
+            "name": "year",
+            "value": "year"
+          }
+        ]
+      },
+      {
+        "name": "aggregation",
+        "description": "Average or maximum per time bucket",
+        "type": 3,
+        "choices": [
+          {
+            "name": "average",
+            "value": "average"
+          },
+          {
+            "name": "maximum",
+            "value": "maximum"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sticky",
+    "description": "Keep a note at the bottom of a channel that moves down as members chat.",
+    "type": 1,
+    "default_member_permissions": "8192",
+    "options": [
+      {
+        "name": "set",
+        "description": "Add or change a channel's sticky note, from a ready-made text or your own.",
+        "type": 1,
+        "options": [
+          {
+            "name": "channel",
+            "description": "The text channel for the sticky note.",
+            "type": 7,
+            "required": true
+          },
+          {
+            "name": "preset",
+            "description": "A ready-made text for a common channel.",
+            "type": 3,
+            "autocomplete": true
+          },
+          {
+            "name": "text",
+            "description": "Your own text. Write \\n for a new line and {#channel-name} for a channel link.",
+            "type": 3
+          },
+          {
+            "name": "after",
+            "description": "Member messages before the note moves down again (default 4).",
+            "type": 4
+          },
+          {
+            "name": "ends",
+            "description": "Remove the note then, such as 3d or 12-31 6pm Eastern. never keeps it.",
+            "type": 3
+          }
+        ]
+      },
+      {
+        "name": "remove",
+        "description": "Remove a channel's sticky note and delete its message.",
+        "type": 1,
+        "options": [
+          {
+            "name": "channel",
+            "description": "The channel to remove the sticky note from.",
+            "type": 7,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "setup",
+        "description": "Add the ready-made sticky note to every channel named like a preset that has none.",
+        "type": 1
+      },
+      {
+        "name": "list",
+        "description": "See every channel with a sticky note.",
+        "type": 1
+      },
+      {
+        "name": "refresh",
+        "description": "Move a channel's sticky note to the bottom now.",
+        "type": 1,
+        "options": [
+          {
+            "name": "channel",
+            "description": "The channel whose sticky note to move.",
+            "type": 7,
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "storm",
+    "description": "Show the Coriolis storm schedule and its stages.",
+    "type": 1
+  },
+  {
+    "name": "suggestions",
+    "description": "Suggestion forum assistant: summaries, similar posts, statuses and features.",
+    "type": 1,
+    "options": [
+      {
+        "name": "similar",
+        "description": "Find suggestions that read like this post.",
+        "type": 1,
+        "options": [
+          {
+            "name": "post",
+            "description": "Suggestion post; defaults to the current one.",
+            "type": 7
+          }
+        ]
+      },
+      {
+        "name": "summary",
+        "description": "Summarize the discussion in a suggestion post.",
+        "type": 1,
+        "options": [
+          {
+            "name": "post",
+            "description": "Suggestion post; defaults to the current one.",
+            "type": 7
+          },
+          {
+            "name": "public",
+            "description": "Staff only: post the summary in the thread for everyone.",
+            "type": 5
+          }
+        ]
+      },
+      {
+        "name": "status",
+        "description": "Staff: set a suggestion's status and notify the suggester.",
+        "type": 1,
+        "options": [
+          {
+            "name": "status",
+            "description": "New status.",
+            "type": 3,
+            "required": true,
+            "choices": [
+              {
+                "name": "Under review",
+                "value": "under_review"
+              },
+              {
+                "name": "Planned",
+                "value": "planned"
+              },
+              {
+                "name": "Working on it",
+                "value": "in_progress"
+              },
+              {
+                "name": "Back burner",
+                "value": "back_burner"
+              },
+              {
+                "name": "Not doing",
+                "value": "not_doing"
+              },
+              {
+                "name": "Added",
+                "value": "implemented"
+              }
+            ]
+          },
+          {
+            "name": "post",
+            "description": "Suggestion post; defaults to the current one.",
+            "type": 7
+          },
+          {
+            "name": "note",
+            "description": "Optional note shown with the update.",
+            "type": 3
+          }
+        ]
+      },
+      {
+        "name": "panel",
+        "description": "Staff: post or refresh the assistant panel in a suggestion post.",
+        "type": 1,
+        "options": [
+          {
+            "name": "post",
+            "description": "Suggestion post; defaults to the current one.",
+            "type": 7
+          }
+        ]
+      },
+      {
+        "name": "feature",
+        "description": "Staff: connect the work you do to the suggestions it answers.",
+        "type": 2,
+        "options": [
+          {
+            "name": "start",
+            "description": "Start a feature and pick the matching suggestions to move to Working on it.",
+            "type": 1,
+            "options": [
+              {
+                "name": "name",
+                "description": "What you are building, such as Desert heat toggle.",
+                "type": 3,
+                "required": true
+              },
+              {
+                "name": "keywords",
+                "description": "Extra words that help find matching suggestions.",
+                "type": 3
+              },
+              {
+                "name": "reference",
+                "description": "Optional https link, such as a roadmap issue.",
+                "type": 3
+              }
+            ]
+          },
+          {
+            "name": "link",
+            "description": "Link one more suggestion to a feature in progress.",
+            "type": 1,
+            "options": [
+              {
+                "name": "feature",
+                "description": "Feature in progress.",
+                "type": 3,
+                "required": true,
+                "autocomplete": true
+              },
+              {
+                "name": "post",
+                "description": "Suggestion post; defaults to the current one.",
+                "type": 7
+              }
+            ]
+          },
+          {
+            "name": "done",
+            "description": "Mark a feature as added and update every linked suggestion.",
+            "type": 1,
+            "options": [
+              {
+                "name": "feature",
+                "description": "Feature to mark as added.",
+                "type": 3,
+                "required": true,
+                "autocomplete": true
+              },
+              {
+                "name": "reference",
+                "description": "Optional https link, such as the release notes.",
+                "type": 3
+              },
+              {
+                "name": "note",
+                "description": "Optional note shown in each linked suggestion.",
+                "type": 3
+              }
+            ]
+          },
+          {
+            "name": "list",
+            "description": "List features and how many suggestions each covers.",
+            "type": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "trade",
+    "description": "Trade Solaris and items with another player, held safely in both banks until you both agree.",
+    "type": 1,
+    "options": [
+      {
+        "name": "offer",
+        "description": "Offer Solaris or an item from your bank and get a code for the other player.",
+        "type": 1,
+        "options": [
+          {
+            "name": "solaris",
+            "description": "How many Solaris you give, for example 25000.",
+            "type": 3
+          },
+          {
+            "name": "item",
+            "description": "An item from your bank; start typing to pick one.",
+            "type": 3,
+            "autocomplete": true
+          },
+          {
+            "name": "quantity",
+            "description": "How many of the item (default 1).",
+            "type": 4
+          },
+          {
+            "name": "partner",
+            "description": "Send the code to this player in a DM.",
+            "type": 6
+          }
+        ]
+      },
+      {
+        "name": "answer",
+        "description": "Answer a trade code with what you give in return, then confirm.",
+        "type": 1,
+        "options": [
+          {
+            "name": "code",
+            "description": "The code the other player gave you.",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "solaris",
+            "description": "How many Solaris you give, for example 25000.",
+            "type": 3
+          },
+          {
+            "name": "item",
+            "description": "An item from your bank; start typing to pick one.",
+            "type": 3,
+            "autocomplete": true
+          },
+          {
+            "name": "quantity",
+            "description": "How many of the item (default 1).",
+            "type": 4
+          }
+        ]
+      },
+      {
+        "name": "list",
+        "description": "See your recent trades and accept or cancel them.",
+        "type": 1
+      }
+    ]
+  },
+  {
+    "name": "update",
+    "description": "Update commands and controls.",
+    "type": 1,
+    "options": [
+      {
+        "name": "game",
+        "description": "game actions.",
+        "type": 2,
+        "options": [
+          {
+            "name": "apply",
+            "description": "Apply available Dune game updates.",
+            "type": 1
+          },
+          {
+            "name": "auto-status",
+            "description": "Show automatic game-update settings.",
+            "type": 1
+          },
+          {
+            "name": "check",
+            "description": "Check for Dune game updates.",
+            "type": 1,
+            "options": [
+              {
+                "name": "fresh",
+                "description": "Bypass cached update-check results.",
+                "type": 5
+              }
+            ]
+          },
+          {
+            "name": "configure-auto",
+            "description": "Save automatic game-update settings.",
+            "type": 1,
+            "options": [
+              {
+                "name": "enabled",
+                "description": "Enable automatic game-update checks.",
+                "type": 5,
+                "required": true
+              },
+              {
+                "name": "interval-minutes",
+                "description": "Minutes between update checks.",
+                "type": 4,
+                "required": true
+              },
+              {
+                "name": "apply-enabled",
+                "description": "Automatically apply available updates.",
+                "type": 5,
+                "required": true
+              },
+              {
+                "name": "notify-enabled",
+                "description": "Enable update notifications.",
+                "type": 5,
+                "required": true
+              },
+              {
+                "name": "notify-minutes",
+                "description": "Notification lead time in minutes.",
+                "type": 4,
+                "required": true
+              },
+              {
+                "name": "wait-until-empty",
+                "description": "Wait for the server to become empty.",
+                "type": 5,
+                "required": true
+              },
+              {
+                "name": "max-wait-minutes",
+                "description": "Maximum wait for an empty server.",
+                "type": 4,
+                "required": true
+              },
+              {
+                "name": "confirmation",
+                "description": "Confirmation phrase required by the Console.",
+                "type": 3,
+                "required": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "runtime",
+        "description": "runtime actions.",
+        "type": 2,
+        "options": [
+          {
+            "name": "fix-steamcmd",
+            "description": "Repair SteamCMD issues.",
+            "type": 1
+          },
+          {
+            "name": "repair",
+            "description": "Repair the update runtime installation.",
+            "type": 1
+          }
+        ]
+      },
+      {
+        "name": "stack",
+        "description": "stack actions.",
+        "type": 2,
+        "options": [
+          {
+            "name": "apply",
+            "description": "Apply available server stack updates.",
+            "type": 1
+          },
+          {
+            "name": "check",
+            "description": "Check for server stack updates.",
+            "type": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "voice",
+    "description": "Create and manage temporary voice rooms.",
+    "type": 1,
+    "options": [
+      {
+        "name": "setup",
+        "description": "Configure join-to-create rooms (Manage Server required).",
+        "type": 1,
+        "options": [
+          {
+            "name": "join",
+            "description": "Voice channel members join to create a room",
+            "type": 7,
+            "required": true
+          },
+          {
+            "name": "category",
+            "description": "Category for temporary rooms",
+            "type": 7,
+            "required": true
+          },
+          {
+            "name": "panel",
+            "description": "Text channel for owner controls",
+            "type": 7,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "panel",
+        "description": "Restore the voice control panel (Manage Server required).",
+        "type": 1
+      },
+      {
+        "name": "disable",
+        "description": "Stop new rooms; existing rooms keep working (Manage Server required).",
+        "type": 1
+      },
+      {
+        "name": "templates",
+        "description": "Add, remove or list squad room templates (Manage Server required).",
+        "type": 1,
+        "options": [
+          {
+            "name": "action",
+            "description": "What to do with squad templates",
+            "type": 3,
+            "required": true,
+            "choices": [
+              {
+                "name": "Add or change",
+                "value": "add"
+              },
+              {
+                "name": "Remove",
+                "value": "remove"
+              },
+              {
+                "name": "List",
+                "value": "list"
+              }
+            ]
+          },
+          {
+            "name": "channel",
+            "description": "Voice channel members join to get a room of this size",
+            "type": 7
+          },
+          {
+            "name": "name",
+            "description": "Template name, such as Duo, Squad or Raid",
+            "type": 3
+          },
+          {
+            "name": "players",
+            "description": "Player limit for rooms made from it",
+            "type": 4
+          }
+        ]
+      },
+      {
+        "name": "rename",
+        "description": "Rename the room you own and are currently in.",
+        "type": 1,
+        "options": [
+          {
+            "name": "name",
+            "description": "New room name",
+            "type": 3,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "limit",
+        "description": "Set your room's user limit.",
+        "type": 1,
+        "options": [
+          {
+            "name": "users",
+            "description": "0 for unlimited; maximum 99",
+            "type": 4,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "lock",
+        "description": "Prevent new members from joining your room.",
+        "type": 1
+      },
+      {
+        "name": "unlock",
+        "description": "Restore your room's original join permissions.",
+        "type": 1
+      },
+      {
+        "name": "hide",
+        "description": "Hide your room from other members.",
+        "type": 1
+      },
+      {
+        "name": "show",
+        "description": "Restore your room's original visibility.",
+        "type": 1
+      },
+      {
+        "name": "delete",
+        "description": "Delete the room you own and disconnect its members.",
+        "type": 1
+      },
+      {
+        "name": "permit",
+        "description": "Allow a member to see and join your room.",
+        "type": 1,
+        "options": [
+          {
+            "name": "member",
+            "description": "Member to manage",
+            "type": 6,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "reject",
+        "description": "Deny a member access and disconnect them from your room.",
+        "type": 1,
+        "options": [
+          {
+            "name": "member",
+            "description": "Member to manage",
+            "type": 6,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "kick",
+        "description": "Disconnect a member currently in your room.",
+        "type": 1,
+        "options": [
+          {
+            "name": "member",
+            "description": "Member to manage",
+            "type": 6,
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "whereami",
+    "description": "See where your character is on the map, with the nearest named place.",
+    "type": 1
+  },
+  {
+    "name": "Report player",
+    "ctx": "user"
+  },
+  {
+    "name": "Translate",
+    "ctx": "message"
+  }
+]

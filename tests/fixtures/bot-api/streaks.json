@@ -1,0 +1,156 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/streaks",
+  "examples": {
+    "view": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000001"],
+        "action": "view"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "streak": {
+          "linked": true,
+          "streak": 3,
+          "best": 5,
+          "playedToday": true,
+          "nextReward": "20000",
+          "rewards": [
+            {
+              "day": "2026-12-08",
+              "streak": 3,
+              "amount": "15000",
+              "state": "available"
+            },
+            {
+              "day": "2026-12-07",
+              "streak": 2,
+              "amount": "10000",
+              "state": "available"
+            },
+            {
+              "day": "2026-12-06",
+              "streak": 1,
+              "amount": "5000",
+              "state": "claimed"
+            }
+          ]
+        },
+        "day": {
+          "id": "2026-12-08",
+          "endsAt": 1765270800000
+        },
+        "ladder": ["5000", "10000", "15000", "20000", "25000", "30000", "50000"],
+        "bankOpen": true,
+        "url": "https://dashboard.example.com/playtime?tab=streak"
+      }
+    },
+    "view-unlinked": {
+      "request": {
+        "userId": "100000000000000002",
+        "guildId": "200000000000000001",
+        "username": "chani",
+        "roles": ["300000000000000001"],
+        "action": "view"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "streak": {
+          "linked": false,
+          "streak": 0,
+          "best": 0,
+          "playedToday": false,
+          "nextReward": "5000",
+          "rewards": []
+        },
+        "day": {
+          "id": "2026-12-08",
+          "endsAt": 1765270800000
+        },
+        "ladder": ["5000", "10000", "15000", "20000", "25000", "30000", "50000"],
+        "bankOpen": true,
+        "url": "https://dashboard.example.com/playtime?tab=streak"
+      }
+    },
+    "collect": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000001"],
+        "action": "collect"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "collected": {
+          "days": 2,
+          "amount": "25000",
+          "full": false
+        },
+        "streak": {
+          "linked": true,
+          "streak": 3,
+          "best": 5,
+          "playedToday": true,
+          "nextReward": "20000",
+          "rewards": [
+            {
+              "day": "2026-12-08",
+              "streak": 3,
+              "amount": "15000",
+              "state": "claimed"
+            },
+            {
+              "day": "2026-12-07",
+              "streak": 2,
+              "amount": "10000",
+              "state": "claimed"
+            },
+            {
+              "day": "2026-12-06",
+              "streak": 1,
+              "amount": "5000",
+              "state": "claimed"
+            }
+          ]
+        },
+        "day": {
+          "id": "2026-12-08",
+          "endsAt": 1765270800000
+        },
+        "ladder": ["5000", "10000", "15000", "20000", "25000", "30000", "50000"],
+        "bankOpen": true,
+        "url": "https://dashboard.example.com/playtime?tab=streak"
+      }
+    },
+    "nothing-to-collect": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000001"],
+        "action": "collect"
+      },
+      "status": 404,
+      "response": {
+        "ok": false,
+        "apiVersion": "1",
+        "status": "refused",
+        "code": "NOTHING_TO_COLLECT",
+        "error": "You have no streak rewards to collect."
+      }
+    }
+  }
+}

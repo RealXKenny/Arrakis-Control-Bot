@@ -17,6 +17,8 @@ async function execute(interaction: StringSelectMenuInteraction): Promise<void> 
   if (!category) { await interaction.reply({ content: "That help category is unavailable.", flags: MessageFlags.Ephemeral }); return; }
   await interaction.deferUpdate();
   session.categoryId = category.id;
+  // Picking a category ends a search (#147).
+  session.query = null;
   session.page = 1;
   await renderHelpBrowser(interaction, session);
 }

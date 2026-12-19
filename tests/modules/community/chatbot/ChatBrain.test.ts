@@ -335,3 +335,61 @@ describe("Game wiki snapshot", () => {
     expect(entries.some((entry) => entry.title === "Update 1.2")).toBe(true);
   });
 });
+
+describe("ChatBrain conversation memory (#56)", () => {
+  /** Asks each message in turn, carrying the memory like the service does, and returns every reply. */
+  async function talk(chat: ChatBrain, texts: string[], start = input("").memory) {
+    let memory = start;
+    const replies = [];
+    for (const text of texts) {
+      const reply = await chat.reply(input(text, { memory }));
+      memory = reply.memory;
+      replies.push(reply);
+    }
+    return replies;
+  }
+
+  it("answers a follow-up from the earlier question", async () => {
+    const [first, second] = await talk(brain(), ["what is the deep desert?", "and what about the Polar Sink?"]);
+    expect(first!.content).toContain("The Deep Desert is");
+    expect(second!.content).toContain("The Polar Sink is");
+    expect(second!.memory).toMatchObject({ question: "what is the polar sink?", topic: "polar sink" });
+    expect(second!.memory.history?.map((turn) => turn.user)).toEqual(["what is the deep desert?", "and what about the Polar Sink?"]);
+  });
+
+  it("keeps the question through small talk, and continues lookups", async () => {
+    const weather = vi.fn((place: string) => Promise.resolve({ place, temperatureC: 10, feelsLikeC: null, humidity: null, windKmh: null, conditions: "clear", highC: null, lowC: null }));
+    const replies = await talk(brain({ weather }), ["what is a sandbike", "thanks!", "and the buggy?", "weather in london", "what about paris?"]);
+    expect(replies[2]!.content).toContain("The Buggy is");
+    expect(weather.mock.calls.map(([place]) => place)).toEqual(["london", "paris"]);
+  });
+
+  it("forgets after 10 minutes and when asked to start over", async () => {
+    const chat = brain();
+    const [first] = await talk(chat, ["what is the deep desert?"]);
+    const stale = await chat.reply(input("and what about the Polar Sink?", { memory: { ...first!.memory, at: NOW - 10 * 60_000 } }));
+    expect(stale.memory.history).toHaveLength(1);
+    expect(stale.memory.question).toBe("and what about the Polar Sink?");
+
+    const [, reset, after] = await talk(chat, ["what is the deep desert?", "start over", "and what about the hagga basin?"]);
+    expect(reset!.content).toBe("Okay, fresh start. What would you like to know?");
+    expect(reset!.memory).toEqual({ lastKind: "unknown", at: NOW });
+    expect(after!.memory.history).toHaveLength(1);
+  });
+
+  it("gives the language model the rewritten question and the earlier messages", async () => {
+    const think = vi.fn<(request: { system: string; history: readonly { user: string; bot: string }[]; message: string }) => Promise<string>>(() => Promise.resolve("It's cold up there."));
+    // Member answers (not staff-written or game facts) go through the model, so it sees the follow-up.
+    const learned = new ChatKnowledge([
+      { id: "learned:1", source: "learned", title: "How cold does the Deep Desert get at night?", answer: "Freezing, bring a coat." },
+      { id: "learned:2", source: "learned", title: "How cold does the Polar Sink get at night?", answer: "Colder still." },
+      { id: "deep-desert", source: "wiki", title: "Deep Desert", answer: "The endgame region." },
+    ]);
+    const chat = new ChatBrain(() => learned, { botInfo: () => ({ version: "2.0.3", uptimeMs: 1, pingMs: 1 }), think }, () => NOW);
+    const [, second] = await talk(chat, ["how cold does the deep desert get at night?", "and what about the polar sink?"]);
+    expect(second!.content).toBe("It's cold up there.");
+    const request = think.mock.calls.at(-1)![0];
+    expect(request.message).toBe("how cold does the polar sink get at night?");
+    expect(request.history.map((turn) => turn.user)).toEqual(["how cold does the deep desert get at night?"]);
+  });
+});

@@ -11,6 +11,8 @@ const BUTTON_IDS = [
   "base-import",
   "player-link",
   "player-unlink",
+  "player-switch",
+  "player-switch-unlink",
   "player-verify",
   "ticket-claim",
   "ticket-close",
@@ -25,13 +27,17 @@ const BUTTON_IDS = [
   "staff-application:open",
   "suggestion-summary", "suggestion-similar",
   "storm:alerts",
+  "storm:reminders",
+  "storm:reminders:off",
   "upkeep-alerts:off",
+  "notify:open",
   "translate-post", "translate-announcement",
   "self-roles:mine", "self-roles:clear",
   "supporter-role:remove",
+  "friends:pause",
 ] as const;
-const BUTTON_PREFIXES = ["voice-kick-page:", "voice-reset:", "voice-close:", "voice-cancel:", "help-page:", "market-page:", "leaderboard-page:", "ticket-claim:", "ticket-assistant:handoff:", "ticket-review:", "ticket-unclaim:", "staff-application:accept:", "staff-application:deny:", "suggestion-status:", "reminder-snooze:", "translate-release:", "honeypot-unban:", "giveaway-enter:", "event-rsvp:", "system-restore:", "player-report:combat:", "player-report:verdict:", "bot-control:confirm:"] as const;
-const MENU_IDS = ["self-assignable-roles", "ticket-category", "bot-control:panel"] as const;
+const BUTTON_PREFIXES = ["chat:reset:", "ban-appeal:", "ban-appeal-review:", "voice-kick-page:", "voice-reset:", "voice-close:", "voice-cancel:", "help-page:", "help-search:", "market-page:", "leaderboard-page:", "ticket-claim:", "ticket-assistant:handoff:", "ticket-review:", "ticket-unclaim:", "staff-application:accept:", "staff-application:deny:", "suggestion-status:", "reminder-snooze:", "translate-release:", "honeypot-unban:", "giveaway-enter:", "lfg-join:", "lfg-leave:", "lfg-close:", "event-rsvp:", "event-checkin:", "system-restore:", "player-report:combat:", "player-report:verdict:", "bot-control:confirm:", "notify:set:", "trade-confirm:", "trade-accept:", "trade-cancel:", "new-account:approve:", "new-account:kick:", "friends:mute:", "dm-fallback:off:", "dm-fallback:set:", "game-broadcast:send:", "game-broadcast:cancel:"] as const;
+const MENU_IDS = ["self-assignable-roles", "ticket-category", "bot-control:panel", "storm:reminders:pick"] as const;
 const MENU_PREFIXES = ["self-assignable-roles:", "voice-member:", "help-category:", "market-category:", "suggestion-feature:"] as const;
 const MODAL_IDS = [
   "music-edit:request", "music-edit:volume",
@@ -39,10 +45,11 @@ const MODAL_IDS = [
   "base-import-modal",
   "player-link-modal",
   "player-verify-modal",
+  "player-switch-modal",
   "ticket-create-modal",
   "ticket-review-modal",
 ] as const;
-const MODAL_PREFIXES = ["voice-edit:", "ticket-create-modal:", "ticket-review-modal:", "staff-application:submit", "staff-application-review:", "system-restore:", "player-report-verdict-modal:"] as const;
+const MODAL_PREFIXES = ["voice-edit:", "ticket-create-modal:", "ticket-review-modal:", "staff-application:submit", "staff-application-review:", "system-restore:", "player-report-verdict-modal:", "ban-appeal-modal:", "help-search-modal:"] as const;
 
 function matchesCustomId(customId: string, exactId: string, prefix?: string): boolean {
   return customId === exactId || Boolean(prefix && customId.startsWith(prefix));
@@ -65,4 +72,4 @@ function isKnownComponentInteraction(interaction: Interaction): boolean {
   return false;
 }
 
-export { isKnownComponentInteraction, matchesCustomId };
+export { BUTTON_IDS, BUTTON_PREFIXES, isKnownComponentInteraction, matchesCustomId, MENU_IDS, MENU_PREFIXES };

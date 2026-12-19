@@ -6,12 +6,17 @@ import { getConfiguredStaffRoleIds } from "../../../support/access/staffAccess.j
 import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
 import { CHANGELOG_PROJECTS } from "../../changelog/changelogProjects.js";
 import { buildFaqPanel } from "../faq/faqPanel.js";
+import { readRules, type RulesReading } from "../rules/rulesPanel.js";
+import { BUILT_IN_RULE_BOOK } from "../rules/rulesCatalog.js";
+import { ruleEntries, serverKnowledgeKey, settingEntries } from "./serverKnowledge.js";
+import type { LiveServerConfig } from "../../../infrastructure/http/dashboard/DashboardServerConfigClient.js";
 import { HELP_CATEGORIES } from "../../help/helpCatalog.js";
 import { levelForXp, xpForLevel } from "../leveling/levelProgress.js";
 import { searchCatalog } from "../../players/administration/gameCatalogs.js";
 import { formatSolari, getSolariSnapshot } from "../../players/leaderboard/solariLeaderboard.js";
 import { loadStormTimeline } from "../../world/storms/stormAnnouncement.js";
-import { ChatBrain, type ChatMemory, type ChatSkills } from "./ChatBrain.js";
+import { ChatBrain, MEMORY_TTL_MS, type ChatMemory, type ChatSkills } from "./ChatBrain.js";
+import { chatResetRow, hasOnlyChatResetButtons } from "./chatbotControls.js";
 import { parseReminderRequest } from "../reminders/reminderTime.js";
 import { ReminderLimitError } from "../reminders/ReminderService.js";
 import { ChatKnowledge, commandEntries, faqEntries, learnedEntry, taughtEntry, type KnowledgeEntry } from "./chatbotKnowledge.js";
@@ -47,9 +52,26 @@ interface AccessSubject {
 
 const MAX_TAUGHT_PER_GUILD = 500;
 const MAX_MEMORY_ENTRIES = 2_000;
+
+/** One message for the chatbot to answer, from Discord, a DM, `/chat ask` or game chat. */
+interface ChatQuestion {
+  guildId: string;
+  channelId: string;
+  text: string;
+  seed: string;
+  userId: string;
+  displayName: string;
+  serverName: string;
+  isStaff: boolean;
+  source?: "discord" | "game";
+}
 const MAX_ANSWER_IDS = 2_000;
 /** Discord shows "typing…" for about 10 seconds per call. */
 const TYPING_REFRESH_MS = 8_000;
+/** A member mentioning the bot outside its channels is pointed to them at most this often, so the pointer can't spam. */
+const POINTER_COOLDOWN_MS = 10 * 60_000;
+/** Channels named in the pointer; more are summed up as "and N more". */
+const POINTER_CHANNELS = 3;
 /** Longest a message waits for the AI model to finish loading before the rules answer it instead. */
 const AI_LOAD_WAIT_MS = 45_000;
 const MAX_INPUT_LENGTH = 1_500;
@@ -72,12 +94,30 @@ interface PendingAuto {
   askerId: string;
 }
 
+/** How often the chatbot re-reads the rule book and live settings (#83), the same cadence as the rules post. */
+const SERVER_KNOWLEDGE_MINUTES = 5;
+
 class ChatbotService {
   private baseEntries?: readonly KnowledgeEntry[];
+  private staticEntries?: readonly KnowledgeEntry[];
+  /**
+   * This server's rules and live settings (#83). The built-in rules stand in until the first reading when the dashboard
+   * rule book is not set up; with the dashboard set up nothing is said about rules until its own text has been read.
+   */
+  private serverEntries?: readonly KnowledgeEntry[];
+  private serverKey?: string;
+  private lastRules?: RulesReading;
+  private lastConfig: LiveServerConfig | null = null;
+  private serverTimer?: NodeJS.Timeout;
+  private serverFailures = 0;
+  /** Bumped whenever the base entries change, so a knowledge index built from older entries is not kept. */
+  private generation = 0;
   private readonly knowledgeByGuild = new Map<string, ChatKnowledge>();
   private readonly loading = new Map<string, Promise<ChatKnowledge>>();
   private readonly memory = new Map<string, ChatMemory>();
   private readonly lastAnswerAt = new Map<string, number>();
+  /** Member id -> when they were last pointed to the chatbot channels (#57). */
+  private readonly lastPointerAt = new Map<string, number>();
   /** IDs of the bot's own chat answers, so a reply to one continues the conversation. */
   private readonly answerIds = new Set<string>();
   private readonly optOuts = new Map<string, Set<string>>();
@@ -101,10 +141,56 @@ class ChatbotService {
     private readonly ai?: Pick<LocalLanguageModel, "ready" | "warmUp" | "whenReady" | "generate" | "stop">,
   ) {}
 
-  /** FAQ and command entries, built on first use so every command piece is loaded by then. */
+  /**
+   * FAQ, game and command entries (built on first use so every command piece is loaded by then), plus this server's
+   * rules and live settings, which `refreshServerKnowledge` replaces when they change.
+   */
   private get base(): readonly KnowledgeEntry[] {
-    this.baseEntries ??= Object.freeze([...faqEntries(buildFaqPanel({ serverSettingsChannelId: this.client.serverSettingsPanel?.channelId, tradeRatesChannelId: this.client.tradeRatesPanel?.channelId })), ...duneAwakeningEntries(), ...gameWikiEntries(), ...commandEntries(helpCommands(this.client))]);
+    this.staticEntries ??= Object.freeze([...faqEntries(buildFaqPanel({ serverSettingsChannelId: this.client.serverSettingsPanel?.channelId, tradeRatesChannelId: this.client.tradeRatesPanel?.channelId })), ...duneAwakeningEntries(), ...gameWikiEntries(), ...commandEntries(helpCommands(this.client))]);
+    this.serverEntries ??= this.client.dashboardRules ? [] : Object.freeze(ruleEntries(BUILT_IN_RULE_BOOK));
+    this.baseEntries ??= Object.freeze([...this.serverEntries, ...this.staticEntries]);
     return this.baseEntries;
+  }
+
+  /**
+   * Re-reads the rule book (the dashboard's, or the built-in one when the dashboard has none or is older) and the live
+   * server settings, and swaps the chatbot's rule and setting answers when anything changed (#83). A source that cannot
+   * be read keeps its last good entries, so an outage never makes the chatbot quote older rules. Returns whether the
+   * answers changed.
+   */
+  public async refreshServerKnowledge(): Promise<boolean> {
+    const [rules, config] = await Promise.all([
+      readRules(this.client).catch((error: unknown) => {
+        this.noteServerFailure("rule book", error);
+        return this.lastRules;
+      }),
+      this.client.dashboardServerConfig
+        ? this.client.dashboardServerConfig.getServerConfig().catch((error: unknown) => {
+          this.noteServerFailure("server settings", error);
+          return this.lastConfig;
+        })
+        : Promise.resolve(null),
+    ]);
+    if (rules) this.lastRules = rules;
+    this.lastConfig = config;
+    const key = serverKnowledgeKey(rules?.book ?? null, rules?.revision ?? null, config);
+    if (key === this.serverKey) return false;
+    this.serverKey = key;
+    // No rule book could be read yet (dashboard set up but unreachable since startup): no rule answers rather than
+    // the built-in rules, which may not be this server's.
+    this.serverEntries = Object.freeze([...(rules ? ruleEntries(rules.book) : []), ...settingEntries(config)]);
+    this.baseEntries = undefined;
+    this.generation++;
+    // Every guild's index is rebuilt from the new entries on its next question; taught and learned answers reload.
+    this.knowledgeByGuild.clear();
+    return true;
+  }
+
+  private noteServerFailure(what: string, error: unknown): void {
+    this.serverFailures++;
+    if (this.serverFailures === 1 || this.serverFailures % 12 === 0) {
+      this.log.warn(`Unable to read the ${what} for chatbot answers; keeping the last good answers. ${error instanceof Error ? error.message : String(error)}`);
+    }
   }
 
   public get canLearn(): boolean {
@@ -116,10 +202,19 @@ class ChatbotService {
     // it, so several shards never download the same file at once; the others load on first use.
     if (!this.client.shard || this.client.shard.ids.includes(0)) this.ai?.warmUp();
     await this.storage?.initialize();
+    // Rules and live settings (#83): read now without holding up startup, then every few minutes.
+    const refresh = (): void => {
+      void this.refreshServerKnowledge().then(() => { this.serverFailures = 0; }, (error: unknown) => this.noteServerFailure("server knowledge", error));
+    };
+    refresh();
+    this.serverTimer ??= setInterval(refresh, SERVER_KNOWLEDGE_MINUTES * 60_000);
+    this.serverTimer.unref?.();
   }
 
   public stop(): void {
     this.stopped = true;
+    if (this.serverTimer) clearInterval(this.serverTimer);
+    this.serverTimer = undefined;
     void this.ai?.stop();
     for (const pending of this.pendingAuto.values()) clearTimeout(pending.timer);
     this.pendingAuto.clear();
@@ -150,10 +245,14 @@ class ChatbotService {
   }
 
   public async handleMessage(message: Message): Promise<void> {
-    if (message.author.bot || message.webhookId || message.system || !message.inGuild()) return;
+    if (message.author.bot || message.webhookId || message.system) return;
     if (this.handledMessages.has(message.id)) return;
     this.handledMessages.add(message.id);
     if (this.handledMessages.size > MAX_ANSWER_IDS) this.handledMessages.delete(this.handledMessages.values().next().value!);
+    if (!message.inGuild()) {
+      await this.handleDirectMessage(message);
+      return;
+    }
     const botId = this.client.user?.id;
     if (!botId || !this.isServed(message)) return;
     // Another shard's copy of the model loads on its first message (shard 0 loads it at startup).
@@ -167,14 +266,18 @@ class ChatbotService {
       await this.considerAutoReply(message, subject, botId);
       return;
     }
-    if (!this.mentionChannelAllowed(message) || !this.canUse(subject)) return;
+    if (!this.canUse(subject)) return;
+    if (!this.mentionChannelAllowed(message)) {
+      await this.pointToChatChannels(message);
+      return;
+    }
     if (this.takeCooldown(message.author.id) > 0) return;
 
     // The model can take a while to think: keep "typing…" showing until the answer is sent.
     const typing = (): void => void message.channel.sendTyping().catch(() => undefined);
     typing();
     const keepTyping = this.ai ? setInterval(typing, TYPING_REFRESH_MS) : undefined;
-    const content = await this.answer({
+    const { content, continued } = await this.converse({
       guildId: message.guildId,
       channelId: message.channelId,
       text: message.content,
@@ -184,12 +287,69 @@ class ChatbotService {
       serverName: message.guild.name,
       isStaff: isChatStaff(subject),
     }).finally(() => clearInterval(keepTyping));
-    const sent = await message.reply({ content, allowedMentions: { parse: [], repliedUser: false } });
+    const sent = await message.reply({ content, components: continued ? [chatResetRow(message.author.id)] : [], allowedMentions: { parse: [], repliedUser: false } });
     this.rememberAnswer(sent.id);
   }
 
-  /** The full answer to one message, already sized for Discord. */
-  public async answer(input: { guildId: string; channelId: string; text: string; seed: string; userId: string; displayName: string; serverName: string; isStaff: boolean; source?: "discord" | "game" }): Promise<string> {
+  /**
+   * A direct message to the bot (#56). Every DM is addressed to it, so no mention is needed. Only members of the
+   * server the bot serves (`allowedGuildIds[0]`, the one it reads its knowledge from) get an answer, under the same
+   * access rule and cooldown as in the server; anyone else is ignored quietly. DMs are never learned from and never
+   * get automatic answers. Discord delivers DMs to shard 0, so the server must be on shard 0 (always the case with one
+   * server); otherwise the bot can't see the member and stays quiet.
+   */
+  private async handleDirectMessage(message: Message): Promise<void> {
+    const channel = message.channel;
+    if (!this.config.directMessages || channel.type !== ChannelType.DM || !message.content.trim()) return;
+    const guildId = this.client.allowedGuildIds?.[0];
+    const guild = guildId ? this.client.guilds.cache.get(guildId) : undefined;
+    if (!guild) return;
+    const member = await guild.members.fetch(message.author.id).catch(() => null);
+    if (!member) return;
+    const subject: AccessSubject = { userId: member.id, guildOwnerId: guild.ownerId, member, permissions: member.permissions };
+    if (!this.canUse(subject) || this.takeCooldown(member.id) > 0) return;
+    const typing = (): void => void channel.sendTyping().catch(() => undefined);
+    typing();
+    const keepTyping = this.ai ? setInterval(typing, TYPING_REFRESH_MS) : undefined;
+    const { content, continued } = await this.converse({
+      guildId: guild.id,
+      channelId: message.channelId,
+      text: message.content,
+      seed: message.id,
+      userId: member.id,
+      displayName: member.displayName,
+      serverName: guild.name,
+      isStaff: isChatStaff(subject),
+    }).finally(() => clearInterval(keepTyping));
+    await message.reply({ content, components: continued ? [chatResetRow(member.id)] : [], allowedMentions: { parse: [], repliedUser: false } });
+  }
+
+  /** The full answer to one message, already sized for Discord. Game chat uses this; Discord replies use `converse`. */
+  public async answer(input: ChatQuestion): Promise<string> {
+    return (await this.converse(input)).content;
+  }
+
+  /**
+   * The answer to one message and whether it continued a conversation: the member had talked to the bot in the same
+   * channel (or DM) within the last 10 minutes, so earlier messages were available to it. Discord answers that
+   * continued one get the **Start fresh** button (#56).
+   */
+  public async converse(input: ChatQuestion): Promise<{ content: string; continued: boolean }> {
+    const memoryKey = `${input.channelId}:${input.userId}`;
+    const earlier = this.memory.get(memoryKey);
+    const content = await this.reply(input);
+    const now = this.memory.get(memoryKey);
+    // A reminder set from chat leaves the memory as it was, and "start over" clears its history: neither continued.
+    const continued = Boolean(now !== earlier && earlier && this.now() - earlier.at < MEMORY_TTL_MS && earlier.history?.length && now?.history && now.history.length > 1);
+    return { content, continued };
+  }
+
+  /** Forgets the member's conversation in one channel or DM (the Start fresh button). True when there was one. */
+  public resetConversation(channelId: string, userId: string): boolean {
+    return this.memory.delete(`${channelId}:${userId}`);
+  }
+
+  private async reply(input: ChatQuestion): Promise<string> {
     // Reminders ping a Discord member, so a question asked in game chat never sets one.
     const reminder = input.source === "game" ? null : await this.reminderFromChat(input);
     if (reminder) return reminder;
@@ -465,6 +625,7 @@ class ChatbotService {
     if (ready) return ready;
     const pending = this.loading.get(guildId);
     if (pending) return pending;
+    const generation = this.generation;
     const load = (async () => {
       let taught: TaughtAnswer[];
       let learned: LearnedAnswer[];
@@ -476,7 +637,8 @@ class ChatbotService {
         return new ChatKnowledge(this.base);
       }
       const knowledge = new ChatKnowledge([...this.base, ...taught.map(taughtEntry), ...learned.map(learnedEntry)]);
-      this.knowledgeByGuild.set(guildId, knowledge);
+      // Rules or settings changed while this loaded: answer from it now, but build a fresh one next time.
+      if (generation === this.generation) this.knowledgeByGuild.set(guildId, knowledge);
       return knowledge;
     })().finally(() => this.loading.delete(guildId));
     this.loading.set(guildId, load);
@@ -556,6 +718,29 @@ class ChatbotService {
     return this.config.channelIds.includes(message.channelId) || (parentId !== null && this.config.channelIds.includes(parentId));
   }
 
+  /**
+   * Staff chose where the chatbot answers (`CHATBOT_CHANNEL_IDS`, settable from the dashboard's Discord bot page, #57).
+   * A member who mentions it elsewhere gets one short reply naming the chatbot channels they can see, at most once
+   * every 10 minutes, so the bot stays out of channels meant only for people. Nothing is sent when the member can see
+   * none of them; with DMs on, the reply says they can message the bot directly too.
+   */
+  private async pointToChatChannels(message: Message<true>): Promise<void> {
+    const now = Date.now();
+    const last = this.lastPointerAt.get(message.author.id);
+    if (last !== undefined && now - last < POINTER_COOLDOWN_MS) return;
+    const member = message.member;
+    const visible = this.config.channelIds.filter((id) => {
+      const channel = message.guild.channels.cache.get(id);
+      return Boolean(channel && member && channel.permissionsFor(member)?.has(PermissionFlagsBits.ViewChannel));
+    });
+    if (visible.length === 0) return;
+    this.lastPointerAt.delete(message.author.id);
+    this.lastPointerAt.set(message.author.id, now);
+    if (this.lastPointerAt.size > MAX_MEMORY_ENTRIES) this.lastPointerAt.delete(this.lastPointerAt.keys().next().value!);
+    await message.reply({ content: chatChannelPointer(visible, this.config.directMessages), allowedMentions: { parse: [], repliedUser: false } })
+      .catch((error: unknown) => this.log.warn(`Unable to point a member to the chatbot channels: ${error instanceof Error ? error.message : String(error)}`));
+  }
+
   /** A direct @mention of the bot, or a reply to one of its chat answers. Role and @everyone pings don't count. */
   private async isAddressedToMe(message: Message<true>, botId: string): Promise<boolean> {
     if (new RegExp(`<@!?${botId}>`).test(message.content)) return true;
@@ -564,13 +749,21 @@ class ChatbotService {
     if (this.answerIds.has(referenceId)) return true;
     // After a restart the set is empty: a plain-text reply the bot sent to someone counts too.
     const referenced = await message.fetchReference().catch(() => null);
-    return Boolean(referenced && referenced.author.id === botId && referenced.reference && referenced.components.length === 0 && referenced.embeds.length === 0 && referenced.content);
+    return Boolean(referenced && referenced.author.id === botId && referenced.reference && hasOnlyChatResetButtons(referenced) && referenced.embeds.length === 0 && referenced.content);
   }
 
   private rememberAnswer(id: string): void {
     this.answerIds.add(id);
     if (this.answerIds.size > MAX_ANSWER_IDS) this.answerIds.delete(this.answerIds.values().next().value!);
   }
+}
+
+/** "I answer questions in <#a> and <#b>." with up to three channels, then "and N more". */
+function chatChannelPointer(channelIds: readonly string[], directMessages: boolean): string {
+  const shown = channelIds.slice(0, POINTER_CHANNELS).map((id) => `<#${id}>`);
+  const rest = channelIds.length - shown.length;
+  const list = rest > 0 ? `${shown.join(", ")} and ${rest} more` : shown.length > 1 ? `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)!}` : shown[0]!;
+  return `I answer questions in ${list}.${directMessages ? " You can also message me directly." : ""}`;
 }
 
 function isTicketChannel(message: Message<true>, ticketCategoryId: string | null | undefined): boolean {
@@ -594,7 +787,8 @@ function memberRoleIds(member: AccessSubject["member"]): string[] {
 /** Every command in `/help`, described the way Discord shows it. */
 function helpCommands(client: Client): { name: string; description?: string; access?: string }[] {
   const store = client.stores?.get("commands");
-  return HELP_CATEGORIES.flatMap((category) => category.commands.map((command) => {
+  // Apps (right-click) commands are not slash commands, so the chatbot never offers them as "/name".
+  return HELP_CATEGORIES.flatMap((category) => category.commands.filter((command) => !command.app).map((command) => {
     const [top = command.name] = command.name.split(" ");
     const piece = store?.get(top);
     const description = command.description ?? (piece?.description ? `${piece.description}${command.name === top ? "" : ` (${command.name.slice(top.length + 1)})`}` : undefined);
@@ -614,5 +808,5 @@ function firstSentence(value: string): string {
   return sentence.length > 220 ? `${sentence.slice(0, 217)}...` : sentence;
 }
 
-export { ChatbotService, isChatStaff };
+export { ChatbotService, chatChannelPointer, isChatStaff };
 export type { AccessSubject, ChatbotLog };

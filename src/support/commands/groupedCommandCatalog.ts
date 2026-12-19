@@ -6,6 +6,14 @@ import { groupedAction as moderationMembersBan } from "../../command-actions/mod
 import { groupedAction as moderationMembersKick } from "../../command-actions/moderation/members/kick.js";
 import { groupedAction as moderationMembersUnban } from "../../command-actions/moderation/members/unban.js";
 import { groupedAction as moderationMembersTimeout } from "../../command-actions/moderation/members/timeout.js";
+import { groupedAction as moderationAutomodAutomod } from "../../command-actions/moderation/automod/automod.js";
+import { groupedAction as moderationRaidRaid } from "../../command-actions/moderation/raid/raid.js";
+import { groupedAction as moderationSlowmodeSchedule } from "../../command-actions/moderation/slowmode/slowmodeSchedule.js";
+import { groupedAction as moderationAllowedLinks } from "../../command-actions/moderation/links/allowedLinks.js";
+import { groupedAction as moderationMessageLog } from "../../command-actions/moderation/message-log/messageLogSearch.js";
+import { groupedAction as moderationWarningsUnwarn } from "../../command-actions/moderation/warnings/unwarn.js";
+import { groupedAction as moderationWarningsWarn } from "../../command-actions/moderation/warnings/warn.js";
+import { groupedAction as moderationWarningsWarnings } from "../../command-actions/moderation/warnings/warnings.js";
 import { groupedAction as moderationMessagesPurge } from "../../command-actions/moderation/messages/purge.js";
 import { groupedAction as playersActionsBanPlayer } from "../../command-actions/players/actions/ban-player.js";
 import { groupedAction as playersActionsKickPlayer } from "../../command-actions/players/actions/kick-player.js";
@@ -57,6 +65,9 @@ import { groupedAction as serverBackupsImportBackup } from "../../command-action
 import { groupedAction as serverBackupsRestoreBackup } from "../../command-actions/server/backups/restore-backup.js";
 import { groupedAction as serverBackupsRestoreSystemBackup } from "../../command-actions/server/backups/restore-system-backup.js";
 import { groupedAction as serverEventsEventAttendance } from "../../command-actions/server/events/event-attendance.js";
+import { groupedAction as serverCommunityLfgTemplates } from "../../command-actions/server/community/lfg-templates.js";
+import { groupedAction as serverChatRelay } from "../../command-actions/server/chat/chat-relay.js";
+import { groupedAction as serverChatBroadcast } from "../../command-actions/server/chat/broadcast.js";
 import { groupedAction as serverLifecycleRestartServer } from "../../command-actions/server/lifecycle/restart-server.js";
 import { groupedAction as serverLifecycleStartServer } from "../../command-actions/server/lifecycle/start-server.js";
 import { groupedAction as serverLifecycleStopServer } from "../../command-actions/server/lifecycle/stop-server.js";
@@ -86,6 +97,14 @@ export const GROUPED_ACTIONS = [
   { legacy: "kick", group: "moderation", subgroup: null, name: "kick", access: "Staff", ...moderationMembersKick },
   { legacy: "timeout", group: "moderation", subgroup: null, name: "timeout", access: "Staff", ...moderationMembersTimeout },
   { legacy: "purge", group: "moderation", subgroup: null, name: "purge", access: "Staff", ...moderationMessagesPurge },
+  { legacy: "warn", group: "moderation", subgroup: null, name: "warn", access: "Staff", ...moderationWarningsWarn },
+  { legacy: "warnings", group: "moderation", subgroup: null, name: "warnings", access: "Staff", ...moderationWarningsWarnings },
+  { legacy: "unwarn", group: "moderation", subgroup: null, name: "unwarn", access: "Staff", ...moderationWarningsUnwarn },
+  { legacy: "automod", group: "moderation", subgroup: null, name: "automod", access: "Staff", ...moderationAutomodAutomod },
+  { legacy: "raid", group: "moderation", subgroup: null, name: "raid", access: "Staff", ...moderationRaidRaid },
+  { legacy: "slowmode-schedule", group: "moderation", subgroup: null, name: "slowmode-schedule", access: "Staff", ...moderationSlowmodeSchedule },
+  { legacy: "allowed-links", group: "moderation", subgroup: null, name: "allowed-links", access: "Staff", ...moderationAllowedLinks },
+  { legacy: "message-log", group: "moderation", subgroup: null, name: "message-log", access: "Staff", ...moderationMessageLog },
   { legacy: "ban-player", group: "player", subgroup: "actions", name: "ban", access: "Owner", ...playersActionsBanPlayer },
   { legacy: "kick-player", group: "player", subgroup: "actions", name: "kick", access: "Owner", ...playersActionsKickPlayer },
   { legacy: "player-ban-status", group: "player", subgroup: "actions", name: "ban-status", access: "Owner", ...playersActionsPlayerBanStatus },
@@ -136,6 +155,9 @@ export const GROUPED_ACTIONS = [
   { legacy: "restore-backup", group: "backup", subgroup: null, name: "restore", access: "Owner", ...serverBackupsRestoreBackup },
   { legacy: "restore-system-backup", group: "backup", subgroup: null, name: "restore-system", access: "Owner", ...serverBackupsRestoreSystemBackup },
   { legacy: "event-attendance", group: "server", subgroup: null, name: "event-attendance", access: "Staff", ...serverEventsEventAttendance },
+  { legacy: "lfg-templates", group: "server", subgroup: null, name: "lfg-templates", access: "Staff", ...serverCommunityLfgTemplates },
+  { legacy: "chat-relay", group: "server", subgroup: null, name: "chat-relay", access: "Staff", ...serverChatRelay },
+  { legacy: "game-broadcast", group: "server", subgroup: null, name: "broadcast", access: "Staff", ...serverChatBroadcast },
   { legacy: "restart-server", group: "server", subgroup: null, name: "restart", access: "Owner", ...serverLifecycleRestartServer },
   { legacy: "start-server", group: "server", subgroup: null, name: "start", access: "Owner", ...serverLifecycleStartServer },
   { legacy: "stop-server", group: "server", subgroup: null, name: "stop", access: "Owner", ...serverLifecycleStopServer },

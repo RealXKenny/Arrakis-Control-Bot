@@ -1,12 +1,11 @@
 import { ChannelType, type Client, type Guild } from "discord.js";
 
-import { ControlUnsupportedError, type BotGuildDirectory, type DashboardControlClient } from "../../infrastructure/http/dashboard/DashboardControlClient.js";
+import { ControlUnsupportedError, DirectoryRejectedError, type BotGuildDirectory, type DashboardControlClient } from "../../infrastructure/http/dashboard/DashboardControlClient.js";
 import { isPrimaryShard } from "../../shared/process/shardIdentity.js";
 import { persistentPanelLabels } from "../administration/control/panelRefresh.js";
 import { hasElevatedPermissions } from "../community/roles/roleCatalog.js";
-import { BOT_SETTINGS } from "./botSettingsCatalog.js";
+import { BOT_SETTINGS, normalizeSettingValue } from "./botSettingsCatalog.js";
 
-const SNOWFLAKE = /^\d{17,20}$/;
 const CHANNEL_TYPES: Partial<Record<ChannelType, BotGuildDirectory["channels"][number]["type"]>> = {
   [ChannelType.GuildText]: "text",
   [ChannelType.GuildAnnouncement]: "announcement",
@@ -43,10 +42,7 @@ export function buildGuildDirectory(guild: Guild, panels: string[], env: NodeJS.
     channels: channels.sort((a, b) => a.position - b.position).slice(0, 500),
     roles: roles.sort((a, b) => b.position - a.position).slice(0, 250),
     panels: panels.map((label) => label.slice(0, 60)).slice(0, 40),
-    settings: BOT_SETTINGS.map((setting) => {
-      const value = env[setting.key]?.trim();
-      return { ...setting, value: value && SNOWFLAKE.test(value) ? value : null };
-    }),
+    settings: BOT_SETTINGS.map((setting) => ({ ...setting, value: normalizeSettingValue(setting.kind, env[setting.key]) })),
   };
 }
 
@@ -55,6 +51,8 @@ export class GuildDirectoryReporter {
   private timer?: ReturnType<typeof setInterval>;
   private first?: ReturnType<typeof setTimeout>;
   private failing = false;
+  /** Set once the dashboard refused list settings (older than 2.1.1): they are left out until the next start. */
+  private withoutLists = false;
 
   public constructor(
     private readonly client: Client,
@@ -81,7 +79,7 @@ export class GuildDirectoryReporter {
     const guild = this.client.allowedGuildIds.map((id) => this.client.guilds.cache.get(id)).find((candidate) => candidate !== undefined);
     if (!guild) return false;
     try {
-      await this.dashboard.sendDirectory(buildGuildDirectory(guild, persistentPanelLabels(this.client)));
+      await this.sendCompatible(buildGuildDirectory(guild, persistentPanelLabels(this.client)));
       if (this.failing) this.log.info("The dashboard takes the server directory again.");
       this.failing = false;
       return true;
@@ -94,6 +92,25 @@ export class GuildDirectoryReporter {
       if (!this.failing) this.log.warn(`Server directory for the dashboard's Bot page could not be sent; trying again in five minutes. ${error instanceof Error ? error.message : String(error)}`);
       this.failing = true;
       return false;
+    }
+  }
+
+  /**
+   * Sends the directory. A dashboard older than 2.1.1 refuses one that holds a list setting (`channels`, #57), so on a
+   * refusal it is sent once more without them, and they stay out until the bot restarts. The other settings keep
+   * working on the older Bot page; the list settings stay environment-only there.
+   */
+  private async sendCompatible(directory: BotGuildDirectory): Promise<void> {
+    const lists = (setting: BotGuildDirectory["settings"][number]): boolean => setting.kind === "channels";
+    const withoutLists = (): BotGuildDirectory => ({ ...directory, settings: directory.settings.filter((setting) => !lists(setting)) });
+    if (this.withoutLists) return this.dashboard.sendDirectory(withoutLists());
+    try {
+      await this.dashboard.sendDirectory(directory);
+    } catch (error) {
+      if (!(error instanceof DirectoryRejectedError) || !directory.settings.some(lists)) throw error;
+      await this.dashboard.sendDirectory(withoutLists());
+      this.withoutLists = true;
+      this.log.info("The dashboard is older than 2.1.1, so list settings such as the chatbot channels stay environment-only on its Bot page.");
     }
   }
 }

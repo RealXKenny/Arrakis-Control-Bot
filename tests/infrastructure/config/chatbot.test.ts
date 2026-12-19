@@ -5,7 +5,7 @@ import { AI_MODELS, loadChatbotConfig, modelThreads } from "../../../src/infrast
 describe("chatbot config", () => {
   it("is on, open to everyone, learning and answering by default", () => {
     expect(loadChatbotConfig({})).toEqual({
-      access: "everyone", roleIds: [], channelIds: [], cooldownSeconds: 3,
+      access: "everyone", roleIds: [], channelIds: [], cooldownSeconds: 3, directMessages: true,
       learn: true, learnChannelIds: [], learnLimit: 5_000,
       autoReply: true, autoChannelIds: [], autoConfidence: 0.5, autoDelaySeconds: 15, autoCooldownSeconds: 60,
       web: true, webWikiUrl: "https://dune.fandom.com", webGameWikiUrl: "https://awakening.wiki", webPerMinute: 20, webAuto: false,

@@ -4,10 +4,10 @@ The honeypot is a trap channel. Real members leave it alone because the warning 
 
 ## Setup
 
-1. Create a text channel in the server selected by `GUILD_ID`. Put it near the top of the channel list (spam bots often post in the first channels they find) and give it a name that doesn't say "honeypot", such as `do-not-post` or `pls-dont-chat-here`, since some spam tools skip channels named honeypot. Members must be able to view it and send messages, or the trap can't catch anything.
+1. Create a text channel in the server selected by `GUILD_ID`. Put it near the top of the channel list (spam bots often post in the first channels they find) and give it a name that doesn't say "honeypot", such as `do-not-post` or `pls-dont-chat-here`, since some spam tools skip channels named honeypot. Members must be able to view it and send messages, or the trap can't catch anything. By default the bot renames it every 8 hours anyway (see `HONEYPOT_RENAME_HOURS` below), so the name you pick only lasts until the first rename.
 2. Create a private staff log channel in the same server. Give the bot View Channel and Send Messages there.
 3. Set `HONEYPOT_CHANNEL_ID` to the trap channel and `HONEYPOT_LOG_CHANNEL_ID` to the log channel.
-4. Give the bot **Ban Members** and put its role above any roles members can give themselves (colour or ping roles), or it can't remove them. In the trap channel it needs View Channel, Send Messages, Read Message History and Manage Messages (Attach Files is optional, for the banner).
+4. Give the bot **Ban Members** and put its role above any roles members can give themselves (colour or ping roles), or it can't remove them. In the trap channel it needs View Channel, Send Messages, Read Message History and Manage Messages (Attach Files is optional, for the banner), plus Manage Channels to rotate the channel name.
 5. Restart the bot. Test with `HONEYPOT_ACTION=log` and a spare non-staff account first, then pick the action you want and restart again.
 
 ## Actions
@@ -28,6 +28,7 @@ The honeypot is a trap channel. Real members leave it alone because the warning 
 | `HONEYPOT_DM` | `true` | DMs the member that they were caught, in which server, and how to secure an account that was likely hacked (change password, turn on two-factor authentication, sign out of other devices, scan for malware). It is sent before the action, because Discord won't let the bot DM someone who shares no server with it, and never holds the action up for more than 2 seconds. |
 | `HONEYPOT_REINVITE_URL` | empty | A Discord invite link added to the DM on softbans, so a member whose account was hacked can come back. |
 | `HONEYPOT_TIMEOUT_FIRST` | `false` | Times them out for an hour before a softban/ban. The timeout stays if they rejoin straight away. Needs Timeout Members. |
+| `HONEYPOT_RENAME_HOURS` | `8` | Renames the trap channel every this many hours (0 to 168; 0 keeps the name you gave it) to a random name such as `🍯・spice-lounge`, so spam tools can't learn the channel by name. Renames happen at fixed times (every 8 hours from midnight UTC by default) and once at start if the current name is due. Only the name changes: the topic, permissions and position stay as you set them. Needs **Manage Channels** in the trap channel; without it the bot logs one warning and the channel keeps its name. |
 | `HONEYPOT_FORWARD_MESSAGE` | `false` | Forwards what they posted to the log channel before it is deleted, so staff can see it. Needs Read Message History in the trap channel. |
 
 ## The warning and the counter

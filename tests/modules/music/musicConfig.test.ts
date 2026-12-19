@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { LoadType, type Track } from "shoukaku";
 import { loadMusicConfig } from "../../../src/infrastructure/config/music.js";
 import { loadedTracks, musicQuery } from "../../../src/modules/music/musicTracks.js";
@@ -51,4 +51,13 @@ it("prefers an exact artist and title over noisy cover results", () => {
 it("handles empty and failed source results without exposing their details", () => {
   expect(() => loadedTracks({ loadType: LoadType.EMPTY, data: {} })).toThrow("No matching");
   expect(() => loadedTracks({ loadType: LoadType.ERROR, data: { message: "secret", severity: "common", cause: "secret" } })).toThrow("couldn't load");
+});
+
+describe("music DJ role (#76)", () => {
+  const base = { LAVALINK_URL: "http://localhost:2333", LAVALINK_PASSWORD: "x", DATABASE_URL: "postgres://localhost/test", GUILD_ID: "123456789012345678", MUSIC_VOICE_CHANNEL_ID: "223456789012345678", MUSIC_REQUEST_CHANNEL_ID: "323456789012345678" };
+  it("reads an optional DJ role and refuses anything but a role ID", () => {
+    expect(loadMusicConfig(base)?.djRoleId).toBeUndefined();
+    expect(loadMusicConfig({ ...base, MUSIC_DJ_ROLE_ID: "423456789012345678" })?.djRoleId).toBe("423456789012345678");
+    expect(() => loadMusicConfig({ ...base, MUSIC_DJ_ROLE_ID: "dj" })).toThrow("MUSIC_DJ_ROLE_ID");
+  });
 });

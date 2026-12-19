@@ -53,15 +53,20 @@ function readHiddenPlayers(env: NodeJS.ProcessEnv): string[] {
   return entries;
 }
 
+/** The server's player slots (`SERVER_MAX_PLAYERS`, 1-1000, default 60), also for features without a player list (#137). */
+function readServerMaxPlayers(env: NodeJS.ProcessEnv = process.env): number {
+  return readWholeNumber(env, "SERVER_MAX_PLAYERS", DEFAULT_MAX_PLAYERS, 1, 1_000);
+}
+
 /** Null when neither channel is set. Throws on a wrong value. */
 function readPlayerActivityConfig(env: NodeJS.ProcessEnv = process.env): PlayerActivityConfig | null {
   const listChannelId = readChannelId(env, "PLAYER_LIST_CHANNEL_ID");
   const countChannelId = readChannelId(env, "PLAYER_COUNT_CHANNEL_ID");
   if (!listChannelId && !countChannelId) return null;
   const refreshMinutes = readWholeNumber(env, "PLAYER_LIST_REFRESH_MINUTES", DEFAULT_REFRESH_MINUTES, 1, 60);
-  const maxPlayers = readWholeNumber(env, "SERVER_MAX_PLAYERS", DEFAULT_MAX_PLAYERS, 1, 1_000);
+  const maxPlayers = readServerMaxPlayers(env);
   return { listChannelId, countChannelId, refreshMinutes, maxPlayers, countChannelName: readChannelName(env, maxPlayers), hiddenPlayers: readHiddenPlayers(env) };
 }
 
-export { readPlayerActivityConfig };
+export { readPlayerActivityConfig, readServerMaxPlayers };
 export type { PlayerActivityConfig };

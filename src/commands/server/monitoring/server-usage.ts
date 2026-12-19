@@ -3,7 +3,7 @@ import { AttachmentBuilder, EmbedBuilder, SlashCommandBuilder, type ChatInputCom
 import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
 import { ConvoyApiError, type ConvoyClient } from "../../../infrastructure/http/convoy/ConvoyClient.js";
 import { METRIC_PERIODS, METRIC_AGGREGATIONS, parseServerMetrics } from "../../../modules/server/usage/serverMetrics.js";
-import { serverUsageImage } from "../../../modules/server/usage/serverUsageImage.js";
+import { serverUsageDescription, serverUsageImage } from "../../../modules/server/usage/serverUsageImage.js";
 import { scopedLogger } from "../../../client/logger.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
@@ -28,7 +28,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
     const image = serverUsageImage(metrics, name);
     await interaction.editReply({ embeds: [new EmbedBuilder().setColor(PANEL_COLORS.accent).setTitle("Server Resource Watch")
       .setDescription(`${period} history • ${aggregation} per bucket • Times in UTC${metrics.unavailable ? "\nMetrics are temporarily unavailable." : ""}`)
-      .setImage("attachment://server-usage.png")], files: [new AttachmentBuilder(image, { name: "server-usage.png" })], allowedMentions: { parse: [] } });
+      .setImage("attachment://server-usage.png")], files: [new AttachmentBuilder(image, { name: "server-usage.png", description: serverUsageDescription(metrics, name) })], allowedMentions: { parse: [] } });
   } catch (error) {
     const status = error instanceof ConvoyApiError ? error.status : undefined;
     const message = status === 401 ? "Convoy authentication failed. Check API_KEY."

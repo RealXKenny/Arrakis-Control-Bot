@@ -1,0 +1,92 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/language",
+  "examples": {
+    "status": {
+      "request": {
+        "userId": "100000000000000001",
+        "action": "status"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "locale": "de",
+        "url": "https://dashboard.example.com/"
+      }
+    },
+    "automatic": {
+      "request": {
+        "userId": "100000000000000002",
+        "action": "status"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "locale": null,
+        "url": "https://dashboard.example.com/"
+      }
+    },
+    "set": {
+      "request": {
+        "userId": "100000000000000001",
+        "action": "set",
+        "locale": "fr"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "locale": "fr",
+        "url": "https://dashboard.example.com/"
+      }
+    },
+    "clear": {
+      "request": {
+        "userId": "100000000000000001",
+        "action": "clear"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "locale": null,
+        "url": "https://dashboard.example.com/"
+      }
+    },
+    "unavailable": {
+      "request": {
+        "userId": "100000000000000001",
+        "action": "set",
+        "locale": "fr"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "unavailable"
+      }
+    },
+    "limited": {
+      "request": {
+        "userId": "100000000000000001",
+        "action": "set",
+        "locale": "fr"
+      },
+      "status": 429,
+      "response": {
+        "ok": false,
+        "apiVersion": "1",
+        "status": "limited",
+        "retryAfter": 30,
+        "error": "Request failed",
+        "code": "INTERNAL_ERROR"
+      }
+    }
+  }
+}

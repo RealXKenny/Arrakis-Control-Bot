@@ -6,6 +6,7 @@ import { createActorContext } from "../../../shared/actors/createActorContext.js
 import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
 import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
 import { matchesCustomId } from "../../../support/interactions/componentCustomIds.js";
+import { replyLinkingNotSetUp } from "../../../support/interactions/adapterFailureReply.js";
 
 const MINIMUM_OFFLINE_MS = BLUEPRINT_LIMITS.minimumOfflineMs;
 
@@ -70,7 +71,8 @@ async function execute(interaction: ModalSubmitInteraction): Promise<void> {
     const { discordAdapter, duneApi, auditLogger } = interaction.client;
 
     if (!discordAdapter) {
-      throw new Error("Discord Adapter integration is not configured.");
+      await replyLinkingNotSetUp(interaction);
+      return;
     }
 
     await interaction.deferReply({

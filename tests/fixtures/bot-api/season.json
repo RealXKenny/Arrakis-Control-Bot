@@ -1,0 +1,135 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/season",
+  "examples": {
+    "view": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "action": "view"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "pass": {
+          "season": {
+            "id": "season-12",
+            "name": "Season of the Sandworm",
+            "subtitle": "Ride the deep desert",
+            "number": 12,
+            "state": "active",
+            "startsAt": "2026-12-01T00:00:00.000Z",
+            "endsAt": "2027-01-31T00:00:00.000Z"
+          },
+          "level": 4,
+          "maxLevel": 10,
+          "xp": 3600,
+          "levelXp": 3000,
+          "nextLevelXp": 4500,
+          "fraction": 0.4,
+          "nextReward": {
+            "id": "stillsuit-banner",
+            "name": "Stillsuit banner",
+            "level": 5,
+            "kind": "banner"
+          },
+          "rewards": [
+            {
+              "id": "sand-badge",
+              "name": "Sand badge",
+              "level": 1,
+              "kind": "badge",
+              "state": "claimed"
+            },
+            {
+              "id": "spice-crate",
+              "name": "Spice crate",
+              "level": 2,
+              "kind": "decoration",
+              "state": "claimed"
+            },
+            {
+              "id": "solaris-purse",
+              "name": "Solaris purse",
+              "level": 3,
+              "kind": "title",
+              "state": "available"
+            },
+            {
+              "id": "water-cache",
+              "name": "Water cache",
+              "level": 4,
+              "kind": "decoration",
+              "state": "pending"
+            }
+          ],
+          "ready": 2,
+          "claimed": 2
+        },
+        "url": "https://dashboard.example.com/seasons"
+      }
+    },
+    "no-season": {
+      "request": {
+        "userId": "100000000000000002",
+        "guildId": "200000000000000001",
+        "action": "view"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "pass": null,
+        "url": "https://dashboard.example.com/seasons"
+      }
+    },
+    "other-server": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000002",
+        "action": "view"
+      },
+      "status": 403,
+      "response": {
+        "ok": false,
+        "apiVersion": "1",
+        "status": "refused",
+        "code": "WRONG_GUILD",
+        "error": "The season pass is only on the community server."
+      }
+    },
+    "restricted": {
+      "request": {
+        "userId": "100000000000000003",
+        "guildId": "200000000000000001",
+        "action": "view"
+      },
+      "status": 403,
+      "response": {
+        "ok": false,
+        "apiVersion": "1",
+        "status": "refused",
+        "code": "RESTRICTED",
+        "error": "Your dashboard access is restricted."
+      }
+    },
+    "unavailable": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "action": "view"
+      },
+      "status": 503,
+      "response": {
+        "ok": false,
+        "apiVersion": "1",
+        "status": "unavailable",
+        "error": "The season pass is temporarily unavailable.",
+        "code": "INTERNAL_ERROR"
+      }
+    }
+  }
+}

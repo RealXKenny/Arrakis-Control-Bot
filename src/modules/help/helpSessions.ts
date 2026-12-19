@@ -5,6 +5,8 @@ interface HelpSession {
   ownerId: string;
   requestedBy: string;
   categoryId: string;
+  /** Search text (#147); while set, the browser lists the matches instead of the category. */
+  query: string | null;
   page: number;
   totalPages: number;
   touchedAt: number;
@@ -20,7 +22,7 @@ function sweepHelpSessions(now = Date.now()): void {
   }
 }
 
-function createHelpSession(options: { ownerId: string; requestedBy: string; categoryId?: string }): HelpSession {
+function createHelpSession(options: { ownerId: string; requestedBy: string; categoryId?: string; query?: string | null }): HelpSession {
   sweepHelpSessions();
   while (sessions.size >= MAX_SESSIONS) {
     const oldest = sessions.keys().next().value;
@@ -32,6 +34,7 @@ function createHelpSession(options: { ownerId: string; requestedBy: string; cate
     ownerId: options.ownerId,
     requestedBy: options.requestedBy,
     categoryId: options.categoryId ?? "general",
+    query: options.query?.trim() || null,
     page: 1,
     totalPages: 1,
     touchedAt: Date.now(),
