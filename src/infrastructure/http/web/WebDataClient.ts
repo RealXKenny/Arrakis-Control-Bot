@@ -243,11 +243,21 @@ class WebDataClient {
 
 /** HTML or entity-encoded text as plain text. */
 function plain(value: string): string {
-  return value
-    .replace(/<[^>]+>/g, "")
+  const stripTagsFixedPoint = (input: string): string => {
+    let current = input;
+    while (true) {
+      const next = current.replace(/<[^>]+>/g, "");
+      if (next === current) return current;
+      current = next;
+    }
+  };
+
+  const decoded = stripTagsFixedPoint(value)
     .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
     .replace(/&#x([0-9a-f]+);/gi, (_, code: string) => String.fromCodePoint(Number.parseInt(code, 16)))
-    .replace(/&quot;/g, "\"").replace(/&#39;|&apos;/g, "'").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")
+    .replace(/&quot;/g, "\"").replace(/&#39;|&apos;/g, "'").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+
+  return stripTagsFixedPoint(decoded)
     .replace(/\s+/g, " ")
     .trim();
 }
