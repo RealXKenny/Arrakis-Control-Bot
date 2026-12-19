@@ -56,16 +56,20 @@ function extractArticle(html: string): Article {
   const start = html.search(/<article\b/i);
   const end = start >= 0 ? html.indexOf("</article>", start) : -1;
   const body = start >= 0 && end > start ? html.slice(start, end) : (/<body[^>]*>([\s\S]*)<\/body>/i.exec(html)?.[1] ?? html);
-  const text = decode(
-    body
+  let previous = "";
+  let sanitized = body;
+  while (sanitized !== previous) {
+    previous = sanitized;
+    sanitized = sanitized
       .replace(/<(script|style|noscript|iframe|svg|nav|form)\b[\s\S]*?<\/\1>/gi, "")
       .replace(/<h[12]\b[^>]*>/gi, "\n\n## ")
       .replace(/<h[3-6]\b[^>]*>/gi, "\n\n### ")
       .replace(/<li\b[^>]*>/gi, "\n- ")
       .replace(/<(br|\/p|\/div|\/tr|\/h\d|\/ul|\/ol)\b[^>]*>/gi, "\n")
       .replace(/<t[dh]\b[^>]*>/gi, " | ")
-      .replace(/<[^>]+>/g, ""),
-  )
+      .replace(/<[^>]+>/g, "");
+  }
+  const text = decode(sanitized)
     .replace(/[ \t\u00a0]+/g, " ")
     .replace(/ *\n */g, "\n")
     .replace(/\n{3,}/g, "\n\n")
