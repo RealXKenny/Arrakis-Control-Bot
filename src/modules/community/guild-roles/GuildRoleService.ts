@@ -3,6 +3,7 @@ import { GuildFeature, PermissionFlagsBits, type Client, type Guild, type GuildM
 import type { GuildRolesConfig } from "../../../infrastructure/config/guildRoles.js";
 import type { GuildRoleSettings, GuildRoleStorage } from "../../../infrastructure/database/roles/GuildRoleRepository.js";
 import type { DiscordAdapterPlayerState } from "../../../infrastructure/http/discord-adapter/DiscordAdapterClient.js";
+import { createBackgroundActorContext } from "../../../shared/actors/createActorContext.js";
 import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
 import { planGuildRoles, type GameGuild, type GuildRolePlan, type MemberLink, type PlanMember } from "./guildRolePlan.js";
 import { guildRoleColors, planOrder, plainGuildName, type GuildRoleColors, type OrderSlot } from "./guildRoleStyle.js";
@@ -28,6 +29,7 @@ import { guildRoleColors, planOrder, plainGuildName, type GuildRoleColors, type 
  * roles follow on the next pass. Sorting is one `setPositions` call per pass, only when the order is wrong.
  */
 export const LINK_TTL_MS = 30 * 60_000;
+export const LINK_FAILURE_RETRY_MS = 5 * 60_000;
 export const LINK_LOOKUPS_PER_PASS = 150;
 const LINK_CONCURRENCY = 4;
 const ROSTER_CONCURRENCY = 3;
@@ -125,6 +127,7 @@ export async function mapLimited<T, R>(items: readonly T[], limit: number, task:
 
 export class GuildRoleService {
   private readonly links = new Map<string, { link: MemberLink; at: number }>();
+  private readonly linkFailures = new Map<string, number>();
   private readonly busy = new Set<string>();
   private timer: NodeJS.Timeout | undefined;
   private lastResult: GuildRolePassResult | null = null;
@@ -222,7 +225,7 @@ export class GuildRoleService {
         return empty("console-unavailable");
       }
       const roster = guild.members.cache.filter((member) => !member.user.bot);
-      await this.refreshLinks([...roster.keys()]);
+      await this.refreshLinks(guild.id, [...roster.values()]);
       members = roster.map((member) => ({ userId: member.id, link: this.linkOf(member.id), roleIds: new Set(member.roles.cache.keys()) }));
     }
     const plan = planGuildRoles({ enabled: settings.enabled, minMembers: settings.minMembers, guilds, members, managed, existingRoleIds, emoji: this.config.emoji });
@@ -257,21 +260,34 @@ export class GuildRoleService {
   }
 
   /** Reads the oldest (never-read first) links, at most `LINK_LOOKUPS_PER_PASS`; a failed read keeps the old value. */
-  private async refreshLinks(userIds: readonly string[]): Promise<void> {
+  private async refreshLinks(guildId: string, members: readonly GuildMember[]): Promise<void> {
     const adapter = this.deps.adapter;
     if (!adapter) return;
     const now = this.now();
+    const userIds = members.map((member) => member.id);
+    const memberById = new Map(members.map((member) => [member.id, member]));
     const present = new Set(userIds);
     for (const id of this.links.keys()) if (!present.has(id)) this.links.delete(id);
+    for (const id of this.linkFailures.keys()) if (!present.has(id)) this.linkFailures.delete(id);
     const due = userIds
-      .filter((id) => now - (this.links.get(id)?.at ?? -Infinity) >= LINK_TTL_MS)
+      .filter((id) => {
+        const failedAt = this.linkFailures.get(id);
+        if (failedAt !== undefined) return now - failedAt >= LINK_FAILURE_RETRY_MS;
+        return now - (this.links.get(id)?.at ?? -Infinity) >= LINK_TTL_MS;
+      })
       .sort((a, b) => (this.links.get(a)?.at ?? -1) - (this.links.get(b)?.at ?? -1))
       .slice(0, LINK_LOOKUPS_PER_PASS);
     let failures = 0;
     await mapLimited(due, LINK_CONCURRENCY, async (userId) => {
       try {
-        this.links.set(userId, { link: linkFromPlayer(await adapter.getCurrentPlayer({ userId, commandName: "guild-roles" })), at: now });
+        const member = memberById.get(userId);
+        if (!member) return;
+        const actor = createBackgroundActorContext(guildId, member, "guild-roles");
+        const link = linkFromPlayer(await adapter.getCurrentPlayer(actor));
+        this.linkFailures.delete(userId);
+        this.links.set(userId, { link, at: now });
       } catch {
+        this.linkFailures.set(userId, now);
         failures += 1;
       }
     });

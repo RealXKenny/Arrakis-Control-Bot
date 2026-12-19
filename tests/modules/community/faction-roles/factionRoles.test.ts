@@ -43,7 +43,7 @@ function fakeGuild(memberRoles: Record<string, string[]>, existingRoles: string[
     const held = new Collection<string, unknown>(roleIds.map((roleId) => [roleId, {}]));
     return [id, {
       id,
-      user: { bot: false, tag: id },
+      user: { bot: false, tag: id, username: id },
       roles: {
         cache: held,
         add: vi.fn((roleId: string) => { held.set(roleId, {}); return Promise.resolve(); }),
@@ -121,13 +121,22 @@ describe("faction role plan (#71)", () => {
 describe("faction role service (#71)", () => {
   it("creates both roles and gives each linked member their House, leaving unlinked members alone", async () => {
     const storage = memoryStorage();
+    const adapter = { getCurrentPlayer: vi.fn(({ userId }: { userId: string }) => Promise.resolve(userId === "c" ? { linked: false } : { linked: true, pawnId: userId === "a" ? 11 : 22, controllerId: 99 })) };
     const { guild, members } = fakeGuild({ a: [], b: [], c: [] });
-    const result = await service({ storage, console: consoleFor({ "11": reading(10, 0), "22": reading(0, 10) }) }).run(guild as unknown as Guild);
+    const result = await service({ storage, console: consoleFor({ "11": reading(10, 0), "22": reading(0, 10) }), adapter }).run(guild as unknown as Guild);
     expect(result).toMatchObject({ status: "done", created: 2, added: 2, removed: 0, pending: 0 });
     expect(guild.roles.create).toHaveBeenCalledWith(expect.objectContaining({ name: "Atreides", permissions: [], mentionable: false }));
     expect(members.get("a")!.roles.add).toHaveBeenCalledWith("new0", expect.any(String));
     expect(members.get("b")!.roles.add).toHaveBeenCalledWith("new1", expect.any(String));
     expect(members.get("c")!.roles.add).not.toHaveBeenCalled();
+    expect(adapter.getCurrentPlayer).toHaveBeenCalledWith(expect.objectContaining({
+      guildId: "g1",
+      channelId: "background",
+      userId: "a",
+      username: "a",
+      roleIds: [],
+      commandName: "faction-roles",
+    }));
   });
 
   it("moves a member to the other House once the cached reading expires", async () => {

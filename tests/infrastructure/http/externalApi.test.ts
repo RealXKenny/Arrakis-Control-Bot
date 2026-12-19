@@ -30,24 +30,32 @@ describe("external API clients", () => {
   });
 
   it("preserves linked player identifiers returned by the Discord Adapter", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      Response.json({
+        linked: true,
+        message: "Linked player loaded",
+        pawnId: "pawn-42",
+        controllerId: 17,
+        characterName: "Kenny",
+        onlineStatus: "Offline",
+        online: false,
+      }),
+    );
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue(
-        Response.json({
-          linked: true,
-          message: "Linked player loaded",
-          pawnId: "pawn-42",
-          controllerId: 17,
-          characterName: "Kenny",
-          onlineStatus: "Offline",
-          online: false,
-        }),
-      ),
+      fetchMock,
     );
 
     const client = new DiscordAdapterClient("https://console.example.com", "test-token");
 
-    await expect(client.getCurrentPlayer({ userId: "discord-user" })).resolves.toEqual({
+    await expect(client.getCurrentPlayer({
+      guildId: "guild-1",
+      channelId: "channel-1",
+      userId: "discord-user",
+      username: "Kenny",
+      roleIds: ["player-role"],
+      commandName: "guild-roles",
+    })).resolves.toEqual({
       linked: true,
       message: "Linked player loaded",
       pawnId: "pawn-42",
@@ -55,6 +63,16 @@ describe("external API clients", () => {
       characterName: "Kenny",
       onlineStatus: "Offline",
       online: false,
+    });
+    expect(JSON.parse(fetchMock.mock.calls[0]![1]!.body as string)).toEqual({
+      actor: {
+        guildId: "guild-1",
+        channelId: "channel-1",
+        userId: "discord-user",
+        username: "Kenny",
+        roleIds: ["player-role"],
+        commandName: "guild-roles",
+      },
     });
   });
 

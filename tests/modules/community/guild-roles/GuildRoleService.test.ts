@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { loadGuildRolesConfig, type GuildRolesConfig } from "../../../../src/infrastructure/config/guildRoles.js";
 import type { GuildRoleSettings, ManagedGuildRole } from "../../../../src/infrastructure/database/roles/GuildRoleRepository.js";
-import { GuildRoleService, LINK_TTL_MS, consoleRows, linkFromPlayer, rosterPlayerIds, type GuildRoleDeps } from "../../../../src/modules/community/guild-roles/GuildRoleService.js";
+import { GuildRoleService, LINK_FAILURE_RETRY_MS, LINK_TTL_MS, consoleRows, linkFromPlayer, rosterPlayerIds, type GuildRoleDeps } from "../../../../src/modules/community/guild-roles/GuildRoleService.js";
 import { describePass, runGuildRolesAction } from "../../../../src/modules/community/guild-roles/guildRolesAdmin.js";
 import { guildRoleColors } from "../../../../src/modules/community/guild-roles/guildRoleStyle.js";
 import { translate } from "../../../../src/shared/i18n/botPhrases.js";
@@ -49,7 +49,7 @@ function fakeGuild(memberRoles: Record<string, string[]>, existingRoles: Array<s
     const held = new Collection<string, unknown>(roleIds.map((roleId) => [roleId, {}]));
     return [id, {
       id,
-      user: { bot: false, tag: id },
+      user: { bot: false, tag: id, username: id },
       roles: {
         cache: held,
         add: vi.fn((roleId: string) => { held.set(roleId, {}); return Promise.resolve(); }),
@@ -111,6 +111,14 @@ describe("guild roles service (#70)", () => {
     expect(guild.roles.create).toHaveBeenCalledWith(expect.objectContaining({ name: "Sand Walkers", permissions: [], mentionable: false }));
     expect(members.get("a")!.roles.add).toHaveBeenCalledWith("new0", expect.any(String));
     expect(storage.roles).toEqual([{ gameGuildId: "7", roleId: "new0", name: "Sand Walkers" }]);
+    expect(adapter.getCurrentPlayer).toHaveBeenCalledWith(expect.objectContaining({
+      guildId: "g1",
+      channelId: "background",
+      userId: "a",
+      username: "a",
+      roleIds: [],
+      commandName: "guild-roles",
+    }));
   });
 
   it("changes nothing when the Console guild list or a roster cannot be read", async () => {
@@ -137,6 +145,10 @@ describe("guild roles service (#70)", () => {
     expect(await roles.run(guild as unknown as Guild)).toMatchObject({ status: "done", deleted: 0, removed: 0 });
     expect(members.get("a")!.roles.remove).not.toHaveBeenCalled();
     adapter.getCurrentPlayer.mockResolvedValue({ linked: false } as never);
+    // A failed read is backoff-cached, so the next pass does not repeat the Console flood.
+    expect(await roles.run(guild as unknown as Guild)).toMatchObject({ status: "done", deleted: 0, removed: 0 });
+    expect(adapter.getCurrentPlayer).toHaveBeenCalledTimes(1);
+    now += LINK_FAILURE_RETRY_MS;
     // Read now: unlinked, and with no other linked member the role itself goes.
     expect(await roles.run(guild as unknown as Guild)).toMatchObject({ deleted: 1 });
     expect(guild.roles.delete).toHaveBeenCalledWith("r7", expect.any(String));
