@@ -133,7 +133,17 @@ function htmlToMarkdown(html: string): { markdown: string; sections: string[] } 
     pendingOpen = "";
   };
 
-  for (const token of html.replace(/<!--[\s\S]*?-->/g, "").matchAll(/<(\/?)([a-zA-Z][a-zA-Z0-9-]*)\b([^>]*)>|([^<]+)|(<)/g)) {
+  const stripHtmlComments = (input: string): string => {
+    let previous: string;
+    let current = input;
+    do {
+      previous = current;
+      current = current.replace(/<!--[\s\S]*?-->/g, "");
+    } while (current !== previous);
+    return current;
+  };
+
+  for (const token of stripHtmlComments(html).matchAll(/<(\/?)([a-zA-Z][a-zA-Z0-9-]*)\b([^>]*)>|([^<]+)|(<)/g)) {
     const [, slash, rawName, attributes, text, stray] = token;
     if (text !== undefined || stray !== undefined) {
       if (skipping) continue;
