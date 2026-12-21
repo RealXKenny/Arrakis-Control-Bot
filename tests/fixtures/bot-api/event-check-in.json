@@ -1,0 +1,94 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/events/check-in",
+  "examples": {
+    "checked-in": {
+      "request": {
+        "eventId": "base-building-competition",
+        "userId": "100000000000000001"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "outcome": "checked-in",
+        "event": {
+          "id": "base-building-competition",
+          "title": "Base Building Competition",
+          "opensAt": "2026-12-08T19:45:00.000Z",
+          "closesAt": "2026-12-08T20:15:00.000Z",
+          "attendeeSolaris": "25000"
+        }
+      }
+    },
+    "already": {
+      "request": {
+        "eventId": "base-building-competition",
+        "userId": "100000000000000002"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "outcome": "already",
+        "event": {
+          "id": "base-building-competition",
+          "title": "Base Building Competition",
+          "opensAt": "2026-12-08T19:45:00.000Z",
+          "closesAt": "2026-12-08T20:15:00.000Z",
+          "attendeeSolaris": "25000"
+        }
+      }
+    },
+    "not-signed-up": {
+      "request": {
+        "eventId": "base-building-competition",
+        "userId": "100000000000000009"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "outcome": "not-signed-up",
+        "event": {
+          "id": "base-building-competition",
+          "title": "Base Building Competition",
+          "opensAt": "2026-12-08T19:45:00.000Z",
+          "closesAt": "2026-12-08T20:15:00.000Z",
+          "attendeeSolaris": "25000"
+        }
+      }
+    },
+    "closed": {
+      "request": {
+        "eventId": "base-building-competition",
+        "userId": "100000000000000001"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "outcome": "closed",
+        "event": {
+          "id": "base-building-competition",
+          "title": "Base Building Competition",
+          "opensAt": "2026-12-08T19:00:00.000Z",
+          "closesAt": "2026-12-08T19:30:00.000Z",
+          "attendeeSolaris": "25000"
+        }
+      }
+    },
+    "no-event": {
+      "request": {
+        "eventId": "spice-race",
+        "userId": "100000000000000001"
+      },
+      "status": 404,
+      "response": {
+        "ok": false,
+        "error": "That event does not exist.",
+        "code": "NO_EVENT"
+      }
+    }
+  }
+}

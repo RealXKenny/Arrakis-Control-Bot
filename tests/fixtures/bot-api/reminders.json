@@ -1,0 +1,199 @@
+{
+  "method": "GET",
+  "path": "/api/v1/bot/reminders",
+  "examples": {
+    "ok": {
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "generatedAt": "2026-12-08T20:00:00.000Z",
+        "reminderWindowSeconds": 900,
+        "announceWindowSeconds": 7200,
+        "items": [
+          {
+            "id": "operation-reminder:200000000000000001:op-1:2026-12-08T21:00:00.000Z:60",
+            "kind": "operation-reminder",
+            "delivery": {
+              "mode": "channel",
+              "channelId": "300000000000000001"
+            },
+            "recipients": ["100000000000000001", "100000000000000002"],
+            "title": "Guild operation: Spice run",
+            "text": "Starts <t:1796763600:F> (<t:1796763600:R>). Meeting point: Arrakeen.",
+            "startsAt": "2026-12-08T21:00:00.000Z",
+            "url": "https://dashboard.example.com/guild?tab=operations"
+          },
+          {
+            "id": "event-reminder:base-building-competition:2027-01-09T18:00:00.000Z:60",
+            "kind": "event-reminder",
+            "delivery": {
+              "mode": "dm",
+              "channelId": null
+            },
+            "recipients": ["100000000000000001"],
+            "title": "Community event: Base building competition",
+            "text": "Starts <t:1799517600:F> (<t:1799517600:R>). You signed up for this event.",
+            "startsAt": "2027-01-09T18:00:00.000Z",
+            "url": "https://dashboard.example.com/events#base-building-competition",
+            "eventId": "base-building-competition",
+            "locales": {
+              "100000000000000001": "de"
+            }
+          },
+          {
+            "id": "upkeep-low:100000000000000001:water-11:1796680000000:low",
+            "kind": "upkeep-low",
+            "delivery": {
+              "mode": "dm",
+              "channelId": null
+            },
+            "recipients": ["100000000000000001"],
+            "title": "Sietch Home is low on water",
+            "text": "Water is at 9%.",
+            "startsAt": null,
+            "url": "https://dashboard.example.com/upkeep",
+            "upkeep": {
+              "resource": "water",
+              "urgent": false,
+              "base": "Sietch Home",
+              "percent": 9,
+              "runsOutAt": null
+            },
+            "locales": {
+              "100000000000000001": "de"
+            }
+          },
+          {
+            "id": "market-price:100000000000000002:watch-1:1796680000000",
+            "kind": "market-price",
+            "delivery": {
+              "mode": "dm",
+              "channelId": null
+            },
+            "recipients": ["100000000000000002"],
+            "title": "Spice Melange is below your alert",
+            "text": "Lowest asking price: 900 Solari.",
+            "startsAt": null,
+            "url": "https://dashboard.example.com/market",
+            "market": {
+              "item": "Spice Melange",
+              "grade": null,
+              "condition": "below",
+              "lowest": "900",
+              "threshold": "1000"
+            }
+          },
+          {
+            "id": "event-payout:base-building-competition:100000000000000004",
+            "kind": "event-payout",
+            "delivery": {
+              "mode": "dm",
+              "channelId": null
+            },
+            "recipients": ["100000000000000004"],
+            "title": "Attendance reward: Base building competition",
+            "text": "25,000 Solaris were paid into your player bank for attending Base building competition.",
+            "startsAt": null,
+            "url": "https://dashboard.example.com/bank",
+            "eventId": "base-building-competition",
+            "payout": {
+              "event": "Base building competition",
+              "amount": "25000"
+            },
+            "locales": {
+              "100000000000000004": "fr"
+            }
+          },
+          {
+            "id": "bounty:bt_0123456789abcdef0123456789abcdef:claimed",
+            "kind": "bounty",
+            "delivery": {
+              "mode": "dm",
+              "channelId": null
+            },
+            "recipients": ["100000000000000005"],
+            "title": "Your bounty on Feyd was collected",
+            "text": "Feyd was killed. The 10,000 Solaris you put up were paid to the hunter.",
+            "startsAt": null,
+            "url": "https://dashboard.example.com/pvp?tab=bounties",
+            "bounty": {
+              "event": "claimed",
+              "target": "Feyd",
+              "amount": "10000"
+            },
+            "locales": {
+              "100000000000000005": "de"
+            }
+          },
+          {
+            "id": "advent:2026:last-door:100000000000000006",
+            "kind": "advent-last-door",
+            "delivery": {
+              "mode": "dm",
+              "channelId": null
+            },
+            "recipients": ["100000000000000006"],
+            "title": "The last advent door opens tonight",
+            "text": "Door 25 opens at midnight Eastern time. Earlier doors you missed are still open until the end of December.",
+            "startsAt": null,
+            "url": "https://dashboard.example.com/advent",
+            "advent": {
+              "opensAt": "2026-12-25T05:00:00.000Z"
+            }
+          },
+          {
+            "id": "inbox-digest:100000000000000003:2026-12-08",
+            "kind": "inbox-digest",
+            "delivery": {
+              "mode": "dm",
+              "channelId": null
+            },
+            "recipients": ["100000000000000003"],
+            "title": "Your daily Arrakis Control digest",
+            "text": "3 alerts since your last digest:\n- Sietch Home is low on water\n- Spice Melange is below your alert\n- and 1 more",
+            "startsAt": null,
+            "url": "https://dashboard.example.com/inbox",
+            "digest": {
+              "day": "2026-12-08",
+              "entries": [
+                {
+                  "id": "upkeep-low:100000000000000003:water-11:1796680000000:low",
+                  "kind": "upkeep-low",
+                  "title": "Sietch Home is low on water",
+                  "url": "https://dashboard.example.com/upkeep",
+                  "heldAt": "2026-12-07T21:15:00.000Z",
+                  "upkeep": {
+                    "resource": "water",
+                    "urgent": false,
+                    "base": "Sietch Home",
+                    "percent": 9,
+                    "runsOutAt": null
+                  }
+                },
+                {
+                  "id": "market-price:100000000000000003:watch-1:1796680000000",
+                  "kind": "market-price",
+                  "title": "Spice Melange is below your alert",
+                  "url": "https://dashboard.example.com/market",
+                  "heldAt": "2026-12-08T03:40:00.000Z",
+                  "market": {
+                    "item": "Spice Melange",
+                    "grade": null,
+                    "condition": "below",
+                    "lowest": "900",
+                    "threshold": "1000"
+                  }
+                }
+              ],
+              "more": 1
+            },
+            "locales": {
+              "100000000000000003": "fr"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

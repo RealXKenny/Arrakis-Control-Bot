@@ -1,0 +1,55 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/upkeep-alerts",
+  "examples": {
+    "on": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000009"],
+        "action": "on"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "enabled": true,
+        "url": "https://dashboard.example.com/upkeep"
+      }
+    },
+    "off": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": [],
+        "action": "off"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "enabled": false,
+        "url": "https://dashboard.example.com/upkeep"
+      }
+    },
+    "unlinked": {
+      "request": {
+        "userId": "100000000000000002",
+        "guildId": "200000000000000001",
+        "username": "stilgar",
+        "roles": [],
+        "action": "on"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "unlinked"
+      }
+    }
+  }
+}

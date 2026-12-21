@@ -1,0 +1,75 @@
+{
+  "method": "GET",
+  "path": "/api/v1/bot/bases",
+  "examples": {
+    "ok": {
+      "query": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "Paul",
+        "roles": "500000000000000001,500000000000000002"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "observedAt": "2026-12-08T19:58:00.000Z",
+        "source": "background",
+        "limited": false,
+        "bases": [
+          {
+            "name": "Sietch Home",
+            "owned": true,
+            "waterPercent": 40,
+            "waterEmptyAt": "2026-12-09T03:58:00.000Z",
+            "waterAlertAt": "2026-12-09T01:58:00.000Z",
+            "waterAlertPercent": 10,
+            "generatorRunsOutAt": "2026-12-08T20:58:00.000Z"
+          },
+          {
+            "name": "Shared Outpost",
+            "owned": false,
+            "waterPercent": null,
+            "waterEmptyAt": null,
+            "waterAlertAt": null,
+            "waterAlertPercent": 25,
+            "generatorRunsOutAt": null
+          }
+        ],
+        "url": "https://dashboard.example.com/upkeep"
+      }
+    },
+    "unlinked": {
+      "query": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "Paul",
+        "roles": ""
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "unlinked"
+      }
+    },
+    "limited": {
+      "query": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "Paul",
+        "roles": ""
+      },
+      "status": 429,
+      "response": {
+        "ok": false,
+        "apiVersion": "1",
+        "status": "limited",
+        "retryAfter": 30,
+        "error": "Request failed",
+        "code": "INTERNAL_ERROR"
+      }
+    }
+  }
+}

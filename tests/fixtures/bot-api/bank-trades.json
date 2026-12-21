@@ -1,0 +1,329 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/bank-trades",
+  "examples": {
+    "list": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "displayName": "Paul",
+        "action": "list"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "trades": [
+          {
+            "id": "tr_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "rev": 1,
+            "role": "proposer",
+            "otherName": null,
+            "code": "K7M2Q9XP",
+            "state": "open",
+            "youGive": {
+              "solaris": "5000",
+              "items": [
+                {
+                  "item": {
+                    "templateId": "Water_Canister",
+                    "name": "Water Canister",
+                    "quality": 0,
+                    "durability": null,
+                    "augments": 0
+                  },
+                  "quantity": 2
+                }
+              ]
+            },
+            "youGet": null,
+            "canAccept": false,
+            "canCancel": true,
+            "cancelledBy": null,
+            "failureCode": null,
+            "waitingOn": null,
+            "expiresAt": 1765310400000,
+            "createdAt": 1765224000000,
+            "updatedAt": 1765224000000
+          }
+        ],
+        "url": "https://dashboard.example.com/bank"
+      }
+    },
+    "preview": {
+      "request": {
+        "userId": "100000000000000002",
+        "guildId": "200000000000000001",
+        "username": "chani",
+        "displayName": "Chani",
+        "action": "preview",
+        "code": "K7M2Q9XP"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "preview": {
+          "id": "tr_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "rev": 1,
+          "proposerName": "Paul",
+          "youGet": {
+            "solaris": "5000",
+            "items": [
+              {
+                "item": {
+                  "templateId": "Water_Canister",
+                  "name": "Water Canister",
+                  "quality": 0,
+                  "durability": null,
+                  "augments": 0
+                },
+                "quantity": 2
+              }
+            ]
+          },
+          "expiresAt": 1765310400000
+        },
+        "url": "https://dashboard.example.com/bank"
+      }
+    },
+    "propose": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "displayName": "Paul",
+        "action": "propose",
+        "solaris": "5000",
+        "items": [
+          {
+            "lot": "s:Water_Canister:0",
+            "quantity": 2
+          }
+        ],
+        "idempotencyKey": "discord-1234567890"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "trade": {
+          "id": "tr_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "rev": 1,
+          "role": "proposer",
+          "otherName": null,
+          "code": "K7M2Q9XP",
+          "state": "open",
+          "youGive": {
+            "solaris": "5000",
+            "items": [
+              {
+                "item": {
+                  "templateId": "Water_Canister",
+                  "name": "Water Canister",
+                  "quality": 0,
+                  "durability": null,
+                  "augments": 0
+                },
+                "quantity": 2
+              }
+            ]
+          },
+          "youGet": null,
+          "canAccept": false,
+          "canCancel": true,
+          "cancelledBy": null,
+          "failureCode": null,
+          "waitingOn": null,
+          "expiresAt": 1765310400000,
+          "createdAt": 1765224000000,
+          "updatedAt": 1765224000000
+        },
+        "notify": null,
+        "url": "https://dashboard.example.com/bank"
+      }
+    },
+    "answer": {
+      "request": {
+        "userId": "100000000000000002",
+        "guildId": "200000000000000001",
+        "username": "chani",
+        "displayName": "Chani",
+        "action": "answer",
+        "code": "K7M2Q9XP",
+        "rev": 1,
+        "solaris": "12000",
+        "items": []
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "trade": {
+          "id": "tr_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "rev": 3,
+          "role": "partner",
+          "otherName": "Paul",
+          "code": null,
+          "state": "answered",
+          "youGive": {
+            "solaris": "12000",
+            "items": []
+          },
+          "youGet": {
+            "solaris": "5000",
+            "items": [
+              {
+                "item": {
+                  "templateId": "Water_Canister",
+                  "name": "Water Canister",
+                  "quality": 0,
+                  "durability": null,
+                  "augments": 0
+                },
+                "quantity": 2
+              }
+            ]
+          },
+          "canAccept": false,
+          "canCancel": true,
+          "cancelledBy": null,
+          "failureCode": null,
+          "waitingOn": null,
+          "expiresAt": 1765310400000,
+          "createdAt": 1765224000000,
+          "updatedAt": 1765224060000
+        },
+        "notify": "100000000000000001",
+        "url": "https://dashboard.example.com/bank"
+      }
+    },
+    "accept": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "displayName": "Paul",
+        "action": "accept",
+        "id": "tr_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "rev": 3
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "trade": {
+          "id": "tr_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "rev": 4,
+          "role": "proposer",
+          "otherName": "Chani",
+          "code": null,
+          "state": "settling",
+          "youGive": {
+            "solaris": "5000",
+            "items": [
+              {
+                "item": {
+                  "templateId": "Water_Canister",
+                  "name": "Water Canister",
+                  "quality": 0,
+                  "durability": null,
+                  "augments": 0
+                },
+                "quantity": 2
+              }
+            ]
+          },
+          "youGet": {
+            "solaris": "12000",
+            "items": []
+          },
+          "canAccept": false,
+          "canCancel": false,
+          "cancelledBy": null,
+          "failureCode": null,
+          "waitingOn": null,
+          "expiresAt": 1765310400000,
+          "createdAt": 1765224000000,
+          "updatedAt": 1765224120000
+        },
+        "notify": "100000000000000002",
+        "url": "https://dashboard.example.com/bank"
+      }
+    },
+    "cancel": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "displayName": "Paul",
+        "action": "cancel",
+        "id": "tr_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "trade": {
+          "id": "tr_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "rev": 2,
+          "role": "proposer",
+          "otherName": null,
+          "code": null,
+          "state": "cancelling",
+          "youGive": {
+            "solaris": "5000",
+            "items": [
+              {
+                "item": {
+                  "templateId": "Water_Canister",
+                  "name": "Water Canister",
+                  "quality": 0,
+                  "durability": null,
+                  "augments": 0
+                },
+                "quantity": 2
+              }
+            ]
+          },
+          "youGet": null,
+          "canAccept": false,
+          "canCancel": false,
+          "cancelledBy": "proposer",
+          "failureCode": null,
+          "waitingOn": null,
+          "expiresAt": 1765310400000,
+          "createdAt": 1765224000000,
+          "updatedAt": 1765224090000
+        },
+        "notify": null,
+        "url": "https://dashboard.example.com/bank"
+      }
+    },
+    "unknown-code": {
+      "request": {
+        "userId": "100000000000000002",
+        "guildId": "200000000000000001",
+        "username": "chani",
+        "displayName": "Chani",
+        "action": "preview",
+        "code": "ZZZZ2222"
+      },
+      "status": 404,
+      "response": {
+        "ok": false,
+        "apiVersion": "1",
+        "status": "refused",
+        "code": "TRADE_NOT_FOUND",
+        "error": "No open trade has that code. Check it with the other player."
+      }
+    }
+  }
+}

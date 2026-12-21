@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  pull_request:
+  # Release branches are checked by their pull request only; a push trigger
+  # for them ran the same CI twice for every push. Run CI by hand from the
+  # Actions tab for a branch that has no pull request yet.
+  push:
+    branches: [main, v2]
+  merge_group:
+    types: [checks_requested]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer run replaces an older one for the same pull request or branch, so
+# several quick pushes to a release branch no longer run CI in full each time.
+# Pushes to main (which can lead to a release) and merge-queue entries keep a
+# group of their own and are never cancelled.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || (github.event_name == 'merge_group' || github.ref == 'refs/heads/main') && github.run_id || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: checks (${{ matrix.task }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # One runner per check so a slow task cannot starve the others.
+        task: [typecheck, lint, test, test:load, audit]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ${{ matrix.task }}
+        run: npm run ${{ matrix.task == 'audit' && 'audit:prod' || matrix.task }}
+
+  workflow-validation:
+    name: CI / Workflow Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download and verify actionlint
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/actionlint.tar.gz"
+          curl --fail --location --retry 3 --silent --show-error \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz \
+            --output "$archive"
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
+      - name: Lint GitHub Actions workflows
+        run: '"$RUNNER_TEMP/actionlint" -color .github/workflows/*.yml'
+
+  verify:
+    if: always()
+    needs: [checks, workflow-validation]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every CI job to pass
+        env:
+          CHECKS_RESULT: ${{ needs.checks.result }}
+          WORKFLOW_RESULT: ${{ needs.workflow-validation.result }}
+        run: test "$CHECKS_RESULT" = success && test "$WORKFLOW_RESULT" = success

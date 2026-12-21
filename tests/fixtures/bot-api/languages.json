@@ -1,0 +1,27 @@
+{
+  "method": "GET",
+  "path": "/api/v1/bot/languages",
+  "examples": {
+    "ok": {
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "complete": true,
+        "locales": {
+          "100000000000000001": "de",
+          "100000000000000003": "pt-BR"
+        }
+      }
+    },
+    "unavailable": {
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "unavailable"
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/community-xp",
+  "examples": {
+    "set": {
+      "request": {},
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "revision": 3,
+        "boosts": [{ "id": "weekend-1", "startsAt": 4102444800000, "endsAt": 4102617600000 }],
+        "levelRoles": [{ "level": 5, "roleId": "300000000000000001" }]
+      }
+    }
+  }
+}

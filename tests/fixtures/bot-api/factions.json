@@ -1,0 +1,19 @@
+{
+  "method": "GET",
+  "path": "/api/v1/bot/factions",
+  "examples": {
+    "ok": {
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "fetchedAt": "2026-12-08T19:45:00.000Z",
+        "atreides": 12,
+        "harkonnen": 9,
+        "unaligned": 4,
+        "unknown": 1,
+        "truncated": false
+      }
+    }
+  }
+}

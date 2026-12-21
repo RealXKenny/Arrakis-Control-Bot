@@ -1,0 +1,34 @@
+{
+  "method": "GET",
+  "path": "/api/v1/bot/spice",
+  "examples": {
+    "ok": {
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "observedAt": "2026-12-08T19:59:30.000Z",
+        "map": "DeepDesert",
+        "spice": {
+          "count": 3,
+          "sectors": ["D5", "F3"],
+          "fields": [
+            { "id": "4101", "sector": "D5", "size": "large" },
+            { "id": "4102", "sector": "D5", "size": "small" },
+            { "id": "4103", "sector": "F3", "size": "medium" }
+          ]
+        }
+      }
+    },
+    "none": {
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "observedAt": "2026-12-08T19:59:30.000Z",
+        "map": "DeepDesert",
+        "spice": null
+      }
+    }
+  }
+}

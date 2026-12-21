@@ -1,0 +1,162 @@
+{
+  "method": "GET",
+  "path": "/api/v1/bot/whereami",
+  "examples": {
+    "ok": {
+      "query": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "Paul",
+        "roles": "500000000000000001,500000000000000002"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "online": true,
+        "lastSeenAt": "2026-12-08T19:59:30.250Z",
+        "map": "HaggaBasin",
+        "mapLabel": "Hagga Basin",
+        "place": {
+          "kind": "region",
+          "name": "Western Vermillius Gap"
+        },
+        "position": {
+          "x": -120000,
+          "y": 60000,
+          "z": 2141
+        },
+        "url": "https://dashboard.example.com/map/hagga-basin"
+      }
+    },
+    "just-logged-out": {
+      "query": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "Paul",
+        "roles": ""
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "online": false,
+        "lastSeenAt": "2026-12-08T19:50:00.000Z",
+        "map": "DeepDesert",
+        "mapLabel": "Deep Desert",
+        "place": {
+          "kind": "sector",
+          "name": "E5",
+          "pvp": true
+        },
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 1500
+        },
+        "url": "https://dashboard.example.com/map/deep-desert"
+      }
+    },
+    "unmapped": {
+      "query": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "Paul",
+        "roles": ""
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "online": true,
+        "lastSeenAt": "2026-12-08T19:59:30.250Z",
+        "map": null,
+        "mapLabel": null,
+        "place": null,
+        "position": {
+          "x": 1,
+          "y": 2,
+          "z": 3
+        },
+        "url": "https://dashboard.example.com/map"
+      }
+    },
+    "offline": {
+      "query": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "Paul",
+        "roles": ""
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "offline",
+        "lastSeenAt": "2026-12-08T19:00:00.000Z"
+      }
+    },
+    "unlinked": {
+      "query": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "Paul",
+        "roles": ""
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "unlinked"
+      }
+    },
+    "disabled": {
+      "query": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000009",
+        "username": "Paul",
+        "roles": ""
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "disabled"
+      }
+    },
+    "unavailable": {
+      "query": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "Paul",
+        "roles": ""
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "unavailable"
+      }
+    },
+    "limited": {
+      "query": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "Paul",
+        "roles": ""
+      },
+      "status": 429,
+      "response": {
+        "ok": false,
+        "apiVersion": "1",
+        "status": "limited",
+        "retryAfter": 30,
+        "error": "Request failed",
+        "code": "INTERNAL_ERROR"
+      }
+    }
+  }
+}

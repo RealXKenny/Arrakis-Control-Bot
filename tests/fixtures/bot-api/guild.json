@@ -1,0 +1,127 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/guild",
+  "examples": {
+    "ok": {
+      "request": {
+        "guildId": "200000000000000000",
+        "channels": [
+          {
+            "id": "300000000000000000",
+            "name": "Community",
+            "type": "category",
+            "parentId": null,
+            "position": 0
+          },
+          {
+            "id": "300000000000000001",
+            "name": "announcements",
+            "type": "announcement",
+            "parentId": "300000000000000000",
+            "position": 1
+          },
+          {
+            "id": "300000000000000002",
+            "name": "general",
+            "type": "text",
+            "parentId": "300000000000000000",
+            "position": 2
+          },
+          {
+            "id": "300000000000000003",
+            "name": "Lounge",
+            "type": "voice",
+            "parentId": null,
+            "position": 3
+          }
+        ],
+        "roles": [
+          {
+            "id": "200000000000000000",
+            "name": "@everyone",
+            "color": 0,
+            "position": 0,
+            "managed": false,
+            "elevated": false
+          },
+          {
+            "id": "400000000000000001",
+            "name": "Verified",
+            "color": 13215850,
+            "position": 4,
+            "managed": false,
+            "elevated": false
+          },
+          {
+            "id": "400000000000000003",
+            "name": "Moderators",
+            "color": 3447003,
+            "position": 6,
+            "managed": false,
+            "elevated": true
+          },
+          {
+            "id": "400000000000000002",
+            "name": "Arrakis Control",
+            "color": 0,
+            "position": 9,
+            "managed": true,
+            "elevated": false
+          }
+        ],
+        "panels": ["music panel", "voice panel", "live player list"],
+        "settings": [
+          {
+            "key": "WELCOME_CHANNEL_ID",
+            "kind": "channel",
+            "group": "Welcome",
+            "label": "Welcome channel",
+            "value": "300000000000000002"
+          },
+          {
+            "key": "VERIFIED_ROLE_ID",
+            "kind": "role",
+            "group": "Roles",
+            "label": "Verified role",
+            "value": null
+          },
+          {
+            "key": "CHATBOT_CHANNEL_IDS",
+            "kind": "channels",
+            "group": "Chatbot",
+            "label": "Chatbot channels",
+            "value": "300000000000000002,300000000000000001"
+          }
+        ]
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1"
+      }
+    },
+    "invalid": {
+      "request": {
+        "guildId": "200000000000000000",
+        "channels": [],
+        "roles": [],
+        "panels": [],
+        "settings": [
+          {
+            "key": "DISCORD_TOKEN",
+            "kind": "channel",
+            "group": "Core",
+            "label": "Token",
+            "value": null
+          }
+        ]
+      },
+      "status": 400,
+      "response": {
+        "ok": false,
+        "error": "Invalid server directory.",
+        "code": "BAD_REQUEST"
+      }
+    }
+  }
+}

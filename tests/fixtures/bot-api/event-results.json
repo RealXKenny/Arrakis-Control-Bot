@@ -1,0 +1,51 @@
+{
+  "method": "GET",
+  "path": "/api/v1/bot/events/results",
+  "examples": {
+    "posted": {
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "channelId": "400000000000000001",
+        "results": [
+          {
+            "eventId": "base-building-competition",
+            "title": "Base Building Competition",
+            "endsAt": "2026-12-08T19:00:00.000Z",
+            "revision": "6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+            "updatedAt": "2026-12-08T19:30:00.000Z",
+            "note": "Thanks to everyone who built.",
+            "placements": [
+              {
+                "place": 1,
+                "name": "First House",
+                "prizeSolaris": "100000",
+                "prizeItems": "A golden thumper",
+                "paid": true
+              },
+              { "place": 2, "name": "Second Sietch", "prizeSolaris": "50000", "prizeItems": "", "paid": false },
+              { "place": 3, "name": "Third Crew", "prizeSolaris": "0", "prizeItems": "A title", "paid": false }
+            ],
+            "prizesPaid": "100000",
+            "attendance": { "attended": 12, "paid": 12, "amountEach": "5000" },
+            "photos": 2,
+            "url": "https://dashboard.example.com/events/base-building-competition/results"
+          }
+        ]
+      }
+    },
+    "none": {
+      "status": 200,
+      "response": { "ok": true, "apiVersion": "1", "channelId": "400000000000000001", "results": [] }
+    },
+    "unavailable": {
+      "status": 503,
+      "response": {
+        "ok": false,
+        "error": "Event results are temporarily unavailable.",
+        "code": "INTERNAL_ERROR"
+      }
+    }
+  }
+}

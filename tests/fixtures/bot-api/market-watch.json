@@ -1,0 +1,199 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/market-watch",
+  "examples": {
+    "search": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000001"],
+        "action": "search",
+        "q": "spice"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "items": [
+          {
+            "templateId": "spice_melange",
+            "name": "Spice Melange",
+            "grade": null,
+            "lowestPrice": "950"
+          },
+          {
+            "templateId": "spice_residue",
+            "name": "Spice Residue",
+            "grade": null,
+            "lowestPrice": "40"
+          }
+        ]
+      }
+    },
+    "list": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000001"],
+        "action": "list"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "watches": [
+          {
+            "id": "6f1c2a4e-1b2c-4d3e-8f40-5a6b7c8d9e01",
+            "templateId": "spice_melange",
+            "name": "Spice Melange",
+            "grade": null,
+            "below": "900",
+            "above": null,
+            "cooldownMinutes": 60
+          },
+          {
+            "id": "6f1c2a4e-1b2c-4d3e-8f40-5a6b7c8d9e02",
+            "templateId": "plastanium_ingot",
+            "name": "Plastanium Ingot",
+            "grade": 3,
+            "below": "1200",
+            "above": "2500",
+            "cooldownMinutes": 240
+          }
+        ],
+        "limit": 20,
+        "dmAlerts": true,
+        "url": "https://dashboard.example.com/market/planner"
+      }
+    },
+    "add": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000001"],
+        "action": "add",
+        "item": "spice_melange",
+        "grade": null,
+        "below": "900",
+        "above": null,
+        "cooldownMinutes": 60
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "watch": {
+          "id": "6f1c2a4e-1b2c-4d3e-8f40-5a6b7c8d9e01",
+          "templateId": "spice_melange",
+          "name": "Spice Melange",
+          "grade": null,
+          "below": "900",
+          "above": null,
+          "cooldownMinutes": 60
+        },
+        "updated": false,
+        "lowestPrice": "950",
+        "count": 2,
+        "limit": 20,
+        "dmAlerts": true,
+        "url": "https://dashboard.example.com/market/planner"
+      }
+    },
+    "add-unknown": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000001"],
+        "action": "add",
+        "item": "spice",
+        "grade": null,
+        "below": "900",
+        "above": null,
+        "cooldownMinutes": 60
+      },
+      "status": 404,
+      "response": {
+        "ok": false,
+        "apiVersion": "1",
+        "status": "refused",
+        "code": "NOT_FOUND",
+        "error": "No market item matches that name. Pick one of the suggestions."
+      }
+    },
+    "add-limit": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000001"],
+        "action": "add",
+        "item": "spice_melange",
+        "grade": null,
+        "below": "900",
+        "above": null,
+        "cooldownMinutes": 60
+      },
+      "status": 409,
+      "response": {
+        "ok": false,
+        "apiVersion": "1",
+        "status": "refused",
+        "code": "WATCH_LIMIT",
+        "error": "Remove a watch before adding more than 20."
+      }
+    },
+    "remove": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000001"],
+        "action": "remove",
+        "watchId": "6f1c2a4e-1b2c-4d3e-8f40-5a6b7c8d9e02"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "removed": {
+          "id": "6f1c2a4e-1b2c-4d3e-8f40-5a6b7c8d9e02",
+          "templateId": "plastanium_ingot",
+          "name": "Plastanium Ingot",
+          "grade": 3,
+          "below": "1200",
+          "above": "2500",
+          "cooldownMinutes": 240
+        },
+        "count": 1,
+        "limit": 20,
+        "url": "https://dashboard.example.com/market/planner"
+      }
+    },
+    "remove-missing": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000001"],
+        "action": "remove",
+        "watchId": "6f1c2a4e-1b2c-4d3e-8f40-5a6b7c8d9e09"
+      },
+      "status": 404,
+      "response": {
+        "ok": false,
+        "apiVersion": "1",
+        "status": "refused",
+        "code": "NOT_FOUND",
+        "error": "That watch is not on your market planner any more."
+      }
+    }
+  }
+}

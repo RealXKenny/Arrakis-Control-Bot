@@ -1,0 +1,63 @@
+{
+  "method": "GET",
+  "path": "/api/v1/bot/hall-of-fame",
+  "examples": {
+    "ok": {
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "generatedAt": "2026-12-08T20:00:00.000Z",
+        "weeks": [
+          {
+            "weekId": "2026-11-30",
+            "solaris": [
+              {
+                "place": 1,
+                "name": "Vox",
+                "prize": "500000",
+                "gain": "447216"
+              },
+              {
+                "place": 2,
+                "name": "Chani",
+                "prize": "250000",
+                "gain": "301000"
+              }
+            ],
+            "dungeons": [
+              {
+                "place": 1,
+                "name": "Stilgar",
+                "prize": "100000",
+                "runs": 14
+              }
+            ]
+          }
+        ],
+        "champions": {
+          "solaris": [
+            {
+              "name": "Vox",
+              "wins": 1,
+              "podiums": 1
+            },
+            {
+              "name": "Chani",
+              "wins": 0,
+              "podiums": 1
+            }
+          ],
+          "dungeons": [
+            {
+              "name": "Stilgar",
+              "wins": 1,
+              "podiums": 1
+            }
+          ]
+        },
+        "weeksKept": 8
+      }
+    }
+  }
+}

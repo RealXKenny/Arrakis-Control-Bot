@@ -1,0 +1,43 @@
+{
+  "method": "GET",
+  "path": "/api/v1/bot/bounty-claims",
+  "examples": {
+    "ok": {
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "generatedAt": "2026-12-08T20:00:00.000Z",
+        "windowSeconds": 86400,
+        "claims": [
+          {
+            "id": "bt_b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "targetName": "Feyd",
+            "hunterName": "Paul",
+            "amount": "25000",
+            "claimedAt": "2026-12-08T18:30:00.000Z"
+          },
+          {
+            "id": "bt_c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+            "targetName": "Rabban",
+            "hunterName": null,
+            "amount": "5000",
+            "claimedAt": "2026-12-08T19:45:00.000Z"
+          }
+        ],
+        "url": "https://dashboard.example.com/pvp?tab=bounties"
+      }
+    },
+    "empty": {
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "generatedAt": "2026-12-08T20:00:00.000Z",
+        "windowSeconds": 86400,
+        "claims": [],
+        "url": "https://dashboard.example.com/pvp?tab=bounties"
+      }
+    }
+  }
+}
