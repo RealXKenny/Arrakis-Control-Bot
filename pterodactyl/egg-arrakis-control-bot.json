@@ -1199,6 +1199,16 @@
       "field_type": "text"
     },
     {
+      "name": "Database Slow Query Ms",
+      "description": "Queries slower than this many milliseconds are logged without their values. 0 turns it off. Default 1000.",
+      "env_variable": "DATABASE_SLOW_QUERY_MS",
+      "default_value": "1000",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|integer|min:0",
+      "field_type": "text"
+    },
+    {
       "name": "Message Archive Retention Days",
       "description": "Delete archived messages older than this many days. 0 keeps everything. Deletion cannot be undone.",
       "env_variable": "MESSAGE_ARCHIVE_RETENTION_DAYS",
@@ -3472,6 +3482,16 @@
       "name": "Ticket Wait Alert Channel ID",
       "description": "Optional bot setting (TICKET_WAIT_ALERT_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "TICKET_WAIT_ALERT_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Duty Role ID",
+      "description": "Role given by /duty on and removed by /duty off.",
+      "env_variable": "DUTY_ROLE_ID",
       "default_value": "",
       "user_viewable": true,
       "user_editable": true,

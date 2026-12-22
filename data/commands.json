@@ -696,6 +696,23 @@
     ]
   },
   {
+    "name": "duty",
+    "description": "Staff: go on or off duty, which gives or removes the duty role.",
+    "type": 1,
+    "options": [
+      {
+        "name": "on",
+        "description": "Go on duty and get the duty role.",
+        "type": 1
+      },
+      {
+        "name": "off",
+        "description": "Go off duty and drop the duty role.",
+        "type": 1
+      }
+    ]
+  },
+  {
     "name": "factions",
     "description": "See how many players are Atreides, Harkonnen or neutral.",
     "type": 1,

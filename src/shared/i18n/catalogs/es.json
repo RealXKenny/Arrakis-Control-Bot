@@ -2931,5 +2931,13 @@
   "• **{0}**: {1} Solaris · removed by staff {2}, refunded": "• **{0}**: {1} Solaris · eliminada por el equipo {2}, reembolsada",
   "• **{0}**: {1} Solaris · removed by staff, refund on the way": "• **{0}**: {1} Solaris · eliminada por el equipo, reembolso en camino",
   "• **{0}**: {1} Solaris · ended by the dashboard {2}, refunded": "• **{0}**: {1} Solaris · finalizada por el panel {2}, reembolsada",
-  "• **{0}**: {1} Solaris · ended by the dashboard, refund on the way": "• **{0}**: {1} Solaris · finalizada por el panel, reembolso en camino"
+  "• **{0}**: {1} Solaris · ended by the dashboard, refund on the way": "• **{0}**: {1} Solaris · finalizada por el panel, reembolso en camino",
+  "See which of the players you follow are in game now.": "Mira quiénes de los jugadores que sigues están en el juego.",
+  "Attach a note or a link to a moderation case.": "Adjunta una nota o un enlace a un caso de moderación.",
+  "A message link, a picture link or what you saw.": "Un enlace a un mensaje o imagen, o lo que viste.",
+  "Count a year's moderation cases by kind.": "Cuenta los casos de moderación de un año por tipo.",
+  "The year; this year when left out.": "El año; si lo omites, el actual.",
+  "Staff: go on or off duty, which gives or removes the duty role.": "Equipo: entra o sal de servicio y recibe o pierde el rol.",
+  "Go on duty and get the duty role.": "Entra de servicio y recibe el rol.",
+  "Go off duty and drop the duty role.": "Sal de servicio y quita el rol."
 }

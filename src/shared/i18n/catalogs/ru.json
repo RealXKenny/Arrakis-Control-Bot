@@ -2931,5 +2931,13 @@
   "• **{0}**: {1} Solaris · removed by staff {2}, refunded": "• **{0}**: {1} Solaris · удалена командой {2}, возвращено",
   "• **{0}**: {1} Solaris · removed by staff, refund on the way": "• **{0}**: {1} Solaris · удалена командой, возврат в пути",
   "• **{0}**: {1} Solaris · ended by the dashboard {2}, refunded": "• **{0}**: {1} Solaris · завершена панелью {2}, возвращено",
-  "• **{0}**: {1} Solaris · ended by the dashboard, refund on the way": "• **{0}**: {1} Solaris · завершена панелью, возврат в пути"
+  "• **{0}**: {1} Solaris · ended by the dashboard, refund on the way": "• **{0}**: {1} Solaris · завершена панелью, возврат в пути",
+  "See which of the players you follow are in game now.": "Кто из тех, за кем вы следите, сейчас в игре.",
+  "Attach a note or a link to a moderation case.": "Добавить заметку или ссылку к делу модерации.",
+  "A message link, a picture link or what you saw.": "Ссылка на сообщение или картинку, или что вы видели.",
+  "Count a year's moderation cases by kind.": "Подсчитать дела модерации за год по видам.",
+  "The year; this year when left out.": "Год; если не указан — текущий.",
+  "Staff: go on or off duty, which gives or removes the duty role.": "Персонал: начать или закончить дежурство (выдаёт или снимает роль).",
+  "Go on duty and get the duty role.": "Начать дежурство и получить роль.",
+  "Go off duty and drop the duty role.": "Закончить дежурство и снять роль."
 }

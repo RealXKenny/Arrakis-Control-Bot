@@ -2955,6 +2955,14 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["• **{0}**: {1} Solaris · removed by staff, refund on the way", "• **{0}**: {1} Solaris · vom Team entfernt, Erstattung läuft", "• **{0}**: {1} Solaris · supprimée par l'équipe, remboursement en cours"],
   ["• **{0}**: {1} Solaris · ended by the dashboard {2}, refunded", "• **{0}**: {1} Solaris · vom Dashboard beendet {2}, erstattet", "• **{0}**: {1} Solaris · clôturée par le tableau de bord {2}, remboursée"],
   ["• **{0}**: {1} Solaris · ended by the dashboard, refund on the way", "• **{0}**: {1} Solaris · vom Dashboard beendet, Erstattung läuft", "• **{0}**: {1} Solaris · clôturée par le tableau de bord, remboursement en cours"],
+  ["See which of the players you follow are in game now.", "Sieh, wer von denen, denen du folgst, gerade im Spiel ist.", "Voir qui, parmi les joueurs que vous suivez, est en jeu."],
+  ["Attach a note or a link to a moderation case.", "Eine Notiz oder einen Link an einen Moderationsfall anhängen.", "Joindre une note ou un lien à un dossier de modération."],
+  ["A message link, a picture link or what you saw.", "Ein Nachrichtenlink, Bildlink oder was du gesehen hast.", "Un lien de message, d'image, ou ce que vous avez vu."],
+  ["Count a year's moderation cases by kind.", "Die Moderationsfälle eines Jahres nach Art zählen.", "Compter les dossiers de modération d'une année par type."],
+  ["The year; this year when left out.", "Das Jahr; ohne Angabe das laufende.", "L'année ; l'année en cours si omise."],
+  ["Staff: go on or off duty, which gives or removes the duty role.", "Team: Dienst an- oder abmelden (gibt oder entfernt die Dienstrolle).", "Équipe : prendre ou quitter son service (ajoute ou retire le rôle)."],
+  ["Go on duty and get the duty role.", "Dienst beginnen und die Dienstrolle erhalten.", "Prendre son service et recevoir le rôle."],
+  ["Go off duty and drop the duty role.", "Dienst beenden und die Dienstrolle abgeben.", "Quitter son service et perdre le rôle."],
 ];
 
 export { BOT_PHRASE_ROWS };

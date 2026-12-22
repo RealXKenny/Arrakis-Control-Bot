@@ -2931,5 +2931,13 @@
   "• **{0}**: {1} Solaris · removed by staff {2}, refunded": "• **{0}**: {1} Solaris · ekip tarafından kaldırıldı {2}, iade edildi",
   "• **{0}**: {1} Solaris · removed by staff, refund on the way": "• **{0}**: {1} Solaris · ekip tarafından kaldırıldı, iade yolda",
   "• **{0}**: {1} Solaris · ended by the dashboard {2}, refunded": "• **{0}**: {1} Solaris · panel tarafından sonlandırıldı {2}, iade edildi",
-  "• **{0}**: {1} Solaris · ended by the dashboard, refund on the way": "• **{0}**: {1} Solaris · panel tarafından sonlandırıldı, iade yolda"
+  "• **{0}**: {1} Solaris · ended by the dashboard, refund on the way": "• **{0}**: {1} Solaris · panel tarafından sonlandırıldı, iade yolda",
+  "See which of the players you follow are in game now.": "Takip ettiklerinden kimlerin şu an oyunda olduğunu gör.",
+  "Attach a note or a link to a moderation case.": "Bir moderasyon dosyasına not veya bağlantı ekle.",
+  "A message link, a picture link or what you saw.": "Mesaj bağlantısı, resim bağlantısı veya gördüklerin.",
+  "Count a year's moderation cases by kind.": "Bir yılın moderasyon dosyalarını türe göre say.",
+  "The year; this year when left out.": "Yıl; boş bırakılırsa bu yıl.",
+  "Staff: go on or off duty, which gives or removes the duty role.": "Ekip: göreve başla veya bitir; görev rolü verilir ya da alınır.",
+  "Go on duty and get the duty role.": "Göreve başla ve görev rolünü al.",
+  "Go off duty and drop the duty role.": "Görevi bitir ve rolü bırak."
 }

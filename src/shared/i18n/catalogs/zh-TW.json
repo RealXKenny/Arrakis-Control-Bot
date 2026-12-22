@@ -2931,5 +2931,13 @@
   "• **{0}**: {1} Solaris · removed by staff {2}, refunded": "• **{0}**: {1} Solaris · 被管理團隊移除 {2}, 已退款",
   "• **{0}**: {1} Solaris · removed by staff, refund on the way": "• **{0}**: {1} Solaris · 被管理團隊移除, 退款處理中",
   "• **{0}**: {1} Solaris · ended by the dashboard {2}, refunded": "• **{0}**: {1} Solaris · 由儀表板結束 {2}, 已退款",
-  "• **{0}**: {1} Solaris · ended by the dashboard, refund on the way": "• **{0}**: {1} Solaris · 由儀表板結束, 退款處理中"
+  "• **{0}**: {1} Solaris · ended by the dashboard, refund on the way": "• **{0}**: {1} Solaris · 由儀表板結束, 退款處理中",
+  "See which of the players you follow are in game now.": "查看你關注的玩家中誰現在在遊戲中。",
+  "Attach a note or a link to a moderation case.": "為管理案件附上備註或連結。",
+  "A message link, a picture link or what you saw.": "訊息連結、圖片連結或你看到的情況。",
+  "Count a year's moderation cases by kind.": "依類型統計一年的管理案件。",
+  "The year; this year when left out.": "年份；未填則為今年。",
+  "Staff: go on or off duty, which gives or removes the duty role.": "工作人員：上線或下線值勤，給予或移除值勤身分組。",
+  "Go on duty and get the duty role.": "開始值勤並取得值勤身分組。",
+  "Go off duty and drop the duty role.": "結束值勤並移除值勤身分組。"
 }

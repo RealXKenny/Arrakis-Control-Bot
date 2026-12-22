@@ -2931,5 +2931,13 @@
   "• **{0}**: {1} Solaris · removed by staff {2}, refunded": "• **{0}**: {1} Solaris · 운영진이 삭제 {2}, 환불됨",
   "• **{0}**: {1} Solaris · removed by staff, refund on the way": "• **{0}**: {1} Solaris · 운영진이 삭제, 환불 진행 중",
   "• **{0}**: {1} Solaris · ended by the dashboard {2}, refunded": "• **{0}**: {1} Solaris · 대시보드에서 종료 {2}, 환불됨",
-  "• **{0}**: {1} Solaris · ended by the dashboard, refund on the way": "• **{0}**: {1} Solaris · 대시보드에서 종료, 환불 진행 중"
+  "• **{0}**: {1} Solaris · ended by the dashboard, refund on the way": "• **{0}**: {1} Solaris · 대시보드에서 종료, 환불 진행 중",
+  "See which of the players you follow are in game now.": "팔로우한 플레이어 중 지금 접속한 사람을 봅니다.",
+  "Attach a note or a link to a moderation case.": "관리 사건에 메모나 링크를 첨부합니다.",
+  "A message link, a picture link or what you saw.": "메시지 링크, 이미지 링크 또는 목격한 내용.",
+  "Count a year's moderation cases by kind.": "한 해의 관리 사건을 종류별로 셉니다.",
+  "The year; this year when left out.": "연도. 생략하면 올해입니다.",
+  "Staff: go on or off duty, which gives or removes the duty role.": "스태프: 근무를 시작하거나 마치고 근무 역할을 받거나 뺍니다.",
+  "Go on duty and get the duty role.": "근무를 시작하고 근무 역할을 받습니다.",
+  "Go off duty and drop the duty role.": "근무를 마치고 근무 역할을 뺍니다."
 }

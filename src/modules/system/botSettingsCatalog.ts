@@ -118,6 +118,8 @@ export const BOT_SETTINGS: readonly BotSettingDefinition[] = Object.freeze([
  */
 export const ENV_ONLY_SETTINGS: readonly string[] = Object.freeze([
   "OWNER_ROLE_ID",
+  // Given out by /duty, so it is chosen where staff roles are.
+  "DUTY_ROLE_ID",
   "HEAD_ADMINISTRATOR_ROLE_ID",
   "ADMINISTRATOR_ROLE_ID",
   "SENIOR_MODERATOR_ROLE_ID",
