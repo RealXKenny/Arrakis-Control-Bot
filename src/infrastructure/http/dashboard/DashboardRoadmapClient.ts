@@ -48,11 +48,12 @@ function parseRoadmap(value: unknown): RoadmapEntry[] {
   const entries: RoadmapEntry[] = [];
   for (const entry of value.roadmap.entries) {
     if (!record(entry)) continue;
-    const url = issueUrl(entry.url);
+    // An entry from the dashboard's roadmap file has no issue behind it: it is listed without a link.
+    const url = entry.url === "" ? "" : issueUrl(entry.url);
     if (typeof entry.title !== "string" || !entry.title.trim() || entry.title.length > 300 ||
         typeof entry.status !== "string" || !STATUSES.has(entry.status) ||
         typeof entry.category !== "string" || !CATEGORIES.has(entry.category) ||
-        typeof entry.number !== "number" || !Number.isSafeInteger(entry.number) || entry.number < 1 || !url) continue;
+        typeof entry.number !== "number" || !Number.isSafeInteger(entry.number) || entry.number < 1 || url === null) continue;
     entries.push({
       title: entry.title.trim(),
       summary: typeof entry.summary === "string" ? entry.summary.slice(0, 1_000) : "",

@@ -43,6 +43,9 @@ interface LevelStorage {
   leaderboard(guildId: string, limit: number): Promise<LevelProfile[]>;
   achievementIds(guildId: string, userId: string): Promise<string[]>;
   claimAchievements(guildId: string, userId: string, achievementIds: readonly string[]): Promise<string[]>;
+  secretFinders(guildId: string): Promise<Map<string, number>>;
+  cardTheme(guildId: string, userId: string): Promise<string | null>;
+  setCardTheme(guildId: string, userId: string, theme: string): Promise<void>;
   scheduleEvent(guildId: string, startsAt: Date, endsAt: Date, createdBy: string): Promise<LevelEvent>;
   upcomingEvent(guildId: string): Promise<LevelEvent | null>;
   stopEvent(guildId: string): Promise<boolean>;
@@ -84,6 +87,12 @@ class LevelRepository implements LevelStorage {
         achievement_id TEXT NOT NULL,
         unlocked_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         PRIMARY KEY (guild_id, user_id, achievement_id)
+      );
+      CREATE TABLE IF NOT EXISTS community_level_cards (
+        guild_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        theme TEXT NOT NULL,
+        PRIMARY KEY (guild_id, user_id)
       );
     `);
   }
@@ -181,6 +190,30 @@ class LevelRepository implements LevelStorage {
       [guildId, userId],
     );
     return result.rows.map((row) => row.achievement_id);
+  }
+
+  /** How many members of the server have found each secret achievement (#127). */
+  public async secretFinders(guildId: string): Promise<Map<string, number>> {
+    const result = await this.pool.query<{ achievement_id: string; finders: string }>(
+      `SELECT achievement_id, COUNT(*) AS finders FROM community_level_achievements
+       WHERE guild_id = $1 AND achievement_id LIKE 'secret-%' GROUP BY achievement_id`,
+      [guildId],
+    );
+    return new Map(result.rows.map((row) => [row.achievement_id, Number(row.finders)]));
+  }
+
+  /** The color the member chose for their rank card (#126), or null. */
+  public async cardTheme(guildId: string, userId: string): Promise<string | null> {
+    const result = await this.pool.query<{ theme: string }>("SELECT theme FROM community_level_cards WHERE guild_id = $1 AND user_id = $2", [guildId, userId]);
+    return result.rows[0]?.theme ?? null;
+  }
+
+  public async setCardTheme(guildId: string, userId: string, theme: string): Promise<void> {
+    await this.pool.query(
+      `INSERT INTO community_level_cards (guild_id, user_id, theme) VALUES ($1, $2, $3)
+       ON CONFLICT (guild_id, user_id) DO UPDATE SET theme = $3`,
+      [guildId, userId, theme],
+    );
   }
 
   public async scheduleEvent(guildId: string, startsAt: Date, endsAt: Date, createdBy: string): Promise<LevelEvent> {

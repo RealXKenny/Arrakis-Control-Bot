@@ -14,6 +14,7 @@ import {
 import type { LevelRoleConfig } from "../../../infrastructure/config/leveling.js";
 import type { LevelEvent, LevelProfile, LevelStorage } from "../../../infrastructure/database/leveling/LevelRepository.js";
 import { achievementProgressLabel, achievementsByIds, eligibleAchievements, highestAchievementPerKind, type LevelAchievement } from "./achievements.js";
+import { cardTheme, type CardTheme } from "./cardThemes.js";
 import { ACHIEVEMENT_CARD_FILENAMES, LEVEL_UP_CARD_FILENAME, createAchievementCard, createLevelUpCard } from "./announcementCards.js";
 import type { CommunityXpService } from "./CommunityXpService.js";
 import { LEVEL_ROLE_TIERS, roleTierForLevel } from "./levelRoles.js";
@@ -72,12 +73,21 @@ class LevelingService {
     return this.storage.profile(guildId, userId);
   }
 
-  public async achievements(guildId: string, userId: string): Promise<{ profile: LevelProfile; unlockedIds: string[] }> {
-    const [profile, unlockedIds] = await Promise.all([
+  public async achievements(guildId: string, userId: string): Promise<{ profile: LevelProfile; unlockedIds: string[]; secretFinders: Map<string, number> }> {
+    const [profile, unlockedIds, secretFinders] = await Promise.all([
       this.storage.profile(guildId, userId),
       this.storage.achievementIds(guildId, userId),
+      this.storage.secretFinders(guildId),
     ]);
-    return { profile, unlockedIds };
+    return { profile, unlockedIds, secretFinders };
+  }
+
+  public async cardTheme(guildId: string, userId: string): Promise<CardTheme> {
+    return cardTheme(await this.storage.cardTheme(guildId, userId));
+  }
+
+  public setCardTheme(guildId: string, userId: string, theme: CardTheme): Promise<void> {
+    return this.storage.setCardTheme(guildId, userId, theme);
   }
 
   public leaderboard(guildId: string, limit = 10): Promise<LevelProfile[]> {
@@ -217,7 +227,8 @@ class LevelingService {
   private async payAchievementRewards(profile: LevelProfile): Promise<Map<string, AchievementReward>> {
     if (!this.rewards) return new Map();
     try {
-      const unlocked = await this.storage.achievementIds(profile.guildId, profile.userId);
+      // Secrets pay nothing, and the dashboard only knows the ordinary achievements.
+      const unlocked = (await this.storage.achievementIds(profile.guildId, profile.userId)).filter((id) => !id.startsWith("secret-"));
       const result = await this.rewards.report({ userId: profile.userId, guildId: profile.guildId, unlocked });
       return new Map(result.rewards.map((reward) => [reward.id, reward]));
     } catch (error: unknown) {
@@ -351,7 +362,8 @@ function activityMultiplier(member: GuildMember, event: LevelEvent | null, now: 
 }
 
 function isEligibleVoiceMember(member: GuildMember): boolean {
-  return !member.user.bot && !member.voice.selfDeaf && !member.voice.serverDeaf && !member.voice.suppress;
+  // A muted member is not taking part (#125): an open seat left in voice overnight earns nothing and keeps nobody else earning.
+  return !member.user.bot && !member.voice.selfDeaf && !member.voice.serverDeaf && !member.voice.suppress && !member.voice.selfMute && !member.voice.serverMute;
 }
 
 function normalizeMessage(content: string): string {

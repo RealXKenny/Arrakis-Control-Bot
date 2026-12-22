@@ -1,0 +1,65 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/duel",
+  "examples": {
+    "won": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000009"],
+        "opponentId": "100000000000000002",
+        "game": "dice",
+        "amount": "500",
+        "idempotencyKey": "duel-100000000000000777"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "duel": {
+          "id": "100000000000000001.duel-100000000000000777",
+          "game": "dice",
+          "amount": "500",
+          "state": "completed",
+          "winnerId": "100000000000000002",
+          "rolls": [
+            [3, 3],
+            [2, 5]
+          ],
+          "failureCode": null,
+          "failedUserId": null
+        }
+      }
+    },
+    "short": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": ["300000000000000009"],
+        "opponentId": "100000000000000002",
+        "game": "coin",
+        "amount": "500",
+        "idempotencyKey": "duel-100000000000000778"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "duel": {
+          "id": "100000000000000001.duel-100000000000000778",
+          "game": "coin",
+          "amount": "500",
+          "state": "failed",
+          "winnerId": null,
+          "rolls": [],
+          "failureCode": "INSUFFICIENT_BANK_FUNDS",
+          "failedUserId": "100000000000000002"
+        }
+      }
+    }
+  }
+}

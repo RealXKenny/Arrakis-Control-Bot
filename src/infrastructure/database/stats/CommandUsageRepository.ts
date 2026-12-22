@@ -1,7 +1,7 @@
 import type { Pool } from "pg";
 
 /**
- * Storage for command usage counts (#142): one row per UTC day and command path, holding how many times that command
+ * Storage for command usage counts (#142): one row per New York day and command path, holding how many times that command
  * started running that day. Counts only: no member, guild, channel or option data is stored.
  *
  * Every shard process adds its own counts with an additive upsert, so several processes and restarts never overwrite
@@ -10,9 +10,9 @@ import type { Pool } from "pg";
  */
 export interface CommandUsageStorage {
   initialize(): Promise<void>;
-  /** Adds `counts` (command path to uses) to the given UTC day (`YYYY-MM-DD`). */
+  /** Adds `counts` (command path to uses) to the given New York day (`YYYY-MM-DD`). */
   add(day: string, counts: ReadonlyMap<string, number>): Promise<void>;
-  /** Removes days older than `keepDays` UTC days. Resolves how many rows were removed. */
+  /** Removes days older than `keepDays` New York days. Resolves how many rows were removed. */
   prune(keepDays: number): Promise<number>;
 }
 
@@ -28,7 +28,7 @@ const ADD_SQL = `INSERT INTO bot_command_usage (day, command, uses)
   SELECT $1::date, usage.command, usage.uses FROM unnest($2::text[], $3::bigint[]) AS usage(command, uses)
   ON CONFLICT (day, command) DO UPDATE SET uses = bot_command_usage.uses + EXCLUDED.uses`;
 
-const PRUNE_SQL = "DELETE FROM bot_command_usage WHERE day < (NOW() AT TIME ZONE 'UTC')::date - $1::int";
+const PRUNE_SQL = "DELETE FROM bot_command_usage WHERE day < (NOW() AT TIME ZONE 'America/New_York')::date - $1::int";
 
 export class CommandUsageRepository implements CommandUsageStorage {
   public constructor(private readonly pool: Pick<Pool, "query">) {}

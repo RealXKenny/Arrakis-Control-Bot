@@ -1,3 +1,4 @@
+import { cardTheme } from "../../../../src/modules/community/leveling/cardThemes.js";
 import type { User } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 import { LEVEL_LEADERBOARD_FILENAME, createLevelLeaderboardCard } from "../../../../src/modules/community/leveling/leaderboardCard.js";
@@ -112,3 +113,12 @@ describe("translated level images (#63)", () => {
     expect(chinese).toEqual(expect.arrayContaining(["服务器排行榜", "12,345", "沙虫"]));
   });
 });
+
+describe("rank card colors (#126)", () => {
+  it("falls back to the default for unknown or missing values", () => {
+    expect(cardTheme("spice")).toBe("spice");
+    expect(cardTheme("toString")).toBe("arrakis");
+    expect(cardTheme(null)).toBe("arrakis");
+  });
+});
+

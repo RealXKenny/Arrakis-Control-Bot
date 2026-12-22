@@ -1,3 +1,4 @@
+import { easternStamp } from "../../../shared/time/eastern.js";
 import { container } from "@sapphire/framework";
 import { isObject } from "@sapphire/utilities";
 import { ChatInputCommandInteraction, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, SeparatorSpacingSize, SlashCommandBuilder } from "discord.js";
@@ -78,7 +79,7 @@ const createBackupCard = (serverName: string, backups: BackupDisplay, autoBackup
       text.setContent(truncateDiscordText(
         [
           "### 🕒 Schedule",
-          `**Backup time:** \`${autoBackup.backupTime || UNAVAILABLE} UTC\``,
+          `**Backup time:** \`${easternClock(autoBackup.backupTime) || UNAVAILABLE}\``,
           `**Interval:** \`${autoBackup.intervalHours ?? UNAVAILABLE} hours\``,
           `**Retention:** \`${autoBackup.retentionDays ?? UNAVAILABLE} days\``,
           `**Next backup:** ${autoBackup.nextBackup}`,
@@ -431,6 +432,15 @@ function findLastBackup(text: string): ParsedBackup | null {
   backups.sort((a, b) => getTimestamp(a.timestamp) - getTimestamp(b.timestamp));
 
   return backups.at(-1) ?? null;
+}
+
+/** The server's timer is set in UTC (`HH:MM`); show today's equivalent in New York. */
+function easternClock(utcTime: string | null): string | null {
+  const match = utcTime?.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+  if (!match) return utcTime ? `${utcTime} UTC` : null;
+  const at = new Date();
+  at.setUTCHours(Number(match[1]), Number(match[2]), 0, 0);
+  return easternStamp(at.getTime()).slice(11);
 }
 
 function calculateNextBackup({ backupTime, intervalHours, lastBackupTimestamp }: { backupTime: string | null; intervalHours: number | null; lastBackupTimestamp: TimestampValue }): string | null {

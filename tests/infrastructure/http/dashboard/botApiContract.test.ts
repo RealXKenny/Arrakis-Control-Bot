@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { answering, BOT_API_FIXTURES, omit, botApiContract, botApiContractFiles, botApiExample } from "../../../helpers/botApiContract.js";
 import { BankRefusedError, BankUnavailableError, DashboardBankClient } from "../../../../src/infrastructure/http/dashboard/DashboardBankClient.js";
+import { DashboardMarketReportClient } from "../../../../src/infrastructure/http/dashboard/DashboardMarketReportClient.js";
 import { AchievementRewardsRefusedError, DashboardAchievementsClient } from "../../../../src/infrastructure/http/dashboard/DashboardAchievementsClient.js";
 import { DashboardBountyClaimsClient } from "../../../../src/infrastructure/http/dashboard/DashboardBountyClaimsClient.js";
 import { DashboardGuildOverviewClient } from "../../../../src/infrastructure/http/dashboard/DashboardGuildOverviewClient.js";
@@ -314,6 +315,32 @@ describe("POST /api/v1/bot/community-xp", () => {
   });
 });
 
+describe("GET /api/v1/bot/market-report", () => {
+  it("reads the example report", async () => {
+    const example = botApiExample("market-report.json", "ok");
+    const { fetcher, calls } = answering(example);
+    const report = await new DashboardMarketReportClient(ORIGIN, "token", fetcher).getReport();
+    expect(calls[0]!.url.pathname).toBe(botApiContract("market-report.json").path);
+    expect(report).toEqual({ up: example.response.up, down: example.response.down, url: example.response.url });
+  });
+});
+
+describe("POST /api/v1/bot/duel", () => {
+  type Sent = { userId: string; guildId: string; username: string; roles: string[]; opponentId: string; game: "coin" | "dice"; amount: string; idempotencyKey: string };
+  const member = (sent: Sent) => ({ userId: sent.userId, guildId: sent.guildId, username: sent.username, roleIds: sent.roles });
+
+  it.each(["won", "short"])("sends the example %s duel and reads the answer", async (name) => {
+    const example = botApiExample("duel.json", name);
+    const sent = example.request as Sent;
+    const { fetcher, calls } = answering(example);
+    const result = await new DashboardBankClient(ORIGIN, "token", fetcher).duel(member(sent), { opponentId: sent.opponentId, game: sent.game, amount: sent.amount, idempotencyKey: sent.idempotencyKey });
+    expect(calls[0]!.url.pathname).toBe(botApiContract("duel.json").path);
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    const { duel } = example.response as { duel: Record<string, unknown> };
+    expect(duel).toMatchObject(result);
+  });
+});
+
 describe("POST /api/v1/bot/bank", () => {
   type Sent = { userId: string; guildId: string; username: string; roles: string[] };
   const member = (sent: Sent) => ({ userId: sent.userId, guildId: sent.guildId, username: sent.username, roleIds: sent.roles });
@@ -349,6 +376,32 @@ describe("POST /api/v1/bot/bank", () => {
       expect(sentBody(calls[0]!.init)).toEqual(sent);
       expect(result.kind).toBe(name === "pay" ? "payment" : "confirm");
     }
+  });
+
+  it("sends the example history request and reads the page", async () => {
+    const example = botApiExample("bank.json", "history");
+    const { fetcher, calls } = answering(example);
+    const sent = example.request as Sent & { page: number };
+    const result = await new DashboardBankClient(ORIGIN, "token", fetcher).history(member(sent), sent.page);
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    expect(result).toEqual({ history: example.response.history, url: example.response.url });
+  });
+
+  it("reports a dashboard without a newer action as unsupported", async () => {
+    const sent = botApiExample("bank.json", "view").request as Sent;
+    const older = (() => Promise.resolve(Response.json({ ok: false, apiVersion: "1", status: "invalid", error: "Invalid bank request." }, { status: 400 }))) as typeof fetch;
+    const bank = await new DashboardBankClient(ORIGIN, "token", older).history(member(sent), 1).catch((caught: unknown) => caught);
+    const bounties = await new DashboardBountyClient(ORIGIN, "token", older).mine(member(sent)).catch((caught: unknown) => caught);
+    expect(bank).toMatchObject({ reason: "unsupported" });
+    expect(bounties).toMatchObject({ reason: "unsupported" });
+  });
+
+  it("sends the example own-bounties request and reads how each ended", async () => {
+    const example = botApiExample("bounties.json", "mine");
+    const { fetcher, calls } = answering(example);
+    const result = await new DashboardBountyClient(ORIGIN, "token", fetcher).mine(member(example.request as Sent));
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    expect(result).toEqual({ bounties: example.response.bounties, total: example.response.total, url: example.response.url });
   });
 
   it("reads the bank's own refusal and tells an older dashboard apart", async () => {

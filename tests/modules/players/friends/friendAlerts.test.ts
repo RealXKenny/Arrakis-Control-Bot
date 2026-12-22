@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { FriendAlert, FriendStorage } from "../../../../src/infrastructure/database/friends/FriendRepository.js";
-import { addedText, hiddenText, listText } from "../../../../src/modules/players/friends/friendActions.js";
+import { addedText, hiddenText, listText, onlineText } from "../../../../src/modules/players/friends/friendActions.js";
 import {
   ALERT_COOLDOWN_MINUTES,
   FriendDirectory,
@@ -182,5 +182,14 @@ describe("/friends text (#67)", () => {
     expect(hiddenText("Chani", 0)).toBe("Nobody can follow **Chani** now. Undo it with /friends show.");
     expect(hiddenText(null, 1)).toBe("Nobody can follow your character now. Undo it with /friends show.\n1 member no longer follows it.");
     expect(hiddenText(null, 3)).toContain("3 members no longer follow it.");
+  });
+});
+
+describe("/friends online", () => {
+  it("names only the followed players who are in game", () => {
+    const follows = [{ id: 1, playerKey: "id:1", playerName: "Chani", muted: false }, { id: 2, playerKey: "id:2", playerName: "Jamis", muted: true }];
+    expect(onlineText(follows, new Set(["id:2", "id:9"]))).toBe("1 of your 2 friends are in game:\n🟢 **Jamis**");
+    expect(onlineText(follows, new Set())).toBe("None of your friends are in game right now.");
+    expect(onlineText([], new Set())).toContain("/friends add");
   });
 });

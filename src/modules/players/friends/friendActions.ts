@@ -5,7 +5,7 @@ import type { FriendStorage } from "../../../infrastructure/database/friends/Fri
 import { createContainer } from "../../../shared/discord/componentFactory.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 import { findLinkedCharacter } from "../../moderation/game-ban/linkedCharacterBan.js";
-import { FRIEND_MUTE_PREFIX, FRIEND_PAUSE_ID, FriendDirectory, MAX_FOLLOWS, findPlayer, friendChoices } from "./friendAlerts.js";
+import { FRIEND_MUTE_PREFIX, FRIEND_PAUSE_ID, FriendDirectory, MAX_FOLLOWS, findPlayer, friendChoices, readOnlineKeys } from "./friendAlerts.js";
 
 const TITLE = "## Friends";
 
@@ -53,6 +53,14 @@ function listText(follows: Awaited<ReturnType<FriendStorage["list"]>>, alertsOn:
   return lines.join("\n");
 }
 
+/** The `/friends online` body (#217): the followed characters who are in game now. Exported for tests. */
+function onlineText(follows: Awaited<ReturnType<FriendStorage["list"]>>, online: ReadonlySet<string>): string {
+  if (!follows.length) return "You don't follow anyone yet. Add a friend with /friends add.";
+  const here = follows.filter((follow) => online.has(follow.playerKey));
+  if (!here.length) return "None of your friends are in game right now.";
+  return [`${here.length} of your ${follows.length} friends are in game:`, ...here.map((follow) => `🟢 ${bold(follow.playerName)}`)].join("\n");
+}
+
 /** The `/friends hide` answer: one line per fact, so each translates on its own. Exported for tests. */
 function hiddenText(characterName: string | null, removed: number): string {
   const lines = [characterName ? `Nobody can follow ${bold(characterName)} now. Undo it with /friends show.` : "Nobody can follow your character now. Undo it with /friends show."];
@@ -97,6 +105,11 @@ async function runFriendsCommand(interaction: ChatInputCommandInteraction): Prom
     if (sub === "list") {
       const [follows, alertsOn, hidden] = await Promise.all([storage.list(guildId, userId), storage.alertsOn(guildId, userId), storage.isHidden(guildId, userId)]);
       await interaction.editReply(reply(listText(follows, alertsOn, hidden), PANEL_COLORS.info));
+      return;
+    }
+    if (sub === "online") {
+      const [follows, online] = await Promise.all([storage.list(guildId, userId), readOnlineKeys(interaction.client.duneApi)]);
+      await interaction.editReply(reply(onlineText(follows, online), PANEL_COLORS.info));
       return;
     }
     if (sub === "alerts") {
@@ -182,4 +195,4 @@ async function pressFriendAlertButton(interaction: ButtonInteraction): Promise<v
   }
 }
 
-export { addedText, friendsAutocomplete, hiddenText, listText, pressFriendAlertButton, runFriendsCommand };
+export { addedText, friendsAutocomplete, hiddenText, listText, onlineText, pressFriendAlertButton, runFriendsCommand };

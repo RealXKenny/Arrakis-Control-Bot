@@ -64,6 +64,54 @@
         "url": "https://dashboard.example.com/bank"
       }
     },
+    "history": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": [],
+        "action": "history",
+        "page": 1
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "history": {
+          "transfers": [
+            {
+              "id": "bwd_discord-100000000000000777",
+              "kind": "withdrawal",
+              "asset": "solaris",
+              "amount": "5000",
+              "itemName": null,
+              "state": "completed",
+              "failureCode": null,
+              "restoreNote": null,
+              "createdAt": 1765224000000,
+              "updatedAt": 1765224001000
+            },
+            {
+              "id": "bdep_discord-100000000000000555",
+              "kind": "deposit",
+              "asset": "item",
+              "amount": "12",
+              "itemName": "Water Canister",
+              "state": "failed",
+              "failureCode": "CONSOLE_REJECTED",
+              "restoreNote": null,
+              "createdAt": 1765137600000,
+              "updatedAt": 1765137601000
+            }
+          ],
+          "page": 1,
+          "pages": 1,
+          "total": 2
+        },
+        "url": "https://dashboard.example.com/bank"
+      }
+    },
     "withdrawn": {
       "request": {
         "userId": "100000000000000001",

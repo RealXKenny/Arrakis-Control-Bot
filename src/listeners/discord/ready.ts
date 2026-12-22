@@ -23,6 +23,7 @@ import { startPlayerActivity } from "../../modules/players/activity/playerListPa
 import { startCrowdAlerts } from "../../modules/players/crowd-alerts/crowdAlerts.js";
 import { startDataCleanup } from "../../modules/system/data-cleanup/dataCleanup.js";
 import { startFriendAlerts } from "../../modules/players/friends/friendAlerts.js";
+import { startTempRoleExpiry } from "../../modules/community/temp-roles/expireTempRoles.js";
 import { startStormReminders } from "../../modules/world/storms/stormReminders.js";
 import { startStatCounters } from "../../modules/community/stat-counters/statCounterDock.js";
 import { backfillVerifiedRole, readVerifiedRoleId } from "../../modules/community/verification/autoVerify.js";
@@ -115,6 +116,8 @@ class Ready extends Listener<typeof Events.ClientReady> {
     client.dashboardReminders?.start();
     client.donationThanks?.start();
     client.bountyClaimPosts?.start();
+    client.marketReportPosts?.start();
+    client.hallOfFamePosts?.start();
     client.ticketWaits?.start();
     client.supporterRole?.start();
     if (client.moderationFeed) {
@@ -196,6 +199,12 @@ class Ready extends Listener<typeof Events.ClientReady> {
 
     await runReadyTask("configure the live player list", () => {
       client.playerActivityInterval = startPlayerActivity(client);
+      return Promise.resolve();
+    });
+
+    await runReadyTask("configure temporary roles", () => {
+      const log = scopedLogger(client.logger, "MODERATION");
+      if (client.tempRoles) client.tempRoleInterval = startTempRoleExpiry(client, client.tempRoles, (message, error) => log.warn(message, error));
       return Promise.resolve();
     });
 

@@ -4,14 +4,14 @@ import { MessageFlags, SlashCommandBuilder, type AutocompleteInteraction, type C
 import { scopedLogger } from "../../../client/logger.js";
 import { BankRefusedError, BankUnavailableError, type BankMember, type DashboardBankClient } from "../../../infrastructure/http/dashboard/DashboardBankClient.js";
 import { requestReference } from "../../../modules/system/requestReference.js";
-import { PAY_NOTE_MAX, bankBalanceBody, cachedLots, forgetLots, lotChoices, parseSolarisAmount, withdrawalKey, withdrawalResult } from "../../../modules/players/bank/bankCard.js";
+import { PAY_NOTE_MAX, bankBalanceBody, bankHistoryBody, cachedLots, forgetLots, lotChoices, parseSolarisAmount, withdrawalKey, withdrawalResult } from "../../../modules/players/bank/bankCard.js";
 import { askToConfirm, bankReply as reply, finishPayment } from "../../../modules/players/bank/bankPayments.js";
 import { createActorContext } from "../../../shared/actors/createActorContext.js";
 import { withDeadline } from "../../../shared/async/withDeadline.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
 
-const DESCRIPTION = "See your player bank, take Solaris or items out, or pay another member.";
+const DESCRIPTION = "See your player bank and its history, take Solaris or items out, or pay a member.";
 /** Autocomplete must answer within Discord's three seconds. */
 const SUGGESTION_DEADLINE_MS = 2_500;
 
@@ -19,6 +19,10 @@ export const data = new SlashCommandBuilder()
   .setName("bank")
   .setDescription(DESCRIPTION)
   .addSubcommand((sub) => sub.setName("balance").setDescription("See your stored Solaris, items and recent transfers."))
+  .addSubcommand((sub) => sub
+    .setName("history")
+    .setDescription("See your past deposits and withdrawals.")
+    .addIntegerOption((option) => option.setName("page").setDescription("Which page; 1 is the newest.").setMinValue(1).setMaxValue(20)))
   .addSubcommand((sub) => sub
     .setName("pay")
     .setDescription("Send Solaris from your bank to another linked member.")
@@ -66,6 +70,11 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
       await pay(interaction, bank, member);
       return;
     }
+    if (sub === "history") {
+      const { history, url } = await bank.history(member, interaction.options.getInteger("page") ?? 1);
+      await interaction.editReply(reply(bankHistoryBody(history, url), PANEL_COLORS.info));
+      return;
+    }
     if (group !== "withdraw") {
       const { bank: view, url } = await bank.view(member);
       await interaction.editReply(reply(bankBalanceBody(view, url), view.enabled ? PANEL_COLORS.info : PANEL_COLORS.warning));
@@ -98,7 +107,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
     scopedLogger(container.logger, "PLAYERS").warn("Unable to reach the dashboard bank for /bank.", error);
     await interaction.editReply(reply(
       (older
-        ? "The dashboard does not have the bank yet. Ask staff to update it."
+        ? "The dashboard is too old for this. Ask staff to update it."
         : sub === "pay"
           ? "The bank did not answer. Check your bank on the dashboard before paying again."
           : group === "withdraw"

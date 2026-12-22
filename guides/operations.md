@@ -23,7 +23,7 @@ ready=yes | ping=48ms | loop p99=12ms max=40ms | heap=180MB rss=310MB | db=up (i
 | `ready` | `yes` | `no` means the gateway is down or PostgreSQL is not answering. Check the warnings printed below the line. |
 | `ping` | Under 250 ms | Discord or network trouble; usually clears by itself. |
 | `loop p99` | Under 200 ms | A warning appears above 200 ms. Interactions may miss Discord's 3-second window. Check for a long job (backups, big panels) and the host's CPU. |
-| `db` waiting | 0 | Interactive queries waiting for a connection. Raise `DATABASE_POOL_MAX` (keep the total under PostgreSQL's `max_connections`). |
+| `db` waiting | 0 | Interactive queries waiting for a connection. Raise `DATABASE_POOL_MAX` (keep the total under PostgreSQL's `max_connections`). Slow queries are logged as `Slow database query`; `DATABASE_SLOW_QUERY_MS` sets the limit (1000; 0 is off). |
 | `archive buffer` | Under a few thousand | The archive cannot keep up. A "Dropped N message(s)" error means the 10,000-row buffer filled; check database health. |
 | `429s` | Near 0 | Discord REST rate limits in the last interval. Sustained values mean a feature is sending too much. |
 | `open circuits` | Absent | The Dune Console or hosting panel failed 5 times in a row; calls to that area fail fast for 30 seconds, then one trial call is allowed. |
@@ -93,7 +93,7 @@ Before a release is published, CI runs the full test suite on it. That includes 
 
 ## Automatic cleanup of old data
 
-Once a day, in the hour set by `DATA_CLEANUP_HOUR` (UTC, default `4`; `off` turns it off), the bot removes finished records it no longer needs (#144). Each kind has its own keep period in days; `0` keeps that kind forever.
+Once a day, in the hour set by `DATA_CLEANUP_HOUR` (New York time, default `4`; `off` turns it off), the bot removes finished records it no longer needs (#144). Each kind has its own keep period in days; `0` keeps that kind forever.
 
 | Setting | Default | Removes |
 |---|---|---|

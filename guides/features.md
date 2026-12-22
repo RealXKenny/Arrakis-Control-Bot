@@ -89,7 +89,11 @@ Configure `STAFF_APPLICATION_PANEL_CHANNEL_ID` and the private `STAFF_APPLICATIO
 
 ## Community leveling
 
-Community leveling is enabled automatically when `DATABASE_URL` is configured; set `LEVELING_ENABLED=false` to turn it off. Meaningful guild messages earn a variable 8–25 base XP based on their length, vocabulary, attachments, and reply context. An atomic short anti-spam window and recent-message fingerprint check prevent rapid or repeated farming without imposing a one-minute reward lock. Members also earn 15 XP per minute in a non-AFK voice channel when at least two eligible human members are participating; bots and members who are self-deafened, server-deafened, or suppressed do not count. Message and voice protections are stored independently in PostgreSQL.
+Community leveling is enabled automatically when `DATABASE_URL` is configured; set `LEVELING_ENABLED=false` to turn it off. Meaningful guild messages earn a variable 8–25 base XP based on their length, vocabulary, attachments, and reply context. An atomic short anti-spam window and recent-message fingerprint check prevent rapid or repeated farming without imposing a one-minute reward lock. Members also earn 15 XP per minute in a non-AFK voice channel when at least two eligible human members are participating; bots and members who are muted, deafened (by themselves or the server) or suppressed earn nothing and do not count as company (#125). Listeners who are server-muted in the Music Lounge therefore earn no voice XP there. Message and voice protections are stored independently in PostgreSQL.
+
+`/achievements` also shows a board of secret achievements (#127). They stay `???` until you find one, with how many members have found each; they are announced like other achievements and pay no reward.
+
+`/level card color` changes the color of your own rank card (#126): Arrakis blue (the default), Spice orange, Sietch sand, Oasis teal or Harkonnen red. Everyone who views your card sees that color.
 
 Level thresholds use a demanding `250 × level²` cumulative XP curve, so every promotion requires more activity than the last. The highest earned tier role is assigned automatically at milestone levels 1, 10, 20, 30, 40, 50, 60, and 70: **Arrakis Wanderer**, **Sietch Dweller**, **Desert Survivor**, **Sand Warrior**, **Spice Hunter**, **Fremen Initiate**, **Desert Master**, and **Chosen of Arrakis**. Create those roles in Discord, place their IDs in the eight `LEVEL_ROLE_*_ID` entries in `.env`, then restart the bot. An administrator with Manage Server can run `/level roles status` to inspect configuration, existence, and hierarchy. Keep all level roles below the bot's highest role and grant the bot Manage Roles.
 
@@ -207,7 +211,7 @@ Set `STORM_CHANNEL_ID` in `.env` to enable one persistent Coriolis storm panel w
 | Wipe and reset | The cycle boundary | Deep Desert structures, vehicles, containers and loot are wiped; spice fields, resource nodes and points of interest move |
 | Post-storm | Up to 6 hours after the wipe | The panel says the Deep Desert is fresh, then counts down to the next storm |
 
-The panel also lists what the storm wipes and what stays safe (character, skills, Hagga Basin bases and anything stored outside the Deep Desert). When the Console reports no cycle, can't be reached, or reports one that has passed, the bot uses the weekly schedule in `STORM_FALLBACK_SCHEDULE` (default `tue 10:00` UTC, official North America; Europe is `tue 05:00`; `off` turns the fallback off) and says so on the panel. The panel is edited in place whenever the cycle or stage changes.
+The panel also lists what the storm wipes and what stays safe (character, skills, Hagga Basin bases and anything stored outside the Deep Desert). When the Console reports no cycle, can't be reached, or reports one that has passed, the bot uses the weekly schedule in `STORM_FALLBACK_SCHEDULE` (written in UTC and shown in New York time; default `tue 10:00`, official North America; Europe is `tue 05:00`; `off` turns the fallback off) and says so on the panel. The panel is edited in place whenever the cycle or stage changes.
 
 The Console API key needs read access to the `map` namespace. The bot accepts an ISO timestamp, Unix seconds, or Unix milliseconds from the API. When the reported cycle has passed, the panel shows the post-storm stage and the fallback schedule until the Console reports the next cycle.
 
@@ -363,7 +367,7 @@ With dashboard 2.0.43 or later and its player bank switched on, the same channel
 
 ### Monthly leaderboard recap
 
-Set `MONTHLY_RECAP_CHANNEL_ID` (or pick **Monthly recap channel** on the dashboard's Discord bot page) and, on the first of each month (UTC), the bot posts last month's recap there once, with the Translate button:
+Set `MONTHLY_RECAP_CHANNEL_ID` (or pick **Monthly recap channel** on the dashboard's Discord bot page) and, on the first of each month (New York time), the bot posts last month's recap there once, with the Translate button:
 
 - **Solaris, PvP and playtime:** the top three at the end of the month and the three biggest climbers, meaning those who gained the most Solari, kills or hours during the month, with how many places they moved up.
 - **Dungeons:** how many dungeon runs were completed and the records set or beaten during the month.
@@ -400,7 +404,7 @@ Set `STAT_COUNTERS` to a comma-separated list of counters and the bot makes a ca
 
 | Counter | Example name | Comes from |
 |---|---|---|
-| `time` | 🕘 9:00 AM UTC | The clock in `STAT_COUNTERS_TIME_ZONE` (default UTC), in 10-minute steps |
+| `time` | 🕘 9:00 AM EST | The clock in `STAT_COUNTERS_TIME_ZONE` (default America/New_York), in 10-minute steps |
 | `status` | 🟢 Server online | The Console's `GET /api/server/status` summary: READY is online, starting or updating is starting, anything else offline. Two failed reads in a row show "Server status unknown" |
 | `players` | 🎮 Players online: 12/60 | The Console's online player list, counted like the live player list, out of `SERVER_MAX_PLAYERS` |
 | `members` | 👥 Members: 1,234 | The server's members, without bots |
@@ -513,7 +517,7 @@ With `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` set, the bot checks in with the d
 
 `/server status` shows how busy the server has been over the last seven days, under the population line. With `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` set, the bot reads the player counts the dashboard samples for its portal (dashboard 2.1.1, `GET /api/v1/bot/population`).
 
-- **Chart:** one bar per hour for the average players online and a mark for that hour's peak, in UTC. Hours the dashboard did not sample stay blank; they are not drawn as an empty server.
+- **Chart:** one bar per hour for the average players online and a mark for that hour's peak, in New York time. Hours the dashboard did not sample stay blank; they are not drawn as an empty server.
 - **Peak and average:** the busiest hour of the week (shown in each member's own time) and the average while sampled.
 - **Busiest times:** the three busiest hours of the day, as Discord times so every member sees them in their own time zone.
 
@@ -591,13 +595,16 @@ With the role the member gets a DM thanking them, with a **Remove supporter role
 
 ## Import Base panel
 
-Set `BASE_IMPORT_PANEL_CHANNEL_ID` to publish a persistent **Import Base** panel. A member presses **Import Base**, uploads one `.json` file (a base download from the Console's Download base, or a base backup, 64 MiB at most) and gets a private answer. The bot only checks that the file is JSON from Discord's CDN and passes it to the dashboard (`POST /api/v1/bot/base-backups`); the dashboard rebuilds it from its learned pieces exactly like its **Base Backups** page and sends it to the member's own linked character. Storage boxes and other containers come back empty and no items are copied. The website and Discord share the limits: five tries a minute and three imports per member per UTC day; an import the server did not confirm tells the member to check the in-game base backup tool before trying again. It needs `DASHBOARD_URL`, `DASHBOARD_API_TOKEN` (the dashboard's `BOT_API_TOKEN`) and dashboard 2.0.39 or later; with an older dashboard members are told it needs a newer one.
+Set `BASE_IMPORT_PANEL_CHANNEL_ID` to publish a persistent **Import Base** panel. A member presses **Import Base**, uploads one `.json` file (a base download from the Console's Download base, or a base backup, 64 MiB at most) and gets a private answer. The bot only checks that the file is JSON from Discord's CDN and passes it to the dashboard (`POST /api/v1/bot/base-backups`); the dashboard rebuilds it from its learned pieces exactly like its **Base Backups** page and sends it to the member's own linked character. Storage boxes and other containers come back empty and no items are copied. The website and Discord share the limits: five tries a minute and three imports per member per day (New York time); an import the server did not confirm tells the member to check the in-game base backup tool before trying again. It needs `DASHBOARD_URL`, `DASHBOARD_API_TOKEN` (the dashboard's `BOT_API_TOKEN`) and dashboard 2.0.39 or later; with an older dashboard members are told it needs a newer one.
 
 ## Player bank
+
+`/duel member amount` (3.0.1, dashboard 3.0.1) challenges another member to a coin flip, or to a dice throw with `game:Dice`, for equal stakes from your player banks. The challenge is public and ends after 5 minutes; only the challenged member can accept it, and either of the two can call it off. Nothing moves until it is accepted. Then the dashboard holds both stakes, draws the result and pays the winner, with no house cut; tied dice are thrown again. It needs the bank and Solaris play switched on, the casino's stake cap and daily limits apply, and a member taking a casino break cannot duel.
 
 `/bank` gives members their dashboard player bank in Discord. It needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` (the dashboard's `BOT_API_TOKEN`), and the dashboard must have the bank switched on (`BANK_ENABLED=true`, egg "Player Bank Enabled"); while it is off, members can still see what they stored but cannot take anything out. Every answer is private.
 
 - `/bank balance` shows the member's stored Solaris, up to 15 stored items, their five newest transfers and a link to the dashboard's bank page.
+- `/bank history [page]` lists the member's past deposits and withdrawals, ten to a page, from the newest 200 the dashboard keeps. Payments and trades are not part of this list. Needs dashboard 3.0.1.
 - `/bank pay member amount [note]` sends Solaris from the member's bank to another linked member's bank. From the large-trade amount set on the dashboard (100,000 Solaris when none is set) the bot asks to confirm first. Both members get a receipt by DM.
 - `/bank withdraw solaris amount` and `/bank withdraw item item [quantity]` move Solaris or an item from the bank to the member's linked character. The item option suggests the member's own stored items as they type. Withdrawals work only while the character is logged out, exactly as on the dashboard, and are waiting in the inventory at the next login. Deposits stay on the dashboard, where the member picks the backpack item.
 
@@ -673,10 +680,13 @@ The dashboard owns the season, the points and every claim (`POST /api/v1/bot/sea
 - `/bounty post target amount` puts Solaris from the member's player bank on a player's character (at least 1,000). The target option suggests characters with recorded PvP history as the member types. The Solaris stay reserved in the poster's bank until the target is killed in PvP or the bounty runs out after 7 days and comes back.
 - `/bounty cancel bounty` takes down one of the member's own open bounties and returns the Solaris. Once a kill is recorded only dashboard administrators can remove it.
 - `/bounty collect` collects every bounty the member's linked character earned with a recorded PvP kill into their player bank, and says why any was refused.
+- `/bounty mine` lists the member's own bounties: the running ones, then how the finished ones ended (collected, ran out, taken down by them or by staff), up to 15. Needs dashboard 3.0.1.
 
 The dashboard does all the work (`POST /api/v1/bot/bounties`): it reads kills from the game's recorded PvP history every minute and applies Kenny's strict rules: nobody collects their own bounty, nobody in the target's guild collects one on them, and each hunter collects one kill of the same player per day. A refused claim puts the bounty back on the board. A recorded kill that is not collected within 24 hours goes back on the board too. Each `/bounty post` is keyed by its Discord interaction, so one command never posts two bounties. The poster gets a DM, in their language, when their bounty is collected, runs out or is taken down (`bounty` items in the reminders feed).
 
 ### Bounty claimed posts
+
+With `MARKET_REPORT_CHANNEL_ID` set (dashboard 3.0.1), the bot posts a daily market report in that channel from 8:00 AM New York time (#124): up to five items whose lowest asking price rose the most and five that fell the most over the last 24 hours, among the most listed items. A day with nothing to report has no post.
 
 With `BOUNTY_CLAIMS_CHANNEL_ID` set, the bot posts every collected bounty in that channel (#73): who collected it, on whom and the reward, such as "**Paul** collected the **25,000 Solaris** bounty on **Feyd**.", with a link to the dashboard's bounty board. It uses character names only, as the public board does, and never names the poster or pings anyone. Empty or `off` turns the posts off; the channel can also be set on the dashboard's Discord bot page. The bot reads `GET /api/v1/bot/bounty-claims` (dashboard 2.1.1) once a minute on shard 0 and posts each bounty once, recorded in `bot_dashboard_notices` (so it needs `DATABASE_URL`). When the posts are first turned on, bounties collected in the previous 24 hours are posted too.
 
@@ -731,7 +741,7 @@ Set `DAILY_TIP_CHANNEL_ID` (also on the dashboard's Bot page as **Daily game tip
 
 - **Where tips come from.** Tips are taken from the bot's own written game guides in `data/forum-guides`, the **game-tips** and **resources** topics. A tip is a list item that opens with a bold lead and reads as a full sentence (70 to 450 characters). Labels and step-by-step items are skipped. That gives about 80 tips today. Edited or new guides are picked up the next day without a restart, and editing a tip's text makes it a new tip.
 - **No repeats within 60 days.** Each post is recorded in PostgreSQL (`bot_daily_tips`, created on start). Tips posted in the last 60 days are skipped and one of the rest is picked at random. If the guides ever hold fewer than 60 tips, the tip posted longest ago is used, so the post never stops.
-- **When.** `DAILY_TIP_TIME` is a 24-hour local time (default `12:00`) in `DAILY_TIP_TIME_ZONE` (default `UTC`). A bot that was offline at that time posts when it comes back the same day. Each server and local day is claimed in the database before posting, so restarts and a second process never post twice. A failed post is retried after 15 minutes.
+- **When.** `DAILY_TIP_TIME` is a 24-hour local time (default `12:00`) in `DAILY_TIP_TIME_ZONE` (default `America/New_York`). A bot that was offline at that time posts when it comes back the same day. Each server and local day is claimed in the database before posting, so restarts and a second process never post twice. A failed post is retried after 15 minutes.
 - **The link.** When the guide forums are set up and the guide has been posted, the tip links its forum post. Otherwise it names the guide.
 - **Language.** The heading and footer follow the server's language. The tip itself is written in English, like the guides.
 
@@ -832,7 +842,9 @@ The member gets a DM with the reason, their points and any timeout. The staff re
 - `/moderation warnings user` shows the points that count now and the 15 newest warnings, with expired and removed ones marked. Only you see it.
 - `/moderation unwarn warning` takes a warning back by its number so its points stop counting. The record stays, and a timeout it caused stays too; lift that in Discord.
 
-Warnings need PostgreSQL (`DATABASE_URL`); the bot creates the `bot_member_warnings` table itself. Staff can only warn members below their own top role, like the other moderation commands. `WARN_TIMEOUT_STEPS=off` keeps the points without timeouts.
+Every `/moderation` warn, unwarn, timeout, kick, ban and unban also gets a case number, shown under the reply and counted from 1 in each server. `/moderation case number` shows one case, and `/moderation cases user` lists a member's 15 newest. Only you see either. Actions the bot takes by itself (AutoMod, the automatic timeout from warning points) and actions taken in Discord's own menus get no case number.
+
+Warnings and cases need PostgreSQL (`DATABASE_URL`); the bot creates the `bot_moderation_cases` table itself, and the `bot_member_warnings` one. Staff can only warn members below their own top role, like the other moderation commands. `WARN_TIMEOUT_STEPS=off` keeps the points without timeouts.
 
 ## Raid mode
 
@@ -938,7 +950,7 @@ Staff search the message archive (see [Message archive and edit/delete logs](#me
 
 - `kind`: **Deleted and edited** (default), **Deleted only** or **Edited only**.
 - `member` and `channel` narrow the search to one member or one channel or thread.
-- `from` and `to` are whole days written as `YYYY-MM-DD` in UTC; `to` is included, so `from:2027-04-01 to:2027-04-02` covers both days. A date that does not exist (such as `2027-02-30`) or a first day after the last day is refused.
+- `from` and `to` are whole days written as `YYYY-MM-DD` in New York time; `to` is included, so `from:2027-04-01 to:2027-04-02` covers both days. A date that does not exist (such as `2027-02-30`) or a first day after the last day is refused.
 - Results are newest first, five per page; the footer says when there is a `page:` after this one.
 
 Each result shows who wrote the message, the channel, when it was deleted or edited (in the reader's own time zone) and how many attachments it had. A deletion shows the text that was removed; an edit shows the text before and after, with a link to the message. Text is shortened to 220 characters, Markdown is shown as typed and mentions never ping. Messages from bots and webhooks (such as the relayed game chat) are not listed, as in the activity log.
@@ -953,7 +965,7 @@ at the end time, with `/moderation slowmode-schedule`:
 - `action:Add a schedule channel: seconds: start: end: [days] [time-zone]`: `start` and `end` are 24-hour `HH:MM`;
   an end earlier than the start runs past midnight (Friday 22:00 to 02:00 is Friday night). `days` is `daily`
   (default), `weekdays`, `weekends` or day names such as `fri,sat`; the day is the day the window starts. `time-zone`
-  is a name such as `Europe/Berlin`, defaulting to `SLOWMODE_SCHEDULE_TIME_ZONE` or UTC. Adding a schedule during its
+  is a name such as `Europe/Berlin`, defaulting to `SLOWMODE_SCHEDULE_TIME_ZONE` or America/New_York. Adding a schedule during its
   window turns slow mode on right away.
 - `action:List schedules` shows each schedule's number, channel, delay, days, times and zone, and which are running.
 - `action:Remove a schedule id:` removes one; if it was running, the channel's earlier slow mode is put back.

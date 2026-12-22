@@ -1,4 +1,5 @@
 import { loadLogChannels, type LogChannels } from "../../modules/audit/logChannels.js";
+import { loadMarketReportConfig, type MarketReportConfig } from "./marketReport.js";
 import { loadBountyClaimsConfig, type BountyClaimsConfig } from "./bountyClaims.js";
 import dotenv from "dotenv";
 import { loadHoneypotConfig, type HoneypotConfig } from "./honeypot.js";
@@ -63,6 +64,8 @@ interface EnvironmentConfig {
   donationThanks?: DonationThanksConfig;
   /** Public "bounty claimed" posts (BOUNTY_CLAIMS_CHANNEL_ID, #73). */
   bountyClaims?: BountyClaimsConfig;
+  /** The daily market report channel (MARKET_REPORT_CHANNEL_ID, #124). */
+  marketReport?: MarketReportConfig;
   /** The Ko-fi supporter role (KOFI_SUPPORTER_ROLE_ID). */
   supporterRole?: SupporterRoleConfig;
   /** Read-only token for the suggestion autopilot. Never logged. */
@@ -103,6 +106,7 @@ interface EnvironmentConfig {
   databasePoolMax: number;
   databaseBackgroundPoolMax: number;
   databaseStatementTimeoutMs: number;
+  databaseSlowQueryMs: number;
   messageArchiveRetentionDays: number;
   runtimeMetricsIntervalSeconds: number;
   healthFile?: string;
@@ -287,6 +291,7 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
     tradeRatesPanel: loadTradeRatesPanelConfig(process.env),
     donationThanks: loadDonationThanksConfig(process.env),
     bountyClaims: loadBountyClaimsConfig(process.env),
+    marketReport: loadMarketReportConfig(process.env),
     supporterRole: loadSupporterRoleConfig(process.env),
     suggestionsGitHubToken: process.env.SUGGESTIONS_GITHUB_TOKEN?.trim() || undefined,
     discordToken,
@@ -322,6 +327,7 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
     databasePoolMax: parsePositiveInteger(process.env.DATABASE_POOL_MAX, 10, "DATABASE_POOL_MAX"),
     databaseBackgroundPoolMax: parsePositiveInteger(process.env.DATABASE_BACKGROUND_POOL_MAX, 5, "DATABASE_BACKGROUND_POOL_MAX"),
     databaseStatementTimeoutMs: parsePositiveInteger(process.env.DATABASE_STATEMENT_TIMEOUT_MS, 15_000, "DATABASE_STATEMENT_TIMEOUT_MS"),
+    databaseSlowQueryMs: process.env.DATABASE_SLOW_QUERY_MS?.trim() === "0" ? 0 : parsePositiveInteger(process.env.DATABASE_SLOW_QUERY_MS, 1_000, "DATABASE_SLOW_QUERY_MS"),
     messageArchiveRetentionDays: parseRetentionDays(process.env.MESSAGE_ARCHIVE_RETENTION_DAYS),
     runtimeMetricsIntervalSeconds: parseMetricsInterval(process.env.RUNTIME_METRICS_INTERVAL_SECONDS),
     healthFile: process.env.HEALTH_FILE?.trim() || undefined,

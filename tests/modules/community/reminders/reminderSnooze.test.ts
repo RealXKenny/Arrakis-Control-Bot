@@ -68,6 +68,6 @@ describe("/remind cancel picker", () => {
     const interaction = { client: { reminders: { list } }, guildId: "guild", user: { id: userId }, options: { getFocused: () => "raid" }, respond };
     await autocomplete(interaction as unknown as AutocompleteInteraction);
     expect(list).toHaveBeenCalledWith("guild", userId);
-    expect(respond).toHaveBeenCalledWith([{ name: "#12 · 2026-11-28 23:00 UTC · Raid night", value: 12 }]);
+    expect(respond).toHaveBeenCalledWith([{ name: "#12 · 2026-11-28 18:00 ET · Raid night", value: 12 }]);
   });
 });

@@ -1,3 +1,4 @@
+import { easternDayAndHour, easternStamp } from "../../../shared/time/eastern.js";
 import { AttachmentBuilder } from "discord.js";
 import { createCanvas, type Canvas } from "canvas";
 
@@ -55,7 +56,7 @@ export function drawPopulationChart(feed: PopulationFeed, now: number): Canvas {
   ctx.fillText("PLAYERS ONLINE  /  LAST 7 DAYS", 32, 44);
   ctx.fillStyle = COLORS.subtitle;
   ctx.font = canvasFont("16px");
-  ctx.fillText("Hourly average (bars) and peak (marks)  |  UTC", 32, 72);
+  ctx.fillText("Hourly average (bars) and peak (marks)  |  New York time", 32, 72);
 
   const end = hourStart(now) + HOUR_MS;
   const start = end - WINDOW_HOURS * HOUR_MS;
@@ -78,11 +79,12 @@ export function drawPopulationChart(feed: PopulationFeed, now: number): Canvas {
     ctx.fillText(String(Math.round(value)), PLOT.left - 10, yy + 4);
   }
 
-  // One label per UTC midnight in the window, so the days line up with the bars below them.
+  // One label per New York midnight in the window, so the days line up with the bars below them.
   ctx.textAlign = "left";
   for (let day = hourStart(start); day < end; day += HOUR_MS) {
-    const date = new Date(day);
-    if (date.getUTCHours() !== 0) continue;
+    const local = easternDayAndHour(day);
+    if (local.hour !== 0) continue;
+    const date = new Date(`${local.day}T12:00:00Z`);
     const xx = PLOT.left + ((day - start) / HOUR_MS) * slot;
     ctx.strokeStyle = COLORS.grid;
     ctx.beginPath();
@@ -142,15 +144,15 @@ export function busiestTimeLines(busiest: readonly BusiestHour[], now: number): 
 /** The week's figures shown above the chart. */
 /**
  * Alt text for the players-online chart (#84) with the figures the chart shows: the week's peak hour, the average
- * while sampled, the latest count and how many samples it rests on. Times are written out in UTC, as on the chart.
+ * while sampled, the latest count and how many samples it rests on. Times are written out in New York time, as on the chart.
  */
 export function populationChartDescription(feed: PopulationFeed): string {
-  const head = "Bar chart of players online per hour over the last seven days, UTC.";
+  const head = "Bar chart of players online per hour over the last seven days, New York time.";
   if (!feed.hours.length) return `${head} No player count samples in this window.`;
   const peak = feed.hours.reduce((best, entry) => (entry.peak > best.peak ? entry : best));
   const sampled = feed.hours.reduce((sum, entry) => sum + entry.average * entry.samples, 0);
   const total = feed.hours.reduce((sum, entry) => sum + entry.samples, 0);
-  const when = (ms: number) => `${new Date(ms).toISOString().slice(0, 16).replace("T", " ")} UTC`;
+  const when = (ms: number) => easternStamp(ms);
   const parts = [
     head,
     `Peak ${players(peak.peak)} in the hour from ${when(peak.at)}.`,

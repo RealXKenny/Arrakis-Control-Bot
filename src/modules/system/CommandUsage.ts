@@ -1,3 +1,4 @@
+import { easternDayAndHour } from "../../shared/time/eastern.js";
 import type { CommandUsageStorage } from "../../infrastructure/database/stats/CommandUsageRepository.js";
 import { COMMAND_NAME } from "./CommandReplyTimes.js";
 
@@ -23,7 +24,7 @@ const MAX_PENDING_NAMES = 500;
 /** The `commandUsage` section of the stats feed. */
 export interface CommandUsageSection {
   days: number;
-  /** The first day (UTC, `YYYY-MM-DD`) with counts inside the window, or null when there are none yet. */
+  /** The first day (New York, `YYYY-MM-DD`) with counts inside the window, or null when there are none yet. */
   since: string | null;
   /** Every command use in the window. */
   total: number;
@@ -33,7 +34,7 @@ export interface CommandUsageSection {
   unused: string[];
 }
 
-const utcDay = (at: Date): string => at.toISOString().slice(0, 10);
+const usageDay = (at: Date): string => easternDayAndHour(at.getTime()).day;
 
 interface RecorderOptions {
   intervalMs: number;
@@ -62,7 +63,7 @@ export class CommandUsageRecorder {
   /** A command started running. Names that do not look like a command count as `other`. */
   public record(name: string): void {
     const trimmed = name.trim();
-    this.add(utcDay(this.now()), COMMAND_NAME.test(trimmed) ? trimmed : "other", 1);
+    this.add(usageDay(this.now()), COMMAND_NAME.test(trimmed) ? trimmed : "other", 1);
   }
 
   public start(): void {
@@ -118,7 +119,7 @@ export class CommandUsageRecorder {
 
   private async pruneOncePerDay(): Promise<void> {
     if (!this.options.prune) return;
-    const today = utcDay(this.now());
+    const today = usageDay(this.now());
     if (this.prunedDay === today) return;
     try {
       await this.storage.prune(COMMAND_USAGE_KEEP_DAYS);

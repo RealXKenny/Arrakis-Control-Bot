@@ -526,6 +526,7 @@ export class MusicService {
 
   public async lyricsMessage(requestId?: string, page = 0) {
     const entry = this.current;
+    if (!entry && !requestId) return { content: "Nothing is playing right now.", embeds: [], components: [], allowedMentions: { parse: [] as never[] } };
     if (!entry || (requestId && requestId !== entry.id)) return { content: "The song has changed or stopped. Open View Lyrics again for the current song.", embeds: [], components: [], allowedMentions: { parse: [] as never[] } };
     return this.lyrics.message(entry.track, entry.id, page);
   }

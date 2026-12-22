@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "path": "/api/v1/bot/market-report",
+  "examples": {
+    "ok": {
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "generatedAt": "2026-12-08T20:00:00.000Z",
+        "checked": 200,
+        "up": [{ "name": "Spice Melange", "grade": 0, "from": "100", "to": "125", "changePercent": 25 }],
+        "down": [{ "name": "Plasteel Plate", "grade": null, "from": "4000", "to": "3000", "changePercent": -25 }],
+        "url": "https://dashboard.example.com/market"
+      }
+    }
+  }
+}

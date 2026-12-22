@@ -3,6 +3,7 @@ import { ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, Message
 import type { LevelProfile } from "../../../infrastructure/database/leveling/LevelRepository.js";
 import { LEVEL_LEADERBOARD_FILENAME, createLevelLeaderboardCard, type LevelLeaderboardEntry } from "../../../modules/community/leveling/leaderboardCard.js";
 import { LEVEL_CARD_FILENAME, createLevelRankCard } from "../../../modules/community/leveling/levelCard.js";
+import { CARD_THEMES, cardTheme } from "../../../modules/community/leveling/cardThemes.js";
 import { resolveLanguage } from "../../../shared/i18n/languages.js";
 import { levelForXp } from "../../../modules/community/leveling/levelProgress.js";
 import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
@@ -17,6 +18,11 @@ const data = new SlashCommandBuilder()
       .setDescription("View your community level or another member's level.")
       .addUserOption((option) => option.setName("member").setDescription("Member whose level you want to view.")),
   )
+  .addSubcommand((command) => command
+    .setName("card")
+    .setDescription("Choose the color of your rank card.")
+    .addStringOption((option) => option.setName("color").setDescription("The color to use.").setRequired(true)
+      .addChoices(...Object.entries(CARD_THEMES).map(([value, theme]) => ({ name: theme.label, value })))))
   .addSubcommand((command) => command.setName("leaderboard").setDescription("View the server's top community levels."))
   .addSubcommandGroup((group) => group
     .setName("event")
@@ -37,7 +43,7 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
   const group = interaction.options.getSubcommandGroup(false);
   const action = interaction.options.getSubcommand(true);
   // Dev note: Admin controls whisper; rank cards deserve the public parade route.
-  if (group) await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+  if (group || action === "card") await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   else await interaction.deferReply();
 
   if (!interaction.guildId || !interaction.client.leveling) {
@@ -53,6 +59,13 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
       }
       const view = group === "event" ? await buildEventAdmin(interaction, action) : buildRoleAdmin(interaction);
       await interaction.editReply({ content: null, components: [view], flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } });
+      return;
+    }
+
+    if (action === "card") {
+      const theme = cardTheme(interaction.options.getString("color", true));
+      await interaction.client.leveling.setCardTheme(interaction.guildId, interaction.user.id, theme);
+      await interaction.editReply({ content: `Your rank card is now ${CARD_THEMES[theme].label}. See it with \`/level rank\`.`, allowedMentions: { parse: [] } });
       return;
     }
 
@@ -77,8 +90,10 @@ async function buildRank(interaction: ChatInputCommandInteraction): Promise<Leve
   const member = await interaction.guild?.members.fetch(user.id).catch(() => null) ?? null;
   const multiplier = member ? await interaction.client.leveling!.multiplier(member) : 1;
   const displayName = member?.displayName ?? user.globalName ?? user.username;
+  // A missing card preference never costs the card itself.
+  const theme = await interaction.client.leveling!.cardTheme(interaction.guildId!, user.id).catch(() => undefined);
   // Drawn in the same language the reply text is translated into (#63).
-  const image = await createLevelRankCard({ user, displayName, profile, multiplier, language: resolveLanguage(interaction.locale, interaction.guildLocale) });
+  const image = await createLevelRankCard({ user, displayName, profile, multiplier, ...(theme ? { theme } : {}), language: resolveLanguage(interaction.locale, interaction.guildLocale) });
 
   const card = new ContainerBuilder()
     .setAccentColor(PANEL_COLORS.accent)

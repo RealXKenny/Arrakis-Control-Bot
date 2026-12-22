@@ -1,3 +1,4 @@
+import { easternMidnight } from "../../../shared/time/eastern.js";
 import { escapeMarkdown } from "discord.js";
 
 import type { MessageLogEntry } from "../../../infrastructure/database/messages/MessageLogRepository.js";
@@ -7,19 +8,19 @@ import type { MessageLogEntry } from "../../../infrastructure/database/messages/
  *
  * The bot already archives every message in PostgreSQL and posts deletions and edits to the activity log channel;
  * this lets staff search that archive by member, channel and date instead of scrolling the channel. Dates are whole
- * UTC days, so "from 2027-04-01 to 2027-04-02" covers both days.
+ * New York days, so "from 2027-04-01 to 2027-04-02" covers both days.
  */
 
 /** Results per page: each shows up to two message texts, and a reply holds about 3,000 characters. */
 const PAGE_SIZE = 5;
 const TEXT_LIMIT = 220;
 
-/** `YYYY-MM-DD` as the start of that UTC day, or null for anything else (including dates such as 2027-02-30). */
+/** `YYYY-MM-DD` as the start of that New York day, or null for anything else (including dates such as 2027-02-30). */
 function parseDay(value: string | null | undefined): Date | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value?.trim() ?? "");
   if (!match) return null;
   const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
-  return date.toISOString().slice(0, 10) === value!.trim() ? date : null;
+  return date.toISOString().slice(0, 10) === value!.trim() ? new Date(easternMidnight(Number(match[1]), Number(match[2]), Number(match[3]))) : null;
 }
 
 /** Message text made safe for a staff reply: Markdown escaped, mentions defused, one line, shortened. */

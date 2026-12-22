@@ -3,6 +3,7 @@ import { ChatInputCommandInteraction, ContainerBuilder, MessageFlags, SeparatorS
 import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
 import { canModerateMember } from "../../../support/access/staffAccess.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { caseLine } from "../../../modules/moderation/cases/recordCase.js";
 import { banLinkedCharacter, describeGameBan, findLinkedCharacter } from "../../../modules/moderation/game-ban/linkedCharacterBan.js";
 import { sendBanNotice } from "../../../modules/moderation/appeals/banAppealActions.js";
 
@@ -84,6 +85,7 @@ const command = {
     await member.ban({ reason });
 
     const gameBan = await banLinkedCharacter(interaction.client.duneApi, linked, reason);
+    const filed = await caseLine(interaction.client, { guildId: guild.id, action: "ban", userId: user.id, moderatorId: interaction.user.id, reason, detail: "" });
 
     await replyWithCard(
       interaction,
@@ -93,7 +95,7 @@ const command = {
         .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small))
         .addTextDisplayComponents((text) => text.setContent(["### 📋 Ban Summary", `**User:** ${user.tag}`, `**Reason:** ${reason}`, describeGameBan(gameBan), ...(interaction.client.banAppeals ? [appealDm ? "**Appeal:** the member was sent a DM with an Appeal button." : "**Appeal:** the DM with the Appeal button could not be sent (their DMs may be closed)."] : [])].join("\n")))
         .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small))
-        .addTextDisplayComponents((text) => text.setContent(`-# Banned by ${interaction.user.tag}`)),
+        .addTextDisplayComponents((text) => text.setContent(`-# ${filed ? `${filed} · ` : ""}Banned by ${interaction.user.tag}`)),
     );
   },
 };

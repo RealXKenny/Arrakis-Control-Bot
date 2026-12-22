@@ -1,4 +1,4 @@
-import type { BankItem, BankLot, BankTransfer, BankView } from "../../../infrastructure/http/dashboard/DashboardBankClient.js";
+import type { BankHistory, BankItem, BankLot, BankTransfer, BankView } from "../../../infrastructure/http/dashboard/DashboardBankClient.js";
 
 /** Lots shown in one `/bank balance` answer; the rest are on the dashboard's bank page. */
 export const BANK_CARD_LOTS = 15;
@@ -76,6 +76,16 @@ export function bankBalanceBody(bank: BankView, url: string): string {
   ];
   sections.push(notes.join("\n"));
   return sections.join("\n\n");
+}
+
+/** The `/bank history` body: one page of deposits and withdrawals, newest first. */
+export function bankHistoryBody(history: BankHistory, url: string): string {
+  if (!history.total) return `No deposits or withdrawals yet.\n\n-# ${url}`;
+  const lines = history.transfers.map(transferLine).join("\n");
+  const footer = history.page < history.pages
+    ? `-# Page ${history.page} of ${history.pages}. Use \`/bank history page:${history.page + 1}\` for older entries.`
+    : `-# Page ${history.page} of ${history.pages}.`;
+  return `${lines}\n\n${footer}\n-# Payments and trades are not listed here. ${url}`;
 }
 
 /** What a withdrawal did, in plain words, and whether it worked. */

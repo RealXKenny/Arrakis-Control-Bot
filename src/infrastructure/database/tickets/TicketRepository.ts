@@ -1,3 +1,4 @@
+import { watchSlowQueries } from "../slowQueryLog.js";
 import { Pool, type PoolConfig, type QueryResultRow } from "pg";
 
 type TicketStatus = "provisioning" | "open" | "closed";
@@ -148,6 +149,9 @@ interface DatabasePoolOptions {
   backgroundMax?: number;
   /** Server-side statement limit and client-side query limit, in milliseconds. */
   statementTimeoutMs?: number;
+  /** Queries at or above this are reported; 0 or unset reports none. */
+  slowQueryMs?: number;
+  onSlowQuery?: (milliseconds: number, sql: string) => void;
   /**
    * Called when an idle connection breaks, for example when PostgreSQL restarts. Without a
    * listener, `pg` raises an unhandled error that would stop the process; with one, the broken
@@ -160,6 +164,18 @@ interface PoolStats {
   total: number;
   idle: number;
   waiting: number;
+}
+
+type TicketPriority = "low" | "normal" | "high" | "urgent";
+
+interface QueuedTicket {
+  id: number;
+  channelId: string;
+  subject: string;
+  category: string;
+  priority: TicketPriority;
+  claimedBy: string | null;
+  createdAt: Date;
 }
 
 class TicketRepository {
@@ -183,6 +199,8 @@ class TicketRepository {
     // Dev note: Two wells, so the spice harvest never drinks the ticket queue dry.
     this.pool = new Pool(config(options.max ?? 10, "arrakis-control"));
     this.backgroundPool = new Pool(config(options.backgroundMax ?? 5, "arrakis-control-background"));
+    const slow = options.onSlowQuery ?? (() => undefined);
+    for (const pool of [this.pool, this.backgroundPool]) watchSlowQueries(pool, options.slowQueryMs ?? 0, slow);
     const report = options.onConnectionError ?? (() => undefined);
     this.pool.on("error", (error) => report(error, "interactive"));
     this.backgroundPool.on("error", (error) => report(error, "background"));
@@ -269,7 +287,8 @@ class TicketRepository {
         ADD COLUMN IF NOT EXISTS assistant_replies INTEGER NOT NULL DEFAULT 0,
         ADD COLUMN IF NOT EXISTS handed_off_at TIMESTAMPTZ,
         ADD COLUMN IF NOT EXISTS handoff_reason VARCHAR(200),
-        ADD COLUMN IF NOT EXISTS transcript_url TEXT
+        ADD COLUMN IF NOT EXISTS transcript_url TEXT,
+        ADD COLUMN IF NOT EXISTS priority VARCHAR(10) NOT NULL DEFAULT 'normal'
     `);
 
     await this.pool.query(`
@@ -488,6 +507,36 @@ class TicketRepository {
     );
   }
 
+  /** The staff queue (#200): open tickets, the most urgent first and then the oldest. */
+  async queue(guildId: string): Promise<QueuedTicket[]> {
+    const result = await this.pool.query<{ id: string | number; channel_id: string; subject: string; category: string; priority: TicketPriority; claimed_by: string | null; created_at: Date | string }>(
+      `SELECT id, channel_id, subject, category, priority, claimed_by, created_at FROM tickets
+       WHERE guild_id = $1 AND status = 'open' AND channel_id IS NOT NULL
+       ORDER BY CASE priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END, created_at
+       LIMIT 100`,
+      [guildId],
+    );
+    return result.rows.map((row) => ({
+      id: Number(row.id), channelId: row.channel_id, subject: row.subject, category: row.category,
+      priority: row.priority, claimedBy: row.claimed_by, createdAt: new Date(row.created_at),
+    }));
+  }
+
+  /** Staff priority on an open ticket (#230). False when the channel holds no open ticket. */
+  async setPriority(channelId: string, priority: TicketPriority): Promise<boolean> {
+    const result = await this.pool.query("UPDATE tickets SET priority = $2 WHERE channel_id = $1 AND status = 'open'", [channelId, priority]);
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  /** Recently closed tickets, for suggesting earlier ones like the current one (#131). */
+  async recentClosed(guildId: string): Promise<{ id: number; subject: string; description: string; category: string }[]> {
+    const result = await this.pool.query<{ id: string | number; subject: string; description: string; category: string }>(
+      "SELECT id, subject, description, category FROM tickets WHERE guild_id = $1 AND status = 'closed' ORDER BY closed_at DESC NULLS LAST LIMIT 500",
+      [guildId],
+    );
+    return result.rows.map((row) => ({ ...row, id: Number(row.id) }));
+  }
+
   /** Open tickets the AI helper is still answering, so it knows its channels after a restart. */
   async listAssistantActive(): Promise<TicketRecord[]> {
     const result = await this.pool.query<TicketRow>(
@@ -586,4 +635,4 @@ function mapTicket(row: TicketRow): TicketRecord {
 export type { DatabasePoolOptions, PoolStats };
 export { TicketRepository };
 
-export type { TicketAssistantState, TicketDuneAccount, TicketDuneLookupStatus, TicketIntake, TicketRecord, TicketReviewInput };
+export type { TicketAssistantState, TicketDuneAccount, TicketDuneLookupStatus, TicketIntake, TicketRecord, TicketReviewInput, QueuedTicket, TicketPriority };

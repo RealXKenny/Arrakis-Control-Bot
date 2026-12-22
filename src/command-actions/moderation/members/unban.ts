@@ -3,6 +3,7 @@ import { ChatInputCommandInteraction, ContainerBuilder, MessageFlags, Permission
 import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
 import { hasStaffRole } from "../../../support/access/staffAccess.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { caseLine } from "../../../modules/moderation/cases/recordCase.js";
 import { describeGameUnban, findLinkedCharacter, gameUnbanNote, unbanLinkedCharacter } from "../../../modules/moderation/game-ban/linkedCharacterBan.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "moderation", title: "Moderation", subtitle: "Member unban", detail: "Staff action" };
@@ -65,11 +66,12 @@ const command = {
       return;
     }
 
+    const filed = await caseLine(interaction.client, { guildId: guild.id, action: "unban", userId: user.id, moderatorId: interaction.user.id, reason, detail: "" });
     await replyWithCard(
       interaction,
       createCard("## 🕊️ Member Unbanned", ["### 📋 Unban Summary", `**User:** ${escapeMarkdown(user.tag)}`, `**Reason:** ${escapeMarkdown(reason)}`, describeGameUnban(gameUnban)], PANEL_COLORS.success)
         .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small))
-        .addTextDisplayComponents((text) => text.setContent(`-# Unbanned by ${interaction.user.tag}`)),
+        .addTextDisplayComponents((text) => text.setContent(`-# ${filed ? `${filed} · ` : ""}Unbanned by ${interaction.user.tag}`)),
     );
   },
 };

@@ -35,6 +35,7 @@ export const BOT_SETTINGS: readonly BotSettingDefinition[] = Object.freeze([
   { key: "ANNOUNCEMENT_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Changelog channel" },
   { key: "DONATION_ANNOUNCE_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Donation thank-you channel" },
   { key: "BOUNTY_CLAIMS_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Bounty claimed channel" },
+  { key: "MARKET_REPORT_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Daily market report channel" },
   { key: "DUNE_UPDATES_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Dune updates channel" },
   { key: "LEVEL_ANNOUNCEMENT_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Level announcement channel" },
   { key: "DAILY_TIP_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Daily game tip channel" },
@@ -98,6 +99,7 @@ export const BOT_SETTINGS: readonly BotSettingDefinition[] = Object.freeze([
   { key: "STAFF_APPLICATION_REVIEW_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "Staff application review channel" },
   { key: "AUTOMOD_ALERT_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "AutoMod alert channel" },
   { key: "NEW_ACCOUNT_REVIEW_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "New account review channel" },
+  { key: "HALL_OF_FAME_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "Weekly hall of fame channel" },
   { key: "BAN_APPEAL_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "Ban appeal channel" },
   { key: "HONEYPOT_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "Honeypot channel" },
   { key: "HONEYPOT_LOG_CHANNEL_ID", kind: "channel", group: "Staff and moderation", label: "Honeypot log channel" },
@@ -117,6 +119,8 @@ export const BOT_SETTINGS: readonly BotSettingDefinition[] = Object.freeze([
  */
 export const ENV_ONLY_SETTINGS: readonly string[] = Object.freeze([
   "OWNER_ROLE_ID",
+  // Given out by /duty, so it is chosen where staff roles are.
+  "DUTY_ROLE_ID",
   "HEAD_ADMINISTRATOR_ROLE_ID",
   "ADMINISTRATOR_ROLE_ID",
   "SENIOR_MODERATOR_ROLE_ID",

@@ -64,6 +64,10 @@ import type { DonationPanelConfig, DonationThanksConfig, SupporterRoleConfig } f
 import type { BountyClaimsConfig } from "../infrastructure/config/bountyClaims.js";
 import type { ServerSettingsPanelConfig, TradeRatesPanelConfig } from "../infrastructure/config/communityPanels.js";
 import { DonationThanksService } from "../modules/community/donations/donationThanks.js";
+import { MarketReportPostService } from "../modules/market/marketReportPosts.js";
+import { HallOfFamePostService } from "../modules/players/leaderboard/hallOfFamePosts.js";
+import { DashboardMarketReportClient } from "../infrastructure/http/dashboard/DashboardMarketReportClient.js";
+import type { MarketReportConfig } from "../infrastructure/config/marketReport.js";
 import { BountyClaimPostService } from "../modules/players/bounty/bountyClaimPosts.js";
 import { DashboardBountyClaimsClient } from "../infrastructure/http/dashboard/DashboardBountyClaimsClient.js";
 import { SupporterRoleService } from "../modules/community/donations/supporterRole.js";
@@ -103,6 +107,8 @@ import { stopHoneypotRename } from "../modules/moderation/honeypot/honeypotRenam
 import { HoneypotRepository } from "../infrastructure/database/honeypot/HoneypotRepository.js";
 import { ReminderRepository } from "../infrastructure/database/reminders/ReminderRepository.js";
 import { ReminderService } from "../modules/community/reminders/ReminderService.js";
+import { CannedAnswerRepository } from "../infrastructure/database/answers/CannedAnswerRepository.js";
+import { TempRoleRepository } from "../infrastructure/database/temp-roles/TempRoleRepository.js";
 import { GiveawayRepository } from "../infrastructure/database/giveaways/GiveawayRepository.js";
 import { GiveawayService } from "../modules/community/giveaways/GiveawayService.js";
 import { PollRepository } from "../infrastructure/database/polls/PollRepository.js";
@@ -125,6 +131,7 @@ import { LfgRepository } from "../infrastructure/database/lfg/LfgRepository.js";
 import { LfgTemplateRepository } from "../infrastructure/database/lfg/LfgTemplateRepository.js";
 import { LfgService } from "../modules/community/lfg/LfgService.js";
 import { LfgTemplateService } from "../modules/community/lfg/LfgTemplateService.js";
+import { ModerationCaseRepository } from "../infrastructure/database/moderation/ModerationCaseRepository.js";
 import { WarningRepository } from "../infrastructure/database/moderation/WarningRepository.js";
 import { loadWarningConfig } from "../infrastructure/config/warnings.js";
 import { WarningService } from "../modules/moderation/warnings/WarningService.js";
@@ -262,6 +269,7 @@ interface BotConfig {
   linkPreviews?: LinkPreviewConfig;
   donationThanks?: DonationThanksConfig;
   bountyClaims?: BountyClaimsConfig;
+  marketReport?: MarketReportConfig;
   supporterRole?: SupporterRoleConfig;
   logLevel?: string;
   duneConsoleApiKey: string;
@@ -292,6 +300,7 @@ interface BotConfig {
   databasePoolMax?: number;
   databaseBackgroundPoolMax?: number;
   databaseStatementTimeoutMs?: number;
+  databaseSlowQueryMs?: number;
   messageArchiveRetentionDays?: number;
   runtimeMetricsIntervalSeconds?: number;
   healthFile?: string;
@@ -476,6 +485,9 @@ function createBotApplication(config: BotConfig) {
       await client.selfRoles?.initialize();
       await client.stickyMessages?.initialize();
       await client.warnings?.initialize();
+      await client.moderationCases?.initialize();
+      await client.cannedAnswers?.initialize();
+      await client.tempRoles?.initialize();
       await client.raidMode?.initialize();
       await client.slowmodeSchedules?.initialize();
       await client.eventVoiceChannels?.initialize();
@@ -494,6 +506,8 @@ function createBotApplication(config: BotConfig) {
       await client.dashboardReminders?.initialize();
       await client.donationThanks?.initialize();
       await client.bountyClaimPosts?.initialize();
+      await client.marketReportPosts?.initialize();
+      await client.hallOfFamePosts?.initialize();
       await client.supporterRole?.initialize();
       await client.memberLanguages?.initialize();
       await client.playerLinkRecords?.initialize();
@@ -584,6 +598,7 @@ function createBotApplication(config: BotConfig) {
     if (client.leaderboardPanelInterval) clearInterval(client.leaderboardPanelInterval);
     if (client.playerActivityInterval) clearInterval(client.playerActivityInterval);
     if (client.friendAlertInterval) clearInterval(client.friendAlertInterval);
+    if (client.tempRoleInterval) clearInterval(client.tempRoleInterval);
     if (client.crowdAlertInterval) clearInterval(client.crowdAlertInterval);
     if (client.dataCleanupInterval) clearInterval(client.dataCleanupInterval);
     client.crashReports?.stop();
@@ -631,6 +646,8 @@ function createBotApplication(config: BotConfig) {
     client.dashboardReminders?.stop();
     client.donationThanks?.stop();
     client.bountyClaimPosts?.stop();
+    client.marketReportPosts?.stop();
+    client.hallOfFamePosts?.stop();
     client.supporterRole?.stop();
     await cleanupResources(
       [
@@ -768,10 +785,13 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.discordBotControlChannelId = config.discordBotControlChannelId ?? undefined;
   client.discordTicketCategoryId = config.discordTicketCategoryId ?? undefined;
   client.discordTicketTranscriptChannelId = config.discordTicketTranscriptChannelId ?? undefined;
+  const databaseLogger = createLogger("DATABASE", config.logLevel);
   // Dev note: One PostgreSQL pool waters tickets, rooms, levels, and music—water discipline applies to sockets too.
   client.tickets = config.databaseUrl ? new TicketRepository(config.databaseUrl, config.databaseSsl, config.databaseSslVerify ?? true, {
     max: config.databasePoolMax, backgroundMax: config.databaseBackgroundPoolMax, statementTimeoutMs: config.databaseStatementTimeoutMs,
     onConnectionError: onDatabaseConnectionError,
+    slowQueryMs: config.databaseSlowQueryMs,
+    onSlowQuery: (milliseconds, sql) => databaseLogger.warn(`Slow database query (${milliseconds} ms): ${sql}`),
   }) : null;
   client.dashboardChangelog = config.dashboardUrl ? new DashboardChangelogClient(config.dashboardUrl) : undefined;
   client.dashboardRoadmap = config.dashboardUrl ? new DashboardRoadmapClient(config.dashboardUrl) : undefined;
@@ -871,6 +891,11 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
       info: (message) => moderationLogger.info(message),
     })
     : undefined;
+  // Case numbers for staff moderation actions (#128).
+  client.moderationCases = client.tickets ? new ModerationCaseRepository(client.tickets.pool) : undefined;
+  // Saved staff answers (#215) and roles that end on their own (#212).
+  client.cannedAnswers = client.tickets ? new CannedAnswerRepository(client.tickets.pool) : undefined;
+  client.tempRoles = client.tickets ? new TempRoleRepository(client.tickets.pool) : undefined;
   // Warning points (#53): stored in PostgreSQL, sent to the dashboard member history through the moderation feed.
   client.warnings = client.tickets
     ? new WarningService(new WarningRepository(client.tickets.pool), loadWarningConfig(), client.moderationFeed, async (member, lines) => {
@@ -992,6 +1017,21 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   const bountyClaimLogger = createLogger("PLAYERS", config.logLevel);
   client.bountyClaimPosts = client.tickets && config.bountyClaims && config.dashboardUrl && config.dashboardApiToken
     ? new BountyClaimPostService(client, new DashboardBountyClaimsClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), config.bountyClaims, {
+      warn: (message) => bountyClaimLogger.warn(message),
+      error: (message, error) => bountyClaimLogger.error(message, error),
+    })
+    : undefined;
+  // Daily market report (#124): the dashboard works out the moves, the bot posts them once a day.
+  client.marketReportPosts = client.tickets && config.marketReport && config.dashboardUrl && config.dashboardApiToken
+    ? new MarketReportPostService(client, new DashboardMarketReportClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), config.marketReport, {
+      warn: (message) => bountyClaimLogger.warn(message),
+      error: (message, error) => bountyClaimLogger.error(message, error),
+    })
+    : undefined;
+  // Weekly hall of fame post (#181), only when a channel is set.
+  const hallOfFameChannelId = process.env.HALL_OF_FAME_CHANNEL_ID?.trim();
+  client.hallOfFamePosts = client.tickets && client.dashboardHallOfFame && /^\d{17,20}$/.test(hallOfFameChannelId ?? "")
+    ? new HallOfFamePostService(client, client.dashboardHallOfFame, new DashboardNoticeRepository(client.tickets.pool), hallOfFameChannelId!, {
       warn: (message) => bountyClaimLogger.warn(message),
       error: (message, error) => bountyClaimLogger.error(message, error),
     })

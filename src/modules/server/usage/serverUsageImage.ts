@@ -1,3 +1,4 @@
+import { easternStamp } from "../../../shared/time/eastern.js";
 import { createCanvas } from "canvas";
 import type { ServerMetrics } from "./serverMetrics.js";
 import { metricValue } from "./serverMetrics.js";
@@ -8,11 +9,11 @@ export function serverUsageImage(metrics: ServerMetrics, server: string): Buffer
   const ctx = canvas.getContext("2d");
   ctx.fillStyle = "#111820"; ctx.fillRect(0, 0, 1400, 850);
   ctx.fillStyle = "#8f9bff"; ctx.font = canvasFont("bold 28px"); ctx.fillText("ARRAKIS CONTROL  /  RESOURCE USAGE", 32, 44);
-  ctx.fillStyle = "#ccd6df"; ctx.font = canvasFont("17px"); ctx.fillText(`${server.slice(0, 65)}  |  ${metrics.period}  |  ${metrics.aggregation}  |  UTC`, 32, 76);
+  ctx.fillStyle = "#ccd6df"; ctx.font = canvasFont("17px"); ctx.fillText(`${server.slice(0, 65)}  |  ${metrics.period}  |  ${metrics.aggregation}  |  ET`, 32, 76);
   const times = metrics.graphs.flatMap((graph) => graph.points.map((point) => point.time));
   const min = times.reduce((a, b) => Math.min(a, b), Infinity);
   const max = times.reduce((a, b) => Math.max(a, b), -Infinity);
-  const timeLabel = (time: number) => { const date = new Date(time * 1000); return metrics.period === "hour" ? date.toISOString().slice(11, 16) : date.toISOString().slice(5, 16).replace("T", " "); };
+  const timeLabel = (time: number) => { const local = easternStamp(time * 1000); return metrics.period === "hour" ? local.slice(11, 16) : local.slice(5, 16); };
   metrics.graphs.forEach((graph, index) => {
     const left = 24 + index % 2 * 688, top = 104 + Math.floor(index / 2) * 350;
     ctx.fillStyle = "#1b2530"; ctx.fillRect(left, top, 664, 330);
@@ -57,7 +58,7 @@ export function serverUsageImage(metrics: ServerMetrics, server: string): Buffer
  * same units the chart prints, so a screen reader gets the figures a sighted member reads off the picture.
  */
 export function serverUsageDescription(metrics: ServerMetrics, server: string): string {
-  const head = `Resource usage for ${server.slice(0, 65)}, ${metrics.period} history, ${metrics.aggregation} per bucket, UTC.`;
+  const head = `Resource usage for ${server.slice(0, 65)}, ${metrics.period} history, ${metrics.aggregation} per bucket, New York time.`;
   if (metrics.unavailable) return `${head} Metrics are unavailable.`;
   const parts = metrics.graphs.map((graph) => {
     const series = graph.labels.map((label, index) => {

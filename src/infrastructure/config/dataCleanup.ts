@@ -1,5 +1,5 @@
 /**
- * Automatic cleanup of old data (#144). Once a day, in the `DATA_CLEANUP_HOUR` (UTC), the primary shard removes
+ * Automatic cleanup of old data (#144). Once a day, in the `DATA_CLEANUP_HOUR` (New York time), the primary shard removes
  * finished records the bot no longer needs, each after its own keep period. 0 keeps that kind forever. See
  * `modules/system/data-cleanup/dataCleanup.ts`.
  *
@@ -12,7 +12,7 @@
  * Archived messages keep their own setting, `MESSAGE_ARCHIVE_RETENTION_DAYS`, and their own hourly trim.
  */
 interface DataCleanupConfig {
-  /** UTC hour (0 to 23) the cleanup starts in. */
+  /** New York hour (0 to 23) the cleanup starts in. */
   hour: number;
   giveawaysDays: number;
   pollsDays: number;
@@ -39,7 +39,7 @@ function loadDataCleanupConfig(env: NodeJS.ProcessEnv = process.env): DataCleanu
   const rawHour = env.DATA_CLEANUP_HOUR?.trim().toLowerCase() ?? "";
   if (rawHour === "off") return null;
   const hour = rawHour ? Number(rawHour) : 4;
-  if (rawHour && (!/^\d{1,2}$/.test(rawHour) || hour > 23)) throw new Error("DATA_CLEANUP_HOUR must be an hour from 0 to 23 (UTC), or off.");
+  if (rawHour && (!/^\d{1,2}$/.test(rawHour) || hour > 23)) throw new Error("DATA_CLEANUP_HOUR must be an hour from 0 to 23 (New York time), or off.");
   return Object.freeze({
     hour,
     giveawaysDays: readDays(env, "DATA_CLEANUP_GIVEAWAYS_DAYS", 90),

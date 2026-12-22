@@ -18,6 +18,7 @@ export const data = new SlashCommandBuilder()
     .setDescription("Stop following a player.")
     .addStringOption((option) => option.setName("player").setDescription("Start typing to pick one of the players you follow.").setRequired(true).setMaxLength(100).setAutocomplete(true)))
   .addSubcommand((sub) => sub.setName("list").setDescription("Show the players you follow."))
+  .addSubcommand((sub) => sub.setName("online").setDescription("See which of the players you follow are in game now."))
   .addSubcommand((sub) => sub
     .setName("alerts")
     .setDescription("Pause or resume all friend alerts without unfollowing anyone.")

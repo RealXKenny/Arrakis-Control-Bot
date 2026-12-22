@@ -1,4 +1,4 @@
-import type { Bounty, BountyBoard, BountyRefusal } from "../../../infrastructure/http/dashboard/DashboardBountyClient.js";
+import type { Bounty, BountyBoard, BountyRefusal, OwnBounty } from "../../../infrastructure/http/dashboard/DashboardBountyClient.js";
 import { formatSolaris } from "../bank/bankCard.js";
 
 /** Bounties shown in one `/bounty board` answer; the rest are on the dashboard's Bounties tab. */
@@ -35,6 +35,36 @@ export function bountyBoardBody(board: BountyBoard, url: string): string {
     `-# Minimum ${formatSolaris(String(board.limits.min))} Solaris · ${board.limits.days} days · ${board.limits.claimHours} hours to collect · ${url}`,
   ];
   sections.push(notes.join("\n"));
+  return sections.join("\n\n");
+}
+
+const END_TEXT: Record<NonNullable<OwnBounty["endReason"]>, string> = {
+  expired: "ran out",
+  poster: "taken down by you",
+  staff: "removed by staff",
+  system: "ended by the dashboard",
+};
+
+function ownBountyLine(bounty: OwnBounty): string {
+  if (bounty.state === "open" || bounty.state === "won") return bountyLine(bounty);
+  const head = `• **${escape(bounty.targetName)}**: ${formatSolaris(bounty.amount)} Solaris`;
+  const when = bounty.endedAt === null ? "" : ` ${stamp(bounty.endedAt)}`;
+  if (bounty.state === "claimed") return `${head} · collected${when}`;
+  const reason = bounty.endReason ? END_TEXT[bounty.endReason] : "ended";
+  // No end time yet means the Solaris are still on their way back.
+  return `${head} · ${reason}${bounty.endedAt === null ? ", refund on the way" : `${when}, refunded`}`;
+}
+
+/** The `/bounty mine` body: running bounties first, then how the finished ones ended. */
+export function ownBountiesBody(bounties: readonly OwnBounty[], total: number, url: string): string {
+  if (!bounties.length) return `You have not posted any bounties. Post one with \`/bounty post\`.\n\n-# ${url}`;
+  const running = bounties.filter((bounty) => bounty.state === "open" || bounty.state === "won");
+  const finished = bounties.filter((bounty) => bounty.state !== "open" && bounty.state !== "won");
+  const sections: string[] = [];
+  if (running.length) sections.push(`**Running**\n${running.map(ownBountyLine).join("\n")}`);
+  if (finished.length) sections.push(`**Finished**\n${finished.map(ownBountyLine).join("\n")}`);
+  const more = total > bounties.length ? `-# And ${total - bounties.length} more on the dashboard.\n` : "";
+  sections.push(`${more}-# ${url}`);
   return sections.join("\n\n");
 }
 

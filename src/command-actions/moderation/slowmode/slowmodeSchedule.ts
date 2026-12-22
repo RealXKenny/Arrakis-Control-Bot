@@ -48,7 +48,7 @@ function describeSchedule(schedule: SlowmodeSchedule): string {
 }
 
 function defaultTimeZone(): string {
-  return normalizeTimeZone(process.env.SLOWMODE_SCHEDULE_TIME_ZONE?.trim() || "UTC") ?? "UTC";
+  return normalizeTimeZone(process.env.SLOWMODE_SCHEDULE_TIME_ZONE?.trim() || "America/New_York") ?? "America/New_York";
 }
 
 async function execute(interaction: ChatInputCommandInteraction): Promise<void> {

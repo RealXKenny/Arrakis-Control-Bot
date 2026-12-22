@@ -5,7 +5,7 @@ import { scopedLogger } from "../../../client/logger.js";
 import type { BankMember } from "../../../infrastructure/http/dashboard/DashboardBankClient.js";
 import { BountyRefusedError, BountyUnavailableError } from "../../../infrastructure/http/dashboard/DashboardBountyClient.js";
 import { parseSolarisAmount } from "../../../modules/players/bank/bankCard.js";
-import { bountyBoardBody, bountyKey, cancelledBody, collectBody, ownBountyChoices, postedBody } from "../../../modules/players/bounty/bountyCard.js";
+import { bountyBoardBody, bountyKey, cancelledBody, collectBody, ownBountiesBody, ownBountyChoices, postedBody } from "../../../modules/players/bounty/bountyCard.js";
 import { requestReference } from "../../../modules/system/requestReference.js";
 import { createActorContext } from "../../../shared/actors/createActorContext.js";
 import { withDeadline } from "../../../shared/async/withDeadline.js";
@@ -22,6 +22,7 @@ export const data = new SlashCommandBuilder()
   .setName("bounty")
   .setDescription(DESCRIPTION)
   .addSubcommand((sub) => sub.setName("board").setDescription("See the open bounties and your own."))
+  .addSubcommand((sub) => sub.setName("mine").setDescription("See the bounties you posted and how they ended."))
   .addSubcommand((sub) => sub
     .setName("post")
     .setDescription("Put Solaris from your bank on a player; whoever kills them in PvP collects it.")
@@ -70,6 +71,11 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
       await interaction.editReply(reply(postedBody(bounty, url), PANEL_COLORS.success));
       return;
     }
+    if (sub === "mine") {
+      const { bounties: own, total, url } = await bounties.mine(member);
+      await interaction.editReply(reply(ownBountiesBody(own, total, url), PANEL_COLORS.info));
+      return;
+    }
     if (sub === "cancel") {
       const { bounty } = await bounties.cancel(member, interaction.options.getString("bounty", true));
       await interaction.editReply(reply(cancelledBody(bounty), PANEL_COLORS.success));
@@ -93,7 +99,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
     scopedLogger(container.logger, "PLAYERS").warn("Unable to reach the dashboard bounty board for /bounty.", error);
     await interaction.editReply(reply(
       (older
-        ? "The dashboard does not have the bounty board yet. Ask staff to update it."
+        ? "The dashboard is too old for this. Ask staff to update it."
         : sub === "post" || sub === "collect"
           ? "The bounty board did not answer. Check it on the dashboard before trying again."
           : "The bounty board is unavailable right now. Please try again shortly.") + requestReference(error),

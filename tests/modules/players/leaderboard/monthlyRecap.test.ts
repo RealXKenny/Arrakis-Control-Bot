@@ -13,8 +13,8 @@ import {
   type RecapChannel,
 } from "../../../../src/modules/players/leaderboard/monthlyRecap.js";
 
-const DEC = new Date("2026-12-01T00:10:00Z");
-const JAN = new Date("2027-01-01T00:10:00Z");
+const DEC = new Date("2026-12-01T05:10:00Z");
+const JAN = new Date("2027-01-01T05:10:00Z");
 
 function baseline(month: string, boards: MonthlyBoards, takenAt: Date, postedAt: Date | null = null): MonthlyBaseline {
   return { month, boards, takenAt, postedAt };
@@ -38,9 +38,9 @@ const END: MonthlyBoards = {
 };
 
 describe("monthly recap months (#59)", () => {
-  it("names UTC months and steps back across a year", () => {
-    expect(monthKey(Date.parse("2027-01-01T00:00:00Z"))).toBe("2027-01");
-    expect(monthKey(Date.parse("2026-12-31T23:59:59Z"))).toBe("2026-12");
+  it("names New York months and steps back across a year", () => {
+    expect(monthKey(Date.parse("2027-01-01T05:00:00Z"))).toBe("2027-01");
+    expect(monthKey(Date.parse("2027-01-01T04:59:59Z"))).toBe("2026-12");
     expect(previousMonth("2027-01")).toBe("2026-12");
     expect(previousMonth("2027-10")).toBe("2027-09");
     expect(monthLabel("2026-12")).toBe("December 2026");
@@ -188,7 +188,7 @@ describe("monthly recap check (#59)", () => {
     expect(await runMonthlyRecap(early, log)).toEqual({ snapshot: false, posted: false });
     expect(store.has("2027-01")).toBe(false);
 
-    const late = { ...early, now: () => Date.parse("2027-01-01T07:00:00Z") };
+    const late = { ...early, now: () => Date.parse("2027-01-01T12:00:00Z") };
     expect(await runMonthlyRecap(late, log)).toEqual({ snapshot: true, posted: true });
     expect(store.get("2027-01")?.boards.pvp).toBeUndefined();
     expect(send.mock.calls[0]![0].content).not.toContain("### PvP");

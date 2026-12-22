@@ -3,6 +3,7 @@ import { ChatInputCommandInteraction, ContainerBuilder, MessageFlags, SeparatorS
 import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
 import { canModerateMember } from "../../../support/access/staffAccess.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { caseLine } from "../../../modules/moderation/cases/recordCase.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "moderation", title: "Moderation", subtitle: "Member timeout", detail: "Staff action" };
 
@@ -84,8 +85,9 @@ const command = {
     await targetMember.timeout(minutes * 60_000, reason);
 
     const duration = `${minutes} minute${minutes === 1 ? "" : "s"}`;
+    const filed = await caseLine(interaction.client, { guildId: guild.id, action: "timeout", userId: user.id, moderatorId: interaction.user.id, reason, detail: duration });
 
-    await replyWithCard(interaction, createCard("## 🔇 Member Timed Out", ["### 📋 Timeout Summary", `**User:** ${user.tag}`, `**Duration:** ${duration}`, `**Reason:** ${reason}`].join("\n"), COLORS.success, `Timed out by ${interaction.user.tag}`));
+    await replyWithCard(interaction, createCard("## 🔇 Member Timed Out", ["### 📋 Timeout Summary", `**User:** ${user.tag}`, `**Duration:** ${duration}`, `**Reason:** ${reason}`].join("\n"), COLORS.success, `${filed ? `${filed} · ` : ""}Timed out by ${interaction.user.tag}`));
   },
 };
 

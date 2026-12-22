@@ -57,6 +57,9 @@ import type { GuildChatChannelService } from "../modules/chat/guild-channels/Gui
 import type { TicketRoutingConfig } from "../infrastructure/config/ticketRouting.js";
 import type { ChatbotService } from "../modules/community/chatbot/ChatbotService.js";
 import type { ReminderService } from "../modules/community/reminders/ReminderService.js";
+import type { CannedAnswerStorage } from "../infrastructure/database/answers/CannedAnswerRepository.js";
+import type { TempRoleStorage } from "../infrastructure/database/temp-roles/TempRoleRepository.js";
+import type { ModerationCaseStorage } from "../infrastructure/database/moderation/ModerationCaseRepository.js";
 import type { WarningService } from "../modules/moderation/warnings/WarningService.js";
 import type { BanAppealService } from "../modules/moderation/appeals/BanAppealService.js";
 import type { FactionRoleService } from "../modules/community/faction-roles/FactionRoleService.js";
@@ -86,6 +89,7 @@ import type { GuideForumService } from "../modules/community/guides/GuideForumSe
 import type { PatchNotesService } from "../modules/updates/patch-notes/PatchNotesService.js";
 import type { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService.js";
 import type { DonationThanksService } from "../modules/community/donations/donationThanks.js";
+import type { MarketReportPostService } from "../modules/market/marketReportPosts.js";
 import type { BountyClaimPostService } from "../modules/players/bounty/bountyClaimPosts.js";
 import type { SupporterRoleService } from "../modules/community/donations/supporterRole.js";
 import type { MemberLanguages } from "../modules/community/language/MemberLanguages.js";
@@ -169,6 +173,9 @@ declare module "discord.js" {
     /** Server busy and quiet alerts (#137; needs DATABASE_URL). */
     crowdAlerts?: CrowdAlertStorage;
     friendAlertInterval?: NodeJS.Timeout;
+    cannedAnswers?: CannedAnswerStorage;
+    tempRoles?: TempRoleStorage;
+    tempRoleInterval?: NodeJS.Timeout;
     /** Server busy and quiet alerts poller (#137, shard 0). */
     crowdAlertInterval?: NodeJS.Timeout;
     /** Daily cleanup of old data (#144), primary shard only. */
@@ -210,6 +217,8 @@ declare module "discord.js" {
     donationThanks?: DonationThanksService;
     /** Public "bounty claimed" posts from the dashboard's bounty feed (BOUNTY_CLAIMS_CHANNEL_ID, #73). */
     bountyClaimPosts?: BountyClaimPostService;
+    marketReportPosts?: MarketReportPostService;
+    hallOfFamePosts?: import("../modules/players/leaderboard/hallOfFamePosts.js").HallOfFamePostService;
     supporterRole?: SupporterRoleService;
     /** Each member's last Discord language, for DMs the bot sends on its own. */
     memberLanguages?: MemberLanguages;
@@ -235,6 +244,8 @@ declare module "discord.js" {
     moderationFeed?: ModerationFeed;
     /** Warning points from `/moderation warn` (needs DATABASE_URL). */
     warnings?: WarningService;
+    /** Case numbers for moderation actions (needs DATABASE_URL). */
+    moderationCases?: ModerationCaseStorage;
     /** Ban appeals (#54, BAN_APPEAL_CHANNEL_ID); needs DATABASE_URL. */
     banAppeals?: BanAppealService;
     /** Raid mode from `/moderation raid` (needs DATABASE_URL). */

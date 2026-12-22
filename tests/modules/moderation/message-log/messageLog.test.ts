@@ -64,9 +64,9 @@ afterEach(() => {
 });
 
 describe("message log helpers (#106)", () => {
-  it("parses whole UTC days and rejects anything else", () => {
-    expect(parseDay("2027-04-01")?.toISOString()).toBe("2027-04-01T00:00:00.000Z");
-    expect(parseDay(" 2028-02-29 ")?.toISOString()).toBe("2028-02-29T00:00:00.000Z");
+  it("parses whole New York days and rejects anything else", () => {
+    expect(parseDay("2027-04-01")?.toISOString()).toBe("2027-04-01T04:00:00.000Z");
+    expect(parseDay(" 2028-02-29 ")?.toISOString()).toBe("2028-02-29T05:00:00.000Z");
     for (const bad of ["2027-02-30", "2027-13-01", "2027-4-1", "01-04-2027", "", null, undefined, "2027-04-01T00:00"]) {
       expect(parseDay(bad)).toBeNull();
     }
@@ -144,8 +144,8 @@ describe("/moderation message-log (#106)", () => {
       kind: "deleted",
       authorId: "u1",
       channelId: "c1",
-      from: new Date("2027-04-01T00:00:00Z"),
-      to: new Date("2027-04-03T00:00:00Z"),
+      from: new Date("2027-04-01T04:00:00Z"),
+      to: new Date("2027-04-03T04:00:00Z"),
       limit: PAGE_SIZE,
       offset: 2 * PAGE_SIZE,
     });

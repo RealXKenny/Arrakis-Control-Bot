@@ -22,7 +22,6 @@ const POST_STORM_MS = 6 * HOUR;
 const CYCLE_MS = 7 * DAY;
 
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
-const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
 
 type StormStage = "calm" | "warning" | "buildUp" | "peak" | "postStorm";
 type StormSource = "console" | "schedule";
@@ -72,9 +71,10 @@ function safeStormFallbackSchedule(env: NodeJS.ProcessEnv = process.env, warn?: 
   }
 }
 
-/** The schedule as people read it: "Tuesday 10:00 UTC". */
-function describeSchedule(schedule: StormSchedule): string {
-  return `${DAY_NAMES[schedule.day]} ${String(schedule.hour).padStart(2, "0")}:${String(schedule.minute).padStart(2, "0")} UTC`;
+/** The schedule as people read it, in New York time: "Tuesday 5:00 AM ET" (an hour later in summer). */
+function describeSchedule(schedule: StormSchedule, now = Date.now()): string {
+  const text = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "long", hour: "numeric", minute: "2-digit" }).format(nextScheduledWipe(now, schedule));
+  return `${text.replace(/,? at |, /, " ").replace(/\u202f/g, " ")} ET`;
 }
 
 /** The first scheduled reset that has not passed at `now`. */

@@ -5,9 +5,9 @@ import type { LevelProfile } from "../../../../src/infrastructure/database/level
 import { DISCORD_LIMITS, countComponents, countDisplayableText } from "../../../../src/shared/discord/discordLimits.js";
 
 describe("level command", () => {
-  it("registers rank, leaderboard, event, and role controls", () => {
+  it("registers rank, card, leaderboard, event, and role controls", () => {
     const names = data.toJSON().options?.map((option) => option.name);
-    expect(names).toEqual(["rank", "leaderboard", "event", "roles"]);
+    expect(names).toEqual(["rank", "card", "leaderboard", "event", "roles"]);
   });
 
   it("publishes a public rank card within Components V2 limits", async () => {
@@ -81,7 +81,7 @@ function createInteraction(action: "rank" | "leaderboard", leveling: { profile: 
       guildId: "guild",
       user: { id: "member", tag: "Member", username: "Member", globalName: "Desert Traveler", displayAvatarURL: () => "invalid-avatar" },
       client: {
-        leveling: { ...leveling, multiplier: vi.fn().mockResolvedValue(1) },
+        leveling: { ...leveling, multiplier: vi.fn().mockResolvedValue(1), cardTheme: vi.fn().mockResolvedValue("spice") },
         users: { cache: new Map(), fetch: vi.fn().mockResolvedValue(null) },
       },
       guild: { members: { cache: new Map(), fetch: vi.fn().mockResolvedValue(null) } },

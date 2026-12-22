@@ -44,8 +44,8 @@ export function perDay(rows: Array<{ age: unknown; count: unknown }>): number[] 
   return values;
 }
 
-const DAY_AGE = (column: string) => `((NOW() AT TIME ZONE 'UTC')::date - (${column} AT TIME ZONE 'UTC')::date)`;
-const SINCE_DAYS = (column: string) => `${column} >= (NOW() AT TIME ZONE 'UTC')::date - ${DAYS - 1}`;
+const DAY_AGE = (column: string) => `((NOW() AT TIME ZONE 'America/New_York')::date - (${column} AT TIME ZONE 'America/New_York')::date)`;
+const SINCE_DAYS = (column: string) => `${column} >= (NOW() AT TIME ZONE 'America/New_York')::date - ${DAYS - 1}`;
 
 export class BotStatsRepository {
   /**
@@ -183,9 +183,9 @@ export class BotStatsRepository {
     return { active: n(result.rows[0]?.active) };
   }
 
-  /** The last 30 UTC days (today included) of `bot_command_usage`, written by `CommandUsageRecorder` (#142). */
+  /** The last 30 New York days (today included) of `bot_command_usage`, written by `CommandUsageRecorder` (#142). */
   private async commandUsage(): Promise<BotStatsSections["commandUsage"]> {
-    const since = `(NOW() AT TIME ZONE 'UTC')::date - ${COMMAND_USAGE_DAYS - 1}`;
+    const since = `(NOW() AT TIME ZONE 'America/New_York')::date - ${COMMAND_USAGE_DAYS - 1}`;
     const [rows, first] = await Promise.all([
       this.pool.query(`SELECT command, SUM(uses) AS uses FROM bot_command_usage WHERE day >= ${since} GROUP BY command`),
       this.pool.query(`SELECT to_char(MIN(day), 'YYYY-MM-DD') AS since FROM bot_command_usage WHERE day >= ${since}`),
