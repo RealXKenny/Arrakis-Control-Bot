@@ -35,6 +35,7 @@ export const BOT_SETTINGS: readonly BotSettingDefinition[] = Object.freeze([
   { key: "ANNOUNCEMENT_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Changelog channel" },
   { key: "DONATION_ANNOUNCE_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Donation thank-you channel" },
   { key: "BOUNTY_CLAIMS_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Bounty claimed channel" },
+  { key: "MARKET_REPORT_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Daily market report channel" },
   { key: "DUNE_UPDATES_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Dune updates channel" },
   { key: "LEVEL_ANNOUNCEMENT_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Level announcement channel" },
   { key: "DAILY_TIP_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Daily game tip channel" },

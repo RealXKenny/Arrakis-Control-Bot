@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { answering, BOT_API_FIXTURES, omit, botApiContract, botApiContractFiles, botApiExample } from "../../../helpers/botApiContract.js";
 import { BankRefusedError, BankUnavailableError, DashboardBankClient } from "../../../../src/infrastructure/http/dashboard/DashboardBankClient.js";
+import { DashboardMarketReportClient } from "../../../../src/infrastructure/http/dashboard/DashboardMarketReportClient.js";
 import { AchievementRewardsRefusedError, DashboardAchievementsClient } from "../../../../src/infrastructure/http/dashboard/DashboardAchievementsClient.js";
 import { DashboardBountyClaimsClient } from "../../../../src/infrastructure/http/dashboard/DashboardBountyClaimsClient.js";
 import { DashboardGuildOverviewClient } from "../../../../src/infrastructure/http/dashboard/DashboardGuildOverviewClient.js";
@@ -311,6 +312,16 @@ describe("POST /api/v1/bot/community-xp", () => {
     const { revision, boosts, levelRoles } = example.response as Record<string, unknown>;
     expect(await new DashboardCommunityXpClient(ORIGIN, "token", fetcher).read()).toEqual({ revision, boosts, levelRoles });
     expect(calls[0]!.url.pathname).toBe(botApiContract("community-xp.json").path);
+  });
+});
+
+describe("GET /api/v1/bot/market-report", () => {
+  it("reads the example report", async () => {
+    const example = botApiExample("market-report.json", "ok");
+    const { fetcher, calls } = answering(example);
+    const report = await new DashboardMarketReportClient(ORIGIN, "token", fetcher).getReport();
+    expect(calls[0]!.url.pathname).toBe(botApiContract("market-report.json").path);
+    expect(report).toEqual({ up: example.response.up, down: example.response.down, url: example.response.url });
   });
 });
 

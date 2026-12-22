@@ -1,4 +1,5 @@
 import { loadLogChannels, type LogChannels } from "../../modules/audit/logChannels.js";
+import { loadMarketReportConfig, type MarketReportConfig } from "./marketReport.js";
 import { loadBountyClaimsConfig, type BountyClaimsConfig } from "./bountyClaims.js";
 import dotenv from "dotenv";
 import { loadHoneypotConfig, type HoneypotConfig } from "./honeypot.js";
@@ -63,6 +64,8 @@ interface EnvironmentConfig {
   donationThanks?: DonationThanksConfig;
   /** Public "bounty claimed" posts (BOUNTY_CLAIMS_CHANNEL_ID, #73). */
   bountyClaims?: BountyClaimsConfig;
+  /** The daily market report channel (MARKET_REPORT_CHANNEL_ID, #124). */
+  marketReport?: MarketReportConfig;
   /** The Ko-fi supporter role (KOFI_SUPPORTER_ROLE_ID). */
   supporterRole?: SupporterRoleConfig;
   /** Read-only token for the suggestion autopilot. Never logged. */
@@ -287,6 +290,7 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
     tradeRatesPanel: loadTradeRatesPanelConfig(process.env),
     donationThanks: loadDonationThanksConfig(process.env),
     bountyClaims: loadBountyClaimsConfig(process.env),
+    marketReport: loadMarketReportConfig(process.env),
     supporterRole: loadSupporterRoleConfig(process.env),
     suggestionsGitHubToken: process.env.SUGGESTIONS_GITHUB_TOKEN?.trim() || undefined,
     discordToken,

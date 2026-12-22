@@ -64,6 +64,9 @@ import type { DonationPanelConfig, DonationThanksConfig, SupporterRoleConfig } f
 import type { BountyClaimsConfig } from "../infrastructure/config/bountyClaims.js";
 import type { ServerSettingsPanelConfig, TradeRatesPanelConfig } from "../infrastructure/config/communityPanels.js";
 import { DonationThanksService } from "../modules/community/donations/donationThanks.js";
+import { MarketReportPostService } from "../modules/market/marketReportPosts.js";
+import { DashboardMarketReportClient } from "../infrastructure/http/dashboard/DashboardMarketReportClient.js";
+import type { MarketReportConfig } from "../infrastructure/config/marketReport.js";
 import { BountyClaimPostService } from "../modules/players/bounty/bountyClaimPosts.js";
 import { DashboardBountyClaimsClient } from "../infrastructure/http/dashboard/DashboardBountyClaimsClient.js";
 import { SupporterRoleService } from "../modules/community/donations/supporterRole.js";
@@ -263,6 +266,7 @@ interface BotConfig {
   linkPreviews?: LinkPreviewConfig;
   donationThanks?: DonationThanksConfig;
   bountyClaims?: BountyClaimsConfig;
+  marketReport?: MarketReportConfig;
   supporterRole?: SupporterRoleConfig;
   logLevel?: string;
   duneConsoleApiKey: string;
@@ -496,6 +500,7 @@ function createBotApplication(config: BotConfig) {
       await client.dashboardReminders?.initialize();
       await client.donationThanks?.initialize();
       await client.bountyClaimPosts?.initialize();
+      await client.marketReportPosts?.initialize();
       await client.supporterRole?.initialize();
       await client.memberLanguages?.initialize();
       await client.playerLinkRecords?.initialize();
@@ -633,6 +638,7 @@ function createBotApplication(config: BotConfig) {
     client.dashboardReminders?.stop();
     client.donationThanks?.stop();
     client.bountyClaimPosts?.stop();
+    client.marketReportPosts?.stop();
     client.supporterRole?.stop();
     await cleanupResources(
       [
@@ -996,6 +1002,13 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   const bountyClaimLogger = createLogger("PLAYERS", config.logLevel);
   client.bountyClaimPosts = client.tickets && config.bountyClaims && config.dashboardUrl && config.dashboardApiToken
     ? new BountyClaimPostService(client, new DashboardBountyClaimsClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), config.bountyClaims, {
+      warn: (message) => bountyClaimLogger.warn(message),
+      error: (message, error) => bountyClaimLogger.error(message, error),
+    })
+    : undefined;
+  // Daily market report (#124): the dashboard works out the moves, the bot posts them once a day.
+  client.marketReportPosts = client.tickets && config.marketReport && config.dashboardUrl && config.dashboardApiToken
+    ? new MarketReportPostService(client, new DashboardMarketReportClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), config.marketReport, {
       warn: (message) => bountyClaimLogger.warn(message),
       error: (message, error) => bountyClaimLogger.error(message, error),
     })

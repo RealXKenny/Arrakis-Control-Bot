@@ -9,6 +9,7 @@ All notable changes to Arrakis Control Bot are documented here.
 - `/bank history` (#121): your past deposits and withdrawals, ten to a page. Needs dashboard 3.0.1.
 - `/bounty mine` (#123): the bounties you posted, running ones first, then how the finished ones ended. Needs dashboard 3.0.1.
 - The bot is now published under the MIT license.
+- Daily market report (#124): set `MARKET_REPORT_CHANNEL_ID` for a daily post of the biggest price moves. Needs dashboard 3.0.1.
 - Custom rank cards (#126): `/level card` picks one of five colors for your `/level rank` card.
 - Secret achievements (#127): four hidden achievements on the `/achievements` board, shown as `???` until found.
 - Voice XP (#125): muted members no longer earn voice XP or count as company for someone else.
