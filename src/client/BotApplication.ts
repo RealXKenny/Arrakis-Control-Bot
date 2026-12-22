@@ -69,6 +69,7 @@ import { GuildWarsReportPostService } from "../modules/world/guildWarsReportPost
 import { DashboardGuildWarsReportClient } from "../infrastructure/http/dashboard/DashboardGuildWarsReportClient.js";
 import type { GuildWarsReportConfig } from "../infrastructure/config/guildWarsReport.js";
 import { NewYearCountdownService } from "../modules/community/events/newYearCountdown.js";
+import { PvpKillFeedService } from "../modules/players/activity/pvpKillFeed.js";
 import { AutoModSummaryService } from "../modules/moderation/automod/automodSummary.js";
 import { HallOfFamePostService } from "../modules/players/leaderboard/hallOfFamePosts.js";
 import { DashboardMarketReportClient } from "../infrastructure/http/dashboard/DashboardMarketReportClient.js";
@@ -516,6 +517,7 @@ function createBotApplication(config: BotConfig) {
       await client.guildWarsReportPosts?.initialize();
       await client.autoModSummary?.initialize();
       await client.newYearCountdown?.initialize();
+      await client.pvpKillFeed?.initialize();
       await client.hallOfFamePosts?.initialize();
       await client.supporterRole?.initialize();
       await client.memberLanguages?.initialize();
@@ -659,6 +661,7 @@ function createBotApplication(config: BotConfig) {
     client.guildWarsReportPosts?.stop();
     client.autoModSummary?.stop();
     client.newYearCountdown?.stop();
+    client.pvpKillFeed?.stop();
     client.hallOfFamePosts?.stop();
     client.supporterRole?.stop();
     await cleanupResources(
@@ -1044,6 +1047,14 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     ? new GuildWarsReportPostService(client, new DashboardGuildWarsReportClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), config.guildWarsReport, {
       warn: (message) => bountyClaimLogger.warn(message),
       error: (message, error) => bountyClaimLogger.error(message, error),
+    })
+    : undefined;
+  // PvP kill feed (#176), only when a channel is set.
+  const pvpFeedChannelId = process.env.PVP_FEED_CHANNEL_ID?.trim();
+  client.pvpKillFeed = client.tickets && /^\d{17,20}$/.test(pvpFeedChannelId ?? "")
+    ? new PvpKillFeedService(client, client.duneApi, new DashboardNoticeRepository(client.tickets.pool), pvpFeedChannelId!, {
+      warn: (message) => reminderLogger.warn(message),
+      error: (message, error) => reminderLogger.error(message, error),
     })
     : undefined;
   // New Year countdown (#240), only when a channel is set.

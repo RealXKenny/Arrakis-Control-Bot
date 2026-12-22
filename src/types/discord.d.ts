@@ -222,6 +222,7 @@ declare module "discord.js" {
     guildWarsReportPosts?: GuildWarsReportPostService;
     hallOfFamePosts?: import("../modules/players/leaderboard/hallOfFamePosts.js").HallOfFamePostService;
     supporterRole?: SupporterRoleService;
+    pvpKillFeed?: import("../modules/players/activity/pvpKillFeed.js").PvpKillFeedService;
     newYearCountdown?: import("../modules/community/events/newYearCountdown.js").NewYearCountdownService;
     autoModSummary?: import("../modules/moderation/automod/automodSummary.js").AutoModSummaryService;
     /** Each member's last Discord language, for DMs the bot sends on its own. */
