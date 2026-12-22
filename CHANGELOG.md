@@ -2,7 +2,11 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
-## [3.0.1] - Blocked words and floods stay out of game chat (#185, #218): words in `AUTOMOD_BLOCKED_WORDS` are not relayed, and one member can send five messages per ten seconds from a channel.
+## [3.0.1] - 2026-12-21
+
+### Added
+
+- Blocked words and floods stay out of game chat (#185, #218): words in `AUTOMOD_BLOCKED_WORDS` are not relayed, and one member can send five messages per ten seconds from a channel.
 - `/friends online` (#217) lists which of the players you follow are in game.
 - Moderation evidence and yearly totals (#167, #243): `/moderation evidence` attaches a note or link to a case, and `/moderation report` counts a year's cases by kind.
 - `/duty on` and `/duty off` (#166) give staff the role set in `DUTY_ROLE_ID`.
@@ -13,10 +17,6 @@ All notable changes to Arrakis Control Bot are documented here.
 - Weekly hall of fame post (#181): set `HALL_OF_FAME_CHANNEL_ID`.
 - `BOT_TEXT_ONLY` (#132) leaves the generated banner pictures out of replies.
 - Slow database queries are logged without their values (#189); `DATABASE_SLOW_QUERY_MS` sets the limit.
-- 2026-12-21
-
-### Added
-
 - `/bank history` (#121): your past deposits and withdrawals, ten to a page. Needs dashboard 3.0.1.
 - `/bounty mine` (#123): the bounties you posted, running ones first, then how the finished ones ended. Needs dashboard 3.0.1.
 - The bot is now published under the MIT license.
