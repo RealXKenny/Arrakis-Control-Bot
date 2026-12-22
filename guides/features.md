@@ -1049,6 +1049,10 @@ Its Status button privately shows members caught and moderation totals. Counts p
 
 On the dashboard's **Discord bot** page administrators schedule double XP boosts (15 minutes to 7 days) and give roles at chosen community levels. The bot reads them every minute, keeps them in PostgreSQL, announces each boost's start and end in `LEVEL_ANNOUNCEMENT_CHANNEL_ID`, and gives or removes the roles. A boost does not stack with `/level event`, only with the booster bonus. Level roles add to the tier roles from `.env`; roles the bot cannot edit, or that carry moderation or admin permissions, are skipped.
 
+## Moderation report
+
+`/moderation report` totals cases by kind and by moderator for this year, a chosen year, or with `period` the last 7 or 30 days. Only you see it.
+
 ## Twitch announcements
 
 The bot posts in one channel when a listed Twitch channel goes live: the streamer, the game, the title and the link. It checks every three minutes, posts each stream once and mentions nobody. Set `TWITCH_ANNOUNCE_CHANNEL_ID`, `TWITCH_CHANNELS`, `TWITCH_CLIENT_ID` and `TWITCH_CLIENT_SECRET`; with no channel set it stays off.

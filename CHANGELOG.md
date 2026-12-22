@@ -15,6 +15,7 @@ All notable changes to Arrakis Control Bot are documented here.
 - Weekly AutoMod summary (#199): set `AUTOMOD_SUMMARY_CHANNEL_ID` and staff get the week's counts every Monday.
 - Role menus with requirements (#198): `/roles add` takes a `min-level`, and members below it cannot pick that role.
 - Performance alerts (#232): the server health alerts now also say when the bot itself is slow or uses too much memory (`HEALTH_ALERT_REPLY_P95_MS`, `HEALTH_ALERT_BOT_MEMORY_MB`).
+- Moderation report (#332): cases by moderator, and the last 7 or 30 days.
 - Twitch announcements (#193): post when a listed Twitch channel goes live.
 - `/leaderboard rival` (#177): compare your character with another player and see who is ahead.
 - `/leaderboard friends` (#226): a private Solari ranking of only the players you follow.

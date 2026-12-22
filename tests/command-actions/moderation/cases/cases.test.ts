@@ -57,10 +57,13 @@ describe("/moderation case and cases", () => {
 describe("/moderation report", () => {
   it("totals a New York year by kind", async () => {
     const totals = vi.fn(() => Promise.resolve({ ban: 2, warn: 3 }));
-    const it_ = interaction({ totals });
+    const byModerator = vi.fn(() => Promise.resolve([{ moderatorId: "7", count: 5 }]));
+    const it_ = interaction({ totals, byModerator });
     it_.options.getInteger = () => 2026;
+    Object.assign(it_.options, { getString: () => null });
     await reportAction.execute(it_ as never);
     expect(totals).toHaveBeenCalledWith("g", new Date("2026-01-01T05:00:00Z"), new Date("2027-01-01T05:00:00Z"));
     expect(replyText(it_.editReply)).toContain("Total cases:** 5");
+    expect(replyText(it_.editReply)).toContain("<@7>: 5");
   });
 });

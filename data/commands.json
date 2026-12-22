@@ -1773,13 +1773,28 @@
       },
       {
         "name": "report",
-        "description": "Count a year's moderation cases by kind.",
+        "description": "Summarize moderation cases by kind and moderator.",
         "type": 1,
         "options": [
           {
             "name": "year",
             "description": "The year; this year when left out.",
             "type": 4
+          },
+          {
+            "name": "period",
+            "description": "A recent stretch instead of a year.",
+            "type": 3,
+            "choices": [
+              {
+                "name": "Last 7 days",
+                "value": "7"
+              },
+              {
+                "name": "Last 30 days",
+                "value": "30"
+              }
+            ]
           }
         ]
       },
