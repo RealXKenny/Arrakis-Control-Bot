@@ -68,6 +68,7 @@ import { MarketReportPostService } from "../modules/market/marketReportPosts.js"
 import { GuildWarsReportPostService } from "../modules/world/guildWarsReportPosts.js";
 import { DashboardGuildWarsReportClient } from "../infrastructure/http/dashboard/DashboardGuildWarsReportClient.js";
 import type { GuildWarsReportConfig } from "../infrastructure/config/guildWarsReport.js";
+import { AutoModSummaryService } from "../modules/moderation/automod/automodSummary.js";
 import { HallOfFamePostService } from "../modules/players/leaderboard/hallOfFamePosts.js";
 import { DashboardMarketReportClient } from "../infrastructure/http/dashboard/DashboardMarketReportClient.js";
 import type { MarketReportConfig } from "../infrastructure/config/marketReport.js";
@@ -512,6 +513,7 @@ function createBotApplication(config: BotConfig) {
       await client.bountyClaimPosts?.initialize();
       await client.marketReportPosts?.initialize();
       await client.guildWarsReportPosts?.initialize();
+      await client.autoModSummary?.initialize();
       await client.hallOfFamePosts?.initialize();
       await client.supporterRole?.initialize();
       await client.memberLanguages?.initialize();
@@ -653,6 +655,7 @@ function createBotApplication(config: BotConfig) {
     client.bountyClaimPosts?.stop();
     client.marketReportPosts?.stop();
     client.guildWarsReportPosts?.stop();
+    client.autoModSummary?.stop();
     client.hallOfFamePosts?.stop();
     client.supporterRole?.stop();
     await cleanupResources(
@@ -1038,6 +1041,14 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     ? new GuildWarsReportPostService(client, new DashboardGuildWarsReportClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), config.guildWarsReport, {
       warn: (message) => bountyClaimLogger.warn(message),
       error: (message, error) => bountyClaimLogger.error(message, error),
+    })
+    : undefined;
+  // Weekly AutoMod summary for staff (#199), only when a channel is set.
+  const autoModSummaryChannelId = process.env.AUTOMOD_SUMMARY_CHANNEL_ID?.trim();
+  client.autoModSummary = client.tickets && /^\d{17,20}$/.test(autoModSummaryChannelId ?? "")
+    ? new AutoModSummaryService(client, new DashboardNoticeRepository(client.tickets.pool), autoModSummaryChannelId!, {
+      warn: (message) => moderationLogger.warn(message),
+      error: (message, error) => moderationLogger.error(message, error),
     })
     : undefined;
   // Weekly hall of fame post (#181), only when a channel is set.

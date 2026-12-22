@@ -359,6 +359,16 @@
       "field_type": "text"
     },
     {
+      "name": "Automod Summary Channel ID",
+      "description": "Private staff channel for the Monday AutoMod summary: what was blocked, flagged and timed out, by rule and channel. Needs DATABASE_URL and View Audit Log. Empty turns it off.",
+      "env_variable": "AUTOMOD_SUMMARY_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Kofi Supporter Role ID",
       "description": "Role given to Ko-fi supporters who connected Discord on Ko-fi and made their payment public. The bot DMs them a button to take it off, and never gives it back after that. Empty turns it off. Needs DASHBOARD_URL, DASHBOARD_API_TOKEN, DATABASE_URL and Manage Roles above the role.",
       "env_variable": "KOFI_SUPPORTER_ROLE_ID",

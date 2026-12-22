@@ -222,6 +222,7 @@ declare module "discord.js" {
     guildWarsReportPosts?: GuildWarsReportPostService;
     hallOfFamePosts?: import("../modules/players/leaderboard/hallOfFamePosts.js").HallOfFamePostService;
     supporterRole?: SupporterRoleService;
+    autoModSummary?: import("../modules/moderation/automod/automodSummary.js").AutoModSummaryService;
     /** Each member's last Discord language, for DMs the bot sends on its own. */
     memberLanguages?: MemberLanguages;
     /** When members linked through the bot and when staff last saw the link confirmed (#112; needs DATABASE_URL). */
