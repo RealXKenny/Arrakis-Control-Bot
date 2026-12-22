@@ -389,6 +389,46 @@
       "field_type": "text"
     },
     {
+      "name": "Twitch Announce Channel ID",
+      "description": "Optional bot setting (TWITCH_ANNOUNCE_CHANNEL_ID). See the notes beside it in .env.example.",
+      "env_variable": "TWITCH_ANNOUNCE_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Twitch Channels",
+      "description": "Optional bot setting (TWITCH_CHANNELS). See the notes beside it in .env.example.",
+      "env_variable": "TWITCH_CHANNELS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Twitch Client ID",
+      "description": "Optional bot setting (TWITCH_CLIENT_ID). See the notes beside it in .env.example.",
+      "env_variable": "TWITCH_CLIENT_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Twitch Client Secret",
+      "description": "Secret of your Twitch developer app, used with TWITCH_CLIENT_ID. Treat as a secret.",
+      "env_variable": "TWITCH_CLIENT_SECRET",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Kofi Supporter Role ID",
       "description": "Role given to Ko-fi supporters who connected Discord on Ko-fi and made their payment public. The bot DMs them a button to take it off, and never gives it back after that. Empty turns it off. Needs DASHBOARD_URL, DASHBOARD_API_TOKEN, DATABASE_URL and Manage Roles above the role.",
       "env_variable": "KOFI_SUPPORTER_ROLE_ID",

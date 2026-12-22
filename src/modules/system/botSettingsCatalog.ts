@@ -40,6 +40,7 @@ export const BOT_SETTINGS: readonly BotSettingDefinition[] = Object.freeze([
   { key: "AUTOMOD_SUMMARY_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Weekly AutoMod summary channel" },
   { key: "NEW_YEAR_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "New Year countdown channel" },
   { key: "PVP_FEED_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "PvP kill feed channel" },
+  { key: "TWITCH_ANNOUNCE_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Twitch live channel" },
   { key: "DUNE_UPDATES_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Dune updates channel" },
   { key: "LEVEL_ANNOUNCEMENT_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Level announcement channel" },
   { key: "DAILY_TIP_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Daily game tip channel" },

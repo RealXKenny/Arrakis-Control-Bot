@@ -308,6 +308,7 @@ const variables = [...template.matchAll(/^([A-Z][A-Z0-9_]*)=(.*)$/gm)].map(([, k
     DASHBOARD_API_TOKEN: "The dashboard's BOT_API_TOKEN. Turns on Discord reminders for guild operations, polls and community events.",
     CONSOLE_URL: "Required HTTPS base URL for the Dune Console.",
     CONSOLE_API_KEY: "Required scoped Dune Console API key. Treat as a secret.",
+    TWITCH_CLIENT_SECRET: "Secret of your Twitch developer app, used with TWITCH_CLIENT_ID. Treat as a secret.",
     DATABASE_URL: "Optional PostgreSQL connection URL. Required for tickets, leveling, music state, and other persistent features.",
     RABBITMQ_CA_FILE: "Absolute path to a public CA PEM uploaded under /home/container. For example, /home/container/rabbitmq-ca.pem.",
     RABBITMQ_URL: "Optional AMQP(S) URL with encoded credentials. Treat as a secret.",

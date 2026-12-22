@@ -69,6 +69,9 @@ import { GuildWarsReportPostService } from "../modules/world/guildWarsReportPost
 import { DashboardGuildWarsReportClient } from "../infrastructure/http/dashboard/DashboardGuildWarsReportClient.js";
 import type { GuildWarsReportConfig } from "../infrastructure/config/guildWarsReport.js";
 import { NewYearCountdownService } from "../modules/community/events/newYearCountdown.js";
+import { loadTwitchConfig } from "../infrastructure/config/twitch.js";
+import { TwitchClient } from "../infrastructure/http/twitch/TwitchClient.js";
+import { TwitchAnnouncerService } from "../modules/community/streams/twitchAnnouncer.js";
 import { PvpKillFeedService } from "../modules/players/activity/pvpKillFeed.js";
 import { AutoModSummaryService } from "../modules/moderation/automod/automodSummary.js";
 import { HallOfFamePostService } from "../modules/players/leaderboard/hallOfFamePosts.js";
@@ -518,6 +521,7 @@ function createBotApplication(config: BotConfig) {
       await client.autoModSummary?.initialize();
       await client.newYearCountdown?.initialize();
       await client.pvpKillFeed?.initialize();
+      await client.twitchAnnouncer?.initialize();
       await client.hallOfFamePosts?.initialize();
       await client.supporterRole?.initialize();
       await client.memberLanguages?.initialize();
@@ -662,6 +666,7 @@ function createBotApplication(config: BotConfig) {
     client.autoModSummary?.stop();
     client.newYearCountdown?.stop();
     client.pvpKillFeed?.stop();
+    client.twitchAnnouncer?.stop();
     client.hallOfFamePosts?.stop();
     client.supporterRole?.stop();
     await cleanupResources(
@@ -1053,6 +1058,14 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   const pvpFeedChannelId = process.env.PVP_FEED_CHANNEL_ID?.trim();
   client.pvpKillFeed = client.tickets && /^\d{17,20}$/.test(pvpFeedChannelId ?? "")
     ? new PvpKillFeedService(client, client.duneApi, new DashboardNoticeRepository(client.tickets.pool), pvpFeedChannelId!, {
+      warn: (message) => reminderLogger.warn(message),
+      error: (message, error) => reminderLogger.error(message, error),
+    })
+    : undefined;
+  // Twitch announcements (#193), only when a channel, the channel list and both credentials are set.
+  const twitch = loadTwitchConfig(process.env);
+  client.twitchAnnouncer = client.tickets && twitch
+    ? new TwitchAnnouncerService(client, new TwitchClient(twitch.clientId, twitch.clientSecret), new DashboardNoticeRepository(client.tickets.pool), twitch, {
       warn: (message) => reminderLogger.warn(message),
       error: (message, error) => reminderLogger.error(message, error),
     })
