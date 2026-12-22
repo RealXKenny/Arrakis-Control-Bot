@@ -13,12 +13,14 @@ const ACHIEVEMENT_CARD_FILENAMES: Readonly<Record<AchievementKind, string>> = {
   message: "arrakis-achievement-message.png",
   voice: "arrakis-achievement-voice.png",
   level: "arrakis-achievement-level.png",
+  secret: "arrakis-achievement-secret.png",
 };
 const LEVEL_UP_BACKGROUND = path.resolve(process.cwd(), "data", "images", "level-up-banner.png");
 const ACHIEVEMENT_BACKGROUNDS: Readonly<Record<AchievementKind, string>> = {
   message: path.resolve(process.cwd(), "data", "images", "achievement-message-banner.png"),
   voice: path.resolve(process.cwd(), "data", "images", "achievement-voice-banner.png"),
   level: path.resolve(process.cwd(), "data", "images", "achievement-level-banner.png"),
+  secret: path.resolve(process.cwd(), "data", "images", "achievement-level-banner.png"),
 };
 const WIDTH = 1_200;
 const HEIGHT = 400;
@@ -170,6 +172,7 @@ function drawSeal(context: CanvasRenderingContext2D, icon: string, label: string
 function achievementTheme(kind: AchievementKind): { accent: string; icon: string } {
   if (kind === "message") return { accent: "#f5a524", icon: "✦" };
   if (kind === "voice") return { accent: "#66c7d5", icon: "◖" };
+  if (kind === "secret") return { accent: "#f06a6a", icon: "✦" };
   return { accent: "#b48cff", icon: "▲" };
 }
 

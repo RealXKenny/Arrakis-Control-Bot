@@ -20,10 +20,10 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
 
   try {
     const user = interaction.options.getUser("member") ?? interaction.user;
-    const { profile, unlockedIds } = await interaction.client.leveling.achievements(interaction.guildId, user.id);
+    const { profile, unlockedIds, secretFinders } = await interaction.client.leveling.achievements(interaction.guildId, user.id);
     const member = await interaction.guild?.members.fetch(user.id).catch(() => null) ?? null;
     const displayName = member?.displayName ?? user.globalName ?? user.username;
-    await interaction.editReply({ content: null, ...createV2Response([achievementPanel(displayName, profile, unlockedIds)], [], RESPONSE_BANNER), allowedMentions: { parse: [] } });
+    await interaction.editReply({ content: null, ...createV2Response([achievementPanel(displayName, profile, unlockedIds, secretFinders)], [], RESPONSE_BANNER), allowedMentions: { parse: [] } });
   } catch {
     await interaction.editReply({ content: "Achievements could not be loaded right now. Please try again shortly.", components: [], allowedMentions: { parse: [] } });
   }

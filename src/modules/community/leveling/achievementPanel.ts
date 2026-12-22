@@ -1,18 +1,18 @@
 import { ContainerBuilder, escapeMarkdown } from "discord.js";
 import type { LevelProfile } from "../../../infrastructure/database/leveling/LevelRepository.js";
-import { ACHIEVEMENTS, type AchievementKind, type LevelAchievement } from "./achievements.js";
+import { ACHIEVEMENTS, SECRET_ACHIEVEMENTS, type AchievementKind, type LevelAchievement } from "./achievements.js";
 import { levelForXp } from "./levelProgress.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
-const CATEGORIES: readonly { kind: AchievementKind; title: string; unit: string }[] = [
+const CATEGORIES: readonly { kind: Exclude<AchievementKind, "secret">; title: string; unit: string }[] = [
   { kind: "message", title: "King of Spam", unit: "rewarded messages" },
   { kind: "voice", title: "Voice of the Sietch", unit: "rewarded voice minutes" },
   { kind: "level", title: "Path of the Kwisatz", unit: "community level" },
 ];
 
-function achievementPanel(displayName: string, profile: LevelProfile, unlockedIds: readonly string[]): ContainerBuilder {
+function achievementPanel(displayName: string, profile: LevelProfile, unlockedIds: readonly string[], secretFinders: ReadonlyMap<string, number> = new Map()): ContainerBuilder {
   const unlocked = new Set(unlockedIds);
-  const values: Record<AchievementKind, number> = {
+  const values: Record<Exclude<AchievementKind, "secret">, number> = {
     message: profile.messageCount,
     voice: profile.voiceMinutes,
     level: levelForXp(profile.xp),
@@ -28,6 +28,13 @@ function achievementPanel(displayName: string, profile: LevelProfile, unlockedId
       .map((achievement) => achievementRow(achievement, values[category.kind], category.unit, unlocked.has(achievement.id)));
     card.addTextDisplayComponents((text) => text.setContent(`### ${category.title}\n${rows.join("\n")}`));
   }
+
+  const secrets = SECRET_ACHIEVEMENTS.map((secret) => {
+    if (unlocked.has(secret.id)) return `✅ **${secret.name}** · ${secret.description}`;
+    const finders = secretFinders.get(secret.id) ?? 0;
+    return `🔒 **???** · ${finders ? `Found by ${finders.toLocaleString()} ${finders === 1 ? "member" : "members"}` : "Not found by anyone yet"}`;
+  });
+  card.addTextDisplayComponents((text) => text.setContent(`### Secret achievements\n${secrets.join("\n")}`));
 
   return card.addTextDisplayComponents((text) => text.setContent("-# Progress updates from rewarded activity. Unlocks are recorded when XP is awarded."));
 }

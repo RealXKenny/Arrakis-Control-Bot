@@ -194,6 +194,7 @@ function createStorage(result: LevelProfile | null): LevelStorage & {
     profile: vi.fn().mockResolvedValue(createProfile(0)),
     leaderboard: vi.fn().mockResolvedValue([]),
     claimAchievements: vi.fn().mockResolvedValue([]),
+    secretFinders: vi.fn(() => Promise.resolve(new Map())),
     achievementIds: vi.fn().mockResolvedValue([]),
     scheduleEvent: vi.fn(),
     upcomingEvent: vi.fn().mockResolvedValue(null),

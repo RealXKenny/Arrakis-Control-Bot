@@ -72,12 +72,13 @@ class LevelingService {
     return this.storage.profile(guildId, userId);
   }
 
-  public async achievements(guildId: string, userId: string): Promise<{ profile: LevelProfile; unlockedIds: string[] }> {
-    const [profile, unlockedIds] = await Promise.all([
+  public async achievements(guildId: string, userId: string): Promise<{ profile: LevelProfile; unlockedIds: string[]; secretFinders: Map<string, number> }> {
+    const [profile, unlockedIds, secretFinders] = await Promise.all([
       this.storage.profile(guildId, userId),
       this.storage.achievementIds(guildId, userId),
+      this.storage.secretFinders(guildId),
     ]);
-    return { profile, unlockedIds };
+    return { profile, unlockedIds, secretFinders };
   }
 
   public leaderboard(guildId: string, limit = 10): Promise<LevelProfile[]> {
@@ -217,7 +218,8 @@ class LevelingService {
   private async payAchievementRewards(profile: LevelProfile): Promise<Map<string, AchievementReward>> {
     if (!this.rewards) return new Map();
     try {
-      const unlocked = await this.storage.achievementIds(profile.guildId, profile.userId);
+      // Secrets pay nothing, and the dashboard only knows the ordinary achievements.
+      const unlocked = (await this.storage.achievementIds(profile.guildId, profile.userId)).filter((id) => !id.startsWith("secret-"));
       const result = await this.rewards.report({ userId: profile.userId, guildId: profile.guildId, unlocked });
       return new Map(result.rewards.map((reward) => [reward.id, reward]));
     } catch (error: unknown) {
