@@ -152,6 +152,19 @@ describe("LevelingService", () => {
     expect(send).toHaveBeenCalledTimes(2);
   });
 
+  it.each(["selfMute", "serverMute"] as const)("gives no voice XP to a %s member or their only company (#125)", async (flag) => {
+    const storage = { ...createStorage(null), awardVoiceXp: vi.fn(() => Promise.resolve(null)) };
+    const idle = createVoiceMember("idle", false);
+    Object.assign(idle.voice, { [flag]: true });
+    const channel = { id: "voice", isVoiceBased: () => true, members: new Collection([["idle", idle], ["talker", createVoiceMember("talker", false)]]) };
+    const guild = { id: "guild", afkChannelId: null, roles: { cache: new Collection() }, channels: { cache: new Collection([["voice", channel]]) } };
+    const service = new LevelingService({ guilds: { cache: new Map([["guild", guild]]) } } as unknown as Client, storage, {});
+
+    await service.awardVoiceActivity();
+
+    expect(storage.awardVoiceXp).not.toHaveBeenCalled();
+  });
+
   it("reports role readiness from environment-configured IDs", () => {
     const guild = {
       roles: { cache: new Collection([["wanderer", { id: "wanderer", name: "Arrakis Wanderer", editable: true }]]) },

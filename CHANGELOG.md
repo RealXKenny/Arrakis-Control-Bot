@@ -9,6 +9,7 @@ All notable changes to Arrakis Control Bot are documented here.
 - `/bank history` (#121): your past deposits and withdrawals, ten to a page. Needs dashboard 3.0.1.
 - `/bounty mine` (#123): the bounties you posted, running ones first, then how the finished ones ended. Needs dashboard 3.0.1.
 - The bot is now published under the MIT license.
+- Voice XP (#125): muted members no longer earn voice XP or count as company for someone else.
 - Duels (#122): `/duel` challenges a member to a coin flip or dice throw for equal stakes from your player banks, with no house cut. Needs dashboard 3.0.1.
 - Moderation case numbers (#128): every staff warn, unwarn, timeout, kick, ban and unban gets one. `/moderation case` looks one up and `/moderation cases` lists a member's. Needs the database.
 

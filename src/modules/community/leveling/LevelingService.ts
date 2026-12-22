@@ -351,7 +351,8 @@ function activityMultiplier(member: GuildMember, event: LevelEvent | null, now: 
 }
 
 function isEligibleVoiceMember(member: GuildMember): boolean {
-  return !member.user.bot && !member.voice.selfDeaf && !member.voice.serverDeaf && !member.voice.suppress;
+  // A muted member is not taking part (#125): an open seat left in voice overnight earns nothing and keeps nobody else earning.
+  return !member.user.bot && !member.voice.selfDeaf && !member.voice.serverDeaf && !member.voice.suppress && !member.voice.selfMute && !member.voice.serverMute;
 }
 
 function normalizeMessage(content: string): string {
