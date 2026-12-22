@@ -2,6 +2,10 @@
 
 Detailed behaviour, configuration and limits of each bot feature. The [README](../README.md) has the overview; [commands](commands.md) lists every command group.
 
+## New Year countdown
+
+With `NEW_YEAR_CHANNEL_ID` set, the bot posts the days left to the New Year once a day from December 26, at or after noon Eastern, and a greeting just after midnight New York time on January 1. It needs `DATABASE_URL`.
+
 ## Sound presets
 
 `/music sound` changes how the music sounds: Normal, Bass boost, Clear highs, Nightcore, Slowed or 8D. It follows the same rules as `/music volume`, and returns to Normal when the bot restarts.

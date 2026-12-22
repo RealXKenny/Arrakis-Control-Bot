@@ -6,6 +6,7 @@ All notable changes to Arrakis Control Bot are documented here.
 
 ### Added
 
+- New Year countdown (#240): set `NEW_YEAR_CHANNEL_ID` for a daily post from December 26.
 - Sound presets (#216): `/music sound` offers bass boost, clear highs, nightcore, slowed and 8D.
 - Weekly AutoMod summary (#199): set `AUTOMOD_SUMMARY_CHANNEL_ID` and staff get the week's counts every Monday.
 - Role menus with requirements (#198): `/roles add` takes a `min-level`, and members below it cannot pick that role.

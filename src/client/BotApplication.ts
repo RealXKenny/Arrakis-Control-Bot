@@ -68,6 +68,7 @@ import { MarketReportPostService } from "../modules/market/marketReportPosts.js"
 import { GuildWarsReportPostService } from "../modules/world/guildWarsReportPosts.js";
 import { DashboardGuildWarsReportClient } from "../infrastructure/http/dashboard/DashboardGuildWarsReportClient.js";
 import type { GuildWarsReportConfig } from "../infrastructure/config/guildWarsReport.js";
+import { NewYearCountdownService } from "../modules/community/events/newYearCountdown.js";
 import { AutoModSummaryService } from "../modules/moderation/automod/automodSummary.js";
 import { HallOfFamePostService } from "../modules/players/leaderboard/hallOfFamePosts.js";
 import { DashboardMarketReportClient } from "../infrastructure/http/dashboard/DashboardMarketReportClient.js";
@@ -514,6 +515,7 @@ function createBotApplication(config: BotConfig) {
       await client.marketReportPosts?.initialize();
       await client.guildWarsReportPosts?.initialize();
       await client.autoModSummary?.initialize();
+      await client.newYearCountdown?.initialize();
       await client.hallOfFamePosts?.initialize();
       await client.supporterRole?.initialize();
       await client.memberLanguages?.initialize();
@@ -656,6 +658,7 @@ function createBotApplication(config: BotConfig) {
     client.marketReportPosts?.stop();
     client.guildWarsReportPosts?.stop();
     client.autoModSummary?.stop();
+    client.newYearCountdown?.stop();
     client.hallOfFamePosts?.stop();
     client.supporterRole?.stop();
     await cleanupResources(
@@ -1041,6 +1044,14 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     ? new GuildWarsReportPostService(client, new DashboardGuildWarsReportClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), config.guildWarsReport, {
       warn: (message) => bountyClaimLogger.warn(message),
       error: (message, error) => bountyClaimLogger.error(message, error),
+    })
+    : undefined;
+  // New Year countdown (#240), only when a channel is set.
+  const newYearChannelId = process.env.NEW_YEAR_CHANNEL_ID?.trim();
+  client.newYearCountdown = client.tickets && /^\d{17,20}$/.test(newYearChannelId ?? "")
+    ? new NewYearCountdownService(client, new DashboardNoticeRepository(client.tickets.pool), newYearChannelId!, {
+      warn: (message) => reminderLogger.warn(message),
+      error: (message, error) => reminderLogger.error(message, error),
     })
     : undefined;
   // Weekly AutoMod summary for staff (#199), only when a channel is set.

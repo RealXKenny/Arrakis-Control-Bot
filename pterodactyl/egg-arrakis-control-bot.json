@@ -369,6 +369,16 @@
       "field_type": "text"
     },
     {
+      "name": "New Year Channel ID",
+      "description": "Channel for the New Year countdown: one post a day from December 26, and a greeting on January 1 (New York time). Needs DATABASE_URL. Empty turns it off.",
+      "env_variable": "NEW_YEAR_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Kofi Supporter Role ID",
       "description": "Role given to Ko-fi supporters who connected Discord on Ko-fi and made their payment public. The bot DMs them a button to take it off, and never gives it back after that. Empty turns it off. Needs DASHBOARD_URL, DASHBOARD_API_TOKEN, DATABASE_URL and Manage Roles above the role.",
       "env_variable": "KOFI_SUPPORTER_ROLE_ID",

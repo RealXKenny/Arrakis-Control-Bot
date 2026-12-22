@@ -38,6 +38,7 @@ export const BOT_SETTINGS: readonly BotSettingDefinition[] = Object.freeze([
   { key: "MARKET_REPORT_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Daily market report channel" },
   { key: "GUILD_WARS_REPORT_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Weekly guild wars report channel" },
   { key: "AUTOMOD_SUMMARY_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Weekly AutoMod summary channel" },
+  { key: "NEW_YEAR_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "New Year countdown channel" },
   { key: "DUNE_UPDATES_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Dune updates channel" },
   { key: "LEVEL_ANNOUNCEMENT_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Level announcement channel" },
   { key: "DAILY_TIP_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Daily game tip channel" },
