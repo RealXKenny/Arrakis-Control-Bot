@@ -10,6 +10,10 @@ With `DASHBOARD_URL` set, a chatbot answer about the market, bank, casino, achie
 
 With `PVP_FEED_CHANNEL_ID` set, the bot checks the Console's combat records every minute and posts who defeated whom. The Console reads deaths about every 30 seconds, so a kill appears within a couple of minutes. Kills older than ten minutes are never posted. It needs `DATABASE_URL`.
 
+## Patch notes in the chatbot
+
+The chatbot reads the three newest patch notes from Funcom's site, at most every six hours, and answers questions about them with a short extract and the article's link.
+
 ## New Year countdown
 
 With `NEW_YEAR_CHANNEL_ID` set, the bot posts the days left to the New Year once a day from December 26, at or after noon Eastern, and a greeting just after midnight New York time on January 1. It needs `DATABASE_URL`.

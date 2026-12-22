@@ -1133,6 +1133,8 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     perMinute: config.chatbot.webPerMinute,
     userAgent: chatbotUserAgent,
   }) : undefined, config.chatbot.web ? new WebDataClient({ perMinute: config.chatbot.webPerMinute, userAgent: chatbotUserAgent }) : undefined, chatbotModel) : undefined;
+  // The chatbot's patch note answers (#201) read Funcom's own site, as the patch note posts do.
+  if (client.chatbot) client.chatbot.patchNotesSource = new FuncomPatchNotesClient(chatbotUserAgent);
   // Release notes the dashboard hasn't translated yet are translated by the same model, when it is on.
   client.releaseTranslator = client.chatbot && chatbotModel ? new AiReleaseTranslator(chatbotModel) : undefined;
   // Members' messages (right-click → Apps → Translate) go through the same model.

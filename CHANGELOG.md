@@ -7,6 +7,7 @@ All notable changes to Arrakis Control Bot are documented here.
 ### Added
 
 - Chatbot answers (#231) end with a link to the dashboard page that covers the question.
+- Chatbot patch notes (#201): the chatbot answers questions about Funcom's recent patch notes.
 - PvP kill feed (#176): set `PVP_FEED_CHANNEL_ID` to post new PvP kills in Discord.
 - New Year countdown (#240): set `NEW_YEAR_CHANNEL_ID` for a daily post from December 26.
 - Sound presets (#216): `/music sound` offers bass boost, clear highs, nightcore, slowed and 8D.

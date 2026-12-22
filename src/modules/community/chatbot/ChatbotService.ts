@@ -10,6 +10,8 @@ import { readRules, type RulesReading } from "../rules/rulesPanel.js";
 import { BUILT_IN_RULE_BOOK } from "../rules/rulesCatalog.js";
 import { ruleEntries, serverKnowledgeKey, settingEntries } from "./serverKnowledge.js";
 import type { LiveServerConfig } from "../../../infrastructure/http/dashboard/DashboardServerConfigClient.js";
+import { patchNotesEntries } from "./patchNotesKnowledge.js";
+import type { PatchNotesSource } from "../../../infrastructure/http/funcom/FuncomPatchNotesClient.js";
 import { dashboardLink } from "./dashboardLinks.js";
 import { HELP_CATEGORIES } from "../../help/helpCatalog.js";
 import { levelForXp, xpForLevel } from "../leveling/levelProgress.js";
@@ -149,7 +151,7 @@ class ChatbotService {
   private get base(): readonly KnowledgeEntry[] {
     this.staticEntries ??= Object.freeze([...faqEntries(buildFaqPanel({ serverSettingsChannelId: this.client.serverSettingsPanel?.channelId, tradeRatesChannelId: this.client.tradeRatesPanel?.channelId })), ...duneAwakeningEntries(), ...gameWikiEntries(), ...commandEntries(helpCommands(this.client))]);
     this.serverEntries ??= this.client.dashboardRules ? [] : Object.freeze(ruleEntries(BUILT_IN_RULE_BOOK));
-    this.baseEntries ??= Object.freeze([...this.serverEntries, ...this.staticEntries]);
+    this.baseEntries ??= Object.freeze([...this.serverEntries, ...this.staticEntries, ...this.patchEntries]);
     return this.baseEntries;
   }
 
@@ -160,6 +162,7 @@ class ChatbotService {
    * answers changed.
    */
   public async refreshServerKnowledge(): Promise<boolean> {
+    await this.refreshPatchNotes();
     const [rules, config] = await Promise.all([
       readRules(this.client).catch((error: unknown) => {
         this.noteServerFailure("rule book", error);
@@ -185,6 +188,30 @@ class ChatbotService {
     // Every guild's index is rebuilt from the new entries on its next question; taught and learned answers reload.
     this.knowledgeByGuild.clear();
     return true;
+  }
+
+  /** Where recent patch notes are read from (#201); unset leaves the chatbot without them. */
+  public patchNotesSource?: Pick<PatchNotesSource, "latest">;
+  private patchEntries: readonly KnowledgeEntry[] = [];
+  private patchKey = "";
+  private patchReadAt = 0;
+
+  /** Reads Funcom's newest patch notes at most every six hours; a failed read keeps the last ones. */
+  private async refreshPatchNotes(): Promise<void> {
+    if (!this.patchNotesSource || this.now() - this.patchReadAt < 6 * 60 * 60_000) return;
+    this.patchReadAt = this.now();
+    try {
+      const posts = await this.patchNotesSource.latest(3);
+      const key = posts.map((post) => `${post.id}:${post.modifiedAt}`).join();
+      if (key === this.patchKey) return;
+      this.patchKey = key;
+      this.patchEntries = Object.freeze(patchNotesEntries(posts));
+      this.baseEntries = undefined;
+      this.generation++;
+      this.knowledgeByGuild.clear();
+    } catch (error: unknown) {
+      this.noteServerFailure("patch notes", error);
+    }
   }
 
   private noteServerFailure(what: string, error: unknown): void {
