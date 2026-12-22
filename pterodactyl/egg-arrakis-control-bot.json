@@ -2379,6 +2379,16 @@
       "field_type": "text"
     },
     {
+      "name": "Ban Second Approval",
+      "description": "Honeypot: leave both channel IDs empty to disable. See guides/honeypot.md. Two-staff bans: true makes /moderation ban wait until a second staff member presses Approve (within 24 hours). Automatic bans (honeypot, appeals) are not affected. Requests are forgotten when the bot restarts.",
+      "env_variable": "BAN_SECOND_APPROVAL",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|in:true,false",
+      "field_type": "text"
+    },
+    {
       "name": "Honeypot Channel ID",
       "description": "Optional bot setting (HONEYPOT_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "HONEYPOT_CHANNEL_ID",
