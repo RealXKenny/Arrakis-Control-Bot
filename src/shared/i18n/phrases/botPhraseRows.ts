@@ -3009,6 +3009,10 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Summarize moderation cases by kind and moderator.", "Moderationsfälle nach Art und Moderator zusammenfassen.", "Résume les dossiers de modération par type et modérateur."],
   ["A recent stretch instead of a year.", "Ein jüngerer Zeitraum statt eines Jahres.", "Une période récente au lieu d'une année."],
   ["See how many players are on and whether the server is full.", "Sieh, wie viele spielen und ob der Server voll ist.", "Voyez combien de joueurs sont connectés et si le serveur est plein."],
+  ["Staff: see how members rated the chatbot's answers.", "Team: Bewertungen der Chatbot-Antworten ansehen.", "Équipe : voir les avis sur les réponses du chatbot."],
+  ["Only the member I was answering can rate this answer.", "Nur wer gefragt hat, kann diese Antwort bewerten.", "Seul le membre à qui je répondais peut noter cette réponse."],
+  ["Answer feedback is turned off on this server.", "Bewertungen sind auf diesem Server deaktiviert.", "Les avis sont désactivés sur ce serveur."],
+  ["Thanks for the feedback. Staff can see this question and answer to improve me.", "Danke. Das Team kann Frage und Antwort sehen, um mich zu verbessern.", "Merci. L'équipe peut voir la question et la réponse pour m'améliorer."],
 ];
 
 export { BOT_PHRASE_ROWS };

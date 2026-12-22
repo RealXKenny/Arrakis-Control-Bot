@@ -38,6 +38,8 @@ interface ChatbotConfig {
   webPerMinute: number;
   /** Also use web lookups for unasked answers. Off by default to keep the bot quiet. */
   webAuto: boolean;
+  /** 👍 / 👎 under answers (#214), kept for staff. Needs PostgreSQL. Off unless turned on. */
+  feedback: boolean;
   /** The bot's own language model, run inside the bot process. Undefined when it is off. */
   ai?: ChatbotAiConfig;
   /** Why the AI model is off although `CHATBOT_AI` asked for it. A bad AI setting never stops the bot. */
@@ -94,6 +96,7 @@ function loadChatbotConfig(env: NodeJS.ProcessEnv): ChatbotConfig | undefined {
     webGameWikiUrl: parseWikiUrl(env.CHATBOT_GAME_WIKI_URL, DEFAULT_GAME_WIKI_URL, "CHATBOT_GAME_WIKI_URL"),
     webPerMinute: parseInteger(env.CHATBOT_WEB_PER_MINUTE, 20, 1, 120, "CHATBOT_WEB_PER_MINUTE"),
     webAuto: parseFlag(env.CHATBOT_WEB_AUTO, false, "CHATBOT_WEB_AUTO"),
+    feedback: parseFlag(env.CHATBOT_FEEDBACK, false, "CHATBOT_FEEDBACK"),
     ...loadOptionalAi(env),
   });
 }

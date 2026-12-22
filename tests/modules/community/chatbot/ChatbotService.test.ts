@@ -16,7 +16,7 @@ const config = (overrides: Partial<ChatbotConfig> = {}): ChatbotConfig => ({
   access: "staff", roleIds: [], channelIds: [], cooldownSeconds: 3, directMessages: true,
   learn: false, learnChannelIds: [], learnLimit: 5_000,
   autoReply: false, autoChannelIds: [], autoConfidence: 0.5, autoDelaySeconds: 0, autoCooldownSeconds: 60,
-  web: false, webPerMinute: 20, webAuto: false,
+  web: false, webPerMinute: 20, webAuto: false, feedback: false,
   ...overrides,
 });
 const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
@@ -60,6 +60,8 @@ function memoryStorage(): ChatbotStorage & { rows: TaughtAnswer[]; learnedRows: 
       savedMood = { score, updatedAt };
       return Promise.resolve();
     },
+    saveFeedback: () => Promise.resolve(),
+    feedbackSummary: () => Promise.resolve({ helpful: 0, unhelpful: 0, weak: [] }),
     rapport: (_guildId, userId) => Promise.resolve(rapport.get(userId) ?? 0),
     saveRapport: (_guildId, userId, score) => {
       rapport.set(userId, score);

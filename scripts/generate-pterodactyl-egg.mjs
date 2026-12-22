@@ -201,6 +201,7 @@ const RULES = {
   CHATBOT_AUTO_REPLY: "nullable|string|in:true,false",
   CHATBOT_WEB: "nullable|string|in:true,false",
   CHATBOT_WEB_AUTO: "nullable|string|in:true,false",
+  CHATBOT_FEEDBACK: "nullable|string|in:true,false",
   // Switches whose parser also takes 1/0, yes/no and on/off; every spelling the bot accepts stays valid.
   DATABASE_SSL: "nullable|string|in:true,false,1,0,yes,no,on,off",
   DATABASE_SSL_VERIFY: "nullable|string|in:true,false,1,0,yes,no,on,off",

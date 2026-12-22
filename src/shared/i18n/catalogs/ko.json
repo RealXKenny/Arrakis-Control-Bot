@@ -2985,5 +2985,9 @@
   "The other character's name; part of it works.": "상대 캐릭터 이름. 일부만 입력해도 됩니다.",
   "Summarize moderation cases by kind and moderator.": "관리 사례를 종류와 관리자별로 요약합니다.",
   "A recent stretch instead of a year.": "연도 대신 최근 기간.",
-  "See how many players are on and whether the server is full.": "접속 인원과 서버가 가득 찼는지 확인합니다."
+  "See how many players are on and whether the server is full.": "접속 인원과 서버가 가득 찼는지 확인합니다.",
+  "Staff: see how members rated the chatbot's answers.": "스태프: 챗봇 답변에 대한 평가를 확인합니다.",
+  "Only the member I was answering can rate this answer.": "질문한 사람만 이 답변을 평가할 수 있습니다.",
+  "Answer feedback is turned off on this server.": "이 서버에서는 답변 평가가 꺼져 있습니다.",
+  "Thanks for the feedback. Staff can see this question and answer to improve me.": "감사합니다. 개선을 위해 스태프가 이 질문과 답변을 볼 수 있습니다."
 }

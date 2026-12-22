@@ -2985,5 +2985,9 @@
   "The other character's name; part of it works.": "对方角色名，输入部分即可。",
   "Summarize moderation cases by kind and moderator.": "按类型和管理员汇总管理案件。",
   "A recent stretch instead of a year.": "用最近一段时间代替整年。",
-  "See how many players are on and whether the server is full.": "查看在线人数以及服务器是否已满。"
+  "See how many players are on and whether the server is full.": "查看在线人数以及服务器是否已满。",
+  "Staff: see how members rated the chatbot's answers.": "管理员：查看成员对机器人回答的评价。",
+  "Only the member I was answering can rate this answer.": "只有提问的成员可以评价这条回答。",
+  "Answer feedback is turned off on this server.": "本服务器已关闭回答评价。",
+  "Thanks for the feedback. Staff can see this question and answer to improve me.": "感谢反馈。管理员可以查看此问答以改进我。"
 }

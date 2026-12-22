@@ -3379,6 +3379,16 @@
       "field_type": "text"
     },
     {
+      "name": "Chatbot Feedback",
+      "description": "Add 👍 and 👎 under answers. When a member presses one, the question and answer are saved for staff (/chat feedback). Needs DATABASE_URL.",
+      "env_variable": "CHATBOT_FEEDBACK",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|in:true,false",
+      "field_type": "text"
+    },
+    {
       "name": "Chatbot Ai",
       "description": "The chatbot's own AI model, run inside the bot on the CPU (llama.cpp). No outside AI service and no API key. Off by default. When on, the bot downloads the model once from Hugging Face (checked against its SHA-256) and falls back to its rule-based answers if the model can't load or is too slow.",
       "env_variable": "CHATBOT_AI",

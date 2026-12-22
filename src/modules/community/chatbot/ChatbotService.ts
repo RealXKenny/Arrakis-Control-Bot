@@ -1,7 +1,7 @@
 import { ChannelType, PermissionFlagsBits, type APIInteractionGuildMember, type Client, type GuildMember, type Message, type PermissionsBitField } from "discord.js";
 import type { ChatbotConfig } from "../../../infrastructure/config/chatbot.js";
 import { getBotVersion } from "../../../infrastructure/config/version.js";
-import type { ChatbotStorage, LearnedAnswer, TaughtAnswer } from "../../../infrastructure/database/chatbot/ChatbotRepository.js";
+import type { ChatFeedbackSummary, ChatbotStorage, LearnedAnswer, NewChatFeedback, TaughtAnswer } from "../../../infrastructure/database/chatbot/ChatbotRepository.js";
 import { getConfiguredStaffRoleIds } from "../../../support/access/staffAccess.js";
 import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
 import { CHANGELOG_PROJECTS } from "../../changelog/changelogProjects.js";
@@ -19,7 +19,7 @@ import { searchCatalog } from "../../players/administration/gameCatalogs.js";
 import { formatSolari, getSolariSnapshot } from "../../players/leaderboard/solariLeaderboard.js";
 import { loadStormTimeline } from "../../world/storms/stormAnnouncement.js";
 import { ChatBrain, MEMORY_TTL_MS, type ChatMemory, type ChatSkills } from "./ChatBrain.js";
-import { chatResetRow, hasOnlyChatResetButtons } from "./chatbotControls.js";
+import { chatAnswerRows, hasOnlyChatResetButtons } from "./chatbotControls.js";
 import { parseReminderRequest } from "../reminders/reminderTime.js";
 import { ReminderLimitError } from "../reminders/ReminderService.js";
 import { ChatKnowledge, commandEntries, faqEntries, learnedEntry, taughtEntry, type KnowledgeEntry } from "./chatbotKnowledge.js";
@@ -78,6 +78,8 @@ const POINTER_CHANNELS = 3;
 /** Longest a message waits for the AI model to finish loading before the rules answer it instead. */
 const AI_LOAD_WAIT_MS = 45_000;
 const MAX_INPUT_LENGTH = 1_500;
+/** How far back `/chat feedback` counts. */
+const FEEDBACK_WINDOW_MS = 30 * 24 * 60 * 60_000;
 const DISCORD_MESSAGE_LIMIT = 2_000;
 /** How long a question waits for an answer in the next messages, when nobody uses Discord's reply. */
 const IMPLICIT_ANSWER_WINDOW_MS = 3 * 60_000;
@@ -221,6 +223,21 @@ class ChatbotService {
     }
   }
 
+  /** 👍 / 👎 under answers (#214): off unless `CHATBOT_FEEDBACK` is on and there is a database to keep it in. */
+  public get collectsFeedback(): boolean {
+    return Boolean(this.config.feedback && this.storage);
+  }
+
+  public async recordFeedback(feedback: Omit<NewChatFeedback, "guildId">): Promise<void> {
+    const guildId = this.client.allowedGuildIds?.[0];
+    if (!guildId) return;
+    await this.storage?.saveFeedback({ ...feedback, guildId, question: feedback.question.slice(0, 500), answer: feedback.answer.slice(0, 1_500) });
+  }
+
+  public async feedbackSummary(guildId: string): Promise<ChatFeedbackSummary> {
+    return this.storage ? this.storage.feedbackSummary(guildId, new Date(this.now() - FEEDBACK_WINDOW_MS)) : { helpful: 0, unhelpful: 0, weak: [] };
+  }
+
   public get canLearn(): boolean {
     return Boolean(this.storage);
   }
@@ -315,7 +332,7 @@ class ChatbotService {
       serverName: message.guild.name,
       isStaff: isChatStaff(subject),
     }).finally(() => clearInterval(keepTyping));
-    const sent = await message.reply({ content, components: continued ? [chatResetRow(message.author.id)] : [], allowedMentions: { parse: [], repliedUser: false } });
+    const sent = await message.reply({ content, components: chatAnswerRows(message.author.id, { continued, feedback: this.collectsFeedback }), allowedMentions: { parse: [], repliedUser: false } });
     this.rememberAnswer(sent.id);
   }
 
@@ -349,7 +366,7 @@ class ChatbotService {
       serverName: guild.name,
       isStaff: isChatStaff(subject),
     }).finally(() => clearInterval(keepTyping));
-    await message.reply({ content, components: continued ? [chatResetRow(member.id)] : [], allowedMentions: { parse: [], repliedUser: false } });
+    await message.reply({ content, components: chatAnswerRows(member.id, { continued, feedback: this.collectsFeedback }), allowedMentions: { parse: [], repliedUser: false } });
   }
 
   /** The full answer to one message, already sized for Discord. Game chat uses this; Discord replies use `converse`. */

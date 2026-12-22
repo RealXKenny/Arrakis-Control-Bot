@@ -140,6 +140,14 @@ The chatbot has a mood for the server and a rapport with each member:
 
 Its mood and rapport are saved in PostgreSQL, so they survive restarts.
 
+## Answer feedback
+
+Set `CHATBOT_FEEDBACK=true` (and a database) to put 👍 and 👎 under answers. Only the member who asked can press them.
+Nothing is saved until they do; then the question, the answer and the verdict are kept, and the member is told staff can
+see them. Staff use `/chat feedback` for the last 30 days: how many answers were rated each way and the newest ones
+rated 👎. Deleting an answer deletes its rating, and `/chat optout` deletes a member's ratings. Private `/chat ask`
+answers have no buttons.
+
 ## Teaching it
 
 Staff (the server owner, anyone with Manage Server, or a configured staff role) can teach it answers.
@@ -180,6 +188,7 @@ Players can ask it from inside the game too: a map chat message that starts with
 | `CHATBOT_GAME_WIKI_URL` | `https://awakening.wiki` | Dune: Awakening game wiki, searched first (https), or `none`. |
 | `CHATBOT_WEB_WIKI_URL` | `https://dune.fandom.com` | Dune lore wiki searched after the game wiki (https), or `none`. |
 | `CHATBOT_WEB_PER_MINUTE` | `20` | Most web lookups a minute for the whole bot. |
+| `CHATBOT_FEEDBACK` | `false` | 👍 and 👎 under answers, shown to staff by `/chat feedback`. |
 | `CHATBOT_WEB_AUTO` | `false` | Also use the internet for unasked answers. |
 | `CHATBOT_AI` | `false` | Run the chatbot's own AI model inside the bot. |
 | `CHATBOT_AI_MODEL` | `small` | `small`, `large`, `hf:owner/repo/file.gguf` or `hf:owner/repo:quant`. |

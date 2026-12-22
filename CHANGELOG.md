@@ -2,7 +2,8 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
-## [3.0.2] - 2026-12-22
+## [3.0.2] - Chatbot answer feedback: with `CHATBOT_FEEDBACK=true`, members can rate answers with 👍 or 👎 and staff see the weak ones with `/chat feedback`.
+- 2026-12-22
 
 ### Added
 

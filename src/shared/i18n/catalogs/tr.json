@@ -2985,5 +2985,9 @@
   "The other character's name; part of it works.": "Diğer karakterin adı; bir kısmı yeterli.",
   "Summarize moderation cases by kind and moderator.": "Moderasyon kayıtlarını tür ve moderatöre göre özetle.",
   "A recent stretch instead of a year.": "Bir yıl yerine yakın bir dönem.",
-  "See how many players are on and whether the server is full.": "Kaç oyuncu olduğunu ve sunucunun dolu olup olmadığını gör."
+  "See how many players are on and whether the server is full.": "Kaç oyuncu olduğunu ve sunucunun dolu olup olmadığını gör.",
+  "Staff: see how members rated the chatbot's answers.": "Ekip: sohbet botu yanıtlarına verilen puanları gör.",
+  "Only the member I was answering can rate this answer.": "Bu yanıtı yalnızca soruyu soran puanlayabilir.",
+  "Answer feedback is turned off on this server.": "Bu sunucuda yanıt puanlama kapalı.",
+  "Thanks for the feedback. Staff can see this question and answer to improve me.": "Teşekkürler. Ekip beni geliştirmek için bu soru ve yanıtı görebilir."
 }

@@ -36,6 +36,7 @@ const data = new SlashCommandBuilder()
     .setName("purge")
     .setDescription("Staff: forget everything the chatbot learned from chat (taught answers stay).")
     .addBooleanOption((option) => option.setName("confirm").setDescription("Set to true to confirm. This can't be undone.").setRequired(true)))
+  .addSubcommand((command) => command.setName("feedback").setDescription("Staff: see how members rated the chatbot's answers."))
   .addSubcommand((command) => command.setName("mood").setDescription("See how the chatbot is feeling."))
   .addSubcommand((command) => command.setName("optout").setDescription("Stop the chatbot learning from your messages and forget what it learned from you."))
   .addSubcommand((command) => command.setName("optin").setDescription("Let the chatbot learn from your messages again."));

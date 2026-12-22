@@ -2985,5 +2985,9 @@
   "The other character's name; part of it works.": "Nazwa drugiej postaci; wystarczy jej część.",
   "Summarize moderation cases by kind and moderator.": "Podsumuj sprawy moderacji według rodzaju i moderatora.",
   "A recent stretch instead of a year.": "Ostatni okres zamiast roku.",
-  "See how many players are on and whether the server is full.": "Sprawdź, ilu gra i czy serwer jest pełny."
+  "See how many players are on and whether the server is full.": "Sprawdź, ilu gra i czy serwer jest pełny.",
+  "Staff: see how members rated the chatbot's answers.": "Obsługa: zobacz oceny odpowiedzi chatbota.",
+  "Only the member I was answering can rate this answer.": "Tylko pytający może ocenić tę odpowiedź.",
+  "Answer feedback is turned off on this server.": "Oceny odpowiedzi są wyłączone na tym serwerze.",
+  "Thanks for the feedback. Staff can see this question and answer to improve me.": "Dzięki. Obsługa widzi to pytanie i odpowiedź, by mnie ulepszać."
 }

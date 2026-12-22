@@ -90,6 +90,23 @@ const MIGRATIONS: readonly Migration[] = [
       )`);
     },
   },
+  {
+    version: 5,
+    name: "chatbot answer feedback",
+    // Same table the ChatbotRepository initializer creates; both are idempotent.
+    up: async (client) => {
+      await client.query(`CREATE TABLE IF NOT EXISTS chatbot_feedback (
+        guild_id TEXT NOT NULL,
+        message_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        helpful BOOLEAN NOT NULL,
+        question TEXT NOT NULL,
+        answer TEXT NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        PRIMARY KEY (message_id, user_id)
+      )`);
+    },
+  },
 ];
 
 export { MIGRATIONS };

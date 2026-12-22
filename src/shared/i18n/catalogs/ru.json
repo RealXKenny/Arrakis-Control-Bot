@@ -2985,5 +2985,9 @@
   "The other character's name; part of it works.": "Имя другого персонажа; можно часть.",
   "Summarize moderation cases by kind and moderator.": "Сводка дел модерации по типу и модератору.",
   "A recent stretch instead of a year.": "Недавний период вместо года.",
-  "See how many players are on and whether the server is full.": "Узнайте, сколько игроков онлайн и полон ли сервер."
+  "See how many players are on and whether the server is full.": "Узнайте, сколько игроков онлайн и полон ли сервер.",
+  "Staff: see how members rated the chatbot's answers.": "Для команды: оценки ответов чат-бота.",
+  "Only the member I was answering can rate this answer.": "Оценить ответ может только задавший вопрос.",
+  "Answer feedback is turned off on this server.": "Оценки ответов отключены на этом сервере.",
+  "Thanks for the feedback. Staff can see this question and answer to improve me.": "Спасибо. Команда увидит вопрос и ответ, чтобы улучшить меня."
 }

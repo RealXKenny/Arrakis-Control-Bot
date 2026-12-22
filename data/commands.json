@@ -616,6 +616,11 @@
         ]
       },
       {
+        "name": "feedback",
+        "description": "Staff: see how members rated the chatbot's answers.",
+        "type": 1
+      },
+      {
         "name": "mood",
         "description": "See how the chatbot is feeling.",
         "type": 1
