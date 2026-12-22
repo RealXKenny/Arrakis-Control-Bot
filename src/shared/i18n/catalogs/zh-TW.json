@@ -2961,5 +2961,7 @@
   "Privately tell staff about a scam message someone sent you.": "私下向工作人員回報你收到的詐騙訊息。",
   "Who sent it to you.": "傳給你的人。",
   "Paste what they sent. Links in it are not clickable for staff.": "貼上對方傳的內容。連結對工作人員不可點擊。",
-  "Read the lyrics of the song playing now.": "查看正在播放歌曲的歌詞。"
+  "Read the lyrics of the song playing now.": "查看正在播放歌曲的歌詞。",
+  "First day, YYYY-MM-DD, New York time.": "起始日期，YYYY-MM-DD，紐約時間。",
+  "Last day, YYYY-MM-DD, New York time (included).": "結束日期，YYYY-MM-DD，紐約時間（含當天）。"
 }

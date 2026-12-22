@@ -27,7 +27,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
     const name = typeof cached?.name === "string" ? cached.name : id;
     const image = serverUsageImage(metrics, name);
     await interaction.editReply({ embeds: [new EmbedBuilder().setColor(PANEL_COLORS.accent).setTitle("Server Resource Watch")
-      .setDescription(`${period} history • ${aggregation} per bucket • Times in UTC${metrics.unavailable ? "\nMetrics are temporarily unavailable." : ""}`)
+      .setDescription(`${period} history • ${aggregation} per bucket • Times in New York time (ET)${metrics.unavailable ? "\nMetrics are temporarily unavailable." : ""}`)
       .setImage("attachment://server-usage.png")], files: [new AttachmentBuilder(image, { name: "server-usage.png", description: serverUsageDescription(metrics, name) })], allowedMentions: { parse: [] } });
   } catch (error) {
     const status = error instanceof ConvoyApiError ? error.status : undefined;

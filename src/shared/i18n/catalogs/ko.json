@@ -2961,5 +2961,7 @@
   "Privately tell staff about a scam message someone sent you.": "받은 사기 메시지를 스태프에게 비공개로 알립니다.",
   "Who sent it to you.": "보낸 사람.",
   "Paste what they sent. Links in it are not clickable for staff.": "받은 내용을 붙여 넣으세요. 링크는 눌리지 않게 바뀝니다.",
-  "Read the lyrics of the song playing now.": "지금 재생 중인 곡의 가사를 봅니다."
+  "Read the lyrics of the song playing now.": "지금 재생 중인 곡의 가사를 봅니다.",
+  "First day, YYYY-MM-DD, New York time.": "첫날, YYYY-MM-DD, 뉴욕 시간.",
+  "Last day, YYYY-MM-DD, New York time (included).": "마지막 날, YYYY-MM-DD, 뉴욕 시간 (포함)."
 }

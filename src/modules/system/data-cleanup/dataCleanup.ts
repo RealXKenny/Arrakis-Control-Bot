@@ -1,3 +1,4 @@
+import { easternDayAndHour } from "../../../shared/time/eastern.js";
 import type { Client } from "discord.js";
 
 import { scopedLogger } from "../../../client/logger.js";
@@ -6,7 +7,7 @@ import type { CleanupKind, DataCleanupStorage } from "../../../infrastructure/da
 import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
 
 /**
- * Automatic cleanup of old data (#144, June 2027 roadmap). Once a day, in the configured quiet hour (UTC), the primary
+ * Automatic cleanup of old data (#144, June 2027 roadmap). Once a day, in the configured quiet hour (New York time), the primary
  * shard removes finished records past their keep period: ended giveaways, closed polls, closed `/lfg` posts and old
  * staff broadcasts. Live data (open giveaways, polls and groups, reminders that are still due) is never touched, and
  * finished reminders need no cleanup because the reminder tick deletes each one as it is sent.
@@ -46,9 +47,9 @@ interface CleanupDeps {
   now?: () => number;
 }
 
-/** The UTC day of a time, as `YYYY-MM-DD`. */
-export function utcDay(ms: number): string {
-  return new Date(ms).toISOString().slice(0, 10);
+/** The New York day of a time, as `YYYY-MM-DD`. */
+export function cleanupDay(ms: number): string {
+  return easternDayAndHour(ms).day;
 }
 
 /** "3 giveaways, 12 polls" or "nothing"; kinds kept forever or with nothing due are left out. */
@@ -67,10 +68,10 @@ export function createDataCleanupTick(deps: CleanupDeps): () => Promise<CleanupR
   return async () => {
     if (busy) return null;
     const started = now();
-    if (new Date(started).getUTCHours() !== deps.config.hour) return null;
+    if (easternDayAndHour(started).hour !== deps.config.hour) return null;
     busy = true;
     try {
-      const day = utcDay(started);
+      const day = cleanupDay(started);
       if (!(await deps.storage.claimDay(day))) return null;
       const removed: Partial<Record<CleanupKind, number>> = {};
       const failed: CleanupKind[] = [];

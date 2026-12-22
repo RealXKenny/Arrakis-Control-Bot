@@ -2113,12 +2113,12 @@
           },
           {
             "name": "from",
-            "description": "First day, YYYY-MM-DD in UTC.",
+            "description": "First day, YYYY-MM-DD, New York time.",
             "type": 3
           },
           {
             "name": "to",
-            "description": "Last day, YYYY-MM-DD in UTC (included).",
+            "description": "Last day, YYYY-MM-DD, New York time (included).",
             "type": 3
           },
           {

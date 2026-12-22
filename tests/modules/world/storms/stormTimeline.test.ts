@@ -35,7 +35,7 @@ describe("Coriolis storm timeline", () => {
     expect(readStormFallbackSchedule({ STORM_FALLBACK_SCHEDULE: "Tuesday 05:00" })).toEqual({ day: 2, hour: 5, minute: 0 });
     expect(readStormFallbackSchedule({ STORM_FALLBACK_SCHEDULE: "off" })).toBeNull();
     expect(() => readStormFallbackSchedule({ STORM_FALLBACK_SCHEDULE: "soon" })).toThrow("STORM_FALLBACK_SCHEDULE");
-    expect(describeSchedule({ day: 2, hour: 10, minute: 0 })).toBe("Tuesday 10:00 UTC");
+    expect(describeSchedule({ day: 2, hour: 10, minute: 0 })).toMatch(/^Tuesday [56]:00 AM ET$/);
   });
 
   it("prefers the Console's cycle boundary while it is still ahead", () => {

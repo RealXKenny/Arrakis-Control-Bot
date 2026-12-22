@@ -102,7 +102,7 @@ function loadDailyTipConfig(env: NodeJS.ProcessEnv = process.env): DailyTipConfi
   if (!/^\d{17,20}$/.test(channelId)) throw new Error("DAILY_TIP_CHANNEL_ID must be a channel ID.");
   const minute = parseClock(env.DAILY_TIP_TIME?.trim() || "12:00");
   if (minute === null) throw new Error("DAILY_TIP_TIME must be a 24-hour time such as 18:00.");
-  const timeZone = normalizeTimeZone(env.DAILY_TIP_TIME_ZONE?.trim() || "UTC");
+  const timeZone = normalizeTimeZone(env.DAILY_TIP_TIME_ZONE?.trim() || "America/New_York");
   if (!timeZone) throw new Error("DAILY_TIP_TIME_ZONE must be a time zone name such as UTC or Europe/Berlin.");
   return Object.freeze({ channelId, minute, timeZone });
 }

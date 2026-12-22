@@ -68,9 +68,9 @@ describe("image descriptions carry the numbers shown", () => {
       latest: { at: at + 3_600_000, online: 11 },
       samples: 12,
     });
-    expect(text).toContain("Peak 42 players in the hour from 2026-12-15 20:00 UTC.");
+    expect(text).toContain("Peak 42 players in the hour from 2026-12-15 15:00 ET.");
     expect(text).toContain("Average 20.3 players while sampled.");
-    expect(text).toContain("Latest count 11 players at 2026-12-15 21:00 UTC.");
+    expect(text).toContain("Latest count 11 players at 2026-12-15 16:00 ET.");
     expect(text).toContain("12 samples");
     expect(populationChartDescription({ generatedAt: 0, hours: [], busiest: [], latest: null, samples: 0 })).toContain("No player count samples");
   });
@@ -96,7 +96,7 @@ describe("image descriptions carry the numbers shown", () => {
       ],
     };
     expect(serverUsageDescription(metrics, "Crimson Skies")).toBe(
-      "Resource usage for Crimson Skies, hour history, average per bucket, UTC. CPU Usage: CPU latest 25.5%, peak 80.0%. Network Traffic: In latest 2.0 KiB/s, peak 2.0 KiB/s; Out no samples.",
+      "Resource usage for Crimson Skies, hour history, average per bucket, New York time. CPU Usage: CPU latest 25.5%, peak 80.0%. Network Traffic: In latest 2.0 KiB/s, peak 2.0 KiB/s; Out no samples.",
     );
     expect(serverUsageDescription({ ...metrics, unavailable: true }, "x")).toContain("Metrics are unavailable.");
   });

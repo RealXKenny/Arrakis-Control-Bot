@@ -9,7 +9,7 @@
  * - Code blocks and inline code keep their text without the backticks.
  * - Mentions become the current display name (`@Chani`), channel name (`#general`) or role name (`@Fremen`); an ID the
  *   bot cannot resolve becomes `@member`, `#channel` or `@role`, never a bare number. `@everyone`/`@here` stay as written.
- * - Custom emoji become `:name:`; slash command mentions become `/name`; Discord timestamps become a UTC date and time.
+ * - Custom emoji become `:name:`; slash command mentions become `/name`; Discord timestamps become a New York date and time.
  * - Links become their host, plus the path when it is short (`discord.gg/dune`, `youtube.com/…`); masked links keep
  *   their text with the host in brackets. The game cannot open links, and long query strings would crowd out the words.
  * - Bold, underline, strikethrough and spoiler markers, headings, subtext and quote markers are dropped.
@@ -21,6 +21,8 @@
  *   becomes `[GIF]` or `[image]` where it stood, because game chat cannot show it and the shortened host says nothing.
  * - Control characters and line breaks become spaces, and runs of spaces collapse to one.
  */
+import { easternStamp } from "../../shared/time/eastern.js";
+
 export interface ReadableLookups {
   member(id: string): string | undefined;
   channel(id: string): string | undefined;
@@ -68,12 +70,12 @@ export function shortLink(raw: string): string {
   return !url.search && whole.length <= SHORT_LINK ? whole : `${host}/…`;
 }
 
-/** `<t:1765949400:R>` → `2026-12-17 05:30 UTC`; a style letter changes nothing because game chat has no locale. */
+/** `<t:1765949400:R>` → `2026-12-17 00:30 ET`; a style letter changes nothing because game chat has no locale. */
 function timestamp(seconds: string): string {
   const ms = Number(seconds) * 1000;
   if (!Number.isSafeInteger(ms)) return "";
   const date = new Date(ms);
-  return Number.isNaN(date.getTime()) ? "" : `${date.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+  return Number.isNaN(date.getTime()) ? "" : easternStamp(date.getTime());
 }
 
 type MediaKind = "image" | "GIF" | "video" | "audio" | "file";

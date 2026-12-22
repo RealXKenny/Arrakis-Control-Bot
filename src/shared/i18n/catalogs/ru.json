@@ -2961,5 +2961,7 @@
   "Privately tell staff about a scam message someone sent you.": "Тайно сообщить персоналу о мошенническом сообщении.",
   "Who sent it to you.": "Кто это прислал.",
   "Paste what they sent. Links in it are not clickable for staff.": "Вставьте текст. Ссылки будут некликабельны.",
-  "Read the lyrics of the song playing now.": "Прочитать текст играющей песни."
+  "Read the lyrics of the song playing now.": "Прочитать текст играющей песни.",
+  "First day, YYYY-MM-DD, New York time.": "Первый день, ГГГГ-ММ-ДД, по времени Нью-Йорка.",
+  "Last day, YYYY-MM-DD, New York time (included).": "Последний день, ГГГГ-ММ-ДД, по времени Нью-Йорка (включительно)."
 }

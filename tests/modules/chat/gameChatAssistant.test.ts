@@ -82,7 +82,7 @@ describe("game chat questions", () => {
 
   it("turns Discord Markdown into one plain game chat line", () => {
     expect(toGameChatText("**Hi** <@123456789012345678>!\n- one\n- [two](https://example.com) <:spice:123456789012345678> 🌪️ `/chat ask`", 200)).toBe("Hi ! • one • two /chat ask");
-    expect(toGameChatText("Storm at <t:0:R>.", 200)).toBe("Storm at 1970-01-01 00:00 UTC.");
+    expect(toGameChatText("Storm at <t:0:R>.", 200)).toBe("Storm at 1969-12-31 19:00 ET.");
     expect(toGameChatText("First sentence here. Second sentence that is long.", 30)).toBe("First sentence here.");
     expect([...toGameChatText("x".repeat(100), 20)]).toHaveLength(20);
   });
@@ -93,8 +93,8 @@ describe("game chat assistant", () => {
     const { assistant, answer, say, mirror } = setup();
     await assistant.consider({ kind: "map", map: "HaggaBasin.0" }, { id: "m1", sender: "Player#1", text: "Arrakis when is the next storm?" });
     expect(answer).toHaveBeenCalledWith(expect.objectContaining({ text: "when is the next storm?", userId: "game:Player#1", displayName: "Desert Walker", source: "game", isStaff: false }));
-    expect(say).toHaveBeenCalledWith({ kind: "map", map: "HaggaBasin.0" }, "[Arrakis AI] Desert Walker The next Coriolis storm hits 1970-01-01 00:00 UTC.");
-    expect(mirror).toHaveBeenCalledWith({ kind: "map", map: "HaggaBasin.0" }, "Arrakis AI", "Desert Walker The next Coriolis storm hits 1970-01-01 00:00 UTC.");
+    expect(say).toHaveBeenCalledWith({ kind: "map", map: "HaggaBasin.0" }, "[Arrakis AI] Desert Walker The next Coriolis storm hits 1969-12-31 19:00 ET.");
+    expect(mirror).toHaveBeenCalledWith({ kind: "map", map: "HaggaBasin.0" }, "Arrakis AI", "Desert Walker The next Coriolis storm hits 1969-12-31 19:00 ET.");
   });
 
   it("explains itself when only the trigger word is typed", async () => {

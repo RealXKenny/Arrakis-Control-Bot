@@ -1,3 +1,4 @@
+import { easternStamp } from "../../shared/time/eastern.js";
 import type { GameChatAiConfig } from "../../infrastructure/config/gameChatAi.js";
 
 /** What the assistant needs from the chatbot: one answer to one question. */
@@ -50,7 +51,7 @@ export function parseGameQuestion(text: string, trigger: string): string | null 
 export function toGameChatText(markdown: string, max: number): string {
   let text = markdown
     .replace(/```[\s\S]*?```/g, " ")
-    .replace(/<t:(\d+)(?::[tTdDfFR])?>/g, (_, seconds: string) => new Date(Number(seconds) * 1_000).toISOString().slice(0, 16).replace("T", " ") + " UTC")
+    .replace(/<t:(\d+)(?::[tTdDfFR])?>/g, (_, seconds: string) => easternStamp(Number(seconds) * 1_000))
     .replace(/<a?:\w+:\d+>/g, "")
     .replace(/<(?:@[!&]?|#)\d+>/g, "")
     .replace(/<\/([\w -]+):\d+>/g, "/$1")

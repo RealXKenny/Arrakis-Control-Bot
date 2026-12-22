@@ -18,7 +18,7 @@ interface StatCountersConfig {
   categoryName: string;
   /** Members goal (`STAT_COUNTERS_MEMBER_GOAL`); null picks the next round number on its own. */
   memberGoal: number | null;
-  /** IANA time zone for the clock (`STAT_COUNTERS_TIME_ZONE`, default UTC). */
+  /** IANA time zone for the clock (`STAT_COUNTERS_TIME_ZONE`, default America/New_York). */
   timeZone: string;
   /** Minutes between checks (`STAT_COUNTERS_REFRESH_MINUTES`, 1-60, default 5). */
   refreshMinutes: number;
@@ -59,7 +59,7 @@ function readCounters(raw: string): StatCounterKey[] {
 }
 
 function readTimeZone(env: NodeJS.ProcessEnv): string {
-  const zone = env.STAT_COUNTERS_TIME_ZONE?.trim() || "UTC";
+  const zone = env.STAT_COUNTERS_TIME_ZONE?.trim() || "America/New_York";
   try {
     return new Intl.DateTimeFormat("en-US", { timeZone: zone }).resolvedOptions().timeZone;
   } catch {

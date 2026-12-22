@@ -2985,6 +2985,8 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Who sent it to you.", "Wer sie dir geschickt hat.", "Qui vous l'a envoyé."],
   ["Paste what they sent. Links in it are not clickable for staff.", "Füge die Nachricht ein. Links sind fürs Team nicht klickbar.", "Collez le message. Les liens ne seront pas cliquables."],
   ["Read the lyrics of the song playing now.", "Den Text des laufenden Songs lesen.", "Lire les paroles du morceau en cours."],
+  ["First day, YYYY-MM-DD, New York time.", "Erster Tag, JJJJ-MM-TT, New Yorker Zeit.", "Premier jour, AAAA-MM-JJ, heure de New York."],
+  ["Last day, YYYY-MM-DD, New York time (included).", "Letzter Tag, JJJJ-MM-TT, New Yorker Zeit (einschließlich).", "Dernier jour, AAAA-MM-JJ, heure de New York (inclus)."],
 ];
 
 export { BOT_PHRASE_ROWS };

@@ -16,7 +16,7 @@ describe("stat counter settings", () => {
       categoryId: null,
       categoryName: "📊 Server stats",
       memberGoal: null,
-      timeZone: "UTC",
+      timeZone: "America/New_York",
       refreshMinutes: 5,
       maxPlayers: 60,
     });

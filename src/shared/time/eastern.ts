@@ -22,3 +22,11 @@ export function easternMidnight(year: number, month: number, day: number): numbe
   const at = easternDayAndHour(summer);
   return at.day === wanted && at.hour === 0 ? summer : Date.UTC(year, month - 1, day, 5);
 }
+
+const stamp = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+
+/** A New York date and time for text Discord cannot localize, such as `2026-12-17 00:30 ET`. */
+export function easternStamp(at: number): string {
+  const parts = Object.fromEntries(stamp.formatToParts(at).map(({ type, value }) => [type, value]));
+  return `${parts.year}-${parts.month}-${parts.day} ${String(Number(parts.hour) % 24).padStart(2, "0")}:${parts.minute} ET`;
+}

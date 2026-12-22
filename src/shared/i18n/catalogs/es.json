@@ -2961,5 +2961,7 @@
   "Privately tell staff about a scam message someone sent you.": "Avisa en privado al equipo de un mensaje fraudulento que recibiste.",
   "Who sent it to you.": "Quién te lo envió.",
   "Paste what they sent. Links in it are not clickable for staff.": "Pega lo que enviaron. Los enlaces no serán clicables.",
-  "Read the lyrics of the song playing now.": "Lee la letra de la canción que suena."
+  "Read the lyrics of the song playing now.": "Lee la letra de la canción que suena.",
+  "First day, YYYY-MM-DD, New York time.": "Primer día, AAAA-MM-DD, hora de Nueva York.",
+  "Last day, YYYY-MM-DD, New York time (included).": "Último día, AAAA-MM-DD, hora de Nueva York (incluido)."
 }

@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { loadDataCleanupConfig, type DataCleanupConfig } from "../../../src/infrastructure/config/dataCleanup.js";
 import type { CleanupKind, DataCleanupStorage } from "../../../src/infrastructure/database/maintenance/DataCleanupRepository.js";
-import { createDataCleanupTick, describeRemoved, utcDay } from "../../../src/modules/system/data-cleanup/dataCleanup.js";
+import { createDataCleanupTick, describeRemoved, cleanupDay } from "../../../src/modules/system/data-cleanup/dataCleanup.js";
 
 const CONFIG: DataCleanupConfig = { hour: 4, giveawaysDays: 90, pollsDays: 90, lfgDays: 30, broadcastsDays: 0 };
-const AT_FOUR = Date.parse("2027-06-10T04:05:00Z");
+const AT_FOUR = Date.parse("2027-06-10T08:05:00Z");
 const DAY_MS = 86_400_000;
 
 /** Storage with `pending` rows per kind; deleteBatch takes up to `limit` of them. */
@@ -58,7 +58,7 @@ describe("data cleanup settings", () => {
 describe("the daily cleanup", () => {
   it("does nothing outside the cleanup hour", async () => {
     const { storage } = memoryStorage();
-    const tick = createDataCleanupTick({ storage, config: CONFIG, log: log(), now: () => Date.parse("2027-06-10T05:00:00Z") });
+    const tick = createDataCleanupTick({ storage, config: CONFIG, log: log(), now: () => Date.parse("2027-06-10T09:00:00Z") });
     await expect(tick()).resolves.toBeNull();
     expect(storage.claimDay).not.toHaveBeenCalled();
   });
@@ -107,7 +107,7 @@ describe("the daily cleanup", () => {
   });
 
   it("writes days and summaries plainly", () => {
-    expect(utcDay(Date.parse("2027-06-10T23:59:59Z"))).toBe("2027-06-10");
+    expect(cleanupDay(Date.parse("2027-06-10T23:59:59Z"))).toBe("2027-06-10");
     expect(describeRemoved({ giveaways: 3, polls: 0, lfg: 2 })).toBe("3 giveaways, 2 LFG posts");
     expect(describeRemoved({})).toBe("nothing");
   });

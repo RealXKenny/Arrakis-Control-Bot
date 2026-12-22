@@ -69,7 +69,7 @@ describe("chooseTip", () => {
 describe("settings, time and text", () => {
   it("reads the channel, time and time zone and rejects bad values", () => {
     expect(loadDailyTipConfig({})).toBeUndefined();
-    expect(loadDailyTipConfig({ DAILY_TIP_CHANNEL_ID: CHANNEL })).toEqual({ channelId: CHANNEL, minute: 720, timeZone: "UTC" });
+    expect(loadDailyTipConfig({ DAILY_TIP_CHANNEL_ID: CHANNEL })).toEqual({ channelId: CHANNEL, minute: 720, timeZone: "America/New_York" });
     expect(loadDailyTipConfig({ DAILY_TIP_CHANNEL_ID: CHANNEL, DAILY_TIP_TIME: "18:30", DAILY_TIP_TIME_ZONE: "Europe/Berlin" }))
       .toEqual({ channelId: CHANNEL, minute: 1110, timeZone: "Europe/Berlin" });
     expect(() => loadDailyTipConfig({ DAILY_TIP_CHANNEL_ID: "tips" })).toThrow(/channel ID/);

@@ -26,14 +26,14 @@ function recorder(store: CommandUsageStorage, now: { value: Date }, prune = true
 }
 
 describe("CommandUsageRecorder", () => {
-  it("counts uses per UTC day and command and stores them in one write per day", async () => {
-    const now = { value: new Date("2027-06-10T23:59:00Z") };
+  it("counts uses per New York day and command and stores them in one write per day", async () => {
+    const now = { value: new Date("2027-06-11T03:59:00Z") };
     const store = storage();
     const { usage } = recorder(store, now);
     usage.record("bank balance");
     usage.record("bank balance");
     usage.record("<@123> not a command");
-    now.value = new Date("2027-06-11T00:00:30Z");
+    now.value = new Date("2027-06-11T04:00:30Z");
     usage.record("help");
     expect(usage.pendingUses()).toBe(4);
     await usage.flush();
@@ -65,7 +65,7 @@ describe("CommandUsageRecorder", () => {
     expect(info).toHaveBeenCalledWith("Command usage counts are stored again.");
   });
 
-  it("prunes old days once per UTC day, and only when asked to", async () => {
+  it("prunes old days once per New York day, and only when asked to", async () => {
     const now = { value: new Date("2027-06-10T12:00:00Z") };
     const store = storage();
     const { usage } = recorder(store, now);
@@ -73,7 +73,7 @@ describe("CommandUsageRecorder", () => {
     await usage.flush();
     expect(store.prune).toHaveBeenCalledTimes(1);
     expect(store.prune).toHaveBeenCalledWith(COMMAND_USAGE_KEEP_DAYS);
-    now.value = new Date("2027-06-11T00:01:00Z");
+    now.value = new Date("2027-06-11T04:01:00Z");
     await usage.flush();
     expect(store.prune).toHaveBeenCalledTimes(2);
 

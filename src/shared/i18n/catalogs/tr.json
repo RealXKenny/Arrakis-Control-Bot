@@ -2961,5 +2961,7 @@
   "Privately tell staff about a scam message someone sent you.": "Sana gelen dolandırıcılık mesajını ekibe gizlice bildir.",
   "Who sent it to you.": "Sana kimin gönderdiği.",
   "Paste what they sent. Links in it are not clickable for staff.": "Gönderilen metni yapıştır. Bağlantılar tıklanamaz olur.",
-  "Read the lyrics of the song playing now.": "Çalan şarkının sözlerini oku."
+  "Read the lyrics of the song playing now.": "Çalan şarkının sözlerini oku.",
+  "First day, YYYY-MM-DD, New York time.": "İlk gün, YYYY-AA-GG, New York saati.",
+  "Last day, YYYY-MM-DD, New York time (included).": "Son gün, YYYY-AA-GG, New York saati (dahil)."
 }

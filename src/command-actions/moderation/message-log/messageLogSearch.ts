@@ -8,7 +8,6 @@ import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "moderation", title: "Moderation", subtitle: "Message log", detail: "Staff view" };
 const KINDS = ["both", "deleted", "edited"] as const;
-const DAY_MS = 86_400_000;
 
 const data = new SlashCommandBuilder()
   .setName("message-log")
@@ -20,8 +19,8 @@ const data = new SlashCommandBuilder()
   ))
   .addUserOption((option) => option.setName("member").setDescription("Only this member's messages."))
   .addChannelOption((option) => option.setName("channel").setDescription("Only this channel or thread.").addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement, ChannelType.GuildVoice, ChannelType.PublicThread, ChannelType.PrivateThread, ChannelType.AnnouncementThread))
-  .addStringOption((option) => option.setName("from").setDescription("First day, YYYY-MM-DD in UTC.").setMinLength(10).setMaxLength(10))
-  .addStringOption((option) => option.setName("to").setDescription("Last day, YYYY-MM-DD in UTC (included).").setMinLength(10).setMaxLength(10))
+  .addStringOption((option) => option.setName("from").setDescription("First day, YYYY-MM-DD, New York time.").setMinLength(10).setMaxLength(10))
+  .addStringOption((option) => option.setName("to").setDescription("Last day, YYYY-MM-DD, New York time (included).").setMinLength(10).setMaxLength(10))
   .addIntegerOption((option) => option.setName("page").setDescription("Page of results (default 1).").setMinValue(1).setMaxValue(200));
 
 function card(title: string, lines: readonly string[], accent: number): ContainerBuilder {
@@ -67,7 +66,8 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
     await show(interaction, "## Message log", ["Dates must be real days written as YYYY-MM-DD, such as 2027-04-01."], PANEL_COLORS.danger);
     return;
   }
-  const to = toDay ? new Date(toDay.getTime() + DAY_MS) : null;
+  // The last day is included: up to the next New York midnight, 23 to 25 hours later.
+  const to = toDay ? new Date(parseDay(new Date(toDay.getTime() + 36 * 3_600_000).toISOString().slice(0, 10))!) : null;
   if (from && to && from >= to) {
     await show(interaction, "## Message log", ["The first day must not be after the last day."], PANEL_COLORS.danger);
     return;
@@ -88,7 +88,7 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
   const { entries, more } = await search.search(filter);
   const keep = retentionDays();
   const footer = [
-    `-# Page ${page}${more ? ` · more with \`page:${page + 1}\`` : ""} · times in your time zone, dates searched in UTC.`,
+    `-# Page ${page}${more ? ` · more with \`page:${page + 1}\`` : ""} · times in your time zone, dates searched in New York time.`,
     `-# ${keep ? `Messages are kept for ${keep} days (MESSAGE_ARCHIVE_RETENTION_DAYS).` : "Messages are kept until MESSAGE_ARCHIVE_RETENTION_DAYS is set."} Bot and game chat messages are not listed.`,
   ];
   if (!entries.length) {

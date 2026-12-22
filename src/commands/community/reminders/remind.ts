@@ -1,3 +1,4 @@
+import { easternStamp } from "../../../shared/time/eastern.js";
 import { Command } from "@sapphire/framework";
 import { InteractionContextType, MessageFlags, SlashCommandBuilder, type AutocompleteInteraction, type ChatInputCommandInteraction } from "discord.js";
 import { ReminderLimitError } from "../../../modules/community/reminders/ReminderService.js";
@@ -94,7 +95,7 @@ async function autocomplete(interaction: AutocompleteInteraction): Promise<void>
 }
 
 function formatDue(due: Date): string {
-  return `${due.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+  return easternStamp(due.getTime());
 }
 
 function truncate(text: string, length: number): string {

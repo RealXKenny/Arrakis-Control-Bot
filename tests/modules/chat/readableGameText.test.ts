@@ -33,7 +33,7 @@ describe("readable Discord text for game chat (#82)", () => {
 
   it("turns slash commands and timestamps into words", () => {
     expect(read("try </market-watch add:123456789012345678>")).toBe("try /market-watch add");
-    expect(read("storm at <t:1797485400:R>")).toBe("storm at 2026-12-17 05:30 UTC");
+    expect(read("storm at <t:1797485400:R>")).toBe("storm at 2026-12-17 00:30 ET");
   });
 
   it("drops markdown markers and keeps one line", () => {
