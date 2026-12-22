@@ -643,6 +643,40 @@
     "type": 1
   },
   {
+    "name": "duel",
+    "description": "Challenge a member to a coin flip or dice throw for Solaris.",
+    "type": 1,
+    "options": [
+      {
+        "name": "member",
+        "description": "Who you challenge.",
+        "type": 6,
+        "required": true
+      },
+      {
+        "name": "amount",
+        "description": "Each player's stake in Solaris.",
+        "type": 3,
+        "required": true
+      },
+      {
+        "name": "game",
+        "description": "What to play (default coin flip).",
+        "type": 3,
+        "choices": [
+          {
+            "name": "Coin flip",
+            "value": "coin"
+          },
+          {
+            "name": "Dice",
+            "value": "dice"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "dune",
     "description": "Quick Dune: Awakening reference: vehicles, regions, storms, spice, water and more.",
     "type": 1,

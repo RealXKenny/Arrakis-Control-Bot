@@ -314,6 +314,22 @@ describe("POST /api/v1/bot/community-xp", () => {
   });
 });
 
+describe("POST /api/v1/bot/duel", () => {
+  type Sent = { userId: string; guildId: string; username: string; roles: string[]; opponentId: string; game: "coin" | "dice"; amount: string; idempotencyKey: string };
+  const member = (sent: Sent) => ({ userId: sent.userId, guildId: sent.guildId, username: sent.username, roleIds: sent.roles });
+
+  it.each(["won", "short"])("sends the example %s duel and reads the answer", async (name) => {
+    const example = botApiExample("duel.json", name);
+    const sent = example.request as Sent;
+    const { fetcher, calls } = answering(example);
+    const result = await new DashboardBankClient(ORIGIN, "token", fetcher).duel(member(sent), { opponentId: sent.opponentId, game: sent.game, amount: sent.amount, idempotencyKey: sent.idempotencyKey });
+    expect(calls[0]!.url.pathname).toBe(botApiContract("duel.json").path);
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    const { duel } = example.response as { duel: Record<string, unknown> };
+    expect(duel).toMatchObject(result);
+  });
+});
+
 describe("POST /api/v1/bot/bank", () => {
   type Sent = { userId: string; guildId: string; username: string; roles: string[] };
   const member = (sent: Sent) => ({ userId: sent.userId, guildId: sent.guildId, username: sent.username, roleIds: sent.roles });

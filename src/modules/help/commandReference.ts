@@ -91,6 +91,7 @@ export const CURATED_EXAMPLES: Readonly<Record<string, string>> = Object.freeze(
   "bank pay": "/bank pay member:@Stilgar amount:5000 note:For the water",
   "bank withdraw item": "/bank withdraw item item:Spice Melange quantity:20",
   "bounty post": "/bounty post target:Feyd amount:10000",
+  "duel": "/duel member:@Feyd amount:500 game:Dice",
   "friends add": "/friends add player:Chani",
   "friends alerts": "/friends alerts state:Off",
   "crowd-alerts quiet": "/crowd-alerts quiet players:10",

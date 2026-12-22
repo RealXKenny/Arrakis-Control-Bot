@@ -76,6 +76,25 @@ export type BankPaymentResult =
   | { kind: "confirm"; amount: string; threshold: string; url: string }
   | { kind: "payment"; amount: string; state: "pending" | "returning" | "completed" | "failed"; failureCode: string | null; url: string };
 
+export type DuelGame = "coin" | "dice";
+
+export interface DuelRequest {
+  opponentId: string;
+  game: DuelGame;
+  amount: string;
+  idempotencyKey: string;
+}
+
+export interface DuelResult {
+  state: "pending" | "returning" | "completed" | "failed";
+  amount: string;
+  winnerId: string | null;
+  /** Dice only: each throw as [challenger, opponent]. */
+  rolls: Array<[number, number]>;
+  failureCode: string | null;
+  failedUserId: string | null;
+}
+
 /** The dashboard said no, with its own member-facing reason (closed, online, not linked, not enough, too fast...). */
 export class BankRefusedError extends Error {
   public constructor(public readonly code: string, public readonly reason: string) {
@@ -199,6 +218,20 @@ export function parseBankPayment(body: Record<string, unknown>, url: string): Ba
   return invalid();
 }
 
+export function parseDuel(value: unknown): DuelResult {
+  if (!record(value) || typeof value.amount !== "string" || !AMOUNT.test(value.amount) || !Array.isArray(value.rolls) || value.rolls.length > 100 ||
+      (value.state !== "pending" && value.state !== "returning" && value.state !== "completed" && value.state !== "failed")) {
+    return invalid();
+  }
+  const die = (face: unknown): face is number => typeof face === "number" && Number.isInteger(face) && face >= 1 && face <= 6;
+  const rolls = value.rolls.map((roll): [number, number] => (Array.isArray(roll) && roll.length === 2 && die(roll[0]) && die(roll[1]) ? [roll[0], roll[1]] : invalid()));
+  const id = (entry: unknown): string | null => (typeof entry === "string" && SNOWFLAKE.test(entry) ? entry : null);
+  const winnerId = id(value.winnerId);
+  if (value.state === "completed" && !winnerId) return invalid();
+  const failureCode = typeof value.failureCode === "string" && CODE.test(value.failureCode) ? value.failureCode : null;
+  return { state: value.state, amount: value.amount, winnerId, rolls, failureCode, failedUserId: id(value.failedUserId) };
+}
+
 /** A link back to the dashboard's bank page, only when it points at the configured dashboard. */
 export function bankPageUrl(value: unknown, origin: string): string {
   if (typeof value === "string") {
@@ -263,6 +296,7 @@ export async function postBankRequest(
 
 export class DashboardBankClient {
   private readonly endpoint: URL;
+  private readonly duelEndpoint: URL;
   public readonly origin: string;
 
   public constructor(baseUrl: string, private readonly token: string, private readonly fetcher: typeof fetch = fetch) {
@@ -271,6 +305,7 @@ export class DashboardBankClient {
       throw new Error("Dashboard URL must be an HTTPS origin without credentials");
     }
     this.endpoint = new URL("/api/v1/bot/bank", base);
+    this.duelEndpoint = new URL("/api/v1/bot/duel", base);
     this.origin = base.origin;
   }
 
@@ -304,6 +339,13 @@ export class DashboardBankClient {
     if (!KEY.test(payment.idempotencyKey) || !SNOWFLAKE.test(payment.recipientId)) throw new Error("Invalid bank payment");
     const body = await this.post({ ...this.memberFields(member), action: "pay", ...payment }, 30_000);
     return parseBankPayment(body, bankPageUrl(body.url, this.origin));
+  }
+
+  /** Plays an accepted duel between `challenger` and another member. Safe to repeat: the key names the challenge. */
+  public async duel(challenger: BankMember, duel: DuelRequest): Promise<DuelResult> {
+    if (!KEY.test(duel.idempotencyKey) || !SNOWFLAKE.test(duel.opponentId)) throw new Error("Invalid duel");
+    const body = await postBankRequest(this.fetcher, this.duelEndpoint, this.token, { ...this.memberFields(challenger), ...duel }, 30_000);
+    return parseDuel(body.duel);
   }
 
   private memberFields(member: BankMember) {

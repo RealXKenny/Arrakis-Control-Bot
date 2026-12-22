@@ -595,6 +595,8 @@ Set `BASE_IMPORT_PANEL_CHANNEL_ID` to publish a persistent **Import Base** panel
 
 ## Player bank
 
+`/duel member amount` (3.0.1, dashboard 3.0.1) challenges another member to a coin flip, or to a dice throw with `game:Dice`, for equal stakes from your player banks. The challenge is public and ends after 5 minutes; only the challenged member can accept it, and either of the two can call it off. Nothing moves until it is accepted. Then the dashboard holds both stakes, draws the result and pays the winner, with no house cut; tied dice are thrown again. It needs the bank and Solaris play switched on, the casino's stake cap and daily limits apply, and a member taking a casino break cannot duel.
+
 `/bank` gives members their dashboard player bank in Discord. It needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` (the dashboard's `BOT_API_TOKEN`), and the dashboard must have the bank switched on (`BANK_ENABLED=true`, egg "Player Bank Enabled"); while it is off, members can still see what they stored but cannot take anything out. Every answer is private.
 
 - `/bank balance` shows the member's stored Solaris, up to 15 stored items, their five newest transfers and a link to the dashboard's bank page.
