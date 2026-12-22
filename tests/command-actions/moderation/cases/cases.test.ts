@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { groupedAction as caseAction } from "../../../../src/command-actions/moderation/cases/case.js";
 import { groupedAction as casesAction } from "../../../../src/command-actions/moderation/cases/cases.js";
 import { caseLine } from "../../../../src/modules/moderation/cases/recordCase.js";
+import { groupedAction as reportAction } from "../../../../src/command-actions/moderation/cases/report.js";
 
 const entry = { number: 3, guildId: "g", action: "ban" as const, userId: "u", moderatorId: "m", reason: "Cheating", detail: "", createdAt: new Date(1_000) };
 
@@ -50,5 +51,16 @@ describe("/moderation case and cases", () => {
     await expect(caseLine(client as never, entry)).resolves.toBe("No case number: it could not be saved");
     await expect(caseLine({} as never, entry)).resolves.toBeNull();
     await expect(caseLine({ moderationCases: { add: () => Promise.resolve(entry) } } as never, entry)).resolves.toBe("Case #3");
+  });
+});
+
+describe("/moderation report", () => {
+  it("totals a New York year by kind", async () => {
+    const totals = vi.fn(() => Promise.resolve({ ban: 2, warn: 3 }));
+    const it_ = interaction({ totals });
+    it_.options.getInteger = () => 2026;
+    await reportAction.execute(it_ as never);
+    expect(totals).toHaveBeenCalledWith("g", new Date("2026-01-01T05:00:00Z"), new Date("2027-01-01T05:00:00Z"));
+    expect(replyText(it_.editReply)).toContain("Total cases:** 5");
   });
 });

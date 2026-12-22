@@ -17,6 +17,8 @@ import { groupedAction as moderationWarningsWarn } from "../../command-actions/m
 import { groupedAction as moderationWarningsWarnings } from "../../command-actions/moderation/warnings/warnings.js";
 import { groupedAction as moderationCasesCase } from "../../command-actions/moderation/cases/case.js";
 import { groupedAction as moderationCasesCases } from "../../command-actions/moderation/cases/cases.js";
+import { groupedAction as moderationCasesEvidence } from "../../command-actions/moderation/cases/evidence.js";
+import { groupedAction as moderationCasesReport } from "../../command-actions/moderation/cases/report.js";
 import { groupedAction as moderationMessagesPurge } from "../../command-actions/moderation/messages/purge.js";
 import { groupedAction as playersActionsBanPlayer } from "../../command-actions/players/actions/ban-player.js";
 import { groupedAction as playersActionsKickPlayer } from "../../command-actions/players/actions/kick-player.js";
@@ -102,6 +104,8 @@ export const GROUPED_ACTIONS = [
   { legacy: "timeout", group: "moderation", subgroup: null, name: "timeout", access: "Staff", ...moderationMembersTimeout },
   { legacy: "case", group: "moderation", subgroup: null, name: "case", access: "Staff", ...moderationCasesCase },
   { legacy: "cases", group: "moderation", subgroup: null, name: "cases", access: "Staff", ...moderationCasesCases },
+  { legacy: "evidence", group: "moderation", subgroup: null, name: "evidence", access: "Staff", ...moderationCasesEvidence },
+  { legacy: "report", group: "moderation", subgroup: null, name: "report", access: "Staff", ...moderationCasesReport },
   { legacy: "purge", group: "moderation", subgroup: null, name: "purge", access: "Staff", ...moderationMessagesPurge },
   { legacy: "warn", group: "moderation", subgroup: null, name: "warn", access: "Staff", ...moderationWarningsWarn },
   { legacy: "warnings", group: "moderation", subgroup: null, name: "warnings", access: "Staff", ...moderationWarningsWarnings },

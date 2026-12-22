@@ -1630,6 +1630,37 @@
         ]
       },
       {
+        "name": "evidence",
+        "description": "Attach a note or a link to a moderation case.",
+        "type": 1,
+        "options": [
+          {
+            "name": "number",
+            "description": "The case number.",
+            "type": 4,
+            "required": true
+          },
+          {
+            "name": "note",
+            "description": "A message link, a picture link or what you saw.",
+            "type": 3,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "report",
+        "description": "Count a year's moderation cases by kind.",
+        "type": 1,
+        "options": [
+          {
+            "name": "year",
+            "description": "The year; this year when left out.",
+            "type": 4
+          }
+        ]
+      },
+      {
         "name": "purge",
         "description": "Delete recent messages from this channel.",
         "type": 1,
