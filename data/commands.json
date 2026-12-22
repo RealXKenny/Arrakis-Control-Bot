@@ -761,6 +761,11 @@
         "type": 1
       },
       {
+        "name": "online",
+        "description": "See which of the players you follow are in game now.",
+        "type": 1
+      },
+      {
         "name": "alerts",
         "description": "Pause or resume all friend alerts without unfollowing anyone.",
         "type": 1,
