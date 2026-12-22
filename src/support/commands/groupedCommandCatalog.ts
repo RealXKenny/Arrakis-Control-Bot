@@ -81,6 +81,7 @@ import { groupedAction as serverMaintenanceCleanupImages } from "../../command-a
 import { groupedAction as serverMaintenanceFixNetwork } from "../../command-actions/server/maintenance/fix-network.js";
 import { groupedAction as serverMonitoringServers } from "../../command-actions/server/monitoring/servers.js";
 import { groupedAction as serverMonitoringStatus } from "../../command-actions/server/monitoring/status.js";
+import { groupedAction as serverMonitoringQueue } from "../../command-actions/server/monitoring/queue.js";
 import { groupedAction as serverServicesRestartService } from "../../command-actions/server/services/restart-service.js";
 import { groupedAction as serverServicesServices } from "../../command-actions/server/services/services.js";
 import { groupedAction as updatesGameApplyGameUpdate } from "../../command-actions/updates/game/apply-game-update.js";
@@ -176,6 +177,7 @@ export const GROUPED_ACTIONS = [
   { legacy: "fix-network", group: "server", subgroup: null, name: "fix-network", access: "Owner", ...serverMaintenanceFixNetwork },
   { legacy: "servers", group: "server", subgroup: null, name: "vps", access: "Everyone", ...serverMonitoringServers },
   { legacy: "status", group: "server", subgroup: null, name: "status", access: "Everyone", ...serverMonitoringStatus },
+  { legacy: "server-queue", group: "server", subgroup: null, name: "queue", access: "Everyone", ...serverMonitoringQueue },
   { legacy: "restart-service", group: "server", subgroup: null, name: "restart-service", access: "Owner", ...serverServicesRestartService },
   { legacy: "services", group: "server", subgroup: null, name: "services", access: "Owner", ...serverServicesServices },
   { legacy: "apply-game-update", group: "update", subgroup: "game", name: "apply", access: "Owner", ...updatesGameApplyGameUpdate },

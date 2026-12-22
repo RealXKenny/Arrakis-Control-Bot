@@ -1251,6 +1251,11 @@
         ]
       },
       {
+        "name": "friends",
+        "description": "Solari ranking of only the players you follow with /friends.",
+        "type": 1
+      },
+      {
         "name": "halloffame",
         "description": "Past weekly race winners and the most weekly wins.",
         "type": 1
@@ -2207,6 +2212,45 @@
             "description": "Volume from 0 to 100",
             "type": 4,
             "required": true
+          }
+        ]
+      },
+      {
+        "name": "sound",
+        "description": "Pick a sound preset while your song is playing.",
+        "type": 1,
+        "options": [
+          {
+            "name": "preset",
+            "description": "How the music sounds",
+            "type": 3,
+            "required": true,
+            "choices": [
+              {
+                "name": "Normal",
+                "value": "off"
+              },
+              {
+                "name": "Bass boost",
+                "value": "bass"
+              },
+              {
+                "name": "Clear highs",
+                "value": "treble"
+              },
+              {
+                "name": "Nightcore",
+                "value": "nightcore"
+              },
+              {
+                "name": "Slowed",
+                "value": "slowed"
+              },
+              {
+                "name": "8D",
+                "value": "8d"
+              }
+            ]
           }
         ]
       },
@@ -3638,6 +3682,11 @@
             "name": "description",
             "description": "A short line under the role in the menu.",
             "type": 3
+          },
+          {
+            "name": "min-level",
+            "description": "Community level needed to pick it.",
+            "type": 4
           }
         ]
       },
@@ -3985,6 +4034,11 @@
       {
         "name": "status",
         "description": "Show the current Dune server status.",
+        "type": 1
+      },
+      {
+        "name": "queue",
+        "description": "See how many players are on and whether the server is full.",
         "type": 1
       },
       {
