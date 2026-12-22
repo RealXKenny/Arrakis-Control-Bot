@@ -2,6 +2,12 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [3.0.2] - 2026-12-22
+
+### Changed
+
+- Version 3.0.2 matches the dashboard release. The bot's commands and behaviour are unchanged; `/roadmap` shows the dashboard's updated roadmap.
+
 ## [3.0.1] - 2026-12-21
 
 ### Added
