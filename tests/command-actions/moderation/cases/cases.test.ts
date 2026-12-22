@@ -20,12 +20,13 @@ const replyText = (mock: ReturnType<typeof vi.fn>): string => JSON.stringify(moc
 describe("/moderation case and cases", () => {
   it("shows a case privately", async () => {
     const find = vi.fn(() => Promise.resolve(entry));
-    const it_ = interaction({ find });
+    const it_ = interaction({ find, evidence: () => Promise.resolve([{ addedBy: "m", note: "screenshot", createdAt: new Date(2_000) }]) });
     await caseAction.execute(it_ as never);
     expect(it_.deferReply).toHaveBeenCalledWith({ flags: 64 });
     expect(find).toHaveBeenCalledWith("g", 3);
     expect(replyText(it_.editReply)).toContain("Case #3: Ban");
     expect(replyText(it_.editReply)).toContain("Cheating");
+    expect(replyText(it_.editReply)).toContain("screenshot");
   });
 
   it("says when a number does not exist and when the database is off", async () => {

@@ -47,4 +47,13 @@ describe("moderation case storage", () => {
     expect(await new ModerationCaseRepository({ query } as unknown as Pool).find("g", 9)).toBeNull();
     expect(query.mock.calls[0]![1]).toEqual(["g", 9]);
   });
+
+  it("adds evidence only to a case that exists and has room", async () => {
+    const answers = [{ rows: [] }, { rows: [row] }, { rows: [], rowCount: 1 }, { rows: [row] }, { rows: [], rowCount: 0 }];
+    const query = vi.fn(() => Promise.resolve(answers.shift()));
+    const storage = new ModerationCaseRepository({ query } as unknown as Pool);
+    await expect(storage.addEvidence("g", 9, "m", "link")).resolves.toBe("missing");
+    await expect(storage.addEvidence("g", 4, "m", "link")).resolves.toBe("added");
+    await expect(storage.addEvidence("g", 4, "m", "link")).resolves.toBe("full");
+  });
 });

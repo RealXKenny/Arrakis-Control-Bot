@@ -17,12 +17,25 @@ interface ModerationCase {
 
 type NewModerationCase = Omit<ModerationCase, "number" | "createdAt">;
 
+/** A note or link staff attached to a case (#167). */
+interface CaseEvidence {
+  addedBy: string;
+  note: string;
+  createdAt: Date;
+}
+
+/** Most pieces of evidence one case holds, so the case card always fits one Discord message. */
+const MAX_EVIDENCE = 8;
+
 interface ModerationCaseStorage {
   initialize(): Promise<void>;
   add(entry: NewModerationCase): Promise<ModerationCase>;
   find(guildId: string, number: number): Promise<ModerationCase | null>;
   /** A member's cases, newest first, with how many there are in total. */
   forMember(guildId: string, userId: string, limit: number): Promise<{ cases: ModerationCase[]; total: number }>;
+  /** "missing" when the server has no such case, "full" when it already holds the most allowed. */
+  addEvidence(guildId: string, number: number, addedBy: string, note: string): Promise<"added" | "missing" | "full">;
+  evidence(guildId: string, number: number): Promise<CaseEvidence[]>;
 }
 
 const CREATE_TABLE = `CREATE TABLE IF NOT EXISTS bot_moderation_cases (
@@ -36,7 +49,17 @@ const CREATE_TABLE = `CREATE TABLE IF NOT EXISTS bot_moderation_cases (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   PRIMARY KEY (guild_id, case_number)
 );
-CREATE INDEX IF NOT EXISTS bot_moderation_cases_member_idx ON bot_moderation_cases (guild_id, user_id, case_number DESC);`;
+CREATE INDEX IF NOT EXISTS bot_moderation_cases_member_idx ON bot_moderation_cases (guild_id, user_id, case_number DESC);
+CREATE TABLE IF NOT EXISTS bot_moderation_evidence (
+  id BIGSERIAL PRIMARY KEY,
+  guild_id TEXT NOT NULL,
+  case_number INTEGER NOT NULL,
+  added_by TEXT NOT NULL,
+  note TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  FOREIGN KEY (guild_id, case_number) REFERENCES bot_moderation_cases (guild_id, case_number) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS bot_moderation_evidence_case_idx ON bot_moderation_evidence (guild_id, case_number);`;
 
 const COLUMNS = "case_number, guild_id, action, user_id, moderator_id, reason, detail, created_at";
 
@@ -103,6 +126,24 @@ class ModerationCaseRepository implements ModerationCaseStorage {
     return result.rows[0] ? toCase(result.rows[0]) : null;
   }
 
+  public async addEvidence(guildId: string, number: number, addedBy: string, note: string): Promise<"added" | "missing" | "full"> {
+    if (!(await this.find(guildId, number))) return "missing";
+    const result = await this.pool.query(
+      `INSERT INTO bot_moderation_evidence (guild_id, case_number, added_by, note)
+       SELECT $1, $2, $3, $4 WHERE (SELECT COUNT(*) FROM bot_moderation_evidence WHERE guild_id = $1 AND case_number = $2) < $5`,
+      [guildId, number, addedBy, note, MAX_EVIDENCE],
+    );
+    return result.rowCount ? "added" : "full";
+  }
+
+  public async evidence(guildId: string, number: number): Promise<CaseEvidence[]> {
+    const result = await this.pool.query<{ added_by: string; note: string; created_at: Date }>(
+      "SELECT added_by, note, created_at FROM bot_moderation_evidence WHERE guild_id = $1 AND case_number = $2 ORDER BY id",
+      [guildId, number],
+    );
+    return result.rows.map((row) => ({ addedBy: row.added_by, note: row.note, createdAt: new Date(row.created_at) }));
+  }
+
   public async forMember(guildId: string, userId: string, limit: number): Promise<{ cases: ModerationCase[]; total: number }> {
     const [rows, count] = await Promise.all([
       this.pool.query<CaseRow>(`SELECT ${COLUMNS} FROM bot_moderation_cases WHERE guild_id = $1 AND user_id = $2 ORDER BY case_number DESC LIMIT $3`, [guildId, userId, limit]),
@@ -112,5 +153,5 @@ class ModerationCaseRepository implements ModerationCaseStorage {
   }
 }
 
-export { ModerationCaseRepository };
-export type { CaseAction, ModerationCase, ModerationCaseStorage, NewModerationCase };
+export { MAX_EVIDENCE, ModerationCaseRepository };
+export type { CaseAction, CaseEvidence, ModerationCase, ModerationCaseStorage, NewModerationCase };

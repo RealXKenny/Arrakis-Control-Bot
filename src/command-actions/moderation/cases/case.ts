@@ -19,12 +19,14 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
   try {
     const entry = await cases.find(interaction.guildId, number);
     if (!entry) return await fail(`Case #${number} does not exist in this server.`);
+    const evidence = await cases.evidence(interaction.guildId, number);
     await showCases(interaction, `## Case #${entry.number}: ${ACTION_LABELS[entry.action]}`, [
       `**Member:** <@${entry.userId}>`,
       `**Staff:** <@${entry.moderatorId}>`,
       `**When:** ${caseTime(entry)}`,
       `**Reason:** ${escapeMarkdown(entry.reason)}`,
       ...(entry.detail ? [`**Details:** ${escapeMarkdown(entry.detail)}`] : []),
+      ...(evidence.length ? ["**Evidence:**", ...evidence.map((item) => `- ${escapeMarkdown(item.note)} (<@${item.addedBy}>)`)] : []),
     ]);
   } catch {
     await fail("The case could not be read. Try again in a moment.");
