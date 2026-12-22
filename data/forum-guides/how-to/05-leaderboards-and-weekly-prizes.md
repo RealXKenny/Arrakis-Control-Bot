@@ -20,7 +20,7 @@ Some boards are also kept as live posts that update themselves, in {#LEADERBOARD
 Open **Leaderboards** in the top bar: [Solaris]({dashboard}/solaris), [Dungeon runs]({dashboard}/dungeons), [PvP]({dashboard}/pvp), [Playtime]({dashboard}/playtime) and [Hall of fame]({dashboard}/hall-of-fame). Signed in with a linked character, you also see **where you rank** and your own dungeon best times. PvP and Playtime have a search box.
 
 ## The weekly races
-A new week starts **every Monday at 00:00 UTC**.
+A new week starts **every Monday at 12:00 AM New York time**.
 - **Solaris race** ("This week" tab on the Solaris page): whoever **adds the most Solaris** to their bank and pockets during the week wins. Selling at the exchange, contracts, dungeons and trading all count; **spending lowers your gain**. Moving coins between your pockets and your own base changes nothing. Online players are checked every 30 seconds, so nothing is missed.
 - **Dungeon runs race**: every dungeon you clear counts as one run for each character in the party, at any difficulty. Most runs wins; on a tie, whoever got there first ranks higher.
 

@@ -1,3 +1,4 @@
+import { easternDayAndHour } from "../../shared/time/eastern.js";
 import type { Client, MessageCreateOptions } from "discord.js";
 
 import type { MarketReportConfig } from "../../infrastructure/config/marketReport.js";
@@ -8,7 +9,7 @@ import { formatSolaris } from "../players/bank/bankCard.js";
 
 const POLL_INTERVAL_MS = 15 * 60_000;
 /** The report goes out on the first pass at or after this UTC hour. */
-const POST_HOUR_UTC = 12;
+const POST_HOUR_EASTERN = 8;
 
 interface MarketReportFeed { getReport(): Promise<MarketReport> }
 interface MarketReportLog { warn(message: string): void; error(message: string, error?: unknown): void }
@@ -64,8 +65,8 @@ class MarketReportPostService {
 
   /** One pass; true when today's report was posted by it. */
   public async run(now = new Date()): Promise<boolean> {
-    const day = now.toISOString().slice(0, 10);
-    if (this.busy || this.postedDay === day || now.getUTCHours() < POST_HOUR_UTC || !this.client.isReady()) return false;
+    const { day, hour } = easternDayAndHour(now.getTime());
+    if (this.busy || this.postedDay === day || hour < POST_HOUR_EASTERN || !this.client.isReady()) return false;
     this.busy = true;
     try {
       const report = await this.feed.getReport();

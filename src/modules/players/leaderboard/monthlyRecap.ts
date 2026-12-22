@@ -1,3 +1,4 @@
+import { easternDayAndHour, easternMidnight } from "../../../shared/time/eastern.js";
 import type { Client, MessageCreateOptions } from "discord.js";
 import { escapeMarkdown } from "discord.js";
 
@@ -47,10 +48,9 @@ const logger = createLogger("PLAYERS");
 type Board = keyof MonthlyBoards;
 const BOARDS: Board[] = ["solaris", "pvp", "playtime", "dungeons"];
 
-/** `YYYY-MM` of a time, in UTC. */
+/** `YYYY-MM` of a time, in New York time. */
 function monthKey(at: number): string {
-  const date = new Date(at);
-  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+  return easternDayAndHour(at).day.slice(0, 7);
 }
 
 /** The month before a `YYYY-MM` key. */
@@ -59,10 +59,10 @@ function previousMonth(month: string): string {
   return number === 1 ? `${year - 1}-12` : `${year}-${String(number - 1).padStart(2, "0")}`;
 }
 
-/** The start of a `YYYY-MM` month in UTC, in milliseconds. */
+/** 12:00 AM Eastern Time on the first of a `YYYY-MM` month, in milliseconds. */
 function monthStart(month: string): number {
   const [year, number] = month.split("-").map(Number) as [number, number];
-  return Date.UTC(year, number - 1, 1);
+  return easternMidnight(year, number, 1);
 }
 
 /** "December 2026". */
