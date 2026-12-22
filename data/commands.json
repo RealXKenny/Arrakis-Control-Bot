@@ -1530,6 +1530,32 @@
         ]
       },
       {
+        "name": "case",
+        "description": "Look up a moderation case by its number.",
+        "type": 1,
+        "options": [
+          {
+            "name": "number",
+            "description": "The case number.",
+            "type": 4,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "cases",
+        "description": "See a member's moderation cases, newest first.",
+        "type": 1,
+        "options": [
+          {
+            "name": "user",
+            "description": "Member whose cases to show.",
+            "type": 6,
+            "required": true
+          }
+        ]
+      },
+      {
         "name": "purge",
         "description": "Delete recent messages from this channel.",
         "type": 1,

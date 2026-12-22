@@ -16,6 +16,8 @@ The bot registers 14 top-level commands. Related actions are subcommands; option
 | (new in 2.1.1) | `/moderation warn` | Staff |
 | (new in 2.1.1) | `/moderation warnings` | Staff |
 | (new in 2.1.1) | `/moderation unwarn` | Staff |
+| (new in 3.0.1) | `/moderation case` | Staff |
+| (new in 3.0.1) | `/moderation cases` | Staff |
 | (new in 2.1.1) | `/moderation automod` | Staff (Manage Server to change rules) |
 | (new in 2.1.1) | `/moderation raid` | Staff (Manage Channels to turn it on or off, Moderate Members to let someone in) |
 | (new in 2.1.1) | `/moderation slowmode-schedule` | Staff (Manage Channels) |

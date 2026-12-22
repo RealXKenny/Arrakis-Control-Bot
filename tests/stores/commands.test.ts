@@ -117,6 +117,7 @@ function createKickInteraction(options: {
     inGuild: () => true,
     guild: { ownerId: "guild-owner", members: { fetch: options.fetchMember } },
     user: { id: "requesting-user", tag: "Moderator" },
+    client: {},
     options: {
       getUser: options.getUser,
       getString: () => null,

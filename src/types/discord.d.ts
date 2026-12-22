@@ -57,6 +57,7 @@ import type { GuildChatChannelService } from "../modules/chat/guild-channels/Gui
 import type { TicketRoutingConfig } from "../infrastructure/config/ticketRouting.js";
 import type { ChatbotService } from "../modules/community/chatbot/ChatbotService.js";
 import type { ReminderService } from "../modules/community/reminders/ReminderService.js";
+import type { ModerationCaseStorage } from "../infrastructure/database/moderation/ModerationCaseRepository.js";
 import type { WarningService } from "../modules/moderation/warnings/WarningService.js";
 import type { BanAppealService } from "../modules/moderation/appeals/BanAppealService.js";
 import type { FactionRoleService } from "../modules/community/faction-roles/FactionRoleService.js";
@@ -235,6 +236,8 @@ declare module "discord.js" {
     moderationFeed?: ModerationFeed;
     /** Warning points from `/moderation warn` (needs DATABASE_URL). */
     warnings?: WarningService;
+    /** Case numbers for moderation actions (needs DATABASE_URL). */
+    moderationCases?: ModerationCaseStorage;
     /** Ban appeals (#54, BAN_APPEAL_CHANNEL_ID); needs DATABASE_URL. */
     banAppeals?: BanAppealService;
     /** Raid mode from `/moderation raid` (needs DATABASE_URL). */

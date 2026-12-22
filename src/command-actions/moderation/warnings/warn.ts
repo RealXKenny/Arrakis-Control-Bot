@@ -1,5 +1,6 @@
 import { ContainerBuilder, MessageFlags, SeparatorSpacingSize, SlashCommandBuilder, escapeMarkdown, type ChatInputCommandInteraction } from "discord.js";
 
+import { caseLine } from "../../../modules/moderation/cases/recordCase.js";
 import { describeMinutes, nextStep } from "../../../modules/moderation/warnings/warningPolicy.js";
 import type { WarnResult } from "../../../modules/moderation/warnings/WarningService.js";
 import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
@@ -85,13 +86,17 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
     return;
   }
 
+  const filed = await caseLine(interaction.client, {
+    guildId: guild.id, action: "warn", userId: user.id, moderatorId: interaction.user.id, reason,
+    detail: `Warning #${result.warning.id}, ${points} point${points === 1 ? "" : "s"}`,
+  });
   await show(interaction, card("## ⚠️ Member warned", [
     `**Member:** ${escapeMarkdown(user.tag)}`,
     `**Points:** ${points} (${result.total} in the last ${service.windowDays} days)`,
     `**Reason:** ${escapeMarkdown(reason)}`,
     timeoutLine(result, service.steps),
     result.notified ? "**DM:** sent" : "**DM:** not delivered (their DMs are closed)",
-  ], result.timeout === "applied" ? PANEL_COLORS.warning : PANEL_COLORS.accent, `Warning #${result.warning.id} · warned by ${interaction.user.tag}`));
+  ], result.timeout === "applied" ? PANEL_COLORS.warning : PANEL_COLORS.accent, `${filed ? `${filed} · ` : ""}Warning #${result.warning.id} · warned by ${interaction.user.tag}`));
 }
 
 export const groupedAction = { data, execute };

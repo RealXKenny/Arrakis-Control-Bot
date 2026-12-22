@@ -834,7 +834,9 @@ The member gets a DM with the reason, their points and any timeout. The staff re
 - `/moderation warnings user` shows the points that count now and the 15 newest warnings, with expired and removed ones marked. Only you see it.
 - `/moderation unwarn warning` takes a warning back by its number so its points stop counting. The record stays, and a timeout it caused stays too; lift that in Discord.
 
-Warnings need PostgreSQL (`DATABASE_URL`); the bot creates the `bot_member_warnings` table itself. Staff can only warn members below their own top role, like the other moderation commands. `WARN_TIMEOUT_STEPS=off` keeps the points without timeouts.
+Every `/moderation` warn, unwarn, timeout, kick, ban and unban also gets a case number, shown under the reply and counted from 1 in each server. `/moderation case number` shows one case, and `/moderation cases user` lists a member's 15 newest. Only you see either. Actions the bot takes by itself (AutoMod, the automatic timeout from warning points) and actions taken in Discord's own menus get no case number.
+
+Warnings and cases need PostgreSQL (`DATABASE_URL`); the bot creates the `bot_moderation_cases` table itself, and the `bot_member_warnings` one. Staff can only warn members below their own top role, like the other moderation commands. `WARN_TIMEOUT_STEPS=off` keeps the points without timeouts.
 
 ## Raid mode
 

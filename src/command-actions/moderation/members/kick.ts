@@ -3,6 +3,7 @@ import { ChatInputCommandInteraction, ContainerBuilder, MessageFlags, SeparatorS
 import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
 import { canModerateMember, hasStaffRole } from "../../../support/access/staffAccess.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { caseLine } from "../../../modules/moderation/cases/recordCase.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "moderation", title: "Moderation", subtitle: "Member kick", detail: "Staff action" };
 
@@ -68,8 +69,9 @@ async function execute(interaction: ChatInputCommandInteraction, authorizationCh
   const reason = interaction.options.getString("reason") ?? `Kicked by ${interaction.user.tag}`;
 
   await member.kick(reason);
+  const filed = await caseLine(interaction.client, { guildId: guild.id, action: "kick", userId: user.id, moderatorId: interaction.user.id, reason, detail: "" });
 
-  await replyWithCard(interaction, createCard("## 👢 Member Kicked", ["### 📋 Kick Summary", `**User:** ${user.tag}`, `**Reason:** ${reason}`].join("\n"), COLORS.success, `Kicked by ${interaction.user.tag}`));
+  await replyWithCard(interaction, createCard("## 👢 Member Kicked", ["### 📋 Kick Summary", `**User:** ${user.tag}`, `**Reason:** ${reason}`].join("\n"), COLORS.success, `${filed ? `${filed} · ` : ""}Kicked by ${interaction.user.tag}`));
 }
 
 async function deny(interaction: ChatInputCommandInteraction): Promise<void> {

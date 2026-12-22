@@ -1,5 +1,7 @@
 import { MessageFlags, SlashCommandBuilder, escapeMarkdown, type ChatInputCommandInteraction } from "discord.js";
 
+import { caseLine } from "../../../modules/moderation/cases/recordCase.js";
+
 const data = new SlashCommandBuilder()
   .setName("unwarn")
   .setDescription("Remove a warning so its points stop counting.")
@@ -21,7 +23,11 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
   try {
     const removed = await service.remove(interaction.guild.id, id, moderator, interaction.id, null);
     if (!removed) { await reply(`Warning #${id} does not exist in this server or was already removed.`); return; }
-    await reply(`Removed warning #${removed.id} (${removed.points} point${removed.points === 1 ? "" : "s"}, given to <@${removed.userId}>): ${escapeMarkdown(removed.reason.slice(0, 200))}`);
+    const filed = await caseLine(interaction.client, {
+      guildId: interaction.guild.id, action: "unwarn", userId: removed.userId, moderatorId: interaction.user.id,
+      reason: removed.reason, detail: `Warning #${removed.id} removed`,
+    });
+    await reply(`${filed ? `${filed}. ` : ""}Removed warning #${removed.id} (${removed.points} point${removed.points === 1 ? "" : "s"}, given to <@${removed.userId}>): ${escapeMarkdown(removed.reason.slice(0, 200))}`);
   } catch {
     await reply("The warning could not be removed. Try again in a moment.");
   }

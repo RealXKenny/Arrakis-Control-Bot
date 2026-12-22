@@ -125,6 +125,7 @@ import { LfgRepository } from "../infrastructure/database/lfg/LfgRepository.js";
 import { LfgTemplateRepository } from "../infrastructure/database/lfg/LfgTemplateRepository.js";
 import { LfgService } from "../modules/community/lfg/LfgService.js";
 import { LfgTemplateService } from "../modules/community/lfg/LfgTemplateService.js";
+import { ModerationCaseRepository } from "../infrastructure/database/moderation/ModerationCaseRepository.js";
 import { WarningRepository } from "../infrastructure/database/moderation/WarningRepository.js";
 import { loadWarningConfig } from "../infrastructure/config/warnings.js";
 import { WarningService } from "../modules/moderation/warnings/WarningService.js";
@@ -476,6 +477,7 @@ function createBotApplication(config: BotConfig) {
       await client.selfRoles?.initialize();
       await client.stickyMessages?.initialize();
       await client.warnings?.initialize();
+      await client.moderationCases?.initialize();
       await client.raidMode?.initialize();
       await client.slowmodeSchedules?.initialize();
       await client.eventVoiceChannels?.initialize();
@@ -871,6 +873,8 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
       info: (message) => moderationLogger.info(message),
     })
     : undefined;
+  // Case numbers for staff moderation actions (#128).
+  client.moderationCases = client.tickets ? new ModerationCaseRepository(client.tickets.pool) : undefined;
   // Warning points (#53): stored in PostgreSQL, sent to the dashboard member history through the moderation feed.
   client.warnings = client.tickets
     ? new WarningService(new WarningRepository(client.tickets.pool), loadWarningConfig(), client.moderationFeed, async (member, lines) => {
