@@ -211,7 +211,7 @@ Set `STORM_CHANNEL_ID` in `.env` to enable one persistent Coriolis storm panel w
 | Wipe and reset | The cycle boundary | Deep Desert structures, vehicles, containers and loot are wiped; spice fields, resource nodes and points of interest move |
 | Post-storm | Up to 6 hours after the wipe | The panel says the Deep Desert is fresh, then counts down to the next storm |
 
-The panel also lists what the storm wipes and what stays safe (character, skills, Hagga Basin bases and anything stored outside the Deep Desert). When the Console reports no cycle, can't be reached, or reports one that has passed, the bot uses the weekly schedule in `STORM_FALLBACK_SCHEDULE` (default `tue 10:00` UTC, official North America; Europe is `tue 05:00`; `off` turns the fallback off) and says so on the panel. The panel is edited in place whenever the cycle or stage changes.
+The panel also lists what the storm wipes and what stays safe (character, skills, Hagga Basin bases and anything stored outside the Deep Desert). When the Console reports no cycle, can't be reached, or reports one that has passed, the bot uses the weekly schedule in `STORM_FALLBACK_SCHEDULE` (written in UTC and shown in New York time; default `tue 10:00`, official North America; Europe is `tue 05:00`; `off` turns the fallback off) and says so on the panel. The panel is edited in place whenever the cycle or stage changes.
 
 The Console API key needs read access to the `map` namespace. The bot accepts an ISO timestamp, Unix seconds, or Unix milliseconds from the API. When the reported cycle has passed, the panel shows the post-storm stage and the fallback schedule until the Console reports the next cycle.
 
@@ -367,7 +367,7 @@ With dashboard 2.0.43 or later and its player bank switched on, the same channel
 
 ### Monthly leaderboard recap
 
-Set `MONTHLY_RECAP_CHANNEL_ID` (or pick **Monthly recap channel** on the dashboard's Discord bot page) and, on the first of each month (UTC), the bot posts last month's recap there once, with the Translate button:
+Set `MONTHLY_RECAP_CHANNEL_ID` (or pick **Monthly recap channel** on the dashboard's Discord bot page) and, on the first of each month (New York time), the bot posts last month's recap there once, with the Translate button:
 
 - **Solaris, PvP and playtime:** the top three at the end of the month and the three biggest climbers, meaning those who gained the most Solari, kills or hours during the month, with how many places they moved up.
 - **Dungeons:** how many dungeon runs were completed and the records set or beaten during the month.
@@ -404,7 +404,7 @@ Set `STAT_COUNTERS` to a comma-separated list of counters and the bot makes a ca
 
 | Counter | Example name | Comes from |
 |---|---|---|
-| `time` | 🕘 9:00 AM UTC | The clock in `STAT_COUNTERS_TIME_ZONE` (default UTC), in 10-minute steps |
+| `time` | 🕘 9:00 AM EST | The clock in `STAT_COUNTERS_TIME_ZONE` (default America/New_York), in 10-minute steps |
 | `status` | 🟢 Server online | The Console's `GET /api/server/status` summary: READY is online, starting or updating is starting, anything else offline. Two failed reads in a row show "Server status unknown" |
 | `players` | 🎮 Players online: 12/60 | The Console's online player list, counted like the live player list, out of `SERVER_MAX_PLAYERS` |
 | `members` | 👥 Members: 1,234 | The server's members, without bots |
@@ -517,7 +517,7 @@ With `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` set, the bot checks in with the d
 
 `/server status` shows how busy the server has been over the last seven days, under the population line. With `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` set, the bot reads the player counts the dashboard samples for its portal (dashboard 2.1.1, `GET /api/v1/bot/population`).
 
-- **Chart:** one bar per hour for the average players online and a mark for that hour's peak, in UTC. Hours the dashboard did not sample stay blank; they are not drawn as an empty server.
+- **Chart:** one bar per hour for the average players online and a mark for that hour's peak, in New York time. Hours the dashboard did not sample stay blank; they are not drawn as an empty server.
 - **Peak and average:** the busiest hour of the week (shown in each member's own time) and the average while sampled.
 - **Busiest times:** the three busiest hours of the day, as Discord times so every member sees them in their own time zone.
 
@@ -741,7 +741,7 @@ Set `DAILY_TIP_CHANNEL_ID` (also on the dashboard's Bot page as **Daily game tip
 
 - **Where tips come from.** Tips are taken from the bot's own written game guides in `data/forum-guides`, the **game-tips** and **resources** topics. A tip is a list item that opens with a bold lead and reads as a full sentence (70 to 450 characters). Labels and step-by-step items are skipped. That gives about 80 tips today. Edited or new guides are picked up the next day without a restart, and editing a tip's text makes it a new tip.
 - **No repeats within 60 days.** Each post is recorded in PostgreSQL (`bot_daily_tips`, created on start). Tips posted in the last 60 days are skipped and one of the rest is picked at random. If the guides ever hold fewer than 60 tips, the tip posted longest ago is used, so the post never stops.
-- **When.** `DAILY_TIP_TIME` is a 24-hour local time (default `12:00`) in `DAILY_TIP_TIME_ZONE` (default `UTC`). A bot that was offline at that time posts when it comes back the same day. Each server and local day is claimed in the database before posting, so restarts and a second process never post twice. A failed post is retried after 15 minutes.
+- **When.** `DAILY_TIP_TIME` is a 24-hour local time (default `12:00`) in `DAILY_TIP_TIME_ZONE` (default `America/New_York`). A bot that was offline at that time posts when it comes back the same day. Each server and local day is claimed in the database before posting, so restarts and a second process never post twice. A failed post is retried after 15 minutes.
 - **The link.** When the guide forums are set up and the guide has been posted, the tip links its forum post. Otherwise it names the guide.
 - **Language.** The heading and footer follow the server's language. The tip itself is written in English, like the guides.
 
@@ -950,7 +950,7 @@ Staff search the message archive (see [Message archive and edit/delete logs](#me
 
 - `kind`: **Deleted and edited** (default), **Deleted only** or **Edited only**.
 - `member` and `channel` narrow the search to one member or one channel or thread.
-- `from` and `to` are whole days written as `YYYY-MM-DD` in UTC; `to` is included, so `from:2027-04-01 to:2027-04-02` covers both days. A date that does not exist (such as `2027-02-30`) or a first day after the last day is refused.
+- `from` and `to` are whole days written as `YYYY-MM-DD` in New York time; `to` is included, so `from:2027-04-01 to:2027-04-02` covers both days. A date that does not exist (such as `2027-02-30`) or a first day after the last day is refused.
 - Results are newest first, five per page; the footer says when there is a `page:` after this one.
 
 Each result shows who wrote the message, the channel, when it was deleted or edited (in the reader's own time zone) and how many attachments it had. A deletion shows the text that was removed; an edit shows the text before and after, with a link to the message. Text is shortened to 220 characters, Markdown is shown as typed and mentions never ping. Messages from bots and webhooks (such as the relayed game chat) are not listed, as in the activity log.
@@ -965,7 +965,7 @@ at the end time, with `/moderation slowmode-schedule`:
 - `action:Add a schedule channel: seconds: start: end: [days] [time-zone]`: `start` and `end` are 24-hour `HH:MM`;
   an end earlier than the start runs past midnight (Friday 22:00 to 02:00 is Friday night). `days` is `daily`
   (default), `weekdays`, `weekends` or day names such as `fri,sat`; the day is the day the window starts. `time-zone`
-  is a name such as `Europe/Berlin`, defaulting to `SLOWMODE_SCHEDULE_TIME_ZONE` or UTC. Adding a schedule during its
+  is a name such as `Europe/Berlin`, defaulting to `SLOWMODE_SCHEDULE_TIME_ZONE` or America/New_York. Adding a schedule during its
   window turns slow mode on right away.
 - `action:List schedules` shows each schedule's number, channel, delay, days, times and zone, and which are running.
 - `action:Remove a schedule id:` removes one; if it was running, the channel's earlier slow mode is put back.

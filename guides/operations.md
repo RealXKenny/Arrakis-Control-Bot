@@ -93,7 +93,7 @@ Before a release is published, CI runs the full test suite on it. That includes 
 
 ## Automatic cleanup of old data
 
-Once a day, in the hour set by `DATA_CLEANUP_HOUR` (UTC, default `4`; `off` turns it off), the bot removes finished records it no longer needs (#144). Each kind has its own keep period in days; `0` keeps that kind forever.
+Once a day, in the hour set by `DATA_CLEANUP_HOUR` (New York time, default `4`; `off` turns it off), the bot removes finished records it no longer needs (#144). Each kind has its own keep period in days; `0` keeps that kind forever.
 
 | Setting | Default | Removes |
 |---|---|---|
