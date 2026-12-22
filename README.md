@@ -247,3 +247,7 @@ archive, a per-file manifest and the generated Pterodactyl egg (`node scripts/ge
 
 Approved plans for both projects appear on the dashboard's public roadmap page. Stability work for one busy guild is
 tracked in the [single-guild scale plan](guides/single-guild-scale-plan.md).
+
+## License
+
+[MIT](LICENSE). Third-party names, trademarks and artwork belong to their owners.
