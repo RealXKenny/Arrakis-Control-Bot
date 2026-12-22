@@ -27,11 +27,13 @@
  * keeps running either way.
  */
 import { Buffer } from 'node:buffer';
+import { execFile } from 'node:child_process';
 import { createHmac } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 import { URL, pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
 
 const KEY = /^[A-Za-z0-9_]{20,128}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -119,10 +121,23 @@ export async function loadReleaseEgg(root, config) {
   const file = path.join(root, relative);
   if (relative.endsWith('.json')) return JSON.parse(await fs.readFile(file, 'utf8'));
   if (!relative.endsWith('.mjs')) throw new Error('arrakisRelease.egg must be a .json or .mjs file');
-  const loaded = await import(pathToFileURL(file).href);
-  if (typeof loaded.createPterodactylEgg !== 'function')
-    throw new Error(`${relative} does not export createPterodactylEgg()`);
-  return loaded.createPterodactylEgg();
+  // In a process of its own: this supervisor stays running across updates, and Node keeps the first copy of a module
+  // it imported, so importing here would hand the panel the egg of the version that was installed before.
+  const script = `const loaded = await import(process.argv[1]);
+    if (typeof loaded.createPterodactylEgg !== 'function') process.exit(3);
+    process.stdout.write(JSON.stringify(loaded.createPterodactylEgg()));`;
+  try {
+    const { stdout } = await promisify(execFile)(
+      process.execPath,
+      ['--input-type=module', '-e', script, pathToFileURL(file).href],
+      // No panel keys or application secrets: building the egg needs only Node itself.
+      { env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot }, maxBuffer: 10 * 1024 * 1024 },
+    );
+    return JSON.parse(stdout);
+  } catch (error) {
+    if (error?.code === 3) throw new Error(`${relative} does not export createPterodactylEgg()`);
+    throw error;
+  }
 }
 
 /**
