@@ -10,6 +10,7 @@ import { readRules, type RulesReading } from "../rules/rulesPanel.js";
 import { BUILT_IN_RULE_BOOK } from "../rules/rulesCatalog.js";
 import { ruleEntries, serverKnowledgeKey, settingEntries } from "./serverKnowledge.js";
 import type { LiveServerConfig } from "../../../infrastructure/http/dashboard/DashboardServerConfigClient.js";
+import { dashboardLink } from "./dashboardLinks.js";
 import { HELP_CATEGORIES } from "../../help/helpCatalog.js";
 import { levelForXp, xpForLevel } from "../leveling/levelProgress.js";
 import { searchCatalog } from "../../players/administration/gameCatalogs.js";
@@ -378,7 +379,9 @@ class ChatbotService {
     if (this.memory.size > MAX_MEMORY_ENTRIES) this.memory.delete(this.memory.keys().next().value!);
     this.recordUse(reply.usedEntryId);
     await this.react(input.guildId, input.userId, reply.feeling ?? "chat", rapport);
-    return truncateDiscordText(reply.content, DISCORD_MESSAGE_LIMIT);
+    // Answers to questions about something the dashboard shows end with a link to that page (#231).
+    const link = input.source !== "game" && isQuestion(input.text) && reply.memory.lastKind === "unknown" ? dashboardLink(input.text, process.env.DASHBOARD_URL) : null;
+    return truncateDiscordText(link ? `${reply.content}\n${link}` : reply.content, DISCORD_MESSAGE_LIMIT);
   }
 
   /** "remind me in 10m to …" sets a real reminder, the same as `/remind me`. */
