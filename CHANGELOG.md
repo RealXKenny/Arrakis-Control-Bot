@@ -6,6 +6,9 @@ All notable changes to Arrakis Control Bot are documented here.
 
 ### Added
 
+- Staff ticket tools (#200, #230, #131): `/tickets queue`, `/tickets priority` and `/tickets similar`.
+- Cross-channel spam (#168): with `CROSS_CHANNEL_SPAM_CHANNELS` set, the same message in that many channels is removed and the sender timed out.
+- `/trivia` (#207), `/maintenance` (#197) and `/spotlight` (#192).
 - `/roadmap` now lists entries from the dashboard's roadmap file, which have no GitHub link.
 - Times are now New York time (ET): reminders, game chat, charts, message log dates, the daily cleanup and command counts. Slow mode schedules, the time counter and the daily tip default to America/New_York when no zone is set.
 - Blocked words and floods stay out of game chat (#185, #218): words in `AUTOMOD_BLOCKED_WORDS` are not relayed, and one member can send five messages per ten seconds from a channel.

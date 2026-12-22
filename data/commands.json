@@ -1460,6 +1460,30 @@
     "type": 1
   },
   {
+    "name": "maintenance",
+    "description": "Staff: announce planned maintenance in this channel.",
+    "type": 1,
+    "options": [
+      {
+        "name": "in_minutes",
+        "description": "How many minutes from now it starts.",
+        "type": 4,
+        "required": true
+      },
+      {
+        "name": "length_minutes",
+        "description": "How long you expect it to take, in minutes.",
+        "type": 4,
+        "required": true
+      },
+      {
+        "name": "note",
+        "description": "What is changing.",
+        "type": 3
+      }
+    ]
+  },
+  {
     "name": "market",
     "description": "Browse active CHOAM Exchange sell orders and lowest asking prices.",
     "type": 1,
@@ -4045,6 +4069,25 @@
     ]
   },
   {
+    "name": "spotlight",
+    "description": "Staff: celebrate a member in this channel.",
+    "type": 1,
+    "options": [
+      {
+        "name": "member",
+        "description": "Who to celebrate.",
+        "type": 6,
+        "required": true
+      },
+      {
+        "name": "reason",
+        "description": "What they did.",
+        "type": 3,
+        "required": true
+      }
+    ]
+  },
+  {
     "name": "sticky",
     "description": "Keep a note at the bottom of a channel that moves down as members chat.",
     "type": 1,
@@ -4367,6 +4410,54 @@
     ]
   },
   {
+    "name": "tickets",
+    "description": "Staff: the ticket queue, ticket priority and earlier tickets like this one.",
+    "type": 1,
+    "options": [
+      {
+        "name": "queue",
+        "description": "See the open tickets, most urgent and oldest first.",
+        "type": 1
+      },
+      {
+        "name": "priority",
+        "description": "Set how urgent the ticket in this channel is.",
+        "type": 1,
+        "options": [
+          {
+            "name": "level",
+            "description": "How urgent it is.",
+            "type": 3,
+            "required": true,
+            "choices": [
+              {
+                "name": "Urgent",
+                "value": "urgent"
+              },
+              {
+                "name": "High",
+                "value": "high"
+              },
+              {
+                "name": "Normal",
+                "value": "normal"
+              },
+              {
+                "name": "Low",
+                "value": "low"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "similar",
+        "description": "Find closed tickets like the one in this channel.",
+        "type": 1
+      }
+    ]
+  },
+  {
     "name": "trade",
     "description": "Trade Solaris and items with another player, held safely in both banks until you both agree.",
     "type": 1,
@@ -4434,6 +4525,11 @@
         "type": 1
       }
     ]
+  },
+  {
+    "name": "trivia",
+    "description": "Test what you know about Dune with one question.",
+    "type": 1
   },
   {
     "name": "update",
