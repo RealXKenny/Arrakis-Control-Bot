@@ -31,7 +31,8 @@ function buildRoadmapView(input: { entries: readonly RoadmapEntry[]; status?: Ro
     if (!entries.length) continue;
     const lines = entries.slice(0, PER_STATUS).map((entry) => {
       const target = entry.targetVersion ? ` · v${entry.targetVersion}` : "";
-      return `- [${plain(entry.title, 90)}](${entry.url}) · ${CATEGORY_LABELS[entry.category]}${target}`;
+      const title = entry.url ? `[${plain(entry.title, 90)}](${entry.url})` : plain(entry.title, 90);
+      return `- ${title} · ${CATEGORY_LABELS[entry.category]}${target}`;
     });
     if (entries.length > PER_STATUS) lines.push(`-# …and ${entries.length - PER_STATUS} more on the dashboard.`);
     const block = `### ${STATUS_LABELS[status]} (${entries.length})\n${lines.join("\n")}`;

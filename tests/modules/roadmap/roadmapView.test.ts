@@ -17,6 +17,11 @@ describe("/roadmap", () => {
     expect(view).not.toContain("Entry 3");
     expect(view).toContain("https://d.example/roadmap");
   });
+  it("lists an entry from the roadmap file without a link", () => {
+    const view = json(buildRoadmapView({ entries: [{ ...entry(5, "planned"), url: "" }], origin: "https://d.example" }));
+    expect(view).toContain("- Entry 5 · Dashboard");
+    expect(view).not.toContain("]()");
+  });
   it("shows one stage on request, with a friendly empty state", () => {
     expect(json(buildRoadmapView({ entries: [entry(3, "released")], status: "released", origin: "https://d.example" }))).toContain("Entry 3");
     expect(json(buildRoadmapView({ entries: [], status: "testing", origin: "https://d.example" }))).toContain("Nothing is testing right now.");
