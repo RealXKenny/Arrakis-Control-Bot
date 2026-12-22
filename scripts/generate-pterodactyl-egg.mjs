@@ -251,6 +251,8 @@ const RULES = {
   HEALTH_ALERT_DOWN_MINUTES: "nullable|integer|min:0|max:120",
   HEALTH_ALERT_LOAD_MINUTES: "nullable|integer|min:0|max:240",
   HEALTH_ALERT_REBOOT_QUIET_MINUTES: "nullable|integer|min:0|max:120",
+  HEALTH_ALERT_REPLY_P95_MS: "nullable|integer|min:0|max:900000",
+  HEALTH_ALERT_BOT_MEMORY_MB: "nullable|integer|min:0|max:1048576",
   PRESENCE_ALERT_OFFLINE_MINUTES: "nullable|integer|min:0|max:60",
   PRESENCE_ALERT_BACK_ONLINE: "nullable|string|in:true,false,1,0,yes,no,on,off",
   // Positive numbers (decimals allowed) that the bot reads without a fallback for an empty value.
@@ -336,6 +338,8 @@ const variables = [...template.matchAll(/^([A-Z][A-Z0-9_]*)=(.*)$/gm)].map(([, k
     HEALTH_ALERT_LOAD_MINUTES: "Minutes CPU or memory must stay high before the alert (0-240). Empty uses 10.",
     HEALTH_ALERT_IGNORE_SERVICES: "Comma-separated service names never reported as down, such as one-shot setup containers.",
     HEALTH_ALERT_REBOOT_QUIET_MINUTES: "No health checks from the daily reboot until this many minutes after it (0-120). Empty uses 20.",
+    HEALTH_ALERT_REPLY_P95_MS: "Alert when 95% of the last hour's commands take longer than this many milliseconds (0 off). Empty uses 5000.",
+    HEALTH_ALERT_BOT_MEMORY_MB: "Alert when the bot uses more than this many MB of memory. Empty is off.",
     STORM_COUNTDOWN_CHANNEL_ID: "Optional channel whose name shows the next Coriolis storm, such as Storm in 2d 4h, updated every 10 minutes (needs Manage Channels). Empty turns it off.",
     WEEKLY_RECAP_CHANNEL_ID: "Optional channel where the bot posts each closed week's Solaris race and dungeon runs race winners once. Needs the dashboard. Empty turns it off.",
     WEEKLY_RECAP_ROLE_ID: "Optional role to ping with each weekly race results post. Empty pings nobody.",

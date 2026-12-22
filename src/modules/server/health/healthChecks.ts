@@ -6,7 +6,7 @@ import { readRebootSchedule, type RebootSchedule } from "../../world/reboots/reb
  */
 
 /** Which Console read an issue comes from. A read that failed this round leaves that scope's issues as they were. */
-type HealthScope = "console" | "status" | "services" | "performance" | "backups";
+type HealthScope = "console" | "status" | "services" | "performance" | "backups" | "bot";
 
 interface HealthIssue {
   /** Stable id, such as `cpu` or `service:dune-game`; written into the alert so a restart knows what is open. */
@@ -34,6 +34,10 @@ interface HealthThresholds {
   loadMinutes: number;
   /** Lower-case service names that are never reported (one-shot or optional containers). */
   ignoredServices: Set<string>;
+  /** Ping when 95% of the last hour's commands did not finish within this many milliseconds (#232); 0 or unset is off. */
+  replyP95Ms?: number;
+  /** Ping when the bot process uses more memory than this many MB (#232); 0 or unset is off. */
+  botMemoryMb?: number;
 }
 
 interface HealthAlertConfig extends HealthThresholds {
@@ -55,11 +59,18 @@ interface HealthSample {
   services?: unknown;
   performance?: unknown;
   backups?: unknown;
+  /** The bot's own reading (#232): reply times of the last hour and its memory use. */
+  bot?: BotSample;
 }
+
+interface BotSample { replyCount: number; replyP95Ms: number | null; rssMb: number }
+
+/** Too few commands in the window say nothing about speed. */
+const MIN_REPLY_SAMPLES = 20;
 
 const MINUTE = 60_000;
 const SNOWFLAKE = /^\d{17,20}$/;
-const DEFAULTS = { cpuPercent: 90, memoryPercent: 90, diskPercent: 90, backupHours: 26, downMinutes: 4, loadMinutes: 10, rebootQuietMinutes: 20, escalateMinutes: 15 } as const;
+const DEFAULTS = { cpuPercent: 90, memoryPercent: 90, diskPercent: 90, backupHours: 26, downMinutes: 4, loadMinutes: 10, rebootQuietMinutes: 20, escalateMinutes: 15, replyP95Ms: 5_000 } as const;
 /** At most this many people get the escalation DM, so a typo can't turn it into a mass DM. */
 const MAX_ESCALATE_USERS = 5;
 
@@ -115,6 +126,8 @@ function readHealthThresholds(env: NodeJS.ProcessEnv = process.env): HealthThres
     downMinutes: readNumber(env, "HEALTH_ALERT_DOWN_MINUTES", DEFAULTS.downMinutes, 0, 120),
     loadMinutes: readNumber(env, "HEALTH_ALERT_LOAD_MINUTES", DEFAULTS.loadMinutes, 0, 240),
     ignoredServices: new Set(ignored),
+    replyP95Ms: readNumber(env, "HEALTH_ALERT_REPLY_P95_MS", DEFAULTS.replyP95Ms, 0, 900_000),
+    botMemoryMb: readNumber(env, "HEALTH_ALERT_BOT_MEMORY_MB", 0, 0, 1_048_576),
   };
 }
 
@@ -237,6 +250,18 @@ function backupIssues(backups: unknown, config: HealthThresholds, now: number): 
   }];
 }
 
+function botIssues(bot: BotSample, config: HealthThresholds): HealthIssue[] {
+  const issues: HealthIssue[] = [];
+  const sustainMs = config.loadMinutes * MINUTE;
+  if (config.replyP95Ms && bot.replyP95Ms !== null && bot.replyCount >= MIN_REPLY_SAMPLES && bot.replyP95Ms > config.replyP95Ms) {
+    issues.push({ key: "bot:replies", scope: "bot", emoji: "🐢", title: "Bot commands are slow", detail: `95% of the last hour's commands took up to ${(bot.replyP95Ms / 1_000).toFixed(1)} s (limit ${(config.replyP95Ms / 1_000).toFixed(1)} s).`, sustainMs, recovered: "Bot commands are quick again." });
+  }
+  if (config.botMemoryMb && bot.rssMb > config.botMemoryMb) {
+    issues.push({ key: "bot:memory", scope: "bot", emoji: "🧠", title: "Bot memory high", detail: `The bot uses ${bot.rssMb} MB (limit ${config.botMemoryMb} MB).`, sustainMs, recovered: "Bot memory is back under its limit." });
+  }
+  return issues;
+}
+
 function consoleIssue(config: HealthThresholds): HealthIssue {
   return {
     key: "console",
@@ -258,6 +283,7 @@ function findHealthIssues(sample: HealthSample, config: HealthThresholds, now: n
   if (sample.services !== undefined) { checked.add("services"); issues.push(...serviceIssues(sample.services, config)); }
   if (sample.performance !== undefined) { checked.add("performance"); issues.push(...performanceIssues(sample.performance, config)); }
   if (sample.backups !== undefined) { checked.add("backups"); issues.push(...backupIssues(sample.backups, config, now)); }
+  if (sample.bot !== undefined) { checked.add("bot"); issues.push(...botIssues(sample.bot, config)); }
   return { issues, checked };
 }
 
@@ -266,8 +292,9 @@ function scopeOfKey(key: string): HealthScope {
   if (key === "server") return "status";
   if (key.startsWith("service:")) return "services";
   if (key === "backup") return "backups";
+  if (key.startsWith("bot:")) return "bot";
   return "performance";
 }
 
 export { backupEntries, findHealthIssues, newestBackupAt, readHealthAlertConfig, readHealthThresholds, scopeOfKey };
-export type { HealthAlertConfig, HealthIssue, HealthSample, HealthScope, HealthThresholds };
+export type { BotSample, HealthAlertConfig, HealthIssue, HealthSample, HealthScope, HealthThresholds };

@@ -193,6 +193,8 @@ interface HealthReader {
   services(): Promise<unknown>;
   performance(): Promise<unknown>;
   backups(): Promise<unknown>;
+  /** The bot's own reply times and memory (#232). */
+  bot?(): HealthSample["bot"];
 }
 
 /** Each read fails on its own; a failure becomes `undefined` so only that part of the check is skipped. */
@@ -210,7 +212,8 @@ async function readSample(reader: HealthReader, withBackups: boolean): Promise<H
     settle(() => reader.performance()),
     withBackups ? settle(() => reader.backups()) : Promise.resolve(undefined),
   ]);
-  return { status, services, performance, backups };
+  const bot = reader.bot?.();
+  return { status, services, performance, backups, ...(bot ? { bot } : {}) };
 }
 
 async function loadHistory(client: Client, channel: SendableChannels): Promise<HistoryMessage[]> {
@@ -344,6 +347,10 @@ function startHealthAlerts(client: Client): NodeJS.Timeout | undefined {
     services: () => api.call("GET", "/api/server/services", READ_OPTIONS),
     performance: () => api.call("GET", "/api/server/performance", READ_OPTIONS),
     backups: () => api.call("GET", "/api/backups", READ_OPTIONS),
+    bot: () => {
+      const replies = client.commandReplyTimes?.report();
+      return { replyCount: replies?.count ?? 0, replyP95Ms: replies?.p95Ms ?? null, rssMb: Math.round(process.memoryUsage().rss / 1_048_576) };
+    },
   };
   const check = createHealthMonitor(client, config, reader);
   const tick = (): void => { void check().catch((error: unknown) => logger.error("Unable to run the server health check; will retry.", error)); };

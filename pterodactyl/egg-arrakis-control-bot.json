@@ -340,7 +340,7 @@
     },
     {
       "name": "Market Report Channel ID",
-      "description": "Channel for the daily market report: the biggest price rises and falls of the last 24 hours. Empty or off turns it off. Needs DASHBOARD_URL, DASHBOARD_API_TOKEN, DATABASE_URL and dashboard 3.0.1 or later.",
+      "description": "Channel for the daily market report (needs dashboard 3.0.1). Empty or off turns it off.",
       "env_variable": "MARKET_REPORT_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -350,7 +350,7 @@
     },
     {
       "name": "Guild Wars Report Channel ID",
-      "description": "Channel for the Monday guild wars report: last week's top guilds and rivalries. Empty or off turns it off. Needs DASHBOARD_URL, DASHBOARD_API_TOKEN, DATABASE_URL and dashboard 3.0.2 or later.",
+      "description": "Channel for the Monday guild wars report: last week's top guilds and rivalries (needs dashboard 3.0.2). Empty or off turns it off.",
       "env_variable": "GUILD_WARS_REPORT_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
@@ -669,6 +669,26 @@
       "field_type": "text"
     },
     {
+      "name": "Health Alert Reply P95 Ms",
+      "description": "Alert when 95% of the last hour's commands take longer than this many milliseconds (0 off). Empty uses 5000.",
+      "env_variable": "HEALTH_ALERT_REPLY_P95_MS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|integer|min:0|max:900000",
+      "field_type": "text"
+    },
+    {
+      "name": "Health Alert Bot Memory Mb",
+      "description": "Alert when the bot uses more than this many MB of memory. Empty is off.",
+      "env_variable": "HEALTH_ALERT_BOT_MEMORY_MB",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|integer|min:0|max:1048576",
+      "field_type": "text"
+    },
+    {
       "name": "Health Alert Escalate Minutes",
       "description": "An alert still open after HEALTH_ALERT_ESCALATE_MINUTES (0-1440, default 15; 0 never escalates) is sent by DM to the server owner, or to HEALTH_ALERT_ESCALATE_USER_IDS (up to 5 comma-separated user IDs) when set, once per alert (#66). The channel gets a \"still open\" note, the same people get a DM when it clears, and the recovery post links to the alert.",
       "env_variable": "HEALTH_ALERT_ESCALATE_MINUTES",
@@ -870,7 +890,7 @@
     },
     {
       "name": "Stat Counters Time Zone",
-      "description": "Time zone for the time counter, such as UTC or America/New_York (default UTC).",
+      "description": "Time zone for the time counter, such as UTC or America/New_York (default America/New_York).",
       "env_variable": "STAT_COUNTERS_TIME_ZONE",
       "default_value": "",
       "user_viewable": true,
@@ -1210,12 +1230,12 @@
     },
     {
       "name": "Database Slow Query Ms",
-      "description": "Queries slower than this many milliseconds are logged without their values. 0 turns it off. Default 1000.",
+      "description": "Queries slower than this many milliseconds are written to the log without their values. 0 turns it off.",
       "env_variable": "DATABASE_SLOW_QUERY_MS",
       "default_value": "1000",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|integer|min:0",
+      "rules": "nullable|string",
       "field_type": "text"
     },
     {
@@ -2660,7 +2680,7 @@
     },
     {
       "name": "Slowmode Schedule Time Zone",
-      "description": "Scheduled slow mode (#107): staff add schedules with /moderation slowmode-schedule (Manage Channels; needs DATABASE_URL). SLOWMODE_SCHEDULE_TIME_ZONE is the time zone a schedule uses when staff don't give one, such as Europe/Berlin or America/New_York (default UTC).",
+      "description": "Scheduled slow mode (#107): staff add schedules with /moderation slowmode-schedule (Manage Channels; needs DATABASE_URL). SLOWMODE_SCHEDULE_TIME_ZONE is the time zone a schedule uses when staff don't give one, such as Europe/Berlin or America/New_York (default America/New_York).",
       "env_variable": "SLOWMODE_SCHEDULE_TIME_ZONE",
       "default_value": "",
       "user_viewable": true,
@@ -3500,7 +3520,7 @@
     },
     {
       "name": "Duty Role ID",
-      "description": "Role given by /duty on and removed by /duty off.",
+      "description": "Role given by /duty on and removed by /duty off (staff). Empty leaves the command answering that it is not set up.",
       "env_variable": "DUTY_ROLE_ID",
       "default_value": "",
       "user_viewable": true,
@@ -3509,8 +3529,8 @@
       "field_type": "text"
     },
     {
-      "name": "Cross-channel Spam Channels",
-      "description": "Same message in this many channels (3 to 20) removes it and times the sender out. Empty is off.",
+      "name": "Cross Channel Spam Channels",
+      "description": "The same message in this many channels within a minute removes the copies and times the sender out for 10 minutes, reported in the AutoMod or moderation log. A number from 3 to 20; empty is off.",
       "env_variable": "CROSS_CHANNEL_SPAM_CHANNELS",
       "default_value": "",
       "user_viewable": true,
@@ -3520,7 +3540,7 @@
     },
     {
       "name": "Bot Text Only",
-      "description": "on leaves the generated banner pictures out of command replies.",
+      "description": "on: command replies leave out their generated banner pictures.",
       "env_variable": "BOT_TEXT_ONLY",
       "default_value": "",
       "user_viewable": true,
@@ -3530,7 +3550,7 @@
     },
     {
       "name": "Hall Of Fame Channel ID",
-      "description": "Channel for a post when each weekly race closes.",
+      "description": "Channel for a post when each weekly race closes. Needs DASHBOARD_URL, DASHBOARD_API_TOKEN and DATABASE_URL.",
       "env_variable": "HALL_OF_FAME_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
