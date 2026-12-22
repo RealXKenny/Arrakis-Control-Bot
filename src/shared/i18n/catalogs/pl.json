@@ -2957,5 +2957,8 @@
   "Who has the role.": "Kto ma rolę.",
   "The role to take back.": "Rola do zabrania.",
   "See a member's temporary roles.": "Zobacz role czasowe członka.",
-  "Who to look up.": "Kogo sprawdzić."
+  "Who to look up.": "Kogo sprawdzić.",
+  "Privately tell staff about a scam message someone sent you.": "Zgłoś ekipie prywatnie wiadomość z oszustwem, którą dostałeś.",
+  "Who sent it to you.": "Kto ci to wysłał.",
+  "Paste what they sent. Links in it are not clickable for staff.": "Wklej treść. Linki nie będą klikalne dla ekipy."
 }

@@ -2957,5 +2957,8 @@
   "Who has the role.": "ロールを持つメンバー。",
   "The role to take back.": "外すロール。",
   "See a member's temporary roles.": "メンバーの期限付きロールを表示します。",
-  "Who to look up.": "調べるメンバー。"
+  "Who to look up.": "調べるメンバー。",
+  "Privately tell staff about a scam message someone sent you.": "届いた詐欺メッセージをスタッフに非公開で報告します。",
+  "Who sent it to you.": "送ってきた相手。",
+  "Paste what they sent. Links in it are not clickable for staff.": "内容を貼り付けてください。リンクは押せない形になります。"
 }

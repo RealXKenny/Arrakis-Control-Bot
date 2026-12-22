@@ -2957,5 +2957,8 @@
   "Who has the role.": "Quem tem o cargo.",
   "The role to take back.": "O cargo a retirar.",
   "See a member's temporary roles.": "Veja os cargos temporários de um membro.",
-  "Who to look up.": "Quem consultar."
+  "Who to look up.": "Quem consultar.",
+  "Privately tell staff about a scam message someone sent you.": "Avise a equipe em particular sobre um golpe que você recebeu.",
+  "Who sent it to you.": "Quem enviou para você.",
+  "Paste what they sent. Links in it are not clickable for staff.": "Cole o que foi enviado. Os links não ficam clicáveis."
 }

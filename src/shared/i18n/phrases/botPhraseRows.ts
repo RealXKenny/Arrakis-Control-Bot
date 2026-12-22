@@ -2981,6 +2981,9 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["The role to take back.", "Die Rolle, die zurückgenommen wird.", "Le rôle à retirer."],
   ["See a member's temporary roles.", "Die Rollen auf Zeit eines Mitglieds ansehen.", "Voir les rôles temporaires d'un membre."],
   ["Who to look up.", "Wen du nachschlagen willst.", "Qui consulter."],
+  ["Privately tell staff about a scam message someone sent you.", "Dem Team privat eine Betrugsnachricht melden, die du bekommen hast.", "Signaler en privé à l'équipe un message d'arnaque reçu."],
+  ["Who sent it to you.", "Wer sie dir geschickt hat.", "Qui vous l'a envoyé."],
+  ["Paste what they sent. Links in it are not clickable for staff.", "Füge die Nachricht ein. Links sind fürs Team nicht klickbar.", "Collez le message. Les liens ne seront pas cliquables."],
 ];
 
 export { BOT_PHRASE_ROWS };

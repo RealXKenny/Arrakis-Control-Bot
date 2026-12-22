@@ -51,9 +51,12 @@ type ResponseBanner = Omit<PanelBannerOptions, "filename">;
 
 const DEFAULT_RESPONSE_BANNER: ResponseBanner = Object.freeze({ artwork: "temporary", title: "Arrakis Control", subtitle: "Response", detail: "Request received • Action recorded" });
 
+const textOnly = (): boolean => ["1", "true", "on", "yes"].includes(process.env.BOT_TEXT_ONLY?.trim().toLowerCase() ?? "");
+
 function createV2Response(components: V2Component[], files: V2File[] = [], banner: ResponseBanner = DEFAULT_RESPONSE_BANNER): V2Response {
   // Dev note: Every container needs its V2 passport stamped at Discord's border.
-  if (!components.some(hasMediaGallery)) {
+  // BOT_TEXT_ONLY (#132) leaves out the generated banner, for slow connections and screen readers.
+  if (!textOnly() && !components.some(hasMediaGallery)) {
     const gallery = new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder()
       .setURL(`attachment://${TEMPORARY_IMAGE_NAME}`).setDescription(`${banner.title} banner`));
     const [first, ...rest] = components;

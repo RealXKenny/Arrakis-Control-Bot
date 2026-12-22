@@ -3497,6 +3497,16 @@
       "user_editable": true,
       "rules": "nullable|string",
       "field_type": "text"
+    },
+    {
+      "name": "Bot Text Only",
+      "description": "on leaves the generated banner pictures out of command replies.",
+      "env_variable": "BOT_TEXT_ONLY",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
     }
   ]
 }

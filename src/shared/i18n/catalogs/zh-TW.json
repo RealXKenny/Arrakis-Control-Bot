@@ -2957,5 +2957,8 @@
   "Who has the role.": "持有身分組的成員。",
   "The role to take back.": "要收回的身分組。",
   "See a member's temporary roles.": "查看成員的臨時身分組。",
-  "Who to look up.": "要查詢的成員。"
+  "Who to look up.": "要查詢的成員。",
+  "Privately tell staff about a scam message someone sent you.": "私下向工作人員回報你收到的詐騙訊息。",
+  "Who sent it to you.": "傳給你的人。",
+  "Paste what they sent. Links in it are not clickable for staff.": "貼上對方傳的內容。連結對工作人員不可點擊。"
 }

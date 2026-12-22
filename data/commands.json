@@ -3528,6 +3528,25 @@
     ]
   },
   {
+    "name": "report-scam",
+    "description": "Privately tell staff about a scam message someone sent you.",
+    "type": 1,
+    "options": [
+      {
+        "name": "sender",
+        "description": "Who sent it to you.",
+        "type": 6,
+        "required": true
+      },
+      {
+        "name": "message",
+        "description": "Paste what they sent. Links in it are not clickable for staff.",
+        "type": 3,
+        "required": true
+      }
+    ]
+  },
+  {
     "name": "roadmap",
     "description": "See what's being built, tested and planned for the bot and the dashboard.",
     "type": 1,

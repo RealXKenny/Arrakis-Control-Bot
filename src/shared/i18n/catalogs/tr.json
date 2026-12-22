@@ -2957,5 +2957,8 @@
   "Who has the role.": "Rol kimde.",
   "The role to take back.": "Geri alınacak rol.",
   "See a member's temporary roles.": "Bir üyenin geçici rollerini gör.",
-  "Who to look up.": "Kimin bakılacağı."
+  "Who to look up.": "Kimin bakılacağı.",
+  "Privately tell staff about a scam message someone sent you.": "Sana gelen dolandırıcılık mesajını ekibe gizlice bildir.",
+  "Who sent it to you.": "Sana kimin gönderdiği.",
+  "Paste what they sent. Links in it are not clickable for staff.": "Gönderilen metni yapıştır. Bağlantılar tıklanamaz olur."
 }
