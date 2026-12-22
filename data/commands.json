@@ -1256,6 +1256,19 @@
         "type": 1
       },
       {
+        "name": "rival",
+        "description": "Compare your linked character with another player: who is ahead, and by how much.",
+        "type": 1,
+        "options": [
+          {
+            "name": "player",
+            "description": "The other character's name; part of it works.",
+            "type": 3,
+            "required": true
+          }
+        ]
+      },
+      {
         "name": "halloffame",
         "description": "Past weekly race winners and the most weekly wins.",
         "type": 1
