@@ -214,6 +214,7 @@ const RULES = {
   VOICE_PANEL_PUBLIC: "nullable|string|in:true,false,1,0,yes,no,on,off",
   DISCORD_PRESENCE_INTENT: "nullable|string|in:true,false,1,0,yes,no,on,off",
   BAN_SECOND_APPROVAL: "nullable|string|in:true,false",
+  LINK_REMINDER: "nullable|string|in:true,false",
   HONEYPOT_DM: "nullable|string|in:true,false,1,0,yes,no,on,off",
   HONEYPOT_TIMEOUT_FIRST: "nullable|string|in:true,false,1,0,yes,no,on,off",
   HONEYPOT_FORWARD_MESSAGE: "nullable|string|in:true,false,1,0,yes,no,on,off",

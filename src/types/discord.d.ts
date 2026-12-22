@@ -223,6 +223,7 @@ declare module "discord.js" {
     hallOfFamePosts?: import("../modules/players/leaderboard/hallOfFamePosts.js").HallOfFamePostService;
     supporterRole?: SupporterRoleService;
     twitchAnnouncer?: import("../modules/community/streams/twitchAnnouncer.js").TwitchAnnouncerService;
+    linkReminder?: import("../modules/players/linking/linkReminder.js").LinkReminderService;
     pvpKillFeed?: import("../modules/players/activity/pvpKillFeed.js").PvpKillFeedService;
     newYearCountdown?: import("../modules/community/events/newYearCountdown.js").NewYearCountdownService;
     autoModSummary?: import("../modules/moderation/automod/automodSummary.js").AutoModSummaryService;

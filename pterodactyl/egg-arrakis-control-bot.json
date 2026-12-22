@@ -2379,8 +2379,18 @@
       "field_type": "text"
     },
     {
+      "name": "Link Reminder",
+      "description": "Honeypot: leave both channel IDs empty to disable. See guides/honeypot.md. One DM to members who joined 3 to 14 days ago and have not linked a character (20 a day at most, never twice).",
+      "env_variable": "LINK_REMINDER",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|in:true,false",
+      "field_type": "text"
+    },
+    {
       "name": "Ban Second Approval",
-      "description": "Honeypot: leave both channel IDs empty to disable. See guides/honeypot.md. Two-staff bans: true makes /moderation ban wait until a second staff member presses Approve (within 24 hours). Automatic bans (honeypot, appeals) are not affected. Requests are forgotten when the bot restarts.",
+      "description": "Two-staff bans: true makes /moderation ban wait until a second staff member presses Approve (within 24 hours). Automatic bans (honeypot, appeals) are not affected. Requests are forgotten when the bot restarts.",
       "env_variable": "BAN_SECOND_APPROVAL",
       "default_value": "false",
       "user_viewable": true,

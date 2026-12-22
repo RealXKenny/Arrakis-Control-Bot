@@ -69,6 +69,7 @@ import { GuildWarsReportPostService } from "../modules/world/guildWarsReportPost
 import { DashboardGuildWarsReportClient } from "../infrastructure/http/dashboard/DashboardGuildWarsReportClient.js";
 import type { GuildWarsReportConfig } from "../infrastructure/config/guildWarsReport.js";
 import { NewYearCountdownService } from "../modules/community/events/newYearCountdown.js";
+import { LinkReminderService } from "../modules/players/linking/linkReminder.js";
 import { loadTwitchConfig } from "../infrastructure/config/twitch.js";
 import { TwitchClient } from "../infrastructure/http/twitch/TwitchClient.js";
 import { TwitchAnnouncerService } from "../modules/community/streams/twitchAnnouncer.js";
@@ -522,6 +523,7 @@ function createBotApplication(config: BotConfig) {
       await client.newYearCountdown?.initialize();
       await client.pvpKillFeed?.initialize();
       await client.twitchAnnouncer?.initialize();
+      await client.linkReminder?.initialize();
       await client.hallOfFamePosts?.initialize();
       await client.supporterRole?.initialize();
       await client.memberLanguages?.initialize();
@@ -667,6 +669,7 @@ function createBotApplication(config: BotConfig) {
     client.newYearCountdown?.stop();
     client.pvpKillFeed?.stop();
     client.twitchAnnouncer?.stop();
+    client.linkReminder?.stop();
     client.hallOfFamePosts?.stop();
     client.supporterRole?.stop();
     await cleanupResources(
@@ -1067,6 +1070,12 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.twitchAnnouncer = client.tickets && twitch
     ? new TwitchAnnouncerService(client, new TwitchClient(twitch.clientId, twitch.clientSecret), new DashboardNoticeRepository(client.tickets.pool), twitch, {
       warn: (message) => reminderLogger.warn(message),
+      error: (message, error) => reminderLogger.error(message, error),
+    })
+    : undefined;
+  // Link reminders (#228) message members, so they are off unless switched on.
+  client.linkReminder = client.tickets && client.discordAdapter && process.env.LINK_REMINDER?.trim().toLowerCase() === "true"
+    ? new LinkReminderService(client, client.discordAdapter, new DashboardNoticeRepository(client.tickets.pool), {
       error: (message, error) => reminderLogger.error(message, error),
     })
     : undefined;
