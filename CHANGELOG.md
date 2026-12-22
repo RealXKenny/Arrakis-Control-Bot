@@ -2,6 +2,17 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [3.0.1] - 2026-12-21
+
+### Added
+
+- `/bank history` (#121): your past deposits and withdrawals, ten to a page. Needs dashboard 3.0.1.
+- `/bounty mine` (#123): the bounties you posted, running ones first, then how the finished ones ended. Needs dashboard 3.0.1.
+
+### Fixed
+
+- A dashboard too old for `/bank pay` is now reported as such, instead of "The bank did not answer".
+
 ## [3.0.0] - 2026-12-21
 
 ### Added
