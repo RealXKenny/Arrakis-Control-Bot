@@ -57,6 +57,8 @@ import type { GuildChatChannelService } from "../modules/chat/guild-channels/Gui
 import type { TicketRoutingConfig } from "../infrastructure/config/ticketRouting.js";
 import type { ChatbotService } from "../modules/community/chatbot/ChatbotService.js";
 import type { ReminderService } from "../modules/community/reminders/ReminderService.js";
+import type { CannedAnswerStorage } from "../infrastructure/database/answers/CannedAnswerRepository.js";
+import type { TempRoleStorage } from "../infrastructure/database/temp-roles/TempRoleRepository.js";
 import type { ModerationCaseStorage } from "../infrastructure/database/moderation/ModerationCaseRepository.js";
 import type { WarningService } from "../modules/moderation/warnings/WarningService.js";
 import type { BanAppealService } from "../modules/moderation/appeals/BanAppealService.js";
@@ -171,6 +173,9 @@ declare module "discord.js" {
     /** Server busy and quiet alerts (#137; needs DATABASE_URL). */
     crowdAlerts?: CrowdAlertStorage;
     friendAlertInterval?: NodeJS.Timeout;
+    cannedAnswers?: CannedAnswerStorage;
+    tempRoles?: TempRoleStorage;
+    tempRoleInterval?: NodeJS.Timeout;
     /** Server busy and quiet alerts poller (#137, shard 0). */
     crowdAlertInterval?: NodeJS.Timeout;
     /** Daily cleanup of old data (#144), primary shard only. */

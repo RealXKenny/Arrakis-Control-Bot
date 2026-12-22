@@ -17,6 +17,65 @@
     "type": 1
   },
   {
+    "name": "answer",
+    "description": "Staff: post a saved answer, or manage the saved answers.",
+    "type": 1,
+    "options": [
+      {
+        "name": "send",
+        "description": "Post a saved answer in this channel.",
+        "type": 1,
+        "options": [
+          {
+            "name": "name",
+            "description": "Which answer; start typing to pick one.",
+            "type": 3,
+            "required": true,
+            "autocomplete": true
+          }
+        ]
+      },
+      {
+        "name": "save",
+        "description": "Save a new answer or replace one.",
+        "type": 1,
+        "options": [
+          {
+            "name": "name",
+            "description": "A short name for it.",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "text",
+            "description": "The answer. Type \\n for a new line.",
+            "type": 3,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "remove",
+        "description": "Delete a saved answer.",
+        "type": 1,
+        "options": [
+          {
+            "name": "name",
+            "description": "Which answer; start typing to pick one.",
+            "type": 3,
+            "required": true,
+            "autocomplete": true
+          }
+        ]
+      },
+      {
+        "name": "list",
+        "description": "See the names of the saved answers.",
+        "type": 1
+      }
+    ]
+  },
+  {
     "name": "backup",
     "description": "Backup commands and controls.",
     "type": 1,
@@ -4214,6 +4273,70 @@
             "name": "list",
             "description": "List features and how many suggestions each covers.",
             "type": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "temprole",
+    "description": "Staff: give a role that takes itself back after a while.",
+    "type": 1,
+    "options": [
+      {
+        "name": "give",
+        "description": "Give a member a role for a set time.",
+        "type": 1,
+        "options": [
+          {
+            "name": "member",
+            "description": "Who gets the role.",
+            "type": 6,
+            "required": true
+          },
+          {
+            "name": "role",
+            "description": "The role; it cannot carry staff powers.",
+            "type": 8,
+            "required": true
+          },
+          {
+            "name": "for",
+            "description": "How long, such as 2h, 3d or 1 week.",
+            "type": 3,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "remove",
+        "description": "Take a temporary role back now.",
+        "type": 1,
+        "options": [
+          {
+            "name": "member",
+            "description": "Who has the role.",
+            "type": 6,
+            "required": true
+          },
+          {
+            "name": "role",
+            "description": "The role to take back.",
+            "type": 8,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "list",
+        "description": "See a member's temporary roles.",
+        "type": 1,
+        "options": [
+          {
+            "name": "member",
+            "description": "Who to look up.",
+            "type": 6,
+            "required": true
           }
         ]
       }

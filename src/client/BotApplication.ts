@@ -106,6 +106,8 @@ import { stopHoneypotRename } from "../modules/moderation/honeypot/honeypotRenam
 import { HoneypotRepository } from "../infrastructure/database/honeypot/HoneypotRepository.js";
 import { ReminderRepository } from "../infrastructure/database/reminders/ReminderRepository.js";
 import { ReminderService } from "../modules/community/reminders/ReminderService.js";
+import { CannedAnswerRepository } from "../infrastructure/database/answers/CannedAnswerRepository.js";
+import { TempRoleRepository } from "../infrastructure/database/temp-roles/TempRoleRepository.js";
 import { GiveawayRepository } from "../infrastructure/database/giveaways/GiveawayRepository.js";
 import { GiveawayService } from "../modules/community/giveaways/GiveawayService.js";
 import { PollRepository } from "../infrastructure/database/polls/PollRepository.js";
@@ -483,6 +485,8 @@ function createBotApplication(config: BotConfig) {
       await client.stickyMessages?.initialize();
       await client.warnings?.initialize();
       await client.moderationCases?.initialize();
+      await client.cannedAnswers?.initialize();
+      await client.tempRoles?.initialize();
       await client.raidMode?.initialize();
       await client.slowmodeSchedules?.initialize();
       await client.eventVoiceChannels?.initialize();
@@ -592,6 +596,7 @@ function createBotApplication(config: BotConfig) {
     if (client.leaderboardPanelInterval) clearInterval(client.leaderboardPanelInterval);
     if (client.playerActivityInterval) clearInterval(client.playerActivityInterval);
     if (client.friendAlertInterval) clearInterval(client.friendAlertInterval);
+    if (client.tempRoleInterval) clearInterval(client.tempRoleInterval);
     if (client.crowdAlertInterval) clearInterval(client.crowdAlertInterval);
     if (client.dataCleanupInterval) clearInterval(client.dataCleanupInterval);
     client.crashReports?.stop();
@@ -885,6 +890,9 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     : undefined;
   // Case numbers for staff moderation actions (#128).
   client.moderationCases = client.tickets ? new ModerationCaseRepository(client.tickets.pool) : undefined;
+  // Saved staff answers (#215) and roles that end on their own (#212).
+  client.cannedAnswers = client.tickets ? new CannedAnswerRepository(client.tickets.pool) : undefined;
+  client.tempRoles = client.tickets ? new TempRoleRepository(client.tickets.pool) : undefined;
   // Warning points (#53): stored in PostgreSQL, sent to the dashboard member history through the moderation feed.
   client.warnings = client.tickets
     ? new WarningService(new WarningRepository(client.tickets.pool), loadWarningConfig(), client.moderationFeed, async (member, lines) => {
