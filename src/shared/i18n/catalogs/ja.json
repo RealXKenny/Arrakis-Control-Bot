@@ -2960,5 +2960,6 @@
   "Who to look up.": "調べるメンバー。",
   "Privately tell staff about a scam message someone sent you.": "届いた詐欺メッセージをスタッフに非公開で報告します。",
   "Who sent it to you.": "送ってきた相手。",
-  "Paste what they sent. Links in it are not clickable for staff.": "内容を貼り付けてください。リンクは押せない形になります。"
+  "Paste what they sent. Links in it are not clickable for staff.": "内容を貼り付けてください。リンクは押せない形になります。",
+  "Read the lyrics of the song playing now.": "再生中の曲の歌詞を読みます。"
 }

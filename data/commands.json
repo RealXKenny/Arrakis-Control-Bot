@@ -1455,6 +1455,11 @@
     ]
   },
   {
+    "name": "lyrics",
+    "description": "Read the lyrics of the song playing now.",
+    "type": 1
+  },
+  {
     "name": "market",
     "description": "Browse active CHOAM Exchange sell orders and lowest asking prices.",
     "type": 1,

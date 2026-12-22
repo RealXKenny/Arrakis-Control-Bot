@@ -2984,6 +2984,7 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Privately tell staff about a scam message someone sent you.", "Dem Team privat eine Betrugsnachricht melden, die du bekommen hast.", "Signaler en privé à l'équipe un message d'arnaque reçu."],
   ["Who sent it to you.", "Wer sie dir geschickt hat.", "Qui vous l'a envoyé."],
   ["Paste what they sent. Links in it are not clickable for staff.", "Füge die Nachricht ein. Links sind fürs Team nicht klickbar.", "Collez le message. Les liens ne seront pas cliquables."],
+  ["Read the lyrics of the song playing now.", "Den Text des laufenden Songs lesen.", "Lire les paroles du morceau en cours."],
 ];
 
 export { BOT_PHRASE_ROWS };

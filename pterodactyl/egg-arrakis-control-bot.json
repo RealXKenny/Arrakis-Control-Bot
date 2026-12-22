@@ -3507,6 +3507,16 @@
       "user_editable": true,
       "rules": "nullable|string",
       "field_type": "text"
+    },
+    {
+      "name": "Hall Of Fame Channel ID",
+      "description": "Channel for a post when each weekly race closes.",
+      "env_variable": "HALL_OF_FAME_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
     }
   ]
 }

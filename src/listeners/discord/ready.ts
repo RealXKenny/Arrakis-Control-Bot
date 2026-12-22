@@ -117,6 +117,7 @@ class Ready extends Listener<typeof Events.ClientReady> {
     client.donationThanks?.start();
     client.bountyClaimPosts?.start();
     client.marketReportPosts?.start();
+    client.hallOfFamePosts?.start();
     client.ticketWaits?.start();
     client.supporterRole?.start();
     if (client.moderationFeed) {

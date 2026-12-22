@@ -218,6 +218,7 @@ declare module "discord.js" {
     /** Public "bounty claimed" posts from the dashboard's bounty feed (BOUNTY_CLAIMS_CHANNEL_ID, #73). */
     bountyClaimPosts?: BountyClaimPostService;
     marketReportPosts?: MarketReportPostService;
+    hallOfFamePosts?: import("../modules/players/leaderboard/hallOfFamePosts.js").HallOfFamePostService;
     supporterRole?: SupporterRoleService;
     /** Each member's last Discord language, for DMs the bot sends on its own. */
     memberLanguages?: MemberLanguages;

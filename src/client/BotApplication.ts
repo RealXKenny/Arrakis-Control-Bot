@@ -65,6 +65,7 @@ import type { BountyClaimsConfig } from "../infrastructure/config/bountyClaims.j
 import type { ServerSettingsPanelConfig, TradeRatesPanelConfig } from "../infrastructure/config/communityPanels.js";
 import { DonationThanksService } from "../modules/community/donations/donationThanks.js";
 import { MarketReportPostService } from "../modules/market/marketReportPosts.js";
+import { HallOfFamePostService } from "../modules/players/leaderboard/hallOfFamePosts.js";
 import { DashboardMarketReportClient } from "../infrastructure/http/dashboard/DashboardMarketReportClient.js";
 import type { MarketReportConfig } from "../infrastructure/config/marketReport.js";
 import { BountyClaimPostService } from "../modules/players/bounty/bountyClaimPosts.js";
@@ -506,6 +507,7 @@ function createBotApplication(config: BotConfig) {
       await client.donationThanks?.initialize();
       await client.bountyClaimPosts?.initialize();
       await client.marketReportPosts?.initialize();
+      await client.hallOfFamePosts?.initialize();
       await client.supporterRole?.initialize();
       await client.memberLanguages?.initialize();
       await client.playerLinkRecords?.initialize();
@@ -645,6 +647,7 @@ function createBotApplication(config: BotConfig) {
     client.donationThanks?.stop();
     client.bountyClaimPosts?.stop();
     client.marketReportPosts?.stop();
+    client.hallOfFamePosts?.stop();
     client.supporterRole?.stop();
     await cleanupResources(
       [
@@ -1021,6 +1024,14 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   // Daily market report (#124): the dashboard works out the moves, the bot posts them once a day.
   client.marketReportPosts = client.tickets && config.marketReport && config.dashboardUrl && config.dashboardApiToken
     ? new MarketReportPostService(client, new DashboardMarketReportClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), config.marketReport, {
+      warn: (message) => bountyClaimLogger.warn(message),
+      error: (message, error) => bountyClaimLogger.error(message, error),
+    })
+    : undefined;
+  // Weekly hall of fame post (#181), only when a channel is set.
+  const hallOfFameChannelId = process.env.HALL_OF_FAME_CHANNEL_ID?.trim();
+  client.hallOfFamePosts = client.tickets && client.dashboardHallOfFame && /^\d{17,20}$/.test(hallOfFameChannelId ?? "")
+    ? new HallOfFamePostService(client, client.dashboardHallOfFame, new DashboardNoticeRepository(client.tickets.pool), hallOfFameChannelId!, {
       warn: (message) => bountyClaimLogger.warn(message),
       error: (message, error) => bountyClaimLogger.error(message, error),
     })
