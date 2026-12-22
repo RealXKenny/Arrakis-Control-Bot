@@ -59,7 +59,8 @@ const TEXT_BUDGET = DISCORD_LIMITS.componentDisplayableText - 100;
 function menuFor(group: RoleGroup, withDescriptions: boolean): StringSelectMenuBuilder {
   const options = group.roles.map((role) => {
     const option = new StringSelectMenuOptionBuilder().setLabel(truncateDiscordText(role.label, MAX_OPTION_LABEL, "…")).setValue(role.roleId);
-    if (withDescriptions && role.description) option.setDescription(role.description.slice(0, 100));
+    const description = [role.minLevel ? `Level ${role.minLevel}+` : null, role.description].filter(Boolean).join(" · ");
+    if (withDescriptions && description) option.setDescription(description.slice(0, 100));
     if (role.emoji) option.setEmoji(role.emoji);
     return option;
   });

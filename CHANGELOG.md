@@ -6,6 +6,7 @@ All notable changes to Arrakis Control Bot are documented here.
 
 ### Added
 
+- Role menus with requirements (#198): `/roles add` takes a `min-level`, and members below it cannot pick that role.
 - Performance alerts (#232): the server health alerts now also say when the bot itself is slow or uses too much memory (`HEALTH_ALERT_REPLY_P95_MS`, `HEALTH_ALERT_BOT_MEMORY_MB`).
 - `/leaderboard friends` (#226): a private Solari ranking of only the players you follow.
 - A staff handbook in the guides (#97).

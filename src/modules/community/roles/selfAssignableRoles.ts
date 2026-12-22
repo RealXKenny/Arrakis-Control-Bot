@@ -14,6 +14,8 @@ interface SelfRoleEntry {
   description: string | null;
   /** Built-in `ROLE_*_ID` roles come from the environment; staff add the rest with `/roles add`. */
   source: "env" | "custom";
+  /** Community level needed to pick it (#198). */
+  minLevel?: number;
 }
 
 const CLEAR_ROLES_VALUE = "clear-all-self-assignable-roles";

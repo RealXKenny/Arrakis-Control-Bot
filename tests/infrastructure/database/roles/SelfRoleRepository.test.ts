@@ -17,7 +17,7 @@ describe("self role storage", () => {
     const query = vi.fn().mockResolvedValue({ rows: [], rowCount: 1 });
     const storage = new SelfRoleRepository({ query } as unknown as Pool);
     await storage.save("9", { roleId: "1", category: "Events", emoji: null, description: "Game nights" });
-    expect(query).toHaveBeenLastCalledWith(expect.stringMatching(/ON CONFLICT \(guild_id, role_id\) DO UPDATE[\s\S]*hidden = FALSE/), ["9", "1", "Events", null, "Game nights"]);
+    expect(query).toHaveBeenLastCalledWith(expect.stringMatching(/ON CONFLICT \(guild_id, role_id\) DO UPDATE[\s\S]*hidden = FALSE/), ["9", "1", "Events", null, "Game nights", 0]);
     await storage.hide("9", "2", "Playstyle");
     expect(query).toHaveBeenLastCalledWith(expect.stringContaining("hidden = TRUE"), ["9", "2", "Playstyle"]);
     expect(await storage.delete("9", "1")).toBe(true);

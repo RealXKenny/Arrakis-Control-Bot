@@ -9,6 +9,8 @@ interface StoredSelfRole {
   position: number;
   /** A hidden row removes a built-in `ROLE_*_ID` role from the panel without changing the environment. */
   hidden: boolean;
+  /** Community level a member needs to pick the role (#198); 0 or unset means anyone. */
+  minLevel?: number;
 }
 
 interface SelfRoleStorage {
@@ -33,6 +35,9 @@ const CREATE_TABLE = `CREATE TABLE IF NOT EXISTS bot_self_roles (
   PRIMARY KEY (guild_id, role_id)
 );`;
 
+/** The column came after the table shipped; older bots ignore it. Both statements go in one query. */
+const ADD_MIN_LEVEL = "ALTER TABLE bot_self_roles ADD COLUMN IF NOT EXISTS min_level INTEGER NOT NULL DEFAULT 0;";
+
 interface SelfRoleRow {
   role_id: string;
   category: string;
@@ -40,6 +45,7 @@ interface SelfRoleRow {
   description: string | null;
   position: number;
   hidden: boolean;
+  min_level?: number;
 }
 
 /**
@@ -50,24 +56,24 @@ class SelfRoleRepository implements SelfRoleStorage {
   public constructor(private readonly pool: Pool) {}
 
   public async initialize(): Promise<void> {
-    await this.pool.query(CREATE_TABLE);
+    await this.pool.query(`${CREATE_TABLE}\n${ADD_MIN_LEVEL}`);
   }
 
   public async list(guildId: string): Promise<StoredSelfRole[]> {
     const result = await this.pool.query<SelfRoleRow>(
-      "SELECT role_id, category, emoji, description, position, hidden FROM bot_self_roles WHERE guild_id = $1 ORDER BY position, role_id",
+      "SELECT role_id, category, emoji, description, position, hidden, min_level FROM bot_self_roles WHERE guild_id = $1 ORDER BY position, role_id",
       [guildId],
     );
-    return result.rows.map((row) => ({ roleId: row.role_id, category: row.category, emoji: row.emoji, description: row.description, position: row.position, hidden: row.hidden }));
+    return result.rows.map((row) => ({ roleId: row.role_id, category: row.category, emoji: row.emoji, description: row.description, position: row.position, hidden: row.hidden, ...(row.min_level ? { minLevel: row.min_level } : {}) }));
   }
 
   public async save(guildId: string, role: Omit<StoredSelfRole, "position" | "hidden">): Promise<void> {
     await this.pool.query(
-      `INSERT INTO bot_self_roles (guild_id, role_id, category, emoji, description, position)
-       VALUES ($1, $2, $3, $4, $5, (SELECT COALESCE(MAX(position), 0) + 1 FROM bot_self_roles WHERE guild_id = $1))
+      `INSERT INTO bot_self_roles (guild_id, role_id, category, emoji, description, min_level, position)
+       VALUES ($1, $2, $3, $4, $5, $6, (SELECT COALESCE(MAX(position), 0) + 1 FROM bot_self_roles WHERE guild_id = $1))
        ON CONFLICT (guild_id, role_id) DO UPDATE SET category = EXCLUDED.category, emoji = EXCLUDED.emoji,
-         description = EXCLUDED.description, hidden = FALSE, updated_at = NOW()`,
-      [guildId, role.roleId, role.category, role.emoji, role.description],
+         description = EXCLUDED.description, min_level = EXCLUDED.min_level, hidden = FALSE, updated_at = NOW()`,
+      [guildId, role.roleId, role.category, role.emoji, role.description, role.minLevel ?? 0],
     );
   }
 

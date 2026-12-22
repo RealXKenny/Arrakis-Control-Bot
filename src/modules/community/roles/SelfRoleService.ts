@@ -59,7 +59,7 @@ class SelfRoleService {
     return resolveCatalog(await this.entries(guild.id), catalogContext(guild));
   }
 
-  public async add(guildId: string, role: { roleId: string; category: string; emoji: string | null; description: string | null }): Promise<void> {
+  public async add(guildId: string, role: { roleId: string; category: string; emoji: string | null; description: string | null; minLevel?: number }): Promise<void> {
     if (!this.storage) throw new Error("Self-assignable roles need DATABASE_URL to be changed from Discord.");
     await this.storage.save(guildId, role);
     this.scheduleRefresh();
