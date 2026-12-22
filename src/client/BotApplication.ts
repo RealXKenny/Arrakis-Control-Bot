@@ -297,6 +297,7 @@ interface BotConfig {
   databasePoolMax?: number;
   databaseBackgroundPoolMax?: number;
   databaseStatementTimeoutMs?: number;
+  databaseSlowQueryMs?: number;
   messageArchiveRetentionDays?: number;
   runtimeMetricsIntervalSeconds?: number;
   healthFile?: string;
@@ -776,10 +777,13 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.discordBotControlChannelId = config.discordBotControlChannelId ?? undefined;
   client.discordTicketCategoryId = config.discordTicketCategoryId ?? undefined;
   client.discordTicketTranscriptChannelId = config.discordTicketTranscriptChannelId ?? undefined;
+  const databaseLogger = createLogger("DATABASE", config.logLevel);
   // Dev note: One PostgreSQL pool waters tickets, rooms, levels, and music—water discipline applies to sockets too.
   client.tickets = config.databaseUrl ? new TicketRepository(config.databaseUrl, config.databaseSsl, config.databaseSslVerify ?? true, {
     max: config.databasePoolMax, backgroundMax: config.databaseBackgroundPoolMax, statementTimeoutMs: config.databaseStatementTimeoutMs,
     onConnectionError: onDatabaseConnectionError,
+    slowQueryMs: config.databaseSlowQueryMs,
+    onSlowQuery: (milliseconds, sql) => databaseLogger.warn(`Slow database query (${milliseconds} ms): ${sql}`),
   }) : null;
   client.dashboardChangelog = config.dashboardUrl ? new DashboardChangelogClient(config.dashboardUrl) : undefined;
   client.dashboardRoadmap = config.dashboardUrl ? new DashboardRoadmapClient(config.dashboardUrl) : undefined;

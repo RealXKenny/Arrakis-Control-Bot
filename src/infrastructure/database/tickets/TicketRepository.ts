@@ -1,3 +1,4 @@
+import { watchSlowQueries } from "../slowQueryLog.js";
 import { Pool, type PoolConfig, type QueryResultRow } from "pg";
 
 type TicketStatus = "provisioning" | "open" | "closed";
@@ -148,6 +149,9 @@ interface DatabasePoolOptions {
   backgroundMax?: number;
   /** Server-side statement limit and client-side query limit, in milliseconds. */
   statementTimeoutMs?: number;
+  /** Queries at or above this are reported; 0 or unset reports none. */
+  slowQueryMs?: number;
+  onSlowQuery?: (milliseconds: number, sql: string) => void;
   /**
    * Called when an idle connection breaks, for example when PostgreSQL restarts. Without a
    * listener, `pg` raises an unhandled error that would stop the process; with one, the broken
@@ -183,6 +187,8 @@ class TicketRepository {
     // Dev note: Two wells, so the spice harvest never drinks the ticket queue dry.
     this.pool = new Pool(config(options.max ?? 10, "arrakis-control"));
     this.backgroundPool = new Pool(config(options.backgroundMax ?? 5, "arrakis-control-background"));
+    const slow = options.onSlowQuery ?? (() => undefined);
+    for (const pool of [this.pool, this.backgroundPool]) watchSlowQueries(pool, options.slowQueryMs ?? 0, slow);
     const report = options.onConnectionError ?? (() => undefined);
     this.pool.on("error", (error) => report(error, "interactive"));
     this.backgroundPool.on("error", (error) => report(error, "background"));

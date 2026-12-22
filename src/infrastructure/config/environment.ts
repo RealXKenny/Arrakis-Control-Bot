@@ -106,6 +106,7 @@ interface EnvironmentConfig {
   databasePoolMax: number;
   databaseBackgroundPoolMax: number;
   databaseStatementTimeoutMs: number;
+  databaseSlowQueryMs: number;
   messageArchiveRetentionDays: number;
   runtimeMetricsIntervalSeconds: number;
   healthFile?: string;
@@ -326,6 +327,7 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
     databasePoolMax: parsePositiveInteger(process.env.DATABASE_POOL_MAX, 10, "DATABASE_POOL_MAX"),
     databaseBackgroundPoolMax: parsePositiveInteger(process.env.DATABASE_BACKGROUND_POOL_MAX, 5, "DATABASE_BACKGROUND_POOL_MAX"),
     databaseStatementTimeoutMs: parsePositiveInteger(process.env.DATABASE_STATEMENT_TIMEOUT_MS, 15_000, "DATABASE_STATEMENT_TIMEOUT_MS"),
+    databaseSlowQueryMs: process.env.DATABASE_SLOW_QUERY_MS?.trim() === "0" ? 0 : parsePositiveInteger(process.env.DATABASE_SLOW_QUERY_MS, 1_000, "DATABASE_SLOW_QUERY_MS"),
     messageArchiveRetentionDays: parseRetentionDays(process.env.MESSAGE_ARCHIVE_RETENTION_DAYS),
     runtimeMetricsIntervalSeconds: parseMetricsInterval(process.env.RUNTIME_METRICS_INTERVAL_SECONDS),
     healthFile: process.env.HEALTH_FILE?.trim() || undefined,
