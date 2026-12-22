@@ -1,0 +1,524 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`panel snapshots > keeps the FAQ panel 1`] = `
+[
+  {
+    "accent_color": 5991679,
+    "components": [
+      {
+        "items": [
+          {
+            "description": "Crimson Skies frequently asked questions banner",
+            "media": {
+              "url": "attachment://crimson-skies-faq.png",
+            },
+          },
+        ],
+        "type": 12,
+      },
+      {
+        "content": "# ❓・CRIMSON SKIES FAQ",
+        "type": 10,
+      },
+      {
+        "content": "Welcome to **Crimson Skies — Dune: Awakening Community Server!** 🏜️
+
+We are a **North American, self-hosted Dune: Awakening server** focused on community, exploration, progression, building, crafting, trading, and surviving Arrakis together.
+
+🌎 **Region:** North America
+⚔️ **Playstyle:** PvE + Deep Desert PvP
+🖥️ **Server:** Self-Hosted
+🎮 **Game:** Dune: Awakening",
+        "type": 10,
+      },
+    ],
+    "type": 17,
+  },
+  {
+    "accent_color": 5991679,
+    "components": [
+      {
+        "content": "### 🚪 HOW DO I GET STARTED?",
+        "type": 10,
+      },
+      {
+        "content": "New to Crimson Skies? Start here:
+
+1️⃣ Visit <#1539717471852953610>
+2️⃣ Read <#1538602111951175791>
+3️⃣ Pick your roles in <#1539717619584864398>
+4️⃣ See how to connect, our rates and PvP rules in the server settings channel
+5️⃣ Add our player settings from <#1539717593164947548> (there is a one-click script)
+6️⃣ Link your game account in <#1540105536526356611>
+
+Once you're set up, you're ready to explore Arrakis!",
+        "type": 10,
+      },
+    ],
+    "type": 17,
+  },
+  {
+    "accent_color": 5991679,
+    "components": [
+      {
+        "content": "### 🛡️ IS CRIMSON SKIES PVP OR PVE?",
+        "type": 10,
+      },
+      {
+        "content": "Both! Crimson Skies is **PvE, with PvP in the Deep Desert**.
+
+Outside the Deep Desert our focus is cooperative gameplay, exploration, progression, resource gathering, crafting, building, trading, and community activities. In the **Deep Desert** other players can attack you, so travel with your guild and stay alert.
+
+The full PvP rules are in the server settings channel and the server rules in <#1538602111951175791>.",
+        "type": 10,
+      },
+    ],
+    "type": 17,
+  },
+  {
+    "accent_color": 5991679,
+    "components": [
+      {
+        "content": "### 🔁 WHEN DOES THE SERVER RESTART OR WIPE?",
+        "type": 10,
+      },
+      {
+        "content": "The server reboots **every day at 4:00 AM Eastern time**. The Deep Desert wipes with the **weekly Coriolis storm** and again at the **Tuesday reboot**, so get your vehicles and loot out first.
+
+Use \`/storm\` for the next storm, and press the **Reboot alerts**, **Storm alerts** or **Spice alerts** button under those posts to get (or stop) pings.",
+        "type": 10,
+      },
+    ],
+    "type": 17,
+  },
+  {
+    "accent_color": 5991679,
+    "components": [
+      {
+        "content": "### 🔗 WHY SHOULD I LINK MY ACCOUNT?",
+        "type": 10,
+      },
+      {
+        "content": "Linking in <#1540105536526356611> connects your Discord to your character. It unlocks \`/base\` (your bases and upkeep DMs), \`/bank\`, \`/bounty\`, leaderboard prizes, achievement rewards, base imports and blueprint sharing, and the website's player features.",
+        "type": 10,
+      },
+    ],
+    "type": 17,
+  },
+  {
+    "accent_color": 5991679,
+    "components": [
+      {
+        "content": "### ⚙️ WHAT GAME SETTINGS DO I NEED?",
+        "type": 10,
+      },
+      {
+        "content": "Our server changes some settings your game needs to know about. Add the \`Game.ini\` and \`Engine.ini\` lines from <#1539717593164947548>, or download the one-click script there. When they change, a **Player settings updated** post shows exactly which lines to add or remove.",
+        "type": 10,
+      },
+    ],
+    "type": 17,
+  },
+  {
+    "accent_color": 5991679,
+    "components": [
+      {
+        "content": "-# CRIMSON SKIES FAQ PART 2",
+        "type": 10,
+      },
+      {
+        "content": "### 📚 WHERE CAN I FIND GAME HELP?",
+        "type": 10,
+      },
+      {
+        "content": "Start with <#1539747775145582733>.
+
+**THE ARCHIVES** also includes:
+💡 <#1539747801661964288> — Game Tips
+🛠️ <#1539747859799212083> — Builds
+🔨 <#1539747930846662768> — Crafting
+⛏️ <#1539747975314542623> — Resources
+🌪️ <#1547655623561187518> — Coriolis Storms
+
+Need more help? Ask in <#1532230917786177599>, or mention the bot with your question. \`/dune\` is a quick reference for vehicles, regions, storms, spice and water.",
+        "type": 10,
+      },
+    ],
+    "type": 17,
+  },
+  {
+    "accent_color": 5991679,
+    "components": [
+      {
+        "content": "### 👥 LOOKING FOR A GROUP?",
+        "type": 10,
+      },
+      {
+        "content": "Use <#1539718860297601125> to find players for **PvE, Deep Desert PvP, exploration, resource runs, progression, or general gameplay**.
+
+We have **Sietch Voice, Deep Desert, PvE, LFG and AFK** voice channels. Join the join-to-create channel for a voice room of your own, and listen together in the music lounge.",
+        "type": 10,
+      },
+    ],
+    "type": 17,
+  },
+  {
+    "accent_color": 5991679,
+    "components": [
+      {
+        "content": "### 💰 CAN I TRADE WITH OTHER PLAYERS?",
+        "type": 10,
+      },
+      {
+        "content": "Yes! Our **SPICE MARKET** includes:
+
+💰 <#1539718497398161479> — Trading
+🏪 <#1539718535389904967> — Marketplace
+🔄 <#1539718563017785384> — Buy & Sell
+📦 <#1539718599759896666> — Resource Trading
+📊 <#1539748711486324756> — Live trade rates
+
+\`/market\` shows the lowest asking prices on the CHOAM Exchange and \`/market-history\` how a price moved. Clearly state what you're **buying, selling, or trading**.",
+        "type": 10,
+      },
+    ],
+    "type": 17,
+  },
+  {
+    "accent_color": 5991679,
+    "components": [
+      {
+        "content": "### 🏦 WHAT ARE THE PLAYER BANK AND BOUNTIES?",
+        "type": 10,
+      },
+      {
+        "content": "The **player bank** keeps Solaris and items safe on the website. \`/bank balance\` shows it and \`/bank withdraw\` sends Solaris or an item to your character for your next login. Prizes and rewards are paid into it.
+
+\`/bounty board\` lists open bounties. \`/bounty post\` puts Solaris from your bank on a player, and \`/bounty collect\` pays out bounties you earned with a PvP kill.",
+        "type": 10,
+      },
+    ],
+    "type": 17,
+  },
+  {
+    "accent_color": 5991679,
+    "components": [
+      {
+        "content": "### 🏰 ARE GUILDS ALLOWED?",
+        "type": 10,
+      },
+      {
+        "content": "Absolutely!
+
+Use <#1539718924990681088> to recruit members or find a guild.
+
+**LANDSRAAD** also includes:
+🏛️ <#1539719190133477427> — Faction Talk
+⚖️ <#1539719223608348753> — Guild Politics
+🗺️ <#1539749090211008622> — Territory
+🤝 <#1539719270517317783> — Alliances
+
+\`/factions\` shows how many players are Atreides, Harkonnen or neutral. Keep guild interactions, diplomacy, and disagreements respectful.",
+        "type": 10,
+      },
+    ],
+    "type": 17,
+  },
+  {
+    "accent_color": 5991679,
+    "components": [
+      {
+        "content": "### 🏆 ARE THERE LEADERBOARDS AND LEVELS?",
+        "type": 10,
+      },
+      {
+        "content": "Yes! \`/leaderboard\` ranks Solaris, PvP, playtime, dungeon records, Processed Ice and base builders, with **weekly races** whose prizes go to the winners' banks. Guild wars standings show under PvP.
+
+Chatting and voice time earn community XP: \`/level rank\` shows yours and \`/achievements\` your badges. Server boosters earn double XP, and achievements can pay Solaris into your bank.",
+        "type": 10,
+      },
+    ],
+    "type": 17,
+  },
+  {
+    "accent_color": 5991679,
+    "components": [
+      {
+        "content": "-# CRIMSON SKIES FAQ PART 3",
+        "type": 10,
+      },
+      {
+        "content": "### 🎉 ARE THERE COMMUNITY EVENTS?",
+        "type": 10,
+      },
+      {
+        "content": "Yes! Watch <#1539748867833200640> and <#1539717568678469723> for upcoming events, giveaways and important announcements. Sign up for events on the website; staff take attendance in voice, and attendance rewards are paid into your bank.",
+        "type": 10,
+      },
+    ],
+    "type": 17,
+  },
+  {
+    "accent_color": 5991679,
+    "components": [
+      {
+        "content": "### 💡 HAVE A SUGGESTION?",
+        "type": 10,
+      },
+      {
+        "content": "Post ideas and constructive feedback in <#1539758595363840091>. The bot sorts and summarises posts, points out similar ideas, and staff mark each post as planned, in progress or done. \`/roadmap\` shows what's planned.",
+        "type": 10,
+      },
+    ],
+    "type": 17,
+  },
+  {
+    "accent_color": 5991679,
+    "components": [
+      {
+        "content": "### 🆘 NEED STAFF HELP?",
+        "type": 10,
+      },
+      {
+        "content": "For server issues, account problems, or anything requiring staff assistance, open a ticket through <#1547327929086775376>.
+
+To report a player, use **Report a Player** there, or right-click the member → **Apps** → **Report player**. Please avoid public arguments or callouts, and include evidence in your report.",
+        "type": 10,
+      },
+    ],
+    "type": 17,
+  },
+  {
+    "accent_color": 5991679,
+    "components": [
+      {
+        "content": "### 🧰 WHAT ELSE CAN THE BOT DO?",
+        "type": 10,
+      },
+      {
+        "content": "🔹 \`/help\` lists every command
+🔹 Mention the bot or use \`/chat\` to ask it anything about the server
+🔹 Right-click any message → **Apps** → **Translate** to read it in your language
+🔹 \`/remind\` pings you later
+🔹 \`/changelog\` shows what's new
+🔹 \`/poker\` opens a play-money Texas Hold'em table as a Discord Activity",
+        "type": 10,
+      },
+    ],
+    "type": 17,
+  },
+  {
+    "accent_color": 5991679,
+    "components": [
+      {
+        "content": "## 🌵 WELCOME TO CRIMSON SKIES",
+        "type": 10,
+      },
+      {
+        "content": "**Explore • Build • Trade • Survive**
+
+Help your fellow travelers, respect the community, and enjoy your time on Arrakis.
+
+**The desert is unforgiving — your fellow players don't have to be.** 🏜️",
+        "type": 10,
+      },
+      {
+        "spacing": 1,
+        "type": 14,
+      },
+      {
+        "content": "-# Crimson Skies • Dune: Awakening Community Server",
+        "type": 10,
+      },
+    ],
+    "type": 17,
+  },
+]
+`;
+
+exports[`panel snapshots > keeps the donation panel 1`] = `
+{
+  "accent_color": 10185727,
+  "components": [
+    {
+      "items": [
+        {
+          "description": "Support the server banner",
+          "media": {
+            "url": "attachment://support-the-server.png",
+          },
+        },
+      ],
+      "type": 12,
+    },
+    {
+      "content": "## Support the server",
+      "type": 10,
+    },
+    {
+      "content": "Enjoying your time in our community? Consider supporting us with a donation. Every contribution, big or small, helps us keep the server running, improve our services, and keep bringing new features, events, and experiences to everyone.",
+      "type": 10,
+    },
+    {
+      "content": "-# Donations are completely optional. Whether you donate or simply hang out, we're glad to have you here.",
+      "type": 10,
+    },
+    {
+      "spacing": 2,
+      "type": 14,
+    },
+    {
+      "accessory": {
+        "emoji": {
+          "animated": false,
+          "id": undefined,
+          "name": "☕",
+        },
+        "label": "Donate on Ko-fi",
+        "style": 5,
+        "type": 2,
+        "url": "https://ko-fi.com/example",
+      },
+      "components": [
+        {
+          "content": "### Donate on Ko-fi
+[ko-fi.com/example](https://ko-fi.com/example)",
+          "type": 10,
+        },
+      ],
+      "type": 9,
+    },
+    {
+      "spacing": 1,
+      "type": 14,
+    },
+    {
+      "content": "-# Arrakis Control • Thank you for being part of our community",
+      "type": 10,
+    },
+  ],
+  "type": 17,
+}
+`;
+
+exports[`panel snapshots > keeps the ticket panel 1`] = `
+{
+  "accent_color": 5991679,
+  "components": [
+    {
+      "items": [
+        {
+          "description": "Arrakis support ticket banner",
+          "media": {
+            "url": "attachment://arrakis-support-tickets.png",
+          },
+        },
+      ],
+      "type": 12,
+    },
+    {
+      "content": "## Open a private support ticket",
+      "type": 10,
+    },
+    {
+      "content": "Choose the route that best matches your request. A short intake will collect the context staff need before opening your private channel.",
+      "type": 10,
+    },
+    {
+      "spacing": 1,
+      "type": 14,
+    },
+    {
+      "content": "### Where should we route you?",
+      "type": 10,
+    },
+    {
+      "components": [
+        {
+          "custom_id": "ticket-category",
+          "max_values": 1,
+          "min_values": 1,
+          "options": [
+            {
+              "description": "Discord linking, verification, or character account help",
+              "emoji": {
+                "animated": false,
+                "id": undefined,
+                "name": "🔗",
+              },
+              "label": "Account & Linking",
+              "value": "account-linking",
+            },
+            {
+              "description": "Errors, bot problems, panels, or server connectivity",
+              "emoji": {
+                "animated": false,
+                "id": undefined,
+                "name": "🛠️",
+              },
+              "label": "Technical Support",
+              "value": "technical-support",
+            },
+            {
+              "description": "Private conduct, rule violation, or moderation report",
+              "emoji": {
+                "animated": false,
+                "id": undefined,
+                "name": "🛡️",
+              },
+              "label": "Report a Player",
+              "value": "player-report",
+            },
+            {
+              "description": "Guild membership, roles, events, or community questions",
+              "emoji": {
+                "animated": false,
+                "id": undefined,
+                "name": "🏛️",
+              },
+              "label": "Guild & Community",
+              "value": "guild-community",
+            },
+            {
+              "description": "Dune gameplay, server access, characters, or recovery",
+              "emoji": {
+                "animated": false,
+                "id": undefined,
+                "name": "🌍",
+              },
+              "label": "Gameplay & Server",
+              "value": "gameplay-server",
+            },
+            {
+              "description": "Anything that does not fit another support category",
+              "emoji": {
+                "animated": false,
+                "id": undefined,
+                "name": "💬",
+              },
+              "label": "General & Other",
+              "value": "general-other",
+            },
+          ],
+          "placeholder": "What can we help you with?",
+          "type": 3,
+        },
+      ],
+      "type": 1,
+    },
+    {
+      "spacing": 1,
+      "type": 14,
+    },
+    {
+      "content": "🔒 **Private** — visible only to you and staff
+🔗 **Connected** — linked Dune details attach automatically
+🧾 **Recorded** — closure saves a transcript and removes the channel
+
+*One active ticket per member.*",
+      "type": 10,
+    },
+  ],
+  "type": 17,
+}
+`;
