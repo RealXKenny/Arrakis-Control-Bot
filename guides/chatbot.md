@@ -99,6 +99,10 @@ How it answers with the model:
 - The model stays fully in memory while the bot runs, so it is never slow to wake up. A message that arrives while it is still loading waits up to 45 seconds for it.
 - Before loading, the bot checks how much of the server's memory is still free and refuses to load a model that wouldn't fit, so it can't crash the bot by running out of memory.
 
+On a **new** Pterodactyl server with `CHATBOT_AI=true` already set in the egg variables, the installer downloads the model
+during install, so the first start doesn't have to. It needs the disk space up front. An existing server downloads it at
+the next start, as before. To do it by hand after a build: `node scripts/download-model.mjs`.
+
 Shard 0 downloads and loads the model at startup. Any other shard that serves your server loads its own copy on its first message.
 
 ## Learning from chat

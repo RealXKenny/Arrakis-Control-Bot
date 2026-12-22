@@ -17,6 +17,8 @@ const WIKI = "https://awakening.wiki";
 const OUTPUT = path.resolve(process.cwd(), "data", "game-knowledge", "awakening-wiki.json");
 const USER_AGENT = "ArrakisControlBot/2 (game knowledge snapshot; github.com/RealXKenny/Arrakis-Control-Bot)";
 const MAX_TEXT = 700;
+/** The longer text the AI model reads: the whole article, up to this length. */
+const MAX_DETAIL = 2_500;
 const PAUSE_MS = 400;
 /** Pages that are wiki housekeeping, not game knowledge. */
 const SKIP_TITLE = /^(Main Page|Sandbox|Test|Template|Changelog|Community|Wiki )|\/(doc|sandbox|testcases)$/i;
@@ -32,12 +34,16 @@ async function api(values) {
   }
 }
 
-function clean(extract) {
+function clean(extract, max = MAX_TEXT) {
+  // Some pages leave template names in the extract (repeating the lead before them) and unfilled [PLACEHOLDERS].
+  const hatnote = extract.lastIndexOf("Template:Hatnote");
+  if (hatnote >= 0) extract = extract.slice(hatnote + "Template:Hatnote".length);
+  extract = extract.replace(/Template:[\w-]+/g, "").replace(/[^.!?\n]*\[[A-Z_ ]{3,}\][^.!?\n]*[.!?]?/g, "");
   const lines = extract.split("\n").map((line) => line.trim()).filter((line) => line && !/^=+.*=+$/.test(line) && !/^\[\[File:/i.test(line) && !/^File:/i.test(line));
   // Many game pages open with an in-game flavour quote; the facts come after it.
   if (lines.length > 1 && /^["“].*["”]$/.test(lines[0])) lines.shift();
   let text = lines.join(" ").replace(/\s+/g, " ").replace(/\s+([.,;:])/g, "$1").trim();
-  if (text.length > MAX_TEXT) text = `${text.slice(0, MAX_TEXT).replace(/\s+\S*$/, "")}…`;
+  if (text.length > max) text = `${text.slice(0, max).replace(/\s+\S*$/, "")}…`;
   return text;
 }
 
@@ -84,6 +90,27 @@ pages.length = 0;
 pages.push(...unique);
 
 pages.sort((left, right) => left.title.localeCompare(right.title));
+
+// The wiki returns whole articles one at a time, so this pass is the slow one. A page that fails keeps its opening text.
+process.stdout.write("\nReading whole articles\n");
+let next = 0;
+let failed = 0;
+async function readDetails() {
+  while (next < pages.length) {
+    const page = pages[next++];
+    try {
+      const value = await api({ action: "query", titles: page.title, prop: "extracts", explaintext: "1" });
+      const detail = clean(value.query?.pages?.[0]?.extract ?? "", MAX_DETAIL);
+      if (detail.length > page.text.length + 100) page.detail = detail;
+    } catch {
+      failed += 1;
+    }
+    if (next % 100 === 0) process.stdout.write(`${next}/${pages.length}\n`);
+    await sleep(PAUSE_MS);
+  }
+}
+await Promise.all([readDetails(), readDetails(), readDetails(), readDetails()]);
+if (failed) process.stdout.write(`${failed} articles kept only their opening text\n`);
 const output = {
   source: WIKI,
   license: "CC BY-NC-SA 4.0",

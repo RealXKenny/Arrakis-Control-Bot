@@ -13,10 +13,13 @@ import { isRecord } from "../../../shared/validation/isRecord.js";
 const SNAPSHOT_FILE = path.resolve(process.cwd(), "data", "game-knowledge", "awakening-wiki.json");
 const MAX_PAGES = 5_000;
 const MAX_TEXT = 1_000;
+const MAX_DETAIL = 2_500;
 
 interface WikiPage {
   title: string;
   text: string;
+  /** More of the article, for the AI model to read. */
+  detail?: string;
   aliases?: string[];
 }
 
@@ -33,6 +36,7 @@ function gameWikiEntries(file = SNAPSHOT_FILE): KnowledgeEntry[] {
     source: "wiki" as const,
     title: page.title,
     answer: page.text,
+    ...(page.detail ? { detail: page.detail } : {}),
     keywords: `${(page.aliases ?? []).join(" ")} dune awakening`,
   }));
 }
@@ -48,7 +52,8 @@ function wikiPages(raw: unknown): WikiPage[] {
     if (!title || text.length < 20 || seen.has(title)) continue;
     seen.add(title);
     const aliases = Array.isArray(value.aliases) ? value.aliases.filter((alias): alias is string => typeof alias === "string").map((alias) => alias.slice(0, 120)).slice(0, 12) : [];
-    pages.push({ title, text, ...(aliases.length ? { aliases } : {}) });
+    const detail = typeof value.detail === "string" ? value.detail.replace(/\s+/g, " ").trim().slice(0, MAX_DETAIL) : "";
+    pages.push({ title, text, ...(detail ? { detail } : {}), ...(aliases.length ? { aliases } : {}) });
   }
   return pages;
 }

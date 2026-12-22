@@ -133,11 +133,8 @@ class LocalLanguageModel {
   }
 
   private async start(): Promise<void> {
-    const dir = path.resolve(this.config.modelDir);
-    await mkdir(dir, { recursive: true });
     this.log.info(`Preparing the chatbot's AI model (${this.config.modelUri}). The first download can take a few minutes.`);
-    const file = await this.engine.download(this.config.modelUri, dir);
-    if (this.config.sha256) await verifyChecksum(file, this.config.sha256);
+    const file = await fetchModel(this.config, this.engine);
 
     const size = (await stat(file)).size;
     const memory = await this.memoryLimit();
@@ -158,6 +155,18 @@ class LocalLanguageModel {
     this.state = "ready";
     this.log.info(`The chatbot's AI model is ready (${gigabytes(size)}, ${this.config.threads} CPU threads).`);
   }
+}
+
+/**
+ * Downloads the configured model (or finds it already there) and checks it, without loading it. The Pterodactyl
+ * installer uses this so a new server starts with its model in place.
+ */
+async function fetchModel(config: Pick<ChatbotAiConfig, "modelUri" | "sha256" | "modelDir">, engine: Pick<ModelEngine, "download"> = llamaCppEngine()): Promise<string> {
+  const dir = path.resolve(config.modelDir);
+  await mkdir(dir, { recursive: true });
+  const file = await engine.download(config.modelUri, dir);
+  if (config.sha256) await verifyChecksum(file, config.sha256);
+  return file;
 }
 
 /** Reads the whole file once; a mismatch deletes it so the next start downloads it again. */
@@ -249,5 +258,5 @@ function llamaCppEngine(): ModelEngine {
   };
 }
 
-export { LocalLanguageModel, cleanOutput, containerMemory, llamaCppEngine };
+export { LocalLanguageModel, cleanOutput, containerMemory, fetchModel, llamaCppEngine };
 export type { ChatTurn, GenerateOptions, LoadedModel, ModelEngine, ModelRequest, ModelState };

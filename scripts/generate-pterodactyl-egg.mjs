@@ -160,6 +160,12 @@ cd /mnt/server
 # Canvas requires its native install step; run package scripts only as the unprivileged node user.
 chown -R 1000:1000 /mnt/server
 su -s /bin/bash node -c 'cd /mnt/server && npm ci --no-audit --no-fund && npm run build && npm prune --omit=dev --no-audit --no-fund && node -e "require(process.argv[1])" canvas'
+
+# With the AI chatbot on, fetch its model now so the first start doesn't have to. A failure here is not fatal: the bot
+# downloads it at startup instead.
+if [ -f scripts/download-model.mjs ]; then
+  su -s /bin/bash node -c 'cd /mnt/server && node scripts/download-model.mjs' || echo "The AI model was not downloaded; the bot fetches it when it starts." >&2
+fi
 `;
 
 /** Validation for settings with a fixed shape; everything else stays a free string validated by the bot at startup. */
