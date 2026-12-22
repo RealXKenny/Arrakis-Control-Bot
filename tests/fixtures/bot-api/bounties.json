@@ -73,6 +73,55 @@
         "url": "https://dashboard.example.com/pvp?tab=bounties"
       }
     },
+    "mine": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "200000000000000001",
+        "username": "muaddib",
+        "roles": [],
+        "action": "mine"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "bounties": [
+          {
+            "id": "bt_0123456789abcdef0123456789abcdef",
+            "targetName": "Feyd",
+            "amount": "10000",
+            "state": "open",
+            "createdAt": 1765540800000,
+            "expiresAt": 1766145600000,
+            "kill": null,
+            "claimedAt": null,
+            "mine": true,
+            "posterName": "muaddib",
+            "collectable": false,
+            "endedAt": null,
+            "endReason": null
+          },
+          {
+            "id": "bt_fedcba9876543210fedcba9876543210",
+            "targetName": "Rabban",
+            "amount": "25000",
+            "state": "cancelled",
+            "createdAt": 1765540800000,
+            "expiresAt": 1766145600000,
+            "kill": null,
+            "claimedAt": null,
+            "mine": true,
+            "posterName": "muaddib",
+            "collectable": false,
+            "endedAt": 1765627200000,
+            "endReason": "poster"
+          }
+        ],
+        "total": 2,
+        "url": "https://dashboard.example.com/pvp?tab=bounties"
+      }
+    },
     "targets": {
       "request": {
         "userId": "100000000000000001",

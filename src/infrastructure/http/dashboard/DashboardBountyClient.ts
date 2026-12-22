@@ -25,6 +25,12 @@ export interface Bounty {
   collectable: boolean;
 }
 
+/** One of the member's own bounties, with how it ended once it has. */
+export interface OwnBounty extends Bounty {
+  endedAt: number | null;
+  endReason: "expired" | "poster" | "staff" | "system" | null;
+}
+
 export interface BountyLimits {
   min: number;
   maxActive: number;
@@ -112,6 +118,18 @@ export function parseBounty(value: unknown): Bounty {
   };
 }
 
+const END_REASONS = new Set(["expired", "poster", "staff", "system"]);
+
+export function parseOwnBounty(value: unknown): OwnBounty {
+  const bounty = parseBounty(value);
+  const extra = value as Record<string, unknown>;
+  return {
+    ...bounty,
+    endedAt: count(extra.endedAt),
+    endReason: typeof extra.endReason === "string" && END_REASONS.has(extra.endReason) ? (extra.endReason as OwnBounty["endReason"]) : null,
+  };
+}
+
 function parseList(value: unknown, max: number): Bounty[] {
   if (!Array.isArray(value) || value.length > max) return invalid();
   return value.map(parseBounty);
@@ -163,6 +181,14 @@ export class DashboardBountyClient {
       board: { bankOpen: body.bankOpen, linked: body.linked, board: parseList(body.board, 50), mine: parseList(body.mine, 50), limits: parseLimits(body.limits) },
       url: pageUrl(body.url, this.origin),
     };
+  }
+
+  /** The member's own bounties, running and finished, newest first. */
+  public async mine(member: BankMember): Promise<{ bounties: OwnBounty[]; total: number; url: string }> {
+    const body = await this.send({ ...this.memberFields(member), action: "mine" }, 15_000);
+    const total = count(body.total, 10_000);
+    if (!Array.isArray(body.bounties) || body.bounties.length > 25 || total === null) return invalid();
+    return { bounties: body.bounties.map(parseOwnBounty), total, url: pageUrl(body.url, this.origin) };
   }
 
   public async targets(member: BankMember, query: string): Promise<string[]> {
@@ -237,7 +263,10 @@ export class DashboardBountyClient {
       if (record(body) && body.status === "refused" && typeof body.code === "string" && CODE.test(body.code)) {
         throw new BountyRefusedError(body.code, text(body.error, 300) ?? "The bounty board refused that.");
       }
-      if (response.status === 404) throw new BountyUnavailableError("unsupported");
+      // A dashboard without a newer action (`mine`) answers 400 "invalid" instead of 404.
+      if (response.status === 404 || (response.status === 400 && record(body) && body.status === "invalid")) {
+        throw new BountyUnavailableError("unsupported");
+      }
       if (response.status === 429) throw new BountyRefusedError("RATE_LIMITED", "You are going too fast. Try again in a moment.");
       if (response.status === 503) throw new BountyUnavailableError("busy");
       throw new BountyUnavailableError("failed");

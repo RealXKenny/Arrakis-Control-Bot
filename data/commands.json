@@ -192,13 +192,25 @@
   },
   {
     "name": "bank",
-    "description": "See your player bank, take Solaris or items out, or pay another member.",
+    "description": "See your player bank and its history, take Solaris or items out, or pay a member.",
     "type": 1,
     "options": [
       {
         "name": "balance",
         "description": "See your stored Solaris, items and recent transfers.",
         "type": 1
+      },
+      {
+        "name": "history",
+        "description": "See your past deposits and withdrawals.",
+        "type": 1,
+        "options": [
+          {
+            "name": "page",
+            "description": "Which page; 1 is the newest.",
+            "type": 4
+          }
+        ]
       },
       {
         "name": "pay",
@@ -368,6 +380,11 @@
       {
         "name": "board",
         "description": "See the open bounties and your own.",
+        "type": 1
+      },
+      {
+        "name": "mine",
+        "description": "See the bounties you posted and how they ended.",
         "type": 1
       },
       {

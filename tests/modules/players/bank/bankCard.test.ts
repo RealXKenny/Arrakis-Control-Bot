@@ -1,8 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { BankLot, BankTransfer, BankView } from "../../../../src/infrastructure/http/dashboard/DashboardBankClient.js";
-import {
-  BANK_CARD_LOTS,
+import { BANK_CARD_LOTS,
   bankBalanceBody,
   cachedLots,
   forgetLots,
@@ -10,8 +9,7 @@ import {
   lotChoices,
   parseSolarisAmount,
   withdrawalKey,
-  withdrawalResult,
-} from "../../../../src/modules/players/bank/bankCard.js";
+  withdrawalResult, bankHistoryBody } from "../../../../src/modules/players/bank/bankCard.js";
 
 const URL = "https://dashboard.example.com/bank";
 const lot = (name: string, extra: Partial<BankLot> = {}): BankLot => ({
@@ -119,3 +117,22 @@ describe("/bank withdraw", () => {
     expect(load).toHaveBeenCalledTimes(3);
   });
 });
+
+describe("/bank history card", () => {
+  const url = "https://dashboard.example.com/bank";
+  const transfer = {
+    id: "bwd_1", kind: "withdrawal" as const, asset: "solaris" as const, amount: "5000", itemName: null,
+    state: "completed" as const, failureCode: null, restoreNote: null, createdAt: 1_765_224_000_000, updatedAt: 1_765_224_001_000,
+  };
+
+  it("lists a page and says how to reach older entries", () => {
+    const body = bankHistoryBody({ transfers: [transfer], page: 1, pages: 3, total: 23 }, url);
+    expect(body).toContain("• Withdrew 5,000 Solaris, done <t:1765224001:R>");
+    expect(body).toContain("Page 1 of 3. Use `/bank history page:2`");
+  });
+
+  it("says when there is nothing yet", () => {
+    expect(bankHistoryBody({ transfers: [], page: 1, pages: 1, total: 0 }, url)).toContain("No deposits or withdrawals yet.");
+  });
+});
+

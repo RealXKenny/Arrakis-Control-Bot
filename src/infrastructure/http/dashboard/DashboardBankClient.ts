@@ -53,6 +53,13 @@ export interface BankView {
   transfers: BankTransfer[];
 }
 
+export interface BankHistory {
+  transfers: BankTransfer[];
+  page: number;
+  pages: number;
+  total: number;
+}
+
 export type BankWithdrawal =
   | { asset: "solaris"; amount: string; idempotencyKey: string }
   | { asset: "item"; lot: string; quantity: number; idempotencyKey: string };
@@ -169,6 +176,15 @@ export function parseBankView(value: unknown): BankView {
   };
 }
 
+export function parseBankHistory(value: unknown): BankHistory {
+  if (!record(value) || !Array.isArray(value.transfers) || value.transfers.length > 25) return invalid();
+  const page = count(value.page, 1_000);
+  const pages = count(value.pages, 1_000);
+  const total = count(value.total, 100_000);
+  if (page === null || pages === null || total === null || page < 1 || page > pages) return invalid();
+  return { transfers: value.transfers.map(parseBankTransfer), page, pages, total };
+}
+
 export function parseBankPayment(body: Record<string, unknown>, url: string): BankPaymentResult {
   const { confirm, payment } = body;
   if (record(confirm) && typeof confirm.amount === "string" && AMOUNT.test(confirm.amount) &&
@@ -235,7 +251,10 @@ export async function postBankRequest(
     if (record(body) && body.status === "refused" && typeof body.code === "string" && CODE.test(body.code)) {
       throw new BankRefusedError(body.code, text(body.error, 300) ?? "The bank refused that.");
     }
-    if (response.status === 404) throw new BankUnavailableError("unsupported");
+    // A dashboard without a newer action (`pay`, `history`) answers 400 "invalid" instead of 404.
+    if (response.status === 404 || (response.status === 400 && record(body) && body.status === "invalid")) {
+      throw new BankUnavailableError("unsupported");
+    }
     if (response.status === 429) throw new BankRefusedError("RATE_LIMITED", "You are going too fast. Try again in a moment.");
     if (response.status === 503) throw new BankUnavailableError("busy");
     throw new BankUnavailableError("failed");
@@ -258,6 +277,12 @@ export class DashboardBankClient {
   public async view(member: BankMember): Promise<{ bank: BankView; url: string }> {
     const body = await this.post({ ...this.memberFields(member), action: "view" }, 15_000);
     return { bank: parseBankView(body.bank), url: bankPageUrl(body.url, this.origin) };
+  }
+
+  /** One page of the member's deposits and withdrawals, newest first. */
+  public async history(member: BankMember, page: number): Promise<{ history: BankHistory; url: string }> {
+    const body = await this.post({ ...this.memberFields(member), action: "history", page }, 15_000);
+    return { history: parseBankHistory(body.history), url: bankPageUrl(body.url, this.origin) };
   }
 
   /**

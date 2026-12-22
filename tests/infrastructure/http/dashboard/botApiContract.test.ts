@@ -351,6 +351,32 @@ describe("POST /api/v1/bot/bank", () => {
     }
   });
 
+  it("sends the example history request and reads the page", async () => {
+    const example = botApiExample("bank.json", "history");
+    const { fetcher, calls } = answering(example);
+    const sent = example.request as Sent & { page: number };
+    const result = await new DashboardBankClient(ORIGIN, "token", fetcher).history(member(sent), sent.page);
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    expect(result).toEqual({ history: example.response.history, url: example.response.url });
+  });
+
+  it("reports a dashboard without a newer action as unsupported", async () => {
+    const sent = botApiExample("bank.json", "view").request as Sent;
+    const older = (() => Promise.resolve(Response.json({ ok: false, apiVersion: "1", status: "invalid", error: "Invalid bank request." }, { status: 400 }))) as typeof fetch;
+    const bank = await new DashboardBankClient(ORIGIN, "token", older).history(member(sent), 1).catch((caught: unknown) => caught);
+    const bounties = await new DashboardBountyClient(ORIGIN, "token", older).mine(member(sent)).catch((caught: unknown) => caught);
+    expect(bank).toMatchObject({ reason: "unsupported" });
+    expect(bounties).toMatchObject({ reason: "unsupported" });
+  });
+
+  it("sends the example own-bounties request and reads how each ended", async () => {
+    const example = botApiExample("bounties.json", "mine");
+    const { fetcher, calls } = answering(example);
+    const result = await new DashboardBountyClient(ORIGIN, "token", fetcher).mine(member(example.request as Sent));
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    expect(result).toEqual({ bounties: example.response.bounties, total: example.response.total, url: example.response.url });
+  });
+
   it("reads the bank's own refusal and tells an older dashboard apart", async () => {
     const example = botApiExample("bank.json", "online");
     const sent = example.request as Sent & { amount: string; idempotencyKey: string };

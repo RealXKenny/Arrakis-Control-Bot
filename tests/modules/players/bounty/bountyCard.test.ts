@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { Bounty, BountyBoard } from "../../../../src/infrastructure/http/dashboard/DashboardBountyClient.js";
-import { bountyBoardBody, bountyKey, collectBody, ownBountyChoices, postedBody } from "../../../../src/modules/players/bounty/bountyCard.js";
+import { translate } from "../../../../src/shared/i18n/botPhrases.js";
+import type { Bounty, BountyBoard, OwnBounty } from "../../../../src/infrastructure/http/dashboard/DashboardBountyClient.js";
+import { bountyBoardBody, bountyKey, collectBody, ownBountiesBody, ownBountyChoices, postedBody } from "../../../../src/modules/players/bounty/bountyCard.js";
 
 const URL = "https://dashboard.example.com/pvp?tab=bounties";
 const bounty = (over: Partial<Bounty> = {}): Bounty => ({
@@ -64,3 +65,31 @@ describe("bounty board card", () => {
     expect(postedBody(bounty(), URL)).toContain("**10,000 Solaris** on **Feyd**");
   });
 });
+
+describe("/bounty mine card", () => {
+  const own = (over: Partial<OwnBounty> = {}): OwnBounty => ({ ...bounty({ mine: true }), endedAt: null, endReason: null, ...over });
+
+  it("lists running bounties first and says how each finished one ended", () => {
+    const body = ownBountiesBody([
+      own(),
+      own({ targetName: "Rabban", state: "cancelled", endedAt: 1_765_627_200_000, endReason: "poster" }),
+      own({ targetName: "Piter", state: "expired", endReason: "expired" }),
+      own({ targetName: "Iakin", state: "claimed", endedAt: 1_765_627_200_000 }),
+    ], 6, URL);
+    expect(body.indexOf("**Running**")).toBeLessThan(body.indexOf("**Finished**"));
+    expect(body).toContain("• **Rabban**: 10,000 Solaris · taken down by you <t:1765627200:R>, refunded");
+    expect(body).toContain("• **Piter**: 10,000 Solaris · ran out, refund on the way");
+    expect(body).toContain("• **Iakin**: 10,000 Solaris · collected <t:1765627200:R>");
+    expect(body).toContain("-# And 2 more on the dashboard.");
+  });
+
+  it("points at /bounty post when there are none", () => {
+    expect(ownBountiesBody([], 0, URL)).toContain("`/bounty post`");
+  });
+
+  it("translates every finished line", () => {
+    const line = ownBountiesBody([own({ state: "cancelled", endedAt: 1_765_627_200_000, endReason: "staff" })], 1, URL);
+    expect(translate("de", line)).toContain("vom Team entfernt <t:1765627200:R>, erstattet");
+  });
+});
+
