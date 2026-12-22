@@ -2976,5 +2976,14 @@
   "Paste what they sent. Links in it are not clickable for staff.": "Вставьте текст. Ссылки будут некликабельны.",
   "Read the lyrics of the song playing now.": "Прочитать текст играющей песни.",
   "First day, YYYY-MM-DD, New York time.": "Первый день, ГГГГ-ММ-ДД, по времени Нью-Йорка.",
-  "Last day, YYYY-MM-DD, New York time (included).": "Последний день, ГГГГ-ММ-ДД, по времени Нью-Йорка (включительно)."
+  "Last day, YYYY-MM-DD, New York time (included).": "Последний день, ГГГГ-ММ-ДД, по времени Нью-Йорка (включительно).",
+  "Pick a sound preset while your song is playing.": "Выберите звуковой пресет во время воспроизведения.",
+  "How the music sounds": "Как звучит музыка",
+  "Community level needed to pick it.": "Уровень сообщества, нужный для выбора.",
+  "Solari ranking of only the players you follow with /friends.": "Рейтинг соляри только тех, за кем вы следите через /friends.",
+  "Compare your linked character with another player: who is ahead, and by how much.": "Сравните своего персонажа с другим: кто впереди и насколько.",
+  "The other character's name; part of it works.": "Имя другого персонажа; можно часть.",
+  "Summarize moderation cases by kind and moderator.": "Сводка дел модерации по типу и модератору.",
+  "A recent stretch instead of a year.": "Недавний период вместо года.",
+  "See how many players are on and whether the server is full.": "Узнайте, сколько игроков онлайн и полон ли сервер."
 }

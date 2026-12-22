@@ -2976,5 +2976,14 @@
   "Paste what they sent. Links in it are not clickable for staff.": "Gönderilen metni yapıştır. Bağlantılar tıklanamaz olur.",
   "Read the lyrics of the song playing now.": "Çalan şarkının sözlerini oku.",
   "First day, YYYY-MM-DD, New York time.": "İlk gün, YYYY-AA-GG, New York saati.",
-  "Last day, YYYY-MM-DD, New York time (included).": "Son gün, YYYY-AA-GG, New York saati (dahil)."
+  "Last day, YYYY-MM-DD, New York time (included).": "Son gün, YYYY-AA-GG, New York saati (dahil).",
+  "Pick a sound preset while your song is playing.": "Şarkın çalarken bir ses ayarı seç.",
+  "How the music sounds": "Müziğin nasıl duyulacağı",
+  "Community level needed to pick it.": "Seçmek için gereken topluluk seviyesi.",
+  "Solari ranking of only the players you follow with /friends.": "Yalnızca /friends ile takip ettiklerinin Solari sıralaması.",
+  "Compare your linked character with another player: who is ahead, and by how much.": "Karakterini başka bir oyuncuyla karşılaştır: kim ne kadar önde.",
+  "The other character's name; part of it works.": "Diğer karakterin adı; bir kısmı yeterli.",
+  "Summarize moderation cases by kind and moderator.": "Moderasyon kayıtlarını tür ve moderatöre göre özetle.",
+  "A recent stretch instead of a year.": "Bir yıl yerine yakın bir dönem.",
+  "See how many players are on and whether the server is full.": "Kaç oyuncu olduğunu ve sunucunun dolu olup olmadığını gör."
 }

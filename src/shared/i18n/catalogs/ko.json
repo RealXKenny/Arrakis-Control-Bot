@@ -2976,5 +2976,14 @@
   "Paste what they sent. Links in it are not clickable for staff.": "받은 내용을 붙여 넣으세요. 링크는 눌리지 않게 바뀝니다.",
   "Read the lyrics of the song playing now.": "지금 재생 중인 곡의 가사를 봅니다.",
   "First day, YYYY-MM-DD, New York time.": "첫날, YYYY-MM-DD, 뉴욕 시간.",
-  "Last day, YYYY-MM-DD, New York time (included).": "마지막 날, YYYY-MM-DD, 뉴욕 시간 (포함)."
+  "Last day, YYYY-MM-DD, New York time (included).": "마지막 날, YYYY-MM-DD, 뉴욕 시간 (포함).",
+  "Pick a sound preset while your song is playing.": "노래가 재생되는 동안 사운드 프리셋을 선택합니다.",
+  "How the music sounds": "음악이 들리는 방식",
+  "Community level needed to pick it.": "선택에 필요한 커뮤니티 레벨.",
+  "Solari ranking of only the players you follow with /friends.": "/friends로 팔로우한 플레이어만의 솔라리 순위.",
+  "Compare your linked character with another player: who is ahead, and by how much.": "내 캐릭터를 다른 플레이어와 비교해 누가 얼마나 앞서는지 봅니다.",
+  "The other character's name; part of it works.": "상대 캐릭터 이름. 일부만 입력해도 됩니다.",
+  "Summarize moderation cases by kind and moderator.": "관리 사례를 종류와 관리자별로 요약합니다.",
+  "A recent stretch instead of a year.": "연도 대신 최근 기간.",
+  "See how many players are on and whether the server is full.": "접속 인원과 서버가 가득 찼는지 확인합니다."
 }

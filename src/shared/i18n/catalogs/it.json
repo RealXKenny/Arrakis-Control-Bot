@@ -2976,5 +2976,14 @@
   "Paste what they sent. Links in it are not clickable for staff.": "Incolla il messaggio. I link non saranno cliccabili.",
   "Read the lyrics of the song playing now.": "Leggi il testo del brano in riproduzione.",
   "First day, YYYY-MM-DD, New York time.": "Primo giorno, AAAA-MM-GG, ora di New York.",
-  "Last day, YYYY-MM-DD, New York time (included).": "Ultimo giorno, AAAA-MM-GG, ora di New York (incluso)."
+  "Last day, YYYY-MM-DD, New York time (included).": "Ultimo giorno, AAAA-MM-GG, ora di New York (incluso).",
+  "Pick a sound preset while your song is playing.": "Scegli un preset audio mentre suona il tuo brano.",
+  "How the music sounds": "Come suona la musica",
+  "Community level needed to pick it.": "Livello community necessario per sceglierlo.",
+  "Solari ranking of only the players you follow with /friends.": "Classifica Solari dei soli giocatori che segui con /friends.",
+  "Compare your linked character with another player: who is ahead, and by how much.": "Confronta il tuo personaggio con un altro: chi è avanti e di quanto.",
+  "The other character's name; part of it works.": "Nome dell'altro personaggio; ne basta una parte.",
+  "Summarize moderation cases by kind and moderator.": "Riepiloga i casi di moderazione per tipo e moderatore.",
+  "A recent stretch instead of a year.": "Un periodo recente invece di un anno.",
+  "See how many players are on and whether the server is full.": "Guarda quanti giocatori sono online e se il server è pieno."
 }

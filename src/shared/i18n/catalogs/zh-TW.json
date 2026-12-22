@@ -2976,5 +2976,14 @@
   "Paste what they sent. Links in it are not clickable for staff.": "貼上對方傳的內容。連結對工作人員不可點擊。",
   "Read the lyrics of the song playing now.": "查看正在播放歌曲的歌詞。",
   "First day, YYYY-MM-DD, New York time.": "起始日期，YYYY-MM-DD，紐約時間。",
-  "Last day, YYYY-MM-DD, New York time (included).": "結束日期，YYYY-MM-DD，紐約時間（含當天）。"
+  "Last day, YYYY-MM-DD, New York time (included).": "結束日期，YYYY-MM-DD，紐約時間（含當天）。",
+  "Pick a sound preset while your song is playing.": "在歌曲播放時選擇音效預設。",
+  "How the music sounds": "音樂的聲音效果",
+  "Community level needed to pick it.": "選擇它所需的社群等級。",
+  "Solari ranking of only the players you follow with /friends.": "僅限你用 /friends 追蹤的玩家的索拉里排名。",
+  "Compare your linked character with another player: who is ahead, and by how much.": "將你的角色與其他玩家比較：誰領先、領先多少。",
+  "The other character's name; part of it works.": "對方角色名，輸入部分即可。",
+  "Summarize moderation cases by kind and moderator.": "依類型和管理員彙整管理案件。",
+  "A recent stretch instead of a year.": "以最近一段時間取代整年。",
+  "See how many players are on and whether the server is full.": "查看線上人數以及伺服器是否已滿。"
 }

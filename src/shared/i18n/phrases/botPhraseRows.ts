@@ -3000,6 +3000,15 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Read the lyrics of the song playing now.", "Den Text des laufenden Songs lesen.", "Lire les paroles du morceau en cours."],
   ["First day, YYYY-MM-DD, New York time.", "Erster Tag, JJJJ-MM-TT, New Yorker Zeit.", "Premier jour, AAAA-MM-JJ, heure de New York."],
   ["Last day, YYYY-MM-DD, New York time (included).", "Letzter Tag, JJJJ-MM-TT, New Yorker Zeit (einschließlich).", "Dernier jour, AAAA-MM-JJ, heure de New York (inclus)."],
+  ["Pick a sound preset while your song is playing.", "Wähle ein Klangprofil, während dein Song läuft.", "Choisissez un préréglage audio pendant la lecture."],
+  ["How the music sounds", "So klingt die Musik", "Le son de la musique"],
+  ["Community level needed to pick it.", "Nötiges Community-Level für die Auswahl.", "Niveau communautaire requis pour le choisir."],
+  ["Solari ranking of only the players you follow with /friends.", "Solari-Rangliste nur der Spieler, denen du mit /friends folgst.", "Classement Solari des seuls joueurs suivis avec /friends."],
+  ["Compare your linked character with another player: who is ahead, and by how much.", "Vergleiche deinen Charakter mit einem anderen: wer vorne liegt und wie weit.", "Comparez votre personnage avec un autre joueur : qui mène, et de combien."],
+  ["The other character's name; part of it works.", "Name des anderen Charakters; ein Teil genügt.", "Nom de l'autre personnage ; une partie suffit."],
+  ["Summarize moderation cases by kind and moderator.", "Moderationsfälle nach Art und Moderator zusammenfassen.", "Résume les dossiers de modération par type et modérateur."],
+  ["A recent stretch instead of a year.", "Ein jüngerer Zeitraum statt eines Jahres.", "Une période récente au lieu d'une année."],
+  ["See how many players are on and whether the server is full.", "Sieh, wie viele spielen und ob der Server voll ist.", "Voyez combien de joueurs sont connectés et si le serveur est plein."],
 ];
 
 export { BOT_PHRASE_ROWS };

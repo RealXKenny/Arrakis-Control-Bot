@@ -2976,5 +2976,14 @@
   "Paste what they sent. Links in it are not clickable for staff.": "内容を貼り付けてください。リンクは押せない形になります。",
   "Read the lyrics of the song playing now.": "再生中の曲の歌詞を読みます。",
   "First day, YYYY-MM-DD, New York time.": "開始日 (YYYY-MM-DD、ニューヨーク時間)。",
-  "Last day, YYYY-MM-DD, New York time (included).": "終了日 (YYYY-MM-DD、ニューヨーク時間、その日を含む)。"
+  "Last day, YYYY-MM-DD, New York time (included).": "終了日 (YYYY-MM-DD、ニューヨーク時間、その日を含む)。",
+  "Pick a sound preset while your song is playing.": "曲の再生中にサウンドプリセットを選びます。",
+  "How the music sounds": "音楽の聞こえ方",
+  "Community level needed to pick it.": "選ぶのに必要なコミュニティレベル。",
+  "Solari ranking of only the players you follow with /friends.": "/friends でフォロー中のプレイヤーだけのソラリ順位。",
+  "Compare your linked character with another player: who is ahead, and by how much.": "自分のキャラを他のプレイヤーと比較し、誰がどれだけ上かを表示します。",
+  "The other character's name; part of it works.": "相手のキャラクター名。一部でも可。",
+  "Summarize moderation cases by kind and moderator.": "モデレーション件数を種類と担当者別に集計します。",
+  "A recent stretch instead of a year.": "1年ではなく直近の期間。",
+  "See how many players are on and whether the server is full.": "現在の人数とサーバーが満員かを確認します。"
 }
