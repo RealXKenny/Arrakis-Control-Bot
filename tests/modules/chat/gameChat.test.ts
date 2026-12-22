@@ -216,6 +216,9 @@ describe("Discord chat routing", () => {
     bridge.start();
     await vi.waitFor(() => expect(channel.consume).toHaveBeenCalled());
     const roles = new Map([["owner-role", {}]]);
+    // This test sends many lines from one member; space them out past the flood limit (#218).
+    let clock = Date.now();
+    const now = vi.spyOn(Date, "now").mockImplementation(() => (clock += 3_000));
     const message = { id: "345678901234567890", guildId: route.guildId, channelId: route.channelId, content: "hello", author: { bot: false, username: "Kenny" }, member: { displayName: "Kenny", roles: { cache: roles } }, reply: vi.fn() };
     await bridge.sendToGame(message as unknown as Message);
     expect(channel.publish).toHaveBeenCalledTimes(7);
@@ -251,6 +254,7 @@ describe("Discord chat routing", () => {
     expect(relayed).toBe("[Discord] Kenny: [2 images] [spoiler GIF]");
     expect(String(channel.publish.mock.lastCall?.[2])).not.toContain("cdn.discordapp.com");
     await bridge.stop();
+    now.mockRestore();
   });
 
   it("does not infer Owner status from another role or from game sender names", async () => {

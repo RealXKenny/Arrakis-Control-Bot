@@ -7,6 +7,8 @@ import { readableForGame, type ReadableAttachment, type ReadableLookups } from "
 import { decodeGameChat, decodeGuildChat, decodeProximityChat, encodeGuildChat, encodeMapChat, formatDiscordRelay, guildChatExchange, isProximityChannelType, peekChatChannelType, PROXIMITY_EXCHANGE, type GameChatMessage } from "./gameChatProtocol.js";
 import { mapChatLabel } from "./mapChatLabel.js";
 import { ChatRelayWebhooks } from "./ChatRelayWebhooks.js";
+import { GameRelayGuard } from "./gameRelayGuard.js";
+import { loadAutoModConfig } from "../../infrastructure/config/automod.js";
 import type { ChatAvatars } from "./ChatAvatars.js";
 import { relayAvatarUrl, relayFallbackLine, relayWebhookName, relayWebhookText } from "./chatRelayLook.js";
 import type { GameChatAssistant, GameChatPlace } from "./GameChatAssistant.js";
@@ -58,6 +60,7 @@ export class DiscordGameChatBridge {
   private readonly seen = new Set<string>();
   private readonly inFlight = new Set<string>();
   private assistant?: GameChatAssistant;
+  private readonly guard = new GameRelayGuard(() => loadAutoModConfig().blockedWords);
   private guildSource?: GuildChatSource;
   private guildChannels?: GuildChatChannels;
   private guildConnection?: GameChatConnection;
@@ -295,6 +298,7 @@ export class DiscordGameChatBridge {
       this.info(`Chat bridge skipped Discord message ${message.id}: no text content was available.`);
       return;
     }
+    if (await this.heldBack(message, readable)) return;
     const owner = Boolean(this.ownerRoleId && message.member?.roles.cache.has(this.ownerRoleId));
     const text = formatDiscordRelay(message.member?.displayName ?? message.author.username, owner, readable);
     try {
@@ -323,6 +327,14 @@ export class DiscordGameChatBridge {
     }
   }
 
+  /** Keeps blocked words and floods out of the game (#185, #218), and tells the sender once. */
+  private async heldBack(message: Message, readable: string): Promise<boolean> {
+    const verdict = this.guard.check(`${message.channelId}:${message.author.id}`, readable);
+    if (verdict.allowed) return false;
+    if (verdict.notice) await message.reply({ content: verdict.notice, allowedMentions: { parse: [], repliedUser: false } }).catch(() => undefined);
+    return true;
+  }
+
   /**
    * A message in a guild chat channel (#81) goes to that guild's game chat. Only members who hold the guild's role
    * (linked members of the guild) are relayed; anyone else who can see the channel, such as an administrator, is not.
@@ -336,7 +348,7 @@ export class DiscordGameChatBridge {
       attachments: relayAttachments(message),
       stickers: [...(message.stickers?.values() ?? [])].map((sticker) => sticker.name),
     });
-    if (!readable) return;
+    if (!readable || (await this.heldBack(message, readable))) return;
     const owner = Boolean(this.ownerRoleId && message.member.roles.cache.has(this.ownerRoleId));
     const text = formatDiscordRelay(message.member.displayName ?? message.author.username, owner, readable);
     try {
