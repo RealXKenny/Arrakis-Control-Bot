@@ -1,6 +1,7 @@
 // Copies the bot API examples from the dashboard, their single source (#98). Change them there, then run
 //   npm run fixtures:sync [-- <dashboard checkout>]
 // The default checkout is ../Arrakis-Control-Dashboard. `npm run updater:sync:check` still compares the two copies.
+/* global console, process */
 import { cpSync, existsSync, readdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
