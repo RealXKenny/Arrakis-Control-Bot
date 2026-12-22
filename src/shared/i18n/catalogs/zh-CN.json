@@ -1916,6 +1916,8 @@
   "Member whose warnings to show.": "要查看警告的成员。",
   "Remove a warning so its points stop counting.": "移除一条警告，使其警告分不再计算。",
   "The warning number from /moderation warnings.": "/moderation warnings 中显示的警告编号。",
+  "Choose the color of your rank card.": "选择你的等级卡颜色。",
+  "The color to use.": "要使用的颜色。",
   "Challenge a member to a coin flip or dice throw for Solaris.": "向成员发起掷硬币或比点数的索拉里对决。",
   "Who you challenge.": "你要挑战的人。",
   "Each player's stake in Solaris.": "每位玩家押注的索拉里。",

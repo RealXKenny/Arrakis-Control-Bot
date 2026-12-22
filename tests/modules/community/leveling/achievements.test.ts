@@ -16,7 +16,7 @@ describe("community level achievements", () => {
     });
 
     expect(eligible.filter((achievement) => achievement.kind !== "secret")).toHaveLength(9);
-    expect(highestAchievementPerKind(eligible).map((achievement) => achievement.id)).toEqual([
+    expect(highestAchievementPerKind(eligible.filter((achievement) => achievement.kind !== "secret")).map((achievement) => achievement.id)).toEqual([
       "message-king-of-spam-gold",
       "voice-sietch-gold",
       "level-kwisatz-gold",

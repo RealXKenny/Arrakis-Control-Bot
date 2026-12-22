@@ -1916,6 +1916,8 @@
   "Member whose warnings to show.": "경고를 볼 멤버.",
   "Remove a warning so its points stop counting.": "경고를 삭제해 점수가 더 이상 계산되지 않게 해요.",
   "The warning number from /moderation warnings.": "/moderation warnings에 나오는 경고 번호.",
+  "Choose the color of your rank card.": "랭크 카드 색상을 선택합니다.",
+  "The color to use.": "사용할 색상.",
   "Challenge a member to a coin flip or dice throw for Solaris.": "동전 던지기나 주사위로 멤버에게 솔라리 대결을 신청합니다.",
   "Who you challenge.": "대결을 신청할 상대.",
   "Each player's stake in Solaris.": "각 플레이어가 거는 솔라리.",

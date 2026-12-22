@@ -1194,6 +1194,41 @@
         ]
       },
       {
+        "name": "card",
+        "description": "Choose the color of your rank card.",
+        "type": 1,
+        "options": [
+          {
+            "name": "color",
+            "description": "The color to use.",
+            "type": 3,
+            "required": true,
+            "choices": [
+              {
+                "name": "Arrakis blue",
+                "value": "arrakis"
+              },
+              {
+                "name": "Spice orange",
+                "value": "spice"
+              },
+              {
+                "name": "Sietch sand",
+                "value": "sietch"
+              },
+              {
+                "name": "Oasis teal",
+                "value": "oasis"
+              },
+              {
+                "name": "Harkonnen red",
+                "value": "blood"
+              }
+            ]
+          }
+        ]
+      },
+      {
         "name": "leaderboard",
         "description": "View the server's top community levels.",
         "type": 1

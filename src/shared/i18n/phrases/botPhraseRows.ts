@@ -1989,6 +1989,8 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Member whose warnings to show.", "Mitglied, dessen Verwarnungen angezeigt werden.", "Membre dont afficher les avertissements."],
   ["Remove a warning so its points stop counting.", "Eine Verwarnung entfernen, damit ihre Punkte nicht mehr zählen.", "Retire un avertissement pour que ses points ne comptent plus."],
   ["The warning number from /moderation warnings.", "Die Verwarnungsnummer aus /moderation warnings.", "Le numéro d'avertissement affiché par /moderation warnings."],
+  ["Choose the color of your rank card.", "Wähle die Farbe deiner Rangkarte.", "Choisissez la couleur de votre carte de rang."],
+  ["The color to use.", "Die gewünschte Farbe.", "La couleur à utiliser."],
   ["Challenge a member to a coin flip or dice throw for Solaris.", "Ein Mitglied zum Münzwurf oder Würfeln um Solaris herausfordern.", "Défier un membre à pile ou face ou aux dés pour des Solaris."],
   ["Who you challenge.", "Wen du herausforderst.", "Qui vous défiez."],
   ["Each player's stake in Solaris.", "Einsatz jedes Spielers in Solaris.", "La mise de chaque joueur en Solaris."],

@@ -1916,6 +1916,8 @@
   "Member whose warnings to show.": "Uyarıları gösterilecek üye.",
   "Remove a warning so its points stop counting.": "Bir uyarıyı kaldır, puanları artık sayılmasın.",
   "The warning number from /moderation warnings.": "/moderation warnings'teki uyarı numarası.",
+  "Choose the color of your rank card.": "Rütbe kartının rengini seç.",
+  "The color to use.": "Kullanılacak renk.",
   "Challenge a member to a coin flip or dice throw for Solaris.": "Bir üyeye Solari için yazı tura veya zar düellosu teklif et.",
   "Who you challenge.": "Meydan okuduğun üye.",
   "Each player's stake in Solaris.": "Her oyuncunun Solari cinsinden bahsi.",

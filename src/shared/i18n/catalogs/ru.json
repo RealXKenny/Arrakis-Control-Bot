@@ -1916,6 +1916,8 @@
   "Member whose warnings to show.": "Участник, чьи предупреждения показать.",
   "Remove a warning so its points stop counting.": "Снять предупреждение, чтобы его баллы перестали учитываться.",
   "The warning number from /moderation warnings.": "Номер предупреждения из /moderation warnings.",
+  "Choose the color of your rank card.": "Выберите цвет своей карточки ранга.",
+  "The color to use.": "Какой цвет использовать.",
   "Challenge a member to a coin flip or dice throw for Solaris.": "Вызвать участника на орёл или решку либо кости на соляри.",
   "Who you challenge.": "Кого вы вызываете.",
   "Each player's stake in Solaris.": "Ставка каждого игрока в соляри.",

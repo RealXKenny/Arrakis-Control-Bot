@@ -14,6 +14,7 @@ import {
 import type { LevelRoleConfig } from "../../../infrastructure/config/leveling.js";
 import type { LevelEvent, LevelProfile, LevelStorage } from "../../../infrastructure/database/leveling/LevelRepository.js";
 import { achievementProgressLabel, achievementsByIds, eligibleAchievements, highestAchievementPerKind, type LevelAchievement } from "./achievements.js";
+import { cardTheme, type CardTheme } from "./cardThemes.js";
 import { ACHIEVEMENT_CARD_FILENAMES, LEVEL_UP_CARD_FILENAME, createAchievementCard, createLevelUpCard } from "./announcementCards.js";
 import type { CommunityXpService } from "./CommunityXpService.js";
 import { LEVEL_ROLE_TIERS, roleTierForLevel } from "./levelRoles.js";
@@ -79,6 +80,14 @@ class LevelingService {
       this.storage.secretFinders(guildId),
     ]);
     return { profile, unlockedIds, secretFinders };
+  }
+
+  public async cardTheme(guildId: string, userId: string): Promise<CardTheme> {
+    return cardTheme(await this.storage.cardTheme(guildId, userId));
+  }
+
+  public setCardTheme(guildId: string, userId: string, theme: CardTheme): Promise<void> {
+    return this.storage.setCardTheme(guildId, userId, theme);
   }
 
   public leaderboard(guildId: string, limit = 10): Promise<LevelProfile[]> {
