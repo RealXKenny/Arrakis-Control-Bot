@@ -1,5 +1,6 @@
 import { loadLogChannels, type LogChannels } from "../../modules/audit/logChannels.js";
 import { loadMarketReportConfig, type MarketReportConfig } from "./marketReport.js";
+import { loadGuildWarsReportConfig, type GuildWarsReportConfig } from "./guildWarsReport.js";
 import { loadBountyClaimsConfig, type BountyClaimsConfig } from "./bountyClaims.js";
 import dotenv from "dotenv";
 import { loadHoneypotConfig, type HoneypotConfig } from "./honeypot.js";
@@ -66,6 +67,8 @@ interface EnvironmentConfig {
   bountyClaims?: BountyClaimsConfig;
   /** The daily market report channel (MARKET_REPORT_CHANNEL_ID, #124). */
   marketReport?: MarketReportConfig;
+  /** The weekly guild wars report channel (GUILD_WARS_REPORT_CHANNEL_ID, #119). */
+  guildWarsReport?: GuildWarsReportConfig;
   /** The Ko-fi supporter role (KOFI_SUPPORTER_ROLE_ID). */
   supporterRole?: SupporterRoleConfig;
   /** Read-only token for the suggestion autopilot. Never logged. */
@@ -292,6 +295,7 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
     donationThanks: loadDonationThanksConfig(process.env),
     bountyClaims: loadBountyClaimsConfig(process.env),
     marketReport: loadMarketReportConfig(process.env),
+    guildWarsReport: loadGuildWarsReportConfig(process.env),
     supporterRole: loadSupporterRoleConfig(process.env),
     suggestionsGitHubToken: process.env.SUGGESTIONS_GITHUB_TOKEN?.trim() || undefined,
     discordToken,

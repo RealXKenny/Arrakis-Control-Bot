@@ -349,6 +349,16 @@
       "field_type": "text"
     },
     {
+      "name": "Guild Wars Report Channel ID",
+      "description": "Channel for the Monday guild wars report: last week's top guilds and rivalries. Empty or off turns it off. Needs DASHBOARD_URL, DASHBOARD_API_TOKEN, DATABASE_URL and dashboard 3.0.2 or later.",
+      "env_variable": "GUILD_WARS_REPORT_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Kofi Supporter Role ID",
       "description": "Role given to Ko-fi supporters who connected Discord on Ko-fi and made their payment public. The bot DMs them a button to take it off, and never gives it back after that. Empty turns it off. Needs DASHBOARD_URL, DASHBOARD_API_TOKEN, DATABASE_URL and Manage Roles above the role.",
       "env_variable": "KOFI_SUPPORTER_ROLE_ID",

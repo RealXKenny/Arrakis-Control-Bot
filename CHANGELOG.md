@@ -4,9 +4,9 @@ All notable changes to Arrakis Control Bot are documented here.
 
 ## [3.0.2] - 2026-12-22
 
-### Changed
+### Added
 
-- Version 3.0.2 matches the dashboard release. The bot's commands and behaviour are unchanged; `/roadmap` shows the dashboard's updated roadmap.
+- Weekly guild wars report (#119): set `GUILD_WARS_REPORT_CHANNEL_ID` for a Monday post of last week's top guilds and fiercest rivalries. Needs dashboard 3.0.2.
 
 ## [3.0.1] - 2026-12-21
 

@@ -90,6 +90,7 @@ import type { PatchNotesService } from "../modules/updates/patch-notes/PatchNote
 import type { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService.js";
 import type { DonationThanksService } from "../modules/community/donations/donationThanks.js";
 import type { MarketReportPostService } from "../modules/market/marketReportPosts.js";
+import type { GuildWarsReportPostService } from "../modules/world/guildWarsReportPosts.js";
 import type { BountyClaimPostService } from "../modules/players/bounty/bountyClaimPosts.js";
 import type { SupporterRoleService } from "../modules/community/donations/supporterRole.js";
 import type { MemberLanguages } from "../modules/community/language/MemberLanguages.js";
@@ -218,6 +219,7 @@ declare module "discord.js" {
     /** Public "bounty claimed" posts from the dashboard's bounty feed (BOUNTY_CLAIMS_CHANNEL_ID, #73). */
     bountyClaimPosts?: BountyClaimPostService;
     marketReportPosts?: MarketReportPostService;
+    guildWarsReportPosts?: GuildWarsReportPostService;
     hallOfFamePosts?: import("../modules/players/leaderboard/hallOfFamePosts.js").HallOfFamePostService;
     supporterRole?: SupporterRoleService;
     /** Each member's last Discord language, for DMs the bot sends on its own. */

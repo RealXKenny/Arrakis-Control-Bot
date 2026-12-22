@@ -65,6 +65,9 @@ import type { BountyClaimsConfig } from "../infrastructure/config/bountyClaims.j
 import type { ServerSettingsPanelConfig, TradeRatesPanelConfig } from "../infrastructure/config/communityPanels.js";
 import { DonationThanksService } from "../modules/community/donations/donationThanks.js";
 import { MarketReportPostService } from "../modules/market/marketReportPosts.js";
+import { GuildWarsReportPostService } from "../modules/world/guildWarsReportPosts.js";
+import { DashboardGuildWarsReportClient } from "../infrastructure/http/dashboard/DashboardGuildWarsReportClient.js";
+import type { GuildWarsReportConfig } from "../infrastructure/config/guildWarsReport.js";
 import { HallOfFamePostService } from "../modules/players/leaderboard/hallOfFamePosts.js";
 import { DashboardMarketReportClient } from "../infrastructure/http/dashboard/DashboardMarketReportClient.js";
 import type { MarketReportConfig } from "../infrastructure/config/marketReport.js";
@@ -270,6 +273,7 @@ interface BotConfig {
   donationThanks?: DonationThanksConfig;
   bountyClaims?: BountyClaimsConfig;
   marketReport?: MarketReportConfig;
+  guildWarsReport?: GuildWarsReportConfig;
   supporterRole?: SupporterRoleConfig;
   logLevel?: string;
   duneConsoleApiKey: string;
@@ -507,6 +511,7 @@ function createBotApplication(config: BotConfig) {
       await client.donationThanks?.initialize();
       await client.bountyClaimPosts?.initialize();
       await client.marketReportPosts?.initialize();
+      await client.guildWarsReportPosts?.initialize();
       await client.hallOfFamePosts?.initialize();
       await client.supporterRole?.initialize();
       await client.memberLanguages?.initialize();
@@ -647,6 +652,7 @@ function createBotApplication(config: BotConfig) {
     client.donationThanks?.stop();
     client.bountyClaimPosts?.stop();
     client.marketReportPosts?.stop();
+    client.guildWarsReportPosts?.stop();
     client.hallOfFamePosts?.stop();
     client.supporterRole?.stop();
     await cleanupResources(
@@ -1024,6 +1030,12 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   // Daily market report (#124): the dashboard works out the moves, the bot posts them once a day.
   client.marketReportPosts = client.tickets && config.marketReport && config.dashboardUrl && config.dashboardApiToken
     ? new MarketReportPostService(client, new DashboardMarketReportClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), config.marketReport, {
+      warn: (message) => bountyClaimLogger.warn(message),
+      error: (message, error) => bountyClaimLogger.error(message, error),
+    })
+    : undefined;
+  client.guildWarsReportPosts = client.tickets && config.guildWarsReport && config.dashboardUrl && config.dashboardApiToken
+    ? new GuildWarsReportPostService(client, new DashboardGuildWarsReportClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), config.guildWarsReport, {
       warn: (message) => bountyClaimLogger.warn(message),
       error: (message, error) => bountyClaimLogger.error(message, error),
     })
