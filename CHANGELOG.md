@@ -2,7 +2,8 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
-## [3.0.2] - Chatbot answer feedback: with `CHATBOT_FEEDBACK=true`, members can rate answers with 👍 or 👎 and staff see the weak ones with `/chat feedback`.
+## [3.0.2] - The chatbot's `large` AI model is now Qwen 3.5 9B (was Qwen 2.5 7B). With `CHATBOT_AI_MODEL=large` it downloads once, about 5.7 GB. Newer models no longer spend the whole reply on "thinking".
+- Chatbot answer feedback: with `CHATBOT_FEEDBACK=true`, members can rate answers with 👍 or 👎 and staff see the weak ones with `/chat feedback`.
 - 2026-12-22
 
 ### Added

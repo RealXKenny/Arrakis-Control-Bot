@@ -66,7 +66,7 @@ interface ChatbotAiConfig {
 /** Models the bot knows by name, with the checksum each download must match. */
 const AI_MODELS: Readonly<Record<string, { uri: string; sha256: string }>> = Object.freeze({
   small: { uri: "hf:bartowski/Llama-3.2-3B-Instruct-GGUF/Llama-3.2-3B-Instruct-Q4_K_M.gguf", sha256: "6c1a2b41161032677be168d354123594c0e6e67d2b9227c84f296ad037c728ff" },
-  large: { uri: "hf:bartowski/Qwen2.5-7B-Instruct-GGUF/Qwen2.5-7B-Instruct-Q4_K_M.gguf", sha256: "65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423" },
+  large: { uri: "hf:unsloth/Qwen3.5-9B-GGUF/Qwen3.5-9B-Q4_K_M.gguf", sha256: "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8" },
 });
 
 const DISCORD_ID = /^\d{17,20}$/;

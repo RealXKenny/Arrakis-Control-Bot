@@ -233,7 +233,8 @@ function llamaCppEngine(): ModelEngine {
               { type: "system", text: request.system },
               ...request.history.flatMap((turn) => [{ type: "user" as const, text: turn.user }, { type: "model" as const, response: [turn.bot] }]),
             ]);
-            return await session.prompt(request.message, { maxTokens: generation.maxTokens, temperature: generation.temperature ?? 0.7, topP: 0.9, signal: generation.signal, stopOnAbortSignal: false });
+            // Newer models "think" before answering by default, which spends the whole reply limit and leaves nothing to say.
+            return await session.prompt(request.message, { maxTokens: generation.maxTokens, temperature: generation.temperature ?? 0.7, topP: 0.9, budgets: { thoughtTokens: 0 }, signal: generation.signal, stopOnAbortSignal: false });
           } finally {
             session.dispose({ disposeSequence: false });
           }
@@ -248,5 +249,5 @@ function llamaCppEngine(): ModelEngine {
   };
 }
 
-export { LocalLanguageModel, cleanOutput, containerMemory };
+export { LocalLanguageModel, cleanOutput, containerMemory, llamaCppEngine };
 export type { ChatTurn, GenerateOptions, LoadedModel, ModelEngine, ModelRequest, ModelState };

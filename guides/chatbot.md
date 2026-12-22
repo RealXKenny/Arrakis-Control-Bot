@@ -84,7 +84,7 @@ The chatbot can run a real AI model inside the bot, so it can hold a conversatio
 | `CHATBOT_AI_MODEL` | Model | Download | Memory for the server | Reply time on 16 CPU threads |
 | --- | --- | --- | --- | --- |
 | `small` (default) | Llama 3.2 3B Instruct, Q4_K_M | about 2 GB | 8 GB | roughly 4 to 10 seconds |
-| `large` | Qwen 2.5 7B Instruct, Q4_K_M | about 4.7 GB | 12 GB | roughly 12 to 30 seconds |
+| `large` | Qwen 3.5 9B, Q4_K_M | about 5.7 GB | 12 GB | roughly 15 to 40 seconds |
 
 If an AI setting is wrong, only the AI model stays off: the console shows a warning naming the setting, and the bot and the rest of the chatbot run normally.
 
