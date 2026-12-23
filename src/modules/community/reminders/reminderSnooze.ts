@@ -1,5 +1,6 @@
 import { MessageFlags, type ButtonInteraction } from "discord.js";
 import { ReminderLimitError, parseSnoozeId, reminderTextFrom } from "./ReminderService.js";
+import { messageText } from "../../../shared/discord/panelMessages.js";
 
 /** Snooze a delivered reminder: sets it again for 10 minutes or 1 hour and removes the buttons from the old message. */
 async function handleReminderSnooze(interaction: ButtonInteraction): Promise<void> {
@@ -14,7 +15,7 @@ async function handleReminderSnooze(interaction: ButtonInteraction): Promise<voi
     await interaction.reply({ content: "Only the member this reminder is for can snooze it.", flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
     return;
   }
-  const text = reminderTextFrom(interaction.message.content);
+  const text = reminderTextFrom(messageText(interaction.message));
   if (!text || interaction.message.author.id !== interaction.client.user.id) {
     await interaction.reply({ content: "This reminder can't be snoozed any more.", flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
     return;

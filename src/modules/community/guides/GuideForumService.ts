@@ -7,6 +7,7 @@ import { fillGuideLinks, guideHash, guideMessages, loadGuides, normalizeSource, 
 import type { GuideScout } from "./GuideScout.js";
 import { isLeftOut } from "./guideSources.js";
 import { isOutlineStub, webGuideSlug } from "./guideWriter.js";
+import { messageText } from "../../../shared/discord/panelMessages.js";
 
 interface GuideLog {
   info(message: string): void;
@@ -213,7 +214,7 @@ class GuideForumService {
         }
         const thread = await this.fetchThread(channel, record.threadId);
         const starter = thread ? await thread.fetchStarterMessage().catch(() => null) : null;
-        if (thread && starter && isOutlineStub(starter.content)) {
+        if (thread && starter && isOutlineStub(messageText(starter))) {
           await this.storage.setSourceState(url, "queued");
           replaced++;
         } else {
@@ -285,7 +286,7 @@ class GuideForumService {
     for (const [index, content] of expected.entries()) {
       const current = parts[index];
       if (!current) await thread.send({ content, flags: SEND_FLAGS, allowedMentions: { parse: [] } });
-      else if (current.content !== content) await current.edit({ content, flags: SEND_FLAGS, allowedMentions: { parse: [] } });
+      else if (messageText(current) !== content) await current.edit({ content, flags: SEND_FLAGS, allowedMentions: { parse: [] } });
     }
     for (const surplus of own.slice(Math.max(0, expected.length - 1))) await surplus.delete();
   }

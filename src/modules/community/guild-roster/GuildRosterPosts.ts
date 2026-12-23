@@ -2,6 +2,7 @@ import { escapeMarkdown, type Client } from "discord.js";
 
 import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
 import { consoleRows } from "../guild-roles/GuildRoleService.js";
+import { messageText } from "../../../shared/discord/panelMessages.js";
 
 /**
  * Guild roster posts (roadmap b118): with `GUILD_ROSTER_CHANNEL_ID`, one message per in-game guild in that channel,
@@ -78,8 +79,8 @@ export function discordRosterChannel(client: Client, channelId: string): RosterC
   };
   return {
     posted: async () => [...(await (await fetch()).messages.fetch({ limit: 100 })).values()].flatMap((message) => {
-      const guildId = message.author.id === client.user?.id ? MARKER.exec(message.content)?.[1] : undefined;
-      return guildId ? [{ guildId, content: message.content, edit: (content: string) => message.edit({ content, allowedMentions: { parse: [] } }), remove: () => message.delete() }] : [];
+      const guildId = message.author.id === client.user?.id ? MARKER.exec(messageText(message))?.[1] : undefined;
+      return guildId ? [{ guildId, content: messageText(message), edit: (content: string) => message.edit({ content, allowedMentions: { parse: [] } }), remove: () => message.delete() }] : [];
     }),
     post: async (content) => (await fetch()).send({ content, allowedMentions: { parse: [] } }),
   };

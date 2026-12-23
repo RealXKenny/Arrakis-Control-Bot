@@ -12,6 +12,7 @@ import { loadAutoModConfig } from "../../infrastructure/config/automod.js";
 import type { ChatAvatars } from "./ChatAvatars.js";
 import { relayAvatarUrl, relayFallbackLine, relayWebhookName, relayWebhookText } from "./chatRelayLook.js";
 import type { GameChatAssistant, GameChatPlace } from "./GameChatAssistant.js";
+import { plainMessage } from "../../shared/discord/panelMessages.js";
 
 /** Where the guild chat listener learns which game guilds to listen to. */
 export interface GuildChatSource {
@@ -431,7 +432,7 @@ export class DiscordGameChatBridge {
         avatar ??= username === undefined ? undefined : await this.avatars?.urlFor(playerKey(chat));
         const posted = username !== undefined && await this.webhooks!.send(channel, { content: relayWebhookText(chat.text), username, avatarURL: avatar ?? relayAvatarUrl(playerName) });
         // Dev note: The water discipline also applies to message length.
-        if (!posted) await channel.send({ content: relayFallbackLine(playerName, label, chat.text), allowedMentions: { parse: [] } });
+        if (!posted) await channel.send(plainMessage({ content: relayFallbackLine(playerName, label, chat.text), allowedMentions: { parse: [] } }));
         this.seen.add(key);
         if (this.seen.size > 5_000) this.seen.delete(this.seen.values().next().value!);
       } catch {

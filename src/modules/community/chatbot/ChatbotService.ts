@@ -31,6 +31,7 @@ import type { WebDataClient } from "../../../infrastructure/http/web/WebDataClie
 import type { LocalLanguageModel } from "../../../infrastructure/ai/LocalLanguageModel.js";
 import type { TicketAdvisor } from "../../tickets/assistant/ticketAssistantBrain.js";
 import { adjustRapport, feel, initialMood, moodLabel, settle, type FeelingEvent, type MoodState } from "./chatbotMood.js";
+import { messageText } from "../../../shared/discord/panelMessages.js";
 
 /**
  * Connects the homemade chatbot to Discord. It answers when a member mentions the bot, replies
@@ -796,7 +797,7 @@ class ChatbotService {
     if (this.answerIds.has(referenceId)) return true;
     // After a restart the set is empty: a plain-text reply the bot sent to someone counts too.
     const referenced = await message.fetchReference().catch(() => null);
-    return Boolean(referenced && referenced.author.id === botId && referenced.reference && hasOnlyChatResetButtons(referenced) && referenced.embeds.length === 0 && referenced.content);
+    return Boolean(referenced && referenced.author.id === botId && referenced.reference && hasOnlyChatResetButtons(referenced) && referenced.embeds.length === 0 && messageText(referenced));
   }
 
   private rememberAnswer(id: string): void {

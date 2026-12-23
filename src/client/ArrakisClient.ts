@@ -39,6 +39,7 @@ import type { DiscordAuditLogger } from "../modules/audit/DiscordAuditLogger.js"
 
 import type { ReleaseTextTranslator } from "../modules/changelog/releaseTranslation.js";
 import type { AiMessageTranslator } from "../modules/community/translation/aiMessageTranslator.js";
+import { installPanelMessages } from "../shared/discord/panelMessages.js";
 
 const PIECES_DIRECTORY = path.join(import.meta.dirname, "..");
 
@@ -118,6 +119,7 @@ class ArrakisClient extends SapphireClient {
 
     // Dev note: Replies speak the member's Discord language; the spice must flow in every language Discord speaks.
     installInteractionLocalization();
+    installPanelMessages();
     ApplicationCommandRegistries.setDefaultBehaviorWhenNotIdentical(isPrimaryShard() ? RegisterBehavior.BulkOverwrite : RegisterBehavior.Overwrite);
 
     super({

@@ -2,6 +2,7 @@ import { escapeMarkdown, type Client } from "discord.js";
 
 import type { DashboardNoticeStorage } from "../../../infrastructure/database/reminders/DashboardNoticeRepository.js";
 import type { TwitchStream } from "../../../infrastructure/http/twitch/TwitchClient.js";
+import { plainMessage } from "../../../shared/discord/panelMessages.js";
 
 const POLL_INTERVAL_MS = 3 * 60_000;
 /** Twitch's name for the game; a listed channel playing anything else is not announced. */
@@ -65,7 +66,8 @@ class TwitchAnnouncerService {
       let posted = 0;
       for (const stream of streams) {
         if (!(await this.storage.claim(`twitch:${stream.id}`.slice(0, 200)))) continue;
-        await channel.send({ content: announcement(stream), allowedMentions: { parse: [] } });
+        // Plain text, so Discord shows the stream's preview under it.
+        await channel.send(plainMessage({ content: announcement(stream), allowedMentions: { parse: [] } }));
         posted += 1;
       }
       return posted;

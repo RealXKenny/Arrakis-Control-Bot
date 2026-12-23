@@ -5,6 +5,7 @@ import type { PatchNotesRecord, PatchNotesStorage } from "../../../infrastructur
 import type { PatchNotesSource } from "../../../infrastructure/http/funcom/FuncomPatchNotesClient.js";
 import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
 import { TOPIC_TAGS, patchNotesHash, patchNotesMessages, toPatchNotes, topicTags, type PatchNotes } from "./patchNotesFormat.js";
+import { messageText } from "../../../shared/discord/panelMessages.js";
 
 interface PatchNotesLog {
   info(message: string): void;
@@ -246,7 +247,7 @@ class PatchNotesService {
     if (thread.name !== notes.title) await thread.setName(notes.title, "Funcom updated the patch notes");
     const forum = thread.parent?.isThreadOnly() ?? false;
     const own = [...(await thread.messages.fetch({ limit: 100 })).values()]
-      .filter((message) => message.author.id === botId && !message.webhookId && message.id !== thread.id && !message.content.startsWith(ADDED_NOTE))
+      .filter((message) => message.author.id === botId && !message.webhookId && message.id !== thread.id && !messageText(message).startsWith(ADDED_NOTE))
       .sort((left, right) => left.createdTimestamp - right.createdTimestamp);
     // In a forum the first part is the post's own message; under a channel message every part is in the thread.
     const starter = forum ? await thread.fetchStarterMessage() : null;
@@ -255,7 +256,7 @@ class PatchNotesService {
     for (const [index, content] of expected.entries()) {
       const current = parts[index];
       if (!current) await thread.send({ content, flags: SEND_FLAGS, allowedMentions: { parse: [] } });
-      else if (current.content !== content) await current.edit({ content, flags: SEND_FLAGS, allowedMentions: { parse: [] } });
+      else if (messageText(current) !== content) await current.edit({ content, flags: SEND_FLAGS, allowedMentions: { parse: [] } });
     }
     for (const surplus of own.slice(Math.max(0, expected.length - (forum ? 1 : 0)))) await surplus.delete();
     const known = new Set(record.sections.map((section) => section.toLowerCase()));
