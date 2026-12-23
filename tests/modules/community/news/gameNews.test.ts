@@ -17,9 +17,9 @@ describe("game news", () => {
   it("posts recent announcements once, oldest first", async () => {
     const send = vi.fn().mockResolvedValue({});
     const seen = new Set<string>();
-    const client = { isReady: () => true, allowedGuildIds: ["g"], channels: { fetch: async () => ({ guildId: "g", isSendable: () => true, send }) } };
-    const storage = { initialize: async () => undefined, claim: async (id: string) => (seen.has(id) ? false : (seen.add(id), true)), prune: async () => 0 };
-    const fetcher = (async () => new Response(JSON.stringify(feed))) as typeof fetch;
+    const client = { isReady: () => true, allowedGuildIds: ["g"], channels: { fetch: () => Promise.resolve({ guildId: "g", isSendable: () => true, send }) } };
+    const storage = { initialize: () => Promise.resolve(), claim: (id: string) => Promise.resolve(seen.has(id) ? false : Boolean(seen.add(id))), prune: () => Promise.resolve(0) };
+    const fetcher = (() => Promise.resolve(new Response(JSON.stringify(feed)))) as typeof fetch;
     const service = new GameNewsService(client as never, storage, "1", { warn: vi.fn(), error: vi.fn() }, fetcher);
     expect(await service.run(now)).toBe(2);
     expect(await service.run(now)).toBe(0);
