@@ -16,6 +16,7 @@
     "start:single": "node dist/src/client/shard.js",
     "test": "npm run build && vitest run",
     "test:load": "vitest run tests/load --mode soak",
+    "i18n:coverage": "npm run build && node scripts/translation-coverage.mjs",
     "smoke:interactions": "node scripts/smoke-interactions.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

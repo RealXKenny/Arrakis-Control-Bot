@@ -11,6 +11,7 @@ All notable changes to Arrakis Control Bot are documented here.
 
 ### Added
 
+- `npm run i18n:coverage` reports which bot texts are missing in each language (b202).
 - Snooze one kind of DM for a week from `/notify`, and wake it early the same way (b227).
 - `/gifts`: a secret holiday gift exchange. Members join with a wishlist, staff draw the names, and each member is sent who they are giving to (b238).
 - Ticket desk: staff can reply to, claim, close and reopen tickets from the dashboard (3.0.2). Set `TICKET_DESK=false` to turn it off.
