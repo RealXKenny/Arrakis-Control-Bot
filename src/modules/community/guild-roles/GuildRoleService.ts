@@ -6,6 +6,7 @@ import type { DiscordAdapterPlayerState } from "../../../infrastructure/http/dis
 import { createBackgroundActorContext } from "../../../shared/actors/createActorContext.js";
 import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
 import { planGuildRoles, type GameGuild, type GuildRolePlan, type MemberLink, type PlanMember } from "./guildRolePlan.js";
+import { guildRoleIcon } from "./guildRoleIcon.js";
 import { guildRoleColors, planOrder, plainGuildName, type GuildRoleColors, type OrderSlot } from "./guildRoleStyle.js";
 
 /**
@@ -298,6 +299,12 @@ export class GuildRoleService {
     const result = empty("done");
     const gradient = guild.features.includes(GuildFeature.EnhancedRoleColors);
     const colorsFor = (roleName: string) => guildRoleColors(plainGuildName(roleName, this.config.emoji), gradient);
+    // Role icons need the server's boost perk; each guild role gets one, and an icon staff set themselves is kept.
+    const icons = guild.features.includes(GuildFeature.RoleIcons);
+    const iconFor = (roleName: string) => {
+      const { primaryColor, secondaryColor } = colorsFor(roleName);
+      return guildRoleIcon(plainGuildName(roleName, this.config.emoji), primaryColor, secondaryColor);
+    };
     for (const role of plan.forget) await this.deps.storage.forget(guild.id, role.gameGuildId);
     let roleWrites = 0;
     const roleOf = new Map((await this.deps.storage.list(guild.id)).map((role) => [role.gameGuildId, role.roleId]));
@@ -322,7 +329,7 @@ export class GuildRoleService {
       try {
         const { primaryColor, secondaryColor } = colorsFor(role.name);
         const colors = secondaryColor === null ? { primaryColor } : { primaryColor, secondaryColor };
-        const created = await guild.roles.create({ name: role.name, colors, permissions: [], mentionable: false, hoist: false, reason: REASON });
+        const created = await guild.roles.create({ name: role.name, colors, ...(icons ? { icon: iconFor(role.name) } : {}), permissions: [], mentionable: false, hoist: false, reason: REASON });
         if (await this.deps.storage.save(guild.id, { gameGuildId: role.gameGuildId, roleId: created.id, name: role.name })) {
           roleOf.set(role.gameGuildId, created.id);
           createdIds.add(created.id);
@@ -344,12 +351,14 @@ export class GuildRoleService {
     for (const role of kept) {
       const name = renames.get(role.roleId)?.name ?? role.name;
       const colors = colorsFor(name);
-      const recolor = needsColors(guild.roles.cache.get(role.roleId), name !== role.name, colors);
-      if (name === role.name && !recolor) continue;
+      const current = guild.roles.cache.get(role.roleId);
+      const recolor = needsColors(current, name !== role.name, colors);
+      const addIcon = icons && !current?.icon && !current?.unicodeEmoji;
+      if (name === role.name && !recolor && !addIcon) continue;
       if (roleWrites >= MAX_ROLE_WRITES) { result.pending += 1; continue; }
       roleWrites += 1;
       try {
-        await guild.roles.edit(role.roleId, { ...(name !== role.name ? { name } : {}), ...(recolor ? { colors } : {}), reason: REASON });
+        await guild.roles.edit(role.roleId, { ...(name !== role.name ? { name } : {}), ...(recolor ? { colors } : {}), ...(addIcon ? { icon: iconFor(name) } : {}), reason: REASON });
         if (name !== role.name) {
           await this.deps.storage.rename(guild.id, role.gameGuildId, name);
           result.renamed += 1;
