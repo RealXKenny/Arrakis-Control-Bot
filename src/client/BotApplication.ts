@@ -191,6 +191,7 @@ import { ChatChannelCleanup } from "../modules/chat/ChatChannelCleanup.js";
 import { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService.js";
 import { DashboardNoticeRepository } from "../infrastructure/database/reminders/DashboardNoticeRepository.js";
 import { DashboardReminderClient } from "../infrastructure/http/dashboard/DashboardReminderClient.js";
+import { ResourceReport } from "../modules/system/ResourceReport.js";
 import { RuntimeMonitor } from "../modules/system/RuntimeMonitor.js";
 import { enabledBotStatsSections } from "../modules/administration/control/botControlStats.js";
 import { CommandCounters } from "../modules/system/CommandCounters.js";
@@ -324,6 +325,7 @@ interface BotConfig {
   messageArchiveRetentionDays?: number;
   runtimeMetricsIntervalSeconds?: number;
   healthFile?: string;
+  resourceReportFile?: string;
   versionAnnouncementIntervalMinutes?: number;
   dashboardUrl?: string;
   dashboardApiToken?: string;
@@ -355,6 +357,7 @@ function createBotApplication(config: BotConfig) {
   }, {
     intervalMs: (config.runtimeMetricsIntervalSeconds ?? 60) * 1_000,
     healthFile: config.healthFile,
+    resources: config.resourceReportFile ? new ResourceReport(config.resourceReportFile) : undefined,
     info: (message) => metricsLogger.info(message),
     warn: (message) => metricsLogger.warn(message),
     debug: (message) => metricsLogger.debug(message),

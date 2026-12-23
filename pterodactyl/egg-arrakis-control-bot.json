@@ -1389,6 +1389,16 @@
       "field_type": "text"
     },
     {
+      "name": "Resource Report File",
+      "description": "Optional path for a report of the bot's memory, processor and disk use over the last 30 days, such as /home/container/resource-report.md.",
+      "env_variable": "RESOURCE_REPORT_FILE",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Leveling Enabled",
       "description": "Optional bot setting (LEVELING_ENABLED). See the notes beside it in .env.example.",
       "env_variable": "LEVELING_ENABLED",

@@ -113,6 +113,7 @@ interface EnvironmentConfig {
   messageArchiveRetentionDays: number;
   runtimeMetricsIntervalSeconds: number;
   healthFile?: string;
+  resourceReportFile?: string;
   versionAnnouncementIntervalMinutes: number;
   dashboardUrl?: string;
   dashboardApiToken?: string;
@@ -335,6 +336,7 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
     messageArchiveRetentionDays: parseRetentionDays(process.env.MESSAGE_ARCHIVE_RETENTION_DAYS),
     runtimeMetricsIntervalSeconds: parseMetricsInterval(process.env.RUNTIME_METRICS_INTERVAL_SECONDS),
     healthFile: process.env.HEALTH_FILE?.trim() || undefined,
+    resourceReportFile: process.env.RESOURCE_REPORT_FILE?.trim() || undefined,
     versionAnnouncementIntervalMinutes,
     dashboardUrl,
     dashboardApiToken,

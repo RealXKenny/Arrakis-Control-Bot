@@ -390,6 +390,7 @@ const variables = [...template.matchAll(/^([A-Z][A-Z0-9_]*)=(.*)$/gm)].map(([, k
     ANNOUNCEMENT_CHANNEL_ID: "Changelog channel. Use a forum channel for one tagged post per release; text channels get a post plus a notes thread.",
     RUNTIME_METRICS_INTERVAL_SECONDS: "Seconds between runtime health checks. The console prints a summary every 30 minutes and warns at once on problems. 0 turns them off. Default 60.",
     HEALTH_FILE: "Optional path the bot rewrites with its latest health snapshot, such as /home/container/health.json.",
+    RESOURCE_REPORT_FILE: "Optional path for a report of the bot's memory, processor and disk use over the last 30 days, such as /home/container/resource-report.md.",
     AUTO_UPDATE_ENABLED: "Check GitHub for verified releases and install them safely. Custom files are never overwritten.",
     AUTO_UPDATE_ON_STARTUP: "Check for an update each time the server starts.",
     AUTO_UPDATE_CHANNEL: "stable installs normal releases only; prerelease also installs release candidates.",

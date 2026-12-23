@@ -32,6 +32,8 @@ interface RuntimeMonitorOptions {
   intervalMs: number;
   /** Optional file rewritten each interval for container or panel health checks. */
   healthFile?: string;
+  /** Optional hourly memory, processor and disk report (`ResourceReport`). */
+  resources?: { record(): Promise<unknown> };
   info(message: string): void;
   warn(message: string): void;
   /** Receives the quiet samples that are not printed at INFO, so `LOG_LEVEL=DEBUG` still shows every sample. */
@@ -125,6 +127,7 @@ class RuntimeMonitor {
       else this.options.debug?.(line);
       for (const warning of warnings) this.options.warn(warning);
       if (this.options.healthFile) await writeHealthFile(this.options.healthFile, snapshot);
+      await this.options.resources?.record();
     } catch (error) {
       this.options.warn(`Runtime metrics sample failed: ${error instanceof Error ? error.message : String(error)}`);
     }
