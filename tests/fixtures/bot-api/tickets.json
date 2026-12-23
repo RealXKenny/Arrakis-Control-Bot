@@ -1,0 +1,44 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/tickets",
+  "examples": {
+    "ok": {
+      "request": {
+        "tickets": [
+          {
+            "id": 7,
+            "status": "open",
+            "category": "Technical Support",
+            "subject": "The link panel rejects my code",
+            "description": "It says the code has expired.",
+            "openerId": "100000000000000002",
+            "openerName": "Chani",
+            "claimedBy": null,
+            "claimedByName": null,
+            "createdAt": "2026-12-08T19:00:00.000Z",
+            "closedAt": null,
+            "channelId": "500000000000000001",
+            "character": "Chani",
+            "staffRoleIds": ["600000000000000001"]
+          }
+        ],
+        "results": [{ "id": "0b9e7c1a-2f3d-4e5f-8a6b-7c8d9e0f1a2b", "ok": true, "message": "Sent." }]
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "actions": [
+          {
+            "id": "1c0f8d2b-3a4e-4f60-9b7c-8d9eaf1b2c3d",
+            "type": "reply",
+            "ticketId": 7,
+            "actorId": "400000000000000001",
+            "text": "Try a new code from /link."
+          }
+        ],
+        "watching": true
+      }
+    }
+  }
+}

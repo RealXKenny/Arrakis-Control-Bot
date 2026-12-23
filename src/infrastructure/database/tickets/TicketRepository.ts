@@ -493,6 +493,32 @@ class TicketRepository {
     return mapTicket(result.rows[0]);
   }
 
+  /** What the dashboard's ticket desk lists: open tickets first, then those closed in the last 30 days. */
+  async deskList(guildId: string): Promise<TicketRecord[]> {
+    const result = await this.pool.query<TicketRow>(
+      `SELECT ${TICKET_COLUMNS} FROM tickets
+       WHERE guild_id = $1 AND (status = 'open' OR (status = 'closed' AND closed_at > NOW() - INTERVAL '30 days'))
+       ORDER BY (status = 'open') DESC, created_at DESC
+       LIMIT 100`,
+      [guildId],
+    );
+    return result.rows.map(mapTicket);
+  }
+
+  /** Reopens a closed ticket in a new channel. The saved transcript stays, and the ticket helper stays out. */
+  async reopenInChannel(id: number, channelId: string, ticketMessageId: string): Promise<TicketRecord> {
+    const result = await this.pool.query<TicketRow>(
+      `UPDATE tickets
+       SET status = 'open', channel_id = $2, ticket_message_id = $3, closed_at = NULL, closed_by = NULL, transcript_url = NULL,
+           assistant_state = CASE WHEN assistant_state = 'active' THEN 'handed_off' ELSE assistant_state END
+       WHERE id = $1 AND status = 'closed'
+       RETURNING ${TICKET_COLUMNS}`,
+      [id, channelId, ticketMessageId],
+    );
+    if (!result.rows[0]) throw new Error(`Ticket ${id} could not be reopened.`);
+    return mapTicket(result.rows[0]);
+  }
+
   async remove(id: number): Promise<void> {
     await this.pool.query("DELETE FROM tickets WHERE id = $1", [id]);
   }

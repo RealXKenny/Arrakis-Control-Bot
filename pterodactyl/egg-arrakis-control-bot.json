@@ -3539,6 +3539,16 @@
       "field_type": "text"
     },
     {
+      "name": "Ticket Desk",
+      "description": "Optional bot setting (TICKET_DESK). See the notes beside it in .env.example.",
+      "env_variable": "TICKET_DESK",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Ticket Account Linking Role ID",
       "description": "Optional bot setting (TICKET_ACCOUNT_LINKING_ROLE_ID). See the notes beside it in .env.example.",
       "env_variable": "TICKET_ACCOUNT_LINKING_ROLE_ID",

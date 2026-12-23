@@ -125,6 +125,7 @@ class Ready extends Listener<typeof Events.ClientReady> {
     client.linkReminder?.start();
     client.hallOfFamePosts?.start();
     client.ticketWaits?.start();
+    client.ticketDesk?.start();
     client.supporterRole?.start();
     if (client.moderationFeed) {
       const missing = client.guilds.cache.filter((guild) => !guild.members.me?.permissions.has(PermissionFlagsBits.ViewAuditLog));

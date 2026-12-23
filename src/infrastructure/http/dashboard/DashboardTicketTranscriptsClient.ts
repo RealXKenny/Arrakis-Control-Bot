@@ -1,3 +1,4 @@
+import type { DeskMessage } from "../../../modules/tickets/desk/deskMessage.js";
 import { dashboardRequest } from "./dashboardRequest.js";
 
 /**
@@ -17,6 +18,8 @@ interface TicketTranscriptPayload {
   claimedBy: string | null;
   messageCount: number;
   transcript: string;
+  /** The same conversation as separate messages, for the dashboard's Discord-style view. Older dashboards ignore it. */
+  messages?: DeskMessage[];
 }
 
 interface StoredTicketTranscript {

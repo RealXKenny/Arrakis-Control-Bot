@@ -1,6 +1,8 @@
 import type { TicketRecord } from "../../infrastructure/database/tickets/TicketRepository.js";
 import { MAX_DASHBOARD_TRANSCRIPT_BYTES, TicketTranscriptsUnsupportedError, type StoredTicketTranscript, type TicketTranscriptPayload } from "../../infrastructure/http/dashboard/DashboardTicketTranscriptsClient.js";
 
+import type { DeskMessage } from "./desk/deskMessage.js";
+
 /** The part of the dashboard client the close flow needs; a fake in tests. */
 interface TicketTranscriptSender {
   send(payload: TicketTranscriptPayload): Promise<StoredTicketTranscript>;
@@ -20,14 +22,14 @@ class TicketTranscriptUploader {
 
   public constructor(private readonly sender: TicketTranscriptSender, private readonly log: TranscriptUploadLog) {}
 
-  public async upload(ticket: TicketRecord, transcript: string): Promise<StoredTicketTranscript | null> {
+  public async upload(ticket: TicketRecord, transcript: string, messages?: DeskMessage[]): Promise<StoredTicketTranscript | null> {
     if (this.unsupported) return null;
     if (Buffer.byteLength(transcript, "utf8") > MAX_DASHBOARD_TRANSCRIPT_BYTES) {
       this.log.warn(`Ticket #${ticket.id}: the transcript is too large for the dashboard, so it is attached instead.`);
       return null;
     }
     try {
-      return await this.sender.send(transcriptPayload(ticket, transcript));
+      return await this.sender.send({ ...transcriptPayload(ticket, transcript), ...(messages ? { messages } : {}) });
     } catch (error) {
       if (error instanceof TicketTranscriptsUnsupportedError) {
         this.unsupported = true;

@@ -21,6 +21,8 @@ import { truncateDiscordText } from "../../shared/discord/discordLimits.js";
 import { escapeDiscordText, publishTicketArchive } from "./ticketArchive.js";
 import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
 import { sendMemberDm } from "../../shared/discord/memberDm.js";
+import { collectComponentText } from "./ticketComponentText.js";
+import { deskMessages } from "./desk/deskMessage.js";
 import { playerReportButtons } from "./reports/playerReports.js";
 import { isPlayerReportCategory, ticketCategoryValueForLabel, ticketFieldLabels } from "./ticketCategories.js";
 import { ticketCategoryRole, type TicketRoutingConfig } from "../../infrastructure/config/ticketRouting.js";
@@ -112,6 +114,41 @@ async function createTicket(interaction: ModalSubmitInteraction, intake: TicketI
   }
 }
 
+/** Opens a closed ticket again in a new channel (its old one was deleted). The saved transcript is kept. */
+async function reopenTicket(guild: Guild, ticket: TicketRecord, member: GuildMember): Promise<TicketRecord> {
+  const client = guild.client;
+  const repository = client.tickets;
+  if (!repository) throw new Error("Ticket storage is not configured.");
+  if (ticket.status !== "closed") throw new TicketReopenError("This ticket is not closed.");
+  if (await repository.findActiveForMember(guild.id, ticket.openerId)) throw new TicketReopenError("This member already has an open ticket.");
+  const opener = await guild.members.fetch(ticket.openerId).catch(() => null);
+  if (!opener) throw new TicketReopenError("The member who opened this ticket has left the server.");
+
+  const channel = await guild.channels.create({
+    name: buildTicketChannelName(ticket.id, opener.user.username, ticket.category),
+    type: ChannelType.GuildText,
+    parent: client.discordTicketCategoryId,
+    topic: `Ticket #${ticket.id} opened by ${opener.user.tag} (${opener.id})`,
+    permissionOverwrites: buildPermissionOverwrites(guild, opener.id, client.user.id, ticketStaffRole(client.ticketRouting, ticket.category)),
+  });
+  try {
+    const card = await channel.send({ ...createV2Response([buildTicketCard({ ...ticket, status: "open" })], [], RESPONSE_BANNER), allowedMentions: { users: [] } });
+    const reopened = await repository.reopenInChannel(ticket.id, channel.id, card.id);
+    await channel.send({ content: `<@${opener.id}> Ticket #${ticket.id} was reopened by ${escapeDiscordText(member.displayName)}.`, allowedMentions: { parse: [], users: [opener.id] } });
+    return reopened;
+  } catch (error) {
+    await channel.delete("Rolling back a failed ticket reopen").catch(() => undefined);
+    throw error;
+  }
+}
+
+class TicketReopenError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "TicketPermissionError";
+  }
+}
+
 async function closeTicket(channel: TextChannel, member: GuildMember): Promise<CloseTicketResult | null> {
   const repository = channel.client.tickets;
 
@@ -136,7 +173,7 @@ async function closeTicket(channel: TextChannel, member: GuildMember): Promise<C
   }
 
   const fetched = await fetchTicketMessages(channel);
-  const draftTranscript = buildTicketTranscript(ticket, member, fetched.messages, fetched.truncated);
+  const draftTranscript = buildTicketTranscript(ticket, member, fetched.messages, fetched.truncated) + (ticket.transcript ? `\n\n${ticket.transcript}` : "");
   const closed = await repository.closeByChannel(channel.id, member.id, draftTranscript, fetched.messages.length, memberIsStaff ? member.id : null);
 
   if (!closed) {
@@ -149,10 +186,12 @@ async function closeTicket(channel: TextChannel, member: GuildMember): Promise<C
 
   channel.client.ticketAssistant?.onTicketClosed(channel.id);
   channel.client.ticketWaits?.onClosed(channel.id);
-  const transcript = buildTicketTranscript(closed, member, fetched.messages, fetched.truncated);
+  // A reopened ticket keeps what was said before it was reopened.
+  const earlier = ticket.transcript ? `\n\nEARLIER CONVERSATION (before the ticket was reopened)\n${ticket.transcript}` : "";
+  const transcript = truncateUtf8(buildTicketTranscript(closed, member, fetched.messages, fetched.truncated) + earlier, MAX_TRANSCRIPT_BYTES);
   let finalized = await repository.updateTranscript(closed.id, transcript, fetched.messages.length);
   // The transcript goes to the dashboard (#78); the archive post links there, or attaches the file when it couldn't.
-  const stored = await channel.client.ticketTranscripts?.upload(finalized, transcript);
+  const stored = await channel.client.ticketTranscripts?.upload(finalized, transcript, ticket.transcript ? undefined : deskMessages(fetched.messages));
   if (stored) finalized = await repository.setTranscriptUrl(finalized.id, stored.url).catch(() => ({ ...finalized, transcriptUrl: stored.url }));
 
   try {
@@ -297,23 +336,6 @@ function formatTranscriptMessage(message: Message): string {
   if (sections.length === 1) sections.push("[No text content]");
 
   return sections.join("\n");
-}
-
-function collectComponentText(value: unknown): string[] {
-  if (Array.isArray(value)) return value.flatMap(collectComponentText);
-  if (!value || typeof value !== "object") return [];
-
-  const record = value as Record<string, unknown>;
-  const text: string[] = [];
-
-  if (typeof record.content === "string") text.push(record.content);
-  if (typeof record.label === "string") text.push(`[Control] ${record.label}`);
-
-  for (const [key, child] of Object.entries(record)) {
-    if (key !== "content" && key !== "label") text.push(...collectComponentText(child));
-  }
-
-  return text;
 }
 
 function truncateUtf8(value: string, maxBytes: number): string {
@@ -482,4 +504,4 @@ class TicketClaimedByAnotherStaffError extends Error {
 }
 
 export type { TicketReportTarget };
-export { TicketClaimedByAnotherStaffError, TicketPermissionError, announceTicketToStaff, buildPermissionOverwrites, ticketStaffRole, buildTicketCard, buildTicketChannelName, buildTicketTranscript, closeTicket, createTicket, formatDuneAccount };
+export { TicketClaimedByAnotherStaffError, TicketPermissionError, announceTicketToStaff, buildPermissionOverwrites, ticketStaffRole, buildTicketCard, buildTicketChannelName, buildTicketTranscript, closeTicket, createTicket, formatDuneAccount, reopenTicket };

@@ -1,3 +1,4 @@
+import { DashboardTicketDeskClient, type DeskResult, type DeskTicket } from "../../../../src/infrastructure/http/dashboard/DashboardTicketDeskClient.js";
 import { DashboardCommunityXpClient } from "../../../../src/infrastructure/http/dashboard/DashboardCommunityXpClient.js";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -1183,5 +1184,14 @@ describe("POST check-ins to the dashboard", () => {
     await expect(new DashboardTicketTranscriptsClient(ORIGIN, "token", missing).send(request)).rejects.toBeInstanceOf(TicketTranscriptsUnsupportedError);
     const elsewhere = vi.fn().mockResolvedValue(new Response(JSON.stringify({ ok: true, url: "https://evil.example.net/tickets/7/transcript", expiresAt: "2027-12-08T20:00:00.000Z" }), { status: 200 }));
     await expect(new DashboardTicketTranscriptsClient(ORIGIN, "token", elsewhere).send(request)).rejects.toThrow(/outside the dashboard/);
+  });
+
+  it("tickets: the desk report is sent as the example, and its jobs are read", async () => {
+    const example = botApiExample("tickets.json", "ok");
+    const request = example.request as { tickets: DeskTicket[]; results: DeskResult[] };
+    const { fetcher, calls } = answering(example);
+    const answer = await new DashboardTicketDeskClient(ORIGIN, "token", fetcher).sync(request.tickets, request.results);
+    expect(answer).toEqual({ actions: example.response.actions, watching: true });
+    expect(sentBody(calls[0]!.init)).toEqual(request);
   });
 });

@@ -1,3 +1,4 @@
+import type { TicketDeskService } from "../modules/tickets/desk/TicketDeskService.js";
 import type { TradePriceStorage } from "../infrastructure/database/market/TradePriceRepository.js";
 import type { PanelStorage } from "../infrastructure/database/panels/PanelRepository.js";
 import type { ReleaseAnnouncementStorage } from "../infrastructure/database/releases/ReleaseAnnouncementRepository.js";
@@ -199,6 +200,8 @@ declare module "discord.js" {
     ticketWaits?: TicketWaitService;
     /** Puts closed ticket transcripts on the dashboard (#78); set with DASHBOARD_URL and DASHBOARD_API_TOKEN. */
     ticketTranscripts?: TicketTranscriptUploader;
+    /** Lets staff work tickets from the dashboard; off with TICKET_DESK=false. */
+    ticketDesk?: TicketDeskService;
     reminders?: ReminderService;
     giveaways?: GiveawayService;
     polls?: PollService;

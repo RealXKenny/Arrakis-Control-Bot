@@ -211,6 +211,8 @@ import { ModerationFeed } from "../modules/moderation/feed/ModerationFeed.js";
 import { PlayerReportRepository } from "../infrastructure/database/tickets/PlayerReportRepository.js";
 import { DashboardPlayerReportsClient } from "../infrastructure/http/dashboard/DashboardPlayerReportsClient.js";
 import { DashboardTicketTranscriptsClient } from "../infrastructure/http/dashboard/DashboardTicketTranscriptsClient.js";
+import { TicketDeskService } from "../modules/tickets/desk/TicketDeskService.js";
+import { DashboardTicketDeskClient } from "../infrastructure/http/dashboard/DashboardTicketDeskClient.js";
 import { TicketTranscriptUploader } from "../modules/tickets/transcriptUpload.js";
 import { PlayerReportService } from "../modules/tickets/reports/PlayerReportService.js";
 import { DashboardModerationClient } from "../infrastructure/http/dashboard/DashboardModerationClient.js";
@@ -642,6 +644,7 @@ function createBotApplication(config: BotConfig) {
     client.chatbot?.stop();
     client.ticketAssistant?.stop();
     client.ticketWaits?.stop();
+    client.ticketDesk?.stop();
     client.reminders?.stop();
     client.giveaways?.stop();
     client.polls?.stop();
@@ -1288,6 +1291,12 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     })
     : undefined;
   // Closed ticket transcripts go to the dashboard (#78), and the archive post links there instead of attaching them.
+  client.ticketDesk = client.tickets && config.dashboardUrl && config.dashboardApiToken && config.allowedGuildIds?.[0] && process.env.TICKET_DESK?.trim().toLowerCase() !== "false"
+    ? new TicketDeskService(client, new DashboardTicketDeskClient(config.dashboardUrl, config.dashboardApiToken), config.allowedGuildIds[0], {
+      info: (message: string) => ticketAssistantLogger.info(message),
+      warn: (message: string) => ticketAssistantLogger.warn(message),
+    })
+    : undefined;
   client.ticketTranscripts = client.tickets && config.dashboardUrl && config.dashboardApiToken
     ? new TicketTranscriptUploader(new DashboardTicketTranscriptsClient(config.dashboardUrl, config.dashboardApiToken), { warn: (message: string) => ticketAssistantLogger.warn(message) })
     : undefined;
