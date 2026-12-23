@@ -9,5 +9,7 @@ describe("welcome panel translation", () => {
     const posted = withTranslateButton({ components: [buildWelcomePanel("1")], flags: MessageFlags.IsComponentsV2 });
     const json = JSON.stringify(posted.components.map((component) => component.toJSON()));
     expect(json.match(/"custom_id":"translate-[a-z]+"/g)).toEqual(['"custom_id":"translate-post"']);
+    // Below the panel, not inside it.
+    expect(JSON.stringify(posted.components[0]!.toJSON())).not.toContain("translate-");
   });
 });
