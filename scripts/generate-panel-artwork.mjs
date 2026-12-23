@@ -94,7 +94,7 @@ function render(name, [hueA, , motif, width = 1200, height = 400]) {
     c.strokeStyle = hsl(38, 90, 68, 0.3 - index * 0.05);
     c.lineWidth = 1.5 * u;
     c.beginPath();
-    for (let x = 0; x <= width; x += 8) (x ? c.lineTo(x, ridge(x)) : c.moveTo(x, ridge(x)));
+    for (let x = 0; x <= width; x += 8) c[x ? "lineTo" : "moveTo"](x, ridge(x));
     c.stroke();
   });
 
