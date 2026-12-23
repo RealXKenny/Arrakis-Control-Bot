@@ -4,6 +4,8 @@ import type { DashboardNoticeStorage } from "../../../infrastructure/database/re
 import type { TwitchStream } from "../../../infrastructure/http/twitch/TwitchClient.js";
 
 const POLL_INTERVAL_MS = 3 * 60_000;
+/** Twitch's name for the game; a listed channel playing anything else is not announced. */
+const GAME = "dune: awakening";
 
 interface StreamSource { liveStreams(logins: readonly string[]): Promise<TwitchStream[]> }
 interface AnnouncerLog { warn(message: string): void; error(message: string, error?: unknown): void }
@@ -14,7 +16,7 @@ const announcement = (stream: TwitchStream): string => {
 };
 
 /**
- * Posts once when a listed Twitch channel goes live (#193). Each stream is claimed in PostgreSQL before posting, so a
+ * Posts once when a listed Twitch channel streams Dune: Awakening (#193). Each stream is claimed in PostgreSQL before posting, so a
  * restart never repeats it. Runs on shard 0.
  */
 class TwitchAnnouncerService {
@@ -51,7 +53,8 @@ class TwitchAnnouncerService {
     if (this.busy || !this.client.isReady()) return 0;
     this.busy = true;
     try {
-      const streams = await this.twitch.liveStreams(this.config.logins);
+      // Filtered before claiming, so a stream that switches to the game later is still announced.
+      const streams = (await this.twitch.liveStreams(this.config.logins)).filter((stream) => stream.game.toLowerCase() === GAME);
       if (!streams.length) return 0;
       const channel = await this.client.channels.fetch(this.config.channelId);
       const guildId = channel && "guildId" in channel ? channel.guildId : null;

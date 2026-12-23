@@ -25,6 +25,18 @@ describe("Twitch announcements (#193)", () => {
     expect(request).toHaveBeenCalledTimes(3);
   });
 
+  it("skips other games, and announces the stream once it switches to Dune", async () => {
+    const send = vi.fn(() => Promise.resolve());
+    const client = { isReady: () => true, allowedGuildIds: ["1"], channels: { fetch: () => Promise.resolve({ guildId: "1", isSendable: () => true, send }) } };
+    const claim = vi.fn(() => Promise.resolve(true));
+    let game = "Just Chatting";
+    const announcer = new TwitchAnnouncerService(client as never, { liveStreams: () => Promise.resolve(parseStreams({ data: [{ ...row, game_name: game }] })) }, { initialize: () => Promise.resolve(), claim } as never, { channelId: "2", logins: ["chani"] }, { warn: vi.fn(), error: vi.fn() });
+    expect(await announcer.run()).toBe(0);
+    expect(claim).not.toHaveBeenCalled();
+    game = "Dune: Awakening";
+    expect(await announcer.run()).toBe(1);
+  });
+
   it("announces a stream once and mentions nobody", async () => {
     const send = vi.fn(() => Promise.resolve());
     const client = { isReady: () => true, allowedGuildIds: ["1"], channels: { fetch: () => Promise.resolve({ guildId: "1", isSendable: () => true, send }) } };
