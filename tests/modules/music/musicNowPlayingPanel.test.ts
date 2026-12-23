@@ -19,7 +19,8 @@ it("keeps the oldest song card and deletes only the bot's marked duplicates", as
   await panel.update(payload);
   await panel.update(payload);
   expect(recent.delete).toHaveBeenCalledOnce();
-  expect(oldest.edit).toHaveBeenCalledTimes(2);
+  // The second update shows the same song, so the card is not edited again.
+  expect(oldest.edit).toHaveBeenCalledOnce();
   expect(human.delete).not.toHaveBeenCalled();
   expect(controls.delete).not.toHaveBeenCalled();
   expect(send).not.toHaveBeenCalled();

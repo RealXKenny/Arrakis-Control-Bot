@@ -1,6 +1,7 @@
 import { dashboardRequest } from "./dashboardRequest.js";
 import { readBoundedBody } from "../readBoundedBody.js";
 import type { BankMember } from "./DashboardBankClient.js";
+import { boundedText as text } from "./guards.js";
 
 /**
  * The dashboard's bounty board (`POST /api/v1/bot/bounties`, Bearer `DASHBOARD_API_TOKEN`) for `/bounty`. The dashboard
@@ -47,6 +48,15 @@ export interface BountyBoard {
   limits: BountyLimits;
 }
 
+/** One line of the public board message: a running bounty and who put it up. */
+export interface ListedBounty {
+  targetName: string;
+  posterName: string;
+  amount: string;
+  state: BountyState;
+  expiresAt: number;
+}
+
 export interface BountyRefusal {
   targetName: string;
   code: string;
@@ -78,11 +88,6 @@ const STATES = new Set<BountyState>(["open", "won", "claimed", "expired", "cance
 const record = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 const count = (value: unknown, max = Number.MAX_SAFE_INTEGER): number | null =>
   typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= max ? value : null;
-/** Bounded text with control characters (line breaks included) folded to spaces, so one value stays on one line. */
-function text(value: unknown, max: number): string | null {
-  if (typeof value !== "string" || value.length < 1 || value.length > max) return null;
-  return [...value].map((char) => (char.charCodeAt(0) < 0x20 || char.charCodeAt(0) === 0x7f ? " " : char)).join("");
-}
 
 function invalid(): never {
   throw new Error("Invalid dashboard bounty response");
@@ -181,6 +186,23 @@ export class DashboardBountyClient {
       board: { bankOpen: body.bankOpen, linked: body.linked, board: parseList(body.board, 50), mine: parseList(body.mine, 50), limits: parseLimits(body.limits) },
       url: pageUrl(body.url, this.origin),
     };
+  }
+
+  /** Every running bounty with its poster, largest first, for the public board message. */
+  public async list(guildId: string): Promise<{ bounties: ListedBounty[]; total: number; url: string }> {
+    if (!SNOWFLAKE.test(guildId)) throw new Error("Invalid server for the dashboard bounty board");
+    const body = await this.send({ guildId, action: "board" }, 15_000);
+    const total = count(body.total, 100_000);
+    if (!Array.isArray(body.board) || body.board.length > 25 || total === null) return invalid();
+    const bounties = body.board.map((entry): ListedBounty => {
+      if (!record(entry)) return invalid();
+      const targetName = text(entry.targetName, 64);
+      const posterName = text(entry.posterName, 64);
+      const expiresAt = count(entry.expiresAt);
+      if (!targetName || !posterName || expiresAt === null || typeof entry.amount !== "string" || !AMOUNT.test(entry.amount) || !STATES.has(entry.state as BountyState)) return invalid();
+      return { targetName, posterName, amount: entry.amount, state: entry.state as BountyState, expiresAt };
+    });
+    return { bounties, total, url: pageUrl(body.url, this.origin) };
   }
 
   /** The member's own bounties, running and finished, newest first. */

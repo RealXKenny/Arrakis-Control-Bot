@@ -1,6 +1,9 @@
 const TOKEN_URL = "https://id.twitch.tv/oauth2/token";
 const STREAMS_URL = "https://api.twitch.tv/helix/streams";
+const GAMES_URL = "https://api.twitch.tv/helix/games";
 const TIMEOUT_MS = 10_000;
+/** Five pages of 100 is far more than the category has had; it only stops a runaway cursor. */
+const MAX_PAGES = 5;
 
 interface TwitchStream {
   id: string;
@@ -8,6 +11,9 @@ interface TwitchStream {
   name: string;
   title: string;
   game: string;
+  viewers: number;
+  /** A preview frame, or empty. */
+  thumbnail: string;
 }
 
 const text = (value: unknown): string => (typeof value === "string" ? value : "");
@@ -18,7 +24,7 @@ function parseStreams(body: unknown): TwitchStream[] {
   return rows.flatMap((row: Record<string, unknown>) => {
     const id = text(row?.id);
     const login = text(row?.user_login);
-    return id && /^\w{1,25}$/.test(login) && row.type === "live" ? [{ id, login, name: text(row.user_name) || login, title: text(row.title), game: text(row.game_name) }] : [];
+    return id && /^\w{1,25}$/.test(login) && row.type === "live" ? [{ id, login, name: text(row.user_name) || login, title: text(row.title), game: text(row.game_name), viewers: typeof row.viewer_count === "number" ? row.viewer_count : 0, thumbnail: text(row.thumbnail_url).replace("{width}", "640").replace("{height}", "360") }] : [];
   });
 }
 
@@ -32,8 +38,31 @@ class TwitchClient {
     private readonly request: typeof fetch = fetch,
   ) {}
 
+  private gameId: string | null = null;
+
   public async liveStreams(logins: readonly string[]): Promise<TwitchStream[]> {
-    const url = `${STREAMS_URL}?first=100&${logins.map((login) => `user_login=${encodeURIComponent(login)}`).join("&")}`;
+    return parseStreams(await this.get(`${STREAMS_URL}?first=100&${logins.map((login) => `user_login=${encodeURIComponent(login)}`).join("&")}`));
+  }
+
+  /** Every live stream in a game's category, most watched first. */
+  public async gameStreams(game: string): Promise<TwitchStream[]> {
+    if (!this.gameId) {
+      const found = (await this.get(`${GAMES_URL}?name=${encodeURIComponent(game)}`)) as { data?: Array<{ id?: unknown }> };
+      this.gameId = text(found.data?.[0]?.id) || null;
+      if (!this.gameId) throw new Error(`Twitch has no category called ${game}.`);
+    }
+    const streams: TwitchStream[] = [];
+    let cursor = "";
+    for (let page = 0; page < MAX_PAGES; page += 1) {
+      const body = (await this.get(`${STREAMS_URL}?first=100&game_id=${encodeURIComponent(this.gameId)}${cursor ? `&after=${encodeURIComponent(cursor)}` : ""}`)) as { pagination?: { cursor?: unknown } };
+      streams.push(...parseStreams(body));
+      cursor = text(body.pagination?.cursor);
+      if (!cursor) break;
+    }
+    return streams;
+  }
+
+  private async get(url: string): Promise<unknown> {
     const read = async () => this.request(url, { headers: { "Client-Id": this.clientId, Authorization: `Bearer ${await this.accessToken()}` }, signal: AbortSignal.timeout(TIMEOUT_MS) });
     let response = await read();
     // A token revoked before its time is replaced once.
@@ -42,7 +71,7 @@ class TwitchClient {
       response = await read();
     }
     if (!response.ok) throw new Error(`Twitch answered ${response.status}.`);
-    return parseStreams(await response.json());
+    return response.json();
   }
 
   private async accessToken(): Promise<string> {

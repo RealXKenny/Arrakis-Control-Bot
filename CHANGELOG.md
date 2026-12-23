@@ -2,6 +2,37 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [3.0.3] - 2026-12-23
+
+### Added
+
+- Announcements sent from the dashboard can carry up to 4 pictures, GIFs or videos.
+- Welcome panel: set `WELCOME_PANEL_CHANNEL_ID` and the bot keeps it up to date, with a Translate button.
+- The bot has its own set of desert emoji and uses them in its panels and buttons. It uploads any that are missing when it starts.
+- Live bounty board: set `BOUNTY_BOARD_CHANNEL_ID` for one message that lists every active bounty with its target, reward and poster. Needs dashboard 3.0.3.
+
+### Changed
+
+- Restarts no longer edit panels that already show the right information.
+- Updates now refresh the Pterodactyl egg when its description has no release number or an older one.
+- The Translate buttons use your Discord language when the bot language is set to English, instead of saying the post is already English.
+- **Before updating:** the RabbitMQ certificates no longer ship with the bot. If `RABBITMQ_CA_FILE` points into `certificates/`, upload your own copy (for example `rabbitmq-ca.pem`) and point the setting at it first.
+- Quieter console: a healthy `METRICS` line every 6 hours, single rate limits no longer warn, and repeated chat bridge and Console warnings print once.
+- Text messages from the bot, including command replies, notices and direct messages, now appear in one shared panel style.
+- Twitch live alerts are panels with a preview and a Watch button. `TWITCH_CHANNELS=all` or an empty list announces every Dune: Awakening stream; a list announces only those channels while they play it.
+- Panel artwork is redrawn as desert scenes with dunes, moons and drifting spice.
+- The FAQ's first step now points to the welcome channel.
+
+### Fixed
+
+- The "Players online" channel is no longer renamed by both the stat counters and the live player count, which made its icon flip and filled the audit log.
+- Accept and Decline on a `/duel` challenge could fail with "Unknown interaction", and other buttons could be answered twice.
+- Guild roster posts were not posted when the bot started.
+- Link reminders could not be sent.
+- A button press that Discord had already dropped was logged as an error.
+- The Discord invite link was replaced with the current one.
+- The dashboard changelog synchronization now includes the translation files, so its pull request can pass.
+
 ## [3.0.2] - 2026-12-23
 
 ### Changed
@@ -523,7 +554,7 @@ All notable changes to Arrakis Control Bot are documented here.
 
 - Ask the AI from inside the game. Start a map chat message with **Arrakis** and a question, such as "Arrakis when is the next storm?", and the bot's chatbot answers in the same map's chat a moment later, tagged **[Arrakis AI]** and addressed to you. It knows everything the Discord chatbot knows: the FAQ, staff-taught and learned answers, the command list, storms, server status, the Solari leaderboard, web lookups and, when `CHATBOT_AI` is on, the bot's own AI model. The question and the answer show in the map's Discord bridge channel too. It works on the maps in `CHAT_BRIDGE_ROUTES` and is on whenever the chat bridge and the chatbot are; set `GAME_CHAT_AI=off` to stop it. Each player can ask once every 15 seconds (`GAME_CHAT_AI_COOLDOWN_SECONDS`) and each map gets at most 6 answers a minute (`GAME_CHAT_AI_PER_MAP_PER_MINUTE`). `GAME_CHAT_AI_TRIGGER`, `GAME_CHAT_AI_TAG` and `GAME_CHAT_AI_MAX_LENGTH` (400 characters) change the word, the tag and the answer length. With `GAME_CHAT_AI_GUILD_CHAT=on` it also answers in guild chat (guild and party chat are the same in game), in that guild's chat only, and never posts guild chat to Discord; it needs write on `chat.guild.*` and read on `chat.intercept`. Proximity and whisper chat are never answered.
 - A **Translate · Übersetzen · Traduire** button on every changelog post. Release posts in the changelog forum, every part of their notes, and `/changelog` now carry the button, and pressing it shows you a private copy of the whole release in your Discord language. The notes come from the dashboard's translated release notes; a release the dashboard hasn't translated yet is translated by the bot's own AI model when `CHATBOT_AI` is on (the first press on a release can take a few minutes on the CPU, later presses are instant), and otherwise shows in English with a line saying so. Existing release posts get the button the next time the bot starts, by editing them in place, so nothing is reposted.
-- The bot's README now links our community Discord, [discord.gg/UaFvK5ebGU](https://discord.gg/UaFvK5ebGU).
+- The bot's README now links our community Discord, [discord.gg/crimsonskies](https://discord.gg/crimsonskies).
 
 ### Fixed
 

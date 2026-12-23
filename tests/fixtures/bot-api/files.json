@@ -1,0 +1,11 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/files",
+  "examples": {
+    "gone": {
+      "request": { "id": "00000000-0000-4000-8000-000000000001.png" },
+      "status": 404,
+      "response": { "error": "That file is gone." }
+    }
+  }
+}

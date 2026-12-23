@@ -95,6 +95,7 @@ import type { DonationThanksService } from "../modules/community/donations/donat
 import type { MarketReportPostService } from "../modules/market/marketReportPosts.js";
 import type { GuildWarsReportPostService } from "../modules/world/guildWarsReportPosts.js";
 import type { BountyClaimPostService } from "../modules/players/bounty/bountyClaimPosts.js";
+import type { BountyBoardPanelService } from "../modules/players/bounty/bountyBoardPanel.js";
 import type { SupporterRoleService } from "../modules/community/donations/supporterRole.js";
 import type { MemberLanguages } from "../modules/community/language/MemberLanguages.js";
 import type { PlayerLinkRecordStorage } from "../infrastructure/database/members/PlayerLinkRecordRepository.js";
@@ -229,6 +230,8 @@ declare module "discord.js" {
     donationThanks?: DonationThanksService;
     /** Public "bounty claimed" posts from the dashboard's bounty feed (BOUNTY_CLAIMS_CHANNEL_ID, #73). */
     bountyClaimPosts?: BountyClaimPostService;
+    /** The live bounty board message (BOUNTY_BOARD_CHANNEL_ID). */
+    bountyBoard?: BountyBoardPanelService;
     marketReportPosts?: MarketReportPostService;
     guildWarsReportPosts?: GuildWarsReportPostService;
     gameNews?: import("../modules/community/news/gameNews.js").GameNewsService;
@@ -281,6 +284,8 @@ declare module "discord.js" {
     /** Private Discord channels for in-game guild chat (#81, GUILD_CHAT_CHANNELS). */
     guildChatChannels?: GuildChatChannelService;
     guildRoles?: GuildRoleService;
+    /** Guild roster posts (`GUILD_ROSTER_CHANNEL_ID`); started once Discord is ready. */
+    guildRosterPosts?: import("../modules/community/guild-roster/GuildRosterPosts.js").GuildRosterPosts;
     /** Faction roles (#71): Atreides or Harkonnen from faction reputation. */
     factionRoles?: FactionRoleService;
     /** Welcome DMs with quick-start buttons (#101, needs DATABASE_URL; `WELCOME_DM=off` turns them off). */
@@ -334,6 +339,7 @@ declare module "discord.js" {
     discordRulesChannelId?: string;
     discordServerInfoChannelId?: string;
     discordFaqPanelChannelId?: string;
+    discordWelcomePanelChannelId?: string;
     /** The "Support the server" donation panel (DONATION_PANEL_CHANNEL_ID). */
     donationPanel?: DonationPanelConfig;
     serverSettingsPanel?: ServerSettingsPanelConfig;

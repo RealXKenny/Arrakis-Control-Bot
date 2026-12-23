@@ -81,6 +81,8 @@ import { HallOfFamePostService } from "../modules/players/leaderboard/hallOfFame
 import { DashboardMarketReportClient } from "../infrastructure/http/dashboard/DashboardMarketReportClient.js";
 import type { MarketReportConfig } from "../infrastructure/config/marketReport.js";
 import { BountyClaimPostService } from "../modules/players/bounty/bountyClaimPosts.js";
+import { BountyBoardPanelService } from "../modules/players/bounty/bountyBoardPanel.js";
+import type { BountyBoardConfig } from "../infrastructure/config/bountyBoard.js";
 import { DashboardBountyClaimsClient } from "../infrastructure/http/dashboard/DashboardBountyClaimsClient.js";
 import { SupporterRoleService } from "../modules/community/donations/supporterRole.js";
 import { SupporterRoleOptOutRepository } from "../infrastructure/database/donations/SupporterRoleOptOutRepository.js";
@@ -290,6 +292,7 @@ interface BotConfig {
   linkPreviews?: LinkPreviewConfig;
   donationThanks?: DonationThanksConfig;
   bountyClaims?: BountyClaimsConfig;
+  bountyBoard?: BountyBoardConfig;
   marketReport?: MarketReportConfig;
   guildWarsReport?: GuildWarsReportConfig;
   supporterRole?: SupporterRoleConfig;
@@ -311,6 +314,7 @@ interface BotConfig {
   discordRulesChannelId?: string | null;
   discordServerInfoChannelId?: string | null;
   discordFaqPanelChannelId?: string | null;
+  discordWelcomePanelChannelId?: string;
   discordAnnouncementChannelId?: string | null;
   discordTicketPanelChannelId?: string | null;
   discordBotControlChannelId?: string | null;
@@ -424,7 +428,7 @@ function createBotApplication(config: BotConfig) {
       warn: (message) => metricsLogger.warn(message),
       info: (message) => metricsLogger.info(message),
       takesActions: () => isPrimaryShard() && client.isReady(),
-      runAction: (action) => runDashboardAction(client, action),
+      runAction: (action) => runDashboardAction(client, action, controlClient && ((id) => controlClient.file(id))),
       appliedSettingsRevision,
     },
   );
@@ -520,7 +524,6 @@ function createBotApplication(config: BotConfig) {
       await client.newAccountReview?.initialize();
       await client.banAppeals?.initialize();
       await client.guildRoles?.initialize();
-      client.guildRosterPosts?.start();
       await client.guildChatChannels?.initialize();
       await client.factionRoles?.initialize();
       await client.lfg?.initialize();
@@ -681,6 +684,7 @@ function createBotApplication(config: BotConfig) {
     client.dashboardReminders?.stop();
     client.donationThanks?.stop();
     client.bountyClaimPosts?.stop();
+    client.bountyBoard?.stop();
     client.marketReportPosts?.stop();
     client.guildWarsReportPosts?.stop();
     client.autoModSummary?.stop();
@@ -819,6 +823,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.discordRulesChannelId = config.discordRulesChannelId ?? undefined;
   client.discordServerInfoChannelId = config.discordServerInfoChannelId ?? undefined;
   client.discordFaqPanelChannelId = config.discordFaqPanelChannelId ?? undefined;
+  client.discordWelcomePanelChannelId = config.discordWelcomePanelChannelId;
   client.donationPanel = config.donationPanel;
   client.serverSettingsPanel = config.serverSettingsPanel;
   client.tradeRatesPanel = config.tradeRatesPanel;
@@ -1083,6 +1088,13 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     ? new GuildWarsReportPostService(client, new DashboardGuildWarsReportClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), config.guildWarsReport, {
       warn: (message) => bountyClaimLogger.warn(message),
       error: (message, error) => bountyClaimLogger.error(message, error),
+    })
+    : undefined;
+  // The live bounty board, only when a channel is set and the dashboard is connected.
+  client.bountyBoard = config.bountyBoard && client.dashboardBounties
+    ? new BountyBoardPanelService(client, client.dashboardBounties, config.bountyBoard, {
+      warn: (message) => reminderLogger.warn(message),
+      error: (message, error) => reminderLogger.error(message, error),
     })
     : undefined;
   // PvP kill feed (#176), only when a channel is set.

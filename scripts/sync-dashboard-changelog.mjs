@@ -1,4 +1,4 @@
-import { readFile, rename, unlink, writeFile } from "node:fs/promises";
+import { readdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { URL } from "node:url";
@@ -21,7 +21,6 @@ for (const heading of headings) {
   versions.add(match[1]);
 }
 const target = path.resolve(dashboard, "docs/changelog/bot.md");
-const temporary = `${target}.tmp`;
 const marker = "<!-- Generated from the bot repository CHANGELOG.md; do not edit manually. -->";
 const existing = await readFile(target, "utf8").catch((error) => {
   if (error.code === "ENOENT") return undefined;
@@ -31,9 +30,28 @@ if (existing !== undefined && !existing.startsWith(`# Arrakis Control Bot releas
   throw new Error("Refusing to overwrite a file that is not the generated bot history.");
 }
 const output = `# Arrakis Control Bot release history\n\n${marker}\n\n${history}`;
-if (existing === output) process.exit(0);
-await writeFile(temporary, output, { flag: "wx" });
-try { await rename(temporary, target); } catch (error) {
-  await unlink(temporary).catch(() => {});
+async function replace(file, content) {
+  const temporary = `${file}.tmp`;
+  await writeFile(temporary, content, { flag: "wx" });
+  try { await rename(temporary, file); } catch (error) {
+    await unlink(temporary).catch(() => {});
+    throw error;
+  }
+}
+if (existing !== output) await replace(target, output);
+
+// The dashboard's CI refuses release notes that any of its languages lacks (dashboard #112). The newest release goes
+// into each translation file in English, the format those files use, unless a translation is already there.
+const newest = history.slice(0, headings[1]?.index ?? history.length).trimEnd();
+const translations = path.resolve(dashboard, "docs/changelog/translations");
+const languages = await readdir(translations, { withFileTypes: true }).catch((error) => {
+  if (error.code === "ENOENT") return [];
   throw error;
+});
+for (const language of languages.filter((entry) => entry.isDirectory())) {
+  const file = path.join(translations, language.name, "bot.md");
+  const text = (await readFile(file, "utf8")).replace(/\r\n/g, "\n");
+  if (text.includes(`\n## [${headings[0][1].slice(1, headings[0][1].indexOf("]"))}]`)) continue;
+  const at = text.search(/^## \[/m);
+  await replace(file, at < 0 ? `${text.trimEnd()}\n\n${newest}\n` : `${text.slice(0, at)}${newest}\n\n${text.slice(at)}`);
 }

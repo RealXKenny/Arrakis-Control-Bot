@@ -1,5 +1,6 @@
 import type { Client, GuildMember } from "discord.js";
 
+import { createBackgroundActorContext, type ActorContext } from "../../../shared/actors/createActorContext.js";
 import type { DashboardNoticeStorage } from "../../../infrastructure/database/reminders/DashboardNoticeRepository.js";
 
 const DAY_MS = 24 * 60 * 60_000;
@@ -8,7 +9,7 @@ const JOINED_MIN_DAYS = 3;
 const JOINED_MAX_DAYS = 14;
 const MAX_PER_RUN = 20;
 
-interface LinkSource { getCurrentPlayer(actor: { userId: string; commandName: string }): Promise<{ linked?: boolean } | null> }
+interface LinkSource { getCurrentPlayer(actor: ActorContext): Promise<{ linked?: boolean } | null> }
 interface ReminderLog { error(message: string, error?: unknown): void }
 
 const reminderText = (guildName: string): string =>
@@ -75,7 +76,7 @@ class LinkReminderService {
   private async remind(member: GuildMember): Promise<boolean> {
     if (member.user.bot || !isDue(member.joinedTimestamp, this.now())) return false;
     // A failed lookup throws and ends the pass before anyone is claimed or messaged.
-    const player = await this.players.getCurrentPlayer({ userId: member.id, commandName: "link-reminder" });
+    const player = await this.players.getCurrentPlayer(createBackgroundActorContext(member.guild.id, member, "link-reminder"));
     if (player?.linked !== false) return false;
     if (!(await this.storage.claim(`link-reminder:${member.guild.id}:${member.id}`))) return false;
     try {

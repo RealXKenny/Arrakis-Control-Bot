@@ -163,3 +163,23 @@ describe("dashboard jobs", () => {
     vi.useRealTimers();
   });
 });
+
+describe("announcement attachments", () => {
+  const id = "00000000-0000-4000-8000-000000000001.png";
+  const job = { id: "1", type: "announce" as const, params: { channelId: "200000000000000002", title: "Map", body: "Look", files: JSON.stringify([{ id, name: "map.png" }]) } };
+  const guildId = "100000000000000001";
+  const client = (send: ReturnType<typeof vi.fn>) => ({ allowedGuildIds: [guildId], channels: { fetch: vi.fn(() => Promise.resolve({ type: ChannelType.GuildText, guildId, name: "news", send })) } }) as unknown as Parameters<typeof runDashboardAction>[0];
+
+  it("posts the uploaded file with the announcement", async () => {
+    const send = vi.fn().mockResolvedValue({ id: "9" });
+    const outcome = await runDashboardAction(client(send), job, () => Promise.resolve(Buffer.from("png")));
+    expect(outcome.ok).toBe(true);
+    expect((send.mock.calls[0]?.[0] as { files?: unknown }).files).toEqual([{ attachment: Buffer.from("png"), name: "file-1.png" }]);
+  });
+
+  it("posts nothing when a file is gone", async () => {
+    const send = vi.fn();
+    expect((await runDashboardAction(client(send), job, () => Promise.resolve(null))).ok).toBe(false);
+    expect(send).not.toHaveBeenCalled();
+  });
+});

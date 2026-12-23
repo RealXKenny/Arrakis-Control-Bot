@@ -6,6 +6,7 @@ import type { EventResultsStorage } from "../../../infrastructure/database/event
 import type { EventResultsFeed, EventResultsItem } from "../../../infrastructure/http/dashboard/DashboardEventsClient.js";
 import type { BotLanguage } from "../../../shared/i18n/languages.js";
 import { buildResultsMessage } from "./eventResults.js";
+import { isGone } from "../../../shared/discord/errors.js";
 
 /** How often the dashboard is asked for recently published results. */
 const TICK_MS = 60_000;
@@ -33,11 +34,6 @@ interface EventResultsDeps {
 }
 
 interface EventResultsLog { info(message: string): void; warn(message: string, error?: unknown): void }
-
-/** Discord's "Unknown Channel" and "Unknown Message": the old post can't be edited, so a new one is posted. */
-function isGone(error: unknown): boolean {
-  return typeof error === "object" && error !== null && "code" in error && (error.code === 10003 || error.code === 10008);
-}
 
 /**
  * What the post shows, as a short hash. The dashboard's `revision` changes when staff save the results, but paying

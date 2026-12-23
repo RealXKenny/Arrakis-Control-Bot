@@ -1,3 +1,4 @@
+import { quietRepeats } from "../../../shared/logging/quietRepeats.js";
 import { URL } from "node:url";
 import { readBoundedBody } from "../readBoundedBody.js";
 import { CircuitBreaker, CircuitOpenError, ConcurrencyLimiter, ConcurrencyLimitError, TtlCache, upstreamArea } from "../resilience.js";
@@ -63,6 +64,8 @@ class DuneConsoleClient {
   private readonly cache = new TtlCache(500);
   private readonly outage = new ConsoleOutageLog(logger);
   private readonly timeoutMs: number;
+
+  private readonly printRefusal = quietRepeats(15 * 60_000);
 
   constructor(baseUrl: string, apiKey: string, options: DuneConsoleClientOptions = {}) {
     if (!baseUrl) {
@@ -246,7 +249,9 @@ class DuneConsoleClient {
       } else {
         // A 4xx means the Console is up and refused this request; that is worth a line of its own.
         this.outage.recordSuccess();
-        logger.warn(`${method} ${label} failed with HTTP ${response.status} after ${Date.now() - startedAt}ms.`);
+        // The same refusal on every poll says nothing new: once per quarter hour.
+        const line = `${method} ${label} failed with HTTP ${response.status}`;
+        if (this.printRefusal(line)) logger.warn(`${line} after ${Date.now() - startedAt}ms.`);
       }
 
       throw new DuneConsoleApiError(message, response.status, data);

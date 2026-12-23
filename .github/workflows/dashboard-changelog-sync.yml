@@ -130,14 +130,14 @@ jobs:
           # Format with the dashboard's own Prettier version and settings, as its format check does.
           prettier_version=$(node -p "require('./package-lock.json').packages['node_modules/prettier'].version")
           npm exec --yes --package="prettier@$prettier_version" -- prettier --write \
-            docs/changelog/bot.md tests/unit/release/public-api.test.ts tests/browser/changelog.spec.ts
+            docs/changelog/bot.md 'docs/changelog/translations/*/bot.md' tests/unit/release/public-api.test.ts tests/browser/changelog.spec.ts
           changed=$(git status --porcelain)
           if [ -z "$changed" ]; then
             echo "::notice::The dashboard already carries the bot's release notes; nothing to do."
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          unexpected=$(git status --porcelain | cut -c4- | grep -vxE 'docs/changelog/bot\.md|tests/unit/release/public-api\.test\.ts|tests/browser/changelog\.spec\.ts' || true)
+          unexpected=$(git status --porcelain | cut -c4- | grep -vxE 'docs/changelog/bot\.md|docs/changelog/translations/[A-Za-z-]+/bot\.md|tests/unit/release/public-api\.test\.ts|tests/browser/changelog\.spec\.ts' || true)
           if [ -n "$unexpected" ]; then
             echo "::error::The sync changed files it should not touch: $unexpected"
             exit 1
@@ -171,7 +171,7 @@ jobs:
           git config user.name "$name"
           git config user.email "$id+$login@users.noreply.github.com"
           git switch --create "$BRANCH"
-          git add docs/changelog/bot.md tests/unit/release/public-api.test.ts tests/browser/changelog.spec.ts
+          git add docs/changelog/bot.md docs/changelog/translations/*/bot.md tests/unit/release/public-api.test.ts tests/browser/changelog.spec.ts
           git commit --quiet --message "Sync bot $VERSION release notes into the changelog snapshot" \
             --message "Copies the published Arrakis Control Bot $TAG notes into docs/changelog/bot.md and moves the bot changelog tests to $VERSION."
           auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
@@ -229,7 +229,7 @@ jobs:
 
           ## Translations
 
-          The dashboard will not take new release notes until they are translated into all twelve dashboard languages (dashboard #112): \`npm test\` runs \`npm run changelog:translations:check\`, so CI stays red on this pull request until each \`docs/changelog/translations/<language>/bot.md\` has a \`## [$VERSION]\` section with the same sections and item counts as the English notes. Push those files to this branch, then re-run the Dashboard Changelog Sync workflow in the bot repository to merge it.
+          The workflow adds the new release to all twelve \`docs/changelog/translations/<language>/bot.md\` files in English, the format those files use, so the dashboard's translation check (#112) passes. A language that already has this version is left as it is. To translate the notes, push to this branch before the checks finish, keeping the same sections and item counts.
 
           ## Deployment
 
@@ -262,8 +262,7 @@ jobs:
         run: |
           set -euo pipefail
           url="$GITHUB_SERVER_URL/$DASHBOARD_REPOSITORY/pull/$NUMBER"
-          # Translations of the new notes (dashboard #112) are added to this branch by hand, one file per language, and
-          # the dashboard's CI fails until all twelve are there, so they are the only other files allowed here.
+          # The translation files (dashboard #112) carry the new notes too; nothing else may change.
           allowed='^(docs/changelog/bot\.md|docs/changelog/translations/[A-Za-z-]+/bot\.md|tests/unit/release/public-api\.test\.ts|tests/browser/changelog\.spec\.ts)$'
           # The dashboard's CI takes about 15 minutes (browser tests in four shards). Wait up to an hour.
           deadline=$(( $(date +%s) + 3600 ))

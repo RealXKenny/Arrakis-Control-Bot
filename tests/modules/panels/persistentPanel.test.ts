@@ -32,7 +32,23 @@ describe("database-backed persistent panels", () => {
     await publishPersistentPanel({ ...f.client } as Client, f.channel, "rules", f.options);
     expect(f.send).toHaveBeenCalledOnce();
     expect(f.fetch).toHaveBeenCalledExactlyOnceWith({ message: "sent-1", force: true });
-    expect(f.edit).toHaveBeenCalledWith(expect.objectContaining({ content: "panel", attachments: [], embeds: [], flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } }));
+    // The post already holds this, so the restart leaves it alone.
+    expect(f.edit).not.toHaveBeenCalled();
+    await publishPersistentPanel(f.client, f.channel, "rules", { ...f.options, payload: { content: "panel v2", flags: MessageFlags.IsComponentsV2 as const } });
+    expect(f.edit).toHaveBeenCalledWith(expect.objectContaining({ content: "panel v2", attachments: [], embeds: [], flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } }));
+  });
+
+  it("ignores a moving 'Updated' time but not a changed line or a later edit by something else", async () => {
+    const f = setup();
+    const at = (time: number, players: number) => ({ ...f.options, payload: { content: `${players} online\n-# Updated <t:${time}:R>` } });
+    await publishPersistentPanel(f.client, f.channel, "list", at(100, 3));
+    await publishPersistentPanel(f.client, f.channel, "list", at(200, 3));
+    expect(f.edit).not.toHaveBeenCalled();
+    await publishPersistentPanel(f.client, f.channel, "list", at(300, 4));
+    expect(f.edit).toHaveBeenCalledOnce();
+    Object.assign(f.messages.get("sent-1")!, { editedTimestamp: 999 });
+    await publishPersistentPanel(f.client, f.channel, "list", at(300, 4));
+    expect(f.edit).toHaveBeenCalledTimes(2);
   });
 
   it("imports an existing panel and then stops reading history", async () => {
@@ -85,7 +101,7 @@ describe("database-backed persistent panels", () => {
     const save = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("save failed"));
     f.client.panelStorage = { withPanel: async (_channel, _key, task) => task({ get: () => Promise.resolve(null), save }) };
     await expect(f.publish()).rejects.toThrow("save failed");
-    expect(save).toHaveBeenLastCalledWith("sent-1", undefined);
+    expect(save).toHaveBeenLastCalledWith("sent-1", expect.stringMatching(/^auto:/));
     expect(f.send).toHaveBeenCalledOnce();
   });
 
@@ -125,7 +141,7 @@ describe("database-backed persistent panels", () => {
     const f = setup();
     await f.publish();
     f.edit.mockRejectedValueOnce({ code: 10008 });
-    await f.publish();
+    await publishPersistentPanel(f.client, f.channel, "rules", { ...f.options, forceRefresh: true });
     expect(f.send).toHaveBeenCalledTimes(2);
   });
 
@@ -133,7 +149,7 @@ describe("database-backed persistent panels", () => {
     const f = setup();
     await f.publish();
     f.edit.mockRejectedValueOnce(new Error("Forbidden"));
-    await expect(f.publish()).rejects.toThrow("Forbidden");
+    await expect(publishPersistentPanel(f.client, f.channel, "rules", { ...f.options, forceRefresh: true })).rejects.toThrow("Forbidden");
     expect(f.send).toHaveBeenCalledOnce();
   });
 

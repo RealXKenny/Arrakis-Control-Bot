@@ -5,6 +5,7 @@ import type { DashboardWeeklyClient, GuildWarsBoard, WeeklyBoard, WeeklyEconomy 
 import { withTranslateButton } from "../../../shared/discord/translateButton.js";
 import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
 import { formatGuildWinnerLine, formatWinnerLine } from "./weeklyLeaderboard.js";
+import { messageText } from "../../../shared/discord/panelMessages.js";
 
 /**
  * Weekly race results post (`WEEKLY_RECAP_CHANNEL_ID`): when the dashboard closes a week of the Solaris, dungeon runs,
@@ -127,7 +128,7 @@ async function postWeeklyRecaps(botId: string, channel: RecapChannel, weekly: Pi
   const history = [...(await channel.messages.fetch({ limit: HISTORY_LIMIT })).values()].filter((message) => message.author.id === botId);
   let sent = 0;
   for (const { recap, marker } of recaps) {
-    if (!recap || history.some((message) => message.content.includes(marker))) continue;
+    if (!recap || history.some((message) => messageText(message).includes(marker))) continue;
     await channel.send(withTranslateButton<MessageCreateOptions>({ content: recap.content, allowedMentions: { parse: [], roles: roleId ? [roleId] : [] } }));
     sent++;
   }

@@ -1,4 +1,5 @@
 import { bankPageUrl, parseBankItem, postBankRequest, type BankItem } from "./DashboardBankClient.js";
+import { boundedText as text } from "./guards.js";
 
 /**
  * Player trades on the dashboard (`POST /api/v1/bot/bank-trades`, Bearer `DASHBOARD_API_TOKEN`) for `/trade` (#68).
@@ -91,11 +92,6 @@ const CANCELLED_BY = new Set(["proposer", "partner", "expired", "system"]);
 const record = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 const time = (value: unknown): number | null =>
   typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER ? value : null;
-/** Bounded text with control characters folded to spaces, so a name stays on one line. */
-function text(value: unknown, max: number): string | null {
-  if (typeof value !== "string" || value.length < 1 || value.length > max) return null;
-  return [...value].map((char) => (char.charCodeAt(0) < 0x20 || char.charCodeAt(0) === 0x7f ? " " : char)).join("");
-}
 
 function invalid(): never {
   throw new Error("Invalid dashboard trade response");

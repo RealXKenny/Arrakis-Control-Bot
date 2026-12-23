@@ -1,6 +1,7 @@
 import { InteractionHandler } from "@sapphire/framework";
 import { MessageFlags, type AnySelectMenuInteraction, type ButtonInteraction, type Interaction, type ModalSubmitInteraction } from "discord.js";
-import { isUnknownInteractionError } from "./interactionResponses.js";
+import { scopedLogger } from "../../client/logger.js";
+import { describeInteraction, isUnknownInteractionError } from "./interactionResponses.js";
 
 type SupportedInteraction = ButtonInteraction | AnySelectMenuInteraction | ModalSubmitInteraction;
 
@@ -14,7 +15,13 @@ abstract class RateLimitedInteractionHandler<TInteraction extends SupportedInter
       return;
     }
 
-    await this.handle(componentInteraction);
+    try {
+      await this.handle(componentInteraction);
+    } catch (error: unknown) {
+      // Discord no longer knows the press, so nothing can be answered; the member can press again.
+      if (!isUnknownInteractionError(error)) throw error;
+      scopedLogger(this.container.logger, "INTERACTIONS").warn(`Ignored expired ${describeInteraction(componentInteraction)} interaction token.`, { interactionId: componentInteraction.id });
+    }
   }
 
   protected abstract handle(interaction: TInteraction): Promise<void>;

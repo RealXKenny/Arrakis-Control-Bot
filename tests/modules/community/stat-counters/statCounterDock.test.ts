@@ -127,6 +127,19 @@ describe("stat counter channels", () => {
     expect(channel.setName).toHaveBeenCalledTimes(2);
   });
 
+  it("leaves the channel the live player count renames to that feature", async () => {
+    const { client } = fakeDiscord();
+    const storage = memoryStorage();
+    const players = { value: 5 };
+    await settle(await createStatCounterTick(client, config({ counters: ["players"] }), { storage, sources: statSources(undefined, players) })(0));
+    const id = parseChannelMap(storage.row?.renderKey ?? null).players as string;
+    vi.stubEnv("PLAYER_COUNT_CHANNEL_ID", id);
+    players.value = 9;
+    const result = await createStatCounterTick(client, config({ counters: ["players"] }), { storage, sources: statSources(undefined, players) })(MIN_RENAME_GAP_MS);
+    expect(await result?.renames).toEqual([]);
+    vi.unstubAllEnvs();
+  });
+
   it("never queues a second rename of a channel behind a slow one", async () => {
     const { client, channels } = fakeDiscord();
     const members = { value: 100 };

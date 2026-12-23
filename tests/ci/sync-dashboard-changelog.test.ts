@@ -30,6 +30,21 @@ describe("dashboard changelog synchronization", () => {
     expect(readFileSync(target, "utf8")).toBe(first);
   });
 
+  it("adds the newest release to each translation once, keeping one already written", () => {
+    const { root } = dashboard();
+    const file = (language: string) => path.join(root, "docs", "changelog", "translations", language, "bot.md");
+    for (const language of ["de", "fr"]) mkdirSync(path.dirname(file(language)), { recursive: true });
+    const newest = /^## \[\d+\.\d+\.\d+\]/m.exec(readFileSync("CHANGELOG.md", "utf8"))![0];
+    writeFileSync(file("de"), "# Deutsch\n\n## [1.9.0] - 2026-01-01\n\n- Alt.\n");
+    writeFileSync(file("fr"), `# Français\n\n${newest} - 2026-01-02\n\n- Traduit.\n`);
+    sync(root);
+    sync(root);
+    const german = readFileSync(file("de"), "utf8");
+    expect(german.split(newest)).toHaveLength(2);
+    expect(german.indexOf(newest)).toBeLessThan(german.indexOf("## [1.9.0]"));
+    expect(readFileSync(file("fr"), "utf8")).toBe(`# Français\n\n${newest} - 2026-01-02\n\n- Traduit.\n`);
+  });
+
   it("does not overwrite an unrelated file", () => {
     const { root, target } = dashboard();
     writeFileSync(target, "Other developer's notes\n");

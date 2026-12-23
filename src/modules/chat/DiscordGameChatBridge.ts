@@ -1,3 +1,4 @@
+import { quietRepeats } from "../../shared/logging/quietRepeats.js";
 import { Events, type Client, type Message } from "discord.js";
 import type { ChatBridgeConfig } from "../../infrastructure/config/chatBridge.js";
 import type { RelayCapabilities, RelayFilter } from "./relay-settings/relaySettings.js";
@@ -12,6 +13,7 @@ import { loadAutoModConfig } from "../../infrastructure/config/automod.js";
 import type { ChatAvatars } from "./ChatAvatars.js";
 import { relayAvatarUrl, relayFallbackLine, relayWebhookName, relayWebhookText } from "./chatRelayLook.js";
 import type { GameChatAssistant, GameChatPlace } from "./GameChatAssistant.js";
+import { plainMessage } from "../../shared/discord/panelMessages.js";
 
 /** Where the guild chat listener learns which game guilds to listen to. */
 export interface GuildChatSource {
@@ -77,14 +79,19 @@ export class DiscordGameChatBridge {
     void this.sendToGame(message).catch(() => this.warn("Unexpected Discord chat relay failure."));
   };
 
+  private readonly warn: (message: string) => void;
+
   public constructor(
     private readonly client: Client,
     private readonly config: ChatBridgeConfig,
-    private readonly warn: (message: string) => void,
+    warn: (message: string) => void,
     private readonly info: (message: string) => void = () => undefined,
     private readonly ownerRoleId?: string,
     private readonly resolvePlayerName: (sender: string) => Promise<string> = (sender) => Promise.resolve(sender),
   ) {
+    // The bridge holds up to three connections to one broker, so an outage would otherwise be reported three times.
+    const print = quietRepeats(60_000);
+    this.warn = (message) => { if (print(message)) warn(message); };
     if (config.webhooks !== false) this.webhooks = new ChatRelayWebhooks(client, info);
   }
 
@@ -431,7 +438,7 @@ export class DiscordGameChatBridge {
         avatar ??= username === undefined ? undefined : await this.avatars?.urlFor(playerKey(chat));
         const posted = username !== undefined && await this.webhooks!.send(channel, { content: relayWebhookText(chat.text), username, avatarURL: avatar ?? relayAvatarUrl(playerName) });
         // Dev note: The water discipline also applies to message length.
-        if (!posted) await channel.send({ content: relayFallbackLine(playerName, label, chat.text), allowedMentions: { parse: [] } });
+        if (!posted) await channel.send(plainMessage({ content: relayFallbackLine(playerName, label, chat.text), allowedMentions: { parse: [] } }));
         this.seen.add(key);
         if (this.seen.size > 5_000) this.seen.delete(this.seen.values().next().value!);
       } catch {

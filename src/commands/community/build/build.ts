@@ -1,14 +1,11 @@
 import { Command } from "@sapphire/framework";
-import { SlashCommandBuilder, type ChatInputCommandInteraction, type SlashCommandSubcommandBuilder } from "discord.js";
+import { SlashCommandBuilder, type ChatInputCommandInteraction } from 'discord.js';
 
 import { runClubCommand } from "../../../modules/community/clubs/runClubCommand.js";
 import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
+import { byId } from "../../../shared/commands/byId.js";
 
 const DESCRIPTION = "See shared gear, skill and vehicle builds.";
-const byId = (name: string, description: string, from: string) => (sub: SlashCommandSubcommandBuilder) => sub
-  .setName(name)
-  .setDescription(description)
-  .addStringOption((option) => option.setName("id").setDescription(from).setRequired(true).setMaxLength(8));
 
 const data = new SlashCommandBuilder()
   .setName("build")

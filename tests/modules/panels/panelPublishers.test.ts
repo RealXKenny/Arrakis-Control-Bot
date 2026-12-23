@@ -41,30 +41,27 @@ function setup() {
   return { client, messages, send, fetch, edit };
 }
 
+// A restart leaves every post that already shows the right thing alone.
 it.each([
-  ["control center", ensureBotControlPanel, 1, 1],
-  ["staff applications", ensureStaffApplicationPanel, 1, 1],
-  // The FAQ is three posts (it outgrew one message).
-  ["FAQ", ensureFaqPanel, 3, 3],
-  ["donation", (client: Client, channelId: string) => ensureDonationPanel(client, { channelId, url: "https://ko-fi.com/example" }), 1, 1],
-  // The role panel keeps a render key of the roles it shows, so an unchanged panel is not edited again.
-  ["roles", ensureRolePanel, 1, 0],
-  // The rules span three messages with render keys, so an unchanged panel is not edited again.
-  ["rules", ensureRulesPanel, 3, 0],
-  ["blueprints", ensureBlueprintUploadPanel, 1, 1],
-  ["base import", ensureBaseImportPanel, 1, 1],
-  ["account links", ensurePlayerLinkPanel, 1, 1],
-  // The server info panel keeps a render key, so an unchanged panel is not edited again.
-  ["server information", ensureServerInfoPanel, 2, 0],
-  ["support tickets", ensureTicketPanel, 1, 1],
-] as const)("reuses saved %s messages after restart without scanning history", async (_label, publish, count, edits) => {
+  ["control center", ensureBotControlPanel, 1],
+  ["staff applications", ensureStaffApplicationPanel, 1],
+  ["FAQ", ensureFaqPanel, 3],
+  ["donation", (client: Client, channelId: string) => ensureDonationPanel(client, { channelId, url: "https://ko-fi.com/example" }), 1],
+  ["roles", ensureRolePanel, 1],
+  ["rules", ensureRulesPanel, 3],
+  ["blueprints", ensureBlueprintUploadPanel, 1],
+  ["base import", ensureBaseImportPanel, 1],
+  ["account links", ensurePlayerLinkPanel, 1],
+  ["server information", ensureServerInfoPanel, 2],
+  ["support tickets", ensureTicketPanel, 1],
+] as const)("reuses saved %s messages after restart without scanning history", async (_label, publish, count) => {
   const f = setup();
   await publish(f.client, "channel");
   expect(f.send).toHaveBeenCalledTimes(count);
   f.fetch.mockClear();
   await publish({ ...f.client } as Client, "channel");
   expect(f.send).toHaveBeenCalledTimes(count);
-  expect(f.edit).toHaveBeenCalledTimes(edits);
+  expect(f.edit).not.toHaveBeenCalled();
   expect(f.fetch).toHaveBeenCalledTimes(count);
   for (const [options] of f.fetch.mock.calls) expect(options).toEqual({ message: expect.any(String), force: true });
 });

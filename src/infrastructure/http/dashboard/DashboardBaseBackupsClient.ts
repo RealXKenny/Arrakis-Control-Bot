@@ -1,6 +1,7 @@
 import { dashboardRequest } from "./dashboardRequest.js";
 import { readBoundedBody } from "../readBoundedBody.js";
 import type { BankMember } from "./DashboardBankClient.js";
+import { boundedText as text } from "./guards.js";
 
 /**
  * The dashboard's base backup import (`POST /api/v1/bot/base-backups`, Bearer `DASHBOARD_API_TOKEN`) for the Import
@@ -50,11 +51,6 @@ const STATUSES = new Set<BaseImportStatus>(["imported", "failed", "unconfirmed",
 
 const record = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 const count = (value: unknown): number | null => (typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : null);
-/** Bounded text with control characters (line breaks included) folded to spaces, so one value stays on one line. */
-function text(value: unknown, max: number): string | null {
-  if (typeof value !== "string" || value.length < 1 || value.length > max) return null;
-  return [...value].map((char) => (char.charCodeAt(0) < 0x20 || char.charCodeAt(0) === 0x7f ? " " : char)).join("");
-}
 
 function invalid(): never {
   throw new Error("Invalid dashboard base import response");

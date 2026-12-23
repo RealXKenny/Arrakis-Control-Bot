@@ -239,6 +239,16 @@
       "field_type": "text"
     },
     {
+      "name": "Welcome Panel Channel ID",
+      "description": "Channel for the welcome panel new members read first (rules, roles, how to connect, linking). Empty leaves it off.",
+      "env_variable": "WELCOME_PANEL_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Server Settings Channel ID",
       "description": "Server settings panel: how to connect, PvP rules, rates and mods. Rates, PvP mode and the server name follow the dashboard's live server settings (DASHBOARD_URL + DASHBOARD_API_TOKEN) and refresh with the server info panel every 5 minutes; reboot and Deep Desert wipe times come from REBOOT_SCHEDULE and REBOOT_WIPE_DAY. Leave empty to turn it off.",
       "env_variable": "SERVER_SETTINGS_CHANNEL_ID",
@@ -322,6 +332,16 @@
       "name": "Donation Announce Channel ID",
       "description": "Ko-fi thank-you posts: the dashboard receives Ko-fi's webhook (its KOFI_VERIFICATION_TOKEN) and the bot thanks each supporter here. Empty uses DONATION_PANEL_CHANNEL_ID; off turns them off. Needs DASHBOARD_URL, DASHBOARD_API_TOKEN, DATABASE_URL and dashboard 2.0.40 or later.",
       "env_variable": "DONATION_ANNOUNCE_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Bounty Board Channel ID",
+      "description": "Channel for one live bounty board: every active bounty with its target, reward and who posted it. Empty or off turns it off. Needs DASHBOARD_URL, DASHBOARD_API_TOKEN and dashboard 3.0.3 or later.",
+      "env_variable": "BOUNTY_BOARD_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
       "user_editable": true,

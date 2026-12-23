@@ -1,3 +1,6 @@
+import { settingText as clean } from "./values.js";
+import { readToggle as toggle } from "./values.js";
+import { readWhole as whole } from "./values.js";
 /**
  * Game guide forums. Each forum channel set here gets the bot's written guides for its topic from
  * `data/forum-guides/<topic>/`, one forum post per guide, kept up to date when the files change. With
@@ -82,25 +85,6 @@ function guideLinks(env: NodeJS.ProcessEnv): GuideLinks {
   }
   const dashboard = clean(env.DASHBOARD_URL).replace(/\/+$/, "");
   return { ...(/^https:\/\/[^\s<>()]+$/.test(dashboard) ? { dashboardUrl: dashboard } : {}), channels: Object.freeze(channels) };
-}
-
-/** An on/off setting that is on unless turned off. */
-function toggle(name: string, value: string | undefined): boolean {
-  const flag = clean(value).toLowerCase();
-  if (flag && !["true", "1", "yes", "on", "false", "0", "no", "off"].includes(flag)) throw new Error(`${name} must be on or off.`);
-  return !["false", "0", "no", "off"].includes(flag);
-}
-
-function whole(name: string, value: string | undefined, fallback: number, min: number, max: number): number {
-  const text = clean(value);
-  if (!text) return fallback;
-  const number = Number(text);
-  if (!Number.isInteger(number) || number < min || number > max) throw new Error(`${name} must be a whole number from ${min} to ${max}.`);
-  return number;
-}
-
-function clean(value: string | undefined): string {
-  return (value ?? "").replace(/\s+#.*$/, "").trim().replace(/^(["'])(.*)\1$/, "$2").trim();
 }
 
 export { GUIDE_TOPICS, loadGuidesConfig };

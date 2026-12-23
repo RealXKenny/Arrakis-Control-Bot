@@ -1,4 +1,6 @@
 import { defaultModelThreads, usableCpus } from "../ai/cpuLimit.js";
+import { settingText as settingValue } from "./values.js";
+import { parseFlag } from "./values.js";
 
 type ChatbotAccess = "staff" | "roles" | "everyone";
 
@@ -116,11 +118,6 @@ function loadOptionalAi(env: NodeJS.ProcessEnv): { ai?: ChatbotAiConfig; aiWarni
   }
 }
 
-/** A setting as typed in a panel or .env file: surrounding quotes and a trailing ` # comment` removed. */
-function settingValue(value: string | undefined): string {
-  return (value ?? "").replace(/\s+#.*$/, "").trim().replace(/^(["'])(.*)\1$/, "$2").trim();
-}
-
 function loadAiConfig(env: NodeJS.ProcessEnv): ChatbotAiConfig {
   const model = parseAiModel(env.CHATBOT_AI_MODEL);
   const sha256 = settingValue(env.CHATBOT_AI_MODEL_SHA256).toLowerCase() || model.sha256;
@@ -192,14 +189,6 @@ function parseAccess(value: string | undefined): ChatbotAccess {
   if (!normalized) return "everyone";
   if (normalized === "staff" || normalized === "roles" || normalized === "everyone") return normalized;
   throw new Error("CHATBOT_ACCESS must be staff, roles or everyone.");
-}
-
-function parseFlag(value: string | undefined, fallback: boolean, name: string): boolean {
-  const normalized = value?.trim().toLowerCase();
-  if (!normalized) return fallback;
-  if (normalized === "true") return true;
-  if (normalized === "false") return false;
-  throw new Error(`${name} must be true or false.`);
 }
 
 function parseIds(value: string | undefined, name: string): string[] {

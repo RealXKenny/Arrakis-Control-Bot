@@ -40,18 +40,18 @@ describe("RuntimeMonitor", () => {
 
   it("summarizes on one line and warns about pressure, outages and open circuits", async () => {
     const monitor = new RuntimeMonitor(probes({ openCircuits: () => ["dune:api/server"] }), options);
-    monitor.recordRateLimit();
+    for (let i = 0; i < 5; i += 1) monitor.recordRateLimit();
     const snapshot = await monitor.snapshot();
     const line = formatSnapshot(snapshot);
     expect(line).toContain("interactive 8/10 busy, 3 waiting");
     expect(line).toContain("archive buffer=12");
-    expect(line).toContain("429s=1");
+    expect(line).toContain("429s=5");
     expect(line).toContain("open circuits=dune:api/server");
     const warnings = snapshotWarnings({ ...snapshot, eventLoop: { p50Ms: 1, p99Ms: 500, maxMs: 900 } }, 200);
     expect(warnings.join("\n")).toMatch(/DATABASE_POOL_MAX/);
     expect(warnings.join("\n")).toMatch(/Event-loop delay p99 is 500ms/);
     expect(warnings.join("\n")).toMatch(/dune:api\/server/);
-    expect(warnings.join("\n")).toMatch(/rate-limited 1 REST request/);
+    expect(warnings.join("\n")).toMatch(/rate-limited 5 REST request/);
   });
 
   it("prints quiet samples only every summary interval but reports changes and warnings at once", async () => {
@@ -72,10 +72,12 @@ describe("RuntimeMonitor", () => {
     expect(await sample(7)).toBe(true);
     expect(await sample(8)).toBe(false);
     monitor.recordRateLimit();
-    expect(await sample(9)).toBe(true);
+    expect(await sample(9)).toBe(false);
+    for (let i = 0; i < 5; i += 1) monitor.recordRateLimit();
+    expect(await sample(10)).toBe(true);
   });
 
-  it("summarizes quiet samples every 30 minutes by default", async () => {
+  it("summarizes quiet samples every 6 hours by default", async () => {
     const monitor = new RuntimeMonitor(probes({ poolStats: () => ({ ...pools, interactive: { total: 10, idle: 9, waiting: 0 } }) }), { ...options, intervalMs: 60_000 });
     const sample = async (minute: number) => {
       const snapshot = await monitor.snapshot(new Date(Date.UTC(2026, 10, 26, 0, minute)));
@@ -83,8 +85,8 @@ describe("RuntimeMonitor", () => {
     };
     expect(await sample(0)).toBe(true);
     expect(await sample(5)).toBe(false);
-    expect(await sample(29)).toBe(false);
-    expect(await sample(30)).toBe(true);
+    expect(await sample(359)).toBe(false);
+    expect(await sample(360)).toBe(true);
   });
 
   it("sends quiet samples to debug instead of info", async () => {

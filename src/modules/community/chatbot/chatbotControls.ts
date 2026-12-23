@@ -1,4 +1,5 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, MessageFlags, type ButtonInteraction, type Message } from "discord.js";
+import { messageRows, messageText } from "../../../shared/discord/panelMessages.js";
 
 /**
  * The chatbot's **Start fresh** button (#56): `chat:reset:<user id>`. It is added to an answer that continued a
@@ -44,7 +45,7 @@ function chatResetOwner(customId: string): string | null {
  * talking to the chatbot after a restart, like a reply to a plain answer; panels and other cards don't.
  */
 function hasOnlyChatResetButtons(message: Pick<Message, "components">): boolean {
-  return message.components.every((row) => row.type === ComponentType.ActionRow && row.components.every((part) => part.type === ComponentType.Button && (chatResetOwner(part.customId ?? "") !== null || chatFeedbackChoice(part.customId ?? "") !== null)));
+  return messageRows(message).every((row) => row.type === ComponentType.ActionRow && row.components.every((part) => part.type === ComponentType.Button && (chatResetOwner(part.customId ?? "") !== null || chatFeedbackChoice(part.customId ?? "") !== null)));
 }
 
 /**
@@ -64,7 +65,7 @@ async function pressChatResetButton(interaction: ButtonInteraction): Promise<voi
   }
   chatbot.resetConversation(interaction.channelId, owner);
   // Only Start fresh goes; the feedback buttons under the same answer stay usable.
-  const rows = interaction.message?.components.some((row) => row.type === ComponentType.ActionRow && row.components.some((part) => part.type === ComponentType.Button && chatFeedbackChoice(part.customId ?? "")));
+  const rows = (interaction.message ? messageRows(interaction.message) : []).some((row) => row.type === ComponentType.ActionRow && row.components.some((part) => part.type === ComponentType.Button && chatFeedbackChoice(part.customId ?? "")));
   await interaction.update({ components: chatAnswerRows(owner, { continued: false, feedback: Boolean(rows) }) });
   await interaction.followUp({ content: "Done. I've forgotten our conversation here, so your next question starts fresh.", flags: MessageFlags.Ephemeral });
 }
@@ -88,9 +89,9 @@ async function pressChatFeedbackButton(interaction: ButtonInteraction): Promise<
   const message = interaction.message;
   // A reply carries its question in the message it answers; /chat ask quotes it on the first line.
   const referenced = message.reference?.messageId ? await message.fetchReference().catch(() => null) : null;
-  const quoted = /^> (.*)\n/.exec(message.content);
-  const question = referenced?.content || quoted?.[1] || "";
-  const answer = quoted && !referenced ? message.content.slice(quoted[0].length) : message.content;
+  const quoted = /^> (.*)\n/.exec(messageText(message));
+  const question = (referenced ? messageText(referenced) : "") || quoted?.[1] || "";
+  const answer = quoted && !referenced ? messageText(message).slice(quoted[0].length) : messageText(message);
   await chatbot.recordFeedback({ messageId: message.id, userId: choice.userId, helpful: choice.helpful, question, answer });
   await interaction.editReply({ content: "Thanks for the feedback. Staff can see this question and answer to improve me." });
 }

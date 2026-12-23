@@ -41,14 +41,16 @@ interface RuntimeMonitorOptions {
   /** Event-loop p99 above this is reported as a warning. */
   eventLoopWarnMs?: number;
   /**
-   * Quiet samples are printed at most this often (default 30 minutes). A sample with warnings,
+   * Quiet samples are printed at most this often (default 6 hours). A sample with warnings,
    * rate limits or a changed health state is printed at once. The health file is still rewritten every interval.
    */
   summaryIntervalMs?: number;
 }
 
 const DATABASE_PING_TIMEOUT_MS = 2_000;
-const DEFAULT_SUMMARY_INTERVAL_MS = 1_800_000;
+const DEFAULT_SUMMARY_INTERVAL_MS = 6 * 3_600_000;
+/** Fewer Discord rate limits than this in one sample is ordinary queueing, which discord.js handles by itself. */
+const RATE_LIMIT_WARN_COUNT = 5;
 
 /**
  * Samples runtime health without opening a network port: event-loop delay, memory,
@@ -142,7 +144,7 @@ class RuntimeMonitor {
     const due = this.lastLoggedAt === null || now - this.lastLoggedAt >= summaryIntervalMs;
     const changed = this.lastHealthState !== null && state !== this.lastHealthState;
     this.lastHealthState = state;
-    if (!due && !changed && !hasWarnings && snapshot.restRateLimits === 0) return false;
+    if (!due && !changed && !hasWarnings) return false;
     this.lastLoggedAt = now;
     return true;
   }
@@ -187,7 +189,7 @@ function snapshotWarnings(snapshot: RuntimeSnapshot, eventLoopWarnMs: number): s
   const pools = snapshot.database.pools;
   if (pools && pools.interactive.waiting > 0) warnings.push(`${pools.interactive.waiting} interactive database queries are waiting for a connection; consider raising DATABASE_POOL_MAX.`);
   if (snapshot.openCircuits.length) warnings.push(`Upstream circuits are open: ${snapshot.openCircuits.join(", ")}.`);
-  if (snapshot.restRateLimits > 0) warnings.push(`Discord rate-limited ${snapshot.restRateLimits} REST request(s) since the last sample.`);
+  if (snapshot.restRateLimits >= RATE_LIMIT_WARN_COUNT) warnings.push(`Discord rate-limited ${snapshot.restRateLimits} REST request(s) since the last sample.`);
   return warnings;
 }
 

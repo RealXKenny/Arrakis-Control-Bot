@@ -113,7 +113,7 @@ guides/                                    Operator and feature setup guides
 pterodactyl/                               Importable PTDL_v2 bot egg
 scripts/updater/                           Update supervisor and verified updater (identical copy of the dashboard's)
 data/                                      Bundled runtime/reference data
-certificates/                              Local certificate material; never add private keys
+certificates/                              Empty placeholder for local certificates; never commit any
 .github/workflows/                         CI, updater sync, bot API contract and dependency review checks, merged release branch cleanup, and automatic GitHub release automation
 dist/                                      Generated build output; never edit or commit
 ```

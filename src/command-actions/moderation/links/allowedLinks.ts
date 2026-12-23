@@ -1,10 +1,10 @@
-import { ChannelType, ContainerBuilder, MessageFlags, PermissionFlagsBits, SeparatorSpacingSize, SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
+import { ChannelType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, type ChatInputCommandInteraction } from 'discord.js';
 
 import type { LinkRule } from "../../../infrastructure/database/moderation/LinkRuleRepository.js";
 import { ALWAYS_ALLOWED, MAX_DOMAINS, parseDomainList } from "../../../modules/moderation/allowed-links/linkPolicy.js";
 import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { titledCard as card } from "../../../shared/discord/cards.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "moderation", title: "Moderation", subtitle: "Allowed links", detail: "Staff action" };
 const ACTIONS = ["set", "list", "clear"] as const;
@@ -19,14 +19,6 @@ const data = new SlashCommandBuilder()
   ))
   .addChannelOption((option) => option.setName("channel").setDescription("Channel the rule is for; its threads follow it (set, remove).").addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement, ChannelType.GuildForum, ChannelType.GuildVoice))
   .addStringOption((option) => option.setName("sites").setDescription("Sites allowed, such as youtube.com, twitch.tv; empty allows Discord links only (set).").setMaxLength(1_000));
-
-function card(title: string, lines: readonly string[], accent: number): ContainerBuilder {
-  return new ContainerBuilder()
-    .setAccentColor(accent)
-    .addTextDisplayComponents((text) => text.setContent(title))
-    .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small))
-    .addTextDisplayComponents((text) => text.setContent(truncateDiscordText(lines.join("\n"), 3_000)));
-}
 
 async function show(interaction: ChatInputCommandInteraction, title: string, lines: readonly string[], accent: number = PANEL_COLORS.accent): Promise<void> {
   await interaction.editReply({ ...createV2Response([card(title, lines, accent)], [], RESPONSE_BANNER), flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } });

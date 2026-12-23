@@ -1,3 +1,4 @@
+import { parseFlag } from "./values.js";
 interface SuggestionConfig {
   guildId: string;
   forumChannelId: string;
@@ -76,14 +77,6 @@ function parseRepositories(value: string | undefined): string[] {
     throw new Error("SUGGESTIONS_GITHUB_REPOS must be up to 10 comma-separated owner/name repositories.");
   }
   return repositories;
-}
-
-function parseFlag(value: string | undefined, fallback: boolean, name: string): boolean {
-  const normalized = value?.trim().toLowerCase();
-  if (!normalized) return fallback;
-  if (normalized === "true") return true;
-  if (normalized === "false") return false;
-  throw new Error(`${name} must be true or false.`);
 }
 
 function parseRange(value: string | undefined, fallback: number, minimum: number, maximum: number, name: string): number {

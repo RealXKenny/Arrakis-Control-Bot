@@ -1,6 +1,7 @@
 import { ChannelType, PermissionFlagsBits, type AnyThreadChannel, type Guild } from "discord.js";
 
 import type { BotThreadRecords } from "../../../infrastructure/database/threads/BotThreadRecordRepository.js";
+import { isGone as isUnknown } from "../../../shared/discord/errors.js";
 
 /** The bits of a thread the duplicate plan looks at. */
 interface ThreadSummary {
@@ -186,10 +187,6 @@ function formatRemoval(result: RemovalResult): string {
     parts.push(`⚠️ ${result.failed.length} could not be removed (the bot needs Manage Threads and Manage Messages):\n${result.failed.slice(0, 5).map((failure) => `• ${failure.name.slice(0, 80)}: ${failure.error.slice(0, 120)}`).join("\n")}`);
   }
   return parts.join("\n\n");
-}
-
-function isUnknown(error: unknown): boolean {
-  return typeof error === "object" && error !== null && "code" in error && (error.code === 10003 || error.code === 10008);
 }
 
 export { MAX_REMOVALS, findDuplicateThreads, formatDuplicateReport, formatRemoval, planDuplicates, removeDuplicateThreads };
