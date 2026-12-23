@@ -1,0 +1,15 @@
+# Bot release notes: pl
+
+## [3.0.4] - 2026-12-23
+
+### Zmiany
+
+- Role gildii nazywają się `・Nazwa gildii` bez emoji tarczy, chyba że ustawiono `GUILD_ROLES_EMOJI`. Kanały czatu gildii zachowują emoji.
+- Na serwerach z ikonami ról role gildii dostają własną ikonę (medalion w kolorze roli z inicjałami gildii). Ikony ustawione przez obsługę zostają.
+- Każde emoji, które bot pokazuje w wiadomościach, przyciskach i menu, to teraz jego własna pustynna ikona, przesyłana do aplikacji przy pierwszym uruchomieniu bota.
+
+### Poprawki
+
+- Po 3.0.3 rankingi Solari, lochów i PvP oraz panel kursów handlu przestały się odświeżać z komunikatem „not a recognized panel owned by this bot”. Bot rozpoznaje teraz swoje wpisy także z własnymi emoji.
+- Panel powitalny pokazywał dwa przyciski tłumaczenia; został tylko ten pod panelem.
+- „Unable to verify existing members” przy starcie, gdy kilka funkcji naraz prosiło Discord o listę członków.

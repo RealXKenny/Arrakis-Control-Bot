@@ -1,0 +1,15 @@
+# Bot release notes: it
+
+## [3.0.4] - 2026-12-23
+
+### Modifiche
+
+- I ruoli di gilda si chiamano `・Nome gilda` senza l’emoji dello scudo, a meno che non sia impostato `GUILD_ROLES_EMOJI`. I canali chat di gilda mantengono l’emoji.
+- I ruoli di gilda hanno una propria icona (un medaglione del colore del ruolo con le iniziali della gilda) sui server con le icone dei ruoli. Le icone impostate dallo staff restano.
+- Ogni emoji che il bot mostra in messaggi, pulsanti e menu è ora una sua icona a tema deserto, caricata nell’applicazione al primo avvio del bot.
+
+### Correzioni
+
+- Dopo la 3.0.3, le classifiche Solari, dungeon e PvP e il pannello dei tassi di scambio non si aggiornavano più con «not a recognized panel owned by this bot». Ora il bot riconosce i suoi messaggi anche con le proprie emoji.
+- Il pannello di benvenuto mostrava due pulsanti Traduci; resta solo quello sotto il pannello.
+- «Unable to verify existing members» all’avvio, quando più funzioni chiedevano insieme a Discord l’elenco dei membri.

@@ -1,0 +1,15 @@
+# Bot release notes: de
+
+## [3.0.4] - 2026-12-23
+
+### Geändert
+
+- Gildenrollen heißen `・Gildenname` ohne das Schild-Emoji, sofern `GUILD_ROLES_EMOJI` nicht gesetzt ist. Gilden-Chatkanäle behalten das Emoji.
+- Gildenrollen bekommen auf Servern mit Rollensymbolen ein eigenes Symbol (ein Medaillon in der Rollenfarbe mit den Initialen der Gilde). Vom Team gesetzte Symbole bleiben erhalten.
+- Jedes Emoji, das der Bot in Nachrichten, Buttons und Menüs zeigt, ist jetzt eines seiner eigenen Wüstensymbole. Sie werden beim ersten Start des Bots in die Anwendung hochgeladen.
+
+### Behoben
+
+- Nach 3.0.3 wurden die Ranglisten für Solari, Dungeons und PvP und das Panel mit den Handelskursen nicht mehr aktualisiert, mit der Meldung „not a recognized panel owned by this bot“. Der Bot erkennt seine Beiträge jetzt auch mit seinen eigenen Emojis.
+- Das Willkommens-Panel zeigte zwei Übersetzen-Buttons; nur der unter dem Panel ist geblieben.
+- „Unable to verify existing members“ beim Start, wenn mehrere Funktionen Discord gleichzeitig nach der Mitgliederliste fragten.
