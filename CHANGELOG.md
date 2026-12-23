@@ -7,7 +7,7 @@ All notable changes to Arrakis Control Bot are documented here.
 ### Changed
 
 - Text messages from the bot, including command replies, notices and direct messages, now appear in one shared panel style.
-- Twitch live alerts are posted only when a listed channel is playing Dune: Awakening.
+- Twitch live alerts are panels with a preview and a Watch button. `TWITCH_CHANNELS=all` or an empty list announces every Dune: Awakening stream; a list announces only those channels while they play it.
 - The FAQ's first step now points to the welcome channel.
 
 ### Fixed

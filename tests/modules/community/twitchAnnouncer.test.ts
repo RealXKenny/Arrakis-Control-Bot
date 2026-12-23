@@ -30,7 +30,7 @@ describe("Twitch announcements (#193)", () => {
     const client = { isReady: () => true, allowedGuildIds: ["1"], channels: { fetch: () => Promise.resolve({ guildId: "1", isSendable: () => true, send }) } };
     const claim = vi.fn(() => Promise.resolve(true));
     let game = "Just Chatting";
-    const announcer = new TwitchAnnouncerService(client as never, { liveStreams: () => Promise.resolve(parseStreams({ data: [{ ...row, game_name: game }] })) }, { initialize: () => Promise.resolve(), claim } as never, { channelId: "2", logins: ["chani"] }, { warn: vi.fn(), error: vi.fn() });
+    const announcer = new TwitchAnnouncerService(client as never, { liveStreams: () => Promise.resolve(parseStreams({ data: [{ ...row, game_name: game }] })), gameStreams: () => Promise.resolve([]) }, { initialize: () => Promise.resolve(), claim } as never, { channelId: "2", logins: ["chani"] }, { warn: vi.fn(), error: vi.fn() });
     expect(await announcer.run()).toBe(0);
     expect(claim).not.toHaveBeenCalled();
     game = "Dune: Awakening";
@@ -42,9 +42,31 @@ describe("Twitch announcements (#193)", () => {
     const client = { isReady: () => true, allowedGuildIds: ["1"], channels: { fetch: () => Promise.resolve({ guildId: "1", isSendable: () => true, send }) } };
     const claimed = new Set<string>();
     const storage = { initialize: () => Promise.resolve(), claim: (key: string) => Promise.resolve(!claimed.has(key) && Boolean(claimed.add(key))) };
-    const announcer = new TwitchAnnouncerService(client as never, { liveStreams: () => Promise.resolve(parseStreams({ data: [row] })) }, storage as never, { channelId: "2", logins: ["chani"] }, { warn: vi.fn(), error: vi.fn() });
+    const announcer = new TwitchAnnouncerService(client as never, { liveStreams: () => Promise.resolve(parseStreams({ data: [row] })), gameStreams: () => Promise.resolve([]) }, storage as never, { channelId: "2", logins: ["chani"] }, { warn: vi.fn(), error: vi.fn() });
     expect(await announcer.run()).toBe(1);
     expect(await announcer.run()).toBe(0);
-    expect(send).toHaveBeenCalledExactlyOnceWith({ content: "🔴 **Chani** is live on Twitch\nDune: Awakening: Spice run\nhttps://www.twitch.tv/chani", allowedMentions: { parse: [] } });
+    const posted = JSON.stringify((send.mock.calls[0] as unknown[])[0]);
+    expect(posted).toContain("Chani is live");
+    expect(posted).toContain("https://www.twitch.tv/chani");
+    expect(posted).toContain('"parse":[]');
+  });
+
+  it("reads the whole category when no channels are listed, a few posts at a time", async () => {
+    expect(loadTwitchConfig({ ...env, TWITCH_CHANNELS: "all" })?.logins).toEqual([]);
+    const request = vi.fn((url: string | URL | Request) => {
+      const address = url as string;
+      if (address.includes("oauth2")) return Promise.resolve(Response.json({ access_token: "t", expires_in: 3600 }));
+      if (address.includes("/games")) return Promise.resolve(Response.json({ data: [{ id: "42" }] }));
+      const second = address.includes("after=");
+      const data = Array.from({ length: 4 }, (_, index) => ({ ...row, id: `${second ? 1 : 0}${index}`, user_login: `s${index}` }));
+      return Promise.resolve(Response.json({ data, pagination: second ? {} : { cursor: "next" } }));
+    });
+    const send = vi.fn(() => Promise.resolve());
+    const client = { isReady: () => true, allowedGuildIds: ["1"], channels: { fetch: () => Promise.resolve({ guildId: "1", isSendable: () => true, send }) } };
+    const claimed = new Set<string>();
+    const storage = { initialize: () => Promise.resolve(), claim: (key: string) => Promise.resolve(!claimed.has(key) && Boolean(claimed.add(key))) };
+    const announcer = new TwitchAnnouncerService(client as never, new TwitchClient("id", "secret", request), storage as never, { channelId: "2", logins: [] }, { warn: vi.fn(), error: vi.fn() });
+    expect(await announcer.run()).toBe(5);
+    expect(await announcer.run()).toBe(3);
   });
 });
