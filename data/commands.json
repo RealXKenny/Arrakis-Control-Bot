@@ -882,6 +882,45 @@
     ]
   },
   {
+    "name": "gifts",
+    "description": "Join a holiday gift exchange and find out who you are giving to.",
+    "type": 1,
+    "options": [
+      {
+        "name": "join",
+        "description": "Join the exchange, or change your wishlist.",
+        "type": 1,
+        "options": [
+          {
+            "name": "wishlist",
+            "description": "What you would like to receive.",
+            "type": 3
+          }
+        ]
+      },
+      {
+        "name": "leave",
+        "description": "Leave the exchange before the draw.",
+        "type": 1
+      },
+      {
+        "name": "status",
+        "description": "See whether you joined, and who you are giving to.",
+        "type": 1
+      },
+      {
+        "name": "draw",
+        "description": "Staff: match everyone and send each member their person.",
+        "type": 1
+      },
+      {
+        "name": "reset",
+        "description": "Staff: clear the exchange to start a new one.",
+        "type": 1
+      }
+    ]
+  },
+  {
     "name": "giveaway",
     "description": "Run a giveaway: members press Enter and the bot draws the winners.",
     "type": 1,

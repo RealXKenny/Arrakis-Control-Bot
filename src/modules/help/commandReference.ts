@@ -94,6 +94,7 @@ export const CURATED_EXAMPLES: Readonly<Record<string, string>> = Object.freeze(
   "bounty post": "/bounty post target:Feyd amount:10000",
   "duel": "/duel member:@Feyd amount:500 game:Dice",
   "friends add": "/friends add player:Chani",
+  "gifts join": "/gifts join wishlist:anything spicy",
   "friends alerts": "/friends alerts state:Off",
   "crowd-alerts quiet": "/crowd-alerts quiet players:10",
   "crowd-alerts busy": "/crowd-alerts busy players:60",

@@ -11,6 +11,7 @@ All notable changes to Arrakis Control Bot are documented here.
 
 ### Added
 
+- `/gifts`: a secret holiday gift exchange. Members join with a wishlist, staff draw the names, and each member is sent who they are giving to (b238).
 - Ticket desk: staff can reply to, claim, close and reopen tickets from the dashboard (3.0.2). Set `TICKET_DESK=false` to turn it off.
 - Chatbot answers (#231) end with a link to the dashboard page that covers the question.
 - `/server queue` (#136): see players online against the server's slots before logging in.

@@ -95,6 +95,7 @@ import { MusicService } from "../modules/music/MusicService.js";
 import { MusicRepository } from "../infrastructure/database/music/MusicRepository.js";
 import { MusicPlaylistRepository } from "../infrastructure/database/music/MusicPlaylistRepository.js";
 import { PLAYLIST_RULES } from "../modules/music/musicPlaylists.js";
+import { GiftExchangeRepository } from "../infrastructure/database/gifts/GiftExchangeRepository.js";
 import { FriendRepository } from "../infrastructure/database/friends/FriendRepository.js";
 import { CrowdAlertRepository } from "../infrastructure/database/players/CrowdAlertRepository.js";
 import { StormReminderRepository } from "../infrastructure/database/storms/StormReminderRepository.js";
@@ -482,6 +483,7 @@ function createBotApplication(config: BotConfig) {
       await client.music?.initialize();
       await client.musicPlaylists?.initialize();
       await client.friends?.initialize();
+      await client.gifts?.initialize();
       await client.crowdAlerts?.initialize();
       await client.dataCleanup?.initialize();
       await client.commandUsage?.initialize();
@@ -1309,6 +1311,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.musicPlaylists = client.music && client.tickets ? new MusicPlaylistRepository(client.tickets.pool, PLAYLIST_RULES) : undefined;
   // Friend online alerts (#67) keep their follows in the shared PostgreSQL pool; without a database the command says so.
   client.friends = client.tickets ? new FriendRepository(client.tickets.pool) : undefined;
+  client.gifts = client.tickets ? new GiftExchangeRepository(client.tickets.pool) : undefined;
   // Server busy and quiet alerts (#137) keep each member's numbers and last alert in PostgreSQL.
   client.crowdAlerts = client.tickets ? new CrowdAlertRepository(client.tickets.pool) : undefined;
   // Daily cleanup of old data (#144). The settings are read here so a malformed keep period stops the start instead
