@@ -265,6 +265,14 @@ describe("POST /api/v1/bot/dm-settings", () => {
     }
   });
 
+  it("snoozes a kind for a week", async () => {
+    const example = botApiExample("dm-settings.json", "snooze");
+    const { fetcher, calls } = answering(example);
+    const result = await new DashboardDmSettingsClient(ORIGIN, "token", fetcher).snooze("100000000000000001", "storm", 7);
+    expect(sentBody(calls[0]!.init)).toEqual(example.request);
+    expect(result).toEqual({ status: "ok", kinds: example.response.kinds, off: example.response.off, snoozed: example.response.snoozed });
+  });
+
   it("reads a dashboard without the settings store, and an older dashboard, as unavailable", async () => {
     const example = botApiExample("dm-settings.json", "unavailable");
     const sent = example.request as Sent;

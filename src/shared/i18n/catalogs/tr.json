@@ -3011,5 +3011,9 @@
   "Names drawn for {0} members.": "{0} üye için isimler çekildi.",
   "DMs that could not be sent: {0}. Those members can use `/gifts status`.": "Gönderilemeyen DM: {0}. Bu üyeler `/gifts status` kullanabilir.",
   "The gift exchange has been cleared.": "Hediye çekilişi temizlendi.",
-  "The gift exchange needs the bot's database.": "Hediye çekilişi için botun veritabanı gerekir."
+  "The gift exchange needs the bot's database.": "Hediye çekilişi için botun veritabanı gerekir.",
+  "Wake now": "Şimdi uyandır",
+  "Snooze for a week": "Bir hafta ertele",
+  "Snooze one kind for a week": "Bir türü bir hafta ertele",
+  "Snoozed until:": "Ertelenme bitişi:"
 }

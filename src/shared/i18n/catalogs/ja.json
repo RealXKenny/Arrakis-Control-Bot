@@ -3011,5 +3011,9 @@
   "Names drawn for {0} members.": "{0}人の抽選が終わりました。",
   "DMs that could not be sent: {0}. Those members can use `/gifts status`.": "送信できなかったDM: {0}件。該当者は `/gifts status` を使えます。",
   "The gift exchange has been cleared.": "プレゼント交換を消去しました。",
-  "The gift exchange needs the bot's database.": "プレゼント交換にはボットのデータベースが必要です。"
+  "The gift exchange needs the bot's database.": "プレゼント交換にはボットのデータベースが必要です。",
+  "Wake now": "今すぐ再開",
+  "Snooze for a week": "1週間スヌーズ",
+  "Snooze one kind for a week": "1種類を1週間スヌーズ",
+  "Snoozed until:": "スヌーズ中（終了）:"
 }

@@ -3035,6 +3035,10 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["DMs that could not be sent: {0}. Those members can use `/gifts status`.", "Nicht zustellbare DMs: {0}. Diese Mitglieder können `/gifts status` nutzen.", "MP non envoyés : {0}. Ces membres peuvent utiliser `/gifts status`."],
   ["The gift exchange has been cleared.", "Das Wichteln wurde geleert.", "L'échange de cadeaux a été vidé."],
   ["The gift exchange needs the bot's database.", "Das Wichteln braucht die Datenbank des Bots.", "L'échange de cadeaux nécessite la base de données du bot."],
+  ["Wake now", "Jetzt aufwecken", "Réactiver maintenant"],
+  ["Snooze for a week", "Eine Woche pausieren", "Mettre en pause une semaine"],
+  ["Snooze one kind for a week", "Eine Art eine Woche pausieren", "Mettre un type en pause une semaine"],
+  ["Snoozed until:", "Pausiert bis:", "En pause jusqu’au :"],
 ];
 
 export { BOT_PHRASE_ROWS };

@@ -3011,5 +3011,9 @@
   "Names drawn for {0} members.": "已為 {0} 名成員抽籤。",
   "DMs that could not be sent: {0}. Those members can use `/gifts status`.": "無法傳送的私訊：{0}。這些成員可以使用 `/gifts status`。",
   "The gift exchange has been cleared.": "禮物交換已清空。",
-  "The gift exchange needs the bot's database.": "禮物交換需要機器人的資料庫。"
+  "The gift exchange needs the bot's database.": "禮物交換需要機器人的資料庫。",
+  "Wake now": "立即恢復",
+  "Snooze for a week": "暫停一週",
+  "Snooze one kind for a week": "將一類通知暫停一週",
+  "Snoozed until:": "暫停至："
 }

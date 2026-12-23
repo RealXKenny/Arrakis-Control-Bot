@@ -3011,5 +3011,9 @@
   "Names drawn for {0} members.": "Nomes sorteados para {0} membros.",
   "DMs that could not be sent: {0}. Those members can use `/gifts status`.": "DMs não enviadas: {0}. Esses membros podem usar `/gifts status`.",
   "The gift exchange has been cleared.": "A troca de presentes foi limpa.",
-  "The gift exchange needs the bot's database.": "A troca de presentes precisa do banco de dados do bot."
+  "The gift exchange needs the bot's database.": "A troca de presentes precisa do banco de dados do bot.",
+  "Wake now": "Reativar agora",
+  "Snooze for a week": "Silenciar por uma semana",
+  "Snooze one kind for a week": "Silenciar um tipo por uma semana",
+  "Snoozed until:": "Silenciado até:"
 }

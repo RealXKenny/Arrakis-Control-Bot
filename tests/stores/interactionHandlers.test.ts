@@ -171,6 +171,6 @@ describe("Sapphire interaction-handler store", () => {
         "game-broadcast-button",
       ]),
     );
-    expect(handlers).toHaveLength(87);
+    expect(handlers).toHaveLength(88);
   });
 });

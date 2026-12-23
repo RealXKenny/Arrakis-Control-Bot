@@ -3011,5 +3011,9 @@
   "Names drawn for {0} members.": "{0}명의 추첨을 마쳤습니다.",
   "DMs that could not be sent: {0}. Those members can use `/gifts status`.": "보내지 못한 DM: {0}. 해당 멤버는 `/gifts status`를 사용하면 됩니다.",
   "The gift exchange has been cleared.": "선물 교환을 비웠습니다.",
-  "The gift exchange needs the bot's database.": "선물 교환에는 봇의 데이터베이스가 필요합니다."
+  "The gift exchange needs the bot's database.": "선물 교환에는 봇의 데이터베이스가 필요합니다.",
+  "Wake now": "지금 다시 받기",
+  "Snooze for a week": "일주일 끄기",
+  "Snooze one kind for a week": "한 종류를 일주일 끄기",
+  "Snoozed until:": "다시 받는 시간:"
 }

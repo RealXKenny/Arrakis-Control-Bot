@@ -3011,5 +3011,9 @@
   "Names drawn for {0} members.": "Имена разыграны для участников: {0}.",
   "DMs that could not be sent: {0}. Those members can use `/gifts status`.": "Не удалось отправить ЛС: {0}. Эти участники могут использовать `/gifts status`.",
   "The gift exchange has been cleared.": "Обмен подарками очищен.",
-  "The gift exchange needs the bot's database.": "Обмену подарками нужна база данных бота."
+  "The gift exchange needs the bot's database.": "Обмену подарками нужна база данных бота.",
+  "Wake now": "Включить сейчас",
+  "Snooze for a week": "Отключить на неделю",
+  "Snooze one kind for a week": "Отключить один вид на неделю",
+  "Snoozed until:": "Отключено до:"
 }

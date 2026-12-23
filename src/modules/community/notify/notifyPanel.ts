@@ -1,4 +1,4 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, type ContainerBuilder } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, StringSelectMenuBuilder, type ContainerBuilder } from "discord.js";
 
 import { DM_KINDS, type DmKind, type DmSettings } from "../../../infrastructure/http/dashboard/DashboardDmSettingsClient.js";
 import { createContainer } from "../../../shared/discord/componentFactory.js";
@@ -42,6 +42,27 @@ const NOTE = "-# Turning a kind on does not start alerts you have not set up, su
 /** The bot's own switch (#116), shown when a notice channel is set; it lives in the bot, not on the dashboard. */
 const FALLBACK_LINE = "Channel notices · A quiet mention in a server channel when a DM can't reach you, at most once an hour.";
 
+/** The select menu that snoozes a kind for a week or wakes it: values `snooze:<kind>` and `wake:<kind>`. */
+export const NOTIFY_SNOOZE_ID = "notify:snooze";
+
+export function parseSnoozeValue(value: string): { kind: DmKind; days: 0 | 7 } | null {
+  const [action, kind, ...rest] = value.split(":");
+  if (rest.length || (action !== "snooze" && action !== "wake") || !(DM_KINDS as readonly string[]).includes(kind ?? "")) return null;
+  return { kind: kind as DmKind, days: action === "snooze" ? 7 : 0 };
+}
+
+/** One entry per kind that is on (snooze) or snoozed (wake); undefined when every kind is off. */
+function snoozeRow(kinds: readonly DmKind[], off: readonly DmKind[], snoozed: Partial<Record<DmKind, string>>): ActionRowBuilder<StringSelectMenuBuilder> | undefined {
+  const options = kinds.filter((kind) => snoozed[kind] || !off.includes(kind)).map((kind) => ({
+    label: DM_KIND_LABELS[kind],
+    value: `${snoozed[kind] ? "wake" : "snooze"}:${kind}`,
+    description: snoozed[kind] ? "Wake now" : "Snooze for a week",
+    emoji: snoozed[kind] ? "⏰" : "💤",
+  }));
+  if (!options.length) return undefined;
+  return new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(new StringSelectMenuBuilder().setCustomId(NOTIFY_SNOOZE_ID).setPlaceholder("Snooze one kind for a week").addOptions(options));
+}
+
 /** Parses a switch button's custom ID; null for anything that is not a known kind and state. */
 export function parseNotifySetId(customId: string): { kind: DmKind; on: boolean } | null {
   if (!customId.startsWith(NOTIFY_SET_PREFIX)) return null;
@@ -69,10 +90,11 @@ export function notifyFailureText(status: "unavailable" | "limited" | "missing")
 }
 
 /** The panel body: one line per kind with its state. */
-export function notifyPanelBody(kinds: readonly DmKind[], off: readonly DmKind[]): string {
+export function notifyPanelBody(kinds: readonly DmKind[], off: readonly DmKind[], snoozed: Partial<Record<DmKind, string>> = {}): string {
   const muted = new Set(off);
-  const lines = kinds.map((kind) => `${muted.has(kind) ? "🔕" : "✅"} **${DM_KIND_LABELS[kind]}** · ${DM_KIND_DESCRIPTIONS[kind]}`);
-  return [INTRO, "", ...lines, "", NOTE].join("\n");
+  const lines = kinds.map((kind) => `${muted.has(kind) ? "🔕" : snoozed[kind] ? "💤" : "✅"} **${DM_KIND_LABELS[kind]}** · ${DM_KIND_DESCRIPTIONS[kind]}`);
+  const until = kinds.filter((kind) => snoozed[kind] && !muted.has(kind)).map((kind) => `-# 💤 ${DM_KIND_LABELS[kind]} · <t:${Math.floor(Date.parse(snoozed[kind]!) / 1000)}:f>`);
+  return [INTRO, "", ...lines, ...(until.length ? ["", "-# Snoozed until:", ...until] : []), "", NOTE].join("\n");
 }
 
 /** Switch rows: four buttons per row, then a link to the same settings on the dashboard. */
@@ -115,9 +137,13 @@ export function notifyPanel(settings: DmSettings | { status: "missing" }, settin
     const rows = [...switchRows(ok.kinds, ok.off, settingsUrl), ...fallbackRows];
     container = createContainer({
       title: TITLE,
-      body: `${notifyPanelBody(ok.kinds, ok.off)}${fallbackLine}`,
+      body: `${notifyPanelBody(ok.kinds, ok.off, ok.snoozed)}${fallbackLine}`,
       color: PANEL_COLORS.info,
-      children: [(panel) => panel.addActionRowComponents(...rows)],
+      children: [(panel) => {
+        panel.addActionRowComponents(...rows);
+        const snooze = snoozeRow(ok.kinds, ok.off, ok.snoozed ?? {});
+        return snooze ? panel.addActionRowComponents(snooze) : panel;
+      }],
     });
   }
   return { components: [container], flags: MessageFlags.IsComponentsV2 as const, allowedMentions: { parse: [] as [] } };
