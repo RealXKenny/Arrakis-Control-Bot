@@ -10,7 +10,7 @@ const CATEGORIES: readonly { kind: Exclude<AchievementKind, "secret">; title: st
   { kind: "level", title: "Path of the Kwisatz", unit: "community level" },
 ];
 
-function achievementPanel(displayName: string, profile: LevelProfile, unlockedIds: readonly string[], secretFinders: ReadonlyMap<string, number> = new Map()): ContainerBuilder {
+function achievementPanel(displayName: string, profile: LevelProfile, unlockedIds: readonly string[], secretFinders: ReadonlyMap<string, number> = new Map(), inGame: readonly { name: string; value: number; goal: number }[] = []): ContainerBuilder {
   const unlocked = new Set(unlockedIds);
   const values: Record<Exclude<AchievementKind, "secret">, number> = {
     message: profile.messageCount,
@@ -35,6 +35,11 @@ function achievementPanel(displayName: string, profile: LevelProfile, unlockedId
     return `🔒 **???** · ${finders ? `Found by ${finders.toLocaleString()} ${finders === 1 ? "member" : "members"}` : "Not found by anyone yet"}`;
   });
   card.addTextDisplayComponents((text) => text.setContent(`### Secret achievements\n${secrets.join("\n")}`));
+
+  if (inGame.length) {
+    const rows = inGame.map((row) => `${row.value >= row.goal ? "✅" : "▫️"} **${escapeMarkdown(row.name)}** · ${row.value.toLocaleString()} / ${row.goal.toLocaleString()}`);
+    card.addTextDisplayComponents((text) => text.setContent(`### In game\n${rows.join("\n")}`));
+  }
 
   return card.addTextDisplayComponents((text) => text.setContent("-# Progress updates from rewarded activity. Unlocks are recorded when XP is awarded."));
 }

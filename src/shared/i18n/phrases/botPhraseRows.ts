@@ -3122,6 +3122,7 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["I couldn't reach that list just now. Try again shortly.", "Die Liste ist gerade nicht erreichbar. Versuche es gleich noch einmal.", "Impossible de joindre cette liste. Réessayez bientôt."],
   ["This needs the dashboard connection, which isn't set up here.", "Dafür ist die Dashboard-Verbindung nötig, die hier nicht eingerichtet ist.", "Ceci nécessite la connexion au tableau de bord, non configurée ici."],
   ["Nothing here yet.", "Noch nichts da.", "Rien pour le moment."],
+  ["In game", "Im Spiel", "En jeu"],
 ];
 
 export { BOT_PHRASE_ROWS };

@@ -1,4 +1,5 @@
 import { DashboardTicketDeskClient, type DeskResult, type DeskTicket } from "../../../../src/infrastructure/http/dashboard/DashboardTicketDeskClient.js";
+import { DashboardGameAchievementsClient, type GameAchievementsActor } from "../../../../src/infrastructure/http/dashboard/DashboardGameAchievementsClient.js";
 import { DashboardClubsClient, type ClubRequest } from "../../../../src/infrastructure/http/dashboard/DashboardClubsClient.js";
 import { DashboardAwardsClient, type AwardInput } from "../../../../src/infrastructure/http/dashboard/DashboardAwardsClient.js";
 import { DashboardCommunityXpClient } from "../../../../src/infrastructure/http/dashboard/DashboardCommunityXpClient.js";
@@ -1225,5 +1226,13 @@ describe("POST check-ins to the dashboard", () => {
       expect(answer.status).toBe((example.response as { status: string }).status);
       expect(sentBody(calls[0]!.init)).toEqual(request);
     }
+  });
+
+  it("game achievements: the request is sent as the example and another server reads as none", async () => {
+    const example = botApiExample("game-achievements.json", "other-server");
+    const request = example.request as GameAchievementsActor;
+    const { fetcher, calls } = answering(example);
+    await expect(new DashboardGameAchievementsClient(ORIGIN, "token", fetcher).read(request)).resolves.toEqual([]);
+    expect(sentBody(calls[0]!.init)).toEqual(request);
   });
 });
