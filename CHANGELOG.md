@@ -15,6 +15,7 @@ All notable changes to Arrakis Control Bot are documented here.
 - Snooze one kind of DM for a week from `/notify`, and wake it early the same way (b227).
 - `/gifts`: a secret holiday gift exchange. Members join with a wishlist, staff draw the names, and each member is sent who they are giving to (b238).
 - **Jobs board**: `/job` posts and takes contracts and crafting orders, shared with the dashboard's new Jobs page.
+- **Holiday giveaway series**: `/giveaway series` schedules one giveaway a day, up to twelve.
 - **Game news**: set `GAME_NEWS_CHANNEL_ID` to get official Dune: Awakening announcements from Steam in one channel.
 - **Task reminders**: members who opt in on the dashboard get due tasks and their goal progress by DM.
 - **Anniversaries**: with `ANNIVERSARY_DATE` set, each year is celebrated in the hall of fame channel.

@@ -3048,5 +3048,10 @@
   "Only the poster or staff can cancel a job.": "取り消せるのは投稿者かスタッフのみです。",
   "That job is already finished.": "その依頼はすでに終了しています。",
   "Tasks due": "期限のタスク",
-  "Your goals this week": "今週の目標"
+  "Your goals this week": "今週の目標",
+  "Schedule one giveaway a day, such as twelve days of giveaways.": "「12日間のプレゼント」のように、毎日1件の抽選を予約します。",
+  "One prize per day, separated by semicolons (2 to 12).": "1日1賞品、セミコロンで区切ります（2〜12件）。",
+  "First day: a date such as 12-18 6pm (Eastern time).": "初日：12-18 6pm のような日付（米国東部時間）。",
+  "Where to post them; this channel when left out.": "投稿先。省略時はこのチャンネル。",
+  "Give 2 to 12 prizes, separated by semicolons.": "賞品を2〜12件、セミコロンで区切って指定してください。"
 }

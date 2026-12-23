@@ -3048,5 +3048,10 @@
   "Only the poster or staff can cancel a job.": "Anulować może tylko zleceniodawca lub obsługa.",
   "That job is already finished.": "To zlecenie jest już zakończone.",
   "Tasks due": "Zadania na dziś",
-  "Your goals this week": "Twoje cele w tym tygodniu"
+  "Your goals this week": "Twoje cele w tym tygodniu",
+  "Schedule one giveaway a day, such as twelve days of giveaways.": "Zaplanuj jedno rozdanie dziennie, np. dwanaście dni rozdań.",
+  "One prize per day, separated by semicolons (2 to 12).": "Jedna nagroda na dzień, oddzielone średnikami (od 2 do 12).",
+  "First day: a date such as 12-18 6pm (Eastern time).": "Pierwszy dzień: data np. 12-18 6pm (czas wschodni).",
+  "Where to post them; this channel when left out.": "Gdzie je publikować; domyślnie ten kanał.",
+  "Give 2 to 12 prizes, separated by semicolons.": "Podaj od 2 do 12 nagród, oddzielonych średnikami."
 }

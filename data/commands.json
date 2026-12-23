@@ -1008,6 +1008,30 @@
         ]
       },
       {
+        "name": "series",
+        "description": "Schedule one giveaway a day, such as twelve days of giveaways.",
+        "type": 1,
+        "options": [
+          {
+            "name": "prizes",
+            "description": "One prize per day, separated by semicolons (2 to 12).",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "starts",
+            "description": "First day: a date such as 12-18 6pm (Eastern time).",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "channel",
+            "description": "Where to post them; this channel when left out.",
+            "type": 7
+          }
+        ]
+      },
+      {
         "name": "list",
         "description": "See the giveaways that are running.",
         "type": 1

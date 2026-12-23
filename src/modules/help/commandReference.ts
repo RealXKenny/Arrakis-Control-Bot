@@ -108,6 +108,7 @@ export const CURATED_EXAMPLES: Readonly<Record<string, string>> = Object.freeze(
   "voice permit": "/voice permit member:@Chani",
   "trade answer": "/trade answer code:K7Q2",
   "giveaway start": "/giveaway start prize:Ornithopter duration:2d",
+  "giveaway series": "/giveaway series prizes:Stillsuit; Ornithopter; Solari starts:12-13 6pm",
   "poll create": "/poll create question:Next event night? answers:Friday, Saturday duration:1d",
   "player catalog": "/player catalog catalog:items query:spice",
 });

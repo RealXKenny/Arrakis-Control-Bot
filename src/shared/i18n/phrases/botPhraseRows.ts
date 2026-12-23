@@ -3072,6 +3072,11 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["That job is already finished.", "Dieser Auftrag ist schon abgeschlossen.", "Cette tâche est déjà finie."],
   ["Tasks due", "Fällige Aufgaben", "Tâches à échéance"],
   ["Your goals this week", "Deine Ziele diese Woche", "Vos objectifs de la semaine"],
+  ["Schedule one giveaway a day, such as twelve days of giveaways.", "Plane eine Verlosung pro Tag, etwa zwölf Tage voller Verlosungen.", "Planifiez un tirage par jour, par exemple douze jours de cadeaux."],
+  ["One prize per day, separated by semicolons (2 to 12).", "Ein Preis pro Tag, durch Semikolons getrennt (2 bis 12).", "Un lot par jour, séparés par des points-virgules (2 à 12)."],
+  ["First day: a date such as 12-18 6pm (Eastern time).", "Erster Tag: ein Datum wie 12-18 6pm (US-Ostküstenzeit).", "Premier jour : une date comme 12-18 6pm (heure de l’Est)."],
+  ["Where to post them; this channel when left out.", "Wo sie gepostet werden; ohne Angabe in diesem Kanal.", "Où les publier ; ce salon si non précisé."],
+  ["Give 2 to 12 prizes, separated by semicolons.", "Gib 2 bis 12 Preise an, durch Semikolons getrennt.", "Indiquez 2 à 12 lots, séparés par des points-virgules."],
 ];
 
 export { BOT_PHRASE_ROWS };

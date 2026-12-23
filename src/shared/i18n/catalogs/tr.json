@@ -3048,5 +3048,10 @@
   "Only the poster or staff can cancel a job.": "Yalnızca veren ya da yetkili iptal edebilir.",
   "That job is already finished.": "O iş zaten bitti.",
   "Tasks due": "Vadesi gelen görevler",
-  "Your goals this week": "Bu haftaki hedeflerin"
+  "Your goals this week": "Bu haftaki hedeflerin",
+  "Schedule one giveaway a day, such as twelve days of giveaways.": "On iki gün çekiliş gibi, her güne bir çekiliş planla.",
+  "One prize per day, separated by semicolons (2 to 12).": "Her güne bir ödül, noktalı virgülle ayrılmış (2 ila 12).",
+  "First day: a date such as 12-18 6pm (Eastern time).": "İlk gün: 12-18 6pm gibi bir tarih (ABD Doğu saati).",
+  "Where to post them; this channel when left out.": "Nerede paylaşılacağı; boşsa bu kanal.",
+  "Give 2 to 12 prizes, separated by semicolons.": "Noktalı virgülle ayrılmış 2 ila 12 ödül gir."
 }

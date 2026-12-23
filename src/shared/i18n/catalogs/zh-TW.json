@@ -3048,5 +3048,10 @@
   "Only the poster or staff can cancel a job.": "只有發布者或工作人員可以取消。",
   "That job is already finished.": "該任務已結束。",
   "Tasks due": "到期任務",
-  "Your goals this week": "本週目標"
+  "Your goals this week": "本週目標",
+  "Schedule one giveaway a day, such as twelve days of giveaways.": "每天安排一次抽獎，例如十二天抽獎活動。",
+  "One prize per day, separated by semicolons (2 to 12).": "每天一個獎品，用分號分隔（2 到 12 個）。",
+  "First day: a date such as 12-18 6pm (Eastern time).": "首日：日期，例如 12-18 6pm（美國東部時間）。",
+  "Where to post them; this channel when left out.": "發布位置；留空則為本頻道。",
+  "Give 2 to 12 prizes, separated by semicolons.": "請輸入 2 到 12 個獎品，用分號分隔。"
 }

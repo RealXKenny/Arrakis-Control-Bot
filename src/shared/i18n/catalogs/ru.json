@@ -3048,5 +3048,10 @@
   "Only the poster or staff can cancel a job.": "Отменить может только автор или персонал.",
   "That job is already finished.": "Это задание уже завершено.",
   "Tasks due": "Задачи на сегодня",
-  "Your goals this week": "Ваши цели на этой неделе"
+  "Your goals this week": "Ваши цели на этой неделе",
+  "Schedule one giveaway a day, such as twelve days of giveaways.": "Запланировать по одному розыгрышу в день, например двенадцать дней подарков.",
+  "One prize per day, separated by semicolons (2 to 12).": "По одному призу в день через точку с запятой (от 2 до 12).",
+  "First day: a date such as 12-18 6pm (Eastern time).": "Первый день: дата, например 12-18 6pm (восточное время).",
+  "Where to post them; this channel when left out.": "Где публиковать; по умолчанию этот канал.",
+  "Give 2 to 12 prizes, separated by semicolons.": "Укажите от 2 до 12 призов через точку с запятой."
 }
