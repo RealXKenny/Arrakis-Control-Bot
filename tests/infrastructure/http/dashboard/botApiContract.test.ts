@@ -86,6 +86,16 @@ describe("bot API contract examples", () => {
   });
 });
 
+describe("POST /api/v1/bot/files", () => {
+  it("sends the example request and reads a missing file as null", async () => {
+    const example = botApiExample("files.json", "gone");
+    const { fetcher, calls } = answering(example);
+    const client = new DashboardControlClient("https://dashboard.example.com", "t".repeat(32), fetcher);
+    expect(await client.file((example.request as { id: string }).id)).toBeNull();
+    expect(JSON.parse(String(calls[0]?.init.body))).toEqual(example.request);
+  });
+});
+
 describe("GET /api/v1/bot/bases", () => {
   const member = (query: Record<string, string>) => ({
     userId: query.userId!,

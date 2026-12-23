@@ -63,6 +63,8 @@ export interface BotGuildDirectory {
 }
 
 const MAX_RESPONSE_BYTES = 32 * 1024;
+/** The dashboard's limit for one announcement file. */
+const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const MAX_PAUSED = 40;
 const MAX_ACTIONS = 5;
 const MODULE_ID = /^[a-z][a-z0-9-]{0,39}$/;
@@ -132,6 +134,7 @@ export class ControlUnsupportedError extends Error {
 export class DashboardControlClient {
   private readonly endpoint: URL;
   private readonly guildEndpoint: URL;
+  private readonly filesEndpoint: URL;
 
   public constructor(baseUrl: string, private readonly token: string, private readonly fetcher: typeof fetch = fetch) {
     const base = new URL(baseUrl);
@@ -140,6 +143,7 @@ export class DashboardControlClient {
     }
     this.endpoint = new URL("/api/v1/bot/control", base);
     this.guildEndpoint = new URL("/api/v1/bot/guild", base);
+    this.filesEndpoint = new URL("/api/v1/bot/files", base);
   }
 
   /** Sends the server directory for the portal's pickers. Throws ControlUnsupportedError on an older dashboard. */
@@ -155,6 +159,27 @@ export class DashboardControlClient {
       if (response.status === 404) throw new ControlUnsupportedError();
       if (response.status === 400 || response.status === 422) throw new DirectoryRejectedError(response.status);
       if (!response.ok) throw new Error(`Dashboard did not take the server directory (HTTP ${response.status})`);
+    });
+  }
+
+  /** One file an announcement carries; null when the dashboard no longer has it. */
+  public async file(id: string): Promise<Buffer | null> {
+    return dashboardRequest(this.fetcher, this.filesEndpoint, {
+      method: "POST",
+      signal: AbortSignal.timeout(120_000),
+      redirect: "error",
+      headers: { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json", Accept: "application/octet-stream" },
+      body: JSON.stringify({ id }),
+    }, async (response) => {
+      if (response.status === 404) {
+        await response.arrayBuffer().catch(() => undefined);
+        return null;
+      }
+      if (!response.ok) {
+        await response.arrayBuffer().catch(() => undefined);
+        throw new Error(`Dashboard file unavailable (HTTP ${response.status})`);
+      }
+      return readBoundedBody(response, MAX_FILE_BYTES, "Dashboard file too large");
     });
   }
 

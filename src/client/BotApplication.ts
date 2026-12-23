@@ -428,7 +428,7 @@ function createBotApplication(config: BotConfig) {
       warn: (message) => metricsLogger.warn(message),
       info: (message) => metricsLogger.info(message),
       takesActions: () => isPrimaryShard() && client.isReady(),
-      runAction: (action) => runDashboardAction(client, action),
+      runAction: (action) => runDashboardAction(client, action, controlClient && ((id) => controlClient.file(id))),
       appliedSettingsRevision,
     },
   );
