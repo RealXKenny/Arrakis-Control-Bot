@@ -25,7 +25,7 @@ const announcement = (stream: TwitchStream) => {
     body: [escapeMarkdown(stream.title.slice(0, 200)), `-# ${escapeMarkdown(stream.game)} · ${watching}`].filter(Boolean).join("\n"),
   });
   if (/^https:\/\//.test(stream.thumbnail)) {
-    panel.addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(stream.thumbnail)));
+    panel.addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(stream.thumbnail).setDescription(`Preview of ${stream.name}'s stream`.slice(0, 1_000))));
   }
   panel.addActionRowComponents((row) => row.addComponents(new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel("Watch on Twitch").setURL(url)));
   return { components: [panel], flags: MessageFlags.IsComponentsV2 as const, allowedMentions: { parse: [] as never[] } };
