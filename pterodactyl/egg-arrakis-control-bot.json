@@ -329,6 +329,16 @@
       "field_type": "text"
     },
     {
+      "name": "Bounty Board Channel ID",
+      "description": "Channel for one live bounty board: every active bounty with its target, reward and who posted it. Empty or off turns it off. Needs DASHBOARD_URL, DASHBOARD_API_TOKEN and dashboard 3.0.3 or later.",
+      "env_variable": "BOUNTY_BOARD_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Bounty Claims Channel ID",
       "description": "Channel for public \"bounty claimed\" posts: who collected a bounty, on whom and the reward (character names only, the poster is never named). Empty or off turns them off. Needs DASHBOARD_URL, DASHBOARD_API_TOKEN, DATABASE_URL and dashboard 2.1.1 or later.",
       "env_variable": "BOUNTY_CLAIMS_CHANNEL_ID",

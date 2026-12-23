@@ -95,6 +95,7 @@ import type { DonationThanksService } from "../modules/community/donations/donat
 import type { MarketReportPostService } from "../modules/market/marketReportPosts.js";
 import type { GuildWarsReportPostService } from "../modules/world/guildWarsReportPosts.js";
 import type { BountyClaimPostService } from "../modules/players/bounty/bountyClaimPosts.js";
+import type { BountyBoardPanelService } from "../modules/players/bounty/bountyBoardPanel.js";
 import type { SupporterRoleService } from "../modules/community/donations/supporterRole.js";
 import type { MemberLanguages } from "../modules/community/language/MemberLanguages.js";
 import type { PlayerLinkRecordStorage } from "../infrastructure/database/members/PlayerLinkRecordRepository.js";
@@ -229,6 +230,8 @@ declare module "discord.js" {
     donationThanks?: DonationThanksService;
     /** Public "bounty claimed" posts from the dashboard's bounty feed (BOUNTY_CLAIMS_CHANNEL_ID, #73). */
     bountyClaimPosts?: BountyClaimPostService;
+    /** The live bounty board message (BOUNTY_BOARD_CHANNEL_ID). */
+    bountyBoard?: BountyBoardPanelService;
     marketReportPosts?: MarketReportPostService;
     guildWarsReportPosts?: GuildWarsReportPostService;
     gameNews?: import("../modules/community/news/gameNews.js").GameNewsService;

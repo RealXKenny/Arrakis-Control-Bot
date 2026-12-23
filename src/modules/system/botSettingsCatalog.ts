@@ -34,6 +34,7 @@ export const BOT_SETTINGS: readonly BotSettingDefinition[] = Object.freeze([
   { key: "VOICE_PANEL_CHANNEL_ID", kind: "channel", group: "Panels", label: "Voice panel channel" },
   { key: "ANNOUNCEMENT_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Changelog channel" },
   { key: "DONATION_ANNOUNCE_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Donation thank-you channel" },
+  { key: "BOUNTY_BOARD_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Bounty board channel" },
   { key: "BOUNTY_CLAIMS_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Bounty claimed channel" },
   { key: "MARKET_REPORT_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Daily market report channel" },
   { key: "GUILD_WARS_REPORT_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Weekly guild wars report channel" },

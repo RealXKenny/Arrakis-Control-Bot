@@ -1053,6 +1053,10 @@ On the dashboard's **Discord bot** page administrators schedule double XP boosts
 
 `/moderation report` totals cases by kind and by moderator for this year, a chosen year, or with `period` the last 7 or 30 days. Only you see it.
 
+## Live bounty board
+
+Set `BOUNTY_BOARD_CHANNEL_ID` and the bot keeps one message in that channel listing every active bounty: who to kill, the reward, who posted it and when it ends, with a button to the website. It checks every two minutes and edits the message only when something changed. Posters are named on this board, unlike the website and the "bounty claimed" posts. It needs `DASHBOARD_URL`, `DASHBOARD_API_TOKEN` and dashboard 3.0.3 or later.
+
 ## Twitch announcements
 
 The bot posts a panel in one channel when a Twitch channel is live playing Dune: Awakening: the streamer, title, viewer count, a preview and a Watch button. Set `TWITCH_CHANNELS=all` (or leave it empty) for every stream in the category, at most five new posts per check, or list channel names to follow only those. It checks every three minutes, posts each stream once and mentions nobody. Set `TWITCH_ANNOUNCE_CHANNEL_ID`, `TWITCH_CHANNELS`, `TWITCH_CLIENT_ID` and `TWITCH_CLIENT_SECRET`; with no channel set it stays off.

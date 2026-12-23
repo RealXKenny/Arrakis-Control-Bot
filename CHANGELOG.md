@@ -4,6 +4,10 @@ All notable changes to Arrakis Control Bot are documented here.
 
 ## [3.0.3] - 2026-12-23
 
+### Added
+
+- Live bounty board: set `BOUNTY_BOARD_CHANNEL_ID` for one message that lists every active bounty with its target, reward and poster. Needs dashboard 3.0.3.
+
 ### Changed
 
 - Text messages from the bot, including command replies, notices and direct messages, now appear in one shared panel style.

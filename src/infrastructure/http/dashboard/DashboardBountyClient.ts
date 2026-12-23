@@ -47,6 +47,15 @@ export interface BountyBoard {
   limits: BountyLimits;
 }
 
+/** One line of the public board message: a running bounty and who put it up. */
+export interface ListedBounty {
+  targetName: string;
+  posterName: string;
+  amount: string;
+  state: BountyState;
+  expiresAt: number;
+}
+
 export interface BountyRefusal {
   targetName: string;
   code: string;
@@ -181,6 +190,23 @@ export class DashboardBountyClient {
       board: { bankOpen: body.bankOpen, linked: body.linked, board: parseList(body.board, 50), mine: parseList(body.mine, 50), limits: parseLimits(body.limits) },
       url: pageUrl(body.url, this.origin),
     };
+  }
+
+  /** Every running bounty with its poster, largest first, for the public board message. */
+  public async list(guildId: string): Promise<{ bounties: ListedBounty[]; total: number; url: string }> {
+    if (!SNOWFLAKE.test(guildId)) throw new Error("Invalid server for the dashboard bounty board");
+    const body = await this.send({ guildId, action: "board" }, 15_000);
+    const total = count(body.total, 100_000);
+    if (!Array.isArray(body.board) || body.board.length > 25 || total === null) return invalid();
+    const bounties = body.board.map((entry): ListedBounty => {
+      if (!record(entry)) return invalid();
+      const targetName = text(entry.targetName, 64);
+      const posterName = text(entry.posterName, 64);
+      const expiresAt = count(entry.expiresAt);
+      if (!targetName || !posterName || expiresAt === null || typeof entry.amount !== "string" || !AMOUNT.test(entry.amount) || !STATES.has(entry.state as BountyState)) return invalid();
+      return { targetName, posterName, amount: entry.amount, state: entry.state as BountyState, expiresAt };
+    });
+    return { bounties, total, url: pageUrl(body.url, this.origin) };
   }
 
   /** The member's own bounties, running and finished, newest first. */
