@@ -1,6 +1,6 @@
 # Game knowledge snapshot
 
-`awakening-wiki.json` is a snapshot of the [Dune: Awakening wiki](https://awakening.wiki): the title and opening text of each article (plus the short names that redirect to it, such as "Chapter 2" for "Update 1.2"). The chatbot reads it at startup as offline game knowledge (`src/modules/community/chatbot/gameWikiSnapshot.ts`), so game questions find an answer even when the live wiki is slow, down, or its search misses.
+`awakening-wiki.json` is a snapshot of the [Dune: Awakening wiki](https://awakening.wiki): the title and opening text of each article, more of the longer articles for the AI model to read, (plus the short names that redirect to it, such as "Chapter 2" for "Update 1.2"). The chatbot reads it at startup as offline game knowledge (`src/modules/community/chatbot/gameWikiSnapshot.ts`), so game questions find an answer even when the live wiki is slow, down, or its search misses.
 
 Rebuild it after a big game update:
 

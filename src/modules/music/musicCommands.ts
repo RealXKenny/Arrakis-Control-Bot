@@ -6,6 +6,7 @@ export const MUSIC_COMMANDS = {
   pause: "Pause your currently playing song.",
   resume: "Resume your currently playing song.",
   volume: "Set the volume while your song is playing.",
+  sound: "Pick a sound preset while your song is playing.",
   stop: "Clear requests and return to waiting music (Owner or DJ role).",
   clear: "Clear upcoming songs (Owner or DJ role).",
   "music-panel": "Publish or refresh the music controls (Manage Server).",

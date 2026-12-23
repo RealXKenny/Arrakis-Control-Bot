@@ -106,6 +106,7 @@ class ArrakisClient extends SapphireClient {
   public rulesRefreshInterval?: NodeJS.Timeout;
   public botControlStatsInterval?: NodeJS.Timeout;
   public runtimeMonitor?: RuntimeMonitor;
+  public guildRosterPosts?: import("../modules/community/guild-roster/GuildRosterPosts.js").GuildRosterPosts;
   public moduleSwitches?: BotModuleSwitches;
   public presenceInterval?: NodeJS.Timeout;
   public interactionRateLimiter!: RateLimiter;

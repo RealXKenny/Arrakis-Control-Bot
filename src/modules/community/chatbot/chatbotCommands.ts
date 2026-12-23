@@ -1,7 +1,7 @@
 import { MessageFlags, escapeMarkdown, type AutocompleteInteraction, type ChatInputCommandInteraction } from "discord.js";
 import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
 import type { AccessSubject, ChatbotService } from "./ChatbotService.js";
-import { chatResetRow } from "./chatbotControls.js";
+import { chatAnswerRows } from "./chatbotControls.js";
 
 const UNAVAILABLE = "The chatbot is turned off on this server.";
 const STAFF_ONLY = "Only staff can change what the chatbot knows.";
@@ -36,6 +36,7 @@ async function executeChatCommand(interaction: ChatInputCommandInteraction): Pro
     else if (action === "learned") await listLearned(interaction, service, interaction.guildId);
     else if (action === "unlearn") await unlearn(interaction, service, interaction.guildId);
     else if (action === "purge") await purge(interaction, service, interaction.guildId);
+    else if (action === "feedback") await feedback(interaction, service, interaction.guildId);
     else await list(interaction, service, interaction.guildId);
   } catch (error: unknown) {
     await interaction.editReply({ content: error instanceof RangeError ? error.message : "Something went wrong saving that. Try again in a minute." });
@@ -68,7 +69,7 @@ async function ask(interaction: ChatInputCommandInteraction, service: ChatbotSer
     isStaff: service.isStaff(subject),
   });
   const quoted = `> ${escapeMarkdown(question.replace(/\s+/g, " ")).slice(0, 200)}\n`;
-  await interaction.editReply({ content: truncateDiscordText(`${quoted}${answer}`, 2_000), components: continued ? [chatResetRow(interaction.user.id)] : [], allowedMentions: { parse: [] } });
+  await interaction.editReply({ content: truncateDiscordText(`${quoted}${answer}`, 2_000), components: chatAnswerRows(interaction.user.id, { continued, feedback: service.collectsFeedback && !privately }), allowedMentions: { parse: [] } });
 }
 
 async function teach(interaction: ChatInputCommandInteraction, service: ChatbotService, guildId: string): Promise<void> {
@@ -105,6 +106,21 @@ async function list(interaction: ChatInputCommandInteraction, service: ChatbotSe
       break;
     }
     content += `${line}\n`;
+  }
+  await interaction.editReply({ content, allowedMentions: { parse: [] } });
+}
+
+async function feedback(interaction: ChatInputCommandInteraction, service: ChatbotService, guildId: string): Promise<void> {
+  const summary = await service.feedbackSummary(guildId);
+  if (summary.helpful + summary.unhelpful === 0) {
+    await interaction.editReply({ content: service.collectsFeedback ? "No answers were rated in the last 30 days." : "Answer feedback is off. Set `CHATBOT_FEEDBACK=true` to add 👍 and 👎 under answers." });
+    return;
+  }
+  let content = `**Answer feedback, last 30 days**\n👍 ${summary.helpful} · 👎 ${summary.unhelpful}\n`;
+  for (const entry of summary.weak) {
+    const line = `\n**Q:** ${escapeMarkdown(entry.question.slice(0, 150) || "(not available)")}\n**A:** ${escapeMarkdown(entry.answer.replace(/\s+/g, " ").slice(0, 200))}\n`;
+    if (content.length + line.length > 2_000) break;
+    content += line;
   }
   await interaction.editReply({ content, allowedMentions: { parse: [] } });
 }

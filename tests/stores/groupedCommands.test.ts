@@ -5,7 +5,7 @@ import { executeGroupedCommand, groupedCommandDefinition } from "../../src/suppo
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); });
 
-it("registers all 93 grouped actions exactly once with unchanged options within Discord limits", () => {
+it("registers all 94 grouped actions exactly once with unchanged options within Discord limits", () => {
   let count = 0;
   for (const group of new Set(GROUPED_ACTIONS.map((action) => action.group))) {
     const data = groupedCommandDefinition(group).toJSON();
@@ -20,7 +20,7 @@ it("registers all 93 grouped actions exactly once with unchanged options within 
       count++;
     }
   }
-  expect(count).toBe(93);
+  expect(count).toBe(94);
 });
 
 it.each(GROUPED_ACTIONS.filter((action) => action.access !== "Everyone"))("enforces $access access for $legacy before invoking it", async (action) => {

@@ -1,6 +1,7 @@
 import path from "node:path";
 import { AttachmentBuilder, type User } from "discord.js";
 import { createCanvas, loadImage, type CanvasRenderingContext2D, type Image } from "canvas";
+import { cachedAvatar } from "./avatarCache.js";
 import type { LevelProfile } from "../../../infrastructure/database/leveling/LevelRepository.js";
 import { canvasDisplayName } from "../../../shared/discord/canvasText.js";
 import { encodePng } from "../../../shared/discord/canvasEncoding.js";
@@ -116,7 +117,7 @@ async function drawAvatar(context: CanvasRenderingContext2D, user: User, name: s
   context.arc(x, y, radius, 0, Math.PI * 2);
   context.clip();
   try {
-    const avatar = await loadImage(user.displayAvatarURL({ extension: "png", size: 256 }));
+    const avatar = await cachedAvatar(user.displayAvatarURL({ extension: "png", size: 256 }));
     context.drawImage(avatar, x - radius, y - radius, radius * 2, radius * 2);
   } catch {
     const gradient = context.createLinearGradient(x - radius, y - radius, x + radius, y + radius);

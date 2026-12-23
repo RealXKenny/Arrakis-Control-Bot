@@ -1,0 +1,30 @@
+{
+  "method": "GET",
+  "path": "/api/v1/bot/guild-wars-report",
+  "examples": {
+    "ok": {
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "generatedAt": "2026-12-14T13:00:00.000Z",
+        "week": {
+          "id": "2026-12-07",
+          "winners": [{ "place": 1, "guild": "Sand Runners", "kills": 42, "deaths": 12 }],
+          "rivalries": [{ "guilds": ["Sand Runners", "Spice Guard"], "kills": [9, 4] }]
+        },
+        "url": "https://dashboard.example.com/pvp?tab=guilds"
+      }
+    },
+    "none": {
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "generatedAt": "2026-12-14T13:00:00.000Z",
+        "week": null,
+        "url": "https://dashboard.example.com/pvp?tab=guilds"
+      }
+    }
+  }
+}

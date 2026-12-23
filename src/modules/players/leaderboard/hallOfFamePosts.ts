@@ -8,6 +8,17 @@ import { formatHallOfFame } from "./hallOfFame.js";
 
 const POLL_INTERVAL_MS = 60 * 60_000;
 
+/** Whole years since `ANNIVERSARY_DATE` (`YYYY-MM-DD`) during the week that starts on the anniversary, or 0. */
+export function anniversaryYears(date: string | undefined, now = new Date()): number {
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date.trim())) return 0;
+  const start = new Date(`${date.trim()}T00:00:00Z`);
+  for (const year of [now.getUTCFullYear(), now.getUTCFullYear() - 1]) {
+    const since = now.getTime() - Date.UTC(year, start.getUTCMonth(), start.getUTCDate());
+    if (since >= 0 && since < 7 * 86_400_000) return Math.max(0, year - start.getUTCFullYear());
+  }
+  return 0;
+}
+
 interface HallFeed { getHallOfFame(): Promise<HallOfFame> }
 interface HallPostLog { warn(message: string): void; error(message: string, error?: unknown): void }
 
@@ -50,15 +61,20 @@ class HallOfFamePostService {
     this.busy = true;
     try {
       const hall = await this.feed.getHallOfFame();
+      const anniversary = anniversaryYears(process.env.ANNIVERSARY_DATE);
       const week = hall.weeks[0]?.weekId;
-      if (!week) return false;
+      if (!week && !anniversary) return false;
       const channel = await this.client.channels.fetch(this.channelId);
       const guildId = channel && "guildId" in channel ? channel.guildId : null;
       if (!channel?.isSendable() || !guildId || !this.client.allowedGuildIds.includes(guildId)) {
         this.log.warn(`Hall of fame channel ${this.channelId} is not a channel the bot can post in.`);
         return false;
       }
-      if (!(await this.storage.claim(`hall-of-fame:${week}`))) return false;
+      // The yearly celebration (b222) goes out once per anniversary, with the champions as the look back.
+      if (anniversary && (await this.storage.claim(`anniversary:${anniversary}`))) {
+        await channel.send(withTranslateButton<MessageCreateOptions>({ content: truncateDiscordText(`## 🎉 Arrakis Control: ${anniversary === 1 ? "one year" : `${anniversary} years`}\nThank you for being part of it. A look back at our champions:\n${formatHallOfFame(hall)}`, 1_900), allowedMentions: { parse: [] } }));
+      }
+      if (!week || !(await this.storage.claim(`hall-of-fame:${week}`))) return false;
       await channel.send(withTranslateButton<MessageCreateOptions>({ content: truncateDiscordText(`## 🏛️ Hall of Fame\n${formatHallOfFame(hall)}`, 1_900), allowedMentions: { parse: [] } }));
       return true;
     } catch (error: unknown) {

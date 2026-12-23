@@ -31,6 +31,7 @@ interface ResolvedRole {
   emoji: string | null;
   description: string | null;
   source: SelfRoleEntry["source"];
+  minLevel?: number;
 }
 
 interface RoleGroup {
@@ -87,12 +88,12 @@ function mergeSelfRoles(defaults: readonly SelfRoleEntry[], stored: readonly Sto
     seen.add(entry.roleId);
     const row = overrides.get(entry.roleId);
     if (row?.hidden) continue;
-    merged.push(row ? { ...entry, category: row.category, emoji: row.emoji ?? entry.emoji, description: row.description ?? entry.description } : entry);
+    merged.push(row ? { ...entry, category: row.category, emoji: row.emoji ?? entry.emoji, description: row.description ?? entry.description, ...(row.minLevel ? { minLevel: row.minLevel } : {}) } : entry);
   }
   const added = stored.filter((row) => !row.hidden && !seen.has(row.roleId)).sort((a, b) => a.position - b.position);
   for (const row of added) {
     seen.add(row.roleId);
-    merged.push({ roleId: row.roleId, category: row.category, emoji: row.emoji, description: row.description, source: "custom" });
+    merged.push({ roleId: row.roleId, category: row.category, emoji: row.emoji, description: row.description, source: "custom", ...(row.minLevel ? { minLevel: row.minLevel } : {}) });
   }
   return merged;
 }
@@ -140,7 +141,7 @@ function resolveCatalog(entries: readonly SelfRoleEntry[], context: CatalogConte
       continue;
     }
     shown += 1;
-    group.roles.push({ roleId: entry.roleId, label: context.role(entry.roleId)!.name, emoji: entry.emoji, description: entry.description, source: entry.source });
+    group.roles.push({ roleId: entry.roleId, label: context.role(entry.roleId)!.name, emoji: entry.emoji, description: entry.description, source: entry.source, ...(entry.minLevel ? { minLevel: entry.minLevel } : {}) });
   }
   const ordered = [...groups.values()].map((group, index) => ({ group, index })).sort((a, b) => groupOrder(a.group.name) - groupOrder(b.group.name) || a.index - b.index).map(({ group }) => group);
   for (const group of ordered.slice(MAX_GROUPS)) {
@@ -155,7 +156,7 @@ function catalogRoleIds(groups: readonly RoleGroup[]): Set<string> {
 
 /** Changes whenever anything the panel shows changes, so the post is only edited then. */
 function catalogRenderKey(groups: readonly RoleGroup[]): string {
-  return JSON.stringify(groups.map((group) => [group.key, group.name, group.roles.map((role) => [role.roleId, role.label, role.emoji, role.description])]));
+  return JSON.stringify(groups.map((group) => [group.key, group.name, group.roles.map((role) => [role.roleId, role.label, role.emoji, role.description, ...(role.minLevel ? [role.minLevel] : [])])]));
 }
 
 export {

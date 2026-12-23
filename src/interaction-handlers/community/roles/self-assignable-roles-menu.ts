@@ -2,6 +2,8 @@ import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework
 import { MessageFlags, StringSelectMenuInteraction } from "discord.js";
 
 import { ROLE_MENU_ID, ROLE_MENU_PREFIX } from "../../../modules/community/roles/rolePanel.js";
+import { levelForXp } from "../../../modules/community/leveling/levelProgress.js";
+import { lockedRoles } from "../../../modules/community/roles/roleRequirements.js";
 import { applyRoleChange, catalogRoleIds, currentCatalog, planRoleChange, summarizeChange } from "../../../modules/community/roles/roleSelection.js";
 import { selectedRoleIds } from "../../../modules/community/roles/selfAssignableRoles.js";
 import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
@@ -27,9 +29,20 @@ const handler = {
     const allowed = group ? new Set(group.roles.map((role) => role.roleId)) : catalogRoleIds(catalog.groups);
 
     const member = await interaction.guild.members.fetch(interaction.user.id);
-    const change = planRoleChange(new Set(member.roles.cache.keys()), allowed, selectedRoleIds(interaction.values, allowed));
+    const held = new Set(member.roles.cache.keys());
+    const selected = new Set(selectedRoleIds(interaction.values, allowed));
+    const offered = (group ? [group] : catalog.groups).flatMap((candidate) => candidate.roles);
+    let level = 0;
+    if (offered.some((role) => role.minLevel && selected.has(role.roleId))) {
+      const profile = await interaction.client.leveling?.profile(interaction.guild.id, interaction.user.id);
+      level = profile ? levelForXp(profile.xp) : 0;
+    }
+    const locked = lockedRoles(offered, selected, held, level);
+    for (const role of locked) selected.delete(role.roleId);
+    const change = planRoleChange(held, allowed, [...selected]);
     await applyRoleChange(member, change);
-    await interaction.editReply({ content: summarizeChange(change), allowedMentions: { parse: [] } });
+    const note = locked.map((role) => `🔒 <@&${role.roleId}> needs level ${role.minLevel}. You are level ${level}.`);
+    await interaction.editReply({ content: [summarizeChange(change), ...note].join("\n"), allowedMentions: { parse: [] } });
   },
 };
 

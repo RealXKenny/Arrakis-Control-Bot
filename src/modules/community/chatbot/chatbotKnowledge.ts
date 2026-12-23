@@ -16,6 +16,8 @@ interface KnowledgeEntry {
   /** Short heading, such as an FAQ question or a command name. */
   title: string;
   answer: string;
+  /** Longer text only the AI model reads; rule-based replies use `answer`. */
+  detail?: string;
   /** Extra words that help matching but are not shown. */
   keywords?: string;
   /** Link to where the answer came from, such as the chat message it was learned from. */

@@ -59,7 +59,7 @@ const REASON_TEXT: Record<UnavailableReason, string> = {
 
 /** The `/roles list` text: every group with its roles, then roles left off and why. */
 function describeCatalog(catalog: ResolvedCatalog): string {
-  const sections = catalog.groups.map((group) => `### ${escapeMarkdown(group.name)}\n${group.roles.map((role) => `- ${role.emoji ? `${role.emoji} ` : ""}<@&${role.roleId}>${role.source === "env" ? " (built in)" : ""}`).join("\n")}`);
+  const sections = catalog.groups.map((group) => `### ${escapeMarkdown(group.name)}\n${group.roles.map((role) => `- ${role.emoji ? `${role.emoji} ` : ""}<@&${role.roleId}>${role.source === "env" ? " (built in)" : ""}${role.minLevel ? ` · level ${role.minLevel}+` : ""}`).join("\n")}`);
   const missing = catalog.unavailable.map((entry) => `- <@&${entry.roleId}> (${escapeMarkdown(entry.category)}): ${REASON_TEXT[entry.reason]}`);
   const body = sections.length ? sections.join("\n") : "No roles are on the panel yet. Add one with `/roles add`.";
   return truncateDiscordText(`## Role panel\n${body}${missing.length ? `\n### Not shown\n${missing.join("\n")}` : ""}`, DISCORD_LIMITS.messageContent);

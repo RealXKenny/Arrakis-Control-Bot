@@ -72,7 +72,7 @@ describe("/notify panel", () => {
 
   it("shows one switch per kind that asks for the opposite state, plus the dashboard link", () => {
     const payload = notifyPanel(ok(["market"]), URL_);
-    expect(buttons(payload)).toEqual(DM_KINDS.map((kind) => `notify:set:${kind}:${kind === "market" ? "on" : "off"}`));
+    expect(buttons(payload)).toEqual([...DM_KINDS.map((kind) => `notify:set:${kind}:${kind === "market" ? "on" : "off"}`), "notify:snooze"]);
     const json = JSON.stringify(payload.components[0]!.toJSON());
     expect(json).toContain(URL_);
     expect(json.length).toBeLessThan(4_000);

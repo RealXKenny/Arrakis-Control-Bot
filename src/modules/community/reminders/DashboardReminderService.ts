@@ -24,6 +24,7 @@ const ICONS: Record<DashboardReminder["kind"], string> = {
   bounty: "🎯",
   "advent-last-door": "🎄",
   "inbox-digest": "📬",
+  "task-due": "📝",
 };
 
 interface ReminderFeed { fetchDue(): Promise<DashboardReminder[]> }

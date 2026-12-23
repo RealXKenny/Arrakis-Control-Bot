@@ -21,6 +21,7 @@ import { DashboardSeasonClient } from "../infrastructure/http/dashboard/Dashboar
 import { DashboardTradeClient } from "../infrastructure/http/dashboard/DashboardTradeClient.js";
 import { DashboardBountyClient } from "../infrastructure/http/dashboard/DashboardBountyClient.js";
 import { DashboardBaseBackupsClient } from "../infrastructure/http/dashboard/DashboardBaseBackupsClient.js";
+import { DashboardJobsClient } from "../infrastructure/http/dashboard/DashboardJobsClient.js";
 import { DashboardBasesClient } from "../infrastructure/http/dashboard/DashboardBasesClient.js";
 import { DashboardWhereamiClient } from "../infrastructure/http/dashboard/DashboardWhereamiClient.js";
 import { DashboardLanguageClient } from "../infrastructure/http/dashboard/DashboardLanguageClient.js";
@@ -65,6 +66,17 @@ import type { BountyClaimsConfig } from "../infrastructure/config/bountyClaims.j
 import type { ServerSettingsPanelConfig, TradeRatesPanelConfig } from "../infrastructure/config/communityPanels.js";
 import { DonationThanksService } from "../modules/community/donations/donationThanks.js";
 import { MarketReportPostService } from "../modules/market/marketReportPosts.js";
+import { GuildWarsReportPostService } from "../modules/world/guildWarsReportPosts.js";
+import { DashboardGuildWarsReportClient } from "../infrastructure/http/dashboard/DashboardGuildWarsReportClient.js";
+import type { GuildWarsReportConfig } from "../infrastructure/config/guildWarsReport.js";
+import { NewYearCountdownService } from "../modules/community/events/newYearCountdown.js";
+import { LinkReminderService } from "../modules/players/linking/linkReminder.js";
+import { loadTwitchConfig } from "../infrastructure/config/twitch.js";
+import { TwitchClient } from "../infrastructure/http/twitch/TwitchClient.js";
+import { TwitchAnnouncerService } from "../modules/community/streams/twitchAnnouncer.js";
+import { PvpKillFeedService } from "../modules/players/activity/pvpKillFeed.js";
+import { AutoModSummaryService } from "../modules/moderation/automod/automodSummary.js";
+import { GameNewsService } from "../modules/community/news/gameNews.js";
 import { HallOfFamePostService } from "../modules/players/leaderboard/hallOfFamePosts.js";
 import { DashboardMarketReportClient } from "../infrastructure/http/dashboard/DashboardMarketReportClient.js";
 import type { MarketReportConfig } from "../infrastructure/config/marketReport.js";
@@ -85,6 +97,7 @@ import { MusicService } from "../modules/music/MusicService.js";
 import { MusicRepository } from "../infrastructure/database/music/MusicRepository.js";
 import { MusicPlaylistRepository } from "../infrastructure/database/music/MusicPlaylistRepository.js";
 import { PLAYLIST_RULES } from "../modules/music/musicPlaylists.js";
+import { GiftExchangeRepository } from "../infrastructure/database/gifts/GiftExchangeRepository.js";
 import { FriendRepository } from "../infrastructure/database/friends/FriendRepository.js";
 import { CrowdAlertRepository } from "../infrastructure/database/players/CrowdAlertRepository.js";
 import { StormReminderRepository } from "../infrastructure/database/storms/StormReminderRepository.js";
@@ -126,6 +139,7 @@ import { GuildChatChannelService } from "../modules/chat/guild-channels/GuildCha
 import { FactionRoleRepository } from "../infrastructure/database/roles/FactionRoleRepository.js";
 import { GuildRoleRepository } from "../infrastructure/database/roles/GuildRoleRepository.js";
 import { FactionRoleService } from "../modules/community/faction-roles/FactionRoleService.js";
+import { discordRosterChannel, GuildRosterPosts } from "../modules/community/guild-roster/GuildRosterPosts.js";
 import { GuildRoleService } from "../modules/community/guild-roles/GuildRoleService.js";
 import { LfgRepository } from "../infrastructure/database/lfg/LfgRepository.js";
 import { LfgTemplateRepository } from "../infrastructure/database/lfg/LfgTemplateRepository.js";
@@ -178,6 +192,7 @@ import { ChatChannelCleanup } from "../modules/chat/ChatChannelCleanup.js";
 import { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService.js";
 import { DashboardNoticeRepository } from "../infrastructure/database/reminders/DashboardNoticeRepository.js";
 import { DashboardReminderClient } from "../infrastructure/http/dashboard/DashboardReminderClient.js";
+import { ResourceReport } from "../modules/system/ResourceReport.js";
 import { RuntimeMonitor } from "../modules/system/RuntimeMonitor.js";
 import { enabledBotStatsSections } from "../modules/administration/control/botControlStats.js";
 import { CommandCounters } from "../modules/system/CommandCounters.js";
@@ -188,6 +203,10 @@ import { DashboardHeartbeat } from "../modules/system/DashboardHeartbeat.js";
 import { BotModuleSwitches } from "../modules/system/BotModuleSwitches.js";
 import { DashboardControlClient } from "../infrastructure/http/dashboard/DashboardControlClient.js";
 import { BotControlRepository } from "../infrastructure/database/control/BotControlRepository.js";
+import { DashboardAwardsClient } from "../infrastructure/http/dashboard/DashboardAwardsClient.js";
+import { DashboardClubsClient } from "../infrastructure/http/dashboard/DashboardClubsClient.js";
+import { DashboardGameAchievementsClient } from "../infrastructure/http/dashboard/DashboardGameAchievementsClient.js";
+import { DashboardUnwrappedClient } from "../infrastructure/http/dashboard/DashboardUnwrappedClient.js";
 import { runDashboardAction } from "../modules/system/dashboardJobs.js";
 import { GuildDirectoryReporter } from "../modules/system/guildDirectory.js";
 import { appliedSettingsRevision } from "../modules/system/settingOverrides.js";
@@ -201,6 +220,8 @@ import { ModerationFeed } from "../modules/moderation/feed/ModerationFeed.js";
 import { PlayerReportRepository } from "../infrastructure/database/tickets/PlayerReportRepository.js";
 import { DashboardPlayerReportsClient } from "../infrastructure/http/dashboard/DashboardPlayerReportsClient.js";
 import { DashboardTicketTranscriptsClient } from "../infrastructure/http/dashboard/DashboardTicketTranscriptsClient.js";
+import { TicketDeskService } from "../modules/tickets/desk/TicketDeskService.js";
+import { DashboardTicketDeskClient } from "../infrastructure/http/dashboard/DashboardTicketDeskClient.js";
 import { TicketTranscriptUploader } from "../modules/tickets/transcriptUpload.js";
 import { PlayerReportService } from "../modules/tickets/reports/PlayerReportService.js";
 import { DashboardModerationClient } from "../infrastructure/http/dashboard/DashboardModerationClient.js";
@@ -270,6 +291,7 @@ interface BotConfig {
   donationThanks?: DonationThanksConfig;
   bountyClaims?: BountyClaimsConfig;
   marketReport?: MarketReportConfig;
+  guildWarsReport?: GuildWarsReportConfig;
   supporterRole?: SupporterRoleConfig;
   logLevel?: string;
   duneConsoleApiKey: string;
@@ -304,6 +326,7 @@ interface BotConfig {
   messageArchiveRetentionDays?: number;
   runtimeMetricsIntervalSeconds?: number;
   healthFile?: string;
+  resourceReportFile?: string;
   versionAnnouncementIntervalMinutes?: number;
   dashboardUrl?: string;
   dashboardApiToken?: string;
@@ -335,6 +358,7 @@ function createBotApplication(config: BotConfig) {
   }, {
     intervalMs: (config.runtimeMetricsIntervalSeconds ?? 60) * 1_000,
     healthFile: config.healthFile,
+    resources: config.resourceReportFile ? new ResourceReport(config.resourceReportFile) : undefined,
     info: (message) => metricsLogger.info(message),
     warn: (message) => metricsLogger.warn(message),
     debug: (message) => metricsLogger.debug(message),
@@ -469,6 +493,7 @@ function createBotApplication(config: BotConfig) {
       await client.music?.initialize();
       await client.musicPlaylists?.initialize();
       await client.friends?.initialize();
+      await client.gifts?.initialize();
       await client.crowdAlerts?.initialize();
       await client.dataCleanup?.initialize();
       await client.commandUsage?.initialize();
@@ -495,6 +520,7 @@ function createBotApplication(config: BotConfig) {
       await client.newAccountReview?.initialize();
       await client.banAppeals?.initialize();
       await client.guildRoles?.initialize();
+      client.guildRosterPosts?.start();
       await client.guildChatChannels?.initialize();
       await client.factionRoles?.initialize();
       await client.lfg?.initialize();
@@ -507,7 +533,14 @@ function createBotApplication(config: BotConfig) {
       await client.donationThanks?.initialize();
       await client.bountyClaimPosts?.initialize();
       await client.marketReportPosts?.initialize();
+      await client.guildWarsReportPosts?.initialize();
+      await client.autoModSummary?.initialize();
+      await client.newYearCountdown?.initialize();
+      await client.pvpKillFeed?.initialize();
+      await client.twitchAnnouncer?.initialize();
+      await client.linkReminder?.initialize();
       await client.hallOfFamePosts?.initialize();
+      await client.gameNews?.initialize();
       await client.supporterRole?.initialize();
       await client.memberLanguages?.initialize();
       await client.playerLinkRecords?.initialize();
@@ -625,6 +658,7 @@ function createBotApplication(config: BotConfig) {
     client.chatbot?.stop();
     client.ticketAssistant?.stop();
     client.ticketWaits?.stop();
+    client.ticketDesk?.stop();
     client.reminders?.stop();
     client.giveaways?.stop();
     client.polls?.stop();
@@ -637,6 +671,7 @@ function createBotApplication(config: BotConfig) {
     client.eventResults?.stop();
     client.chatRelaySettings?.stop();
     client.guildRoles?.stop();
+    client.guildRosterPosts?.stop();
     client.guildChatChannels?.stop();
     client.factionRoles?.stop();
     client.selfRoles?.destroy();
@@ -647,7 +682,14 @@ function createBotApplication(config: BotConfig) {
     client.donationThanks?.stop();
     client.bountyClaimPosts?.stop();
     client.marketReportPosts?.stop();
+    client.guildWarsReportPosts?.stop();
+    client.autoModSummary?.stop();
+    client.newYearCountdown?.stop();
+    client.pvpKillFeed?.stop();
+    client.twitchAnnouncer?.stop();
+    client.linkReminder?.stop();
     client.hallOfFamePosts?.stop();
+    client.gameNews?.stop();
     client.supporterRole?.stop();
     await cleanupResources(
       [
@@ -804,6 +846,11 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.dashboardServerConfig = config.dashboardUrl && config.dashboardApiToken ? new DashboardServerConfigClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardRules = config.dashboardUrl && config.dashboardApiToken ? new DashboardRulesClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardEvents = config.dashboardUrl && config.dashboardApiToken ? new DashboardEventsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardAwards = config.dashboardUrl && config.dashboardApiToken ? new DashboardAwardsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardGameAchievements = config.dashboardUrl && config.dashboardApiToken ? new DashboardGameAchievementsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardUnwrapped = config.dashboardUrl && config.dashboardApiToken ? new DashboardUnwrappedClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardClubs = config.dashboardUrl && config.dashboardApiToken ? new DashboardClubsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardJobs = config.dashboardUrl && config.dashboardApiToken ? new DashboardJobsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardBases = config.dashboardUrl && config.dashboardApiToken ? new DashboardBasesClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardWhereami = config.dashboardUrl && config.dashboardApiToken ? new DashboardWhereamiClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   // `/language` (#115) and the picked-language sync: the member's choice lives on the dashboard account.
@@ -955,6 +1002,10 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
       log: { info: (message) => rolesLogger.info(message), warn: (message, error) => rolesLogger.warn(message, error) },
     })
     : undefined;
+  const rosterChannelId = process.env.GUILD_ROSTER_CHANNEL_ID?.trim();
+  client.guildRosterPosts = rosterChannelId && /^\d{17,20}$/.test(rosterChannelId)
+    ? new GuildRosterPosts(client.duneApi, discordRosterChannel(client, rosterChannelId), (message, error) => rolesLogger.warn(message, error))
+    : undefined;
   // Guild chat channels (#81): one private channel per guild role, relayed both ways with the guild's game chat.
   const guildChatConfig = loadGuildChatChannelsConfig();
   if (guildChatConfig.mode === "on" && !client.chatBridge) rolesLogger.warn("GUILD_CHAT_CHANNELS is on, but the game chat bridge is off, so guild chat channels are off.");
@@ -1028,12 +1079,64 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
       error: (message, error) => bountyClaimLogger.error(message, error),
     })
     : undefined;
+  client.guildWarsReportPosts = client.tickets && config.guildWarsReport && config.dashboardUrl && config.dashboardApiToken
+    ? new GuildWarsReportPostService(client, new DashboardGuildWarsReportClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), config.guildWarsReport, {
+      warn: (message) => bountyClaimLogger.warn(message),
+      error: (message, error) => bountyClaimLogger.error(message, error),
+    })
+    : undefined;
+  // PvP kill feed (#176), only when a channel is set.
+  const pvpFeedChannelId = process.env.PVP_FEED_CHANNEL_ID?.trim();
+  client.pvpKillFeed = client.tickets && /^\d{17,20}$/.test(pvpFeedChannelId ?? "")
+    ? new PvpKillFeedService(client, client.duneApi, new DashboardNoticeRepository(client.tickets.pool), pvpFeedChannelId!, {
+      warn: (message) => reminderLogger.warn(message),
+      error: (message, error) => reminderLogger.error(message, error),
+    })
+    : undefined;
+  // Twitch announcements (#193), only when a channel, the channel list and both credentials are set.
+  const twitch = loadTwitchConfig(process.env);
+  client.twitchAnnouncer = client.tickets && twitch
+    ? new TwitchAnnouncerService(client, new TwitchClient(twitch.clientId, twitch.clientSecret), new DashboardNoticeRepository(client.tickets.pool), twitch, {
+      warn: (message) => reminderLogger.warn(message),
+      error: (message, error) => reminderLogger.error(message, error),
+    })
+    : undefined;
+  // Link reminders (#228) message members, so they are off unless switched on.
+  client.linkReminder = client.tickets && client.discordAdapter && process.env.LINK_REMINDER?.trim().toLowerCase() === "true"
+    ? new LinkReminderService(client, client.discordAdapter, new DashboardNoticeRepository(client.tickets.pool), {
+      error: (message, error) => reminderLogger.error(message, error),
+    })
+    : undefined;
+  // New Year countdown (#240), only when a channel is set.
+  const newYearChannelId = process.env.NEW_YEAR_CHANNEL_ID?.trim();
+  client.newYearCountdown = client.tickets && /^\d{17,20}$/.test(newYearChannelId ?? "")
+    ? new NewYearCountdownService(client, new DashboardNoticeRepository(client.tickets.pool), newYearChannelId!, {
+      warn: (message) => reminderLogger.warn(message),
+      error: (message, error) => reminderLogger.error(message, error),
+    })
+    : undefined;
+  // Weekly AutoMod summary for staff (#199), only when a channel is set.
+  const autoModSummaryChannelId = process.env.AUTOMOD_SUMMARY_CHANNEL_ID?.trim();
+  client.autoModSummary = client.tickets && /^\d{17,20}$/.test(autoModSummaryChannelId ?? "")
+    ? new AutoModSummaryService(client, new DashboardNoticeRepository(client.tickets.pool), autoModSummaryChannelId!, {
+      warn: (message) => moderationLogger.warn(message),
+      error: (message, error) => moderationLogger.error(message, error),
+    })
+    : undefined;
   // Weekly hall of fame post (#181), only when a channel is set.
   const hallOfFameChannelId = process.env.HALL_OF_FAME_CHANNEL_ID?.trim();
   client.hallOfFamePosts = client.tickets && client.dashboardHallOfFame && /^\d{17,20}$/.test(hallOfFameChannelId ?? "")
     ? new HallOfFamePostService(client, client.dashboardHallOfFame, new DashboardNoticeRepository(client.tickets.pool), hallOfFameChannelId!, {
       warn: (message) => bountyClaimLogger.warn(message),
       error: (message, error) => bountyClaimLogger.error(message, error),
+    })
+    : undefined;
+  // Official game news from Steam (b236), only when a channel is set.
+  const gameNewsChannelId = process.env.GAME_NEWS_CHANNEL_ID?.trim();
+  client.gameNews = client.tickets && /^\d{17,20}$/.test(gameNewsChannelId ?? "")
+    ? new GameNewsService(client, new DashboardNoticeRepository(client.tickets.pool), gameNewsChannelId!, {
+      warn: (message) => moderationLogger.warn(message),
+      error: (message, error) => moderationLogger.error(message, error),
     })
     : undefined;
   // Ko-fi supporter role (#155): the same feed, one grant per public payment that names a Discord account.
@@ -1088,6 +1191,8 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     perMinute: config.chatbot.webPerMinute,
     userAgent: chatbotUserAgent,
   }) : undefined, config.chatbot.web ? new WebDataClient({ perMinute: config.chatbot.webPerMinute, userAgent: chatbotUserAgent }) : undefined, chatbotModel) : undefined;
+  // The chatbot's patch note answers (#201) read Funcom's own site, as the patch note posts do.
+  if (client.chatbot) client.chatbot.patchNotesSource = new FuncomPatchNotesClient(chatbotUserAgent);
   // Release notes the dashboard hasn't translated yet are translated by the same model, when it is on.
   client.releaseTranslator = client.chatbot && chatbotModel ? new AiReleaseTranslator(chatbotModel) : undefined;
   // Members' messages (right-click → Apps → Translate) go through the same model.
@@ -1219,6 +1324,12 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     })
     : undefined;
   // Closed ticket transcripts go to the dashboard (#78), and the archive post links there instead of attaching them.
+  client.ticketDesk = client.tickets && config.dashboardUrl && config.dashboardApiToken && config.allowedGuildIds?.[0] && process.env.TICKET_DESK?.trim().toLowerCase() !== "false"
+    ? new TicketDeskService(client, new DashboardTicketDeskClient(config.dashboardUrl, config.dashboardApiToken), config.allowedGuildIds[0], {
+      info: (message: string) => ticketAssistantLogger.info(message),
+      warn: (message: string) => ticketAssistantLogger.warn(message),
+    })
+    : undefined;
   client.ticketTranscripts = client.tickets && config.dashboardUrl && config.dashboardApiToken
     ? new TicketTranscriptUploader(new DashboardTicketTranscriptsClient(config.dashboardUrl, config.dashboardApiToken), { warn: (message: string) => ticketAssistantLogger.warn(message) })
     : undefined;
@@ -1231,6 +1342,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.musicPlaylists = client.music && client.tickets ? new MusicPlaylistRepository(client.tickets.pool, PLAYLIST_RULES) : undefined;
   // Friend online alerts (#67) keep their follows in the shared PostgreSQL pool; without a database the command says so.
   client.friends = client.tickets ? new FriendRepository(client.tickets.pool) : undefined;
+  client.gifts = client.tickets ? new GiftExchangeRepository(client.tickets.pool) : undefined;
   // Server busy and quiet alerts (#137) keep each member's numbers and last alert in PostgreSQL.
   client.crowdAlerts = client.tickets ? new CrowdAlertRepository(client.tickets.pool) : undefined;
   // Daily cleanup of old data (#144). The settings are read here so a malformed keep period stops the start instead

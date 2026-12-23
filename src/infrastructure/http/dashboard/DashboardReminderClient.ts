@@ -15,6 +15,7 @@ export type DashboardReminderKind =
   | "event-payout"
   | "bounty"
   | "advent-last-door"
+  | "task-due"
   | "inbox-digest";
 
 /** Values of a low-upkeep DM (`upkeep-low`), so the bot can write it in the server's language. */
@@ -103,7 +104,7 @@ export interface DashboardReminder {
 }
 
 const KINDS = new Set<DashboardReminderKind>([
-  "operation-reminder", "operation-changed", "operation-cancelled", "poll-opened", "poll-closed", "event-reminder", "upkeep-low", "market-price", "event-payout", "bounty", "advent-last-door", "inbox-digest",
+  "operation-reminder", "operation-changed", "operation-cancelled", "poll-opened", "poll-closed", "event-reminder", "upkeep-low", "market-price", "event-payout", "bounty", "advent-last-door", "task-due", "inbox-digest",
 ]);
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const EVENT_ID = /^[a-z0-9][a-z0-9-]{0,79}$/;

@@ -2,6 +2,7 @@ import { Command } from "@sapphire/framework";
 import { MessageFlags, PermissionFlagsBits, SlashCommandBuilder, SlashCommandSubcommandBuilder, SlashCommandSubcommandGroupBuilder, type SlashCommandStringOption } from "discord.js";
 import { registerApplicationCommand } from "./registerApplicationCommand.js";
 import type { MusicAction } from "../../modules/music/MusicService.js";
+import { SOUND_PRESETS } from "../../modules/music/soundPresets.js";
 import { MUSIC_COMMANDS, type MusicCommandName } from "../../modules/music/musicCommands.js";
 import { runPlaylistCommand } from "../../modules/music/musicPlaylistActions.js";
 import { MAX_NAME_LENGTH } from "../../modules/music/musicPlaylists.js";
@@ -10,6 +11,8 @@ export function musicCommandDefinition(name: MusicCommandName) {
   const command = new SlashCommandSubcommandBuilder().setName(name === "music-panel" ? "panel" : name).setDescription(MUSIC_COMMANDS[name]);
   if (name === "play") command.addStringOption((option) => option.setName("query").setDescription("Song name or supported HTTPS link").setMaxLength(500).setRequired(true));
   if (name === "volume") command.addIntegerOption((option) => option.setName("level").setDescription("Volume from 0 to 100").setMinValue(0).setMaxValue(100).setRequired(true));
+  if (name === "sound") command.addStringOption((option) => option.setName("preset").setDescription("How the music sounds").setRequired(true)
+    .addChoices(...Object.entries(SOUND_PRESETS).map(([value, preset]) => ({ name: preset.label, value }))));
   return command;
 }
 /** `/music playlist` (#75): save the queue as a named playlist, play one by name or share code, list and delete; import (#111) queues a playlist or album link. */
@@ -69,7 +72,7 @@ export function createMusicCommand() { return class MusicCommand extends Command
       } else if (action === "play") {
         content = await service.request(interaction.guild, interaction.channelId, interaction.user.id, interaction.options.getString("query", true));
       } else {
-        const vote = await service.action(interaction.guild, interaction.channelId, interaction.user.id, action as MusicAction, action === "volume" ? interaction.options.getInteger("level", true) : undefined);
+        const vote = await service.action(interaction.guild, interaction.channelId, interaction.user.id, action as MusicAction, action === "volume" ? interaction.options.getInteger("level", true) : action === "sound" ? interaction.options.getString("preset", true) : undefined);
         content = vote ?? (action === "stop" ? "Playback stopped and the queue was cleared. I'm staying in the music channel." : "Music controls updated.");
       }
       await interaction.editReply({ content, allowedMentions: { parse: [] } });

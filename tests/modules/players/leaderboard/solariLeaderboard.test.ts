@@ -62,7 +62,7 @@ describe("solari leaderboard", () => {
     const command = data.toJSON();
 
     expect(command.name).toBe("leaderboard");
-    expect(command.options?.map((option) => option.name)).toEqual(["solaris", "dungeons", "playtime", "pvp", "ice", "builders", "halloffame"]);
+    expect(command.options?.map((option) => option.name)).toEqual(["solaris", "dungeons", "playtime", "pvp", "ice", "builders", "friends", "rival", "halloffame"]);
     const optionNames = (name: string) => (command.options?.find((option) => option.name === name) as { options?: Array<{ name: string }> } | undefined)?.options?.map((option) => option.name);
     expect(optionNames("dungeons")).toEqual(["page"]);
     for (const name of ["solaris", "playtime", "pvp", "ice", "builders"]) expect(optionNames(name)).toEqual(["page", "player"]);

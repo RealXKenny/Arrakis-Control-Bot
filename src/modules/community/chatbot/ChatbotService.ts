@@ -1,7 +1,7 @@
 import { ChannelType, PermissionFlagsBits, type APIInteractionGuildMember, type Client, type GuildMember, type Message, type PermissionsBitField } from "discord.js";
 import type { ChatbotConfig } from "../../../infrastructure/config/chatbot.js";
 import { getBotVersion } from "../../../infrastructure/config/version.js";
-import type { ChatbotStorage, LearnedAnswer, TaughtAnswer } from "../../../infrastructure/database/chatbot/ChatbotRepository.js";
+import type { ChatFeedbackSummary, ChatbotStorage, LearnedAnswer, NewChatFeedback, TaughtAnswer } from "../../../infrastructure/database/chatbot/ChatbotRepository.js";
 import { getConfiguredStaffRoleIds } from "../../../support/access/staffAccess.js";
 import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
 import { CHANGELOG_PROJECTS } from "../../changelog/changelogProjects.js";
@@ -10,13 +10,16 @@ import { readRules, type RulesReading } from "../rules/rulesPanel.js";
 import { BUILT_IN_RULE_BOOK } from "../rules/rulesCatalog.js";
 import { ruleEntries, serverKnowledgeKey, settingEntries } from "./serverKnowledge.js";
 import type { LiveServerConfig } from "../../../infrastructure/http/dashboard/DashboardServerConfigClient.js";
+import { patchNotesEntries } from "./patchNotesKnowledge.js";
+import type { PatchNotesSource } from "../../../infrastructure/http/funcom/FuncomPatchNotesClient.js";
+import { dashboardLink } from "./dashboardLinks.js";
 import { HELP_CATEGORIES } from "../../help/helpCatalog.js";
 import { levelForXp, xpForLevel } from "../leveling/levelProgress.js";
 import { searchCatalog } from "../../players/administration/gameCatalogs.js";
 import { formatSolari, getSolariSnapshot } from "../../players/leaderboard/solariLeaderboard.js";
 import { loadStormTimeline } from "../../world/storms/stormAnnouncement.js";
 import { ChatBrain, MEMORY_TTL_MS, type ChatMemory, type ChatSkills } from "./ChatBrain.js";
-import { chatResetRow, hasOnlyChatResetButtons } from "./chatbotControls.js";
+import { chatAnswerRows, hasOnlyChatResetButtons } from "./chatbotControls.js";
 import { parseReminderRequest } from "../reminders/reminderTime.js";
 import { ReminderLimitError } from "../reminders/ReminderService.js";
 import { ChatKnowledge, commandEntries, faqEntries, learnedEntry, taughtEntry, type KnowledgeEntry } from "./chatbotKnowledge.js";
@@ -75,6 +78,8 @@ const POINTER_CHANNELS = 3;
 /** Longest a message waits for the AI model to finish loading before the rules answer it instead. */
 const AI_LOAD_WAIT_MS = 45_000;
 const MAX_INPUT_LENGTH = 1_500;
+/** How far back `/chat feedback` counts. */
+const FEEDBACK_WINDOW_MS = 30 * 24 * 60 * 60_000;
 const DISCORD_MESSAGE_LIMIT = 2_000;
 /** How long a question waits for an answer in the next messages, when nobody uses Discord's reply. */
 const IMPLICIT_ANSWER_WINDOW_MS = 3 * 60_000;
@@ -148,7 +153,7 @@ class ChatbotService {
   private get base(): readonly KnowledgeEntry[] {
     this.staticEntries ??= Object.freeze([...faqEntries(buildFaqPanel({ serverSettingsChannelId: this.client.serverSettingsPanel?.channelId, tradeRatesChannelId: this.client.tradeRatesPanel?.channelId })), ...duneAwakeningEntries(), ...gameWikiEntries(), ...commandEntries(helpCommands(this.client))]);
     this.serverEntries ??= this.client.dashboardRules ? [] : Object.freeze(ruleEntries(BUILT_IN_RULE_BOOK));
-    this.baseEntries ??= Object.freeze([...this.serverEntries, ...this.staticEntries]);
+    this.baseEntries ??= Object.freeze([...this.serverEntries, ...this.staticEntries, ...this.patchEntries]);
     return this.baseEntries;
   }
 
@@ -159,6 +164,7 @@ class ChatbotService {
    * answers changed.
    */
   public async refreshServerKnowledge(): Promise<boolean> {
+    await this.refreshPatchNotes();
     const [rules, config] = await Promise.all([
       readRules(this.client).catch((error: unknown) => {
         this.noteServerFailure("rule book", error);
@@ -186,11 +192,50 @@ class ChatbotService {
     return true;
   }
 
+  /** Where recent patch notes are read from (#201); unset leaves the chatbot without them. */
+  public patchNotesSource?: Pick<PatchNotesSource, "latest">;
+  private patchEntries: readonly KnowledgeEntry[] = [];
+  private patchKey = "";
+  private patchReadAt = 0;
+
+  /** Reads Funcom's newest patch notes at most every six hours; a failed read keeps the last ones. */
+  private async refreshPatchNotes(): Promise<void> {
+    if (!this.patchNotesSource || this.now() - this.patchReadAt < 6 * 60 * 60_000) return;
+    this.patchReadAt = this.now();
+    try {
+      const posts = await this.patchNotesSource.latest(3);
+      const key = posts.map((post) => `${post.id}:${post.modifiedAt}`).join();
+      if (key === this.patchKey) return;
+      this.patchKey = key;
+      this.patchEntries = Object.freeze(patchNotesEntries(posts));
+      this.baseEntries = undefined;
+      this.generation++;
+      this.knowledgeByGuild.clear();
+    } catch (error: unknown) {
+      this.noteServerFailure("patch notes", error);
+    }
+  }
+
   private noteServerFailure(what: string, error: unknown): void {
     this.serverFailures++;
     if (this.serverFailures === 1 || this.serverFailures % 12 === 0) {
       this.log.warn(`Unable to read the ${what} for chatbot answers; keeping the last good answers. ${error instanceof Error ? error.message : String(error)}`);
     }
+  }
+
+  /** 👍 / 👎 under answers (#214): off unless `CHATBOT_FEEDBACK` is on and there is a database to keep it in. */
+  public get collectsFeedback(): boolean {
+    return Boolean(this.config.feedback && this.storage);
+  }
+
+  public async recordFeedback(feedback: Omit<NewChatFeedback, "guildId">): Promise<void> {
+    const guildId = this.client.allowedGuildIds?.[0];
+    if (!guildId) return;
+    await this.storage?.saveFeedback({ ...feedback, guildId, question: feedback.question.slice(0, 500), answer: feedback.answer.slice(0, 1_500) });
+  }
+
+  public async feedbackSummary(guildId: string): Promise<ChatFeedbackSummary> {
+    return this.storage ? this.storage.feedbackSummary(guildId, new Date(this.now() - FEEDBACK_WINDOW_MS)) : { helpful: 0, unhelpful: 0, weak: [] };
   }
 
   public get canLearn(): boolean {
@@ -287,7 +332,7 @@ class ChatbotService {
       serverName: message.guild.name,
       isStaff: isChatStaff(subject),
     }).finally(() => clearInterval(keepTyping));
-    const sent = await message.reply({ content, components: continued ? [chatResetRow(message.author.id)] : [], allowedMentions: { parse: [], repliedUser: false } });
+    const sent = await message.reply({ content, components: chatAnswerRows(message.author.id, { continued, feedback: this.collectsFeedback }), allowedMentions: { parse: [], repliedUser: false } });
     this.rememberAnswer(sent.id);
   }
 
@@ -321,7 +366,7 @@ class ChatbotService {
       serverName: guild.name,
       isStaff: isChatStaff(subject),
     }).finally(() => clearInterval(keepTyping));
-    await message.reply({ content, components: continued ? [chatResetRow(member.id)] : [], allowedMentions: { parse: [], repliedUser: false } });
+    await message.reply({ content, components: chatAnswerRows(member.id, { continued, feedback: this.collectsFeedback }), allowedMentions: { parse: [], repliedUser: false } });
   }
 
   /** The full answer to one message, already sized for Discord. Game chat uses this; Discord replies use `converse`. */
@@ -378,7 +423,9 @@ class ChatbotService {
     if (this.memory.size > MAX_MEMORY_ENTRIES) this.memory.delete(this.memory.keys().next().value!);
     this.recordUse(reply.usedEntryId);
     await this.react(input.guildId, input.userId, reply.feeling ?? "chat", rapport);
-    return truncateDiscordText(reply.content, DISCORD_MESSAGE_LIMIT);
+    // Answers to questions about something the dashboard shows end with a link to that page (#231).
+    const link = input.source !== "game" && isQuestion(input.text) && reply.memory.lastKind === "unknown" ? dashboardLink(input.text, process.env.DASHBOARD_URL) : null;
+    return truncateDiscordText(link ? `${reply.content}\n${link}` : reply.content, DISCORD_MESSAGE_LIMIT);
   }
 
   /** "remind me in 10m to …" sets a real reminder, the same as `/remind me`. */

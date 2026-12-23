@@ -1,0 +1,32 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/awards",
+  "examples": {
+    "list": {
+      "request": { "userId": "100000000000000001", "username": "muaddib", "input": { "action": "list" } },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "awards": [
+          { "id": "a1b2c3d4", "title": "Best builder", "open": true, "mine": null, "voters": 1, "results": null }
+        ]
+      }
+    },
+    "refused": {
+      "request": {
+        "userId": "100000000000000001",
+        "username": "muaddib",
+        "input": { "action": "vote", "id": "a1b2c3d4", "name": "Chani" }
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "refused",
+        "message": "Voting has already closed for this award."
+      }
+    }
+  }
+}

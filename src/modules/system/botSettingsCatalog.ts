@@ -36,6 +36,11 @@ export const BOT_SETTINGS: readonly BotSettingDefinition[] = Object.freeze([
   { key: "DONATION_ANNOUNCE_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Donation thank-you channel" },
   { key: "BOUNTY_CLAIMS_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Bounty claimed channel" },
   { key: "MARKET_REPORT_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Daily market report channel" },
+  { key: "GUILD_WARS_REPORT_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Weekly guild wars report channel" },
+  { key: "AUTOMOD_SUMMARY_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Weekly AutoMod summary channel" },
+  { key: "NEW_YEAR_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "New Year countdown channel" },
+  { key: "PVP_FEED_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "PvP kill feed channel" },
+  { key: "TWITCH_ANNOUNCE_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Twitch live channel" },
   { key: "DUNE_UPDATES_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Dune updates channel" },
   { key: "LEVEL_ANNOUNCEMENT_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Level announcement channel" },
   { key: "DAILY_TIP_CHANNEL_ID", kind: "channel", group: "Announcements and alerts", label: "Daily game tip channel" },
@@ -118,6 +123,10 @@ export const BOT_SETTINGS: readonly BotSettingDefinition[] = Object.freeze([
  * from a web page would let one administrator hand out power or hide the trail.
  */
 export const ENV_ONLY_SETTINGS: readonly string[] = Object.freeze([
+  "GAME_NEWS_CHANNEL_ID",
+  // The bot edits its own messages there, so moving it from the portal would leave the old posts behind.
+  "GUILD_ROSTER_CHANNEL_ID",
+  "MENTOR_ROLE_ID",
   "OWNER_ROLE_ID",
   // Given out by /duty, so it is chosen where staff roles are.
   "DUTY_ROLE_ID",

@@ -25,7 +25,8 @@ const data = new SlashCommandBuilder()
     .addRoleOption((option) => option.setName("role").setDescription("The role members can pick.").setRequired(true))
     .addStringOption((option) => option.setName("group").setDescription("The panel group, such as Playstyle, Factions or Notifications.").setRequired(true).setMaxLength(MAX_CATEGORY_LENGTH).setAutocomplete(true))
     .addStringOption((option) => option.setName("emoji").setDescription("One emoji shown beside the role.").setMaxLength(64))
-    .addStringOption((option) => option.setName("description").setDescription("A short line under the role in the menu.").setMaxLength(MAX_DESCRIPTION_LENGTH)))
+    .addStringOption((option) => option.setName("description").setDescription("A short line under the role in the menu.").setMaxLength(MAX_DESCRIPTION_LENGTH))
+    .addIntegerOption((option) => option.setName("min-level").setDescription("Community level needed to pick it.").setMinValue(0).setMaxValue(500)))
   .addSubcommand((command) => command
     .setName("remove")
     .setDescription("Take a role off the role panel. Members keep it until they change their roles.")
@@ -128,7 +129,7 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
     await reply(interaction, refusal);
     return;
   }
-  await service.add(guild.id, { roleId: role.id, category, emoji, description: normalizeDescription(interaction.options.getString("description")) });
+  await service.add(guild.id, { roleId: role.id, category, emoji, description: normalizeDescription(interaction.options.getString("description")), minLevel: interaction.options.getInteger("min-level") ?? 0 });
   await reply(interaction, `${role.toString()} is on the role panel under **${escapeMarkdown(category)}**.${panelNote}`);
 }
 

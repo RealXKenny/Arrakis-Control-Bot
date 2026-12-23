@@ -5,6 +5,7 @@ import type { LavalinkResponse, Player, Track } from "shoukaku";
 import type { MusicQueueEntry as QueueEntry, MusicState, MusicStorage } from "../../infrastructure/database/music/MusicRepository.js";
 import { LavalinkConnection } from "../../infrastructure/audio/LavalinkConnection.js";
 import type { MusicConfig } from "../../infrastructure/config/music.js";
+import { SOUND_PRESETS } from "./soundPresets.js";
 import { loadedTracks, musicQuery, MusicUserError } from "./musicTracks.js";
 import { MusicPanelPublisher } from "./musicPanel.js";
 import { MusicNowPlayingPanel, NOW_PLAYING_MARKER } from "./MusicNowPlayingPanel.js";
@@ -17,7 +18,7 @@ import { createPanelBanner } from "../../shared/discord/imageFactory.js";
 import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
 import { sendMemberDm } from "../../shared/discord/memberDm.js";
 
-export type MusicAction = "skip" | "pause" | "resume" | "stop" | "clear" | "volume";
+export type MusicAction = "skip" | "pause" | "resume" | "stop" | "clear" | "volume" | "sound";
 
 export interface MusicAuditSnapshot {
   available: boolean;
@@ -47,6 +48,8 @@ export class MusicService {
   private idleLoading?: Promise<void>;
   private paused = false;
   private volume: number;
+  /** The picked sound preset (#216); kept until the bot restarts. */
+  private sound = "off";
   private chain: Promise<unknown> = Promise.resolve();
   private pending = 0;
   private timer?: ReturnType<typeof setTimeout>;
@@ -357,7 +360,7 @@ export class MusicService {
    * DJs clear the queue or stop playback. Anyone else in the music channel who presses skip casts a vote instead, and
    * the song skips once half of the listeners agree. Returns a message for the member when the control was a vote.
    */
-  public async action(guild: Guild, channelId: string, userId: string, action: MusicAction, value?: number): Promise<string | undefined> {
+  public async action(guild: Guild, channelId: string, userId: string, action: MusicAction, value?: number | string): Promise<string | undefined> {
     return this.serial(async (): Promise<string | undefined> => {
       await this.authorize(guild, channelId, userId);
       if (action === "clear" || action === "stop") await this.requireOwnerRole(guild, userId);
@@ -405,9 +408,14 @@ export class MusicService {
       const player = await this.ensurePlayer();
       this.capturePosition();
       if (action === "volume") {
-        if (value === undefined || !Number.isInteger(value) || value < 0 || value > 100) throw new MusicUserError("Volume must be from 0 to 100.");
+        if (typeof value !== "number" || !Number.isInteger(value) || value < 0 || value > 100) throw new MusicUserError("Volume must be from 0 to 100.");
         await this.commit({ ...this.snapshot(), volume: value });
         try { await player.setGlobalVolume(value); } catch (error) { this.resetConnection = true; throw error; }
+      } else if (action === "sound") {
+        const preset = typeof value === "string" && Object.hasOwn(SOUND_PRESETS, value) ? SOUND_PRESETS[value] : undefined;
+        if (!preset) throw new MusicUserError("Unknown sound preset.");
+        try { await player.setFilters(preset.filters); } catch (error) { this.resetConnection = true; throw error; }
+        this.sound = value as string;
       } else if (action === "pause" || action === "resume") {
         if (!this.current) throw new MusicUserError("Nothing is playing right now.");
         await this.commit({ ...this.snapshot(), paused: action === "pause" });
@@ -617,6 +625,7 @@ export class MusicService {
       player = await this.backend.join(guild.id, channel.id, guild.shardId);
       try {
         await player.setGlobalVolume(this.volume);
+        if (this.sound !== "off") await player.setFilters(SOUND_PRESETS[this.sound]!.filters);
         if (this.current) await this.play(player, this.current);
       } catch (error) { this.resetConnection = true; throw error; }
     }

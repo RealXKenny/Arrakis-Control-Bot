@@ -274,7 +274,11 @@ class ChatBrain {
 
   /** The model's answer using what the bot knows and, for a question, what it finds online. */
   private async thinkWithNotes(input: ChatInput, matches: KnowledgeMatch[]): Promise<ChatReply | null> {
-    const notes = matches.filter((match) => match.score >= SUGGEST_SCORE).slice(0, 3).map((match) => `${SOURCE_LABEL[match.entry.source]} ${match.entry.title}: ${clip(match.entry.answer, 500)}`);
+    const notes = matches.filter((match) => match.score >= SUGGEST_SCORE).slice(0, 3).map((match, index) => {
+      // The best match gets the longer text when there is one; the others stay short so replies stay quick.
+      const text = index === 0 && match.entry.detail ? clip(match.entry.detail, 1_600) : clip(match.entry.answer, 500);
+      return `${SOURCE_LABEL[match.entry.source]} ${match.entry.title}: ${text}`;
+    });
     // Search first, so the model answers from today's sources instead of its own out-of-date memory.
     const found = (matches[0]?.score ?? 0) < STRONG_MATCH && !detectSmallTalk(input.text) ? await this.searchSources(input.text) : [];
     for (const source of found) notes.push(`[${source.source}: ${source.title}] ${clip(source.summary, 900)}`);

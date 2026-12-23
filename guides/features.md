@@ -2,6 +2,34 @@
 
 Detailed behaviour, configuration and limits of each bot feature. The [README](../README.md) has the overview; [commands](commands.md) lists every command group.
 
+## Dashboard links in chatbot answers
+
+With `DASHBOARD_URL` set, a chatbot answer about the market, bank, casino, achievements, map, guilds, events, vehicles or bases ends with a link to that dashboard page. Answers in game chat have no link.
+
+## PvP kill feed
+
+With `PVP_FEED_CHANNEL_ID` set, the bot checks the Console's combat records every minute and posts who defeated whom. The Console reads deaths about every 30 seconds, so a kill appears within a couple of minutes. Kills older than ten minutes are never posted. It needs `DATABASE_URL`.
+
+## Patch notes in the chatbot
+
+The chatbot reads the three newest patch notes from Funcom's site, at most every six hours, and answers questions about them with a short extract and the article's link.
+
+## Server queue
+
+`/server queue` shows how many players are online against the server's slots (`SERVER_MAX_PLAYERS`, default 60) and says when it is full. The game does not publish a queue length, so none is shown.
+
+## New Year countdown
+
+With `NEW_YEAR_CHANNEL_ID` set, the bot posts the days left to the New Year once a day from December 26, at or after noon Eastern, and a greeting just after midnight New York time on January 1. It needs `DATABASE_URL`.
+
+## Sound presets
+
+`/music sound` changes how the music sounds: Normal, Bass boost, Clear highs, Nightcore, Slowed or 8D. It follows the same rules as `/music volume`, and returns to Normal when the bot restarts.
+
+## Weekly AutoMod summary
+
+With `AUTOMOD_SUMMARY_CHANNEL_ID` set to a private staff channel, the bot posts what AutoMod blocked, flagged and timed out in the last seven days, every Monday at or after 9:00 Eastern. It lists the most triggered rules and channels and members caught more than once, never the message text. It needs `DATABASE_URL` and View Audit Log.
+
 ## Languages
 
 The bot answers each member in their own Discord language: English, German or French. Replies, buttons, menus, forms and autocomplete suggestions follow the language set in the member's Discord settings (User Settings → Language). Members using another language get the server's community language when that is German or French, and English otherwise. Slash command and option descriptions also show in German and French in Discord's command picker; command and option names stay English so `/help`, the guides and the chatbot keep matching them.
@@ -108,7 +136,7 @@ Use `/level rank` to view the avatar-backed profile card with a member's tier, s
 Set `ROLE_PANEL_CHANNEL_ID` to publish the self-assignable role panel. The panel builds itself from the roles it is given and is edited in place whenever that list changes:
 
 - **Built-in roles.** The `ROLE_*_ID` values from `.env.example` fill the Playstyle, Factions and Notifications groups, as before. They are all optional.
-- **Roles staff add.** `/roles add role:<role> group:<name>` puts any role on the panel (needs `DATABASE_URL`). `group` picks an existing group or starts a new one, and the optional `emoji` and `description` show beside the role in its menu. Running it again for the same role changes its group, emoji or description, which also works for built-in roles. `/roles remove` takes a role off the panel (a built-in role stays off until it is added again; members keep the role until they change their choice), `/roles list` shows every group with its roles and any role that can't be shown and why, and `/roles refresh` rebuilds the post now. All four are private, need Manage Roles (checked again when the command runs) and are hidden from members without it by default.
+- **Roles staff add.** `/roles add role:<role> group:<name>` puts any role on the panel (needs `DATABASE_URL`). `group` picks an existing group or starts a new one, and the optional `emoji` and `description` show beside the role in its menu. Running it again for the same role changes its group, emoji or description, which also works for built-in roles. With `min-level`, only members at that community level or higher can pick the role; a member who already has it keeps it. `/roles remove` takes a role off the panel (a built-in role stays off until it is added again; members keep the role until they change their choice), `/roles list` shows every group with its roles and any role that can't be shown and why, and `/roles refresh` rebuilds the post now. All four are private, need Manage Roles (checked again when the command runs) and are hidden from members without it by default.
 
 The panel has one menu per group. A member's choice in a group replaces their roles from that group only, and each menu has a "No … roles" option that clears the group. **My roles** privately lists the member's panel roles by group and **Clear all roles** removes every panel role. The allowed roles are read again on every click, so an old menu can never grant a role that was taken off.
 
@@ -262,6 +290,8 @@ Set `HEALTH_ALERT_CHANNEL_ID` to a staff channel and the bot checks the Dune Con
 
 Problems found in the same check share one message, each problem is pinged once while it lasts, and one **Server health recovered** line (no ping) follows when it clears. A check whose Console read failed never counts as a recovery. Each message ends with a small `health-open` or `health-clear` line that the bot reads back from the channel after a restart, so a restart neither pings again nor forgets an open problem. Checks pause from the daily reboot (`REBOOT_SCHEDULE`) until `HEALTH_ALERT_REBOOT_QUIET_MINUTES` after it (default 20; `0` never pauses), so the nightly reboot is not reported. The bot needs View Channel, Read Message History and Send Messages in the channel. A wrong value turns only health alerts off, with a warning in the console.
 
+The same alerts also cover the bot itself: when 95% of the last hour's commands (at least 20 of them) took longer than `HEALTH_ALERT_REPLY_P95_MS` (default 5000; `0` is off), or when `HEALTH_ALERT_BOT_MEMORY_MB` is set and the bot process uses more memory than that.
+
 **Escalation.** When an alert is still open after `HEALTH_ALERT_ESCALATE_MINUTES` (default 15; `0` never escalates), the bot sends a DM about it to the Discord server's owner, or to the people in `HEALTH_ALERT_ESCALATE_USER_IDS` (up to 5 user IDs) when that is set. The DM lists the open problems with a link to the alert and is written in the reader's language. It is sent once per alert, and the channel gets a short **Still open after 15 minutes** note saying who got the DM (or that none could be sent). When the problem clears, the same people get a DM, and the **Server health recovered** post links each recovered problem to the alert that announced it. The note carries a small `health-escalated` line, so a restart doesn't send the DM again. The checks don't escalate during the reboot quiet window.
 
 ## Game guide forums
@@ -338,6 +368,10 @@ With `DASHBOARD_URL`, `DASHBOARD_API_TOKEN` and dashboard 2.1.1, the dashboard's
 ## Leaderboard command
 
 `/leaderboard solaris` shows the wealthiest Dune players. A player's total is their banked Solari Credit (`GET /api/players/{playerId}/currency`, the row labelled "Solari Credit"), plus the Solaris coins they carry (`GET /api/players/{playerId}/solaris-coin`), plus the Solaris coins stored at the bases they own (`GET /api/players/{playerId}/bases?access=owner`, then `GET /api/bases/{baseId}/inventory`; co-owned bases count only for their owner); each row shows the total and the split. A player whose bases cannot be read is counted as unavailable rather than shown short. The bot pages the Dune Console player directory (`GET /api/players`, up to 2,000 players; each row's id is `actor_id`) and reads both balances per player with bounded concurrency, since the Console has no bulk balance endpoint. A directory whose rows carry no usable id is reported as an error instead of an empty ranking.
+
+`/leaderboard friends` ranks only the players you follow with `/friends`, by the same Solari total, and only you see the answer.
+
+`/leaderboard rival player:<name>` compares your linked character with another player on Solaris, playtime and PvP kills: both ranks and who is ahead. Only you see the answer.
 
 `/leaderboard playtime` ranks every character in the player directory by total time played (`total_playtime_seconds`, the same value `/profile` shows), cached for five minutes.
 
@@ -688,6 +722,8 @@ The dashboard does all the work (`POST /api/v1/bot/bounties`): it reads kills fr
 
 With `MARKET_REPORT_CHANNEL_ID` set (dashboard 3.0.1), the bot posts a daily market report in that channel from 8:00 AM New York time (#124): up to five items whose lowest asking price rose the most and five that fell the most over the last 24 hours, among the most listed items. A day with nothing to report has no post.
 
+With `GUILD_WARS_REPORT_CHANNEL_ID` set (dashboard 3.0.2), the bot posts last week's guild war result in that channel on Monday from 9:00 AM New York time (#119): the top three guilds with their kills and deaths, and up to three rivalries. A week without a winner has no post.
+
 With `BOUNTY_CLAIMS_CHANNEL_ID` set, the bot posts every collected bounty in that channel (#73): who collected it, on whom and the reward, such as "**Paul** collected the **25,000 Solaris** bounty on **Feyd**.", with a link to the dashboard's bounty board. It uses character names only, as the public board does, and never names the poster or pings anyone. Empty or `off` turns the posts off; the channel can also be set on the dashboard's Discord bot page. The bot reads `GET /api/v1/bot/bounty-claims` (dashboard 2.1.1) once a minute on shard 0 and posts each bounty once, recorded in `bot_dashboard_notices` (so it needs `DATABASE_URL`). When the posts are first turned on, bounties collected in the previous 24 hours are posted too.
 
 ## Release announcements
@@ -1012,3 +1048,11 @@ Its Status button privately shows members caught and moderation totals. Counts p
 ## Dashboard XP boosts and level roles
 
 On the dashboard's **Discord bot** page administrators schedule double XP boosts (15 minutes to 7 days) and give roles at chosen community levels. The bot reads them every minute, keeps them in PostgreSQL, announces each boost's start and end in `LEVEL_ANNOUNCEMENT_CHANNEL_ID`, and gives or removes the roles. A boost does not stack with `/level event`, only with the booster bonus. Level roles add to the tier roles from `.env`; roles the bot cannot edit, or that carry moderation or admin permissions, are skipped.
+
+## Moderation report
+
+`/moderation report` totals cases by kind and by moderator for this year, a chosen year, or with `period` the last 7 or 30 days. Only you see it.
+
+## Twitch announcements
+
+The bot posts in one channel when a listed Twitch channel goes live: the streamer, the game, the title and the link. It checks every three minutes, posts each stream once and mentions nobody. Set `TWITCH_ANNOUNCE_CHANNEL_ID`, `TWITCH_CHANNELS`, `TWITCH_CLIENT_ID` and `TWITCH_CLIENT_SECRET`; with no channel set it stays off.

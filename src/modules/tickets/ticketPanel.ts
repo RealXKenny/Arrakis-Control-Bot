@@ -71,4 +71,4 @@ function createTicketBanner() {
   });
 }
 
-export { ensureTicketPanel };
+export { buildTicketPanel, ensureTicketPanel };

@@ -62,6 +62,7 @@ describe("Pterodactyl egg", () => {
     expect(installer).toContain("duplicate archive assets");
     expect(installer).toContain("tar -tvzf");
     expect(installer).toContain("su -s /bin/bash node");
+    expect(installer).toContain("node scripts/download-model.mjs' || echo");
     expect(installer.indexOf("sha256sum --check --status")).toBeLessThan(installer.indexOf('tar -xzf'));
     expect(JSON.parse(egg.config.startup)).toEqual({ done: "Discord shard" });
     expect(egg.config.stop).toBe("^C");

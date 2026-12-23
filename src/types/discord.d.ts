@@ -1,3 +1,4 @@
+import type { TicketDeskService } from "../modules/tickets/desk/TicketDeskService.js";
 import type { TradePriceStorage } from "../infrastructure/database/market/TradePriceRepository.js";
 import type { PanelStorage } from "../infrastructure/database/panels/PanelRepository.js";
 import type { ReleaseAnnouncementStorage } from "../infrastructure/database/releases/ReleaseAnnouncementRepository.js";
@@ -67,6 +68,8 @@ import type { GuildRoleService } from "../modules/community/guild-roles/GuildRol
 import type { LfgService } from "../modules/community/lfg/LfgService.js";
 import type { LfgTemplateService } from "../modules/community/lfg/LfgTemplateService.js";
 import type { MusicPlaylistStorage } from "../infrastructure/database/music/MusicPlaylistRepository.js";
+import type { DashboardJobsClient } from "../infrastructure/http/dashboard/DashboardJobsClient.js";
+import type { GiftStorage } from "../infrastructure/database/gifts/GiftExchangeRepository.js";
 import type { FriendStorage } from "../infrastructure/database/friends/FriendRepository.js";
 import type { CrowdAlertStorage } from "../infrastructure/database/players/CrowdAlertRepository.js";
 import type { StormReminderStorage } from "../infrastructure/database/storms/StormReminderRepository.js";
@@ -90,6 +93,7 @@ import type { PatchNotesService } from "../modules/updates/patch-notes/PatchNote
 import type { DashboardReminderService } from "../modules/community/reminders/DashboardReminderService.js";
 import type { DonationThanksService } from "../modules/community/donations/donationThanks.js";
 import type { MarketReportPostService } from "../modules/market/marketReportPosts.js";
+import type { GuildWarsReportPostService } from "../modules/world/guildWarsReportPosts.js";
 import type { BountyClaimPostService } from "../modules/players/bounty/bountyClaimPosts.js";
 import type { SupporterRoleService } from "../modules/community/donations/supporterRole.js";
 import type { MemberLanguages } from "../modules/community/language/MemberLanguages.js";
@@ -170,6 +174,12 @@ declare module "discord.js" {
     /** Saved music playlists (#75); set when music is. */
     /** Friend online alerts (#67); needs PostgreSQL. */
     friends?: FriendStorage;
+    gifts?: GiftStorage;
+    dashboardAwards?: import("../infrastructure/http/dashboard/DashboardAwardsClient.js").DashboardAwardsClient;
+    dashboardGameAchievements?: import("../infrastructure/http/dashboard/DashboardGameAchievementsClient.js").DashboardGameAchievementsClient;
+    dashboardUnwrapped?: import("../infrastructure/http/dashboard/DashboardUnwrappedClient.js").DashboardUnwrappedClient;
+    dashboardClubs?: import("../infrastructure/http/dashboard/DashboardClubsClient.js").DashboardClubsClient;
+    dashboardJobs?: DashboardJobsClient;
     /** Server busy and quiet alerts (#137; needs DATABASE_URL). */
     crowdAlerts?: CrowdAlertStorage;
     friendAlertInterval?: NodeJS.Timeout;
@@ -198,6 +208,8 @@ declare module "discord.js" {
     ticketWaits?: TicketWaitService;
     /** Puts closed ticket transcripts on the dashboard (#78); set with DASHBOARD_URL and DASHBOARD_API_TOKEN. */
     ticketTranscripts?: TicketTranscriptUploader;
+    /** Lets staff work tickets from the dashboard; off with TICKET_DESK=false. */
+    ticketDesk?: TicketDeskService;
     reminders?: ReminderService;
     giveaways?: GiveawayService;
     polls?: PollService;
@@ -218,8 +230,15 @@ declare module "discord.js" {
     /** Public "bounty claimed" posts from the dashboard's bounty feed (BOUNTY_CLAIMS_CHANNEL_ID, #73). */
     bountyClaimPosts?: BountyClaimPostService;
     marketReportPosts?: MarketReportPostService;
+    guildWarsReportPosts?: GuildWarsReportPostService;
+    gameNews?: import("../modules/community/news/gameNews.js").GameNewsService;
     hallOfFamePosts?: import("../modules/players/leaderboard/hallOfFamePosts.js").HallOfFamePostService;
     supporterRole?: SupporterRoleService;
+    twitchAnnouncer?: import("../modules/community/streams/twitchAnnouncer.js").TwitchAnnouncerService;
+    linkReminder?: import("../modules/players/linking/linkReminder.js").LinkReminderService;
+    pvpKillFeed?: import("../modules/players/activity/pvpKillFeed.js").PvpKillFeedService;
+    newYearCountdown?: import("../modules/community/events/newYearCountdown.js").NewYearCountdownService;
+    autoModSummary?: import("../modules/moderation/automod/automodSummary.js").AutoModSummaryService;
     /** Each member's last Discord language, for DMs the bot sends on its own. */
     memberLanguages?: MemberLanguages;
     /** When members linked through the bot and when staff last saw the link confirmed (#112; needs DATABASE_URL). */

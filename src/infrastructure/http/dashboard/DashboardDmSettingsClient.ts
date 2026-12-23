@@ -13,7 +13,7 @@ export const DM_KINDS = ["upkeep", "market", "reminders", "storm", "events", "fr
 export type DmKind = (typeof DM_KINDS)[number];
 
 export type DmSettings =
-  | { status: "ok"; kinds: DmKind[]; off: DmKind[] }
+  | { status: "ok"; kinds: DmKind[]; off: DmKind[]; snoozed?: Partial<Record<DmKind, string>> }
   | { status: "unavailable" | "limited" };
 
 const MAX_RESPONSE_BYTES = 4_000;
@@ -39,7 +39,10 @@ export function parseDmSettings(value: unknown): DmSettings {
     throw new Error("Invalid dashboard DM settings response");
   }
   const kinds = knownDmKinds(value.kinds);
-  return { status: "ok", kinds: kinds.length ? kinds : [...DM_KINDS], off: knownDmKinds(value.off) };
+  const snoozed = record(value.snoozed)
+    ? Object.fromEntries(Object.entries(value.snoozed).filter(([kind, until]) => isKind(kind) && typeof until === "string" && Number.isFinite(Date.parse(until))))
+    : {};
+  return { status: "ok", kinds: kinds.length ? kinds : [...DM_KINDS], off: knownDmKinds(value.off), ...(Object.keys(snoozed).length ? { snoozed } : {}) };
 }
 
 export class DashboardDmSettingsClient {
@@ -73,7 +76,12 @@ export class DashboardDmSettingsClient {
     return this.request({ userId, action: "set", off: knownDmKinds(off) });
   }
 
-  private request(body: { userId: string; action: "status" | "set"; off?: DmKind[] }): Promise<DmSettings> {
+  /** Holds one kind back for a week (`days: 7`) or wakes it (`days: 0`). An older dashboard reads as unavailable. */
+  public snooze(userId: string, kind: DmKind, days: 0 | 7): Promise<DmSettings> {
+    return this.request({ userId, action: "snooze", kind, days });
+  }
+
+  private request(body: { userId: string; action: "status" | "set" | "snooze"; off?: DmKind[]; kind?: DmKind; days?: 0 | 7 }): Promise<DmSettings> {
     if (!SNOWFLAKE.test(body.userId)) throw new Error("Invalid member for the dashboard DM settings");
     return dashboardRequest(this.fetcher, this.endpoint, {
       method: "POST",
@@ -83,7 +91,7 @@ export class DashboardDmSettingsClient {
       body: JSON.stringify(body),
     }, async (response) => {
       // An older dashboard without the route answers 404, which reads as unavailable rather than an error.
-      if (response.status === 429 || response.status === 404) {
+      if (response.status === 429 || response.status === 404 || (response.status === 400 && body.action === "snooze")) {
         await response.body?.cancel().catch(() => undefined);
         return { status: response.status === 429 ? "limited" : "unavailable" };
       }

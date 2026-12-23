@@ -1,8 +1,8 @@
-import { MessageFlags, type ButtonInteraction, type ChatInputCommandInteraction } from "discord.js";
+import { MessageFlags, type ButtonInteraction, type ChatInputCommandInteraction, type StringSelectMenuInteraction } from "discord.js";
 
 import { scopedLogger } from "../../../client/logger.js";
 import type { DashboardDmSettingsClient } from "../../../infrastructure/http/dashboard/DashboardDmSettingsClient.js";
-import { applyNotifySwitch, notifyFailureText, notifyPanel, parseNotifySetId } from "./notifyPanel.js";
+import { applyNotifySwitch, notifyFailureText, notifyPanel, parseNotifySetId, parseSnoozeValue } from "./notifyPanel.js";
 
 type Logger = Parameters<typeof scopedLogger>[0];
 
@@ -10,7 +10,7 @@ type Logger = Parameters<typeof scopedLogger>[0];
  * The settings client for this interaction, or undefined when the bot has no dashboard or the press came from a
  * server the bot does not serve. DMs have no guild: the setting belongs to the member, not to a server.
  */
-function sourceFor(interaction: ButtonInteraction | ChatInputCommandInteraction): DashboardDmSettingsClient | undefined {
+function sourceFor(interaction: ButtonInteraction | ChatInputCommandInteraction | StringSelectMenuInteraction): DashboardDmSettingsClient | undefined {
   const source = interaction.client.dashboardDmSettings;
   if (interaction.guildId && !interaction.client.allowedGuildIds.includes(interaction.guildId)) return undefined;
   return source;
@@ -20,7 +20,7 @@ function sourceFor(interaction: ButtonInteraction | ChatInputCommandInteraction)
  * The member's channel notice setting (#116) for the panel, or null when no notice channel is set or it cannot be
  * read (the switch is then left out rather than shown in an unknown state).
  */
-async function fallbackState(interaction: ButtonInteraction | ChatInputCommandInteraction, logger: Logger): Promise<boolean | null> {
+async function fallbackState(interaction: ButtonInteraction | ChatInputCommandInteraction | StringSelectMenuInteraction, logger: Logger): Promise<boolean | null> {
   const service = interaction.client.dmFallback;
   if (!service?.configured) return null;
   try {
@@ -82,6 +82,28 @@ export async function pressNotifySwitch(interaction: ButtonInteraction, logger: 
     await interaction.editReply(notifyPanel(saved, source.settingsUrl, await fallbackState(interaction, logger)));
   } catch (error: unknown) {
     scopedLogger(logger, "NOTIFY").warn("Unable to change the member's DM settings on the dashboard.", error);
+    await interaction.followUp({ content: notifyFailureText("unavailable"), flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
+  }
+}
+
+/** The snooze menu on the panel: one kind quiet for a week, or awake again. */
+export async function pickNotifySnooze(interaction: StringSelectMenuInteraction, logger: Logger): Promise<void> {
+  const choice = parseSnoozeValue(interaction.values[0] ?? "");
+  const source = sourceFor(interaction);
+  if (!choice || !source) {
+    await interaction.reply({ content: notifyFailureText(source ? "unavailable" : "missing"), flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
+    return;
+  }
+  await interaction.deferUpdate();
+  try {
+    const saved = await source.snooze(interaction.user.id, choice.kind, choice.days);
+    if (saved.status !== "ok") {
+      await interaction.followUp({ content: notifyFailureText(saved.status), flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
+      return;
+    }
+    await interaction.editReply(notifyPanel(saved, source.settingsUrl, await fallbackState(interaction, logger)));
+  } catch (error: unknown) {
+    scopedLogger(logger, "NOTIFY").warn("Unable to snooze a DM kind on the dashboard.", error);
     await interaction.followUp({ content: notifyFailureText("unavailable"), flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
   }
 }

@@ -14,7 +14,7 @@ One file per route, named after it. Each file has the route's `method` and `path
 ## Changing the contract
 
 1. Change the example here, in the dashboard, and make the dashboard test pass.
-2. Copy the whole folder to the bot's `tests/fixtures/bot-api/` unchanged and make the bot test pass.
+2. In the bot checkout run `npm run fixtures:sync` to copy the folder unchanged, and make the bot test pass.
 3. Ship a dashboard that still answers older bots, or a bot that still reads older dashboards, as both apps already do for each new route (an older dashboard answers 404).
 
 To compare the two copies, run either repository's contract test with the other checkout's path set: `ARRAKIS_BOT_DIR=../Arrakis-Control-Bot npm test -- tests/api/bot-api-contract.test.ts` in the dashboard, or `ARRAKIS_DASHBOARD_DIR=../Arrakis-Control-Dashboard npm test -- tests/infrastructure/http/dashboard/botApiContract.test.ts` in the bot. Without the variable the comparison is skipped.

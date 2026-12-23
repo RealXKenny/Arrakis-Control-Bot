@@ -1,7 +1,7 @@
 import { Command } from "@sapphire/framework";
 import { ChannelType, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, escapeMarkdown, type AutocompleteInteraction, type ChatInputCommandInteraction } from "discord.js";
 
-import { GiveawayLimitError } from "../../../modules/community/giveaways/GiveawayService.js";
+import { GiveawayLimitError, MAX_ACTIVE_PER_GUILD, type GiveawayService } from "../../../modules/community/giveaways/GiveawayService.js";
 import { parseGiveawayStart } from "../../../modules/community/giveaways/giveawaySchedule.js";
 import { parseReminderDelay } from "../../../modules/community/reminders/reminderTime.js";
 import { hasStaffRole, resolveActingMember } from "../../../support/access/staffAccess.js";
@@ -35,6 +35,12 @@ const data = new SlashCommandBuilder()
     .setDescription("Replace one winner of an ended giveaway, or draw one more winner.")
     .addIntegerOption((option) => option.setName("id").setDescription("The giveaway number shown under its post.").setRequired(true).setMinValue(1))
     .addUserOption((option) => option.setName("winner").setDescription("The winner to replace; the other winners keep their win. Leave out to add one more winner.")))
+  .addSubcommand((command) => command
+    .setName("series")
+    .setDescription("Schedule one giveaway a day, such as twelve days of giveaways.")
+    .addStringOption((option) => option.setName("prizes").setDescription("One prize per day, separated by semicolons (2 to 12).").setRequired(true).setMaxLength(1500))
+    .addStringOption((option) => option.setName("starts").setDescription("First day: a date such as 12-18 6pm (Eastern time).").setRequired(true).setMaxLength(40))
+    .addChannelOption((option) => option.setName("channel").setDescription("Where to post them; this channel when left out.").addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement)))
   .addSubcommand((command) => command.setName("list").setDescription("See the giveaways that are running."));
 
 async function execute(interaction: ChatInputCommandInteraction): Promise<void> {
@@ -87,6 +93,11 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
     return;
   }
 
+  if (subcommand === "series") {
+    await runSeries(interaction, service, guildId);
+    return;
+  }
+
   const duration = parseReminderDelay(interaction.options.getString("duration", true));
   if (duration === null || duration > MAX_GIVEAWAY_MS) {
     await interaction.editReply({ content: "I couldn't read that duration. Try something like `30m`, `2h`, `1d` or `1 week` (up to 60 days).", allowedMentions: { parse: [] } });
@@ -130,6 +141,46 @@ async function execute(interaction: ChatInputCommandInteraction): Promise<void> 
     }
     throw error;
   }
+}
+
+const DAY_MS = 24 * 60 * 60_000;
+
+/** One day-long giveaway per prize, a day apart (b241). Refused whole when they would not all fit. */
+async function runSeries(interaction: ChatInputCommandInteraction, service: GiveawayService, guildId: string): Promise<void> {
+  const reply = (content: string): Promise<unknown> => interaction.editReply({ content, allowedMentions: { parse: [] } });
+  const prizes = interaction.options.getString("prizes", true).split(";").map((prize) => prize.trim().slice(0, 200)).filter(Boolean);
+  if (prizes.length < 2 || prizes.length > 12) {
+    await reply("Give 2 to 12 prizes, separated by semicolons.");
+    return;
+  }
+  const now = Date.now();
+  const first = parseGiveawayStart(interaction.options.getString("starts", true), now);
+  if (first === null) {
+    await reply("I couldn't read that start time. Try a delay such as `2d`, or a date such as `12-18 6pm` or `2026-12-18 18:00` (Eastern time, up to 60 days ahead).");
+    return;
+  }
+  if ((await service.listActive(guildId)).length + prizes.length > MAX_ACTIVE_PER_GUILD) {
+    await reply(`A server can have ${MAX_ACTIVE_PER_GUILD} giveaways running or scheduled. End some first.`);
+    return;
+  }
+  const channelId = interaction.options.getChannel("channel")?.id ?? interaction.channelId;
+  try {
+    for (const [index, prize] of prizes.entries()) {
+      const start = first + index * DAY_MS;
+      await service.create({ guildId, channelId, hostId: interaction.user.id, prize, winnerCount: 1, endsAt: new Date(start + DAY_MS), startsAt: new Date(start), rules: { requireLinked: false, minLevel: null, roleId: null } });
+    }
+  } catch (error: unknown) {
+    if (error instanceof GiveawayLimitError) {
+      await reply(error.message);
+      return;
+    }
+    if (error instanceof Error && error.message === "I can't post in that channel.") {
+      await reply("I can't post in that channel. Pick one where I can send messages.");
+      return;
+    }
+    throw error;
+  }
+  await reply(`📅 Scheduled **${prizes.length}** daily giveaways in <#${channelId}>, the first <t:${Math.floor(first / 1000)}:f>. See them with \`/giveaway list\`.`);
 }
 
 async function autocomplete(interaction: AutocompleteInteraction): Promise<void> {

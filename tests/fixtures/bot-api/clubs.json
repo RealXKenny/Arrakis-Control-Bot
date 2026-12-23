@@ -1,0 +1,28 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/clubs",
+  "examples": {
+    "list": {
+      "request": {
+        "userId": "100000000000000001",
+        "username": "muaddib",
+        "staff": false,
+        "tool": "clips",
+        "input": { "action": "top" }
+      },
+      "status": 200,
+      "response": { "ok": true, "apiVersion": "1", "status": "ok", "title": "Top clips", "lines": [] }
+    },
+    "refused": {
+      "request": {
+        "userId": "100000000000000001",
+        "username": "muaddib",
+        "staff": false,
+        "tool": "tournaments",
+        "input": { "action": "create", "name": "Duel" }
+      },
+      "status": 200,
+      "response": { "ok": true, "apiVersion": "1", "status": "refused", "message": "Only staff can run tournaments." }
+    }
+  }
+}

@@ -31,7 +31,26 @@ interface LearnedAnswer {
 
 type NewLearnedAnswer = Omit<LearnedAnswer, "id" | "createdAt" | "uses">;
 
+interface NewChatFeedback {
+  guildId: string;
+  messageId: string;
+  userId: string;
+  helpful: boolean;
+  question: string;
+  answer: string;
+}
+
+interface ChatFeedbackSummary {
+  helpful: number;
+  unhelpful: number;
+  /** The newest answers rated unhelpful. */
+  weak: { question: string; answer: string }[];
+}
+
 interface ChatbotStorage {
+  /** One verdict per member and answer; pressing the other button changes it. */
+  saveFeedback(feedback: NewChatFeedback): Promise<void>;
+  feedbackSummary(guildId: string, since: Date): Promise<ChatFeedbackSummary>;
   initialize(): Promise<void>;
   list(guildId: string): Promise<TaughtAnswer[]>;
   count(guildId: string): Promise<number>;
@@ -132,6 +151,19 @@ const CREATE_LEARNED = `
   );
 `;
 
+const CREATE_FEEDBACK = `
+  CREATE TABLE IF NOT EXISTS chatbot_feedback (
+    guild_id TEXT NOT NULL,
+    message_id TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    helpful BOOLEAN NOT NULL,
+    question TEXT NOT NULL,
+    answer TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (message_id, user_id)
+  );
+`;
+
 const LEARNED_COLUMNS = "id::text AS id, guild_id, channel_id, question, answer, asker_id, answerer_id, question_message_id, answer_message_id, from_staff, created_at, uses";
 
 const COLUMNS = "id::text AS id, guild_id, question, answer, created_by, created_at, uses";
@@ -142,6 +174,7 @@ class ChatbotRepository implements ChatbotStorage {
   public async initialize(): Promise<void> {
     await this.pool.query(CREATE_TABLE);
     await this.pool.query(CREATE_LEARNED);
+    await this.pool.query(CREATE_FEEDBACK);
   }
 
   public async list(guildId: string): Promise<TaughtAnswer[]> {
@@ -198,6 +231,8 @@ class ChatbotRepository implements ChatbotStorage {
 
   public async forgetMessages(guildId: string, messageIds: readonly string[]): Promise<string[]> {
     if (messageIds.length === 0) return [];
+    // A deleted answer takes its rating (and the copy of its text) with it.
+    await this.pool.query("DELETE FROM chatbot_feedback WHERE guild_id = $1 AND message_id = ANY($2::text[])", [guildId, [...messageIds]]);
     const result = await this.pool.query<{ id: string }>(
       "DELETE FROM chatbot_learned WHERE guild_id = $1 AND (question_message_id = ANY($2::text[]) OR answer_message_id = ANY($2::text[])) RETURNING id::text AS id",
       [guildId, [...messageIds]],
@@ -213,12 +248,28 @@ class ChatbotRepository implements ChatbotStorage {
   public async forgetMember(guildId: string, userId: string): Promise<number> {
     const result = await this.pool.query("DELETE FROM chatbot_learned WHERE guild_id = $1 AND (asker_id = $2 OR answerer_id = $2)", [guildId, userId]);
     await this.pool.query("DELETE FROM chatbot_rapport WHERE guild_id = $1 AND user_id = $2", [guildId, userId]);
+    await this.pool.query("DELETE FROM chatbot_feedback WHERE guild_id = $1 AND user_id = $2", [guildId, userId]);
     return result.rowCount ?? 0;
   }
 
   public async purgeLearned(guildId: string): Promise<number> {
     const result = await this.pool.query("DELETE FROM chatbot_learned WHERE guild_id = $1", [guildId]);
     return result.rowCount ?? 0;
+  }
+
+  public async saveFeedback(feedback: NewChatFeedback): Promise<void> {
+    await this.pool.query(
+      `INSERT INTO chatbot_feedback (guild_id, message_id, user_id, helpful, question, answer) VALUES ($1, $2, $3, $4, $5, $6)
+       ON CONFLICT (message_id, user_id) DO UPDATE SET helpful = EXCLUDED.helpful, created_at = NOW()`,
+      [feedback.guildId, feedback.messageId, feedback.userId, feedback.helpful, feedback.question, feedback.answer],
+    );
+  }
+
+  public async feedbackSummary(guildId: string, since: Date): Promise<ChatFeedbackSummary> {
+    const counts = await this.pool.query<{ helpful: boolean; total: string }>("SELECT helpful, COUNT(*) AS total FROM chatbot_feedback WHERE guild_id = $1 AND created_at >= $2 GROUP BY helpful", [guildId, since]);
+    const weak = await this.pool.query<{ question: string; answer: string }>("SELECT question, answer FROM chatbot_feedback WHERE guild_id = $1 AND created_at >= $2 AND NOT helpful ORDER BY created_at DESC LIMIT 5", [guildId, since]);
+    const total = (helpful: boolean): number => Number(counts.rows.find((row) => row.helpful === helpful)?.total ?? 0);
+    return { helpful: total(true), unhelpful: total(false), weak: weak.rows };
   }
 
   public async recordLearnedUse(id: string): Promise<void> {
@@ -291,4 +342,4 @@ function toAnswer(row: TaughtRow): TaughtAnswer {
 }
 
 export { ChatbotRepository };
-export type { ChatbotStorage, LearnedAnswer, NewLearnedAnswer, TaughtAnswer };
+export type { ChatFeedbackSummary, ChatbotStorage, LearnedAnswer, NewChatFeedback, NewLearnedAnswer, TaughtAnswer };

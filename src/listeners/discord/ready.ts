@@ -117,8 +117,16 @@ class Ready extends Listener<typeof Events.ClientReady> {
     client.donationThanks?.start();
     client.bountyClaimPosts?.start();
     client.marketReportPosts?.start();
+    client.guildWarsReportPosts?.start();
+    client.autoModSummary?.start();
+    client.newYearCountdown?.start();
+    client.pvpKillFeed?.start();
+    client.twitchAnnouncer?.start();
+    client.linkReminder?.start();
     client.hallOfFamePosts?.start();
+    client.gameNews?.start();
     client.ticketWaits?.start();
+    client.ticketDesk?.start();
     client.supporterRole?.start();
     if (client.moderationFeed) {
       const missing = client.guilds.cache.filter((guild) => !guild.members.me?.permissions.has(PermissionFlagsBits.ViewAuditLog));

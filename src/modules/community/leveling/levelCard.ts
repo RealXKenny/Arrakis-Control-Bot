@@ -1,6 +1,7 @@
 import path from "node:path";
 import { AttachmentBuilder, type User } from "discord.js";
 import { createCanvas, loadImage, type CanvasRenderingContext2D, type Image } from "canvas";
+import { cachedAvatar } from "./avatarCache.js";
 import type { LevelProfile } from "../../../infrastructure/database/leveling/LevelRepository.js";
 import { canvasDisplayName } from "../../../shared/discord/canvasText.js";
 import { levelForXp, xpForLevel } from "./levelProgress.js";
@@ -75,7 +76,7 @@ function drawAtmosphere(context: CanvasRenderingContext2D): void {
 
 async function drawAvatar(context: CanvasRenderingContext2D, user: User, displayName: string, language: BotLanguage, ring: string): Promise<void> {
   try {
-    const avatar = await loadImage(user.displayAvatarURL({ extension: "png", size: 256 }));
+    const avatar = await cachedAvatar(user.displayAvatarURL({ extension: "png", size: 256 }));
     context.save();
     context.beginPath();
     context.arc(AVATAR_CENTER_X, AVATAR_CENTER_Y, AVATAR_RADIUS, 0, Math.PI * 2);

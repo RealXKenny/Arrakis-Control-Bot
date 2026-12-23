@@ -38,6 +38,8 @@ interface ModerationCaseStorage {
   evidence(guildId: string, number: number): Promise<CaseEvidence[]>;
   /** How many cases of each kind were recorded from `from` up to, not including, `to`. */
   totals(guildId: string, from: Date, to: Date): Promise<Partial<Record<CaseAction, number>>>;
+  /** The moderators with the most cases in the period, busiest first. */
+  byModerator(guildId: string, from: Date, to: Date): Promise<{ moderatorId: string; count: number }[]>;
 }
 
 const CREATE_TABLE = `CREATE TABLE IF NOT EXISTS bot_moderation_cases (
@@ -152,6 +154,14 @@ class ModerationCaseRepository implements ModerationCaseStorage {
       [guildId, from, to],
     );
     return Object.fromEntries(result.rows.map((row) => [row.action, Number(row.count)]));
+  }
+
+  public async byModerator(guildId: string, from: Date, to: Date): Promise<{ moderatorId: string; count: number }[]> {
+    const result = await this.pool.query<{ moderator_id: string; count: string }>(
+      "SELECT moderator_id, COUNT(*)::text AS count FROM bot_moderation_cases WHERE guild_id = $1 AND created_at >= $2 AND created_at < $3 GROUP BY moderator_id ORDER BY COUNT(*) DESC, moderator_id LIMIT 10",
+      [guildId, from, to],
+    );
+    return result.rows.map((row) => ({ moderatorId: row.moderator_id, count: Number(row.count) }));
   }
 
   public async forMember(guildId: string, userId: string, limit: number): Promise<{ cases: ModerationCase[]; total: number }> {

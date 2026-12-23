@@ -142,6 +142,7 @@ describe("Sapphire interaction-handler store", () => {
         "suggestion-tool-button",
         "suggestion-feature-menu",
         "storm-alert-button",
+        "chat-feedback-button",
         "chat-reset-button",
         "storm-reminders-button",
         "storm-reminders-menu",
@@ -170,6 +171,6 @@ describe("Sapphire interaction-handler store", () => {
         "game-broadcast-button",
       ]),
     );
-    expect(handlers).toHaveLength(85);
+    expect(handlers).toHaveLength(88);
   });
 });

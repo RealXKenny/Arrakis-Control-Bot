@@ -22,7 +22,7 @@
   },
   "scripts": {
     "installation": {
-      "script": "#!/bin/bash\nset -euo pipefail\n\n# Reinstalling over an existing installation must never overwrite, reset or re-permission the operator's files\n# (.env, certificates, custom folders). Existing installs are updated by the automatic updater at startup, which checks\n# every file for local changes first. To start over, empty the server's files deliberately first.\nupdater_dir='scripts/updater'\nbootstrap=false\nif [ -e /mnt/server/package.json ]; then\n  if [ -e \"/mnt/server/$updater_dir/supervisor.mjs\" ]; then\n    echo \"An existing installation was found in /home/container. Nothing was changed: the automatic updater installs new releases at startup without touching custom files.\"\n    exit 0\n  fi\n  # An install from before automatic updates (2.0.0) has no updater to move it forward. Add only the updater files and\n  # its settings; every existing file stays as it is, and the updater upgrades the rest at the next start.\n  bootstrap=true\n  echo \"An installation from before automatic updates was found. Adding the automatic updater only; no existing file is changed.\"\nfi\n\napt-get update\napt-get install --yes --no-install-recommends ca-certificates curl jq tar coreutils findutils python3 make g++ pkg-config libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev\nrm -rf /var/lib/apt/lists/*\n\nwork_dir=$(mktemp -d)\ntrap 'rm -rf \"$work_dir\"' EXIT\nrelease_file=\"$work_dir/release.json\"\narchive_file=\"$work_dir/source.tar.gz\"\napi='https://api.github.com/repos/RealXKenny/Arrakis-Control-Bot/releases'\n\n# RELEASE_TAG pins an exact version (for example v2.1.0). Empty or \"latest\" installs the newest release.\ntag=\"${RELEASE_TAG:-latest}\"\n# Matched as one whole string: a multi-line value cannot slip a valid first line past a line-based grep.\ntag_pattern='^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$'\nif [ \"$tag\" = \"latest\" ] || [ -z \"$tag\" ]; then\n  release_url=\"$api/latest\"\nelif [[ \"$tag\" =~ $tag_pattern ]]; then\n  release_url=\"$api/tags/$tag\"\nelse\n  echo \"RELEASE_TAG must be latest or a version such as v2.1.0.\" >&2\n  exit 1\nfi\n\ncurl --fail --silent --show-error --location --retry 3 --header 'Accept: application/vnd.github+json' --header 'X-GitHub-Api-Version: 2022-11-28' \"$release_url\" --output \"$release_file\"\n\n# Releases publish a source archive and its SHA-256 as assets. The archive is verified before anything in it runs.\nrelease_tag=$(jq --exit-status --raw-output 'select(.draft == false and .prerelease == false) | .tag_name' \"$release_file\")\n[[ \"$release_tag\" =~ $tag_pattern ]] || { echo \"Invalid release tag.\" >&2; exit 1; }\nif [ \"$tag\" != \"latest\" ] && [ -n \"$tag\" ] && [ \"$tag\" != \"$release_tag\" ]; then\n  echo \"Release tag did not match the requested version.\" >&2\n  exit 1\nfi\nversion=\"${release_tag#v}\"\nasset_name=\"arrakis-control-bot-$version.tar.gz\"\nasset_count=$(jq --raw-output --arg name \"$asset_name\" '[.assets[]? | select(.name == $name)] | length' \"$release_file\")\nsum_count=$(jq --raw-output --arg name \"$asset_name.sha256\" '[.assets[]? | select(.name == $name)] | length' \"$release_file\")\nif [ \"$asset_count\" -gt 1 ] || [ \"$sum_count\" -gt 1 ]; then\n  echo \"The release contains duplicate archive assets.\" >&2\n  exit 1\nfi\nasset_url=$(jq --raw-output --arg name \"$asset_name\" '[.assets[]? | select(.name == $name) | .browser_download_url] | if length == 1 then .[0] else empty end' \"$release_file\")\nsum_url=$(jq --raw-output --arg name \"$asset_name.sha256\" '[.assets[]? | select(.name == $name) | .browser_download_url] | if length == 1 then .[0] else empty end' \"$release_file\")\n\nif [ -n \"$asset_url\" ] && [ -n \"$sum_url\" ]; then\n  [ \"$asset_url\" = \"https://github.com/RealXKenny/Arrakis-Control-Bot/releases/download/$release_tag/$asset_name\" ] || exit 1\n  [ \"$sum_url\" = \"$asset_url.sha256\" ] || exit 1\n  curl --fail --silent --show-error --location --retry 3 \"$asset_url\" --output \"$archive_file\"\n  curl --fail --silent --show-error --location --retry 3 \"$sum_url\" --output \"$work_dir/source.sha256\"\n  expected=$(awk '{print $1}' \"$work_dir/source.sha256\" | head -n 1)\n  printf '%s' \"$expected\" | grep -Eq '^[0-9a-f]{64}$'\n  echo \"$expected  $archive_file\" | sha256sum --check --status\n  echo \"Source archive checksum verified.\"\n  if [ \"${AUTO_UPDATE_ATTESTATION:-check}\" != \"off\" ]; then\n    # Signed build provenance: the archive must come from this repository's release workflow on main.\n    printf '%s' 'aW1wb3J0IHsgQnVmZmVyIH0gZnJvbSAnbm9kZTpidWZmZXInOwppbXBvcnQgeyBYNTA5Q2VydGlmaWNhdGUsIHZlcmlmeSBhcyB2ZXJpZnlTaWduYXR1cmUgfSBmcm9tICdub2RlOmNyeXB0byc7CmNvbnN0IGRzc2VQYWUgPSAodHlwZSwgcGF5bG9hZCkgPT4KICBCdWZmZXIuY29uY2F0KFtCdWZmZXIuZnJvbShgRFNTRXYxICR7QnVmZmVyLmJ5dGVMZW5ndGgodHlwZSl9ICR7dHlwZX0gJHtwYXlsb2FkLmxlbmd0aH0gYCksIHBheWxvYWRdKTsKZnVuY3Rpb24gYXR0ZXN0YXRpb25Qcm9ibGVtKGJ1bmRsZSwgeyByZXBvc2l0b3J5LCB3b3JrZmxvdywgZGlnZXN0IH0pIHsKICB0cnkgewogICAgY29uc3QgZW52ZWxvcGUgPSBidW5kbGU/LmRzc2VFbnZlbG9wZTsKICAgIGlmICghZW52ZWxvcGUgfHwgZW52ZWxvcGUucGF5bG9hZFR5cGUgIT09ICdhcHBsaWNhdGlvbi92bmQuaW4tdG90bytqc29uJykgcmV0dXJuICdub3QgYW4gaW4tdG90byBlbnZlbG9wZSc7CiAgICBjb25zdCBwYXlsb2FkID0gQnVmZmVyLmZyb20oZW52ZWxvcGUucGF5bG9hZCwgJ2Jhc2U2NCcpOwogICAgY29uc3Qgc3RhdGVtZW50ID0gSlNPTi5wYXJzZShwYXlsb2FkLnRvU3RyaW5nKCd1dGY4JykpOwogICAgaWYgKCEvXmh0dHBzOlwvXC9zbHNhXC5kZXZcL3Byb3ZlbmFuY2VcL3YxJC8udGVzdChzdGF0ZW1lbnQ/LnByZWRpY2F0ZVR5cGUgPz8gJycpKSByZXR1cm4gJ25vdCBTTFNBIHByb3ZlbmFuY2UnOwogICAgaWYgKCEoc3RhdGVtZW50LnN1YmplY3QgPz8gW10pLnNvbWUoKHN1YmplY3QpID0+IHN1YmplY3Q/LmRpZ2VzdD8uc2hhMjU2ID09PSBkaWdlc3QpKQogICAgICByZXR1cm4gJ2l0IGlzIGZvciBhIGRpZmZlcmVudCBmaWxlJzsKICAgIGNvbnN0IG1hdGVyaWFsID0gYnVuZGxlLnZlcmlmaWNhdGlvbk1hdGVyaWFsID8/IHt9OwogICAgY29uc3QgcmF3ID0gbWF0ZXJpYWwuY2VydGlmaWNhdGU/LnJhd0J5dGVzID8/IG1hdGVyaWFsLng1MDlDZXJ0aWZpY2F0ZUNoYWluPy5jZXJ0aWZpY2F0ZXM/LlswXT8ucmF3Qnl0ZXM7CiAgICBpZiAodHlwZW9mIHJhdyAhPT0gJ3N0cmluZycpIHJldHVybiAnaXQgY2FycmllcyBubyBzaWduaW5nIGNlcnRpZmljYXRlJzsKICAgIGNvbnN0IGNlcnRpZmljYXRlID0gbmV3IFg1MDlDZXJ0aWZpY2F0ZShCdWZmZXIuZnJvbShyYXcsICdiYXNlNjQnKSk7CiAgICBjb25zdCBpZGVudGl0eSA9IGBodHRwczovL2dpdGh1Yi5jb20vJHtyZXBvc2l0b3J5fS8ke3dvcmtmbG93fUByZWZzL2hlYWRzL21haW5gLnRvTG93ZXJDYXNlKCk7CiAgICBjb25zdCBuYW1lcyA9IFN0cmluZyhjZXJ0aWZpY2F0ZS5zdWJqZWN0QWx0TmFtZSA/PyAnJykKICAgICAgLnNwbGl0KC8sXHMqLykKICAgICAgLm1hcCgoZW50cnkpID0+IGVudHJ5LnJlcGxhY2UoL15VUkk6LywgJycpLnRvTG93ZXJDYXNlKCkpOwogICAgaWYgKCFuYW1lcy5pbmNsdWRlcyhpZGVudGl0eSkpIHJldHVybiBgaXQgd2FzIG5vdCBzaWduZWQgYnkgJHtyZXBvc2l0b3J5fSdzIHJlbGVhc2Ugd29ya2Zsb3cgb24gbWFpbmA7CiAgICBpZiAoIS9zaWdzdG9yZS9pLnRlc3QoY2VydGlmaWNhdGUuaXNzdWVyKSkgcmV0dXJuICdpdHMgY2VydGlmaWNhdGUgd2FzIG5vdCBpc3N1ZWQgYnkgU2lnc3RvcmUnOwogICAgY29uc3QgbG9nZ2VkID0gTnVtYmVyKG1hdGVyaWFsLnRsb2dFbnRyaWVzPy5bMF0/LmludGVncmF0ZWRUaW1lKTsKICAgIGlmICghTnVtYmVyLmlzRmluaXRlKGxvZ2dlZCkpIHJldHVybiAnaXQgaGFzIG5vIHRyYW5zcGFyZW5jeSBsb2cgZW50cnknOwogICAgY29uc3QgYXQgPSBsb2dnZWQgKiAxMDAwOwogICAgaWYgKGF0IDwgRGF0ZS5wYXJzZShjZXJ0aWZpY2F0ZS52YWxpZEZyb20pIHx8IGF0ID4gRGF0ZS5wYXJzZShjZXJ0aWZpY2F0ZS52YWxpZFRvKSkKICAgICAgcmV0dXJuICdpdCB3YXMgbG9nZ2VkIG91dHNpZGUgaXRzIGNlcnRpZmljYXRlIGxpZmV0aW1lJzsKICAgIGNvbnN0IHNpZ25hdHVyZSA9IGVudmVsb3BlLnNpZ25hdHVyZXM/LlswXT8uc2lnOwogICAgaWYgKHR5cGVvZiBzaWduYXR1cmUgIT09ICdzdHJpbmcnKSByZXR1cm4gJ2l0IGlzIG5vdCBzaWduZWQnOwogICAgY29uc3Qgb2sgPSB2ZXJpZnlTaWduYXR1cmUoCiAgICAgICdzaGEyNTYnLAogICAgICBkc3NlUGFlKGVudmVsb3BlLnBheWxvYWRUeXBlLCBwYXlsb2FkKSwKICAgICAgY2VydGlmaWNhdGUucHVibGljS2V5LAogICAgICBCdWZmZXIuZnJvbShzaWduYXR1cmUsICdiYXNlNjQnKSwKICAgICk7CiAgICByZXR1cm4gb2sgPyBudWxsIDogJ2l0cyBzaWduYXR1cmUgZG9lcyBub3QgdmVyaWZ5JzsKICB9IGNhdGNoIHsKICAgIHJldHVybiAnaXQgY291bGQgbm90IGJlIHJlYWQnOwogIH0KfQpjb25zdCBleHBlY3RlZCA9IHsicmVwb3NpdG9yeSI6IlJlYWxYS2VubnkvQXJyYWtpcy1Db250cm9sLUJvdCIsIndvcmtmbG93IjoiLmdpdGh1Yi93b3JrZmxvd3MvcmVsZWFzZS55bWwiLCJzaW5jZSI6IjIuMC45In07CmNvbnN0IFtkaWdlc3QsIHZlcnNpb25dID0gcHJvY2Vzcy5hcmd2LnNsaWNlKDIpOwpjb25zdCBwYXJ0cyA9ICh2YWx1ZSkgPT4gdmFsdWUuc3BsaXQoJy4nKS5tYXAoTnVtYmVyKTsKY29uc3QgY29tcGFyZSA9IChhLCBiKSA9PiB7IGNvbnN0IHggPSBwYXJ0cyhhKSwgeSA9IHBhcnRzKGIpOyBmb3IgKGxldCBpID0gMDsgaSA8IDM7IGkrKykgaWYgKHhbaV0gIT09IHlbaV0pIHJldHVybiB4W2ldIC0geVtpXTsgcmV0dXJuIDA7IH07CmNvbnN0IG9sZGVyID0gY29tcGFyZSh2ZXJzaW9uLCBleHBlY3RlZC5zaW5jZSkgPCAwOwppZiAoIS9eWzAtOWEtZl17NjR9JC8udGVzdChkaWdlc3QgPz8gJycpIHx8ICEvXlxkK1wuXGQrXC5cZCskLy50ZXN0KHZlcnNpb24gPz8gJycpKSB7IGNvbnNvbGUuZXJyb3IoJ1VzYWdlOiB2ZXJpZnkgPHNoYTI1Nj4gPHZlcnNpb24+Jyk7IHByb2Nlc3MuZXhpdCgyKTsgfQppZiAob2xkZXIpIHsgY29uc29sZS5sb2coYFJlbGVhc2UgJHt2ZXJzaW9ufSBwcmVkYXRlcyBidWlsZCBwcm92ZW5hbmNlIGF0dGVzdGF0aW9uczsgY2hlY2tzdW0gb25seS5gKTsgcHJvY2Vzcy5leGl0KDApOyB9CmNvbnN0IHJlc3BvbnNlID0gYXdhaXQgZmV0Y2goYGh0dHBzOi8vYXBpLmdpdGh1Yi5jb20vcmVwb3MvJHtleHBlY3RlZC5yZXBvc2l0b3J5fS9hdHRlc3RhdGlvbnMvc2hhMjU2OiR7ZGlnZXN0fWAsIHsgaGVhZGVyczogeyBBY2NlcHQ6ICJhcHBsaWNhdGlvbi92bmQuZ2l0aHViK2pzb24iLCAiVXNlci1BZ2VudCI6ICJhcnJha2lzLWNvbnRyb2wtaW5zdGFsbGVyIiB9IH0pOwppZiAoIXJlc3BvbnNlLm9rKSB7IGNvbnNvbGUuZXJyb3IoYE5vIGJ1aWxkIHByb3ZlbmFuY2UgYXR0ZXN0YXRpb24gZm91bmQgZm9yIHRoaXMgcmVsZWFzZSAoR2l0SHViIGFuc3dlcmVkICR7cmVzcG9uc2Uuc3RhdHVzfSk7IHJlZnVzaW5nIHRvIGluc3RhbGwgaXQuIFNldCBBVVRPX1VQREFURV9BVFRFU1RBVElPTj1vZmYgdG8gc2tpcCB0aGlzIGNoZWNrLmApOyBwcm9jZXNzLmV4aXQoMSk7IH0KY29uc3QgcHJvYmxlbXMgPSAoKGF3YWl0IHJlc3BvbnNlLmpzb24oKSkuYXR0ZXN0YXRpb25zID8/IFtdKS5zbGljZSgwLCAxMCkubWFwKChlbnRyeSkgPT4gYXR0ZXN0YXRpb25Qcm9ibGVtKGVudHJ5Py5idW5kbGUsIHsgLi4uZXhwZWN0ZWQsIGRpZ2VzdCB9KSk7CmlmICghcHJvYmxlbXMuaW5jbHVkZXMobnVsbCkpIHsgY29uc29sZS5lcnJvcihgVGhpcyByZWxlYXNlJ3MgYnVpbGQgcHJvdmVuYW5jZSBkb2VzIG5vdCBjaGVjayBvdXQgKCR7cHJvYmxlbXNbMF0gPz8gJ25vbmUgZm91bmQnfSk7IHJlZnVzaW5nIHRvIGluc3RhbGwgaXQuYCk7IHByb2Nlc3MuZXhpdCgxKTsgfQpjb25zb2xlLmxvZygnQnVpbGQgcHJvdmVuYW5jZSBhdHRlc3RhdGlvbiB2ZXJpZmllZC4nKTsK' | base64 --decode > \"$work_dir/verify-provenance.mjs\"\n    node \"$work_dir/verify-provenance.mjs\" \"$expected\" \"$version\"\n  fi\nelif [ -z \"$asset_url\" ] && [ -z \"$sum_url\" ] && [ \"${ALLOW_UNVERIFIED_RELEASE:-false}\" = \"true\" ]; then\n  # Releases created before checksums were published install only when the operator explicitly accepts that.\n  echo \"WARNING: ALLOW_UNVERIFIED_RELEASE is true; installing the unverified GitHub source tarball.\" >&2\n  download_url=$(jq --exit-status --raw-output '.tarball_url // empty' \"$release_file\")\n  [ \"$download_url\" = \"https://api.github.com/repos/RealXKenny/Arrakis-Control-Bot/tarball/$release_tag\" ] || exit 1\n  curl --fail --silent --show-error --location --retry 3 \"$download_url\" --output \"$archive_file\"\nelse\n  # Fail closed: a release without a complete archive and checksum pair is not installed.\n  echo \"This release has no complete published checksum, so it cannot be verified. Install a newer release, or set ALLOW_UNVERIFIED_RELEASE=true to accept an unverified older one.\" >&2\n  exit 1\nfi\n\n# Inspect the archive before anything is written: plain files and directories only (the project tracks no links),\n# and no absolute or parent-directory paths. Here-strings avoid pipelines, so pipefail cannot hide a match.\nmember_types=$(tar -tvzf \"$archive_file\" | cut -c1)\nmember_names=$(tar -tzf \"$archive_file\")\nif grep -Eq '^[^-d]' <<< \"$member_types\"; then\n  echo \"The release archive contains links or special files, which a release never needs; refusing to extract it.\" >&2\n  exit 1\nfi\nif grep -Eq '(^/|(^|/)\\.\\.(/|$))' <<< \"$member_names\"; then\n  echo \"The release archive contains absolute or parent-directory paths; refusing to extract it.\" >&2\n  exit 1\nfi\n\nif [ \"$bootstrap\" = true ]; then\n  release_dir=\"$work_dir/release\"\n  mkdir -p \"$release_dir\"\n  tar -xzf \"$archive_file\" --strip-components=1 --no-same-owner --no-same-permissions -C \"$release_dir\"\n  if ! jq --exit-status '.arrakisRelease | objects' \"$release_dir/package.json\" > \"$work_dir/release-config.json\" || [ ! -f \"$release_dir/$updater_dir/supervisor.mjs\" ]; then\n    echo \"This release does not include the automatic updater, so it cannot be added. Nothing was changed.\" >&2\n    exit 1\n  fi\n  # Nothing is written through a symbolic link: each target must resolve to itself inside the install directory.\n  for dir in \"$updater_dir\" .arrakis; do\n    if [ \"$(readlink -m \"/mnt/server/$dir\")\" != \"$(readlink -m /mnt/server)/$dir\" ]; then\n      echo \"/home/container/$dir leads through a symbolic link; refusing to add the updater. Nothing was changed.\" >&2\n      exit 1\n    fi\n  done\n  mkdir -p \"/mnt/server/$updater_dir\" /mnt/server/.arrakis\n  chown 1000:1000 \"/mnt/server/$updater_dir\" /mnt/server/.arrakis\n  added='{}'\n  for source in \"$release_dir/$updater_dir\"/*; do\n    [ -f \"$source\" ] || continue\n    name=\"$updater_dir/$(basename \"$source\")\"\n    # Never replace a file that is already there.\n    if [ -e \"/mnt/server/$name\" ] || [ -L \"/mnt/server/$name\" ]; then continue; fi\n    cp \"$source\" \"/mnt/server/$name\"\n    chown 1000:1000 \"/mnt/server/$name\"\n    added=$(jq --arg name \"$name\" --arg hash \"$(sha256sum \"/mnt/server/$name\" | awk '{print $1}')\" '. + {($name): $hash}' <<< \"$added\")\n  done\n  if [ ! -e /mnt/server/.arrakis/bootstrap.json ] && [ ! -L /mnt/server/.arrakis/bootstrap.json ]; then\n    jq --null-input --slurpfile release \"$work_dir/release-config.json\" --argjson files \"$added\" '{release: $release[0], files: $files}' > /mnt/server/.arrakis/bootstrap.json\n    chown 1000:1000 /mnt/server/.arrakis/bootstrap.json\n  fi\n  echo \"Automatic updater added. Set the startup command to: cd /home/container && exec node $updater_dir/supervisor.mjs (Admin > Servers > Startup), then start the server. It installs the newest release at startup and keeps .env, certificates and your own files.\"\n  exit 0\nfi\n\nmkdir -p /mnt/server\n# Refuse existing symbolic links that could redirect extraction outside the install directory.\nbad_link=$(find /mnt/server -type l -exec sh -c 'for link; do target=$(readlink -f \"$link\"); case \"$target\" in /mnt/server|/mnt/server/*) ;; *) echo \"$link\" ;; esac; done' sh {} + | head -n 1)\nif [ -n \"$bad_link\" ]; then\n  echo \"The installation directory contains a symbolic link that points outside it.\" >&2\n  exit 1\nfi\ntar -xzf \"$archive_file\" --strip-components=1 --no-same-owner --no-same-permissions -C /mnt/server\ncd /mnt/server\n# Canvas requires its native install step; run package scripts only as the unprivileged node user.\nchown -R 1000:1000 /mnt/server\nsu -s /bin/bash node -c 'cd /mnt/server && npm ci --no-audit --no-fund && npm run build && npm prune --omit=dev --no-audit --no-fund && node -e \"require(process.argv[1])\" canvas'\n",
+      "script": "#!/bin/bash\nset -euo pipefail\n\n# Reinstalling over an existing installation must never overwrite, reset or re-permission the operator's files\n# (.env, certificates, custom folders). Existing installs are updated by the automatic updater at startup, which checks\n# every file for local changes first. To start over, empty the server's files deliberately first.\nupdater_dir='scripts/updater'\nbootstrap=false\nif [ -e /mnt/server/package.json ]; then\n  if [ -e \"/mnt/server/$updater_dir/supervisor.mjs\" ]; then\n    echo \"An existing installation was found in /home/container. Nothing was changed: the automatic updater installs new releases at startup without touching custom files.\"\n    exit 0\n  fi\n  # An install from before automatic updates (2.0.0) has no updater to move it forward. Add only the updater files and\n  # its settings; every existing file stays as it is, and the updater upgrades the rest at the next start.\n  bootstrap=true\n  echo \"An installation from before automatic updates was found. Adding the automatic updater only; no existing file is changed.\"\nfi\n\napt-get update\napt-get install --yes --no-install-recommends ca-certificates curl jq tar coreutils findutils python3 make g++ pkg-config libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev\nrm -rf /var/lib/apt/lists/*\n\nwork_dir=$(mktemp -d)\ntrap 'rm -rf \"$work_dir\"' EXIT\nrelease_file=\"$work_dir/release.json\"\narchive_file=\"$work_dir/source.tar.gz\"\napi='https://api.github.com/repos/RealXKenny/Arrakis-Control-Bot/releases'\n\n# RELEASE_TAG pins an exact version (for example v2.1.0). Empty or \"latest\" installs the newest release.\ntag=\"${RELEASE_TAG:-latest}\"\n# Matched as one whole string: a multi-line value cannot slip a valid first line past a line-based grep.\ntag_pattern='^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$'\nif [ \"$tag\" = \"latest\" ] || [ -z \"$tag\" ]; then\n  release_url=\"$api/latest\"\nelif [[ \"$tag\" =~ $tag_pattern ]]; then\n  release_url=\"$api/tags/$tag\"\nelse\n  echo \"RELEASE_TAG must be latest or a version such as v2.1.0.\" >&2\n  exit 1\nfi\n\ncurl --fail --silent --show-error --location --retry 3 --header 'Accept: application/vnd.github+json' --header 'X-GitHub-Api-Version: 2022-11-28' \"$release_url\" --output \"$release_file\"\n\n# Releases publish a source archive and its SHA-256 as assets. The archive is verified before anything in it runs.\nrelease_tag=$(jq --exit-status --raw-output 'select(.draft == false and .prerelease == false) | .tag_name' \"$release_file\")\n[[ \"$release_tag\" =~ $tag_pattern ]] || { echo \"Invalid release tag.\" >&2; exit 1; }\nif [ \"$tag\" != \"latest\" ] && [ -n \"$tag\" ] && [ \"$tag\" != \"$release_tag\" ]; then\n  echo \"Release tag did not match the requested version.\" >&2\n  exit 1\nfi\nversion=\"${release_tag#v}\"\nasset_name=\"arrakis-control-bot-$version.tar.gz\"\nasset_count=$(jq --raw-output --arg name \"$asset_name\" '[.assets[]? | select(.name == $name)] | length' \"$release_file\")\nsum_count=$(jq --raw-output --arg name \"$asset_name.sha256\" '[.assets[]? | select(.name == $name)] | length' \"$release_file\")\nif [ \"$asset_count\" -gt 1 ] || [ \"$sum_count\" -gt 1 ]; then\n  echo \"The release contains duplicate archive assets.\" >&2\n  exit 1\nfi\nasset_url=$(jq --raw-output --arg name \"$asset_name\" '[.assets[]? | select(.name == $name) | .browser_download_url] | if length == 1 then .[0] else empty end' \"$release_file\")\nsum_url=$(jq --raw-output --arg name \"$asset_name.sha256\" '[.assets[]? | select(.name == $name) | .browser_download_url] | if length == 1 then .[0] else empty end' \"$release_file\")\n\nif [ -n \"$asset_url\" ] && [ -n \"$sum_url\" ]; then\n  [ \"$asset_url\" = \"https://github.com/RealXKenny/Arrakis-Control-Bot/releases/download/$release_tag/$asset_name\" ] || exit 1\n  [ \"$sum_url\" = \"$asset_url.sha256\" ] || exit 1\n  curl --fail --silent --show-error --location --retry 3 \"$asset_url\" --output \"$archive_file\"\n  curl --fail --silent --show-error --location --retry 3 \"$sum_url\" --output \"$work_dir/source.sha256\"\n  expected=$(awk '{print $1}' \"$work_dir/source.sha256\" | head -n 1)\n  printf '%s' \"$expected\" | grep -Eq '^[0-9a-f]{64}$'\n  echo \"$expected  $archive_file\" | sha256sum --check --status\n  echo \"Source archive checksum verified.\"\n  if [ \"${AUTO_UPDATE_ATTESTATION:-check}\" != \"off\" ]; then\n    # Signed build provenance: the archive must come from this repository's release workflow on main.\n    printf '%s' 'aW1wb3J0IHsgQnVmZmVyIH0gZnJvbSAnbm9kZTpidWZmZXInOwppbXBvcnQgeyBYNTA5Q2VydGlmaWNhdGUsIHZlcmlmeSBhcyB2ZXJpZnlTaWduYXR1cmUgfSBmcm9tICdub2RlOmNyeXB0byc7CmNvbnN0IGRzc2VQYWUgPSAodHlwZSwgcGF5bG9hZCkgPT4KICBCdWZmZXIuY29uY2F0KFtCdWZmZXIuZnJvbShgRFNTRXYxICR7QnVmZmVyLmJ5dGVMZW5ndGgodHlwZSl9ICR7dHlwZX0gJHtwYXlsb2FkLmxlbmd0aH0gYCksIHBheWxvYWRdKTsKZnVuY3Rpb24gYXR0ZXN0YXRpb25Qcm9ibGVtKGJ1bmRsZSwgeyByZXBvc2l0b3J5LCB3b3JrZmxvdywgZGlnZXN0IH0pIHsKICB0cnkgewogICAgY29uc3QgZW52ZWxvcGUgPSBidW5kbGU/LmRzc2VFbnZlbG9wZTsKICAgIGlmICghZW52ZWxvcGUgfHwgZW52ZWxvcGUucGF5bG9hZFR5cGUgIT09ICdhcHBsaWNhdGlvbi92bmQuaW4tdG90bytqc29uJykgcmV0dXJuICdub3QgYW4gaW4tdG90byBlbnZlbG9wZSc7CiAgICBjb25zdCBwYXlsb2FkID0gQnVmZmVyLmZyb20oZW52ZWxvcGUucGF5bG9hZCwgJ2Jhc2U2NCcpOwogICAgY29uc3Qgc3RhdGVtZW50ID0gSlNPTi5wYXJzZShwYXlsb2FkLnRvU3RyaW5nKCd1dGY4JykpOwogICAgaWYgKCEvXmh0dHBzOlwvXC9zbHNhXC5kZXZcL3Byb3ZlbmFuY2VcL3YxJC8udGVzdChzdGF0ZW1lbnQ/LnByZWRpY2F0ZVR5cGUgPz8gJycpKSByZXR1cm4gJ25vdCBTTFNBIHByb3ZlbmFuY2UnOwogICAgaWYgKCEoc3RhdGVtZW50LnN1YmplY3QgPz8gW10pLnNvbWUoKHN1YmplY3QpID0+IHN1YmplY3Q/LmRpZ2VzdD8uc2hhMjU2ID09PSBkaWdlc3QpKQogICAgICByZXR1cm4gJ2l0IGlzIGZvciBhIGRpZmZlcmVudCBmaWxlJzsKICAgIGNvbnN0IG1hdGVyaWFsID0gYnVuZGxlLnZlcmlmaWNhdGlvbk1hdGVyaWFsID8/IHt9OwogICAgY29uc3QgcmF3ID0gbWF0ZXJpYWwuY2VydGlmaWNhdGU/LnJhd0J5dGVzID8/IG1hdGVyaWFsLng1MDlDZXJ0aWZpY2F0ZUNoYWluPy5jZXJ0aWZpY2F0ZXM/LlswXT8ucmF3Qnl0ZXM7CiAgICBpZiAodHlwZW9mIHJhdyAhPT0gJ3N0cmluZycpIHJldHVybiAnaXQgY2FycmllcyBubyBzaWduaW5nIGNlcnRpZmljYXRlJzsKICAgIGNvbnN0IGNlcnRpZmljYXRlID0gbmV3IFg1MDlDZXJ0aWZpY2F0ZShCdWZmZXIuZnJvbShyYXcsICdiYXNlNjQnKSk7CiAgICBjb25zdCBpZGVudGl0eSA9IGBodHRwczovL2dpdGh1Yi5jb20vJHtyZXBvc2l0b3J5fS8ke3dvcmtmbG93fUByZWZzL2hlYWRzL21haW5gLnRvTG93ZXJDYXNlKCk7CiAgICBjb25zdCBuYW1lcyA9IFN0cmluZyhjZXJ0aWZpY2F0ZS5zdWJqZWN0QWx0TmFtZSA/PyAnJykKICAgICAgLnNwbGl0KC8sXHMqLykKICAgICAgLm1hcCgoZW50cnkpID0+IGVudHJ5LnJlcGxhY2UoL15VUkk6LywgJycpLnRvTG93ZXJDYXNlKCkpOwogICAgaWYgKCFuYW1lcy5pbmNsdWRlcyhpZGVudGl0eSkpIHJldHVybiBgaXQgd2FzIG5vdCBzaWduZWQgYnkgJHtyZXBvc2l0b3J5fSdzIHJlbGVhc2Ugd29ya2Zsb3cgb24gbWFpbmA7CiAgICBpZiAoIS9zaWdzdG9yZS9pLnRlc3QoY2VydGlmaWNhdGUuaXNzdWVyKSkgcmV0dXJuICdpdHMgY2VydGlmaWNhdGUgd2FzIG5vdCBpc3N1ZWQgYnkgU2lnc3RvcmUnOwogICAgY29uc3QgbG9nZ2VkID0gTnVtYmVyKG1hdGVyaWFsLnRsb2dFbnRyaWVzPy5bMF0/LmludGVncmF0ZWRUaW1lKTsKICAgIGlmICghTnVtYmVyLmlzRmluaXRlKGxvZ2dlZCkpIHJldHVybiAnaXQgaGFzIG5vIHRyYW5zcGFyZW5jeSBsb2cgZW50cnknOwogICAgY29uc3QgYXQgPSBsb2dnZWQgKiAxMDAwOwogICAgaWYgKGF0IDwgRGF0ZS5wYXJzZShjZXJ0aWZpY2F0ZS52YWxpZEZyb20pIHx8IGF0ID4gRGF0ZS5wYXJzZShjZXJ0aWZpY2F0ZS52YWxpZFRvKSkKICAgICAgcmV0dXJuICdpdCB3YXMgbG9nZ2VkIG91dHNpZGUgaXRzIGNlcnRpZmljYXRlIGxpZmV0aW1lJzsKICAgIGNvbnN0IHNpZ25hdHVyZSA9IGVudmVsb3BlLnNpZ25hdHVyZXM/LlswXT8uc2lnOwogICAgaWYgKHR5cGVvZiBzaWduYXR1cmUgIT09ICdzdHJpbmcnKSByZXR1cm4gJ2l0IGlzIG5vdCBzaWduZWQnOwogICAgY29uc3Qgb2sgPSB2ZXJpZnlTaWduYXR1cmUoCiAgICAgICdzaGEyNTYnLAogICAgICBkc3NlUGFlKGVudmVsb3BlLnBheWxvYWRUeXBlLCBwYXlsb2FkKSwKICAgICAgY2VydGlmaWNhdGUucHVibGljS2V5LAogICAgICBCdWZmZXIuZnJvbShzaWduYXR1cmUsICdiYXNlNjQnKSwKICAgICk7CiAgICByZXR1cm4gb2sgPyBudWxsIDogJ2l0cyBzaWduYXR1cmUgZG9lcyBub3QgdmVyaWZ5JzsKICB9IGNhdGNoIHsKICAgIHJldHVybiAnaXQgY291bGQgbm90IGJlIHJlYWQnOwogIH0KfQpjb25zdCBleHBlY3RlZCA9IHsicmVwb3NpdG9yeSI6IlJlYWxYS2VubnkvQXJyYWtpcy1Db250cm9sLUJvdCIsIndvcmtmbG93IjoiLmdpdGh1Yi93b3JrZmxvd3MvcmVsZWFzZS55bWwiLCJzaW5jZSI6IjIuMC45In07CmNvbnN0IFtkaWdlc3QsIHZlcnNpb25dID0gcHJvY2Vzcy5hcmd2LnNsaWNlKDIpOwpjb25zdCBwYXJ0cyA9ICh2YWx1ZSkgPT4gdmFsdWUuc3BsaXQoJy4nKS5tYXAoTnVtYmVyKTsKY29uc3QgY29tcGFyZSA9IChhLCBiKSA9PiB7IGNvbnN0IHggPSBwYXJ0cyhhKSwgeSA9IHBhcnRzKGIpOyBmb3IgKGxldCBpID0gMDsgaSA8IDM7IGkrKykgaWYgKHhbaV0gIT09IHlbaV0pIHJldHVybiB4W2ldIC0geVtpXTsgcmV0dXJuIDA7IH07CmNvbnN0IG9sZGVyID0gY29tcGFyZSh2ZXJzaW9uLCBleHBlY3RlZC5zaW5jZSkgPCAwOwppZiAoIS9eWzAtOWEtZl17NjR9JC8udGVzdChkaWdlc3QgPz8gJycpIHx8ICEvXlxkK1wuXGQrXC5cZCskLy50ZXN0KHZlcnNpb24gPz8gJycpKSB7IGNvbnNvbGUuZXJyb3IoJ1VzYWdlOiB2ZXJpZnkgPHNoYTI1Nj4gPHZlcnNpb24+Jyk7IHByb2Nlc3MuZXhpdCgyKTsgfQppZiAob2xkZXIpIHsgY29uc29sZS5sb2coYFJlbGVhc2UgJHt2ZXJzaW9ufSBwcmVkYXRlcyBidWlsZCBwcm92ZW5hbmNlIGF0dGVzdGF0aW9uczsgY2hlY2tzdW0gb25seS5gKTsgcHJvY2Vzcy5leGl0KDApOyB9CmNvbnN0IHJlc3BvbnNlID0gYXdhaXQgZmV0Y2goYGh0dHBzOi8vYXBpLmdpdGh1Yi5jb20vcmVwb3MvJHtleHBlY3RlZC5yZXBvc2l0b3J5fS9hdHRlc3RhdGlvbnMvc2hhMjU2OiR7ZGlnZXN0fWAsIHsgaGVhZGVyczogeyBBY2NlcHQ6ICJhcHBsaWNhdGlvbi92bmQuZ2l0aHViK2pzb24iLCAiVXNlci1BZ2VudCI6ICJhcnJha2lzLWNvbnRyb2wtaW5zdGFsbGVyIiB9IH0pOwppZiAoIXJlc3BvbnNlLm9rKSB7IGNvbnNvbGUuZXJyb3IoYE5vIGJ1aWxkIHByb3ZlbmFuY2UgYXR0ZXN0YXRpb24gZm91bmQgZm9yIHRoaXMgcmVsZWFzZSAoR2l0SHViIGFuc3dlcmVkICR7cmVzcG9uc2Uuc3RhdHVzfSk7IHJlZnVzaW5nIHRvIGluc3RhbGwgaXQuIFNldCBBVVRPX1VQREFURV9BVFRFU1RBVElPTj1vZmYgdG8gc2tpcCB0aGlzIGNoZWNrLmApOyBwcm9jZXNzLmV4aXQoMSk7IH0KY29uc3QgcHJvYmxlbXMgPSAoKGF3YWl0IHJlc3BvbnNlLmpzb24oKSkuYXR0ZXN0YXRpb25zID8/IFtdKS5zbGljZSgwLCAxMCkubWFwKChlbnRyeSkgPT4gYXR0ZXN0YXRpb25Qcm9ibGVtKGVudHJ5Py5idW5kbGUsIHsgLi4uZXhwZWN0ZWQsIGRpZ2VzdCB9KSk7CmlmICghcHJvYmxlbXMuaW5jbHVkZXMobnVsbCkpIHsgY29uc29sZS5lcnJvcihgVGhpcyByZWxlYXNlJ3MgYnVpbGQgcHJvdmVuYW5jZSBkb2VzIG5vdCBjaGVjayBvdXQgKCR7cHJvYmxlbXNbMF0gPz8gJ25vbmUgZm91bmQnfSk7IHJlZnVzaW5nIHRvIGluc3RhbGwgaXQuYCk7IHByb2Nlc3MuZXhpdCgxKTsgfQpjb25zb2xlLmxvZygnQnVpbGQgcHJvdmVuYW5jZSBhdHRlc3RhdGlvbiB2ZXJpZmllZC4nKTsK' | base64 --decode > \"$work_dir/verify-provenance.mjs\"\n    node \"$work_dir/verify-provenance.mjs\" \"$expected\" \"$version\"\n  fi\nelif [ -z \"$asset_url\" ] && [ -z \"$sum_url\" ] && [ \"${ALLOW_UNVERIFIED_RELEASE:-false}\" = \"true\" ]; then\n  # Releases created before checksums were published install only when the operator explicitly accepts that.\n  echo \"WARNING: ALLOW_UNVERIFIED_RELEASE is true; installing the unverified GitHub source tarball.\" >&2\n  download_url=$(jq --exit-status --raw-output '.tarball_url // empty' \"$release_file\")\n  [ \"$download_url\" = \"https://api.github.com/repos/RealXKenny/Arrakis-Control-Bot/tarball/$release_tag\" ] || exit 1\n  curl --fail --silent --show-error --location --retry 3 \"$download_url\" --output \"$archive_file\"\nelse\n  # Fail closed: a release without a complete archive and checksum pair is not installed.\n  echo \"This release has no complete published checksum, so it cannot be verified. Install a newer release, or set ALLOW_UNVERIFIED_RELEASE=true to accept an unverified older one.\" >&2\n  exit 1\nfi\n\n# Inspect the archive before anything is written: plain files and directories only (the project tracks no links),\n# and no absolute or parent-directory paths. Here-strings avoid pipelines, so pipefail cannot hide a match.\nmember_types=$(tar -tvzf \"$archive_file\" | cut -c1)\nmember_names=$(tar -tzf \"$archive_file\")\nif grep -Eq '^[^-d]' <<< \"$member_types\"; then\n  echo \"The release archive contains links or special files, which a release never needs; refusing to extract it.\" >&2\n  exit 1\nfi\nif grep -Eq '(^/|(^|/)\\.\\.(/|$))' <<< \"$member_names\"; then\n  echo \"The release archive contains absolute or parent-directory paths; refusing to extract it.\" >&2\n  exit 1\nfi\n\nif [ \"$bootstrap\" = true ]; then\n  release_dir=\"$work_dir/release\"\n  mkdir -p \"$release_dir\"\n  tar -xzf \"$archive_file\" --strip-components=1 --no-same-owner --no-same-permissions -C \"$release_dir\"\n  if ! jq --exit-status '.arrakisRelease | objects' \"$release_dir/package.json\" > \"$work_dir/release-config.json\" || [ ! -f \"$release_dir/$updater_dir/supervisor.mjs\" ]; then\n    echo \"This release does not include the automatic updater, so it cannot be added. Nothing was changed.\" >&2\n    exit 1\n  fi\n  # Nothing is written through a symbolic link: each target must resolve to itself inside the install directory.\n  for dir in \"$updater_dir\" .arrakis; do\n    if [ \"$(readlink -m \"/mnt/server/$dir\")\" != \"$(readlink -m /mnt/server)/$dir\" ]; then\n      echo \"/home/container/$dir leads through a symbolic link; refusing to add the updater. Nothing was changed.\" >&2\n      exit 1\n    fi\n  done\n  mkdir -p \"/mnt/server/$updater_dir\" /mnt/server/.arrakis\n  chown 1000:1000 \"/mnt/server/$updater_dir\" /mnt/server/.arrakis\n  added='{}'\n  for source in \"$release_dir/$updater_dir\"/*; do\n    [ -f \"$source\" ] || continue\n    name=\"$updater_dir/$(basename \"$source\")\"\n    # Never replace a file that is already there.\n    if [ -e \"/mnt/server/$name\" ] || [ -L \"/mnt/server/$name\" ]; then continue; fi\n    cp \"$source\" \"/mnt/server/$name\"\n    chown 1000:1000 \"/mnt/server/$name\"\n    added=$(jq --arg name \"$name\" --arg hash \"$(sha256sum \"/mnt/server/$name\" | awk '{print $1}')\" '. + {($name): $hash}' <<< \"$added\")\n  done\n  if [ ! -e /mnt/server/.arrakis/bootstrap.json ] && [ ! -L /mnt/server/.arrakis/bootstrap.json ]; then\n    jq --null-input --slurpfile release \"$work_dir/release-config.json\" --argjson files \"$added\" '{release: $release[0], files: $files}' > /mnt/server/.arrakis/bootstrap.json\n    chown 1000:1000 /mnt/server/.arrakis/bootstrap.json\n  fi\n  echo \"Automatic updater added. Set the startup command to: cd /home/container && exec node $updater_dir/supervisor.mjs (Admin > Servers > Startup), then start the server. It installs the newest release at startup and keeps .env, certificates and your own files.\"\n  exit 0\nfi\n\nmkdir -p /mnt/server\n# Refuse existing symbolic links that could redirect extraction outside the install directory.\nbad_link=$(find /mnt/server -type l -exec sh -c 'for link; do target=$(readlink -f \"$link\"); case \"$target\" in /mnt/server|/mnt/server/*) ;; *) echo \"$link\" ;; esac; done' sh {} + | head -n 1)\nif [ -n \"$bad_link\" ]; then\n  echo \"The installation directory contains a symbolic link that points outside it.\" >&2\n  exit 1\nfi\ntar -xzf \"$archive_file\" --strip-components=1 --no-same-owner --no-same-permissions -C /mnt/server\ncd /mnt/server\n# Canvas requires its native install step; run package scripts only as the unprivileged node user.\nchown -R 1000:1000 /mnt/server\nsu -s /bin/bash node -c 'cd /mnt/server && npm ci --no-audit --no-fund && npm run build && npm prune --omit=dev --no-audit --no-fund && node -e \"require(process.argv[1])\" canvas'\n\n# With the AI chatbot on, fetch its model now so the first start doesn't have to. A failure here is not fatal: the bot\n# downloads it at startup instead.\nif [ -f scripts/download-model.mjs ]; then\n  su -s /bin/bash node -c 'cd /mnt/server && node scripts/download-model.mjs' || echo \"The AI model was not downloaded; the bot fetches it when it starts.\" >&2\nfi\n",
       "container": "node:24-bookworm",
       "entrypoint": "bash"
     }
@@ -340,8 +340,88 @@
     },
     {
       "name": "Market Report Channel ID",
-      "description": "Channel for the daily market report: the biggest price rises and falls of the last 24 hours. Empty or off turns it off. Needs DASHBOARD_URL, DASHBOARD_API_TOKEN, DATABASE_URL and dashboard 3.0.1 or later.",
+      "description": "Channel for the daily market report (needs dashboard 3.0.1). Empty or off turns it off.",
       "env_variable": "MARKET_REPORT_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Guild Wars Report Channel ID",
+      "description": "Channel for the Monday guild wars report: last week's top guilds and rivalries (needs dashboard 3.0.2). Empty or off turns it off.",
+      "env_variable": "GUILD_WARS_REPORT_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Automod Summary Channel ID",
+      "description": "Private staff channel for the Monday AutoMod summary: what was blocked, flagged and timed out, by rule and channel. Needs DATABASE_URL and View Audit Log. Empty turns it off.",
+      "env_variable": "AUTOMOD_SUMMARY_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "New Year Channel ID",
+      "description": "Channel for the New Year countdown: one post a day from December 26, and a greeting on January 1 (New York time). Needs DATABASE_URL. Empty turns it off.",
+      "env_variable": "NEW_YEAR_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Pvp Feed Channel ID",
+      "description": "Channel for the PvP kill feed: who defeated whom, checked every minute from the Console's combat records. Needs DATABASE_URL and a Console key that can read players. Empty turns it off.",
+      "env_variable": "PVP_FEED_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Twitch Announce Channel ID",
+      "description": "Optional bot setting (TWITCH_ANNOUNCE_CHANNEL_ID). See the notes beside it in .env.example.",
+      "env_variable": "TWITCH_ANNOUNCE_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Twitch Channels",
+      "description": "Optional bot setting (TWITCH_CHANNELS). See the notes beside it in .env.example.",
+      "env_variable": "TWITCH_CHANNELS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Twitch Client ID",
+      "description": "Optional bot setting (TWITCH_CLIENT_ID). See the notes beside it in .env.example.",
+      "env_variable": "TWITCH_CLIENT_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Twitch Client Secret",
+      "description": "Secret of your Twitch developer app, used with TWITCH_CLIENT_ID. Treat as a secret.",
+      "env_variable": "TWITCH_CLIENT_SECRET",
       "default_value": "",
       "user_viewable": true,
       "user_editable": true,
@@ -659,6 +739,26 @@
       "field_type": "text"
     },
     {
+      "name": "Health Alert Reply P95 Ms",
+      "description": "Alert when 95% of the last hour's commands take longer than this many milliseconds (0 off). Empty uses 5000.",
+      "env_variable": "HEALTH_ALERT_REPLY_P95_MS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|integer|min:0|max:900000",
+      "field_type": "text"
+    },
+    {
+      "name": "Health Alert Bot Memory Mb",
+      "description": "Alert when the bot uses more than this many MB of memory. Empty is off.",
+      "env_variable": "HEALTH_ALERT_BOT_MEMORY_MB",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|integer|min:0|max:1048576",
+      "field_type": "text"
+    },
+    {
       "name": "Health Alert Escalate Minutes",
       "description": "An alert still open after HEALTH_ALERT_ESCALATE_MINUTES (0-1440, default 15; 0 never escalates) is sent by DM to the server owner, or to HEALTH_ALERT_ESCALATE_USER_IDS (up to 5 comma-separated user IDs) when set, once per alert (#66). The channel gets a \"still open\" note, the same people get a DM when it clears, and the recovery post links to the alert.",
       "env_variable": "HEALTH_ALERT_ESCALATE_MINUTES",
@@ -860,7 +960,7 @@
     },
     {
       "name": "Stat Counters Time Zone",
-      "description": "Time zone for the time counter, such as UTC or America/New_York (default UTC).",
+      "description": "Time zone for the time counter, such as UTC or America/New_York (default America/New_York).",
       "env_variable": "STAT_COUNTERS_TIME_ZONE",
       "default_value": "",
       "user_viewable": true,
@@ -1200,12 +1300,12 @@
     },
     {
       "name": "Database Slow Query Ms",
-      "description": "Queries slower than this many milliseconds are logged without their values. 0 turns it off. Default 1000.",
+      "description": "Queries slower than this many milliseconds are written to the log without their values. 0 turns it off.",
       "env_variable": "DATABASE_SLOW_QUERY_MS",
       "default_value": "1000",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "nullable|integer|min:0",
+      "rules": "nullable|string",
       "field_type": "text"
     },
     {
@@ -1282,6 +1382,26 @@
       "name": "Health File",
       "description": "Optional path the bot rewrites with its latest health snapshot, such as /home/container/health.json.",
       "env_variable": "HEALTH_FILE",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Resource Report File",
+      "description": "Optional path for a report of the bot's memory, processor and disk use over the last 30 days, such as /home/container/resource-report.md.",
+      "env_variable": "RESOURCE_REPORT_FILE",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Guild Roster Channel ID",
+      "description": "Optional Discord channel ID where the bot keeps one roster message per in-game guild, listing character names. Use a channel only the bot posts in.",
+      "env_variable": "GUILD_ROSTER_CHANNEL_ID",
       "default_value": "",
       "user_viewable": true,
       "user_editable": true,
@@ -2279,6 +2399,26 @@
       "field_type": "text"
     },
     {
+      "name": "Link Reminder",
+      "description": "Honeypot: leave both channel IDs empty to disable. See guides/honeypot.md. One DM to members who joined 3 to 14 days ago and have not linked a character (20 a day at most, never twice).",
+      "env_variable": "LINK_REMINDER",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Ban Second Approval",
+      "description": "Two-staff bans: true makes /moderation ban wait until a second staff member presses Approve (within 24 hours). Automatic bans (honeypot, appeals) are not affected. Requests are forgotten when the bot restarts.",
+      "env_variable": "BAN_SECOND_APPROVAL",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|in:true,false",
+      "field_type": "text"
+    },
+    {
       "name": "Honeypot Channel ID",
       "description": "Optional bot setting (HONEYPOT_CHANNEL_ID). See the notes beside it in .env.example.",
       "env_variable": "HONEYPOT_CHANNEL_ID",
@@ -2650,7 +2790,7 @@
     },
     {
       "name": "Slowmode Schedule Time Zone",
-      "description": "Scheduled slow mode (#107): staff add schedules with /moderation slowmode-schedule (Manage Channels; needs DATABASE_URL). SLOWMODE_SCHEDULE_TIME_ZONE is the time zone a schedule uses when staff don't give one, such as Europe/Berlin or America/New_York (default UTC).",
+      "description": "Scheduled slow mode (#107): staff add schedules with /moderation slowmode-schedule (Manage Channels; needs DATABASE_URL). SLOWMODE_SCHEDULE_TIME_ZONE is the time zone a schedule uses when staff don't give one, such as Europe/Berlin or America/New_York (default America/New_York).",
       "env_variable": "SLOWMODE_SCHEDULE_TIME_ZONE",
       "default_value": "",
       "user_viewable": true,
@@ -3279,6 +3419,16 @@
       "field_type": "text"
     },
     {
+      "name": "Chatbot Feedback",
+      "description": "Add 👍 and 👎 under answers. When a member presses one, the question and answer are saved for staff (/chat feedback). Needs DATABASE_URL.",
+      "env_variable": "CHATBOT_FEEDBACK",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|in:true,false",
+      "field_type": "text"
+    },
+    {
       "name": "Chatbot Ai",
       "description": "The chatbot's own AI model, run inside the bot on the CPU (llama.cpp). No outside AI service and no API key. Off by default. When on, the bot downloads the model once from Hugging Face (checked against its SHA-256) and falls back to its rule-based answers if the model can't load or is too slow.",
       "env_variable": "CHATBOT_AI",
@@ -3290,7 +3440,7 @@
     },
     {
       "name": "Chatbot Ai Model",
-      "description": "small (Llama 3.2 3B, about 2 GB: give the server 8 GB of memory) or large (Qwen 2.5 7B, about 4.7 GB: give it 12 GB), or a Hugging Face GGUF model such as hf:owner/repo/model-Q4_K_M.gguf or hf:owner/repo:Q4_K_M. A wrong AI setting only turns the AI model off (with a warning); it never stops the bot.",
+      "description": "small (Llama 3.2 3B, about 2 GB: give the server 8 GB of memory) or large (Qwen 3.5 9B, about 5.7 GB: give it 12 GB), or a Hugging Face GGUF model such as hf:owner/repo/model-Q4_K_M.gguf or hf:owner/repo:Q4_K_M. A wrong AI setting only turns the AI model off (with a warning); it never stops the bot.",
       "env_variable": "CHATBOT_AI_MODEL",
       "default_value": "small",
       "user_viewable": true,
@@ -3409,6 +3559,16 @@
       "field_type": "text"
     },
     {
+      "name": "Ticket Desk",
+      "description": "Optional bot setting (TICKET_DESK). See the notes beside it in .env.example.",
+      "env_variable": "TICKET_DESK",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Ticket Account Linking Role ID",
       "description": "Optional bot setting (TICKET_ACCOUNT_LINKING_ROLE_ID). See the notes beside it in .env.example.",
       "env_variable": "TICKET_ACCOUNT_LINKING_ROLE_ID",
@@ -3490,7 +3650,7 @@
     },
     {
       "name": "Duty Role ID",
-      "description": "Role given by /duty on and removed by /duty off.",
+      "description": "Role given by /duty on and removed by /duty off (staff). Empty leaves the command answering that it is not set up.",
       "env_variable": "DUTY_ROLE_ID",
       "default_value": "",
       "user_viewable": true,
@@ -3499,8 +3659,8 @@
       "field_type": "text"
     },
     {
-      "name": "Cross-channel Spam Channels",
-      "description": "Same message in this many channels (3 to 20) removes it and times the sender out. Empty is off.",
+      "name": "Cross Channel Spam Channels",
+      "description": "The same message in this many channels within a minute removes the copies and times the sender out for 10 minutes, reported in the AutoMod or moderation log. A number from 3 to 20; empty is off.",
       "env_variable": "CROSS_CHANNEL_SPAM_CHANNELS",
       "default_value": "",
       "user_viewable": true,
@@ -3510,7 +3670,7 @@
     },
     {
       "name": "Bot Text Only",
-      "description": "on leaves the generated banner pictures out of command replies.",
+      "description": "on: command replies leave out their generated banner pictures.",
       "env_variable": "BOT_TEXT_ONLY",
       "default_value": "",
       "user_viewable": true,
@@ -3520,8 +3680,38 @@
     },
     {
       "name": "Hall Of Fame Channel ID",
-      "description": "Channel for a post when each weekly race closes.",
+      "description": "Channel for a post when each weekly race closes. Needs DASHBOARD_URL, DASHBOARD_API_TOKEN and DATABASE_URL.",
       "env_variable": "HALL_OF_FAME_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Anniversary Date",
+      "description": "Your community's start date (YYYY-MM-DD). Each anniversary posts a celebration in the hall of fame channel.",
+      "env_variable": "ANNIVERSARY_DATE",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Game News Channel ID",
+      "description": "Channel for official Dune: Awakening news from Steam, checked every 30 minutes. Needs DATABASE_URL.",
+      "env_variable": "GAME_NEWS_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Mentor Role ID",
+      "description": "Role pinged in the thread /mentor opens for a newcomer's question.",
+      "env_variable": "MENTOR_ROLE_ID",
       "default_value": "",
       "user_viewable": true,
       "user_editable": true,

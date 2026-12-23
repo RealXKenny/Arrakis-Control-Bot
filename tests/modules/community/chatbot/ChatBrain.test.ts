@@ -393,3 +393,12 @@ describe("ChatBrain conversation memory (#56)", () => {
     expect(request.history.map((turn) => turn.user)).toEqual(["how cold does the deep desert get at night?"]);
   });
 });
+
+describe("wiki article detail for the AI model", () => {
+  it("is kept beside the short answer and dropped when missing", () => {
+    expect(wikiPages({ pages: [{ title: "Spice", text: "Spice is the most valuable resource.", detail: "Spice is the most valuable resource.  It is refined at a Spice Refinery." }, { title: "Water", text: "Water keeps you alive on Arrakis." }] })).toEqual([
+      { title: "Spice", text: "Spice is the most valuable resource.", detail: "Spice is the most valuable resource. It is refined at a Spice Refinery." },
+      { title: "Water", text: "Water keeps you alive on Arrakis." },
+    ]);
+  });
+});

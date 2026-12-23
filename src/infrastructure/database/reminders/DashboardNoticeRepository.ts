@@ -29,8 +29,9 @@ class DashboardNoticeRepository implements DashboardNoticeStorage {
     return result.rowCount === 1;
   }
 
+  /** Link reminders are kept for good: a member is reminded once, however long ago. */
   public async prune(olderThan: Date): Promise<number> {
-    const result = await this.pool.query("DELETE FROM bot_dashboard_notices WHERE sent_at < $1", [olderThan]);
+    const result = await this.pool.query("DELETE FROM bot_dashboard_notices WHERE sent_at < $1 AND id NOT LIKE 'link-reminder:%'", [olderThan]);
     return result.rowCount ?? 0;
   }
 }

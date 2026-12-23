@@ -31,6 +31,23 @@
         "off": ["market", "weekly"]
       }
     },
+    "snooze": {
+      "request": {
+        "userId": "100000000000000001",
+        "action": "snooze",
+        "kind": "storm",
+        "days": 7
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "kinds": ["upkeep", "market", "reminders", "storm", "events", "friends", "weekly"],
+        "off": ["weekly"],
+        "snoozed": { "storm": "2027-01-06T00:00:00.000Z" }
+      }
+    },
     "unavailable": {
       "request": {
         "userId": "100000000000000001",
