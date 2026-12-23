@@ -519,6 +519,31 @@
     ]
   },
   {
+    "name": "build",
+    "description": "See shared gear, skill and vehicle builds.",
+    "type": 1,
+    "options": [
+      {
+        "name": "list",
+        "description": "See the shared builds.",
+        "type": 1
+      },
+      {
+        "name": "show",
+        "description": "Show one build.",
+        "type": 1,
+        "options": [
+          {
+            "name": "id",
+            "description": "The ID from the list.",
+            "type": 3,
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "changelog",
     "description": "Show the release notes of the bot or the dashboard.",
     "type": 1,
@@ -665,6 +690,50 @@
         "name": "optin",
         "description": "Let the chatbot learn from your messages again.",
         "type": 1
+      }
+    ]
+  },
+  {
+    "name": "clip",
+    "description": "Share gameplay clips and vote for them.",
+    "type": 1,
+    "options": [
+      {
+        "name": "top",
+        "description": "See the top clips.",
+        "type": 1
+      },
+      {
+        "name": "submit",
+        "description": "Share a clip.",
+        "type": 1,
+        "options": [
+          {
+            "name": "title",
+            "description": "What happens in it.",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "url",
+            "description": "A YouTube, Twitch, Medal or Streamable link.",
+            "type": 3,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "vote",
+        "description": "Vote for a clip, or take your vote back.",
+        "type": 1,
+        "options": [
+          {
+            "name": "id",
+            "description": "The ID from the list.",
+            "type": 3,
+            "required": true
+          }
+        ]
       }
     ]
   },
@@ -1671,6 +1740,87 @@
         "name": "note",
         "description": "Anything else the group should know, such as gear or voice channel.",
         "type": 3
+      }
+    ]
+  },
+  {
+    "name": "loan",
+    "description": "Record a Solari loan between members.",
+    "type": 1,
+    "options": [
+      {
+        "name": "list",
+        "description": "See your loans.",
+        "type": 1
+      },
+      {
+        "name": "offer",
+        "description": "Offer a loan to a member.",
+        "type": 1,
+        "options": [
+          {
+            "name": "member",
+            "description": "Who is borrowing.",
+            "type": 6,
+            "required": true
+          },
+          {
+            "name": "amount",
+            "description": "How much Solari.",
+            "type": 4,
+            "required": true
+          },
+          {
+            "name": "due",
+            "description": "Due date, such as 2027-01-31.",
+            "type": 3
+          }
+        ]
+      },
+      {
+        "name": "accept",
+        "description": "Accept a loan offered to you.",
+        "type": 1,
+        "options": [
+          {
+            "name": "id",
+            "description": "The ID from the list.",
+            "type": 3,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "decline",
+        "description": "Decline a loan offered to you.",
+        "type": 1,
+        "options": [
+          {
+            "name": "id",
+            "description": "The ID from the list.",
+            "type": 3,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "repaid",
+        "description": "Record a repayment you received.",
+        "type": 1,
+        "options": [
+          {
+            "name": "id",
+            "description": "The ID from the list.",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "amount",
+            "description": "How much Solari.",
+            "type": 4,
+            "required": true
+          }
+        ]
       }
     ]
   },
@@ -4751,6 +4901,102 @@
         "name": "similar",
         "description": "Find closed tickets like the one in this channel.",
         "type": 1
+      }
+    ]
+  },
+  {
+    "name": "tournament",
+    "description": "Join tournaments and see the brackets.",
+    "type": 1,
+    "options": [
+      {
+        "name": "list",
+        "description": "See the tournaments.",
+        "type": 1
+      },
+      {
+        "name": "join",
+        "description": "Sign up.",
+        "type": 1,
+        "options": [
+          {
+            "name": "id",
+            "description": "The ID from the list.",
+            "type": 3,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "leave",
+        "description": "Withdraw before it starts.",
+        "type": 1,
+        "options": [
+          {
+            "name": "id",
+            "description": "The ID from the list.",
+            "type": 3,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "bracket",
+        "description": "See entrants or the bracket.",
+        "type": 1,
+        "options": [
+          {
+            "name": "id",
+            "description": "The ID from the list.",
+            "type": 3,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "create",
+        "description": "Staff: open signups for a tournament.",
+        "type": 1,
+        "options": [
+          {
+            "name": "name",
+            "description": "Its name.",
+            "type": 3,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "start",
+        "description": "Staff: close signups and draw the bracket.",
+        "type": 1,
+        "options": [
+          {
+            "name": "id",
+            "description": "The ID from the list.",
+            "type": 3,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "winner",
+        "description": "Staff: record who won a match.",
+        "type": 1,
+        "options": [
+          {
+            "name": "id",
+            "description": "The ID from the list.",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "name",
+            "description": "The winner's name as shown in the bracket.",
+            "type": 3,
+            "required": true
+          }
+        ]
       }
     ]
   },

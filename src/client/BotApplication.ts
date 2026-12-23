@@ -202,6 +202,7 @@ import { BotModuleSwitches } from "../modules/system/BotModuleSwitches.js";
 import { DashboardControlClient } from "../infrastructure/http/dashboard/DashboardControlClient.js";
 import { BotControlRepository } from "../infrastructure/database/control/BotControlRepository.js";
 import { DashboardAwardsClient } from "../infrastructure/http/dashboard/DashboardAwardsClient.js";
+import { DashboardClubsClient } from "../infrastructure/http/dashboard/DashboardClubsClient.js";
 import { runDashboardAction } from "../modules/system/dashboardJobs.js";
 import { GuildDirectoryReporter } from "../modules/system/guildDirectory.js";
 import { appliedSettingsRevision } from "../modules/system/settingOverrides.js";
@@ -838,6 +839,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.dashboardRules = config.dashboardUrl && config.dashboardApiToken ? new DashboardRulesClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardEvents = config.dashboardUrl && config.dashboardApiToken ? new DashboardEventsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardAwards = config.dashboardUrl && config.dashboardApiToken ? new DashboardAwardsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardClubs = config.dashboardUrl && config.dashboardApiToken ? new DashboardClubsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardJobs = config.dashboardUrl && config.dashboardApiToken ? new DashboardJobsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardBases = config.dashboardUrl && config.dashboardApiToken ? new DashboardBasesClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardWhereami = config.dashboardUrl && config.dashboardApiToken ? new DashboardWhereamiClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
