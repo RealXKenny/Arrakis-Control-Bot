@@ -3667,6 +3667,16 @@
       "user_editable": true,
       "rules": "nullable|string",
       "field_type": "text"
+    },
+    {
+      "name": "Anniversary Date",
+      "description": "Your community's start date (YYYY-MM-DD). Each anniversary posts a celebration in the hall of fame channel.",
+      "env_variable": "ANNIVERSARY_DATE",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
     }
   ]
 }
