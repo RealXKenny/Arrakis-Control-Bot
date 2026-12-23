@@ -288,9 +288,9 @@ describe("guild roles look: names, gradients, divider and A–Z order", () => {
 
 describe("guild roles settings and /roles guilds (#70)", () => {
   it("reads the environment with safe defaults and refuses bad values", () => {
-    expect(loadGuildRolesConfig({})).toEqual({ mode: "off", minMembers: 3, refreshMinutes: 5, emoji: "🛡️", dividerName: "───・🛡️ GUILDS・───" });
+    expect(loadGuildRolesConfig({})).toEqual({ mode: "off", minMembers: 3, refreshMinutes: 5, emoji: "🛡️", roleEmoji: "", dividerName: "───・🛡️ GUILDS・───" });
     expect(loadGuildRolesConfig({ GUILD_ROLES: "remove", GUILD_ROLES_MIN_MEMBERS: "10", GUILD_ROLES_REFRESH_MINUTES: "2", GUILD_ROLES_EMOJI: "none", GUILD_ROLES_DIVIDER: " ═══・ 🏰 GUILDS ・═══ " }))
-      .toEqual({ mode: "remove", minMembers: 10, refreshMinutes: 2, emoji: null, dividerName: "═══・ 🏰 GUILDS ・═══" });
+      .toEqual({ mode: "remove", minMembers: 10, refreshMinutes: 2, emoji: null, roleEmoji: null, dividerName: "═══・ 🏰 GUILDS ・═══" });
     expect(loadGuildRolesConfig({ GUILD_ROLES_DIVIDER: "off", GUILD_ROLES_EMOJI: "🏰" })).toMatchObject({ emoji: "🏰", dividerName: null });
     expect(() => loadGuildRolesConfig({ GUILD_ROLES_EMOJI: "x".repeat(11) })).toThrow(/GUILD_ROLES_EMOJI/);
     expect(() => loadGuildRolesConfig({ GUILD_ROLES_DIVIDER: "x".repeat(101) })).toThrow(/GUILD_ROLES_DIVIDER/);

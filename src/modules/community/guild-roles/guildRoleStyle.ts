@@ -24,12 +24,12 @@ export function cleanGuildName(name: string): string {
 }
 
 /**
- * A guild role's name: `🛡️・Sand Walkers`, or just the guild name when no emoji is set. Cut to Discord's 100
+ * A guild role's name: `🛡️・Sand Walkers`, `・Sand Walkers` for an empty emoji, or just the guild name for null. Cut to Discord's 100
  * characters by code point, so an emoji or accented letter is never split in half.
  */
 export function styledGuildRoleName(guildName: string, emoji: string | null): string {
   const name = cleanGuildName(guildName);
-  return [...(emoji ? `${emoji}${STYLE_SEPARATOR}${name}` : name)].slice(0, NAME_LIMIT).join("");
+  return [...(emoji === null ? name : `${emoji}${STYLE_SEPARATOR}${name}`)].slice(0, NAME_LIMIT).join("");
 }
 
 /**
@@ -38,8 +38,8 @@ export function styledGuildRoleName(guildName: string, emoji: string | null): st
  * one keeps it.
  */
 export function plainGuildName(roleName: string, emoji: string | null): string {
-  const prefix = emoji ? `${emoji}${STYLE_SEPARATOR}` : null;
-  return prefix && roleName.startsWith(prefix) ? roleName.slice(prefix.length) : roleName;
+  const prefix = [emoji ? `${emoji}${STYLE_SEPARATOR}` : null, STYLE_SEPARATOR].find((mark) => mark && roleName.startsWith(mark));
+  return prefix ? roleName.slice(prefix.length) : roleName;
 }
 
 /** 32-bit FNV-1a: tiny, stable across Node versions and platforms, and spreads similar names apart. */

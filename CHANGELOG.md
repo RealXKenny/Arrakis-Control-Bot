@@ -4,6 +4,10 @@ All notable changes to Arrakis Control Bot are documented here.
 
 ## [3.0.4] - 2026-12-23
 
+### Changed
+
+- Guild roles are named `・Guild Name` without the shield emoji unless `GUILD_ROLES_EMOJI` is set. Guild chat channels keep the emoji.
+
 ### Fixed
 
 - After 3.0.3, the Solari, dungeon and PvP leaderboards and the trade rates panel stopped updating with "not a recognized panel owned by this bot". The bot now recognizes its posts when they use its own emoji.

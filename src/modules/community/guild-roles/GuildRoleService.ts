@@ -228,7 +228,7 @@ export class GuildRoleService {
       await this.refreshLinks(guild.id, [...roster.values()]);
       members = roster.map((member) => ({ userId: member.id, link: this.linkOf(member.id), roleIds: new Set(member.roles.cache.keys()) }));
     }
-    const plan = planGuildRoles({ enabled: settings.enabled, minMembers: settings.minMembers, guilds, members, managed, existingRoleIds, emoji: this.config.emoji });
+    const plan = planGuildRoles({ enabled: settings.enabled, minMembers: settings.minMembers, guilds, members, managed, existingRoleIds, emoji: this.config.roleEmoji === undefined ? this.config.emoji : this.config.roleEmoji });
     return this.apply(guild, plan, settings.enabled);
   }
 
