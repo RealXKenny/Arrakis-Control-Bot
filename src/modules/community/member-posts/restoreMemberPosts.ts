@@ -2,6 +2,7 @@ import { MessageFlags, type Client, type Guild, type Message, type MessageCreate
 
 import type { KnownUser } from "../../../infrastructure/database/members/MemberHistoryRepository.js";
 import { goodbyePost, welcomePost, type MemberPostData } from "./memberPosts.js";
+import { allMembers } from "../../../shared/discord/allMembers.js";
 
 /** Pages of 100 read from each channel: enough for 20,000 messages. */
 const MAX_PAGES = 200;
@@ -107,7 +108,7 @@ async function planRestore({ client, guild, welcomeChannelId, goodbyeChannelId, 
     });
   }
 
-  const members = await guild.members.fetch();
+  const members = await allMembers(guild);
   const serverName = guild.name;
   const posts: PlannedPost[] = [];
   let alreadyPosted = 0;

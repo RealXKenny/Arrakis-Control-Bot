@@ -10,6 +10,7 @@ import { publishPersistentPanel } from "../../panels/persistentPanel.js";
 import { formatEntryName } from "../leaderboard/solariLeaderboard.js";
 import { fetchPlayerActivity, type ActivityPlayer, type PlayerActivitySnapshot } from "./playerActivity.js";
 import { createPlayerCountUpdater, type CountUpdate } from "./playerCountChannel.js";
+import { plainMarks } from "../../../shared/discord/duneEmoji.js";
 
 /**
  * Live player list: one post in `PLAYER_LIST_CHANNEL_ID` listing who is online and who is offline on the game server,
@@ -191,8 +192,8 @@ function createLastSeenTracker(): (snapshot: PlayerActivitySnapshot) => PlayerAc
 /** This bot's live player list post; interaction replies never count. */
 function isPlayerListPanel(message: Message): boolean {
   if (message.interactionMetadata || message.interaction) return false;
-  const json = JSON.stringify(message.components);
-  return json.includes(LIVE_MARKER) && json.includes(TITLE.replace(/^## /, ""));
+  const json = plainMarks(JSON.stringify(message.components));
+  return json.includes(LIVE_MARKER) && json.includes(plainMarks(TITLE.replace(/^## /, "")));
 }
 
 async function publishPlayerList(client: Client, config: PlayerActivityConfig, snapshot: PlayerActivitySnapshot, forceRefresh: boolean): Promise<void> {

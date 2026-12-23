@@ -3,6 +3,7 @@ import { PermissionFlagsBits, type Client, type Guild, type GuildMember, type Ro
 import type { Boost, CommunityXpStorage, LevelRoleEntry } from "../../../infrastructure/database/leveling/CommunityXpRepository.js";
 import type { CommunityXpSettings } from "../../../infrastructure/http/dashboard/DashboardCommunityXpClient.js";
 import { levelForXp } from "./levelProgress.js";
+import { allMembers } from "../../../shared/discord/allMembers.js";
 
 export interface CommunityXpSource {
   read(): Promise<CommunityXpSettings | null>;
@@ -83,7 +84,7 @@ export class CommunityXpService {
     if (key(next) === key(this.roles)) return;
     const retired = this.roles.map((entry) => entry.roleId).filter((id) => !next.some((entry) => entry.roleId === id));
     // Members who are not talking right now get the change too.
-    const members = await guild.members.fetch();
+    const members = await allMembers(guild);
     for (const { userId, xp } of await this.storage.memberXp(guild.id)) {
       const member = members.get(userId);
       if (member) await this.applyRoles(member, levelForXp(xp), next, retired);

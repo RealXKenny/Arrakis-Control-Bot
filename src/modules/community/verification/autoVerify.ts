@@ -1,4 +1,5 @@
 import type { Guild, GuildMember } from "discord.js";
+import { allMembers } from "../../../shared/discord/allMembers.js";
 
 const VERIFY_REASON = "Joined the server (automatic verification)";
 
@@ -40,7 +41,7 @@ async function backfillVerifiedRole(guild: Guild, roleId: string, logger: AutoVe
     logger.warn(`The verified role ${roleId} doesn't exist in ${guild.name}; members are not verified automatically.`);
     return 0;
   }
-  const members = await guild.members.fetch();
+  const members = await allMembers(guild);
   let granted = 0;
   for (const member of members.values()) {
     // Members raid mode (#79) or new account review (#80) holds get the role only when staff let them in.

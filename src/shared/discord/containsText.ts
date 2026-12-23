@@ -1,3 +1,5 @@
+import { plainMarks } from "./duneEmoji.js";
+
 function containsText(components: readonly unknown[], marker: string): boolean {
   return components.some((component) => {
     if (!component || typeof component !== "object") {
@@ -14,7 +16,7 @@ function containsText(components: readonly unknown[], marker: string): boolean {
 
     const content = typeof item.content === "string" ? item.content : typeof item.data?.content === "string" ? item.data.content : undefined;
 
-    if (content?.includes(marker)) {
+    if (content && plainMarks(content).includes(plainMarks(marker))) {
       return true;
     }
 

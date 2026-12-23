@@ -63,6 +63,12 @@ function decorateComponents(components: unknown): void {
   }
 }
 
+/**
+ * Text with every swappable emoji, ordinary or ours, reduced to one mark. Panels are recognized by their headings,
+ * which are written with ordinary emoji but read back from Discord with ours.
+ */
+const plainMarks = (text: string): string => text.replace(/<a?:dune_\w+:\d+>/gu, "¤").replace(UNICODE, "¤");
+
 const resetDuneEmoji = (): void => ids.clear();
 
-export { decorateComponents, duneText, loadDuneEmoji, resetDuneEmoji };
+export { decorateComponents, duneText, loadDuneEmoji, plainMarks, resetDuneEmoji };
