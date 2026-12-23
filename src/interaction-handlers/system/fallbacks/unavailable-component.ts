@@ -9,6 +9,15 @@ const UNAVAILABLE_MESSAGE = "This control is no longer available. Please use the
 type SupportedMessageComponent = ButtonInteraction | AnySelectMenuInteraction;
 type UnavailableInteraction = SupportedMessageComponent | ModalSubmitInteraction;
 
+/** Whether a real handler of this kind of component takes the interaction. */
+async function isClaimedByHandler(interaction: SupportedMessageComponent, handlers: Iterable<InteractionHandler>): Promise<boolean> {
+  const type = interaction.isButton() ? InteractionHandlerTypes.Button : InteractionHandlerTypes.SelectMenu;
+  for (const handler of handlers) {
+    if (handler.interactionHandlerType === type && (await handler.parse(interaction)).isSome()) return true;
+  }
+  return false;
+}
+
 async function respondWithUnavailableControl(interaction: UnavailableInteraction): Promise<void> {
   await interaction.reply({ content: UNAVAILABLE_MESSAGE, flags: MessageFlags.Ephemeral });
 }
@@ -18,9 +27,11 @@ class UnavailableMessageComponent extends RateLimitedInteractionHandler<Supporte
     super(context, { ...options, interactionHandlerType: InteractionHandlerTypes.MessageComponent });
   }
 
-  public override parse(interaction: Interaction) {
+  public override async parse(interaction: Interaction) {
     if (!interaction.isButton() && !interaction.isAnySelectMenu()) return this.none();
-    return isKnownComponentInteraction(interaction) ? this.none() : this.some();
+    if (isKnownComponentInteraction(interaction)) return this.none();
+    // Answering a press another handler owns makes one of the two replies fail.
+    return await isClaimedByHandler(interaction, this.container.stores.get("interaction-handlers").values()) ? this.none() : this.some();
   }
 
   protected override async handle(interaction: SupportedMessageComponent): Promise<void> {
@@ -30,4 +41,4 @@ class UnavailableMessageComponent extends RateLimitedInteractionHandler<Supporte
   }
 }
 
-export { UNAVAILABLE_MESSAGE, UnavailableMessageComponent, respondWithUnavailableControl };
+export { UNAVAILABLE_MESSAGE, UnavailableMessageComponent, isClaimedByHandler, respondWithUnavailableControl };
