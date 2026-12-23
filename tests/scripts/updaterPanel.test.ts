@@ -265,11 +265,13 @@ describe('egg updates', () => {
     expect(versionedEgg(releaseEgg, '2.0.21').description).toBe('Arrakis Control app. Release 2.0.21.');
     const variables = panelEgg().relationships.variables.data.map((entry) => entry.attributes);
     expect(eggChanges(releaseEgg, panelEgg(), variables)).toEqual([
+      'release number 2.0.19',
       'new variables NEW_SETTING',
       'changed variables TOKEN',
       'removed variables OLD_SETTING',
     ]);
-    expect(eggChanges(releaseEgg, panelEgg(), variables, { description: true })[0]).toBe('description');
+    expect(eggChanges(releaseEgg, panelEgg(), variables, { description: true })[0]).toBe('release number 2.0.19');
+    expect(eggChanges(releaseEgg, panelEgg({ description: 'Arrakis Control app.' }), variables)[0]).toBe('no release number');
     const same = releaseEgg.variables.map((variable: { rules: string }) => ({ ...variable, rules: variable.rules.split('|') }));
     expect(eggChanges(releaseEgg, panelEgg({ description: releaseEgg.description }), same, { description: true })).toEqual([]);
     expect(isReleaseEgg(panelEgg({ name: 'Renamed' }), releaseEgg)).toBe(true);
@@ -359,7 +361,7 @@ describe('egg updates', () => {
       }
       if (route === '/auth/logout') return Promise.resolve(new Response(null, { status: 204 }));
       const after = imported
-        ? panelEgg({ relationships: { variables: { data: releaseEgg.variables.map((attributes: unknown) => ({ attributes })) } } })
+        ? panelEgg({ description: releaseEgg.description, relationships: { variables: { data: releaseEgg.variables.map((attributes: unknown) => ({ attributes })) } } })
         : panelEgg();
       return Promise.resolve(Response.json({ attributes: after }));
     };
@@ -516,6 +518,7 @@ describe('egg updates', () => {
       }
       const after = imported
         ? panelEgg({
+            description: releaseEgg.description,
             relationships: { variables: { data: releaseEgg.variables.map((attributes: unknown) => ({ attributes })) } },
           })
         : panelEgg();
@@ -614,15 +617,16 @@ describe('egg updates', () => {
     expect(lines[0]).toContain('.arrakis/pterodactyl-egg.json');
     // The supervisor prints a line as a warning when it reads like trouble; this one is advice.
     expect(lines[0]).not.toMatch(/\b(fail|failed|could not|did not|unavailable)\b/i);
-    // Only the release number differs: nothing to import by hand, so nothing to say.
+    // The panel egg already carries this release's number: nothing to import, so nothing to say.
     const sameEgg = panelEgg({
+      description: 'Arrakis Control app. Release 2.0.20.',
       relationships: { variables: { data: releaseEgg.variables.map((attributes: unknown) => ({ attributes })) } },
     });
     lines.length = 0;
     expect(
       await syncEgg({
         ...options,
-        version: '2.0.21',
+        version: '2.0.20',
         fetchImpl: (_url: string, init: RequestInit) =>
           Promise.resolve(
             init.method === 'POST' ? Response.json({}, { status: 405 }) : Response.json({ attributes: sameEgg }),
@@ -667,6 +671,7 @@ describe('egg updates', () => {
       if (route === '/api/application/eggs/import') return Promise.resolve(Response.json({}, { status: 405 }));
       const after = imported
         ? panelEgg({
+            description: releaseEgg.description,
             relationships: { variables: { data: releaseEgg.variables.map((attributes: unknown) => ({ attributes })) } },
           })
         : panelEgg();

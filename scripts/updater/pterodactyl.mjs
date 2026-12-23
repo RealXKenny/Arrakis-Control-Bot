@@ -235,6 +235,9 @@ export function versionedEgg(egg, version) {
   return { ...egg, description: version ? `${description} Release ${version}.`.trim() : description };
 }
 
+const releaseNumber = (description) =>
+  /Release (\d+\.\d+\.\d+[^\s]*)\.$/.exec(String(description ?? '').trim())?.[1] ?? null;
+
 const VARIABLE_FIELDS = ['name', 'description', 'default_value', 'user_viewable', 'user_editable', 'rules'];
 
 function normalisedField(field, value) {
@@ -253,12 +256,15 @@ function lines(text) {
 
 /**
  * Every way the panel's egg differs from the release egg, as short readable lines. `panelVariables` are the egg's
- * variable attributes as the application API returns them. The description is compared only with `description: true`
- * (it carries the release number, which alone is no reason to ask anyone to re-import an egg by hand).
+ * variable attributes as the application API returns them. The release number in the description must match the
+ * release; the rest of the description is compared only with `description: true`.
  */
 export function eggChanges(releaseEgg, panelEgg, panelVariables, { description = false } = {}) {
   const changes = [];
-  if (description && lines(panelEgg?.description) !== lines(releaseEgg?.description)) changes.push('description');
+  const wanted = releaseNumber(releaseEgg?.description);
+  const have = releaseNumber(panelEgg?.description);
+  if (wanted && have !== wanted) changes.push(have ? `release number ${have}` : 'no release number');
+  else if (description && lines(panelEgg?.description) !== lines(releaseEgg?.description)) changes.push('description');
   if (lines(panelEgg?.startup) !== lines(releaseEgg?.startup)) changes.push('startup command');
   const images = (value) =>
     Object.values(value ?? {})
@@ -597,8 +603,8 @@ export async function syncEgg({ root, settings, server, releaseEgg, version, log
     return { updated: false };
   }
   const variables = eggVariables(panelEgg);
-  // The description carries the release number: compare it only where the API itself can write the egg, so a new
-  // number alone never asks anyone to import an egg by hand or sign in to the admin area.
+  // An egg without this release's number in its description is out of date on every panel. Other wording changes in
+  // the description are compared only where the API itself can write the egg.
   const apiWrites = flavour === 'pelican' || (flavour === 'pterodactyl2' && Boolean(settings.clientKey));
   const changes = eggChanges(releaseEgg, panelEgg, variables, { description: apiWrites });
   if (!changes.length) return { updated: false };
