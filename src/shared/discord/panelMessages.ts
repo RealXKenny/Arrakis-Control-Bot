@@ -1,5 +1,6 @@
 import { ComponentType, MessageFlags, MessageFlagsBitField, MessagePayload, SeparatorSpacingSize } from "discord.js";
 
+import { decorateComponents } from "./duneEmoji.js";
 import { PANEL_COLORS } from "./panelStyle.js";
 
 /** Marks the containers made here, so a later edit can tell them from hand-built panels. */
@@ -83,7 +84,11 @@ function installPanelMessages(): void {
   const resolveBody = prototype.resolveBody;
   prototype.resolveBody = function () {
     if (!this.body) this.options = panelOptions(this.options, this.target?.components ?? this.target?.message?.components ?? []) as Record<string, unknown>;
-    return resolveBody.call(this);
+    const built = !this.body;
+    const result = resolveBody.call(this);
+    // The body is a fresh copy of the components, so swapping emoji in it leaves the builders untouched.
+    if (built) decorateComponents((this.body as { components?: unknown } | null)?.components);
+    return result;
   };
 }
 

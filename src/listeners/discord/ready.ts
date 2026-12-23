@@ -1,3 +1,4 @@
+import { loadDuneEmoji } from "../../shared/discord/duneEmoji.js";
 import { guildListLabel } from "../../shared/discord/logLabels.js";
 import { isPrimaryShard } from "../../shared/process/shardIdentity.js";
 import { Events, Listener, container } from "@sapphire/framework";
@@ -118,6 +119,9 @@ class Ready extends Listener<typeof Events.ClientReady> {
     client.donationThanks?.start();
     client.bountyClaimPosts?.start();
     client.bountyBoard?.start();
+    if (client.application) {
+      void loadDuneEmoji(client.application.emojis).catch((error: unknown) => systemLogger.warn(`Custom emoji could not be loaded: ${error instanceof Error ? error.message : String(error)}`));
+    }
     client.marketReportPosts?.start();
     client.guildWarsReportPosts?.start();
     client.autoModSummary?.start();

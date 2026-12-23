@@ -6,6 +6,7 @@ All notable changes to Arrakis Control Bot are documented here.
 
 ### Added
 
+- The bot has its own set of desert emoji and uses them in its panels and buttons. It uploads any that are missing when it starts.
 - Live bounty board: set `BOUNTY_BOARD_CHANNEL_ID` for one message that lists every active bounty with its target, reward and poster. Needs dashboard 3.0.3.
 
 ### Changed
