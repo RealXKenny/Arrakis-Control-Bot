@@ -1399,6 +1399,16 @@
       "field_type": "text"
     },
     {
+      "name": "Guild Roster Channel ID",
+      "description": "Optional Discord channel ID where the bot keeps one roster message per in-game guild, listing character names. Use a channel only the bot posts in.",
+      "env_variable": "GUILD_ROSTER_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Leveling Enabled",
       "description": "Optional bot setting (LEVELING_ENABLED). See the notes beside it in .env.example.",
       "env_variable": "LEVELING_ENABLED",

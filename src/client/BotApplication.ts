@@ -139,6 +139,7 @@ import { GuildChatChannelService } from "../modules/chat/guild-channels/GuildCha
 import { FactionRoleRepository } from "../infrastructure/database/roles/FactionRoleRepository.js";
 import { GuildRoleRepository } from "../infrastructure/database/roles/GuildRoleRepository.js";
 import { FactionRoleService } from "../modules/community/faction-roles/FactionRoleService.js";
+import { discordRosterChannel, GuildRosterPosts } from "../modules/community/guild-roster/GuildRosterPosts.js";
 import { GuildRoleService } from "../modules/community/guild-roles/GuildRoleService.js";
 import { LfgRepository } from "../infrastructure/database/lfg/LfgRepository.js";
 import { LfgTemplateRepository } from "../infrastructure/database/lfg/LfgTemplateRepository.js";
@@ -519,6 +520,7 @@ function createBotApplication(config: BotConfig) {
       await client.newAccountReview?.initialize();
       await client.banAppeals?.initialize();
       await client.guildRoles?.initialize();
+      client.guildRosterPosts?.start();
       await client.guildChatChannels?.initialize();
       await client.factionRoles?.initialize();
       await client.lfg?.initialize();
@@ -669,6 +671,7 @@ function createBotApplication(config: BotConfig) {
     client.eventResults?.stop();
     client.chatRelaySettings?.stop();
     client.guildRoles?.stop();
+    client.guildRosterPosts?.stop();
     client.guildChatChannels?.stop();
     client.factionRoles?.stop();
     client.selfRoles?.destroy();
@@ -998,6 +1001,10 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
       storage: new GuildRoleRepository(client.tickets.pool),
       log: { info: (message) => rolesLogger.info(message), warn: (message, error) => rolesLogger.warn(message, error) },
     })
+    : undefined;
+  const rosterChannelId = process.env.GUILD_ROSTER_CHANNEL_ID?.trim();
+  client.guildRosterPosts = rosterChannelId && /^\d{17,20}$/.test(rosterChannelId)
+    ? new GuildRosterPosts(client.duneApi, discordRosterChannel(client, rosterChannelId), (message, error) => rolesLogger.warn(message, error))
     : undefined;
   // Guild chat channels (#81): one private channel per guild role, relayed both ways with the guild's game chat.
   const guildChatConfig = loadGuildChatChannelsConfig();

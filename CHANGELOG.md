@@ -15,6 +15,7 @@ All notable changes to Arrakis Control Bot are documented here.
 - Snooze one kind of DM for a week from `/notify`, and wake it early the same way (b227).
 - `/gifts`: a secret holiday gift exchange. Members join with a wishlist, staff draw the names, and each member is sent who they are giving to (b238).
 - **Jobs board**: `/job` posts and takes contracts and crafting orders, shared with the dashboard's new Jobs page.
+- **Guild roster posts**: set `GUILD_ROSTER_CHANNEL_ID` and the bot keeps each guild's member list posted there.
 - **Resource report**: set `RESOURCE_REPORT_FILE` for a 30-day record of memory, processor and disk use, to plan hosting.
 - **`/unwrapped`**: your own year in review in Discord.
 - **Faster image cards**: avatars are downloaded once and reused.

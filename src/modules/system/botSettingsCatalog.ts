@@ -124,6 +124,8 @@ export const BOT_SETTINGS: readonly BotSettingDefinition[] = Object.freeze([
  */
 export const ENV_ONLY_SETTINGS: readonly string[] = Object.freeze([
   "GAME_NEWS_CHANNEL_ID",
+  // The bot edits its own messages there, so moving it from the portal would leave the old posts behind.
+  "GUILD_ROSTER_CHANNEL_ID",
   "MENTOR_ROLE_ID",
   "OWNER_ROLE_ID",
   // Given out by /duty, so it is chosen where staff roles are.
