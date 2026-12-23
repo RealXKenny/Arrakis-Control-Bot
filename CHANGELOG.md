@@ -23,6 +23,7 @@ All notable changes to Arrakis Control Bot are documented here.
 
 ### Fixed
 
+- The "Players online" channel is no longer renamed by both the stat counters and the live player count, which made its icon flip and filled the audit log.
 - Accept and Decline on a `/duel` challenge could fail with "Unknown interaction", and other buttons could be answered twice.
 - Guild roster posts were not posted when the bot started.
 - Link reminders could not be sent.

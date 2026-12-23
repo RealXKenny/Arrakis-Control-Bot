@@ -208,10 +208,12 @@ function createStatCounterTick(client: Client, config: StatCountersConfig, deps:
       const layout = await ensureLayout(client, storage, config, names);
       if (!layout) return { renames: Promise.resolve([]), failures: read.failures };
       const started: Array<Promise<RenameOutcome>> = [];
+      // The live player count renames its own channel; renaming it here too makes the two take turns.
+      const countChannelId = process.env.PLAYER_COUNT_CHANNEL_ID?.trim();
       for (const key of config.counters) {
         const channel = layout.channels[key];
         const name = names[key];
-        if (channel && name) started.push(rename(key, channel, name, now));
+        if (channel && name && channel.id !== countChannelId) started.push(rename(key, channel, name, now));
       }
       return { renames: Promise.allSettled(started), failures: read.failures };
     } finally {
