@@ -3099,5 +3099,8 @@
   "I couldn't reach that list just now. Try again shortly.": "暫時無法存取該清單，請稍後再試。",
   "This needs the dashboard connection, which isn't set up here.": "此功能需要控制台連線，此處尚未設定。",
   "Nothing here yet.": "暫無內容。",
-  "In game": "遊戲內"
+  "In game": "遊戲內",
+  "See your own year in review.": "查看你的年度回顧。",
+  "Link your character first, then try again.": "請先綁定角色再試。",
+  "Your year isn't available right now. Try again shortly.": "暫時無法查看，請稍後再試。"
 }

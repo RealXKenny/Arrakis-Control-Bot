@@ -1,0 +1,16 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/unwrapped",
+  "examples": {
+    "other-server": {
+      "request": {
+        "userId": "100000000000000001",
+        "guildId": "999999999999999999",
+        "username": "muaddib",
+        "roles": []
+      },
+      "status": 200,
+      "response": { "ok": true, "apiVersion": "1", "status": "disabled" }
+    }
+  }
+}

@@ -3099,5 +3099,8 @@
   "I couldn't reach that list just now. Try again shortly.": "現在アクセスできません。しばらくしてからお試しください。",
   "This needs the dashboard connection, which isn't set up here.": "ダッシュボード接続が必要ですが、ここでは設定されていません。",
   "Nothing here yet.": "まだ何もありません。",
-  "In game": "ゲーム内"
+  "In game": "ゲーム内",
+  "See your own year in review.": "自分の1年の振り返りを見ます。",
+  "Link your character first, then try again.": "先にキャラクターを連携してから、もう一度お試しください。",
+  "Your year isn't available right now. Try again shortly.": "現在は表示できません。しばらくしてからお試しください。"
 }

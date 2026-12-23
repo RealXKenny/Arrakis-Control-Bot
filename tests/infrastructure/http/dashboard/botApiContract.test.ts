@@ -1,5 +1,6 @@
 import { DashboardTicketDeskClient, type DeskResult, type DeskTicket } from "../../../../src/infrastructure/http/dashboard/DashboardTicketDeskClient.js";
 import { DashboardGameAchievementsClient, type GameAchievementsActor } from "../../../../src/infrastructure/http/dashboard/DashboardGameAchievementsClient.js";
+import { DashboardUnwrappedClient, type UnwrappedActor } from "../../../../src/infrastructure/http/dashboard/DashboardUnwrappedClient.js";
 import { DashboardClubsClient, type ClubRequest } from "../../../../src/infrastructure/http/dashboard/DashboardClubsClient.js";
 import { DashboardAwardsClient, type AwardInput } from "../../../../src/infrastructure/http/dashboard/DashboardAwardsClient.js";
 import { DashboardCommunityXpClient } from "../../../../src/infrastructure/http/dashboard/DashboardCommunityXpClient.js";
@@ -1233,6 +1234,14 @@ describe("POST check-ins to the dashboard", () => {
     const request = example.request as GameAchievementsActor;
     const { fetcher, calls } = answering(example);
     await expect(new DashboardGameAchievementsClient(ORIGIN, "token", fetcher).read(request)).resolves.toEqual([]);
+    expect(sentBody(calls[0]!.init)).toEqual(request);
+  });
+
+  it("unwrapped: the request is sent as the example and another server reads as disabled", async () => {
+    const example = botApiExample("unwrapped.json", "other-server");
+    const request = example.request as UnwrappedActor;
+    const { fetcher, calls } = answering(example);
+    await expect(new DashboardUnwrappedClient(ORIGIN, "token", fetcher).read(request)).resolves.toEqual({ status: "disabled" });
     expect(sentBody(calls[0]!.init)).toEqual(request);
   });
 });

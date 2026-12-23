@@ -5075,6 +5075,11 @@
     "type": 1
   },
   {
+    "name": "unwrapped",
+    "description": "See your own year in review.",
+    "type": 1
+  },
+  {
     "name": "update",
     "description": "Update commands and controls.",
     "type": 1,

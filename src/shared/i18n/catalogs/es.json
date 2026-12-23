@@ -3099,5 +3099,8 @@
   "I couldn't reach that list just now. Try again shortly.": "No pude acceder a la lista. Inténtalo en breve.",
   "This needs the dashboard connection, which isn't set up here.": "Esto necesita la conexión con el panel, que no está configurada.",
   "Nothing here yet.": "Todavía no hay nada.",
-  "In game": "En el juego"
+  "In game": "En el juego",
+  "See your own year in review.": "Ve tu propio resumen del año.",
+  "Link your character first, then try again.": "Vincula primero tu personaje y vuelve a intentarlo.",
+  "Your year isn't available right now. Try again shortly.": "Tu año no está disponible ahora. Inténtalo en breve."
 }

@@ -3099,5 +3099,8 @@
   "I couldn't reach that list just now. Try again shortly.": "Сейчас список недоступен. Попробуйте чуть позже.",
   "This needs the dashboard connection, which isn't set up here.": "Нужно подключение к панели, а здесь оно не настроено.",
   "Nothing here yet.": "Пока пусто.",
-  "In game": "В игре"
+  "In game": "В игре",
+  "See your own year in review.": "Посмотреть свои итоги года.",
+  "Link your character first, then try again.": "Сначала привяжите персонажа и повторите.",
+  "Your year isn't available right now. Try again shortly.": "Итоги сейчас недоступны. Попробуйте чуть позже."
 }

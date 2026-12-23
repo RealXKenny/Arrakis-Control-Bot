@@ -177,6 +177,7 @@ declare module "discord.js" {
     gifts?: GiftStorage;
     dashboardAwards?: import("../infrastructure/http/dashboard/DashboardAwardsClient.js").DashboardAwardsClient;
     dashboardGameAchievements?: import("../infrastructure/http/dashboard/DashboardGameAchievementsClient.js").DashboardGameAchievementsClient;
+    dashboardUnwrapped?: import("../infrastructure/http/dashboard/DashboardUnwrappedClient.js").DashboardUnwrappedClient;
     dashboardClubs?: import("../infrastructure/http/dashboard/DashboardClubsClient.js").DashboardClubsClient;
     dashboardJobs?: DashboardJobsClient;
     /** Server busy and quiet alerts (#137; needs DATABASE_URL). */

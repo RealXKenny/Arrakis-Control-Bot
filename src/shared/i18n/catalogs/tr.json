@@ -3099,5 +3099,8 @@
   "I couldn't reach that list just now. Try again shortly.": "Listeye şu an ulaşılamadı. Birazdan tekrar dene.",
   "This needs the dashboard connection, which isn't set up here.": "Panel bağlantısı gerekiyor; burada kurulu değil.",
   "Nothing here yet.": "Henüz bir şey yok.",
-  "In game": "Oyunda"
+  "In game": "Oyunda",
+  "See your own year in review.": "Kendi yıl özetini gör.",
+  "Link your character first, then try again.": "Önce karakterini bağla, sonra tekrar dene.",
+  "Your year isn't available right now. Try again shortly.": "Yılın şu an kullanılamıyor. Birazdan tekrar dene."
 }

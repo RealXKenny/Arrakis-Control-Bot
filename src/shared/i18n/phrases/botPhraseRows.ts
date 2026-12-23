@@ -3123,6 +3123,9 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["This needs the dashboard connection, which isn't set up here.", "Dafür ist die Dashboard-Verbindung nötig, die hier nicht eingerichtet ist.", "Ceci nécessite la connexion au tableau de bord, non configurée ici."],
   ["Nothing here yet.", "Noch nichts da.", "Rien pour le moment."],
   ["In game", "Im Spiel", "En jeu"],
+  ["See your own year in review.", "Sieh deinen eigenen Jahresrückblick.", "Voir votre rétrospective de l’année."],
+  ["Link your character first, then try again.", "Verknüpfe zuerst deinen Charakter und versuche es erneut.", "Liez d’abord votre personnage, puis réessayez."],
+  ["Your year isn't available right now. Try again shortly.", "Dein Jahr ist gerade nicht verfügbar. Versuche es gleich noch einmal.", "Votre année est indisponible pour le moment. Réessayez bientôt."],
 ];
 
 export { BOT_PHRASE_ROWS };

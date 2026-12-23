@@ -3099,5 +3099,8 @@
   "I couldn't reach that list just now. Try again shortly.": "지금은 목록에 접속할 수 없습니다. 잠시 후 다시 시도하세요.",
   "This needs the dashboard connection, which isn't set up here.": "대시보드 연결이 필요하지만 설정되어 있지 않습니다.",
   "Nothing here yet.": "아직 아무것도 없습니다.",
-  "In game": "게임 내"
+  "In game": "게임 내",
+  "See your own year in review.": "나의 올해 결산을 봅니다.",
+  "Link your character first, then try again.": "먼저 캐릭터를 연결한 뒤 다시 시도하세요.",
+  "Your year isn't available right now. Try again shortly.": "지금은 볼 수 없습니다. 잠시 후 다시 시도하세요."
 }
