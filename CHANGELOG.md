@@ -2,6 +2,23 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [3.0.3] - 2026-12-23
+
+### Changed
+
+- Text messages from the bot, including command replies, notices and direct messages, now appear in one shared panel style.
+- Twitch live alerts are posted only when a listed channel is playing Dune: Awakening.
+- The FAQ's first step now points to the welcome channel.
+
+### Fixed
+
+- Accept and Decline on a `/duel` challenge could fail with "Unknown interaction", and other buttons could be answered twice.
+- Guild roster posts were not posted when the bot started.
+- Link reminders could not be sent.
+- A button press that Discord had already dropped was logged as an error.
+- The Discord invite link was replaced with the current one.
+- The dashboard changelog synchronization now includes the translation files, so its pull request can pass.
+
 ## [3.0.2] - 2026-12-23
 
 ### Changed
