@@ -124,6 +124,7 @@ class Ready extends Listener<typeof Events.ClientReady> {
     client.twitchAnnouncer?.start();
     client.linkReminder?.start();
     client.hallOfFamePosts?.start();
+    client.gameNews?.start();
     client.ticketWaits?.start();
     client.ticketDesk?.start();
     client.supporterRole?.start();

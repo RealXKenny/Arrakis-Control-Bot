@@ -76,6 +76,7 @@ import { TwitchClient } from "../infrastructure/http/twitch/TwitchClient.js";
 import { TwitchAnnouncerService } from "../modules/community/streams/twitchAnnouncer.js";
 import { PvpKillFeedService } from "../modules/players/activity/pvpKillFeed.js";
 import { AutoModSummaryService } from "../modules/moderation/automod/automodSummary.js";
+import { GameNewsService } from "../modules/community/news/gameNews.js";
 import { HallOfFamePostService } from "../modules/players/leaderboard/hallOfFamePosts.js";
 import { DashboardMarketReportClient } from "../infrastructure/http/dashboard/DashboardMarketReportClient.js";
 import type { MarketReportConfig } from "../infrastructure/config/marketReport.js";
@@ -530,6 +531,7 @@ function createBotApplication(config: BotConfig) {
       await client.twitchAnnouncer?.initialize();
       await client.linkReminder?.initialize();
       await client.hallOfFamePosts?.initialize();
+      await client.gameNews?.initialize();
       await client.supporterRole?.initialize();
       await client.memberLanguages?.initialize();
       await client.playerLinkRecords?.initialize();
@@ -677,6 +679,7 @@ function createBotApplication(config: BotConfig) {
     client.twitchAnnouncer?.stop();
     client.linkReminder?.stop();
     client.hallOfFamePosts?.stop();
+    client.gameNews?.stop();
     client.supporterRole?.stop();
     await cleanupResources(
       [
@@ -1108,6 +1111,14 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     ? new HallOfFamePostService(client, client.dashboardHallOfFame, new DashboardNoticeRepository(client.tickets.pool), hallOfFameChannelId!, {
       warn: (message) => bountyClaimLogger.warn(message),
       error: (message, error) => bountyClaimLogger.error(message, error),
+    })
+    : undefined;
+  // Official game news from Steam (b236), only when a channel is set.
+  const gameNewsChannelId = process.env.GAME_NEWS_CHANNEL_ID?.trim();
+  client.gameNews = client.tickets && /^\d{17,20}$/.test(gameNewsChannelId ?? "")
+    ? new GameNewsService(client, new DashboardNoticeRepository(client.tickets.pool), gameNewsChannelId!, {
+      warn: (message) => moderationLogger.warn(message),
+      error: (message, error) => moderationLogger.error(message, error),
     })
     : undefined;
   // Ko-fi supporter role (#155): the same feed, one grant per public payment that names a Discord account.

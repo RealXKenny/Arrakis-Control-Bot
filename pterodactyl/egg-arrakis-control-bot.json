@@ -3677,6 +3677,16 @@
       "user_editable": true,
       "rules": "nullable|string",
       "field_type": "text"
+    },
+    {
+      "name": "Game News Channel ID",
+      "description": "Channel for official Dune: Awakening news from Steam, checked every 30 minutes. Needs DATABASE_URL.",
+      "env_variable": "GAME_NEWS_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
     }
   ]
 }

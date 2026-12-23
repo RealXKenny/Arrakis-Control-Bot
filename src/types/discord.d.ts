@@ -227,6 +227,7 @@ declare module "discord.js" {
     bountyClaimPosts?: BountyClaimPostService;
     marketReportPosts?: MarketReportPostService;
     guildWarsReportPosts?: GuildWarsReportPostService;
+    gameNews?: import("../modules/community/news/gameNews.js").GameNewsService;
     hallOfFamePosts?: import("../modules/players/leaderboard/hallOfFamePosts.js").HallOfFamePostService;
     supporterRole?: SupporterRoleService;
     twitchAnnouncer?: import("../modules/community/streams/twitchAnnouncer.js").TwitchAnnouncerService;
