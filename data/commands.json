@@ -1123,6 +1123,109 @@
     ]
   },
   {
+    "name": "job",
+    "description": "Post contracts and crafting orders, or take one on.",
+    "type": 1,
+    "options": [
+      {
+        "name": "list",
+        "description": "See the open and taken jobs.",
+        "type": 1
+      },
+      {
+        "name": "post",
+        "description": "Post a job.",
+        "type": 1,
+        "options": [
+          {
+            "name": "kind",
+            "description": "What kind of job.",
+            "type": 3,
+            "required": true,
+            "choices": [
+              {
+                "name": "Contract",
+                "value": "contract"
+              },
+              {
+                "name": "Crafting order",
+                "value": "order"
+              }
+            ]
+          },
+          {
+            "name": "title",
+            "description": "What you need.",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "details",
+            "description": "More about the job.",
+            "type": 3
+          },
+          {
+            "name": "reward",
+            "description": "What you offer.",
+            "type": 3
+          }
+        ]
+      },
+      {
+        "name": "take",
+        "description": "Take an open job.",
+        "type": 1,
+        "options": [
+          {
+            "name": "id",
+            "description": "The job ID from /job list.",
+            "type": 3,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "done",
+        "description": "Mark your job done.",
+        "type": 1,
+        "options": [
+          {
+            "name": "id",
+            "description": "The job ID from /job list.",
+            "type": 3,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "release",
+        "description": "Release a taken job.",
+        "type": 1,
+        "options": [
+          {
+            "name": "id",
+            "description": "The job ID from /job list.",
+            "type": 3,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "cancel",
+        "description": "Cancel your job.",
+        "type": 1,
+        "options": [
+          {
+            "name": "id",
+            "description": "The job ID from /job list.",
+            "type": 3,
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "language",
     "description": "Choose the language Arrakis Control answers you in, here and on the dashboard.",
     "type": 1,

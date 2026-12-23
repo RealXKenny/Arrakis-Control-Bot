@@ -1,0 +1,36 @@
+{
+  "method": "POST",
+  "path": "/api/v1/bot/jobs",
+  "examples": {
+    "list": {
+      "request": { "userId": "100000000000000001", "username": "muaddib", "input": { "action": "list" } },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "apiVersion": "1",
+        "status": "ok",
+        "jobs": [
+          {
+            "id": "a1b2c3d4",
+            "kind": "order",
+            "title": "Ornithopter wing",
+            "reward": "5000 Solari",
+            "status": "open",
+            "poster": "stilgar",
+            "worker": null,
+            "mine": false
+          }
+        ]
+      }
+    },
+    "refused": {
+      "request": {
+        "userId": "100000000000000001",
+        "username": "muaddib",
+        "input": { "action": "take", "id": "a1b2c3d4" }
+      },
+      "status": 200,
+      "response": { "ok": true, "apiVersion": "1", "status": "refused", "message": "That job is not open." }
+    }
+  }
+}

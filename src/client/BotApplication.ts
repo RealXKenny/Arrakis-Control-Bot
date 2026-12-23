@@ -21,6 +21,7 @@ import { DashboardSeasonClient } from "../infrastructure/http/dashboard/Dashboar
 import { DashboardTradeClient } from "../infrastructure/http/dashboard/DashboardTradeClient.js";
 import { DashboardBountyClient } from "../infrastructure/http/dashboard/DashboardBountyClient.js";
 import { DashboardBaseBackupsClient } from "../infrastructure/http/dashboard/DashboardBaseBackupsClient.js";
+import { DashboardJobsClient } from "../infrastructure/http/dashboard/DashboardJobsClient.js";
 import { DashboardBasesClient } from "../infrastructure/http/dashboard/DashboardBasesClient.js";
 import { DashboardWhereamiClient } from "../infrastructure/http/dashboard/DashboardWhereamiClient.js";
 import { DashboardLanguageClient } from "../infrastructure/http/dashboard/DashboardLanguageClient.js";
@@ -832,6 +833,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.dashboardServerConfig = config.dashboardUrl && config.dashboardApiToken ? new DashboardServerConfigClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardRules = config.dashboardUrl && config.dashboardApiToken ? new DashboardRulesClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardEvents = config.dashboardUrl && config.dashboardApiToken ? new DashboardEventsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
+  client.dashboardJobs = config.dashboardUrl && config.dashboardApiToken ? new DashboardJobsClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardBases = config.dashboardUrl && config.dashboardApiToken ? new DashboardBasesClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   client.dashboardWhereami = config.dashboardUrl && config.dashboardApiToken ? new DashboardWhereamiClient(config.dashboardUrl, config.dashboardApiToken) : undefined;
   // `/language` (#115) and the picked-language sync: the member's choice lives on the dashboard account.

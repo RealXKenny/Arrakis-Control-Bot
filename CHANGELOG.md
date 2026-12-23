@@ -14,6 +14,7 @@ All notable changes to Arrakis Control Bot are documented here.
 - `npm run i18n:coverage` reports which bot texts are missing in each language (b202).
 - Snooze one kind of DM for a week from `/notify`, and wake it early the same way (b227).
 - `/gifts`: a secret holiday gift exchange. Members join with a wishlist, staff draw the names, and each member is sent who they are giving to (b238).
+- **Jobs board**: `/job` posts and takes contracts and crafting orders, shared with the dashboard's new Jobs page.
 - Ticket desk: staff can reply to, claim, close and reopen tickets from the dashboard (3.0.2). Set `TICKET_DESK=false` to turn it off.
 - Chatbot answers (#231) end with a link to the dashboard page that covers the question.
 - `/server queue` (#136): see players online against the server's slots before logging in.

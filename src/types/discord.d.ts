@@ -68,6 +68,7 @@ import type { GuildRoleService } from "../modules/community/guild-roles/GuildRol
 import type { LfgService } from "../modules/community/lfg/LfgService.js";
 import type { LfgTemplateService } from "../modules/community/lfg/LfgTemplateService.js";
 import type { MusicPlaylistStorage } from "../infrastructure/database/music/MusicPlaylistRepository.js";
+import type { DashboardJobsClient } from "../infrastructure/http/dashboard/DashboardJobsClient.js";
 import type { GiftStorage } from "../infrastructure/database/gifts/GiftExchangeRepository.js";
 import type { FriendStorage } from "../infrastructure/database/friends/FriendRepository.js";
 import type { CrowdAlertStorage } from "../infrastructure/database/players/CrowdAlertRepository.js";
@@ -174,6 +175,7 @@ declare module "discord.js" {
     /** Friend online alerts (#67); needs PostgreSQL. */
     friends?: FriendStorage;
     gifts?: GiftStorage;
+    dashboardJobs?: DashboardJobsClient;
     /** Server busy and quiet alerts (#137; needs DATABASE_URL). */
     crowdAlerts?: CrowdAlertStorage;
     friendAlertInterval?: NodeJS.Timeout;
