@@ -1,11 +1,10 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, SeparatorSpacingSize, type Client } from "discord.js";
 
-import { TRANSLATE_ANNOUNCEMENT_ID } from "../../system/dashboardJobs.js";
 import { publishPersistentPanel } from "../../panels/persistentPanel.js";
 import { containsText } from "../../../shared/discord/containsText.js";
 import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
-import { TRANSLATE_LABEL } from "../../../shared/discord/translateButton.js";
+import { TRANSLATE_LABEL, TRANSLATE_POST_ID } from "../../../shared/discord/translateButton.js";
 
 const PANEL_MARKER = "# 👋・WELCOME TO CRIMSON SKIES";
 const PANEL_IMAGE_NAME = "crimson-skies-welcome.png";
@@ -33,7 +32,7 @@ function buildWelcomePanel(guildId: string): ContainerBuilder {
     .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small))
     .addTextDisplayComponents((text) => text.setContent(`### 🧭 NEED SOMETHING?\nQuestions are answered in <#${CHANNELS.faq}>. For staff help, open a ticket in <#${CHANNELS.tickets}>.`))
     .addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(link("Rules", "📜", CHANNELS.rules), link("FAQ", "❓", CHANNELS.faq), link("Link account", "🔗", CHANNELS.link), link("Get help", "🎫", CHANNELS.tickets)))
-    .addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder().setCustomId(TRANSLATE_ANNOUNCEMENT_ID).setStyle(ButtonStyle.Secondary).setEmoji("🌐").setLabel(TRANSLATE_LABEL)))
+    .addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder().setCustomId(TRANSLATE_POST_ID).setStyle(ButtonStyle.Secondary).setEmoji("🌐").setLabel(TRANSLATE_LABEL)))
     .addTextDisplayComponents((text) => text.setContent("-# Crimson Skies • Dune: Awakening Community Server"));
 }
 
