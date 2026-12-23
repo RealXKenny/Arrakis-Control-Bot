@@ -229,7 +229,7 @@ jobs:
 
           ## Translations
 
-          The workflow adds the new release to all twelve `docs/changelog/translations/<language>/bot.md` files in English, the format those files use, so the dashboard's translation check (#112) passes. A language that already has this version is left as it is. To translate the notes, push to this branch before the checks finish, keeping the same sections and item counts.
+          The workflow adds the new release to all twelve \`docs/changelog/translations/<language>/bot.md\` files in English, the format those files use, so the dashboard's translation check (#112) passes. A language that already has this version is left as it is. To translate the notes, push to this branch before the checks finish, keeping the same sections and item counts.
 
           ## Deployment
 
