@@ -1,5 +1,5 @@
-// Regenerates every bundled panel/card background in data/images/ with the modern
-// gradient-and-geometry style. Output is deterministic: run `node scripts/generate-panel-artwork.mjs`.
+// Regenerates every bundled panel/card background in data/images/ with the desert
+// style (dunes, moons and drifting spice). Output is deterministic: run `node scripts/generate-panel-artwork.mjs`.
 // Backgrounds carry no text; the bot overlays titles at runtime (src/shared/discord/imageFactory.ts).
 import { createCanvas } from "canvas";
 import process from "node:process";
@@ -32,94 +32,113 @@ function rng(seed) {
 }
 const hsl = (h, s, l, a = 1) => `hsla(${h}, ${s}%, ${l}%, ${a})`;
 
-function render(name, [hueA, hueB, motif, width = 1200, height = 400]) {
+// Each panel keeps its own sky so features stay recognisable; the desert underneath is shared.
+function render(name, [hueA, , motif, width = 1200, height = 400]) {
   const random = rng([...name].reduce((sum, ch) => sum * 31 + ch.charCodeAt(0), 7));
   const canvas = createCanvas(width, height);
   const c = canvas.getContext("2d");
   const u = height / 400;
+  // Skies run from dusk red through spice amber to deep night, picked from the panel's old hue.
+  const sky = 4 + (hueA % 22);
+  const horizon = height * (0.52 + random() * 0.08);
 
-  const base = c.createLinearGradient(0, 0, width, height);
-  base.addColorStop(0, hsl(hueA, 45, 9));
-  base.addColorStop(0.55, hsl(hueA, 40, 13));
-  base.addColorStop(1, hsl(hueB, 45, 18));
+  const base = c.createLinearGradient(0, 0, 0, horizon);
+  base.addColorStop(0, hsl(sky + 230, 24, 6));
+  base.addColorStop(0.6, hsl(sky, 52, 15));
+  base.addColorStop(1, hsl(sky + 16, 76, 33));
   c.fillStyle = base;
   c.fillRect(0, 0, width, height);
 
-  // Soft colour glows anchored to the right so the text side stays calm.
-  for (const [x, y, r, hue, a] of [[0.82, 0.2, 0.75, hueB, 0.55], [0.98, 0.95, 0.6, hueA, 0.45], [0.6, 0.0, 0.45, hueB + 30, 0.28]]) {
-    const g = c.createRadialGradient(width * x, height * y, 0, width * x, height * y, height * r * 1.6);
-    g.addColorStop(0, hsl(hue, 85, 58, a));
-    g.addColorStop(1, hsl(hue, 85, 58, 0));
-    c.fillStyle = g;
-    c.fillRect(0, 0, width, height);
+  for (let i = 0; i < 90; i += 1) {
+    c.fillStyle = hsl(40, 80, 88, 0.15 + random() * 0.5);
+    c.fillRect(random() * width, random() * horizon * 0.6, 1.6 * u, 1.6 * u);
   }
 
-  c.save();
-  c.lineWidth = 2 * u;
-  const rightX = width * 0.52;
-  if (motif === "grid") {
-    c.strokeStyle = hsl(hueB, 80, 75, 0.12);
-    for (let x = rightX; x < width; x += 48 * u) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, height); c.stroke(); }
-    for (let y = 0; y < height; y += 48 * u) { c.beginPath(); c.moveTo(rightX, y); c.lineTo(width, y); c.stroke(); }
-  } else if (motif === "dots") {
-    for (let x = rightX; x < width; x += 36 * u) for (let y = 18 * u; y < height; y += 36 * u) {
-      c.fillStyle = hsl(hueB, 85, 78, 0.06 + random() * 0.22);
-      c.beginPath(); c.arc(x, y, (2 + random() * 3.5) * u, 0, Math.PI * 2); c.fill();
-    }
-  } else if (motif === "rings") {
-    for (let i = 0; i < 6; i++) {
-      c.strokeStyle = hsl(hueB, 85, 72, 0.22 - i * 0.03);
-      c.beginPath(); c.arc(width * 0.82, height * 0.5, (70 + i * 48) * u, 0, Math.PI * 2); c.stroke();
-    }
-  } else if (motif === "waves") {
-    for (let i = 0; i < 7; i++) {
-      c.strokeStyle = hsl(hueB, 85, 72, 0.28 - i * 0.03);
+  // The low sun and the two moons of Arrakis, kept to the right so titles stay readable.
+  const sunX = width * (0.66 + random() * 0.14);
+  const glow = c.createRadialGradient(sunX, horizon, 0, sunX, horizon, height * 0.85);
+  glow.addColorStop(0, hsl(40, 100, 66, 0.75));
+  glow.addColorStop(0.35, hsl(28, 95, 52, 0.28));
+  glow.addColorStop(1, hsl(20, 90, 40, 0));
+  c.fillStyle = glow;
+  c.fillRect(0, 0, width, height);
+  c.fillStyle = hsl(42, 100, 76);
+  c.beginPath();
+  c.arc(sunX, horizon, 46 * u, Math.PI, 2 * Math.PI);
+  c.fill();
+  for (const [x, y, r] of [[0.9, 0.2, 26], [0.83, 0.11, 11]]) {
+    c.fillStyle = hsl(36, 40, 82, 0.9);
+    c.beginPath();
+    c.arc(width * x, height * y, r * u, 0, 2 * Math.PI);
+    c.fill();
+  }
+
+  // Dune ridges, far to near.
+  const layers = [[0, 44, 30, 26], [34, 42, 21, 34], [84, 40, 13, 42], [142, 38, 7, 50]];
+  layers.forEach(([drop, saturation, light, amplitude], index) => {
+    const phase = random() * Math.PI * 2;
+    const waves = 1.1 + random() * 1.4;
+    const ridge = (x) => horizon + drop * u + Math.sin((x / width) * Math.PI * waves + phase) * amplitude * u * 0.7
+      + Math.sin((x / width) * Math.PI * waves * 2.3 + phase * 1.7) * amplitude * u * 0.22;
+    c.beginPath();
+    c.moveTo(0, height);
+    for (let x = 0; x <= width; x += 8) c.lineTo(x, ridge(x));
+    c.lineTo(width, height);
+    c.closePath();
+    const sand = c.createLinearGradient(0, horizon + drop * u - amplitude * u, 0, height);
+    sand.addColorStop(0, hsl(sky + 16, saturation + 18, light + 8));
+    sand.addColorStop(1, hsl(sky + 6, saturation, Math.max(3, light - 6)));
+    c.fillStyle = sand;
+    c.fill();
+    // Light catching each crest.
+    c.strokeStyle = hsl(38, 90, 68, 0.3 - index * 0.05);
+    c.lineWidth = 1.5 * u;
+    c.beginPath();
+    for (let x = 0; x <= width; x += 8) (x ? c.lineTo(x, ridge(x)) : c.moveTo(x, ridge(x)));
+    c.stroke();
+  });
+
+  // Sandworm sign: an arc of body breaking the far sand on the panels about movement and the desert itself.
+  if (["waves", "rings", "links"].includes(motif)) {
+    const cx = width * 0.55;
+    const cy = horizon + 30 * u;
+    c.strokeStyle = hsl(sky + 4, 34, 7);
+    c.lineCap = "round";
+    for (let i = 0; i < 26; i += 1) {
+      const t = Math.PI + (i / 25) * Math.PI * 0.92;
+      c.lineWidth = (30 - i * 0.75) * u;
       c.beginPath();
-      for (let x = rightX - 60 * u; x <= width; x += 8 * u) {
-        const y = height * (0.3 + i * 0.07) + Math.sin(x / (70 * u) + i * 0.8) * 26 * u;
-        if (x === rightX - 60 * u) c.moveTo(x, y);
-        else c.lineTo(x, y);
-      }
+      c.arc(cx, cy, 74 * u, t, t + 0.085);
       c.stroke();
+      // Ringed segments.
+      if (i % 3 === 0) {
+        c.save();
+        c.strokeStyle = hsl(sky + 20, 60, 40, 0.7);
+        c.beginPath();
+        c.arc(cx, cy, 74 * u, t, t + 0.015);
+        c.stroke();
+        c.restore();
+      }
     }
-  } else if (motif === "bars") {
-    for (let i = 0; i < 12; i++) {
-      const h = (0.2 + random() * 0.55) * height;
-      c.fillStyle = hsl(hueB, 80, 65, 0.10 + random() * 0.14);
-      c.beginPath(); c.roundRect(rightX + i * 46 * u, height - h - 30 * u, 28 * u, h, 8 * u); c.fill();
-    }
-  } else if (motif === "stack") {
-    for (let i = 0; i < 4; i++) {
-      c.fillStyle = hsl(hueB, 80, 65, 0.07 + i * 0.04);
-      c.strokeStyle = hsl(hueB, 85, 78, 0.28);
-      c.beginPath(); c.roundRect(width * 0.62 + i * 26 * u, height * 0.18 + i * 40 * u, 320 * u, 96 * u, 18 * u); c.fill(); c.stroke();
-    }
-  } else if (motif === "coins") {
-    for (let i = 0; i < 9; i++) {
-      const x = rightX + 60 * u + random() * (width - rightX - 120 * u);
-      const y = 50 * u + random() * (height - 100 * u);
-      const r = (18 + random() * 30) * u;
-      c.fillStyle = hsl(hueB, 85, 70, 0.08 + random() * 0.12);
-      c.strokeStyle = hsl(hueB, 90, 80, 0.3);
-      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); c.stroke();
-      c.beginPath(); c.arc(x, y, r * 0.62, 0, Math.PI * 2); c.stroke();
-    }
-  } else if (motif === "links") {
-    const nodes = Array.from({ length: 9 }, () => [rightX + random() * (width - rightX - 30 * u), 30 * u + random() * (height - 60 * u)]);
-    c.strokeStyle = hsl(hueB, 85, 75, 0.22);
-    nodes.forEach((a, i) => { const b = nodes[(i + 3) % nodes.length]; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); });
-    nodes.forEach(([x, y]) => { c.fillStyle = hsl(hueB, 90, 80, 0.55); c.beginPath(); c.arc(x, y, 6 * u, 0, Math.PI * 2); c.fill(); });
   }
-  c.restore();
 
-  // Thin accent rule along the bottom edge.
-  const rule = c.createLinearGradient(0, 0, width, 0);
-  rule.addColorStop(0, hsl(hueA, 90, 62, 0.9));
-  rule.addColorStop(1, hsl(hueB, 90, 66, 0.9));
-  c.fillStyle = rule;
-  c.fillRect(0, height - 5 * u, width, 5 * u);
+  // Spice drifting on the wind.
+  for (let i = 0; i < 240; i += 1) {
+    const x = width * (0.3 + random() * 0.7);
+    const y = horizon - 30 * u + random() * (height - horizon);
+    c.fillStyle = hsl(30 + random() * 16, 100, 64, 0.1 + random() * 0.55);
+    c.beginPath();
+    c.arc(x, y, (0.6 + random() * 1.8) * u, 0, 2 * Math.PI);
+    c.fill();
+  }
 
-  fs.writeFileSync(path.join(outDir, `${name}.png`), canvas.toBuffer("image/png", { compressionLevel: 9 }));
+  // Calm the text side.
+  const shade = c.createLinearGradient(0, 0, width * 0.62, 0);
+  shade.addColorStop(0, "rgba(10, 8, 7, 0.78)");
+  shade.addColorStop(1, "rgba(10, 8, 7, 0)");
+  c.fillStyle = shade;
+  c.fillRect(0, 0, width, height);
+  fs.writeFileSync(path.join(outDir, `${name}.png`), canvas.toBuffer("image/png"));
 }
 
 fs.mkdirSync(outDir, { recursive: true });
