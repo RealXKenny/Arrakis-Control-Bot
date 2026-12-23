@@ -16,3 +16,7 @@ npm-debug.log*
 
 # The chatbot AI model download
 /models/
+
+# Certificates stay on the machine that uses them
+/certificates/*
+!/certificates/.gitkeep
