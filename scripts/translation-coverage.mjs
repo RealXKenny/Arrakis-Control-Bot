@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* global console, process */
 // Which bot texts are still missing in each language (roadmap b202). Reads the built catalogs: run `npm run build` first.
 // Usage: node scripts/translation-coverage.mjs [language]   (with a language, lists that language's missing texts)
 import { BOT_PHRASE_ROWS } from "../dist/src/shared/i18n/phrases/botPhraseRows.js";
