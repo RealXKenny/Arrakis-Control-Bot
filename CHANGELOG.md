@@ -15,6 +15,7 @@ All notable changes to Arrakis Control Bot are documented here.
 - Snooze one kind of DM for a week from `/notify`, and wake it early the same way (b227).
 - `/gifts`: a secret holiday gift exchange. Members join with a wishlist, staff draw the names, and each member is sent who they are giving to (b238).
 - **Jobs board**: `/job` posts and takes contracts and crafting orders, shared with the dashboard's new Jobs page.
+- **Faster image cards**: avatars are downloaded once and reused.
 - **Game achievements**: `/achievements` also shows your dungeon runs and specialization levels from the game.
 - **Builds, loans, tournaments and clips**: `/build`, `/loan`, `/tournament` and `/clip`, shared with the dashboard.
 - **Awards and mentors**: `/award` votes in the community awards shared with the dashboard, and `/mentor` opens a help thread and pings your mentor role (`MENTOR_ROLE_ID`).

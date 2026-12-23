@@ -1,6 +1,7 @@
 import path from "node:path";
 import { AttachmentBuilder, type User } from "discord.js";
 import { createCanvas, loadImage, type CanvasRenderingContext2D, type Image } from "canvas";
+import { cachedAvatar } from "./avatarCache.js";
 import type { LevelProfile } from "../../../infrastructure/database/leveling/LevelRepository.js";
 import { canvasDisplayName } from "../../../shared/discord/canvasText.js";
 import { levelForXp } from "./levelProgress.js";
@@ -60,7 +61,7 @@ function loadLeaderboardBackground(): Promise<Image> {
 
 async function loadAvatar(user: User | null): Promise<Image | null> {
   if (!user) return null;
-  return loadImage(user.displayAvatarURL({ extension: "png", size: 128 })).catch(() => null);
+  return cachedAvatar(user.displayAvatarURL({ extension: "png", size: 128 })).catch(() => null);
 }
 
 function drawBackground(context: CanvasRenderingContext2D, background: Image): void {
