@@ -11,6 +11,7 @@ All notable changes to Arrakis Control Bot are documented here.
 
 ### Changed
 
+- Quieter console: a healthy `METRICS` line every 6 hours, single rate limits no longer warn, and repeated chat bridge and Console warnings print once.
 - Text messages from the bot, including command replies, notices and direct messages, now appear in one shared panel style.
 - Twitch live alerts are panels with a preview and a Watch button. `TWITCH_CHANNELS=all` or an empty list announces every Dune: Awakening stream; a list announces only those channels while they play it.
 - Panel artwork is redrawn as desert scenes with dunes, moons and drifting spice.

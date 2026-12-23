@@ -1,3 +1,4 @@
+import { quietRepeats } from "../../shared/logging/quietRepeats.js";
 import { Events, type Client, type Message } from "discord.js";
 import type { ChatBridgeConfig } from "../../infrastructure/config/chatBridge.js";
 import type { RelayCapabilities, RelayFilter } from "./relay-settings/relaySettings.js";
@@ -78,14 +79,19 @@ export class DiscordGameChatBridge {
     void this.sendToGame(message).catch(() => this.warn("Unexpected Discord chat relay failure."));
   };
 
+  private readonly warn: (message: string) => void;
+
   public constructor(
     private readonly client: Client,
     private readonly config: ChatBridgeConfig,
-    private readonly warn: (message: string) => void,
+    warn: (message: string) => void,
     private readonly info: (message: string) => void = () => undefined,
     private readonly ownerRoleId?: string,
     private readonly resolvePlayerName: (sender: string) => Promise<string> = (sender) => Promise.resolve(sender),
   ) {
+    // The bridge holds up to three connections to one broker, so an outage would otherwise be reported three times.
+    const print = quietRepeats(60_000);
+    this.warn = (message) => { if (print(message)) warn(message); };
     if (config.webhooks !== false) this.webhooks = new ChatRelayWebhooks(client, info);
   }
 
