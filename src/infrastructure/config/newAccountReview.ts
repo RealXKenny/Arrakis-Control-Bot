@@ -1,3 +1,4 @@
+import { readFlag as flag } from "./values.js";
 /**
  * New account review (#80). Discord accounts younger than `NEW_ACCOUNT_MIN_AGE_DAYS` are held when they join: they get
  * the limited role `NEW_ACCOUNT_HOLD_ROLE_ID` (when set) instead of the verified role, a DM explains the wait, and a card
@@ -16,14 +17,6 @@ interface NewAccountReviewConfig {
 
 const SNOWFLAKE = /^\d{17,20}$/;
 const MAX_DAYS = 365;
-
-function flag(env: NodeJS.ProcessEnv, name: string, fallback: boolean): boolean {
-  const value = env[name]?.trim().toLowerCase();
-  if (!value) return fallback;
-  if (["true", "1", "yes", "on"].includes(value)) return true;
-  if (["false", "0", "no", "off"].includes(value)) return false;
-  throw new Error(`${name} must be true or false.`);
-}
 
 /**
  * Reads the new account review settings. Returns undefined when `NEW_ACCOUNT_MIN_AGE_DAYS` is empty or 0 (the default:

@@ -6,6 +6,7 @@ import type { PatchNotesSource } from "../../../infrastructure/http/funcom/Funco
 import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
 import { TOPIC_TAGS, patchNotesHash, patchNotesMessages, toPatchNotes, topicTags, type PatchNotes } from "./patchNotesFormat.js";
 import { messageText } from "../../../shared/discord/panelMessages.js";
+import { isGone as isUnknown } from "../../../shared/discord/errors.js";
 
 interface PatchNotesLog {
   info(message: string): void;
@@ -332,10 +333,6 @@ const MAX_APPLIED_TAGS = 5;
 /** The kind tag and the title's topic tags that exist in the forum. */
 function wantedTagIds(channel: ForumChannel | MediaChannel, notes: PatchNotes): string[] {
   return [KIND_TAGS[notes.kind], ...topicTags(notes.title)].flatMap((name) => tagIds(channel, name)).slice(0, MAX_APPLIED_TAGS);
-}
-
-function isUnknown(error: unknown): boolean {
-  return typeof error === "object" && error !== null && "code" in error && (error.code === 10003 || error.code === 10008);
 }
 
 function describe(error: unknown): string {

@@ -1,3 +1,4 @@
+import { readWholeNumber } from "./values.js";
 /**
  * Stat counter channels: a category of locked voice channels whose names show live numbers, such as
  * "🎮 Players online: 12/60" or "👥 Members: 1,234". `STAT_COUNTERS` lists the counters in the order they appear;
@@ -35,13 +36,6 @@ function readSnowflake(env: NodeJS.ProcessEnv, setting: string, fallback?: strin
   const value = env[setting]?.trim() || fallback?.trim();
   if (!value) return null;
   if (!/^\d{17,20}$/.test(value)) throw new Error(`${setting} must be a valid Discord ID.`);
-  return value;
-}
-
-function readWholeNumber(env: NodeJS.ProcessEnv, setting: string, fallback: number, min: number, max: number): number {
-  const raw = env[setting]?.trim() || String(fallback);
-  const value = Number(raw);
-  if (!/^\d+$/.test(raw) || value < min || value > max) throw new Error(`${setting} must be a whole number from ${min} to ${max}.`);
   return value;
 }
 

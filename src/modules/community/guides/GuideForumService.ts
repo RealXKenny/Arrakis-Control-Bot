@@ -8,6 +8,7 @@ import type { GuideScout } from "./GuideScout.js";
 import { isLeftOut } from "./guideSources.js";
 import { isOutlineStub, webGuideSlug } from "./guideWriter.js";
 import { messageText } from "../../../shared/discord/panelMessages.js";
+import { isGone as isUnknown } from "../../../shared/discord/errors.js";
 
 interface GuideLog {
   info(message: string): void;
@@ -312,10 +313,6 @@ function tagIds(channel: ForumChannel | MediaChannel, names: readonly string[]):
     .sort((left, right) => wanted.indexOf(left.name.toLowerCase()) - wanted.indexOf(right.name.toLowerCase()))
     .map((tag) => tag.id)
     .slice(0, MAX_POST_TAGS);
-}
-
-function isUnknown(error: unknown): boolean {
-  return typeof error === "object" && error !== null && "code" in error && (error.code === 10003 || error.code === 10008);
 }
 
 function describe(error: unknown): string {

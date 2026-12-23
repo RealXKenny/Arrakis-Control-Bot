@@ -1,3 +1,4 @@
+import { readWholeNumber } from "./values.js";
 /**
  * Live player list settings. `PLAYER_LIST_CHANNEL_ID` gets one post listing who is online and offline;
  * `PLAYER_COUNT_CHANNEL_ID` (usually a locked voice channel) is renamed to the online count, such as
@@ -28,13 +29,6 @@ function readChannelId(env: NodeJS.ProcessEnv, setting: string): string | null {
   const value = env[setting]?.trim();
   if (!value) return null;
   if (!/^\d{17,20}$/.test(value)) throw new Error(`${setting} must be a valid Discord channel ID.`);
-  return value;
-}
-
-function readWholeNumber(env: NodeJS.ProcessEnv, setting: string, fallback: number, min: number, max: number): number {
-  const raw = env[setting]?.trim() || String(fallback);
-  const value = Number(raw);
-  if (!/^\d+$/.test(raw) || value < min || value > max) throw new Error(`${setting} must be a whole number from ${min} to ${max}.`);
   return value;
 }
 

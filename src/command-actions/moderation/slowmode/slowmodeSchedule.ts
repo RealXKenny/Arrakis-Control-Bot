@@ -1,11 +1,11 @@
-import { ChannelType, ContainerBuilder, MessageFlags, PermissionFlagsBits, SeparatorSpacingSize, SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
+import { ChannelType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, type ChatInputCommandInteraction } from 'discord.js';
 
 import { SlowmodeScheduleLimitError } from "../../../modules/moderation/slowmode-schedule/SlowmodeScheduleService.js";
 import { formatClock, formatDays, normalizeTimeZone, parseClock, parseDays } from "../../../modules/moderation/slowmode-schedule/slowmodeSchedulePolicy.js";
 import type { SlowmodeSchedule } from "../../../infrastructure/database/moderation/SlowmodeScheduleRepository.js";
 import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { titledCard as card } from "../../../shared/discord/cards.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "moderation", title: "Moderation", subtitle: "Scheduled slow mode", detail: "Staff action" };
 const SECONDS_CHOICES = [5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600] as const;
@@ -28,14 +28,6 @@ const data = new SlashCommandBuilder()
   .addStringOption((option) => option.setName("days").setDescription("daily, weekdays, weekends or days such as fri,sat (add; default daily).").setMaxLength(40))
   .addStringOption((option) => option.setName("time-zone").setDescription("Time zone such as Europe/Berlin (add; default SLOWMODE_SCHEDULE_TIME_ZONE or UTC).").setMaxLength(64))
   .addIntegerOption((option) => option.setName("id").setDescription("Schedule number from the list (remove).").setMinValue(1));
-
-function card(title: string, lines: readonly string[], accent: number): ContainerBuilder {
-  return new ContainerBuilder()
-    .setAccentColor(accent)
-    .addTextDisplayComponents((text) => text.setContent(title))
-    .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small))
-    .addTextDisplayComponents((text) => text.setContent(truncateDiscordText(lines.join("\n"), 3_000)));
-}
 
 async function show(interaction: ChatInputCommandInteraction, title: string, lines: readonly string[], accent: number = PANEL_COLORS.accent): Promise<void> {
   await interaction.editReply({ ...createV2Response([card(title, lines, accent)], [], RESPONSE_BANNER), flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } });

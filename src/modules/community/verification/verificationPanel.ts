@@ -1,16 +1,13 @@
 import type { Client, Message } from "discord.js";
 
 import { containsText } from "../../../shared/discord/containsText.js";
+import { isGone } from "../../../shared/discord/errors.js";
 
 /** Heading of the old captcha panel; members now get the verified role when they join. */
 const LEGACY_PANEL_MARKER = "## Verify Your Membership";
 const LEGACY_PANEL_KEY = "verification";
 /** How far back to look for the old panel when the database has no record of it. */
 const HISTORY_SCAN_LIMIT = 100;
-
-function isGone(error: unknown): boolean {
-  return typeof error === "object" && error !== null && "code" in error && (error.code === 10003 || error.code === 10008);
-}
 
 /**
  * Deletes the old "Verify Your Membership" captcha panel the bot posted in `VERIFY_CHANNEL_ID`. It uses the saved

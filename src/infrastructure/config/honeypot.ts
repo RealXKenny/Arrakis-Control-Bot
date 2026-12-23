@@ -1,3 +1,4 @@
+import { readFlag as flag } from "./values.js";
 type HoneypotAction = "softban" | "ban" | "timeout" | "log";
 
 interface HoneypotConfig {
@@ -25,14 +26,6 @@ interface HoneypotConfig {
 }
 
 const MAX_DELETE_MINUTES = 7 * 24 * 60;
-
-function flag(env: NodeJS.ProcessEnv, name: string, fallback: boolean): boolean {
-  const value = env[name]?.trim().toLowerCase();
-  if (!value) return fallback;
-  if (["true", "1", "yes", "on"].includes(value)) return true;
-  if (["false", "0", "no", "off"].includes(value)) return false;
-  throw new Error(`${name} must be true or false.`);
-}
 
 function loadHoneypotConfig(env: NodeJS.ProcessEnv): HoneypotConfig | undefined {
   const channelId = env.HONEYPOT_CHANNEL_ID?.trim();

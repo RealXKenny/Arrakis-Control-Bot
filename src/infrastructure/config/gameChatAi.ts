@@ -1,3 +1,5 @@
+import { settingText as clean } from "./values.js";
+import { readWhole as whole } from "./values.js";
 /**
  * The chatbot answering in game chat. A player types the trigger word (default "Arrakis") at the
  * start of a map chat message, followed by a question, and the bot answers in the same map's chat.
@@ -47,18 +49,6 @@ function loadGameChatAiConfig(env: NodeJS.ProcessEnv): GameChatAiConfig | undefi
     perMapPerMinute: whole("GAME_CHAT_AI_PER_MAP_PER_MINUTE", env.GAME_CHAT_AI_PER_MAP_PER_MINUTE, 6, 1, 60),
     maxLength: whole("GAME_CHAT_AI_MAX_LENGTH", env.GAME_CHAT_AI_MAX_LENGTH, 400, 80, 2_000),
   });
-}
-
-function whole(name: string, value: string | undefined, fallback: number, min: number, max: number): number {
-  const text = clean(value);
-  if (!text) return fallback;
-  const number = Number(text);
-  if (!Number.isInteger(number) || number < min || number > max) throw new Error(`${name} must be a whole number from ${min} to ${max}.`);
-  return number;
-}
-
-function clean(value: string | undefined): string {
-  return (value ?? "").replace(/\s+#.*$/, "").trim().replace(/^(["'])(.*)\1$/, "$2").trim();
 }
 
 export { loadGameChatAiConfig };

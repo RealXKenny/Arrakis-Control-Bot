@@ -1,11 +1,11 @@
-import { ChannelType, ContainerBuilder, MessageFlags, PermissionFlagsBits, SeparatorSpacingSize, SlashCommandBuilder, escapeMarkdown, type ChatInputCommandInteraction } from "discord.js";
+import { ChannelType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, escapeMarkdown, type ChatInputCommandInteraction } from 'discord.js';
 
 import { loadAutoModConfig } from "../../../infrastructure/config/automod.js";
 import { listAutoModRules, syncAutoModRules, type AutoModSyncResult } from "../../../modules/moderation/automod/automodRules.js";
 import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 import { getConfiguredStaffRoleIds } from "../../../support/access/staffAccess.js";
+import { titledCard as card } from "../../../shared/discord/cards.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "moderation", title: "Moderation", subtitle: "AutoMod rules", detail: "Staff setup" };
 const ACTIONS = ["apply", "status", "remove"] as const;
@@ -20,14 +20,6 @@ const data = new SlashCommandBuilder()
     { name: "Delete the bot's rules", value: "remove" },
   ))
   .addChannelOption((option) => option.setName("alert-channel").setDescription("Staff channel that gets each blocked message with the member.").addChannelTypes(ChannelType.GuildText));
-
-function card(title: string, lines: readonly string[], accent: number): ContainerBuilder {
-  return new ContainerBuilder()
-    .setAccentColor(accent)
-    .addTextDisplayComponents((text) => text.setContent(title))
-    .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small))
-    .addTextDisplayComponents((text) => text.setContent(truncateDiscordText(lines.join("\n"), 3_000)));
-}
 
 async function show(interaction: ChatInputCommandInteraction, title: string, lines: readonly string[], accent: number = PANEL_COLORS.accent): Promise<void> {
   await interaction.editReply({ ...createV2Response([card(title, lines, accent)], [], RESPONSE_BANNER), flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } });

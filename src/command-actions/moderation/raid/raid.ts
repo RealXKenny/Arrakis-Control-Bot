@@ -1,5 +1,5 @@
 import { container } from "@sapphire/framework";
-import { ChannelType, ContainerBuilder, MessageFlags, PermissionFlagsBits, SeparatorSpacingSize, SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
+import { ChannelType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, type ChatInputCommandInteraction } from 'discord.js';
 
 import { scopedLogger } from "../../../client/logger.js";
 import { readVerifiedRoleId } from "../../../modules/community/verification/autoVerify.js";
@@ -7,8 +7,8 @@ import { discordRaidGuild, type StartResult } from "../../../modules/moderation/
 import { describeRaidSettings } from "../../../modules/moderation/raid/raidPanel.js";
 import { DEFAULT_RAID_SLOWMODE_SECONDS, RAID_SLOWMODE_CHOICES } from "../../../modules/moderation/raid/raidPolicy.js";
 import { createV2Response, type ResponseBanner } from "../../../shared/discord/componentFactory.js";
-import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
+import { titledCard as card } from "../../../shared/discord/cards.js";
 
 const RESPONSE_BANNER: ResponseBanner = { artwork: "moderation", title: "Moderation", subtitle: "Raid mode", detail: "Staff action" };
 const ACTIONS = ["on", "off", "status", "admit"] as const;
@@ -33,14 +33,6 @@ const data = new SlashCommandBuilder()
     { name: "Let them in", value: "admit" },
     { name: "Kick them", value: "kick" },
   ));
-
-function card(title: string, lines: readonly string[], accent: number): ContainerBuilder {
-  return new ContainerBuilder()
-    .setAccentColor(accent)
-    .addTextDisplayComponents((text) => text.setContent(title))
-    .addSeparatorComponents((separator) => separator.setSpacing(SeparatorSpacingSize.Small))
-    .addTextDisplayComponents((text) => text.setContent(truncateDiscordText(lines.join("\n"), 3_000)));
-}
 
 async function show(interaction: ChatInputCommandInteraction, title: string, lines: readonly string[], accent: number = PANEL_COLORS.accent): Promise<void> {
   await interaction.editReply({ ...createV2Response([card(title, lines, accent)], [], RESPONSE_BANNER), flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } });

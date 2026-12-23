@@ -1,4 +1,5 @@
 import { TICKET_CATEGORIES } from "../../modules/tickets/ticketCategories.js";
+import { settingText as clean } from "./values.js";
 
 /**
  * The AI ticket helper answers a member first in their ticket and hands the ticket to staff
@@ -38,10 +39,6 @@ function loadTicketAssistantConfig(env: NodeJS.ProcessEnv): TicketAssistantConfi
   });
 
   return Object.freeze({ maxReplies, staffRoleIds: Object.freeze(staffRoleIds), staffOnlyCategories: Object.freeze([...new Set(staffOnlyCategories)]) });
-}
-
-function clean(value: string | undefined): string {
-  return (value ?? "").replace(/\s+#.*$/, "").trim().replace(/^(["'])(.*)\1$/, "$2").trim();
 }
 
 function list(value: string | undefined): string[] {
