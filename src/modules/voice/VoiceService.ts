@@ -1,3 +1,4 @@
+import { saysTheSame } from "../../shared/discord/panelFingerprint.js";
 import { withTranslateButton } from "../../shared/discord/translateButton.js";
 import { randomUUID } from "node:crypto";
 import { ChannelType, PermissionFlagsBits, type Client, type Guild, type GuildMember, type VoiceChannel, type VoiceState } from "discord.js";
@@ -156,7 +157,8 @@ export class VoiceService {
     if (settings.panel_message_id) {
       try {
         const message = await channel.messages.fetch(settings.panel_message_id);
-        await message.edit({ ...withTranslateButton(voicePanel(settings.join_channel_id, templates)), content: null, embeds: [], attachments: [] });
+        const next = withTranslateButton(voicePanel(settings.join_channel_id, templates));
+        if (!saysTheSame(message, next)) await message.edit({ ...next, content: null, embeds: [], attachments: [] });
         return;
       } catch (error) {
         if (!(typeof error === "object" && error !== null && "code" in error && error.code === 10008)) throw error;

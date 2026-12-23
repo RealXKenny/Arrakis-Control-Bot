@@ -13,6 +13,7 @@ All notable changes to Arrakis Control Bot are documented here.
 
 ### Changed
 
+- Restarts no longer edit panels that already show the right information.
 - Updates now refresh the Pterodactyl egg when its description has no release number or an older one.
 - The Translate buttons use your Discord language when the bot language is set to English, instead of saying the post is already English.
 - **Before updating:** the RabbitMQ certificates no longer ship with the bot. If `RABBITMQ_CA_FILE` points into `certificates/`, upload your own copy (for example `rabbitmq-ca.pem`) and point the setting at it first.

@@ -1,5 +1,6 @@
 import { ButtonBuilder, ButtonStyle, MessageFlags, type Client, type Message } from "discord.js";
 
+import { saysTheSame } from "../../../shared/discord/panelFingerprint.js";
 import type { BountyBoardConfig } from "../../../infrastructure/config/bountyBoard.js";
 import type { ListedBounty } from "../../../infrastructure/http/dashboard/DashboardBountyClient.js";
 import { createContainer } from "../../../shared/discord/componentFactory.js";
@@ -80,6 +81,11 @@ class BountyBoardPanelService {
       if (state === this.shown) return false;
       this.message ??= (await channel.messages.fetch({ limit: 20 }))
         .find((message) => message.author.id === this.client.user?.id && JSON.stringify(message.components).includes("Bounty board"));
+      // After a restart the posted board may already be current.
+      if (this.message && this.shown === undefined && saysTheSame(this.message, next)) {
+        this.shown = state;
+        return false;
+      }
       // A board someone deleted is posted again.
       const edited = this.message ? await this.message.edit(next).catch(() => undefined) : undefined;
       this.message = edited ?? await channel.send(next);

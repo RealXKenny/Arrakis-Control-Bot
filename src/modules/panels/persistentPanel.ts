@@ -1,3 +1,4 @@
+import { panelFingerprint } from "../../shared/discord/panelFingerprint.js";
 import { withTranslateButton } from "../../shared/discord/translateButton.js";
 import { MessageFlags, type Client, type Message, type MessageCreateOptions, type MessageEditOptions, type SendableChannels } from "discord.js";
 
@@ -61,15 +62,20 @@ async function publishPersistentPanel(client: Client, channel: SendableChannels,
     const decorated = translateButton ? withTranslateButton(source) : source;
     const payload = { ...decorated, allowedMentions: decorated.allowedMentions ?? { parse: [] as const } };
     const editPayload = options.editPayload && translateButton ? withTranslateButton(options.editPayload) : options.editPayload;
+    // Without a render key of its own, a post is left alone while it already holds exactly this and nothing else
+    // has edited it since.
+    const fingerprint = renderKey === undefined ? panelFingerprint(editPayload ?? payload) : null;
+    const keyFor = (message: Message): string | undefined => renderKey ?? (fingerprint ? `auto:${fingerprint}:${message.editedTimestamp ?? 0}` : undefined);
+    if (existing && fingerprint && stored.renderKey === keyFor(existing) && !options.forceRefresh) return;
     if (existing) {
       try {
-        await existing.edit(editPayload ?? {
+        const edited: Message | undefined = await existing.edit(editPayload ?? {
           content: payload.content ?? null, embeds: payload.embeds ?? [], attachments: [],
           components: payload.components ?? [], files: payload.files,
           flags: payload.flags === MessageFlags.IsComponentsV2 ? MessageFlags.IsComponentsV2 : undefined,
           allowedMentions: payload.allowedMentions,
         });
-        await session.save(existing.id, renderKey);
+        await session.save(existing.id, keyFor(edited ?? existing));
         return;
       } catch (error) {
         if (!unknownMessage(error)) throw error;
@@ -77,7 +83,7 @@ async function publishPersistentPanel(client: Client, channel: SendableChannels,
     }
     // Only a confirmed deletion permits replacement; permission/network errors stop publication.
     const message = await channel.send(payload);
-    await session.save(message.id, renderKey);
+    await session.save(message.id, keyFor(message));
   });
 }
 
