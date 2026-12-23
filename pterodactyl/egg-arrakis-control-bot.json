@@ -239,6 +239,16 @@
       "field_type": "text"
     },
     {
+      "name": "Welcome Panel Channel ID",
+      "description": "Channel for the welcome panel new members read first (rules, roles, how to connect, linking). Empty leaves it off.",
+      "env_variable": "WELCOME_PANEL_CHANNEL_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
       "name": "Server Settings Channel ID",
       "description": "Server settings panel: how to connect, PvP rules, rates and mods. Rates, PvP mode and the server name follow the dashboard's live server settings (DASHBOARD_URL + DASHBOARD_API_TOKEN) and refresh with the server info panel every 5 minutes; reboot and Deep Desert wipe times come from REBOOT_SCHEDULE and REBOOT_WIPE_DAY. Leave empty to turn it off.",
       "env_variable": "SERVER_SETTINGS_CHANNEL_ID",

@@ -339,6 +339,7 @@ declare module "discord.js" {
     discordRulesChannelId?: string;
     discordServerInfoChannelId?: string;
     discordFaqPanelChannelId?: string;
+    discordWelcomePanelChannelId?: string;
     /** The "Support the server" donation panel (DONATION_PANEL_CHANNEL_ID). */
     donationPanel?: DonationPanelConfig;
     serverSettingsPanel?: ServerSettingsPanelConfig;

@@ -21,6 +21,15 @@ function interactionLanguage(interaction: LocalizedInteraction): BotLanguage {
   return interaction.client?.memberLanguages?.pickedFor(interaction.user?.id) ?? resolveLanguage(interaction.locale, interaction.guildLocale);
 }
 
+/**
+ * The language for a Translate press. Pressing it asks for something other than the English post, so a member whose
+ * picked language is still English (the default in the portal) gets their Discord language.
+ */
+function translationLanguage(interaction: LocalizedInteraction): BotLanguage {
+  const picked = interactionLanguage(interaction);
+  return picked === "en" ? resolveLanguage(interaction.locale) : picked;
+}
+
 function wrap(prototype: object, name: string, localize: (language: BotLanguage, args: unknown[]) => unknown[]): void {
   if (!Object.prototype.hasOwnProperty.call(prototype, name)) return;
   const original = (prototype as Record<string, unknown>)[name];
@@ -60,4 +69,4 @@ function installInteractionLocalization(env: NodeJS.ProcessEnv = process.env): b
   return true;
 }
 
-export { installInteractionLocalization, interactionLanguage };
+export { installInteractionLocalization, interactionLanguage, translationLanguage };

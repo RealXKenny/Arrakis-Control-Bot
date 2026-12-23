@@ -26,6 +26,7 @@ export const BOT_SETTINGS: readonly BotSettingDefinition[] = Object.freeze([
   { key: "RULES_CHANNEL_ID", kind: "channel", group: "Panels", label: "Rules channel" },
   { key: "SERVER_INFO_CHANNEL_ID", kind: "channel", group: "Panels", label: "Server info channel" },
   { key: "FAQ_PANEL_CHANNEL_ID", kind: "channel", group: "Panels", label: "FAQ panel channel" },
+  { key: "WELCOME_PANEL_CHANNEL_ID", kind: "channel", group: "Panels", label: "Welcome panel channel" },
   { key: "SERVER_SETTINGS_CHANNEL_ID", kind: "channel", group: "Panels", label: "Server settings channel" },
   { key: "TRADE_RATES_CHANNEL_ID", kind: "channel", group: "Panels", label: "Trade rates channel" },
   { key: "DONATION_PANEL_CHANNEL_ID", kind: "channel", group: "Panels", label: "Donation panel channel" },

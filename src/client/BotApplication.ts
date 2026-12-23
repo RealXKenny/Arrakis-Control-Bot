@@ -314,6 +314,7 @@ interface BotConfig {
   discordRulesChannelId?: string | null;
   discordServerInfoChannelId?: string | null;
   discordFaqPanelChannelId?: string | null;
+  discordWelcomePanelChannelId?: string;
   discordAnnouncementChannelId?: string | null;
   discordTicketPanelChannelId?: string | null;
   discordBotControlChannelId?: string | null;
@@ -822,6 +823,7 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
   client.discordRulesChannelId = config.discordRulesChannelId ?? undefined;
   client.discordServerInfoChannelId = config.discordServerInfoChannelId ?? undefined;
   client.discordFaqPanelChannelId = config.discordFaqPanelChannelId ?? undefined;
+  client.discordWelcomePanelChannelId = config.discordWelcomePanelChannelId;
   client.donationPanel = config.donationPanel;
   client.serverSettingsPanel = config.serverSettingsPanel;
   client.tradeRatesPanel = config.tradeRatesPanel;

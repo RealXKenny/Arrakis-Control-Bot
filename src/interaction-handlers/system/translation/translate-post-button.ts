@@ -2,11 +2,11 @@ import { InteractionHandler, InteractionHandlerTypes } from "@sapphire/framework
 import { ComponentType, MessageFlags, type ButtonInteraction } from "discord.js";
 import { TRANSLATE_POST_ID, translatedPost } from "../../../shared/discord/translateButton.js";
 import { translate } from "../../../shared/i18n/botPhrases.js";
-import { interactionLanguage } from "../../../support/i18n/localizeInteractions.js";
+import { translationLanguage } from "../../../support/i18n/localizeInteractions.js";
 import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
 
 async function handleTranslatePost(interaction: ButtonInteraction): Promise<void> {
-  const language = interactionLanguage(interaction);
+  const language = translationLanguage(interaction);
   if (language === "en") {
     await interaction.reply({
       content: "This post is already in English. Set your Discord language (User Settings → Language) to read it in another language.",

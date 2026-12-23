@@ -3,7 +3,7 @@ import { MessageFlags, type MessageContextMenuCommandInteraction } from "discord
 
 import { TRANSLATE_MESSAGE_COMMAND, translateCommandNames, translateMessage } from "../../../modules/community/translation/messageTranslation.js";
 import { registerMessageContextMenuCommand } from "../../../support/commands/registerApplicationCommand.js";
-import { interactionLanguage } from "../../../support/i18n/localizeInteractions.js";
+import { translationLanguage } from "../../../support/i18n/localizeInteractions.js";
 
 const PRIVATE_V2 = MessageFlags.Ephemeral | MessageFlags.IsComponentsV2;
 
@@ -11,7 +11,7 @@ const PRIVATE_V2 = MessageFlags.Ephemeral | MessageFlags.IsComponentsV2;
 async function execute(interaction: MessageContextMenuCommandInteraction): Promise<void> {
   // Dev note: The AI model can take a while, like a sandworm deciding whether you're worth the trip.
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-  const replies = await translateMessage(interactionLanguage(interaction), interaction.targetMessage, interaction.client.messageTranslator, interaction.client.user.id);
+  const replies = await translateMessage(translationLanguage(interaction), interaction.targetMessage, interaction.client.messageTranslator, interaction.client.user.id);
   const [first, ...rest] = replies;
   await interaction.editReply({ ...first!, flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } });
   for (const reply of rest) await interaction.followUp({ ...reply, flags: PRIVATE_V2, allowedMentions: { parse: [] } });

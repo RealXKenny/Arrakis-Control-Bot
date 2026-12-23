@@ -6,11 +6,13 @@ All notable changes to Arrakis Control Bot are documented here.
 
 ### Added
 
+- Welcome panel: set `WELCOME_PANEL_CHANNEL_ID` and the bot keeps it up to date, with a Translate button.
 - The bot has its own set of desert emoji and uses them in its panels and buttons. It uploads any that are missing when it starts.
 - Live bounty board: set `BOUNTY_BOARD_CHANNEL_ID` for one message that lists every active bounty with its target, reward and poster. Needs dashboard 3.0.3.
 
 ### Changed
 
+- The Translate buttons use your Discord language when the bot language is set to English, instead of saying the post is already English.
 - **Before updating:** the RabbitMQ certificates no longer ship with the bot. If `RABBITMQ_CA_FILE` points into `certificates/`, upload your own copy (for example `rabbitmq-ca.pem`) and point the setting at it first.
 - Quieter console: a healthy `METRICS` line every 6 hours, single rate limits no longer warn, and repeated chat bridge and Console warnings print once.
 - Text messages from the bot, including command replies, notices and direct messages, now appear in one shared panel style.

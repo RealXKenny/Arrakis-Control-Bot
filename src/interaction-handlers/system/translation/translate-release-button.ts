@@ -4,7 +4,7 @@ import { ComponentType, MessageFlags, type ButtonInteraction } from "discord.js"
 import { parseTranslateReleaseId, TRANSLATE_RELEASE_PREFIX } from "../../../modules/changelog/changelogCard.js";
 import { findChangelogProject } from "../../../modules/changelog/changelogProjects.js";
 import { translatedReleaseView } from "../../../modules/changelog/releaseTranslation.js";
-import { interactionLanguage } from "../../../support/i18n/localizeInteractions.js";
+import { translationLanguage } from "../../../support/i18n/localizeInteractions.js";
 import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
 
 const UNAVAILABLE = "The release notes are unavailable right now. Please try again shortly.";
@@ -17,7 +17,7 @@ const UNAVAILABLE = "The release notes are unavailable right now. Please try aga
 async function handleTranslateRelease(interaction: ButtonInteraction): Promise<void> {
   const target = parseTranslateReleaseId(interaction.customId);
   const project = target ? findChangelogProject(target.projectKey) : undefined;
-  const language = interactionLanguage(interaction);
+  const language = translationLanguage(interaction);
   if (language === "en") {
     await interaction.reply({
       content: "This post is already in English. Set your Discord language (User Settings → Language) to read it in another language.",

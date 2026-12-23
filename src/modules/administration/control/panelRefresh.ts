@@ -3,6 +3,7 @@ import type { Client, Guild } from "discord.js";
 import { ensureBotControlPanel } from "./botControlPanel.js";
 import { ensureHoneypotPanel } from "../../moderation/honeypot/honeypotPanel.js";
 import { ensureFaqPanel } from "../../community/faq/faqPanel.js";
+import { ensureWelcomePanel } from "../../community/welcome/welcomePanel.js";
 import { ensureDonationPanel } from "../../community/donations/donationPanel.js";
 import { ensureRolePanel } from "../../community/roles/rolePanel.js";
 import { ensureRulesPanel } from "../../community/rules/rulesPanel.js";
@@ -45,6 +46,7 @@ function persistentPanelTasks(client: Client, guild?: Guild): PersistentPanelTas
   configured(client.serverSettingsPanel?.channelId, "server settings panel", () => refreshServerSettings(client));
   configured(client.tradeRatesPanel?.channelId, "trade rates panel", () => refreshTradeRatesPanel(client));
   configured(client.discordFaqPanelChannelId, "FAQ panel", () => ensureFaqPanel(client, client.discordFaqPanelChannelId, { serverSettingsChannelId: client.serverSettingsPanel?.channelId, tradeRatesChannelId: client.tradeRatesPanel?.channelId }));
+  configured(client.discordWelcomePanelChannelId, "welcome panel", () => ensureWelcomePanel(client, client.discordWelcomePanelChannelId));
   configured(client.donationPanel?.channelId, "donation panel", () => ensureDonationPanel(client, client.donationPanel));
   configured(client.discordTicketPanelChannelId, "ticket panel", () => ensureTicketPanel(client, client.discordTicketPanelChannelId));
   configured(client.discordAnnouncementChannelId, "release announcement cards", () => refreshReleaseAnnouncements(client, client.discordAnnouncementChannelId));

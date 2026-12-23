@@ -101,6 +101,7 @@ interface EnvironmentConfig {
   discordRulesChannelId?: string;
   discordServerInfoChannelId?: string;
   discordFaqPanelChannelId?: string;
+  discordWelcomePanelChannelId?: string;
   discordAnnouncementChannelId?: string;
   discordTicketPanelChannelId?: string;
   discordBotControlChannelId?: string;
@@ -136,6 +137,7 @@ const DISCORD_ID_ENV_KEYS = [
   "RULES_CHANNEL_ID",
   "SERVER_INFO_CHANNEL_ID",
   "FAQ_PANEL_CHANNEL_ID",
+  "WELCOME_PANEL_CHANNEL_ID",
   "ANNOUNCEMENT_CHANNEL_ID",
   "TICKET_PANEL_CHANNEL_ID",
   "BOT_CONTROL_CHANNEL_ID",
@@ -325,6 +327,7 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
     discordRulesChannelId: process.env.RULES_CHANNEL_ID,
     discordServerInfoChannelId: process.env.SERVER_INFO_CHANNEL_ID,
     discordFaqPanelChannelId: process.env.FAQ_PANEL_CHANNEL_ID,
+    discordWelcomePanelChannelId: process.env.WELCOME_PANEL_CHANNEL_ID?.trim() || undefined,
     discordAnnouncementChannelId: process.env.ANNOUNCEMENT_CHANNEL_ID,
     discordTicketPanelChannelId: process.env.TICKET_PANEL_CHANNEL_ID,
     discordBotControlChannelId: process.env.BOT_CONTROL_CHANNEL_ID,

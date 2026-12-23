@@ -79,6 +79,7 @@ class ArrakisClient extends SapphireClient {
   public discordRulesChannelId?: string;
   public discordServerInfoChannelId?: string;
   public discordFaqPanelChannelId?: string;
+  public discordWelcomePanelChannelId?: string;
   public donationPanel?: DonationPanelConfig;
   public serverSettingsPanel?: ServerSettingsPanelConfig;
   public tradeRatesPanel?: TradeRatesPanelConfig;
