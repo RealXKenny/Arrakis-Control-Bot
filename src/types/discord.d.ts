@@ -281,6 +281,8 @@ declare module "discord.js" {
     /** Private Discord channels for in-game guild chat (#81, GUILD_CHAT_CHANNELS). */
     guildChatChannels?: GuildChatChannelService;
     guildRoles?: GuildRoleService;
+    /** Guild roster posts (`GUILD_ROSTER_CHANNEL_ID`); started once Discord is ready. */
+    guildRosterPosts?: import("../modules/community/guild-roster/GuildRosterPosts.js").GuildRosterPosts;
     /** Faction roles (#71): Atreides or Harkonnen from faction reputation. */
     factionRoles?: FactionRoleService;
     /** Welcome DMs with quick-start buttons (#101, needs DATABASE_URL; `WELCOME_DM=off` turns them off). */

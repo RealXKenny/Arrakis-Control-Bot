@@ -520,7 +520,6 @@ function createBotApplication(config: BotConfig) {
       await client.newAccountReview?.initialize();
       await client.banAppeals?.initialize();
       await client.guildRoles?.initialize();
-      client.guildRosterPosts?.start();
       await client.guildChatChannels?.initialize();
       await client.factionRoles?.initialize();
       await client.lfg?.initialize();

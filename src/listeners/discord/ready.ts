@@ -109,6 +109,7 @@ class Ready extends Listener<typeof Events.ClientReady> {
     // Every shard relays chat for its own servers, so every shard keeps its relay settings fresh.
     client.chatRelaySettings?.start();
     client.guildRoles?.start();
+    client.guildRosterPosts?.start();
     client.guildChatChannels?.start();
     client.factionRoles?.start();
     client.guideForums?.start();
