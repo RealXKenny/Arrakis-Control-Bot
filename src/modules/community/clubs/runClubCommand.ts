@@ -7,7 +7,7 @@ const UNREACHABLE = "I couldn't reach that list just now. Try again shortly.";
 
 /** Titles and names come from members: keep them as plain text. Ids in backticks and link brackets stay usable. */
 function formatClub(title: string, lines: readonly string[]): string {
-  const safe = lines.map((line) => line.startsWith("`") && line.includes("<https://") ? line : line.replace(/[*_~|]/g, "\\$&"));
+  const safe = lines.map((line) => line.startsWith("`") && line.includes("<https://") ? line : line.replace(/[\\*_~|]/g, "\\$&"));
   return `## ${escapeMarkdown(title)}\n${safe.length ? safe.join("\n") : "Nothing here yet."}`.slice(0, 2000);
 }
 
