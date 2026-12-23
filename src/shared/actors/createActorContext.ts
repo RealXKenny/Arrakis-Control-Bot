@@ -36,3 +36,4 @@ function createBackgroundActorContext(guildId: string, member: GuildMember, comm
 }
 
 export { createActorContext, createBackgroundActorContext };
+export type { ActorContext };

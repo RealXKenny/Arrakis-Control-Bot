@@ -6,13 +6,13 @@ import { LinkReminderService } from "../../../../src/modules/players/linking/lin
 const NOW = Date.parse("2026-12-22T12:00:00Z");
 const DAY = 86_400_000;
 
-const setup = (linked: boolean | undefined, joinedDaysAgo: number[]) => {
+const setup = (linked: boolean | undefined, joinedDaysAgo: number[], lookup = () => Promise.resolve({ linked })) => {
   const sent = joinedDaysAgo.map(() => vi.fn(() => Promise.resolve()));
-  const guild = { name: "Sietch", members: { fetch: () => Promise.resolve(new Map(joinedDaysAgo.map((days, i) => [String(i), { id: String(i), user: { bot: false }, joinedTimestamp: NOW - days * DAY, guild: { id: "g", name: "Sietch" }, send: sent[i] }]))) } };
+  const guild = { name: "Sietch", members: { fetch: () => Promise.resolve(new Map(joinedDaysAgo.map((days, i) => [String(i), { id: String(i), user: { bot: false, username: `member${i}` }, roles: { cache: new Map() }, joinedTimestamp: NOW - days * DAY, guild: { id: "g", name: "Sietch" }, send: sent[i] }]))) } };
   const claimed = new Set<string>();
   const storage = { initialize: () => Promise.resolve(), claim: (id: string) => Promise.resolve(claimed.has(id) ? false : Boolean(claimed.add(id))), prune: () => Promise.resolve(0) };
   const client = { isReady: () => true, allowedGuildIds: ["g"], guilds: { cache: new Map([["g", guild]]) } } as unknown as Client;
-  const service = new LinkReminderService(client, { getCurrentPlayer: () => Promise.resolve({ linked }) }, storage, { error: vi.fn() }, () => NOW);
+  const service = new LinkReminderService(client, { getCurrentPlayer: lookup }, storage, { error: vi.fn() }, () => NOW);
   return { service, sent };
 };
 
@@ -22,6 +22,13 @@ describe("link reminders", () => {
     expect(await service.run()).toBe(1);
     expect(await service.run()).toBe(0);
     expect(sent.map((send) => send.mock.calls.length)).toEqual([0, 1, 0]);
+  });
+
+  it("asks the dashboard about the member in their own server", async () => {
+    const lookup = vi.fn(() => Promise.resolve({ linked: true }));
+    const { service } = setup(true, [5], lookup);
+    await service.run();
+    expect(lookup).toHaveBeenCalledWith(expect.objectContaining({ guildId: "g", userId: "0", commandName: "link-reminder" }));
   });
 
   it("leaves linked members and unknown answers alone", async () => {
