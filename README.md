@@ -10,7 +10,7 @@
 [![Node.js 24+](https://img.shields.io/badge/node.js-24%2B-5FA04E)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![discord.js 14](https://img.shields.io/badge/discord.js-14-5865F2)](https://discord.js.org/)
-[![Discord](https://img.shields.io/badge/Discord-join%20us-5865F2?logo=discord&logoColor=white)](https://discord.gg/UaFvK5ebGU)
+[![Discord](https://img.shields.io/badge/Discord-join%20us-5865F2?logo=discord&logoColor=white)](https://discord.gg/crimsonskies)
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/K8A124Z5QH)
 </div>
