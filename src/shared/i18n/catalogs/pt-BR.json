@@ -3046,5 +3046,7 @@
   "Only the poster can mark a job done.": "Só quem publicou pode marcar como feito.",
   "Nobody has taken that job yet.": "Ninguém aceitou esse trabalho ainda.",
   "Only the poster or staff can cancel a job.": "Só quem publicou ou a equipe pode cancelar.",
-  "That job is already finished.": "Esse trabalho já foi encerrado."
+  "That job is already finished.": "Esse trabalho já foi encerrado.",
+  "Tasks due": "Tarefas vencendo",
+  "Your goals this week": "Suas metas desta semana"
 }

@@ -3046,5 +3046,7 @@
   "Only the poster can mark a job done.": "完了にできるのは投稿者のみです。",
   "Nobody has taken that job yet.": "まだ誰も引き受けていません。",
   "Only the poster or staff can cancel a job.": "取り消せるのは投稿者かスタッフのみです。",
-  "That job is already finished.": "その依頼はすでに終了しています。"
+  "That job is already finished.": "その依頼はすでに終了しています。",
+  "Tasks due": "期限のタスク",
+  "Your goals this week": "今週の目標"
 }

@@ -3070,6 +3070,8 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["Nobody has taken that job yet.", "Diesen Auftrag hat noch niemand angenommen.", "Personne n'a encore pris cette tâche."],
   ["Only the poster or staff can cancel a job.", "Nur der Auftraggeber oder das Team kann abbrechen.", "Seuls l'auteur ou l'équipe peuvent annuler."],
   ["That job is already finished.", "Dieser Auftrag ist schon abgeschlossen.", "Cette tâche est déjà finie."],
+  ["Tasks due", "Fällige Aufgaben", "Tâches à échéance"],
+  ["Your goals this week", "Deine Ziele diese Woche", "Vos objectifs de la semaine"],
 ];
 
 export { BOT_PHRASE_ROWS };

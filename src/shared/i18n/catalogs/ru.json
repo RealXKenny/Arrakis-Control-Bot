@@ -3046,5 +3046,7 @@
   "Only the poster can mark a job done.": "Отметить выполненным может только автор.",
   "Nobody has taken that job yet.": "Это задание ещё никто не взял.",
   "Only the poster or staff can cancel a job.": "Отменить может только автор или персонал.",
-  "That job is already finished.": "Это задание уже завершено."
+  "That job is already finished.": "Это задание уже завершено.",
+  "Tasks due": "Задачи на сегодня",
+  "Your goals this week": "Ваши цели на этой неделе"
 }

@@ -3046,5 +3046,7 @@
   "Only the poster can mark a job done.": "只有發布者可以標記完成。",
   "Nobody has taken that job yet.": "還沒有人接這個任務。",
   "Only the poster or staff can cancel a job.": "只有發布者或工作人員可以取消。",
-  "That job is already finished.": "該任務已結束。"
+  "That job is already finished.": "該任務已結束。",
+  "Tasks due": "到期任務",
+  "Your goals this week": "本週目標"
 }

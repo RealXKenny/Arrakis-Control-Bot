@@ -3046,5 +3046,7 @@
   "Only the poster can mark a job done.": "Tylko zleceniodawca może oznaczyć jako zrobione.",
   "Nobody has taken that job yet.": "Nikt jeszcze nie przyjął tego zlecenia.",
   "Only the poster or staff can cancel a job.": "Anulować może tylko zleceniodawca lub obsługa.",
-  "That job is already finished.": "To zlecenie jest już zakończone."
+  "That job is already finished.": "To zlecenie jest już zakończone.",
+  "Tasks due": "Zadania na dziś",
+  "Your goals this week": "Twoje cele w tym tygodniu"
 }
