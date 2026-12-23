@@ -3053,5 +3053,18 @@
   "One prize per day, separated by semicolons (2 to 12).": "Un premio por día, separados por punto y coma (de 2 a 12).",
   "First day: a date such as 12-18 6pm (Eastern time).": "Primer día: una fecha como 12-18 6pm (hora del Este).",
   "Where to post them; this channel when left out.": "Dónde publicarlos; este canal si se omite.",
-  "Give 2 to 12 prizes, separated by semicolons.": "Indica de 2 a 12 premios, separados por punto y coma."
+  "Give 2 to 12 prizes, separated by semicolons.": "Indica de 2 a 12 premios, separados por punto y coma.",
+  "Vote for the community awards.": "Vota los premios de la comunidad.",
+  "See the awards, your votes and the winners.": "Consulta los premios, tus votos y los ganadores.",
+  "Vote in an open award.": "Vota en un premio abierto.",
+  "The award ID from /award list.": "El ID del premio de /award list.",
+  "Who should win.": "Quién debería ganar.",
+  "There are no awards to vote on yet.": "Todavía no hay premios para votar.",
+  "Awards need the dashboard connection, which isn't set up here.": "Los premios necesitan la conexión con el panel, que no está configurada aquí.",
+  "I couldn't reach the awards just now. Try again shortly.": "No pude acceder a los premios. Inténtalo en breve.",
+  "Ask an experienced player for help in a thread.": "Pide ayuda a un jugador experimentado en un hilo.",
+  "What you want help with.": "Con qué quieres ayuda.",
+  "Use this in a text channel where I can create threads.": "Úsalo en un canal de texto donde pueda crear hilos.",
+  "Tell me what you want help with.": "Dime con qué quieres ayuda.",
+  "I couldn't create the thread just now. Try again shortly.": "No pude crear el hilo ahora. Inténtalo en breve."
 }

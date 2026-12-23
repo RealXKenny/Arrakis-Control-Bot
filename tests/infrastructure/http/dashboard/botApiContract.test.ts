@@ -1,4 +1,5 @@
 import { DashboardTicketDeskClient, type DeskResult, type DeskTicket } from "../../../../src/infrastructure/http/dashboard/DashboardTicketDeskClient.js";
+import { DashboardAwardsClient, type AwardInput } from "../../../../src/infrastructure/http/dashboard/DashboardAwardsClient.js";
 import { DashboardCommunityXpClient } from "../../../../src/infrastructure/http/dashboard/DashboardCommunityXpClient.js";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -1201,5 +1202,16 @@ describe("POST check-ins to the dashboard", () => {
     const answer = await new DashboardTicketDeskClient(ORIGIN, "token", fetcher).sync(request.tickets, request.results);
     expect(answer).toEqual({ actions: example.response.actions, watching: true });
     expect(sentBody(calls[0]!.init)).toEqual(request);
+  });
+
+  it("awards: the vote is sent as the example and a refusal is read", async () => {
+    for (const name of ["list", "refused"]) {
+      const example = botApiExample("awards.json", name);
+      const request = example.request as { userId: string; username: string; input: AwardInput };
+      const { fetcher, calls } = answering(example);
+      const answer = await new DashboardAwardsClient(ORIGIN, "token", fetcher).run(request, request.input);
+      expect(answer.status).toBe((example.response as { status: string }).status);
+      expect(sentBody(calls[0]!.init)).toEqual(request);
+    }
   });
 });

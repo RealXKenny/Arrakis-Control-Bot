@@ -3687,6 +3687,16 @@
       "user_editable": true,
       "rules": "nullable|string",
       "field_type": "text"
+    },
+    {
+      "name": "Mentor Role ID",
+      "description": "Role pinged in the thread /mentor opens for a newcomer's question.",
+      "env_variable": "MENTOR_ROLE_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
     }
   ]
 }

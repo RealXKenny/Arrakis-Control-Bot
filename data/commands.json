@@ -76,6 +76,37 @@
     ]
   },
   {
+    "name": "award",
+    "description": "Vote for the community awards.",
+    "type": 1,
+    "options": [
+      {
+        "name": "list",
+        "description": "See the awards, your votes and the winners.",
+        "type": 1
+      },
+      {
+        "name": "vote",
+        "description": "Vote in an open award.",
+        "type": 1,
+        "options": [
+          {
+            "name": "id",
+            "description": "The award ID from /award list.",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "name",
+            "description": "Who should win.",
+            "type": 3,
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "backup",
     "description": "Backup commands and controls.",
     "type": 1,
@@ -1811,6 +1842,19 @@
             "autocomplete": true
           }
         ]
+      }
+    ]
+  },
+  {
+    "name": "mentor",
+    "description": "Ask an experienced player for help in a thread.",
+    "type": 1,
+    "options": [
+      {
+        "name": "question",
+        "description": "What you want help with.",
+        "type": 3,
+        "required": true
       }
     ]
   },

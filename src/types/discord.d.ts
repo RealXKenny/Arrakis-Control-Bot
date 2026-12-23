@@ -175,6 +175,7 @@ declare module "discord.js" {
     /** Friend online alerts (#67); needs PostgreSQL. */
     friends?: FriendStorage;
     gifts?: GiftStorage;
+    dashboardAwards?: import("../infrastructure/http/dashboard/DashboardAwardsClient.js").DashboardAwardsClient;
     dashboardJobs?: DashboardJobsClient;
     /** Server busy and quiet alerts (#137; needs DATABASE_URL). */
     crowdAlerts?: CrowdAlertStorage;

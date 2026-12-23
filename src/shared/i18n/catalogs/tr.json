@@ -3053,5 +3053,18 @@
   "One prize per day, separated by semicolons (2 to 12).": "Her güne bir ödül, noktalı virgülle ayrılmış (2 ila 12).",
   "First day: a date such as 12-18 6pm (Eastern time).": "İlk gün: 12-18 6pm gibi bir tarih (ABD Doğu saati).",
   "Where to post them; this channel when left out.": "Nerede paylaşılacağı; boşsa bu kanal.",
-  "Give 2 to 12 prizes, separated by semicolons.": "Noktalı virgülle ayrılmış 2 ila 12 ödül gir."
+  "Give 2 to 12 prizes, separated by semicolons.": "Noktalı virgülle ayrılmış 2 ila 12 ödül gir.",
+  "Vote for the community awards.": "Topluluk ödüllerine oy ver.",
+  "See the awards, your votes and the winners.": "Ödülleri, oylarını ve kazananları gör.",
+  "Vote in an open award.": "Açık bir ödülde oy ver.",
+  "The award ID from /award list.": "/award list içindeki ödül kimliği.",
+  "Who should win.": "Kim kazanmalı.",
+  "There are no awards to vote on yet.": "Henüz oylanacak ödül yok.",
+  "Awards need the dashboard connection, which isn't set up here.": "Ödüller için panel bağlantısı gerekiyor; burada kurulu değil.",
+  "I couldn't reach the awards just now. Try again shortly.": "Ödüllere şu an ulaşılamadı. Birazdan tekrar dene.",
+  "Ask an experienced player for help in a thread.": "Bir başlıkta deneyimli oyuncudan yardım iste.",
+  "What you want help with.": "Neyde yardım istiyorsun.",
+  "Use this in a text channel where I can create threads.": "Bunu başlık açabildiğim bir metin kanalında kullan.",
+  "Tell me what you want help with.": "Neyde yardım istediğini yaz.",
+  "I couldn't create the thread just now. Try again shortly.": "Başlık şu an oluşturulamadı. Birazdan tekrar dene."
 }

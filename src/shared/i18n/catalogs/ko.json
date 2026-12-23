@@ -3053,5 +3053,18 @@
   "One prize per day, separated by semicolons (2 to 12).": "하루에 상품 하나, 세미콜론으로 구분합니다(2~12개).",
   "First day: a date such as 12-18 6pm (Eastern time).": "첫날: 12-18 6pm 같은 날짜(미국 동부 시간).",
   "Where to post them; this channel when left out.": "게시할 채널. 생략하면 이 채널.",
-  "Give 2 to 12 prizes, separated by semicolons.": "상품 2~12개를 세미콜론으로 구분해 입력하세요."
+  "Give 2 to 12 prizes, separated by semicolons.": "상품 2~12개를 세미콜론으로 구분해 입력하세요.",
+  "Vote for the community awards.": "커뮤니티 어워드에 투표합니다.",
+  "See the awards, your votes and the winners.": "어워드, 내 투표, 수상자를 봅니다.",
+  "Vote in an open award.": "진행 중인 어워드에 투표합니다.",
+  "The award ID from /award list.": "/award list의 어워드 ID.",
+  "Who should win.": "누가 받아야 하는지.",
+  "There are no awards to vote on yet.": "아직 투표할 어워드가 없습니다.",
+  "Awards need the dashboard connection, which isn't set up here.": "어워드에는 대시보드 연결이 필요하지만 여기에는 설정되어 있지 않습니다.",
+  "I couldn't reach the awards just now. Try again shortly.": "지금은 어워드에 접속할 수 없습니다. 잠시 후 다시 시도하세요.",
+  "Ask an experienced player for help in a thread.": "스레드에서 숙련 플레이어에게 도움을 요청합니다.",
+  "What you want help with.": "도움이 필요한 내용.",
+  "Use this in a text channel where I can create threads.": "스레드를 만들 수 있는 텍스트 채널에서 사용하세요.",
+  "Tell me what you want help with.": "어떤 도움이 필요한지 알려주세요.",
+  "I couldn't create the thread just now. Try again shortly.": "지금은 스레드를 만들 수 없습니다. 잠시 후 다시 시도하세요."
 }

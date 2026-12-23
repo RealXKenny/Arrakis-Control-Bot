@@ -3053,5 +3053,18 @@
   "One prize per day, separated by semicolons (2 to 12).": "По одному призу в день через точку с запятой (от 2 до 12).",
   "First day: a date such as 12-18 6pm (Eastern time).": "Первый день: дата, например 12-18 6pm (восточное время).",
   "Where to post them; this channel when left out.": "Где публиковать; по умолчанию этот канал.",
-  "Give 2 to 12 prizes, separated by semicolons.": "Укажите от 2 до 12 призов через точку с запятой."
+  "Give 2 to 12 prizes, separated by semicolons.": "Укажите от 2 до 12 призов через точку с запятой.",
+  "Vote for the community awards.": "Голосуйте за награды сообщества.",
+  "See the awards, your votes and the winners.": "Посмотреть награды, свои голоса и победителей.",
+  "Vote in an open award.": "Проголосовать в открытой номинации.",
+  "The award ID from /award list.": "ID награды из /award list.",
+  "Who should win.": "Кто должен победить.",
+  "There are no awards to vote on yet.": "Пока не за что голосовать.",
+  "Awards need the dashboard connection, which isn't set up here.": "Для наград нужно подключение к панели, а здесь оно не настроено.",
+  "I couldn't reach the awards just now. Try again shortly.": "Сейчас награды недоступны. Попробуйте чуть позже.",
+  "Ask an experienced player for help in a thread.": "Попросить помощи опытного игрока в ветке.",
+  "What you want help with.": "С чем нужна помощь.",
+  "Use this in a text channel where I can create threads.": "Используйте в текстовом канале, где я могу создавать ветки.",
+  "Tell me what you want help with.": "Напишите, с чем нужна помощь.",
+  "I couldn't create the thread just now. Try again shortly.": "Не удалось создать ветку. Попробуйте чуть позже."
 }

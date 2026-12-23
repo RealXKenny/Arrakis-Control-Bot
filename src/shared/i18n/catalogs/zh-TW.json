@@ -3053,5 +3053,18 @@
   "One prize per day, separated by semicolons (2 to 12).": "每天一個獎品，用分號分隔（2 到 12 個）。",
   "First day: a date such as 12-18 6pm (Eastern time).": "首日：日期，例如 12-18 6pm（美國東部時間）。",
   "Where to post them; this channel when left out.": "發布位置；留空則為本頻道。",
-  "Give 2 to 12 prizes, separated by semicolons.": "請輸入 2 到 12 個獎品，用分號分隔。"
+  "Give 2 to 12 prizes, separated by semicolons.": "請輸入 2 到 12 個獎品，用分號分隔。",
+  "Vote for the community awards.": "為社群評選投票。",
+  "See the awards, your votes and the winners.": "查看獎項、你的投票和得獎者。",
+  "Vote in an open award.": "為進行中的獎項投票。",
+  "The award ID from /award list.": "/award list 中的獎項 ID。",
+  "Who should win.": "你認為應得獎的人。",
+  "There are no awards to vote on yet.": "暫無可投票的獎項。",
+  "Awards need the dashboard connection, which isn't set up here.": "評選功能需要控制台連線，此處尚未設定。",
+  "I couldn't reach the awards just now. Try again shortly.": "暫時無法存取評選，請稍後再試。",
+  "Ask an experienced player for help in a thread.": "在討論串向老玩家求助。",
+  "What you want help with.": "你需要協助的內容。",
+  "Use this in a text channel where I can create threads.": "請在我能建立討論串的文字頻道中使用。",
+  "Tell me what you want help with.": "請說明你需要協助的內容。",
+  "I couldn't create the thread just now. Try again shortly.": "暫時無法建立討論串，請稍後再試。"
 }

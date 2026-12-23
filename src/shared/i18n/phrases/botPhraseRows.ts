@@ -3077,6 +3077,19 @@ const BOT_PHRASE_ROWS: readonly PhraseRow[] = [
   ["First day: a date such as 12-18 6pm (Eastern time).", "Erster Tag: ein Datum wie 12-18 6pm (US-Ostküstenzeit).", "Premier jour : une date comme 12-18 6pm (heure de l’Est)."],
   ["Where to post them; this channel when left out.", "Wo sie gepostet werden; ohne Angabe in diesem Kanal.", "Où les publier ; ce salon si non précisé."],
   ["Give 2 to 12 prizes, separated by semicolons.", "Gib 2 bis 12 Preise an, durch Semikolons getrennt.", "Indiquez 2 à 12 lots, séparés par des points-virgules."],
+  ["Vote for the community awards.", "Stimme bei den Community-Auszeichnungen ab.", "Votez pour les récompenses de la communauté."],
+  ["See the awards, your votes and the winners.", "Sieh die Auszeichnungen, deine Stimmen und die Gewinner.", "Voir les récompenses, vos votes et les gagnants."],
+  ["Vote in an open award.", "Stimme bei einer offenen Auszeichnung ab.", "Votez pour une récompense ouverte."],
+  ["The award ID from /award list.", "Die Auszeichnungs-ID aus /award list.", "L’identifiant donné par /award list."],
+  ["Who should win.", "Wer gewinnen soll.", "Qui devrait gagner."],
+  ["There are no awards to vote on yet.", "Es gibt noch keine Auszeichnungen zur Abstimmung.", "Aucune récompense à voter pour le moment."],
+  ["Awards need the dashboard connection, which isn't set up here.", "Auszeichnungen brauchen die Dashboard-Verbindung, die hier nicht eingerichtet ist.", "Les récompenses nécessitent la connexion au tableau de bord, non configurée ici."],
+  ["I couldn't reach the awards just now. Try again shortly.", "Die Auszeichnungen sind gerade nicht erreichbar. Versuche es gleich noch einmal.", "Impossible de joindre les récompenses. Réessayez bientôt."],
+  ["Ask an experienced player for help in a thread.", "Frage erfahrene Spieler in einem Thread um Hilfe.", "Demandez de l’aide à un joueur expérimenté dans un fil."],
+  ["What you want help with.", "Wobei du Hilfe brauchst.", "Sur quoi vous voulez de l’aide."],
+  ["Use this in a text channel where I can create threads.", "Nutze dies in einem Textkanal, in dem ich Threads erstellen kann.", "Utilisez ceci dans un salon textuel où je peux créer des fils."],
+  ["Tell me what you want help with.", "Sag mir, wobei du Hilfe brauchst.", "Dites-moi sur quoi vous voulez de l’aide."],
+  ["I couldn't create the thread just now. Try again shortly.", "Ich konnte den Thread gerade nicht erstellen. Versuche es gleich noch einmal.", "Impossible de créer le fil pour l’instant. Réessayez bientôt."],
 ];
 
 export { BOT_PHRASE_ROWS };

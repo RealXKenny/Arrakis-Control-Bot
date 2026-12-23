@@ -3053,5 +3053,18 @@
   "One prize per day, separated by semicolons (2 to 12).": "1日1賞品、セミコロンで区切ります（2〜12件）。",
   "First day: a date such as 12-18 6pm (Eastern time).": "初日：12-18 6pm のような日付（米国東部時間）。",
   "Where to post them; this channel when left out.": "投稿先。省略時はこのチャンネル。",
-  "Give 2 to 12 prizes, separated by semicolons.": "賞品を2〜12件、セミコロンで区切って指定してください。"
+  "Give 2 to 12 prizes, separated by semicolons.": "賞品を2〜12件、セミコロンで区切って指定してください。",
+  "Vote for the community awards.": "コミュニティ賞に投票します。",
+  "See the awards, your votes and the winners.": "賞、自分の投票、受賞者を確認します。",
+  "Vote in an open award.": "受付中の賞に投票します。",
+  "The award ID from /award list.": "/award list の賞ID。",
+  "Who should win.": "受賞すべき人。",
+  "There are no awards to vote on yet.": "投票できる賞はまだありません。",
+  "Awards need the dashboard connection, which isn't set up here.": "この機能にはダッシュボード接続が必要ですが、ここでは設定されていません。",
+  "I couldn't reach the awards just now. Try again shortly.": "現在アクセスできません。しばらくしてからお試しください。",
+  "Ask an experienced player for help in a thread.": "経験者にスレッドで助けを求めます。",
+  "What you want help with.": "助けてほしいこと。",
+  "Use this in a text channel where I can create threads.": "スレッドを作成できるテキストチャンネルで使ってください。",
+  "Tell me what you want help with.": "助けてほしいことを教えてください。",
+  "I couldn't create the thread just now. Try again shortly.": "スレッドを作成できませんでした。しばらくしてからお試しください。"
 }

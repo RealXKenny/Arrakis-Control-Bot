@@ -3053,5 +3053,18 @@
   "One prize per day, separated by semicolons (2 to 12).": "每天一个奖品，用分号分隔（2 到 12 个）。",
   "First day: a date such as 12-18 6pm (Eastern time).": "首日：日期，例如 12-18 6pm（美国东部时间）。",
   "Where to post them; this channel when left out.": "发布位置；留空则为本频道。",
-  "Give 2 to 12 prizes, separated by semicolons.": "请输入 2 到 12 个奖品，用分号分隔。"
+  "Give 2 to 12 prizes, separated by semicolons.": "请输入 2 到 12 个奖品，用分号分隔。",
+  "Vote for the community awards.": "为社区评选投票。",
+  "See the awards, your votes and the winners.": "查看奖项、你的投票和获奖者。",
+  "Vote in an open award.": "为进行中的奖项投票。",
+  "The award ID from /award list.": "/award list 中的奖项 ID。",
+  "Who should win.": "你认为应获奖的人。",
+  "There are no awards to vote on yet.": "暂无可投票的奖项。",
+  "Awards need the dashboard connection, which isn't set up here.": "评选功能需要控制台连接，此处尚未配置。",
+  "I couldn't reach the awards just now. Try again shortly.": "暂时无法访问评选，请稍后再试。",
+  "Ask an experienced player for help in a thread.": "在子区向老玩家求助。",
+  "What you want help with.": "你需要帮助的内容。",
+  "Use this in a text channel where I can create threads.": "请在我能创建子区的文字频道中使用。",
+  "Tell me what you want help with.": "请说明你需要帮助的内容。",
+  "I couldn't create the thread just now. Try again shortly.": "暂时无法创建子区，请稍后再试。"
 }

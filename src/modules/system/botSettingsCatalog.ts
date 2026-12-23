@@ -123,6 +123,8 @@ export const BOT_SETTINGS: readonly BotSettingDefinition[] = Object.freeze([
  * from a web page would let one administrator hand out power or hide the trail.
  */
 export const ENV_ONLY_SETTINGS: readonly string[] = Object.freeze([
+  "GAME_NEWS_CHANNEL_ID",
+  "MENTOR_ROLE_ID",
   "OWNER_ROLE_ID",
   // Given out by /duty, so it is chosen where staff roles are.
   "DUTY_ROLE_ID",
