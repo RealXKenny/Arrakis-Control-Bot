@@ -1,5 +1,15 @@
 # Bot release notes: es
 
+## [3.0.5] - 2026-12-24
+
+### Añadido
+
+- Recompra de hielo procesado: los jugadores ponen Processed Ice a la venta en el mercado del juego y el bot lo compra. Los Solari se cobran allí. Está desactivada hasta que se configuren `ICE_BUYBACK_PRICE` y `GAME_DATABASE_URL`.
+
+### Cambiado
+
+- Cada panel tiene ahora su propia imagen.
+
 ## [3.0.4] - 2026-12-23
 
 ### Cambios

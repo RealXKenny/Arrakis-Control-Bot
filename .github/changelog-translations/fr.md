@@ -1,5 +1,15 @@
 # Bot release notes: fr
 
+## [3.0.5] - 2026-12-24
+
+### Ajouts
+
+- Rachat de glace traitée : les joueurs mettent du Processed Ice en vente sur le marché du jeu et le bot l'achète. Les Solari se récupèrent sur place. Désactivé tant que `ICE_BUYBACK_PRICE` et `GAME_DATABASE_URL` ne sont pas renseignés.
+
+### Modifications
+
+- Chaque panneau a désormais sa propre illustration.
+
 ## [3.0.4] - 2026-12-23
 
 ### Modifications

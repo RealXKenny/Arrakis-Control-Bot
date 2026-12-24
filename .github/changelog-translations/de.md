@@ -1,5 +1,15 @@
 # Bot release notes: de
 
+## [3.0.5] - 2026-12-24
+
+### Hinzugefügt
+
+- Ankauf von verarbeitetem Eis: Spieler bieten Processed Ice auf der Börse im Spiel an und der Bot kauft es. Die Solari holen sie dort ab. Ausgeschaltet, bis `ICE_BUYBACK_PRICE` und `GAME_DATABASE_URL` gesetzt sind.
+
+### Geändert
+
+- Jedes Panel hat jetzt sein eigenes Bild.
+
 ## [3.0.4] - 2026-12-23
 
 ### Geändert
