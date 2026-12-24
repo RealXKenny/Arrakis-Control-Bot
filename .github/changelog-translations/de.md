@@ -11,6 +11,7 @@
 
 ### Behoben
 
+- Eine unbeantwortete `/duel`-Herausforderung aktualisiert ihr Panel jetzt, sobald die Zeit abläuft.
 - Nach 3.0.3 wurden die Ranglisten für Solari, Dungeons und PvP und das Panel mit den Handelskursen nicht mehr aktualisiert, mit der Meldung „not a recognized panel owned by this bot“. Der Bot erkennt seine Beiträge jetzt auch mit seinen eigenen Emojis.
 - Das Willkommens-Panel zeigte zwei Übersetzen-Buttons; nur der unter dem Panel ist geblieben.
 - „Unable to verify existing members“ beim Start, wenn mehrere Funktionen Discord gleichzeitig nach der Mitgliederliste fragten.

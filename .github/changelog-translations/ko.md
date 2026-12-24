@@ -11,6 +11,7 @@
 
 ### 수정 사항
 
+- 응답이 없는 `/duel` 도전은 시간이 끝나는 즉시 패널이 갱신됩니다.
 - 3.0.3 이후 Solari, 던전, PvP 순위표와 거래 시세 패널이 "not a recognized panel owned by this bot" 오류와 함께 갱신되지 않았습니다. 이제 봇이 자체 이모지를 쓴 게시물도 알아봅니다.
 - 환영 패널에 번역 버튼이 두 개 표시되었습니다. 패널 아래의 버튼만 남겼습니다.
 - 여러 기능이 동시에 Discord에 멤버 목록을 요청하면 시작할 때 "Unable to verify existing members"가 표시되던 문제.

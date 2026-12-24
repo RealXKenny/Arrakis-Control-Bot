@@ -11,6 +11,7 @@
 
 ### Correzioni
 
+- Una sfida `/duel` senza risposta ora aggiorna il suo pannello appena scade il tempo.
 - Dopo la 3.0.3, le classifiche Solari, dungeon e PvP e il pannello dei tassi di scambio non si aggiornavano più con «not a recognized panel owned by this bot». Ora il bot riconosce i suoi messaggi anche con le proprie emoji.
 - Il pannello di benvenuto mostrava due pulsanti Traduci; resta solo quello sotto il pannello.
 - «Unable to verify existing members» all’avvio, quando più funzioni chiedevano insieme a Discord l’elenco dei membri.

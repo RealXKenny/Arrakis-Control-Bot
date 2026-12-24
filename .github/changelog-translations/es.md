@@ -11,6 +11,7 @@
 
 ### Correcciones
 
+- Un reto `/duel` sin respuesta actualiza ahora su panel en cuanto se acaba el tiempo.
 - Tras la 3.0.3, las clasificaciones de Solari, mazmorras y PvP y el panel de cotizaciones dejaron de actualizarse con «not a recognized panel owned by this bot». El bot ahora reconoce sus publicaciones cuando usan sus propios emojis.
 - El panel de bienvenida mostraba dos botones de traducir; solo queda el de debajo del panel.
 - «Unable to verify existing members» al arrancar, cuando varias funciones pedían a la vez la lista de miembros a Discord.

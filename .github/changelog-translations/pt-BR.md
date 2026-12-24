@@ -11,6 +11,7 @@
 
 ### Correções
 
+- Um desafio `/duel` sem resposta agora atualiza o painel assim que o tempo acaba.
 - Depois da 3.0.3, os rankings de Solari, masmorras e PvP e o painel de cotações pararam de atualizar com "not a recognized panel owned by this bot". O bot agora reconhece suas publicações mesmo com os próprios emojis.
 - O painel de boas-vindas mostrava dois botões de traduzir; só o de baixo do painel ficou.
 - "Unable to verify existing members" na inicialização, quando vários recursos pediam ao mesmo tempo a lista de membros ao Discord.

@@ -11,6 +11,7 @@
 
 ### Düzeltmeler
 
+- Yanıtsız kalan bir `/duel` meydan okuması, süre dolar dolmaz panelini günceller.
 - 3.0.3 sonrasında Solari, zindan ve PvP sıralamaları ile ticaret kuru paneli "not a recognized panel owned by this bot" hatasıyla güncellenmiyordu. Bot artık kendi emojilerini kullanan gönderilerini de tanıyor.
 - Karşılama panelinde iki Çevir düğmesi görünüyordu; yalnızca panelin altındaki kaldı.
 - Birkaç özellik Discord’dan aynı anda üye listesini isteyince açılışta görülen "Unable to verify existing members" hatası.

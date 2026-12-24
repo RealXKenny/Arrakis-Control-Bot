@@ -13,6 +13,7 @@ All notable changes to Arrakis Control Bot are documented here.
 
 ### Fixed
 
+- An unanswered `/duel` challenge now updates its panel as soon as the time runs out.
 - After 3.0.3, the Solari, dungeon and PvP leaderboards and the trade rates panel stopped updating with "not a recognized panel owned by this bot". The bot now recognizes its posts when they use its own emoji.
 - The welcome panel showed two Translate buttons; only the one below the panel is left.
 - "Unable to verify existing members" at startup, when several features asked Discord for the member list at once.

@@ -11,6 +11,7 @@
 
 ### Corrections
 
+- Un défi `/duel` sans réponse met maintenant à jour son panneau dès que le temps est écoulé.
 - Après la 3.0.3, les classements Solari, donjons et JcJ et le panneau des taux de commerce ne se mettaient plus à jour avec « not a recognized panel owned by this bot ». Le bot reconnaît maintenant ses messages quand ils utilisent ses propres emojis.
 - Le panneau de bienvenue affichait deux boutons Traduire ; seul celui sous le panneau reste.
 - « Unable to verify existing members » au démarrage, quand plusieurs fonctions demandaient en même temps la liste des membres à Discord.

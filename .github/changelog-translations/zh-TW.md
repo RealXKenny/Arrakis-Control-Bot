@@ -11,6 +11,7 @@
 
 ### 修正
 
+- 無人回應的 `/duel` 挑戰現在會在時間到後立即更新面板。
 - 3.0.3 之後，Solari、地城和 PvP 排行榜以及交易匯率面板停止更新，並出現「not a recognized panel owned by this bot」。機器人現在能辨識使用自有表情的貼文。
 - 歡迎面板顯示了兩個翻譯按鈕；現在只保留面板下方的那個。
 - 啟動時多項功能同時向 Discord 要求成員清單時出現的「Unable to verify existing members」。

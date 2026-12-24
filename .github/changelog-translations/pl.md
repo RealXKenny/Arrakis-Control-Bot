@@ -11,6 +11,7 @@
 
 ### Poprawki
 
+- Wyzwanie `/duel` bez odpowiedzi aktualizuje teraz swój panel, gdy tylko skończy się czas.
 - Po 3.0.3 rankingi Solari, lochów i PvP oraz panel kursów handlu przestały się odświeżać z komunikatem „not a recognized panel owned by this bot”. Bot rozpoznaje teraz swoje wpisy także z własnymi emoji.
 - Panel powitalny pokazywał dwa przyciski tłumaczenia; został tylko ten pod panelem.
 - „Unable to verify existing members” przy starcie, gdy kilka funkcji naraz prosiło Discord o listę członków.
