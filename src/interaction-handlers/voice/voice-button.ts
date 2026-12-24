@@ -48,7 +48,7 @@ export class VoiceButton extends RateLimitedInteractionHandler<ButtonInteraction
           { name: "Default access", value: defaults?.has(PermissionFlagsBits.Connect) ? "Open" : "Restricted", inline: true },
           { name: "Default visibility", value: defaults?.has(PermissionFlagsBits.ViewChannel) ? "Visible" : "Hidden", inline: true },
         ).setImage("attachment://voice-room-info.png").setFooter({ text: "Explicit member permissions and administrator access may differ." })],
-          files: [createPanelBanner({ artwork: "voice", filename: "voice-room-info.png", title: "Voice Room", subtitle: "Private controls", detail: "Your room • Your crew" })] });
+          files: [createPanelBanner({ artwork: "voice-room", filename: "voice-room-info.png", title: "Voice Room", subtitle: "Private controls", detail: "Your room • Your crew" })] });
       } else if (action === "permit" || action === "reject" || action === "kick" || action === "delete" || action === "reset") {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
         const { channel } = await service.authorize(interaction.guild!, interaction.user.id, interaction.channelId, undefined, interaction.message.id);

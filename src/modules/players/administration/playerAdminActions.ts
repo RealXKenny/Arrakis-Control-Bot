@@ -8,7 +8,7 @@ import { createV2Response, type ResponseBanner } from "../../../shared/discord/c
 import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
-const RESPONSE_BANNER: ResponseBanner = { artwork: "players", title: "Player administration", subtitle: "Player action", detail: "Dune Console player tools" };
+const RESPONSE_BANNER: ResponseBanner = { artwork: "player-admin", title: "Player administration", subtitle: "Player action", detail: "Dune Console player tools" };
 
 type OptionKind = "string" | "integer" | "number" | "boolean" | "json-array" | "json-object";
 

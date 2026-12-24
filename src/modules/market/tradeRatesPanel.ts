@@ -179,7 +179,7 @@ function tradeRatesRenderKey(view: TradeRatesView, refreshMinutes: number): stri
 }
 
 function buildTradeRatesPanel(view: TradeRatesView, refreshMinutes: number, updatedAt: number): MessageCreateOptions {
-  const banner = createPanelBanner({ artwork: "market", filename: PANEL_IMAGE_NAME, title: "Trade Rates", subtitle: "CHOAM EXCHANGE", detail: "Live prices • Price checks" });
+  const banner = createPanelBanner({ artwork: "trade-rates", filename: PANEL_IMAGE_NAME, title: "Trade Rates", subtitle: "CHOAM EXCHANGE", detail: "Live prices • Price checks" });
   const footer = `-# ${LIVE_MARKER} · Checked every ${refreshMinutes} minutes · Updated ${UPDATED}`.replace(UPDATED, `<t:${Math.floor(updatedAt / 1_000)}:R>`);
   const card = new ContainerBuilder()
     .setAccentColor(PANEL_COLORS.accent)

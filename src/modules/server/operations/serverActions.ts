@@ -6,7 +6,7 @@ import { createV2Response, type ResponseBanner } from "../../../shared/discord/c
 import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
-const RESPONSE_BANNER: ResponseBanner = { artwork: "server-status", title: "Server control", subtitle: "Server action", detail: "Dune Console operations" };
+const RESPONSE_BANNER: ResponseBanner = { artwork: "server-control", title: "Server control", subtitle: "Server action", detail: "Dune Console operations" };
 
 const SERVER_ACTIONS = {
   "start-server": {

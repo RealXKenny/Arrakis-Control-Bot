@@ -71,7 +71,7 @@ export class MusicLyrics {
         .setDescription(pages[index])
         .setImage("attachment://music-lyrics.png")
         .setFooter({ text: `${source.slice(0, 1_900)} · Page ${index + 1}/${pages.length}` })],
-      files: [createPanelBanner({ artwork: "music", filename: "music-lyrics.png", title: "Lyrics Archive", subtitle: "Music lounge", detail: "Synced lyrics for the current track" })],
+      files: [createPanelBanner({ artwork: "lyrics", filename: "music-lyrics.png", title: "Lyrics Archive", subtitle: "Music lounge", detail: "Synced lyrics for the current track" })],
       components: [row],
       allowedMentions: { parse: [] as never[] },
     };

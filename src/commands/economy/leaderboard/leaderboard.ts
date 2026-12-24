@@ -17,7 +17,7 @@ import { renderSolariLeaderboard } from "../../../modules/players/leaderboard/so
 import { createLeaderboardSession, isLeaderboardKind, type LeaderboardKind } from "../../../modules/players/leaderboard/solariLeaderboardSessions.js";
 import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
 
-const RESPONSE_BANNER: ResponseBanner = { artwork: "achievements", title: "Hall of Fame", subtitle: "Community records", detail: "Arrakis Control" };
+const RESPONSE_BANNER: ResponseBanner = { artwork: "hall-of-fame", title: "Hall of Fame", subtitle: "Community records", detail: "Arrakis Control" };
 
 const data = new SlashCommandBuilder()
   .setName("leaderboard")

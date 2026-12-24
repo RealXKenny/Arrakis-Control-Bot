@@ -6,7 +6,7 @@ import { createV2Response, type ResponseBanner } from "../../../shared/discord/c
 import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
-const RESPONSE_BANNER: ResponseBanner = { artwork: "players", title: "Community", subtitle: "Group templates", detail: "Staff action" };
+const RESPONSE_BANNER: ResponseBanner = { artwork: "lfg", title: "Community", subtitle: "Group templates", detail: "Staff action" };
 const ACTIONS = ["save", "list", "remove"] as const;
 /** Typing this as `title` or `note` clears it on a change, since an empty option can't be sent. */
 const CLEAR = "-";

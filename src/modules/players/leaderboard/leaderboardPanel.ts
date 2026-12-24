@@ -161,7 +161,7 @@ export function boardRenderKey(view: BoardView, refreshMinutes: number): string 
 
 export function buildLeaderboardPanel(view: BoardView, refreshMinutes: number, updatedAt: number): MessageCreateOptions {
   const filename = `live-${view.kind}-leaderboard.png`;
-  const banner = createPanelBanner({ artwork: "market", filename, title: BANNERS[view.kind].title, subtitle: "LIVE LEADERBOARD", detail: BANNERS[view.kind].detail });
+  const banner = createPanelBanner({ artwork: `leaderboard-${view.kind}`, filename, title: BANNERS[view.kind].title, subtitle: "LIVE LEADERBOARD", detail: BANNERS[view.kind].detail });
   const summary = view.summary.replace(UPDATED, `<t:${Math.floor(updatedAt / 1_000)}:R>`);
   const card = new ContainerBuilder()
     .setAccentColor(PANEL_COLORS.accent)

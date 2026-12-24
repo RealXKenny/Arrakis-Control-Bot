@@ -62,7 +62,7 @@ async function publishHoneypotPanel(client: Client, config: Readonly<HoneypotCon
   }
   const files: ReturnType<typeof createPanelBanner>[] = [];
   if (permissions === undefined || permissions?.has(PermissionFlagsBits.AttachFiles)) {
-    try { files.push(createPanelBanner({ artwork: "rules", filename: PANEL_IMAGE_NAME, title: "Do Not Post", subtitle: "Honeypot • Spam protection", detail: "Read the warning • Use community channels" })); }
+    try { files.push(createPanelBanner({ artwork: "honeypot", filename: PANEL_IMAGE_NAME, title: "Do Not Post", subtitle: "Honeypot • Spam protection", detail: "Read the warning • Use community channels" })); }
     catch (error: unknown) { logger.error("Unable to create honeypot artwork; publishing the warning without an image.", error); }
   }
   const payload = { components: [buildHoneypotPanel(config, files.length > 0, await caughtCount(client))], files, flags: MessageFlags.IsComponentsV2 as const, allowedMentions: { parse: [] as const } };

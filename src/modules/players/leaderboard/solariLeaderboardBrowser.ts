@@ -153,7 +153,7 @@ async function renderDungeonLeaderboard(interaction: LeaderboardInteraction, ses
 
   if (includeBanner) {
     const banner = createPanelBanner({
-      artwork: "market",
+      artwork: "leaderboard-dungeons",
       filename: IMAGE_NAME,
       title: "Dungeon Records",
       subtitle: `${snapshot.records.length.toLocaleString()} RECORD${snapshot.records.length === 1 ? "" : "S"}`,
@@ -177,7 +177,7 @@ async function renderPlaytimeLeaderboard(interaction: LeaderboardInteraction, se
   const card = createLeaderboardCard(formatPlaytimePage(snapshot.entries, session.page, PAGE_SIZE), parts.join(" · "), session, weekly, notice);
   if (includeBanner) {
     const banner = createPanelBanner({
-      artwork: "market",
+      artwork: "leaderboard-playtime",
       filename: IMAGE_NAME,
       title: "Playtime Leaderboard",
       subtitle: `${snapshot.entries.length.toLocaleString()} PLAYER${snapshot.entries.length === 1 ? "" : "S"} RANKED`,
@@ -208,7 +208,7 @@ async function renderPvpLeaderboard(interaction: LeaderboardInteraction, session
   const card = createLeaderboardCard(formatPvpPage(snapshot.entries, session.page, PAGE_SIZE), parts.join(" · "), session, weekly, notice);
   if (includeBanner) {
     const banner = createPanelBanner({
-      artwork: "market",
+      artwork: "leaderboard-pvp",
       filename: IMAGE_NAME,
       title: "PvP Leaderboard",
       subtitle: `${snapshot.entries.length.toLocaleString()} PLAYER${snapshot.entries.length === 1 ? "" : "S"} RANKED`,
@@ -260,7 +260,7 @@ async function renderHoldingsLeaderboard(interaction: LeaderboardInteraction, se
   const card = createLeaderboardCard(body, parts.join(" · "), session, null, notice);
   if (includeBanner) {
     const banner = createPanelBanner({
-      artwork: "market",
+      artwork: `leaderboard-${kind}`,
       filename: IMAGE_NAME,
       title: text.title,
       subtitle: `${entries.length.toLocaleString()} PLAYER${entries.length === 1 ? "" : "S"} RANKED`,
@@ -347,7 +347,7 @@ async function renderSolariLeaderboard(interaction: LeaderboardInteraction, sess
 
     if (includeBanner) {
       const banner = createPanelBanner({
-        artwork: "market",
+        artwork: "leaderboard-solaris",
         filename: IMAGE_NAME,
         title: "Solari Leaderboard",
         subtitle: `${snapshot.entries.length.toLocaleString()} PLAYER${snapshot.entries.length === 1 ? "" : "S"} RANKED`,

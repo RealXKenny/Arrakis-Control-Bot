@@ -7,7 +7,7 @@ import { createV2Response, type ResponseBanner } from "../../shared/discord/comp
 import { PANEL_COLORS } from "../../shared/discord/panelStyle.js";
 import { isPlayerReportCategory, ticketFieldLabels } from "./ticketCategories.js";
 
-const RESPONSE_BANNER: ResponseBanner = { artwork: "tickets", title: "Ticket archive", subtitle: "Closed ticket record", detail: "Transcript saved" };
+const RESPONSE_BANNER: ResponseBanner = { artwork: "ticket-archive", title: "Ticket archive", subtitle: "Closed ticket record", detail: "Transcript saved" };
 
 const logger = createLogger("TICKET ARCHIVE");
 
