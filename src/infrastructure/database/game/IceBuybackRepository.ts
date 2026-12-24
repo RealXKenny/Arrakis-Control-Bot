@@ -61,7 +61,8 @@ class IceBuybackRepository implements IceBuybackStorage {
     this.pool.on("error", onError);
   }
 
-  public async buy(maxUnitPrice: number): Promise<IcePurchase[]> {
+  /** `dryRun` does every step and then rolls it back: it proves access and shows what would be bought. */
+  public async buy(maxUnitPrice: number, { dryRun = false } = {}): Promise<IcePurchase[]> {
     const connection = await this.pool.connect();
     try {
       await connection.query("BEGIN");
@@ -83,7 +84,7 @@ class IceBuybackRepository implements IceBuybackStorage {
         if (listing.item_id !== null) await connection.query("DELETE FROM dune.items WHERE id = $1", [listing.item_id]);
         bought.push({ orderId: String(listing.id), seller: String(listing.owner_id), units: Number(listing.units), unitPrice: Number(listing.item_price) });
       }
-      await connection.query("COMMIT");
+      await connection.query(dryRun ? "ROLLBACK" : "COMMIT");
       return bought;
     } catch (error: unknown) {
       await connection.query("ROLLBACK").catch(() => undefined);

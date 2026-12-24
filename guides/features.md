@@ -716,6 +716,18 @@ The Console's market bot never buys Processed Ice, so this is the bot's own purc
 - `ICE_BUYBACK_PRICE`: most Solari per unit. Empty, `0` or `off` turns the buyback off.
 - `GAME_DATABASE_URL`: the game server's PostgreSQL database, reachable from the bot. This is not `DATABASE_URL`.
 
+No tables or columns are added. The database user needs these rights on the existing exchange tables:
+
+```sql
+GRANT USAGE ON SCHEMA dune TO ice_buyback;
+GRANT SELECT, INSERT, UPDATE, DELETE ON dune.dune_exchange_orders, dune.dune_exchange_sell_orders TO ice_buyback;
+GRANT INSERT ON dune.dune_exchange_fulfilled_orders TO ice_buyback;
+GRANT SELECT, DELETE ON dune.items TO ice_buyback;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA dune TO ice_buyback;
+```
+
+To test without changing anything, set the two settings in `.env`, then run `npm run build` and `npm run ice:dry-run`. It does every step and rolls it back. List a small stack first, or the write rights are not exercised.
+
 Before choosing a price, check what Glacial Ice costs from vendors: it refines 1:1 into Processed Ice, so a price above that cost is free money. Purchases are written to the bot's log.
 
 ## Bounty board
