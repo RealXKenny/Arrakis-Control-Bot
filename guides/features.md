@@ -726,6 +726,8 @@ GRANT SELECT, DELETE ON dune.items TO ice_buyback;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA dune TO ice_buyback;
 ```
 
+To use the dashboard's `arrakis_readonly` login, give the same grants to it instead of `ice_buyback`. Its default of read-only transactions can stay: the buyback asks for a writable one itself. That login can then change the exchange tables and delete items, so it is no longer read-only for anyone who has its password.
+
 To test without changing anything, set the two settings in `.env`, then run `npm run build` and `npm run ice:dry-run`. It does every step and rolls it back. List a small stack first, or the write rights are not exercised.
 
 Before choosing a price, check what Glacial Ice costs from vendors: it refines 1:1 into Processed Ice, so a price above that cost is free money. Purchases are written to the bot's log.

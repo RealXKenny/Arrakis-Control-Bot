@@ -65,7 +65,8 @@ class IceBuybackRepository implements IceBuybackStorage {
   public async buy(maxUnitPrice: number, { dryRun = false } = {}): Promise<IcePurchase[]> {
     const connection = await this.pool.connect();
     try {
-      await connection.query("BEGIN");
+      // Said out loud, so a login whose transactions are read-only by default (such as `arrakis_readonly`) still works.
+      await connection.query("BEGIN READ WRITE");
       const listings = (await connection.query<ListingRow>(CLAIM_SQL, [TEMPLATE_ID, maxUnitPrice])).rows;
       const bought: IcePurchase[] = [];
       for (const listing of listings) {
