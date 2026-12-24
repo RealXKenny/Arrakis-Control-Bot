@@ -6,6 +6,7 @@ All notable changes to Arrakis Control Bot are documented here.
 
 ### Changed
 
+- `/chat feedback` shows each rating with who gave it, the question, the answer and a link to the message.
 - Guild roles are named `・Guild Name` without the shield emoji unless `GUILD_ROLES_EMOJI` is set. Guild chat channels keep the emoji.
 - Guild roles get their own role icon (a medallion in the role's colour with the guild's initials) on servers with role icons. Icons staff set are kept.
 - Every emoji the bot shows in its messages, buttons and menus is now one of its own desert-themed icons, uploaded to the application when the bot first starts.

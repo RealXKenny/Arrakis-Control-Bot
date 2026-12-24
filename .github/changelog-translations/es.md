@@ -4,6 +4,7 @@
 
 ### Cambios
 
+- `/chat feedback` muestra cada valoración con quién la dio, la pregunta, la respuesta y un enlace al mensaje.
 - Los roles de gremio se llaman `・Nombre del gremio` sin el emoji del escudo, salvo que se defina `GUILD_ROLES_EMOJI`. Los canales de chat de gremio conservan el emoji.
 - Los roles de gremio reciben su propio icono (un medallón del color del rol con las iniciales del gremio) en los servidores con iconos de rol. Se conservan los iconos puestos por el personal.
 - Todos los emojis que el bot muestra en sus mensajes, botones y menús son ahora iconos propios de temática desértica, que se suben a la aplicación la primera vez que el bot arranca.

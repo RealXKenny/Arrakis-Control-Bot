@@ -4,6 +4,7 @@
 
 ### Zmiany
 
+- `/chat feedback` pokazuje każdą ocenę z jej autorem, pytaniem, odpowiedzią i linkiem do wiadomości.
 - Role gildii nazywają się `・Nazwa gildii` bez emoji tarczy, chyba że ustawiono `GUILD_ROLES_EMOJI`. Kanały czatu gildii zachowują emoji.
 - Na serwerach z ikonami ról role gildii dostają własną ikonę (medalion w kolorze roli z inicjałami gildii). Ikony ustawione przez obsługę zostają.
 - Każde emoji, które bot pokazuje w wiadomościach, przyciskach i menu, to teraz jego własna pustynna ikona, przesyłana do aplikacji przy pierwszym uruchomieniu bota.

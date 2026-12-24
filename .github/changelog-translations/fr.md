@@ -4,6 +4,7 @@
 
 ### Modifications
 
+- `/chat feedback` affiche chaque avis avec son auteur, la question, la réponse et un lien vers le message.
 - Les rôles de guilde s’appellent `・Nom de la guilde` sans l’emoji bouclier, sauf si `GUILD_ROLES_EMOJI` est défini. Les salons de discussion de guilde gardent l’emoji.
 - Les rôles de guilde reçoivent leur propre icône (un médaillon de la couleur du rôle avec les initiales de la guilde) sur les serveurs qui ont les icônes de rôle. Les icônes choisies par l’équipe sont conservées.
 - Chaque emoji que le bot affiche dans ses messages, boutons et menus est désormais une de ses propres icônes du désert, envoyées à l’application au premier démarrage du bot.

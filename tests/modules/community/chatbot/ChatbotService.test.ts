@@ -61,7 +61,7 @@ function memoryStorage(): ChatbotStorage & { rows: TaughtAnswer[]; learnedRows: 
       return Promise.resolve();
     },
     saveFeedback: () => Promise.resolve(),
-    feedbackSummary: () => Promise.resolve({ helpful: 0, unhelpful: 0, weak: [] }),
+    feedbackSummary: () => Promise.resolve({ helpful: 0, unhelpful: 0, rated: [] }),
     rapport: (_guildId, userId) => Promise.resolve(rapport.get(userId) ?? 0),
     saveRapport: (_guildId, userId, score) => {
       rapport.set(userId, score);

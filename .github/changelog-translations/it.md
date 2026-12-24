@@ -4,6 +4,7 @@
 
 ### Modifiche
 
+- `/chat feedback` mostra ogni valutazione con chi l’ha data, la domanda, la risposta e un link al messaggio.
 - I ruoli di gilda si chiamano `・Nome gilda` senza l’emoji dello scudo, a meno che non sia impostato `GUILD_ROLES_EMOJI`. I canali chat di gilda mantengono l’emoji.
 - I ruoli di gilda hanno una propria icona (un medaglione del colore del ruolo con le iniziali della gilda) sui server con le icone dei ruoli. Le icone impostate dallo staff restano.
 - Ogni emoji che il bot mostra in messaggi, pulsanti e menu è ora una sua icona a tema deserto, caricata nell’applicazione al primo avvio del bot.

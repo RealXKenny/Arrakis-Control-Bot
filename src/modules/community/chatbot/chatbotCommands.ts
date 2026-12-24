@@ -117,8 +117,9 @@ async function feedback(interaction: ChatInputCommandInteraction, service: Chatb
     return;
   }
   let content = `**Answer feedback, last 30 days**\n👍 ${summary.helpful} · 👎 ${summary.unhelpful}\n`;
-  for (const entry of summary.weak) {
-    const line = `\n**Q:** ${escapeMarkdown(entry.question.slice(0, 150) || "(not available)")}\n**A:** ${escapeMarkdown(entry.answer.replace(/\s+/g, " ").slice(0, 200))}\n`;
+  for (const entry of summary.rated) {
+    const link = entry.channelId ? ` · [message](https://discord.com/channels/${guildId}/${entry.channelId}/${entry.messageId})` : "";
+    const line = `\n${entry.helpful ? "👍" : "👎"} <@${entry.userId}> · <t:${Math.floor(entry.createdAt.getTime() / 1000)}:R>${link}\n**Q:** ${escapeMarkdown(entry.question.slice(0, 150) || "(not available)")}\n**A:** ${escapeMarkdown(entry.answer.replace(/\s+/g, " ").slice(0, 200))}\n`;
     if (content.length + line.length > 2_000) break;
     content += line;
   }

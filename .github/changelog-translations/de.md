@@ -4,6 +4,7 @@
 
 ### Geändert
 
+- `/chat feedback` zeigt jede Bewertung mit der Person, der Frage, der Antwort und einem Link zur Nachricht.
 - Gildenrollen heißen `・Gildenname` ohne das Schild-Emoji, sofern `GUILD_ROLES_EMOJI` nicht gesetzt ist. Gilden-Chatkanäle behalten das Emoji.
 - Gildenrollen bekommen auf Servern mit Rollensymbolen ein eigenes Symbol (ein Medaillon in der Rollenfarbe mit den Initialen der Gilde). Vom Team gesetzte Symbole bleiben erhalten.
 - Jedes Emoji, das der Bot in Nachrichten, Buttons und Menüs zeigt, ist jetzt eines seiner eigenen Wüstensymbole. Sie werden beim ersten Start des Bots in die Anwendung hochgeladen.

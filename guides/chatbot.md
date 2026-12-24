@@ -147,10 +147,11 @@ Its mood and rapport are saved in PostgreSQL, so they survive restarts.
 ## Answer feedback
 
 Set `CHATBOT_FEEDBACK=true` (and a database) to put 👍 and 👎 under answers. Only the member who asked can press them.
-Nothing is saved until they do; then the question, the answer and the verdict are kept, and the member is told staff can
-see them. Staff use `/chat feedback` for the last 30 days: how many answers were rated each way and the newest ones
-rated 👎. Deleting an answer deletes its rating, and `/chat optout` deletes a member's ratings. Private `/chat ask`
-answers have no buttons.
+Nothing is saved until they do; then the question, the answer, the verdict and where the answer was posted are kept,
+and the member is told staff can see them. Staff use `/chat feedback` for the last 30 days: how many answers were rated
+each way, then the newest ratings (👎 first) with who rated, the question, the answer and a link to the message.
+Deleting an answer deletes its rating, and `/chat optout` deletes a member's ratings. Private `/chat ask` answers have
+no buttons.
 
 ## Teaching it
 

@@ -4,6 +4,7 @@
 
 ### Değişiklikler
 
+- `/chat feedback` her değerlendirmeyi veren kişi, soru, yanıt ve mesaj bağlantısıyla gösterir.
 - `GUILD_ROLES_EMOJI` ayarlanmadıkça lonca rolleri kalkan emojisi olmadan `・Lonca Adı` şeklinde adlandırılır. Lonca sohbet kanalları emojiyi korur.
 - Rol simgesi olan sunucularda lonca rollerine kendi simgesi verilir (rol renginde, loncanın baş harflerini taşıyan bir madalyon). Yetkililerin koyduğu simgeler korunur.
 - Botun mesajlarda, düğmelerde ve menülerde gösterdiği her emoji artık kendi çöl temalı simgelerinden biridir ve bot ilk açıldığında uygulamaya yüklenir.
