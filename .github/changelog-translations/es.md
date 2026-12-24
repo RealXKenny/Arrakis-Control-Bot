@@ -5,6 +5,7 @@
 ### Añadido
 
 - Recompra de hielo procesado: los jugadores ponen Processed Ice a la venta en el mercado del juego y el bot lo compra. Los Solari se cobran allí. Está desactivada hasta que se configuren `ICE_BUYBACK_PRICE` y `GAME_DATABASE_URL`.
+- Una línea de registro cuando el bot se conecta a la base de datos del juego Dune.
 
 ### Cambiado
 

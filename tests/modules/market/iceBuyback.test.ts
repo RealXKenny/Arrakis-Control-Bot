@@ -29,6 +29,21 @@ describe("ice buyback sweeps", () => {
     expect(log.info).toHaveBeenCalledWith(expect.stringContaining("500 Processed Ice"));
   });
 
+  it("says it connected once, and again after a failure", async () => {
+    const storage = { buy: vi.fn().mockResolvedValue([]), close: vi.fn() };
+    const log = { info: vi.fn(), error: vi.fn() };
+    const service = new IceBuybackService(client, storage, config, log);
+    await service.run();
+    await service.run();
+    expect(log.info).toHaveBeenCalledTimes(1);
+    expect(log.info).toHaveBeenCalledWith(expect.stringContaining("Connected to the Dune game database"));
+    expect(log.info).not.toHaveBeenCalledWith(expect.stringContaining("secret"));
+    storage.buy.mockRejectedValueOnce(new Error("down"));
+    await service.run();
+    await service.run();
+    expect(log.info).toHaveBeenCalledTimes(2);
+  });
+
   it("logs a failing database once, not every minute", async () => {
     const storage = { buy: vi.fn().mockRejectedValue(new Error("down")), close: vi.fn() };
     const log = { info: vi.fn(), error: vi.fn() };

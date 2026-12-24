@@ -5,6 +5,7 @@
 ### 新增
 
 - 加工冰回收：玩家在游戏内交易所上架 Processed Ice，由机器人收购，Solari 在交易所领取。设置 `ICE_BUYBACK_PRICE` 和 `GAME_DATABASE_URL` 之前处于关闭状态。
+- 机器人连接到 Dune 游戏数据库时会记录日志。
 
 ### 变更
 

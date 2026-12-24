@@ -5,6 +5,7 @@
 ### Ajouts
 
 - Rachat de glace traitée : les joueurs mettent du Processed Ice en vente sur le marché du jeu et le bot l'achète. Les Solari se récupèrent sur place. Désactivé tant que `ICE_BUYBACK_PRICE` et `GAME_DATABASE_URL` ne sont pas renseignés.
+- Une ligne dans le journal quand le bot se connecte à la base de données du jeu Dune.
 
 ### Modifications
 

@@ -5,6 +5,7 @@
 ### 추가
 
 - 가공 얼음 매입: 플레이어가 게임 내 거래소에 Processed Ice를 등록하면 봇이 구매하며, Solari는 거래소에서 수령합니다. `ICE_BUYBACK_PRICE`와 `GAME_DATABASE_URL`을 설정하기 전까지는 꺼져 있습니다.
+- 봇이 Dune 게임 데이터베이스에 연결되면 로그를 남깁니다.
 
 ### 변경
 

@@ -7,6 +7,7 @@ All notable changes to Arrakis Control Bot are documented here.
 ### Added
 
 - Processed Ice buyback: players list Processed Ice on the in-game exchange and the bot buys it, paying Solari they collect there. It is off until `ICE_BUYBACK_PRICE` and `GAME_DATABASE_URL` are set.
+- A log line when the bot connects to the Dune game database.
 
 ### Changed
 

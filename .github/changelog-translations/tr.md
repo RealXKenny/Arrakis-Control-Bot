@@ -5,6 +5,7 @@
 ### Eklendi
 
 - İşlenmiş buz geri alımı: oyuncular Processed Ice'ı oyun içi borsada listeler, bot da satın alır. Solari borsadan toplanır. `ICE_BUYBACK_PRICE` ve `GAME_DATABASE_URL` ayarlanana kadar kapalıdır.
+- Bot, Dune oyun veritabanına bağlandığında bir günlük satırı.
 
 ### Değiştirildi
 

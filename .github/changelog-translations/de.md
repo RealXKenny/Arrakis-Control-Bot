@@ -5,6 +5,7 @@
 ### Hinzugefügt
 
 - Ankauf von verarbeitetem Eis: Spieler bieten Processed Ice auf der Börse im Spiel an und der Bot kauft es. Die Solari holen sie dort ab. Ausgeschaltet, bis `ICE_BUYBACK_PRICE` und `GAME_DATABASE_URL` gesetzt sind.
+- Eine Log-Zeile, wenn der Bot sich mit der Dune-Spieldatenbank verbindet.
 
 ### Geändert
 

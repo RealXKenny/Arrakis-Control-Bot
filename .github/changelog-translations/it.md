@@ -5,6 +5,7 @@
 ### Aggiunte
 
 - Riacquisto del ghiaccio lavorato: i giocatori mettono in vendita Processed Ice sul mercato di gioco e il bot lo compra. I Solari si ritirano lì. È disattivato finché non si impostano `ICE_BUYBACK_PRICE` e `GAME_DATABASE_URL`.
+- Una riga di log quando il bot si collega al database di gioco di Dune.
 
 ### Modifiche
 

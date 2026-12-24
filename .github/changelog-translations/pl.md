@@ -5,6 +5,7 @@
 ### Dodano
 
 - Skup przetworzonego lodu: gracze wystawiają Processed Ice na giełdzie w grze, a bot go kupuje. Solari odbiera się na giełdzie. Funkcja jest wyłączona, dopóki nie ustawisz `ICE_BUYBACK_PRICE` i `GAME_DATABASE_URL`.
+- Wpis w logu, gdy bot połączy się z bazą danych gry Dune.
 
 ### Zmieniono
 

@@ -15,6 +15,7 @@ class IceBuybackService {
   private timer: NodeJS.Timeout | undefined;
   private busy = false;
   private failures = 0;
+  private connected = false;
 
   public constructor(
     private readonly client: Client,
@@ -44,12 +45,15 @@ class IceBuybackService {
     this.busy = true;
     try {
       const bought = await this.storage.buy(this.config.maxUnitPrice);
-      if (this.failures >= 3) this.log.info("Ice buyback can reach the game database again.");
+      // Once, and again after a failure: never the address or the login.
+      if (!this.connected) this.log.info(`Connected to the Dune game database. Buying Processed Ice at up to ${this.config.maxUnitPrice} Solari each.`);
+      this.connected = true;
       this.failures = 0;
       for (const sale of bought) this.log.info(`Bought ${sale.units} Processed Ice at ${sale.unitPrice} Solari each from seller ${sale.seller} (listing ${sale.orderId}).`);
       return bought.length;
     } catch (error: unknown) {
       this.failures += 1;
+      this.connected = false;
       // Log the first failure and then every 30 minutes, not every minute.
       if (this.failures === 1 || this.failures % 30 === 0) this.log.error("Ice buyback sweep failed; nothing was bought. Will retry.", error);
       return 0;
