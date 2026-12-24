@@ -38,13 +38,27 @@ interface NewChatFeedback {
   helpful: boolean;
   question: string;
   answer: string;
+  /** Where the answer was posted, for a link back to it. */
+  channelId: string;
+}
+
+/** One rated answer, as staff see it. */
+interface RatedAnswer {
+  helpful: boolean;
+  userId: string;
+  messageId: string;
+  /** Null for ratings saved before the channel was recorded. */
+  channelId: string | null;
+  question: string;
+  answer: string;
+  createdAt: Date;
 }
 
 interface ChatFeedbackSummary {
   helpful: number;
   unhelpful: number;
-  /** The newest answers rated unhelpful. */
-  weak: { question: string; answer: string }[];
+  /** The newest ratings, unhelpful ones first. */
+  rated: RatedAnswer[];
 }
 
 interface ChatbotStorage {
@@ -162,6 +176,7 @@ const CREATE_FEEDBACK = `
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     PRIMARY KEY (message_id, user_id)
   );
+  ALTER TABLE chatbot_feedback ADD COLUMN IF NOT EXISTS channel_id TEXT;
 `;
 
 const LEARNED_COLUMNS = "id::text AS id, guild_id, channel_id, question, answer, asker_id, answerer_id, question_message_id, answer_message_id, from_staff, created_at, uses";
@@ -259,17 +274,21 @@ class ChatbotRepository implements ChatbotStorage {
 
   public async saveFeedback(feedback: NewChatFeedback): Promise<void> {
     await this.pool.query(
-      `INSERT INTO chatbot_feedback (guild_id, message_id, user_id, helpful, question, answer) VALUES ($1, $2, $3, $4, $5, $6)
+      `INSERT INTO chatbot_feedback (guild_id, message_id, user_id, helpful, question, answer, channel_id) VALUES ($1, $2, $3, $4, $5, $6, $7)
        ON CONFLICT (message_id, user_id) DO UPDATE SET helpful = EXCLUDED.helpful, created_at = NOW()`,
-      [feedback.guildId, feedback.messageId, feedback.userId, feedback.helpful, feedback.question, feedback.answer],
+      [feedback.guildId, feedback.messageId, feedback.userId, feedback.helpful, feedback.question, feedback.answer, feedback.channelId],
     );
   }
 
   public async feedbackSummary(guildId: string, since: Date): Promise<ChatFeedbackSummary> {
     const counts = await this.pool.query<{ helpful: boolean; total: string }>("SELECT helpful, COUNT(*) AS total FROM chatbot_feedback WHERE guild_id = $1 AND created_at >= $2 GROUP BY helpful", [guildId, since]);
-    const weak = await this.pool.query<{ question: string; answer: string }>("SELECT question, answer FROM chatbot_feedback WHERE guild_id = $1 AND created_at >= $2 AND NOT helpful ORDER BY created_at DESC LIMIT 5", [guildId, since]);
+    const rated = await this.pool.query<RatedAnswer>(
+      `SELECT helpful, user_id AS "userId", message_id AS "messageId", channel_id AS "channelId", question, answer, created_at AS "createdAt"
+       FROM chatbot_feedback WHERE guild_id = $1 AND created_at >= $2 ORDER BY helpful, created_at DESC LIMIT 10`,
+      [guildId, since],
+    );
     const total = (helpful: boolean): number => Number(counts.rows.find((row) => row.helpful === helpful)?.total ?? 0);
-    return { helpful: total(true), unhelpful: total(false), weak: weak.rows };
+    return { helpful: total(true), unhelpful: total(false), rated: rated.rows };
   }
 
   public async recordLearnedUse(id: string): Promise<void> {

@@ -92,7 +92,7 @@ async function pressChatFeedbackButton(interaction: ButtonInteraction): Promise<
   const quoted = /^> (.*)\n/.exec(messageText(message));
   const question = (referenced ? messageText(referenced) : "") || quoted?.[1] || "";
   const answer = quoted && !referenced ? messageText(message).slice(quoted[0].length) : messageText(message);
-  await chatbot.recordFeedback({ messageId: message.id, userId: choice.userId, helpful: choice.helpful, question, answer });
+  await chatbot.recordFeedback({ messageId: message.id, userId: choice.userId, helpful: choice.helpful, question, answer, channelId: message.channelId });
   await interaction.editReply({ content: "Thanks for the feedback. Staff can see this question and answer to improve me." });
 }
 

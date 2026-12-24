@@ -13,6 +13,8 @@ export interface GuildRolesConfig {
   refreshMinutes: number;
   /** Emoji in front of each guild role's name (`🛡️・Sand Walkers`); null names roles after the guild alone. */
   emoji: string | null;
+  /** The same for role names alone: empty (the setting unset) gives `・Sand Walkers`. Left out: `emoji`. */
+  roleEmoji?: string | null;
   /**
    * Name of the divider role the bot creates above the guild roles (`───・🛡️ GUILDS・───`), matching the server's
    * other section dividers; null for no divider (the guild roles are then sorted where they already are).
@@ -61,6 +63,8 @@ export function loadGuildRolesConfig(env: NodeJS.ProcessEnv = process.env): Guil
     refreshMinutes: wholeNumber("GUILD_ROLES_REFRESH_MINUTES", env.GUILD_ROLES_REFRESH_MINUTES, 5, 2, 10),
     // A short limit: the emoji and separator come out of the guild name's 100 characters.
     emoji: nameSetting("GUILD_ROLES_EMOJI", env.GUILD_ROLES_EMOJI, DEFAULT_GUILD_ROLE_EMOJI, 10),
+    // Unset: roles are `・Name`, since a role icon does the emoji's job; guild chat channels keep the default emoji.
+    roleEmoji: clean(env.GUILD_ROLES_EMOJI) ? nameSetting("GUILD_ROLES_EMOJI", env.GUILD_ROLES_EMOJI, DEFAULT_GUILD_ROLE_EMOJI, 10) : "",
     dividerName: nameSetting("GUILD_ROLES_DIVIDER", env.GUILD_ROLES_DIVIDER, DEFAULT_GUILD_ROLE_DIVIDER),
   };
 }

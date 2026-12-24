@@ -107,6 +107,13 @@ const MIGRATIONS: readonly Migration[] = [
       )`);
     },
   },
+  {
+    version: 6,
+    name: "chatbot feedback channel",
+    up: async (client) => {
+      await client.query("ALTER TABLE chatbot_feedback ADD COLUMN IF NOT EXISTS channel_id TEXT");
+    },
+  },
 ];
 
 export { MIGRATIONS };

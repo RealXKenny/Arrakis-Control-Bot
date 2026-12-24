@@ -3,7 +3,7 @@ import { MessageFlags, type ButtonInteraction, type Interaction } from "discord.
 
 import { scopedLogger } from "../../../client/logger.js";
 import { BankRefusedError, BankUnavailableError } from "../../../infrastructure/http/dashboard/DashboardBankClient.js";
-import { duelCard, duelOutcome, expiresAt, parseDuelButton } from "../../../modules/players/duels/duelCard.js";
+import { duelCard, duelOutcome, expiredCard, expiresAt, parseDuelButton } from "../../../modules/players/duels/duelCard.js";
 import { requestReference } from "../../../modules/system/requestReference.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 import { RateLimitedInteractionHandler } from "../../../support/interactions/RateLimitedInteractionHandler.js";
@@ -29,7 +29,7 @@ export class DuelButtonHandler extends RateLimitedInteractionHandler<ButtonInter
       return;
     }
     if (expiresAt(challenge) <= Date.now()) {
-      await interaction.update(duelCard("This challenge ended without an answer. Nothing moved.", PANEL_COLORS.warning));
+      await interaction.update(expiredCard());
       return;
     }
     if (!challenge.accept) {

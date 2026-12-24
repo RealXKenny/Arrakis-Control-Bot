@@ -5,6 +5,7 @@ import { loadGuildRolesConfig, type GuildRolesConfig } from "../../../../src/inf
 import type { GuildRoleSettings, ManagedGuildRole } from "../../../../src/infrastructure/database/roles/GuildRoleRepository.js";
 import { GuildRoleService, LINK_FAILURE_RETRY_MS, LINK_TTL_MS, consoleRows, linkFromPlayer, rosterPlayerIds, type GuildRoleDeps } from "../../../../src/modules/community/guild-roles/GuildRoleService.js";
 import { describePass, runGuildRolesAction } from "../../../../src/modules/community/guild-roles/guildRolesAdmin.js";
+import { guildInitials } from "../../../../src/modules/community/guild-roles/guildRoleIcon.js";
 import { guildRoleColors } from "../../../../src/modules/community/guild-roles/guildRoleStyle.js";
 import { translate } from "../../../../src/shared/i18n/botPhrases.js";
 
@@ -100,6 +101,26 @@ function consoleWith(guilds: Array<{ guild_id: string; guild_name: string; membe
 const log = { info: vi.fn(), warn: vi.fn() };
 const service = (deps: Partial<GuildRoleDeps> & Pick<GuildRoleDeps, "storage" | "console">, config = CONFIG) =>
   new GuildRoleService({ guilds: { cache: new Collection() }, allowedGuildIds: ["g1"] } as unknown as Client, config, { adapter: null, log, ...deps });
+
+describe("guild role icons", () => {
+  it("uses the guild's own initials", () => {
+    expect([guildInitials("House Keane"), guildInitials("Sand Walkers"), guildInitials("House"), guildInitials("~")]).toEqual(["K", "SW", "H", "?"]);
+  });
+
+  it("gives new and unmarked roles an icon when the server has role icons, and keeps a staff icon", async () => {
+    const storage = memoryStorage([{ gameGuildId: "1", roleId: "r1", name: "Old Guard" }, { gameGuildId: "2", roleId: "r2", name: "Fremen" }]);
+    const { guild } = fakeGuild({ a: [], b: [], c: [] }, [{ id: "r1", name: "Old Guard" }, { id: "r2", name: "Fremen" }], ["ROLE_ICONS"]);
+    (guild.roles.cache.get("r2") as unknown as { icon: string }).icon = "set-by-staff";
+    // A role is kept or made only for a guild with a linked member, so each guild gets one.
+    const pawns: Record<string, number> = { a: 11, b: 22, c: 33 };
+    const adapter = { getCurrentPlayer: vi.fn(({ userId }: { userId: string }) => Promise.resolve({ linked: true, pawnId: pawns[userId], controllerId: pawns[userId] })) };
+    const guilds = [["1", "Old Guard", "22"], ["2", "Fremen", "33"], ["7", "Sand Walkers", "11"]].map(([id, name, pawn]) => ({ guild_id: id!, guild_name: name!, member_count: 2, members: [pawn!, "99"] }));
+    await service({ storage, console: consoleWith(guilds), adapter }).run(guild as unknown as Guild);
+    expect(guild.roles.create).toHaveBeenCalledWith(expect.objectContaining({ name: "Sand Walkers", icon: expect.any(Buffer) }));
+    const withIcon = guild.roles.edit.mock.calls.filter(([, options]) => "icon" in options).map(([id]) => id);
+    expect(withIcon).toEqual(["r1"]);
+  });
+});
 
 describe("guild roles service (#70)", () => {
   it("reads guilds and links, creates the role and gives it to the linked member", async () => {
@@ -288,9 +309,9 @@ describe("guild roles look: names, gradients, divider and A–Z order", () => {
 
 describe("guild roles settings and /roles guilds (#70)", () => {
   it("reads the environment with safe defaults and refuses bad values", () => {
-    expect(loadGuildRolesConfig({})).toEqual({ mode: "off", minMembers: 3, refreshMinutes: 5, emoji: "🛡️", dividerName: "───・🛡️ GUILDS・───" });
+    expect(loadGuildRolesConfig({})).toEqual({ mode: "off", minMembers: 3, refreshMinutes: 5, emoji: "🛡️", roleEmoji: "", dividerName: "───・🛡️ GUILDS・───" });
     expect(loadGuildRolesConfig({ GUILD_ROLES: "remove", GUILD_ROLES_MIN_MEMBERS: "10", GUILD_ROLES_REFRESH_MINUTES: "2", GUILD_ROLES_EMOJI: "none", GUILD_ROLES_DIVIDER: " ═══・ 🏰 GUILDS ・═══ " }))
-      .toEqual({ mode: "remove", minMembers: 10, refreshMinutes: 2, emoji: null, dividerName: "═══・ 🏰 GUILDS ・═══" });
+      .toEqual({ mode: "remove", minMembers: 10, refreshMinutes: 2, emoji: null, roleEmoji: null, dividerName: "═══・ 🏰 GUILDS ・═══" });
     expect(loadGuildRolesConfig({ GUILD_ROLES_DIVIDER: "off", GUILD_ROLES_EMOJI: "🏰" })).toMatchObject({ emoji: "🏰", dividerName: null });
     expect(() => loadGuildRolesConfig({ GUILD_ROLES_EMOJI: "x".repeat(11) })).toThrow(/GUILD_ROLES_EMOJI/);
     expect(() => loadGuildRolesConfig({ GUILD_ROLES_DIVIDER: "x".repeat(101) })).toThrow(/GUILD_ROLES_DIVIDER/);

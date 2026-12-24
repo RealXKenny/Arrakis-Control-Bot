@@ -40,9 +40,19 @@ async function replace(file, content) {
 }
 if (existing !== output) await replace(target, output);
 
-// The dashboard's CI refuses release notes that any of its languages lacks (dashboard #112). The newest release goes
-// into each translation file in English, the format those files use, unless a translation is already there.
+// The dashboard's CI refuses release notes that any of its languages lacks or leaves in English (dashboard #112). Each
+// language's notes come from `.github/changelog-translations/<language>.md` here; the English text is only a fallback,
+// and the dashboard check then reports it.
 const newest = history.slice(0, headings[1]?.index ?? history.length).trimEnd();
+const release = `## [${headings[0][1].slice(1, headings[0][1].indexOf("]"))}]`;
+/** The newest release as translated here, or undefined when that language has no notes for it. */
+async function translated(language) {
+  const text = await readFile(new URL(`../.github/changelog-translations/${language}.md`, import.meta.url), "utf8").catch((error) => {
+    if (error.code === "ENOENT") return "";
+    throw error;
+  });
+  return text.replace(/\r\n/g, "\n").split(/^(?=## \[)/m).find((block) => block.startsWith(release))?.trimEnd();
+}
 const translations = path.resolve(dashboard, "docs/changelog/translations");
 const languages = await readdir(translations, { withFileTypes: true }).catch((error) => {
   if (error.code === "ENOENT") return [];
@@ -51,7 +61,8 @@ const languages = await readdir(translations, { withFileTypes: true }).catch((er
 for (const language of languages.filter((entry) => entry.isDirectory())) {
   const file = path.join(translations, language.name, "bot.md");
   const text = (await readFile(file, "utf8")).replace(/\r\n/g, "\n");
-  if (text.includes(`\n## [${headings[0][1].slice(1, headings[0][1].indexOf("]"))}]`)) continue;
+  if (text.includes(`\n${release}`)) continue;
+  const notes = (await translated(language.name)) ?? newest;
   const at = text.search(/^## \[/m);
-  await replace(file, at < 0 ? `${text.trimEnd()}\n\n${newest}\n` : `${text.slice(0, at)}${newest}\n\n${text.slice(at)}`);
+  await replace(file, at < 0 ? `${text.trimEnd()}\n\n${notes}\n` : `${text.slice(0, at)}${notes}\n\n${text.slice(at)}`);
 }

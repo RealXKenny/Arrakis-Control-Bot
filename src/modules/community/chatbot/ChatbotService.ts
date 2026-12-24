@@ -236,7 +236,7 @@ class ChatbotService {
   }
 
   public async feedbackSummary(guildId: string): Promise<ChatFeedbackSummary> {
-    return this.storage ? this.storage.feedbackSummary(guildId, new Date(this.now() - FEEDBACK_WINDOW_MS)) : { helpful: 0, unhelpful: 0, weak: [] };
+    return this.storage ? this.storage.feedbackSummary(guildId, new Date(this.now() - FEEDBACK_WINDOW_MS)) : { helpful: 0, unhelpful: 0, rated: [] };
   }
 
   public get canLearn(): boolean {

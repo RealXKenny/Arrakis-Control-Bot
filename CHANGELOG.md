@@ -2,6 +2,22 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [3.0.4] - 2026-12-23
+
+### Changed
+
+- `/chat feedback` shows each rating with who gave it, the question, the answer and a link to the message.
+- Guild roles are named `・Guild Name` without the shield emoji unless `GUILD_ROLES_EMOJI` is set. Guild chat channels keep the emoji.
+- Guild roles get their own role icon (a medallion in the role's colour with the guild's initials) on servers with role icons. Icons staff set are kept.
+- Every emoji the bot shows in its messages, buttons and menus is now one of its own desert-themed icons, uploaded to the application when the bot first starts.
+
+### Fixed
+
+- An unanswered `/duel` challenge now updates its panel as soon as the time runs out.
+- After 3.0.3, the Solari, dungeon and PvP leaderboards and the trade rates panel stopped updating with "not a recognized panel owned by this bot". The bot now recognizes its posts when they use its own emoji.
+- The welcome panel showed two Translate buttons; only the one below the panel is left.
+- "Unable to verify existing members" at startup, when several features asked Discord for the member list at once.
+
 ## [3.0.3] - 2026-12-23
 
 ### Added

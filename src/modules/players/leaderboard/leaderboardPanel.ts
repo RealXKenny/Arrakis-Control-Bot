@@ -3,6 +3,7 @@ import { ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, Medi
 
 import { createLogger } from "../../../client/logger.js";
 import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
+import { plainMarks } from "../../../shared/discord/duneEmoji.js";
 import { createPanelBanner } from "../../../shared/discord/imageFactory.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 import { isPrimaryShard } from "../../../shared/process/shardIdentity.js";
@@ -182,8 +183,8 @@ export function buildLeaderboardPanel(view: BoardView, refreshMinutes: number, u
 /** This bot's live post for one board; `/leaderboard` replies (interaction responses) never count. */
 export function isLeaderboardPanel(message: Message, kind: LeaderboardKind): boolean {
   if (message.interactionMetadata || message.interaction) return false;
-  const json = JSON.stringify(message.components);
-  return json.includes(LIVE_MARKER) && json.includes(TITLES[kind].replace(/^## /, ""));
+  const json = plainMarks(JSON.stringify(message.components));
+  return json.includes(LIVE_MARKER) && json.includes(plainMarks(TITLES[kind].replace(/^## /, "")));
 }
 
 export function createLeaderboardPublisher(client: Client, config: LeaderboardPanelConfig, forceRefresh = false): (now?: number) => Promise<void> {

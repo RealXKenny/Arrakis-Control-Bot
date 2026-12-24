@@ -2,7 +2,7 @@ import { Command } from "@sapphire/framework";
 import { MessageFlags, SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js";
 
 import { parseSolarisAmount } from "../../../modules/players/bank/bankCard.js";
-import { challengeMessage, duelCard } from "../../../modules/players/duels/duelCard.js";
+import { challengeMessage, closeWhenExpired, duelCard } from "../../../modules/players/duels/duelCard.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 import { registerApplicationCommand } from "../../../support/commands/registerApplicationCommand.js";
 
@@ -29,7 +29,9 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
   if (opponent.id === interaction.user.id) { await refuse("You cannot duel yourself."); return; }
   if (!amount || amount.length > 14) { await refuse("Type a whole number of Solaris, for example `500`."); return; }
   const game = interaction.options.getString("game") === "dice" ? "dice" : "coin";
-  await interaction.reply(challengeMessage({ challengerId: interaction.user.id, opponentId: opponent.id, game, amount, id: interaction.id }));
+  const challenge = { challengerId: interaction.user.id, opponentId: opponent.id, game, amount, id: interaction.id } as const;
+  await interaction.reply(challengeMessage(challenge));
+  closeWhenExpired(challenge, interaction);
 }
 
 class DuelCommand extends Command {

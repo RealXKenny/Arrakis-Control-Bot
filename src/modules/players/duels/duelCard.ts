@@ -1,4 +1,4 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, MessageFlags } from "discord.js";
 
 import type { DuelGame, DuelResult } from "../../../infrastructure/http/dashboard/DashboardBankClient.js";
 import { createContainer } from "../../../shared/discord/componentFactory.js";
@@ -53,6 +53,23 @@ function challengeMessage(challenge: Challenge) {
   return { ...card, components: [...card.components, buttons] };
 }
 
+const expiredCard = () => duelCard("This challenge ended without an answer. Nothing moved.", PANEL_COLORS.warning);
+
+/**
+ * Closes the challenge panel when its time runs out. A panel that no longer has its buttons was answered and is left
+ * alone. After a restart the timer is gone, and the next button press closes the panel instead.
+ */
+function closeWhenExpired(challenge: Challenge, reply: { fetchReply(): Promise<{ components: readonly { type: number }[] }>; editReply(card: ReturnType<typeof expiredCard>): Promise<unknown> }): void {
+  const timer = setTimeout(() => {
+    void reply
+      .fetchReply()
+      .then((message) => (message.components.some((part) => part.type === ComponentType.ActionRow) ? reply.editReply(expiredCard()) : null))
+      // A deleted message needs nothing.
+      .catch(() => undefined);
+  }, Math.max(0, expiresAt(challenge) - Date.now()));
+  timer.unref();
+}
+
 /** The public outcome of an accepted challenge. */
 function duelOutcome(challenge: Challenge, result: DuelResult) {
   if (result.state === "completed" && result.winnerId) {
@@ -76,5 +93,5 @@ function duelOutcome(challenge: Challenge, result: DuelResult) {
   return duelCard("The duel is still being settled. Check your bank on the dashboard in a minute.", PANEL_COLORS.warning);
 }
 
-export { DUEL_ACCEPT_MS, challengeMessage, duelCard, duelOutcome, expiresAt, parseDuelButton };
+export { DUEL_ACCEPT_MS, challengeMessage, closeWhenExpired, duelCard, duelOutcome, expiredCard, expiresAt, parseDuelButton };
 export type { Challenge };

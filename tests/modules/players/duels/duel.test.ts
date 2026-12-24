@@ -1,8 +1,8 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { execute } from "../../../../src/commands/economy/duel/duel.js";
 import { DuelButtonHandler } from "../../../../src/interaction-handlers/economy/duel/duel-button.js";
-import { challengeMessage, duelOutcome, expiresAt, parseDuelButton, type Challenge } from "../../../../src/modules/players/duels/duelCard.js";
+import { challengeMessage, closeWhenExpired, DUEL_ACCEPT_MS, duelOutcome, expiresAt, parseDuelButton, type Challenge } from "../../../../src/modules/players/duels/duelCard.js";
 
 const A = "100000000000000001";
 const B = "100000000000000002";
@@ -85,5 +85,24 @@ describe("/duel", () => {
   it("says who could not cover the stake", () => {
     const card = duelOutcome(challenge(), { ...won, state: "failed", winnerId: null, rolls: [], failureCode: "INSUFFICIENT_BANK_FUNDS", failedUserId: B });
     expect(JSON.stringify(card.components[0]!.toJSON())).toContain(`<@${B}> does not have enough`);
+  });
+});
+
+describe("an unanswered challenge", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("closes its panel when the time runs out, and leaves an answered one alone", async () => {
+    vi.useFakeTimers();
+    const id = String((BigInt(Date.now() - 1_420_070_400_000) << 22n));
+    const challenge = { challengerId: "111111111111111111", opponentId: "222222222222222222", game: "coin" as const, amount: "5", id };
+    const open = { fetchReply: vi.fn(() => Promise.resolve({ components: [{ type: 17 }, { type: 1 }] })), editReply: vi.fn(() => Promise.resolve()) };
+    const answered = { fetchReply: vi.fn(() => Promise.resolve({ components: [{ type: 17 }] })), editReply: vi.fn(() => Promise.resolve()) };
+
+    closeWhenExpired(challenge, open);
+    closeWhenExpired(challenge, answered);
+    await vi.advanceTimersByTimeAsync(DUEL_ACCEPT_MS + 1_000);
+
+    expect(open.editReply).toHaveBeenCalledOnce();
+    expect(answered.editReply).not.toHaveBeenCalled();
   });
 });

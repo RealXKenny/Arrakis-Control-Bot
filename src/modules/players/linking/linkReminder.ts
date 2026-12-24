@@ -2,6 +2,7 @@ import type { Client, GuildMember } from "discord.js";
 
 import { createBackgroundActorContext, type ActorContext } from "../../../shared/actors/createActorContext.js";
 import type { DashboardNoticeStorage } from "../../../infrastructure/database/reminders/DashboardNoticeRepository.js";
+import { allMembers } from "../../../shared/discord/allMembers.js";
 
 const DAY_MS = 24 * 60 * 60_000;
 /** Only members who joined this long ago are asked, so switching it on never messages the whole server. */
@@ -60,7 +61,7 @@ class LinkReminderService {
       for (const guildId of this.client.allowedGuildIds) {
         const guild = this.client.guilds.cache.get(guildId);
         if (!guild) continue;
-        for (const member of (await guild.members.fetch()).values()) {
+        for (const member of (await allMembers(guild)).values()) {
           if (sent >= MAX_PER_RUN) return sent;
           if (await this.remind(member)) sent += 1;
         }
