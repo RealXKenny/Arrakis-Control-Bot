@@ -83,6 +83,9 @@ import type { MarketReportConfig } from "../infrastructure/config/marketReport.j
 import { BountyClaimPostService } from "../modules/players/bounty/bountyClaimPosts.js";
 import { BountyBoardPanelService } from "../modules/players/bounty/bountyBoardPanel.js";
 import type { BountyBoardConfig } from "../infrastructure/config/bountyBoard.js";
+import type { IceBuybackConfig } from "../infrastructure/config/iceBuyback.js";
+import { IceBuybackRepository } from "../infrastructure/database/game/IceBuybackRepository.js";
+import { IceBuybackService } from "../modules/market/iceBuyback.js";
 import { DashboardBountyClaimsClient } from "../infrastructure/http/dashboard/DashboardBountyClaimsClient.js";
 import { SupporterRoleService } from "../modules/community/donations/supporterRole.js";
 import { SupporterRoleOptOutRepository } from "../infrastructure/database/donations/SupporterRoleOptOutRepository.js";
@@ -294,6 +297,7 @@ interface BotConfig {
   bountyClaims?: BountyClaimsConfig;
   bountyBoard?: BountyBoardConfig;
   marketReport?: MarketReportConfig;
+  iceBuyback?: IceBuybackConfig;
   guildWarsReport?: GuildWarsReportConfig;
   supporterRole?: SupporterRoleConfig;
   logLevel?: string;
@@ -685,6 +689,7 @@ function createBotApplication(config: BotConfig) {
     client.donationThanks?.stop();
     client.bountyClaimPosts?.stop();
     client.bountyBoard?.stop();
+    client.iceBuyback?.stop();
     client.marketReportPosts?.stop();
     client.guildWarsReportPosts?.stop();
     client.autoModSummary?.stop();
@@ -1075,6 +1080,14 @@ function configureIntegrations(client: BotClient, config: BotConfig, onDatabaseC
     ? new BountyClaimPostService(client, new DashboardBountyClaimsClient(config.dashboardUrl, config.dashboardApiToken), new DashboardNoticeRepository(client.tickets.pool), config.bountyClaims, {
       warn: (message) => bountyClaimLogger.warn(message),
       error: (message, error) => bountyClaimLogger.error(message, error),
+    })
+    : undefined;
+  // Buys player Processed Ice listings on the in-game exchange, only when a price and the game database are set.
+  const iceLogger = createLogger("MARKET", config.logLevel);
+  client.iceBuyback = config.iceBuyback
+    ? new IceBuybackService(client, new IceBuybackRepository(config.iceBuyback.databaseUrl, (error) => iceLogger.error("Game database connection failed.", error)), config.iceBuyback, {
+      info: (message) => iceLogger.info(message),
+      error: (message, error) => iceLogger.error(message, error),
     })
     : undefined;
   // Daily market report (#124): the dashboard works out the moves, the bot posts them once a day.

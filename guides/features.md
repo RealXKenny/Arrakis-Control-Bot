@@ -707,6 +707,17 @@ The reply shows the current and best streak, whether today already counts (and w
 
 The dashboard owns the season, the points and every claim (`POST /api/v1/bot/season`); `/season` only reads them and never claims anything, and the dashboard's Portal shows the same summary in its **Season pass** card. Points are what the member's last visit to the season pass stored: the pass checks the newest progress when it is opened, so a member who has not opened it for a while can see fewer points in Discord, and the reply says so. Up to the 15 newest unlocked rewards are listed, with a count of the earlier ones. Before a season starts the reply shows when it begins; with no season at all it says so.
 
+## Processed Ice buyback
+
+With `ICE_BUYBACK_PRICE` and `GAME_DATABASE_URL` set, players sell Processed Ice on the in-game CHOAM exchange and the bot buys it. Once a minute, on shard 0, it buys every player listing that asks the price or less per unit, cheapest first (100 listings a sweep), and pays the asking price. The seller collects the Solari at the exchange ("Take Solari"), as with the RedBlink Console's market bot. Listings above the price stay up.
+
+The Console's market bot never buys Processed Ice, so this is the bot's own purchase and the two can't collide. It works like the Console's: in one transaction it adds the seller's payment and removes the listing and its item. It writes to the game database and takes no backup first, so keep the server's scheduled backups on.
+
+- `ICE_BUYBACK_PRICE`: most Solari per unit. Empty, `0` or `off` turns the buyback off.
+- `GAME_DATABASE_URL`: the game server's PostgreSQL database, reachable from the bot. This is not `DATABASE_URL`.
+
+Before choosing a price, check what Glacial Ice costs from vendors: it refines 1:1 into Processed Ice, so a price above that cost is free money. Purchases are written to the bot's log.
+
 ## Bounty board
 
 `/bounty` gives members the dashboard's bounty board in Discord (dashboard 2.0.36 or later). It needs `DASHBOARD_URL` and `DASHBOARD_API_TOKEN` (the dashboard's `BOT_API_TOKEN`), and posting or collecting needs the dashboard's player bank switched on (`BANK_ENABLED=true`). Every answer is private.

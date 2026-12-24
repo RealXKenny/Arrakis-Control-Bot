@@ -3,6 +3,7 @@ import { loadMarketReportConfig, type MarketReportConfig } from "./marketReport.
 import { loadGuildWarsReportConfig, type GuildWarsReportConfig } from "./guildWarsReport.js";
 import { loadBountyClaimsConfig, type BountyClaimsConfig } from "./bountyClaims.js";
 import { loadBountyBoardConfig, type BountyBoardConfig } from "./bountyBoard.js";
+import { loadIceBuybackConfig, type IceBuybackConfig } from "./iceBuyback.js";
 import dotenv from "dotenv";
 import { loadHoneypotConfig, type HoneypotConfig } from "./honeypot.js";
 import path from "node:path";
@@ -68,6 +69,8 @@ interface EnvironmentConfig {
   bountyBoard?: BountyBoardConfig;
   /** Public "bounty claimed" posts (BOUNTY_CLAIMS_CHANNEL_ID, #73). */
   bountyClaims?: BountyClaimsConfig;
+  /** Processed Ice buyback on the in-game exchange (ICE_BUYBACK_PRICE, GAME_DATABASE_URL). */
+  iceBuyback?: IceBuybackConfig;
   /** The daily market report channel (MARKET_REPORT_CHANNEL_ID, #124). */
   marketReport?: MarketReportConfig;
   /** The weekly guild wars report channel (GUILD_WARS_REPORT_CHANNEL_ID, #119). */
@@ -301,6 +304,7 @@ function loadEnvironment(requiredKeys: readonly string[] = []): Readonly<Environ
     donationThanks: loadDonationThanksConfig(process.env),
     bountyClaims: loadBountyClaimsConfig(process.env),
     bountyBoard: loadBountyBoardConfig(process.env),
+    iceBuyback: loadIceBuybackConfig(process.env),
     marketReport: loadMarketReportConfig(process.env),
     guildWarsReport: loadGuildWarsReportConfig(process.env),
     supporterRole: loadSupporterRoleConfig(process.env),

@@ -359,6 +359,26 @@
       "field_type": "text"
     },
     {
+      "name": "Ice Buyback Price",
+      "description": "Buy player Processed Ice listings on the in-game exchange, once a minute: the most Solari paid per unit. Listings asking that or less are bought and the seller collects the Solari at the exchange. Empty, 0 or off turns it off. Check what Glacial Ice costs from vendors first, because it refines 1:1 into Processed Ice.",
+      "env_variable": "ICE_BUYBACK_PRICE",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|max:10",
+      "field_type": "text"
+    },
+    {
+      "name": "Game Database URL",
+      "description": "The game server's PostgreSQL connection URL, used only by the ice buyback, which writes to it. Treat as a secret.",
+      "env_variable": "GAME_DATABASE_URL",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|max:512",
+      "field_type": "text"
+    },
+    {
       "name": "Market Report Channel ID",
       "description": "Channel for the daily market report (needs dashboard 3.0.1). Empty or off turns it off.",
       "env_variable": "MARKET_REPORT_CHANNEL_ID",
@@ -2570,7 +2590,7 @@
     },
     {
       "name": "Guild Roles Emoji",
-      "description": "Emoji in front of each guild role and guild chat channel name, in the server's \"emoji・Name\" style (🛡️・Sand Walkers, 🛡️・sand-walkers). Empty uses 🛡️; none names them after the guild alone. At most 10 characters.",
+      "description": "Emoji in front of each guild role and guild chat channel name, in the server's \"emoji・Name\" style (🛡️・Sand Walkers, 🛡️・sand-walkers). Empty names roles ・Sand Walkers and channels 🛡️・sand-walkers; none names them after the guild alone. At most 10 characters.",
       "env_variable": "GUILD_ROLES_EMOJI",
       "default_value": "",
       "user_viewable": true,

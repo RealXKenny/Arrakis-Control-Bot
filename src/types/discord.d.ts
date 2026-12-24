@@ -95,6 +95,7 @@ import type { DonationThanksService } from "../modules/community/donations/donat
 import type { MarketReportPostService } from "../modules/market/marketReportPosts.js";
 import type { GuildWarsReportPostService } from "../modules/world/guildWarsReportPosts.js";
 import type { BountyClaimPostService } from "../modules/players/bounty/bountyClaimPosts.js";
+import type { IceBuybackService } from "../modules/market/iceBuyback.js";
 import type { BountyBoardPanelService } from "../modules/players/bounty/bountyBoardPanel.js";
 import type { SupporterRoleService } from "../modules/community/donations/supporterRole.js";
 import type { MemberLanguages } from "../modules/community/language/MemberLanguages.js";
@@ -232,6 +233,8 @@ declare module "discord.js" {
     bountyClaimPosts?: BountyClaimPostService;
     /** The live bounty board message (BOUNTY_BOARD_CHANNEL_ID). */
     bountyBoard?: BountyBoardPanelService;
+    /** Processed Ice buyback on the in-game exchange. */
+    iceBuyback?: IceBuybackService;
     marketReportPosts?: MarketReportPostService;
     guildWarsReportPosts?: GuildWarsReportPostService;
     gameNews?: import("../modules/community/news/gameNews.js").GameNewsService;

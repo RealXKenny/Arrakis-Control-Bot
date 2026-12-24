@@ -119,6 +119,7 @@ class Ready extends Listener<typeof Events.ClientReady> {
     client.donationThanks?.start();
     client.bountyClaimPosts?.start();
     client.bountyBoard?.start();
+    client.iceBuyback?.start();
     if (client.application) {
       void loadDuneEmoji(client.application.emojis).catch((error: unknown) => systemLogger.warn(`Custom emoji could not be loaded: ${error instanceof Error ? error.message : String(error)}`));
     }
