@@ -73,8 +73,8 @@ export function buildRebootAlert(roleId: string, { at, lead, wipe }: RebootAlert
   const time = (style: string): string => `<t:${Math.floor(at / 1000)}:${style}>`;
   const filename = "server-reboot-alert.png";
   const banner = createPanelBanner(wipe
-    ? { artwork: "storm", filename, title: "Reboot and Deep Desert Wipe", subtitle: passed ? "The Deep Desert has been reset" : "Weekly reset · leave the Deep Desert", detail: `${lead}-minute warning` }
-    : { artwork: "server-status", filename, title: "Server Reboot", subtitle: passed ? "Daily restart done" : "Daily restart · back in a few minutes", detail: `${lead}-minute warning` });
+    ? { artwork: "wipe", filename, title: "Reboot and Deep Desert Wipe", subtitle: passed ? "The Deep Desert has been reset" : "Weekly reset · leave the Deep Desert", detail: `${lead}-minute warning` }
+    : { artwork: "reboot", filename, title: "Server Reboot", subtitle: passed ? "Daily restart done" : "Daily restart · back in a few minutes", detail: `${lead}-minute warning` });
   const heading = passed
     ? (wipe ? `## Server rebooted and the Deep Desert was wiped ${time("f")}` : `## Server rebooted ${time("f")}`)
     : (wipe ? `## Server reboot and Deep Desert wipe ${time("R")}` : `## Server reboot ${time("R")}`);

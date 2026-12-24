@@ -150,7 +150,7 @@ function serverSettingsSections(config: ServerSettingsPanelConfig, live: LiveSer
 }
 
 function buildServerSettingsPanel(sections: string[], updated: string): MessageCreateOptions {
-  const banner = createPanelBanner({ artwork: "server-status", filename: PANEL_IMAGE_NAME, title: "Crimson Skies", subtitle: "Server settings", detail: "Rates • PvP rules • Mods • How to connect" });
+  const banner = createPanelBanner({ artwork: "server-settings", filename: PANEL_IMAGE_NAME, title: "Crimson Skies", subtitle: "Server settings", detail: "Rates • PvP rules • Mods • How to connect" });
   const [header, ...rest] = sections;
   const containers = [
     new ContainerBuilder()

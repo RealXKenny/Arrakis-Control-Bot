@@ -556,7 +556,7 @@ export class MusicService {
     if (!artwork) {
       const filename = "music-now-playing.png";
       artwork = `attachment://${filename}`;
-      files.push(createPanelBanner({ artwork: "music", filename, title: "Music Lounge", subtitle: "Now playing", detail: "Queue • Controls • Lyrics" }));
+      files.push(createPanelBanner({ artwork: "now-playing", filename, title: "Music Lounge", subtitle: "Now playing", detail: "Queue • Controls • Lyrics" }));
     }
     if (artwork) embed.setImage(artwork);
     return { content: "", embeds: [embed], files, allowedMentions: { parse: [] as never[] } };

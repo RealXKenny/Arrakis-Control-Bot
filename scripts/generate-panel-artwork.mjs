@@ -1,25 +1,16 @@
 // Regenerates every bundled panel/card background in data/images/ with the desert
-// style (dunes, moons and drifting spice). Output is deterministic: run `node scripts/generate-panel-artwork.mjs`.
+// style (dunes, moons and drifting spice). Each panel also gets its own emblem from panel-scenes.mjs. Output is deterministic: run `node scripts/generate-panel-artwork.mjs`.
 // Backgrounds carry no text; the bot overlays titles at runtime (src/shared/discord/imageFactory.ts).
 import { createCanvas } from "canvas";
 import process from "node:process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { GOLD, SCENES } from "./panel-scenes.mjs";
 
 const outDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "data", "images");
 
-// [hueA, hueB, motif]
-const PANELS = {
-  backups: [205, 235, "stack"], blueprint: [190, 225, "grid"], "bot-control": [235, 270, "rings"], "bot-info": [225, 265, "rings"],
-  faq: [260, 300, "dots"], goodbye: [250, 330, "waves"], market: [150, 190, "bars"], music: [285, 330, "waves"], ping: [175, 215, "rings"],
-  "player-link": [200, 250, "links"], players: [215, 260, "dots"], profile: [230, 290, "dots"], release: [255, 295, "stack"],
-  roles: [270, 320, "dots"], rules: [225, 255, "grid"], "server-info": [210, 240, "grid"], "server-status": [160, 205, "bars"],
-  "staff-application": [240, 285, "links"], storm: [195, 275, "waves"], temporary: [230, 260, "rings"], tickets: [220, 270, "links"],
-  verification: [150, 200, "rings"], voice: [265, 315, "waves"], vps: [200, 240, "stack"], welcome: [215, 285, "dots"],
-  achievements: [35, 280, "rings"], advent: [150, 355, "dots"], giveaway: [320, 280, "coins"], help: [195, 240, "dots"],
-  moderation: [355, 255, "grid"], roadmap: [180, 250, "links"], support: [335, 20, "coins"], updates: [170, 220, "stack"],
-};
+// Cards: [hueA, hueB, motif, width, height]. Panels take their hue from their place in SCENES.
 const CARDS = {
   "achievement-level-banner": [255, 305, "rings", 1200, 400], "achievement-message-banner": [215, 255, "dots", 1200, 400],
   "achievement-voice-banner": [175, 215, "waves", 1200, 400], "level-up-banner": [235, 285, "rings", 1200, 400],
@@ -33,7 +24,7 @@ function rng(seed) {
 const hsl = (h, s, l, a = 1) => `hsla(${h}, ${s}%, ${l}%, ${a})`;
 
 // Each panel keeps its own sky so features stay recognisable; the desert underneath is shared.
-function render(name, [hueA, , motif, width = 1200, height = 400]) {
+function render(name, [hueA, , motif, width = 1200, height = 400], scene) {
   const random = rng([...name].reduce((sum, ch) => sum * 31 + ch.charCodeAt(0), 7));
   const canvas = createCanvas(width, height);
   const c = canvas.getContext("2d");
@@ -98,8 +89,8 @@ function render(name, [hueA, , motif, width = 1200, height = 400]) {
     c.stroke();
   });
 
-  // Sandworm sign: an arc of body breaking the far sand on the panels about movement and the desert itself.
-  if (["waves", "rings", "links"].includes(motif)) {
+  // Sandworm sign: an arc of body breaking the far sand, on the cards about movement and the desert itself.
+  if (!scene && ["waves", "rings", "links"].includes(motif)) {
     const cx = width * 0.55;
     const cy = horizon + 30 * u;
     c.strokeStyle = hsl(sky + 4, 34, 7);
@@ -138,11 +129,32 @@ function render(name, [hueA, , motif, width = 1200, height = 400]) {
   shade.addColorStop(1, "rgba(10, 8, 7, 0)");
   c.fillStyle = shade;
   c.fillRect(0, 0, width, height);
+  if (scene) emblem(c, scene, sky);
   fs.writeFileSync(path.join(outDir, `${name}.png`), canvas.toBuffer("image/png"));
 }
 
+// A panel's emblem sits right of the title, on a halo in the panel's own colour so neighbours look different.
+const HALOS = [28, 195, 8, 45, 265, 140, 330];
+function emblem(c, scene, sky) {
+  const halo = c.createRadialGradient(895, 200, 20, 895, 200, 230);
+  const hue = HALOS[Object.values(SCENES).indexOf(scene) % HALOS.length] + (sky % 7);
+  halo.addColorStop(0, hsl(hue, 72, 34, 0.9));
+  halo.addColorStop(0.55, hsl(hue, 66, 24, 0.55));
+  halo.addColorStop(1, hsl(hue, 60, 14, 0));
+  c.fillStyle = halo;
+  c.fillRect(600, 0, 600, 400);
+  c.save();
+  c.translate(895, 200);
+  c.lineJoin = "round";
+  c.lineCap = "round";
+  c.shadowColor = GOLD;
+  c.shadowBlur = 14;
+  scene(c);
+  c.restore();
+}
+
 fs.mkdirSync(outDir, { recursive: true });
-for (const [key, spec] of Object.entries(PANELS)) render(`panel-${key}`, spec);
+Object.entries(SCENES).forEach(([key, scene], index) => render(`panel-${key}`, [(index * 67) % 360, 0, ""], scene));
 for (const [name, spec] of Object.entries(CARDS)) render(name, spec);
-process.stdout.write(`Generated ${Object.keys(PANELS).length + Object.keys(CARDS).length} images in ${outDir}
+process.stdout.write(`Generated ${Object.keys(SCENES).length + Object.keys(CARDS).length} images in ${outDir}
 `);

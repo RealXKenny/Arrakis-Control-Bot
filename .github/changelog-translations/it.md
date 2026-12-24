@@ -1,5 +1,16 @@
 # Bot release notes: it
 
+## [3.0.5] - 2026-12-24
+
+### Aggiunte
+
+- Riacquisto del ghiaccio lavorato: i giocatori mettono in vendita Processed Ice sul mercato di gioco e il bot lo compra. I Solari si ritirano lì. È disattivato finché non si impostano `ICE_BUYBACK_PRICE` e `GAME_DATABASE_URL`.
+- Una riga di log quando il bot si collega al database di gioco di Dune.
+
+### Modifiche
+
+- Ogni pannello ha ora una propria immagine.
+
 ## [3.0.4] - 2026-12-23
 
 ### Modifiche

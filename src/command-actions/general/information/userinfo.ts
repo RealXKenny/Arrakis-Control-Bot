@@ -11,7 +11,7 @@ import { hasStaffRole, resolveActingMember } from "../../../support/access/staff
 /** How long the staff link check may wait for the Console before the card says it is unavailable. */
 const LINK_CHECK_DEADLINE_MS = 5_000;
 
-const RESPONSE_BANNER: ResponseBanner = { artwork: "profile", title: "Member profile", subtitle: "Discord account", detail: "Arrakis Control" };
+const RESPONSE_BANNER: ResponseBanner = { artwork: "member", title: "Member profile", subtitle: "Discord account", detail: "Arrakis Control" };
 
 
 const ACCENT_COLOR = PANEL_COLORS.accent;

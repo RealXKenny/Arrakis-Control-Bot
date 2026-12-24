@@ -8,7 +8,7 @@ import { parseServices } from "../monitoring/status.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 import { isRecord } from "../../../shared/validation/isRecord.js";
 
-const RESPONSE_BANNER: ResponseBanner = { artwork: "vps", title: "Stack services", subtitle: "Service status", detail: "Dune Docker stack" };
+const RESPONSE_BANNER: ResponseBanner = { artwork: "services", title: "Stack services", subtitle: "Service status", detail: "Dune Docker stack" };
 
 interface ServiceRow {
   name: string;

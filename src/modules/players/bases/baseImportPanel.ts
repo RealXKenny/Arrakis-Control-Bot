@@ -48,7 +48,7 @@ async function ensureBaseImportPanel(client: Client, channelId?: string | null):
 
 function createBaseImportBanner() {
   return createPanelBanner({
-    artwork: "backups",
+    artwork: "base-import",
     filename: PANEL_IMAGE_NAME,
     title: "Base Import",
     subtitle: "Bring your base back",

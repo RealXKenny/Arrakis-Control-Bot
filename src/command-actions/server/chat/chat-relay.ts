@@ -5,7 +5,7 @@ import { createV2Response, type ResponseBanner } from "../../../shared/discord/c
 import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 
-const RESPONSE_BANNER: ResponseBanner = { artwork: "server-status", title: "Server", subtitle: "Game chat relay", detail: "Staff action" };
+const RESPONSE_BANNER: ResponseBanner = { artwork: "chat", title: "Server", subtitle: "Game chat relay", detail: "Staff action" };
 const ACTIONS = ["set", "list", "reset"] as const;
 
 const data = new SlashCommandBuilder()

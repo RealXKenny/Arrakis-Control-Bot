@@ -237,7 +237,7 @@ function stageLines(stage: StormStage, timeline: StormTimeline): string {
 export function buildStormPanel(timeline: StormTimeline, now = Date.now(), alertRoleId?: string | null, reminders = false): MessageCreateOptions {
   const stage = stormStage(timeline, now);
   const filename = "coriolis-storm.png";
-  const banner = createPanelBanner({ artwork: "storm", filename, title: "Coriolis Storm", subtitle: "Deep Desert watch", detail: "Plan ahead. Know the storm." });
+  const banner = createPanelBanner({ artwork: "storm-watch", filename, title: "Coriolis Storm", subtitle: "Deep Desert watch", detail: "Plan ahead. Know the storm." });
   const card = new ContainerBuilder()
     .setAccentColor(stage === "peak" || stage === "buildUp" ? PANEL_COLORS.danger : stage === "warning" ? PANEL_COLORS.warning : PANEL_COLORS.accent)
     .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(`attachment://${filename}`).setDescription("Coriolis Storm — Dune: Awakening storm announcement")))

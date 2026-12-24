@@ -23,7 +23,7 @@ import { truncateDiscordText } from "../../../shared/discord/discordLimits.js";
 import { PANEL_COLORS } from "../../../shared/discord/panelStyle.js";
 import { formatBackupResponse } from "./backupActions.js";
 
-const RESPONSE_BANNER: ResponseBanner = { artwork: "backups", title: "System restore", subtitle: "Owner restore", detail: "Dune Console system backups" };
+const RESPONSE_BANNER: ResponseBanner = { artwork: "restore", title: "System restore", subtitle: "Owner restore", detail: "Dune Console system backups" };
 
 /**
  * Restore an encrypted system backup from Discord with the Console's preview-then-apply flow
