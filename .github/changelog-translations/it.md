@@ -1,5 +1,12 @@
 # Bot release notes: it
 
+## [3.0.6] - 2026-12-25
+
+### Miglioramenti
+
+- **Emoji personalizzate ovunque**: passaggi numerati, barre di avanzamento, frecce dei prezzi e le ultime icone predefinite ora usano la grafica desertica del bot.
+- **Messaggi con immagini ed embed**: anche il loro testo usa le emoji personalizzate.
+
 ## [3.0.5] - 2026-12-24
 
 ### Aggiunte

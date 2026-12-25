@@ -1,5 +1,12 @@
 # Bot release notes: pt-BR
 
+## [3.0.6] - 2026-12-25
+
+### Melhorias
+
+- **Emojis próprios em todo lugar**: passos numerados, barras de progresso, setas de preço e os últimos ícones padrão agora usam a arte desértica do bot.
+- **Mensagens com imagens e incorporações**: o texto delas também usa os emojis próprios.
+
 ## [3.0.5] - 2026-12-24
 
 ### Adicionado

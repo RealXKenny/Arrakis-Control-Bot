@@ -1,5 +1,12 @@
 # Bot release notes: tr
 
+## [3.0.6] - 2026-12-25
+
+### İyileştirmeler
+
+- **Her yerde özel emojiler**: numaralı adımlar, ilerleme çubukları, fiyat okları ve kalan son varsayılan simgeler artık botun kendi çöl çizimlerini kullanıyor.
+- **Resimli ve gömülü iletiler**: metinlerinde de özel emojiler kullanılıyor.
+
 ## [3.0.5] - 2026-12-24
 
 ### Eklendi

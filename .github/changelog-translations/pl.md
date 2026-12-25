@@ -1,5 +1,12 @@
 # Bot release notes: pl
 
+## [3.0.6] - 2026-12-25
+
+### Ulepszenia
+
+- **Własne emoji wszędzie**: numerowane kroki, paski postępu, strzałki cen i ostatnie domyślne ikony korzystają teraz z pustynnych grafik bota.
+- **Wiadomości z obrazkami i osadzeniami**: ich tekst też używa własnych emoji.
+
 ## [3.0.5] - 2026-12-24
 
 ### Dodano

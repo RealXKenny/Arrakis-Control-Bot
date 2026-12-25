@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { decorateComponents } from "./duneEmoji.js";
+import { decorateComponents, decorateText } from "./duneEmoji.js";
 import { panelOptions } from "./panelMessages.js";
 
 type Json = Record<string, unknown>;
@@ -26,7 +26,9 @@ function panelFingerprint(payload: object): string | null {
     if (!Buffer.isBuffer(attachment) && typeof attachment !== "string") return null;
     files.push(`${typeof name === "string" ? name : ""}:${createHash("sha256").update(attachment).digest("hex")}`);
   }
-  const body = JSON.stringify([options.content ?? null, options.embeds ?? [], components, files], (_key, value: unknown) => (typeof value === "string" ? settled(value) : value));
+  const text = JSON.parse(JSON.stringify({ content: options.content ?? null, embeds: options.embeds ?? [] })) as { content: unknown; embeds: unknown };
+  decorateText(text);
+  const body = JSON.stringify([text.content, text.embeds, components, files], (_key, value: unknown) => (typeof value === "string" ? settled(value) : value));
   return createHash("sha256").update(body).digest("hex").slice(0, 32);
 }
 

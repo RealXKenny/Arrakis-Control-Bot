@@ -2,6 +2,13 @@
 
 All notable changes to Arrakis Control Bot are documented here.
 
+## [3.0.6] - 2026-12-25
+
+### Improvements
+
+- **Custom emoji everywhere**: numbered steps, progress bars, price arrows and the last few default icons now use the bot's own desert art.
+- **Messages with pictures and embeds**: their text uses the custom emoji too.
+
 ## [3.0.5] - 2026-12-24
 
 ### Added

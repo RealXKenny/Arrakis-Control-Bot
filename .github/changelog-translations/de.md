@@ -1,5 +1,12 @@
 # Bot release notes: de
 
+## [3.0.6] - 2026-12-25
+
+### Verbesserungen
+
+- **Eigene Emojis überall**: Nummerierte Schritte, Fortschrittsbalken, Preispfeile und die letzten Standard-Symbole nutzen jetzt die eigenen Wüstengrafiken des Bots.
+- **Nachrichten mit Bildern und Embeds**: Auch ihr Text nutzt die eigenen Emojis.
+
 ## [3.0.5] - 2026-12-24
 
 ### Hinzugefügt

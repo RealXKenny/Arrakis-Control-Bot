@@ -39,10 +39,20 @@ const REPLACES: Readonly<Record<string, string>> = Object.freeze({
   "🕗": "dune_clock_8", "🕘": "dune_clock_9", "🕙": "dune_clock_10", "🕚": "dune_clock_11", "🕛": "dune_clock_12", "🕜": "dune_clock_1_30",
   "🕝": "dune_clock_2_30", "🕞": "dune_clock_3_30", "🕟": "dune_clock_4_30", "🕠": "dune_clock_5_30", "🕡": "dune_clock_6_30", "🕢": "dune_clock_7_30",
   "🕣": "dune_clock_8_30", "🕤": "dune_clock_9_30", "🕥": "dune_clock_10_30", "🕦": "dune_clock_11_30", "🕧": "dune_clock_12_30",
+  "0⃣": "dune_num_0", "1⃣": "dune_num_1", "2⃣": "dune_num_2", "3⃣": "dune_num_3", "4⃣": "dune_num_4", "5⃣": "dune_num_5", "6⃣": "dune_num_6", "7⃣": "dune_num_7", "8⃣": "dune_num_8", "9⃣": "dune_num_9",
+  "🔟": "dune_num_10", "▰": "dune_bar_full", "▱": "dune_bar_empty", "▲": "dune_up", "▼": "dune_down", "▫": "dune_dot",
+  "▶": "dune_play", "⌛": "dune_hourglass", "↩": "dune_undo", "↔": "dune_swap",
 });
 /** Code is left alone, so a command or a log line copies exactly as written. */
 const SEGMENTS = /(```[\s\S]*?```|`[^`\n]*`)/u;
-const UNICODE = new RegExp(`(${Object.keys(REPLACES).join("|")})\\uFE0F?`, "gu");
+/** Keys are written without the variation selector; a keycap such as 1️⃣ carries it in the middle. */
+const pattern = (key: string): string => key.replace("\u20E3", "\\uFE0F?\u20E3");
+const UNICODE = new RegExp(`(${Object.keys(REPLACES).map(pattern).join("|")})\\uFE0F?`, "gu");
+/** Progress bars are the first to stay ordinary when a message has no room for the longer custom tags. */
+const BARS = new Set(["dune_bar_full", "dune_bar_empty"]);
+/** Discord's limits, which count the whole `<:name:id>` tag. */
+const COMPONENT_TEXT_LIMIT = 4_000;
+const CONTENT_LIMIT = 2_000;
 
 const ids = new Map<string, string>();
 
@@ -68,27 +78,70 @@ const custom = (glyph: string): { id: string; name: string } | undefined => {
   return name && id ? { id, name } : undefined;
 };
 
-function duneText(text: string): string {
-  if (!ids.size) return text;
+function swap(text: string, bars: boolean): string {
   return text.split(SEGMENTS).map((part, index) => index % 2 ? part : part.replace(UNICODE, (match) => {
     const emoji = custom(match);
-    return emoji ? `<:${emoji.name}:${emoji.id}>` : match;
+    return emoji && (bars || !BARS.has(emoji.name)) ? `<:${emoji.name}:${emoji.id}>` : match;
   })).join("");
+}
+
+/** The text with our emoji, giving up the bars and then the swap altogether rather than exceeding `limit`. */
+function duneText(text: string, limit: number = Number.POSITIVE_INFINITY): string {
+  if (!ids.size) return text;
+  for (const bars of [true, false]) {
+    const swapped = swap(text, bars);
+    if (swapped.length <= limit) return swapped;
+  }
+  return text;
+}
+
+type Node = Record<string, unknown>;
+
+/** Swaps button and menu emoji, and collects the text blocks, which share one length limit. */
+function walkComponents(components: unknown, texts: Node[]): void {
+  if (!Array.isArray(components)) return;
+  for (const node of components as Node[]) {
+    if (!node || typeof node !== "object") continue;
+    if (typeof node.content === "string") texts.push(node);
+    const emoji = node.emoji as { id?: string; name?: string } | undefined;
+    const replacement = emoji && !emoji.id && emoji.name ? custom(emoji.name) : undefined;
+    if (replacement) node.emoji = replacement;
+    walkComponents(node.components, texts);
+    walkComponents(node.options, texts);
+    if (node.accessory) walkComponents([node.accessory], texts);
+  }
 }
 
 /** Swaps the emoji in a built message's panels, buttons and menus, in place. */
 function decorateComponents(components: unknown): void {
-  if (!ids.size || !Array.isArray(components)) return;
-  for (const node of components as Record<string, unknown>[]) {
-    if (!node || typeof node !== "object") continue;
-    if (typeof node.content === "string") node.content = duneText(node.content);
-    const emoji = node.emoji as { id?: string; name?: string } | undefined;
-    const replacement = emoji && !emoji.id && emoji.name ? custom(emoji.name) : undefined;
-    if (replacement) node.emoji = replacement;
-    decorateComponents(node.components);
-    decorateComponents(node.options);
-    if (node.accessory) decorateComponents([node.accessory]);
+  if (!ids.size) return;
+  const texts: Node[] = [];
+  walkComponents(components, texts);
+  for (const bars of [true, false]) {
+    const swapped = texts.map((node) => swap(node.content as string, bars));
+    if (swapped.reduce((length, text) => length + text.length, 0) > COMPONENT_TEXT_LIMIT) continue;
+    texts.forEach((node, index) => { node.content = swapped[index]; });
+    return;
   }
+}
+
+/**
+ * The same for the text outside panels: a message's content and embeds. Embed footers and authors cannot show custom
+ * emoji, so they keep ordinary ones. Changes `body` itself but replaces its embeds with copies.
+ */
+function decorateText(body: { content?: unknown; embeds?: unknown }): void {
+  if (!ids.size) return;
+  if (typeof body.content === "string") body.content = duneText(body.content, CONTENT_LIMIT);
+  if (!Array.isArray(body.embeds)) return;
+  const text = (value: unknown, limit: number): unknown => typeof value === "string" ? duneText(value, limit) : value;
+  body.embeds = (body.embeds as Node[]).map((embed) => ({
+    ...embed,
+    ...(embed.title === undefined ? {} : { title: text(embed.title, 256) }),
+    ...(embed.description === undefined ? {} : { description: text(embed.description, 4_096) }),
+    ...(Array.isArray(embed.fields)
+      ? { fields: (embed.fields as Node[]).map((field) => ({ ...field, name: text(field.name, 256), value: text(field.value, 1_024) })) }
+      : {}),
+  }));
 }
 
 /**
@@ -99,4 +152,4 @@ const plainMarks = (text: string): string => text.replace(/<a?:dune_\w+:\d+>/gu,
 
 const resetDuneEmoji = (): void => ids.clear();
 
-export { decorateComponents, duneText, loadDuneEmoji, plainMarks, resetDuneEmoji };
+export { decorateComponents, decorateText, duneText, loadDuneEmoji, plainMarks, resetDuneEmoji };

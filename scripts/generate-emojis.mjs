@@ -196,6 +196,17 @@ const EMOJIS = {
   dune_eye: () => { shape(SAND, () => { ctx.moveTo(6, 64); ctx.quadraticCurveTo(64, 8, 122, 64); ctx.quadraticCurveTo(64, 120, 6, 64); }); shape(BLUE, circle(64, 64, 24), 4); shape(["#0b2f66", "#0b2f66"], circle(64, 64, 11), 0); },
   dune_heart: () => shape(RED, () => { ctx.moveTo(64, 112); ctx.bezierCurveTo(-18, 62, 22, -2, 64, 40); ctx.bezierCurveTo(106, -2, 146, 62, 64, 112); }),
   dune_unlock: () => { stroke(STEEL, 12, () => { ctx.moveTo(62, 60); ctx.lineTo(62, 36); ctx.arc(84, 36, 22, Math.PI, 0); ctx.lineTo(106, 46); }); shape(SAND, rect(16, 58, 76, 56)); shape([INK, INK], circle(54, 82, 8), 0); },
+  // Numbered steps: a bold white numeral on a spice seal.
+  ...Object.fromEntries(Array.from({ length: 11 }, (_, n) => [`dune_num_${n}`, () => disc(SPICE, String(n), n > 9 ? 46 : 62)])),
+  // Progress bar cells sit edge to edge, so a row of them reads as one gauge.
+  dune_bar_full: () => shape(SPICE, rect(14, 24, 100, 80), 7),
+  dune_bar_empty: () => shape(["#565a66", "#343741"], rect(14, 24, 100, 80), 7),
+  dune_up: () => shape(GREEN, poly([[64, 20], [114, 104], [14, 104]])),
+  dune_down: () => shape(RED, poly([[64, 108], [14, 24], [114, 24]])),
+  dune_dot: () => shape(SAND, rect(44, 44, 40, 40), 6),
+  dune_play: () => { disc(SPICE); shape(["#fff", "#fff"], poly([[50, 40], [92, 64], [50, 88]]), 0); },
+  dune_undo: () => { stroke(SAND, 14, () => ctx.arc(64, 70, 36, -Math.PI * 0.95, Math.PI * 0.6)); shape(SAND, poly([[8, 56], [52, 56], [28, 94]]), 5); },
+  dune_swap: () => { line(SAND, 14, [30, 64], [98, 64]); shape(SAND, poly([[8, 64], [44, 34], [44, 94]]), 5); shape(SAND, poly([[120, 64], [84, 34], [84, 94]]), 5); },
   dune_clock_1: dial(1, 0), dune_clock_1_30: dial(1, 30),
   dune_clock_2: dial(2, 0), dune_clock_2_30: dial(2, 30),
   dune_clock_3: dial(3, 0), dune_clock_3_30: dial(3, 30),
